@@ -233,6 +233,15 @@ resolution or execution of the project is verified.
 | Stage inputs selected by readers and files in folders named by rules | 33 expected files, including 16 folders with one eligible file each. The prior version omitted 26. The direct and staged scanners report the same signs and declarations on the comparison fixture. | [Before](https://github.com/acaprino/daodan/actions/runs/52845364775) and [after with pinned Node](https://github.com/acaprino/daodan/actions/runs/52847228920). Repeat with `gh workflow run stack-analyzer.yml --ref develop -f inventory=true`. |
 | Place folder signs at step 3, Daodan `b5eb114ea`, 30 December 2026, same scanner and Node | All 16 have a verified site. A name alone is a mention. Tool versions, service calls and CI execution remain unverified. | [0/16](https://github.com/acaprino/daodan/actions/runs/52849180932) to [16/16 including the nested path controls](https://github.com/acaprino/daodan/actions/runs/52850110955). Same inventory command as above. [Corpus comparison](../benchmarks/stack-coverage/README.md#directory-evidence). |
 
+**One register of the collected files · 30 December 2026 · Daodan `5413cb3d` · release `1.27.6-daodan.34`, Node
+`22.23.4`.** Each reader of the release says which files it opens, and Daodan's register is written from that answer.
+Recognition and output are those of `.33`.
+
+| Operation | Result | Evidence |
+| --- | --- | --- |
+| Every file a rule names or a reader opens is in the register | Holds, compared with the built CLI and with the shipped one | [Package run](https://github.com/acaprino/daodan/actions/runs/52861575201). Repeat with `gh workflow run stack-analyzer.yml --ref develop` |
+| The release alone and the release on Daodan's copy, on the controlled fixture | The copy loses two of the signs' files, both left out on purpose: `docs/Dockerfile.dev` and `.other/Dockerfile.dev` | [Inventory run](https://github.com/acaprino/daodan/actions/runs/52862350701). Repeat with `-f inventory=true` |
+
 The scanner still emits the existing ecosystems, names, versions and declaration paths. Step 9 consumes
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
 IDs, credential types, advisory sources, licences or coverage mappings changed.

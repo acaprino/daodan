@@ -49,11 +49,12 @@ def compare(record: dict, named: set[str]) -> dict:
 
 def handoff(project: Path, manifest: Path, staged: dict) -> dict:
     """The signs and declarations of the scanner alone, and those it does not give on Daodan's copy, by reason.
+    `not_entered` counts them by the first folder that starts with a dot, or by file for a link or a binary.
     `uncollected` names the files of a kind the register lacks: the loss this comparison is for."""
     alone = sites(stack_analyser.run(project, skip_dirs=(".git",)))
     with open_snapshot(manifest) as store:
         held, left_out = {rel for rel, _ in store.iter_inventory()}, stack_recognition._left_out(store)
-    lost, uncollected = collections.Counter(), set()
+    lost, not_entered, uncollected = collections.Counter(), collections.Counter(), set()
     for rel, _ in alone - sites(staged):
         if service_registry._is_excluded(rel, left_out):
             lost["left out on purpose"] += 1
@@ -62,8 +63,8 @@ def handoff(project: Path, manifest: Path, staged: dict) -> dict:
         elif (project / rel).is_file() and not is_inventory_path(Path(rel)):
             uncollected.add(rel)
         else:
-            lost["a folder the walk does not enter, a link or a binary"] += 1
-    return {"alone": len(alone), "lost": dict(lost), "uncollected": sorted(uncollected)}
+            not_entered[next((part for part in rel.split("/") if part.startswith(".")), rel)] += 1
+    return {"alone": len(alone), "lost": dict(lost), "not_entered": dict(not_entered), "uncollected": sorted(uncollected)}
 
 
 def measure(case: Path) -> dict:
