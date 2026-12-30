@@ -1,5 +1,6 @@
 """A string is evidence of a candidate location, even when no service names it."""
 import json
+import os
 from pathlib import Path
 
 from daodan.core import file_inventory, pipeline, premap, snapshot
@@ -116,6 +117,23 @@ def test_an_inventory_gap_remains_visible_even_without_a_file_header(tmp_path, m
     assert any(g.get("path") == "large.py" and g["kind"] == "file_too_large" for g in record["gaps"])
 
 
+def test_an_unlisted_directory_remains_visible_to_the_address_reader(tmp_path, monkeypatch):
+    scandir = os.scandir
+
+    def refusing(path="."):
+        if not isinstance(path, int) and Path(os.fsdecode(path)).name == "locked":
+            raise PermissionError("cannot list locked")
+        return scandir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "scandir", refusing)
+        _, manifest = manifest_of(tmp_path, {"locked/api.py": "url = 'https://example.org'", "read.py": "x = 0"})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert not record["sites"]
+    assert any(g.get("path") == "locked" and g["kind"] == "directory_unreadable" for g in record["gaps"])
+
+
 def test_a_property_does_not_cite_an_unrelated_global(tmp_path):
     _, manifest = manifest_of(tmp_path, {"api.py": """
 host = "other"
@@ -137,6 +155,21 @@ def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch)
     assert not record["sites"] and "resolver" in record["gaps"][0]["detail"]
 
 
+def test_a_cached_address_requires_the_same_resolver(tmp_path, monkeypatch):
+    from daodan.core import address_sites, semantic_store
+
+    _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org'"})
+    premap.write(manifest)
+    first = discover(manifest)
+    assert first["sites"]
+    with monkeypatch.context() as patch:
+        patch.setattr(semantic_store, "RESOLVER_VERSION", semantic_store.RESOLVER_VERSION + 1)
+        assert not address_sites.for_inventory(manifest, first["inventory_digest"])
+        stale = discover(manifest)
+        assert not stale["sites"] and stale["gaps"][0]["kind"] == "address_snapshot_missing"
+    assert discover(manifest) == first
+
+
 def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
     from daodan.core import entry_points, stack_recognition
 
@@ -151,14 +184,18 @@ def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
 
     entry_points.write(manifest, runner=recorded)
     routes = entry_points.path(manifest).read_bytes()
-    monkeypatch.setattr(stack_recognition, "MAX_RECORD_BYTES", 2048)
     events = []
-    record = discover(manifest, events)
+    with monkeypatch.context() as patch:
+        patch.setattr(stack_recognition, "MAX_RECORD_BYTES", 2048)
+        record = discover(manifest, events)
     assert not record["sites"] and record["gaps"][0]["kind"] == "address_record_too_large"
     assert any(e["data"]["gap"] == record["gaps"][0] for e in events if e["kind"] == "gap")
     assert entry_points.path(manifest).read_bytes() == routes
     rows, _ = entry_points.rows(entry_points.read_record(manifest))
     assert any(r.get("path") == "/pay" and r["symbol"] == "api.py::pay" for r in rows)
+    recovered = discover(manifest)
+    assert len(recovered["sites"]) == 1 and not recovered["gaps"]
+    assert entry_points.path(manifest).read_bytes() == routes
 
 
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
