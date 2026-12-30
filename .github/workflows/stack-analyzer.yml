@@ -128,6 +128,8 @@ jobs:
           if [[ "$CASE" == unit:* ]]; then filter=(-k "${CASE#unit:}"); fi
           python -B -m pytest -q --tb=short tests/test_address_sites.py tests/test_analysis_contracts.py \
             tests/test_egress_proxy.py tests/test_codebase_map_egress.py \
+            tests/test_codebase_map_flows_http_static.py tests/test_codebase_map_flows_http_wrapper.py \
+            tests/test_codebase_map_protocol_stores.py \
             tests/test_codebase_map_mcp.py::MapServiceTests::test_the_stack_and_address_records_cannot_be_links \
             tests/test_codebase_map_pipeline.py::test_the_pipeline_declares_its_steps_in_one_place \
             tests/test_codebase_map_entry_sources.py::test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary \
