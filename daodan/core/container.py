@@ -1421,6 +1421,15 @@ def public_requests(rows: list[dict]) -> list[dict]:
     return safe
 
 
+def _record_contacts(result: dict, log: str, phase: str | None) -> None:
+    """Read inside RUN_OUTPUT, while the run still knows which values must stay private."""
+    rows, gaps = egress.contacts(log, phase)
+    if safe := public_requests(rows):
+        result.setdefault("contacts", []).extend(safe)
+    if gaps:
+        result.setdefault("contact_gaps", []).extend(gaps)
+
+
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
              root, asked: bool = False) -> tuple[list[str], list[dict]]:
     """Check staged text, JSON and JSONL together. Never patch a binary that contains a private value. `asked` says
@@ -3132,6 +3141,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     def read_refusals() -> None:
         while logged:
             log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
+            _record_contacts(result, log, None)
             if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
@@ -3760,6 +3770,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     def read_refusals() -> None:
         while proxies:
             log = cli(found, "logs", proxies.pop()).stdout.decode("utf-8", "replace")
+            _record_contacts(result, log, "build")
             if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
