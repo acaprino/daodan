@@ -158,6 +158,15 @@ unmeasured. Count an exact host set as a gain and reject any new wrong answer, i
 a single answer for a two-host reference. Count abstentions separately. An indexed
 binding alone cannot demonstrate contact or enumerate all arguments at call sites.
 
+### Does the flow graph retain the evidence?
+
+Measure `sites=test_flow_addresses` on all 20 pinned files with no index. Use the exact
+file, line and column of the unique I1 candidate. Reject every wrong host or lost literal,
+report unanswered cases separately and compare against the isolated reader's 16 exact
+sets. For `sites=test_replacement_coverage` compare literal Telegram mentions by file and
+line with all 23 synthetic references. Keep the existing scanner unless all 23 are present
+without extras, the real digests hold and the memory comparison is complete.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

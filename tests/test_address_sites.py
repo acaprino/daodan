@@ -284,3 +284,24 @@ def private():
     address_sites.path(manifest).write_text("{}", encoding="utf-8")
     assert not flows.read_cached_links(manifest, [])
     assert not flows.cached_links(manifest, []).get("addresses")
+
+
+def test_flow_addresses_reopen_in_the_app_without_creating_a_step(tmp_path):
+    from contextlib import closing
+    from daodan.core import app_view, project_file, project_rows
+    from test_codebase_map_project_rows import envelope
+
+    data = envelope()
+    rows = [{"function": "src/a.py::run", "file": "src/a.py", "line": 2, "column": 7,
+             "host": "other.example", "grade": "mentioned", "services": []}]
+    data["flows"][0]["addresses"] = rows
+    target = tmp_path / "saved.daodan"
+    project_file.create(target, name="shop", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(data), {}))
+    with closing(project_file.open_project(target)) as db:
+        restored = project_rows.to_envelope(db)
+    flow, = restored["flows"]
+    assert flow["addresses"] == rows
+    detail = app_view.flow(restored, flow["ref"])
+    assert detail["addresses"] == rows and len(detail["steps"]) == 2

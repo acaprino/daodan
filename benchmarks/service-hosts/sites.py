@@ -110,6 +110,46 @@ def test_candidate(tmp_path, number):
     print("I1 evidence", number, "pattern", direct, "flow", flow, "linked", linked, "nearby", nearby, "union", combined)
 
 
+@pytest.mark.parametrize("number", range(1, len(CASES) + 1))
+def test_flow_addresses(tmp_path, number):
+    from daodan.core import flows
+
+    case = CASES[number - 1]
+    manifest, matches = candidate(tmp_path, number)
+    assert len(matches) == 1
+    site = matches[0]
+    links = flows.cached_links(manifest, [])
+    addresses = [row for row in links.get("addresses", ()) if
+                 (row["file"], row["line"], row["column"]) == (site["file"], site["line"], site["column"])]
+    assert len(addresses) == 1
+    row = addresses[0]
+    expected = case.get("proof_hosts") or [case["host"]]
+    grade = "unanswered" if not row["host"] else "exact" if {row["host"]} == set(expected) else "wrong"
+    print("GRAPH", number, row["grade"], grade, "services", len(row["services"]))
+    assert grade != "wrong"
+    if case["basis"] == "literal":
+        assert grade == "exact" and row["grade"] == "mentioned"
+
+
+def test_replacement_coverage(tmp_path):
+    from daodan.core import flows
+
+    project = tmp_path / "input"
+    project.mkdir()
+    sample("literals", project)
+    manifest = tmp_path / "out/manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    premap.write(manifest)
+    result = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
+    assert "failed" not in result["find_entry_points"]
+    links = flows.cached_links(manifest, [])
+    actual = {(row["file"], row["line"]) for row in links.get("addresses", ())
+              if row["grade"] == "mentioned" and "telegram" in row["services"]}
+    print("PARITY", len(actual & EXPECTED), "of", len(EXPECTED),
+          "missing", sorted(EXPECTED - actual), "extra", sorted(actual - EXPECTED))
+    assert actual and not actual - EXPECTED
+
+
 @pytest.mark.parametrize("name", ["literals", *BASELINE])
 def test_scanner(tmp_path, name):
     project = tmp_path / "input"
