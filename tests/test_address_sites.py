@@ -122,7 +122,7 @@ def test_an_unlisted_directory_remains_visible_to_the_address_reader(tmp_path, m
 
     def refusing(path="."):
         if not isinstance(path, int) and Path(os.fsdecode(path)).name == "locked":
-            raise PermissionError("cannot list locked")
+            raise PermissionError(13, "Permission denied", os.fsdecode(path))
         return scandir(path)
 
     with monkeypatch.context() as patch:
