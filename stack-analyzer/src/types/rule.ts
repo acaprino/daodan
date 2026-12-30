@@ -44,7 +44,8 @@ export type Rule = {
   /** Absolute Python import names, case-sensitive. A prefix matches its submodules. */
   pythonImports?: string[];
   extensions?: string[];
-} & RuleFiles & RuleReader;
+} & RuleFiles &
+  RuleReader;
 
 /**
  * A file a reader opens: its name (`Cargo.lock`), the end of its name (`*.tf`) or of its path
