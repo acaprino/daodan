@@ -306,7 +306,10 @@ class FindEntryPoints(Step[Context]):
     AFTER_FAILURE = ("check_dependencies",)
     NAME, INPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot", "edges")
     OPTIONAL = ("stack", "snapshot", "edges")
-    PRODUCTS = {"entry_points": Product({"gaps": COUNT}, lambda r: {"gaps": r["gaps"]})}
+    PRODUCTS = {
+        "entry_points": Product({"gaps": COUNT}, lambda r: {"gaps": r["gaps"]}),
+        "address_sites": Product({"count": COUNT, "gaps": COUNT}, lambda r: r.get("address_sites")),
+    }
     DISCOVERY = True
     EXECUTES = "container"
     _SHARED_TASK_ENV = ("DAODAN_TASK", "DAODAN_PROFILE", "DAODAN_ENGINE")
@@ -324,7 +327,7 @@ class FindEntryPoints(Step[Context]):
 
     @staticmethod
     def run(context: Context) -> dict:
-        from daodan.core import entry_points
+        from daodan.core import address_sites, entry_points
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         _require_premap(context.manifest)
         bus, manifest = context.bus, context.manifest
@@ -335,7 +338,8 @@ class FindEntryPoints(Step[Context]):
 
         # on the pre-map, with `find_modules`'s runner; `write` binds the routes (`entry_points.bound`) once the snapshot is read
         found = entry_points.ensure(manifest, runner=context.runner, report=source)
-        for gap in (*found.get("gaps", ()), *found.get("declaration_gaps", ())):
+        addresses = address_sites.write(manifest, found["binding"]["inventory_digest"])
+        for gap in (*found.get("gaps", ()), *found.get("declaration_gaps", ()), *addresses["gaps"]):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindEntryPoints.NAME, gap=gap)
         if not context.fast_scan:
             from daodan.core import graph_consolidation
@@ -345,22 +349,25 @@ class FindEntryPoints(Step[Context]):
             except Exception as error:  # noqa: BLE001 - model shape classification never blocks entry discovery
                 bus.emit("log", "entry classification unavailable", step=FindEntryPoints.NAME, level="warning",
                          cause=type(error).__name__, remedy="check the configured profile and retry entry discovery")
-        return FindEntryPoints.summary(manifest, found)
+        return FindEntryPoints.summary(manifest, found, addresses)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh, with `run`'s runner (`entry_points.state`); else None."""
-        from daodan.core import entry_points, premap
+        from daodan.core import address_sites, entry_points, premap
         if entry_points.state(context.manifest, runner=context.runner)["state"] != "fresh":
             return None
         record = entry_points.read_record(context.manifest)
-        summary = FindEntryPoints.summary(context.manifest, record, cached_only=True)
+        addresses = address_sites.for_inventory(context.manifest, record["binding"]["inventory_digest"])
+        if not addresses:
+            return None
+        summary = FindEntryPoints.summary(context.manifest, record, addresses, cached_only=True)
         if summary is not None and context.runner is not None:
             premap.ask_again(record)
         return summary
 
     @staticmethod
-    def summary(manifest: Path, found: dict, *, cached_only: bool = False) -> dict | None:
+    def summary(manifest: Path, found: dict, addresses: dict, *, cached_only: bool = False) -> dict | None:
         """Only desktop projects with edges need the syntax cache before observation. Routes need neither."""
         from daodan.core import edge_store, entries, entry_points, flows
         from daodan.core.entry_points import desktop
@@ -370,7 +377,8 @@ class FindEntryPoints(Step[Context]):
             if entries._stored_rows(manifest, cached_only=cached_only) is None:
                 return None
         return {"entry_points": str(entry_points.path(manifest)),
-                "gaps": len(found["gaps"]) + len(found.get("declaration_gaps", ()))}
+                "address_sites": {"count": len(addresses["sites"]), "gaps": len(addresses["gaps"])},
+                "gaps": len(found["gaps"]) + len(found.get("declaration_gaps", ())) + len(addresses["gaps"])}
 
 
 def _runner(manifest: Path) -> CommandRunner:

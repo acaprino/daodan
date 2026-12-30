@@ -78,7 +78,7 @@ class _Inventory:
         header = self.headers.get(rel)
         return header.get("raw_hash") if header else None
 
-    def text(self, rel: str) -> str:
+    def text(self, rel: str, *, cache: bool = True) -> str:
         if rel not in self._text:
             expected = self.hash(rel)
             if not expected:
@@ -93,7 +93,10 @@ class _Inventory:
             _, data = read
             if hashlib.sha256(data).hexdigest() != expected:
                 raise StaleSource(f"source changed since the snapshot: {rel}; refresh the manifest")
-            self._text[rel] = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            text = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            if not cache:
+                return text
+            self._text[rel] = text
         return self._text[rel]
 
     def line_of(self, path: str, value: str) -> int | None:
