@@ -106,7 +106,7 @@ from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  #
 from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
-LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
+LINKS_SCHEMA = "daodan/flow-links/v5"  # address evidence is separate from call edges
 FLOW_SCHEMA = "daodan/flow/v1"
 INVESTIGATION_SCHEMA = "daodan/investigation/v1"  # not a trace: no `complete`, see `investigate`
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
@@ -1392,6 +1392,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
+        from daodan.core import address_links
+        addresses = address_links.collect(manifest, facts)
         from daodan.core import profile_flows
         declared_profiles = profile_flows.load_profiles(manifest)
         facts.env_constants = profile_flows.config_constants(declared_profiles)
@@ -1739,6 +1741,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         store_types["files"] = "filesystem"
     store_types.update({rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")})
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
+            **({"addresses": addresses} if addresses else {}),
             **({"passive": reports} if reports else {}),
             **({"environments": view["environments"]} if view.get("environments") else {}),
             **({"store_declarations": store_declarations} if store_declarations else {}),
@@ -1802,7 +1805,8 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "astro_templates.mjs",
                  SCRIPT_DIR / "entry_points" / "next_routes.mjs",
                  SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
-                 SCRIPT_DIR / "technologies.py",
+                 SCRIPT_DIR / "technologies.py", SCRIPT_DIR / "address_sites.py", SCRIPT_DIR / "address_links.py",
+                 SCRIPT_DIR / "egress_proxy.py", SCRIPT_DIR / "secret_mask.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
                  SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",
@@ -1818,13 +1822,14 @@ def _links_reader_digest() -> str:
 
 
 def _links_stamp(manifest: Path, *, premap=True) -> list:
-    from daodan.core import modules
+    from daodan.core import address_sites, modules, stack_recognition
     from daodan.core.store_graph import source_stamp
     edges = manifest.with_name("engine-edges.sqlite")
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
+    addresses = address_sites.path(manifest)
+    files += (addresses, stack_recognition._receipt(addresses.absolute()))
     if edges.is_file():
-        from daodan.core import stack_recognition
         stack = stack_recognition.path(manifest)
         files += (stack, stack_recognition._receipt(stack.absolute()))
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
@@ -2403,7 +2408,9 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
         if stopped_at is not None:
             break
     files, gaps = _reached_gaps(links, seen)
+    addresses = [row for row in links.get("addresses", ()) if row["function"] in seen]
     return {"schema": FLOW_SCHEMA, "start": start, "direction": direction,
+            **({"addresses": addresses} if addresses else {}),
             "nodes": sorted(seen), "edges": followed, "outside_boundary": outside, "gaps": gaps + barriers,
             "stopped": "budget" if stopped_at is not None else None,
             **({"stopped_at": stopped_at} if stopped_at is not None else {}),
