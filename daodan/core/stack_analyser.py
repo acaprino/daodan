@@ -250,13 +250,25 @@ def npm_aliases(requests: list[tuple[str, str]]) -> list[dict | None]:
         return targets
 
 
-def catalogue() -> list[dict]:
-    """The release's catalogue of rules (`--catalogue`), written to a file of the run's own folder. `Gap` as for `run`."""
+def _export(option: str):
     with _folder() as folder:
         output = folder / "catalogue.json"
         script, program = _installed(folder)  # no project: Node's install is the one of the empty run folder
-        answer = _answer(_start([str(program), HEAP_OPTION, str(script), "--catalogue", str(output)], folder), output)
-        if not isinstance(answer, list):
-            raise Gap("stack-analyser's catalogue is not a JSON array",
-                      "remove the release in Daodan's tool folder to install it again")
-        return answer
+        return _answer(_start([str(program), HEAP_OPTION, str(script), option, str(output)], folder), output)
+
+
+def catalogue() -> list[dict]:
+    """Only technology rules. An input to a reader is not itself a sign."""
+    answer = _export("--catalogue")
+    if not isinstance(answer, list):
+        raise Gap("stack-analyser's catalogue is not a JSON array",
+                  "remove the release in Daodan's tool folder to install it again")
+    return answer
+
+
+def inventory_catalogue() -> dict:
+    """Both the rules and the selectors of the shipped readers, without opening a project."""
+    answer = _export("--inventory")
+    if not isinstance(answer, dict):
+        raise Gap("stack-analyser's inventory is not a JSON object", "reinstall Daodan's stack-analyser")
+    return answer

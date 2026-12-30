@@ -1,5 +1,5 @@
 """What Stack Analyzer matches by a file's name, kept as data: `data/stack-analyzer-files.json`, written from the
-catalogue of rules the release Daodan ships prints (`--catalogue`), never by hand. The snapshot records the files it
+rules and reader selectors the release prints (`--inventory`), never by hand. The snapshot records the files it
 lists (`daodan.core.source_files.is_stack_file`): a rule that names a file the snapshot leaves out never fires, and
 nothing says so.
 
@@ -17,6 +17,20 @@ from . import register
 PATH = register.STACK_PATH
 SCHEMA = register.STACK_SCHEMA
 LISTS = ("files", "extensions", "folders")
+
+
+def selectors(catalogue: object) -> list[dict]:
+    """Use one format for file selectors. Reject a rules-only export before it can erase the readers."""
+    if not isinstance(catalogue, dict) or not isinstance(catalogue.get("rules"), list):
+        raise ValueError("use Stack Analyzer --inventory to include the reader inputs")
+    readers = catalogue.get("readers")
+    if (not isinstance(readers, dict) or not all(isinstance(readers.get(key), list) and readers[key]
+                                                for key in ("files", "extensions", "patterns"))
+            or not all(isinstance(s, str) and s for s in readers["files"] + readers["extensions"])
+            or not all(isinstance(p, dict) and isinstance(p.get("pattern"), str) and p["pattern"]
+                       and isinstance(p.get("flags", ""), str) for p in readers["patterns"])):
+        raise ValueError("invalid or missing Stack Analyzer reader inputs")
+    return [*catalogue["rules"], readers, *({"files": pattern} for pattern in readers["patterns"])]
 
 
 def names(rules: Iterable[dict]) -> dict:

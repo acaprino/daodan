@@ -538,6 +538,7 @@ test('exports inventory inputs separately from technology signs without reading 
 
   expect(code).toBe(0);
   expect(files).toStrictEqual(['inputs.json']);
+
   const inputs = JSON.parse(bytes!.toString('utf8')) as {
     rules: unknown[];
     readers: { files: string[]; patterns: { pattern: string; flags?: string }[] };
@@ -550,6 +551,7 @@ test('exports inventory inputs separately from technology signs without reading 
       new RegExp(pattern, flags).test('Dockerfile.dev')
     )
   ).toBe(true);
+
   const conflict = await runCatalogueCli(['--inventory', 'i', '--catalogue', 'c'], { inputs: {} });
 
   expect(conflict.code).toBe(1);

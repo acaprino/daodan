@@ -1,4 +1,4 @@
-import { extname } from 'node:path';
+import path from 'node:path';
 
 import { expect, test } from 'vitest';
 
@@ -8,7 +8,7 @@ test('exports the selectors of readers that open files without a file rule', () 
   const { files, extensions, patterns } = readerInputs();
   const accepts = (name: string): boolean =>
     files.includes(name) ||
-    extensions.includes(extname(name)) ||
+    extensions.includes(path.extname(name)) ||
     patterns.some((pattern) => pattern.test(name));
 
   for (const name of [

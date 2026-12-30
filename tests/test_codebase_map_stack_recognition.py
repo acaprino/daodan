@@ -806,8 +806,7 @@ SAMPLES = {
     r"^cypress\.config\.(?:[cm]?[jt]s)$": "cypress.config.mts",
     r"^tsconfig(?:\.[\w-]+)*\.json$": "tsconfig.app.json",
 }
-# The folders a rule of the release names. A folder is no file of the snapshot: its evidence is counted in the gap
-# `evidence_outside_snapshot`, and the walk does not enter the dot folders outside `READ_DOT_DIRECTORIES`.
+# A folder can reach the scanner without being a file on which the snapshot can place evidence.
 FOLDERS = {".builds", ".circleci", ".github", ".jekyll-cache", ".jenkins", ".lego", ".meteor", ".nango", ".sonarlint",
            ".storybook", ".teamcity", ".terraform", ".vercel", ".vitepress", ".vuepress", "concourse-ci"}
 
@@ -823,13 +822,16 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
              if not is_inventory_path(Path("shop/src") / f"orders{suffix}")]
     assert lost == []
     # a new expression of the release needs its sample here, and the sample is a file the snapshot records
-    assert {pattern.pattern for pattern in register.STACK_PATTERNS} == set(SAMPLES)
+    assert set(SAMPLES) <= {pattern.pattern for pattern in register.STACK_PATTERNS}
     # The walk reaches every sample: a dot folder an expression names is one the walk enters (`.codesandbox`).
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
+    examples = [*SAMPLES.values(), *READER_FILES, "requirements/.txt", ".env.local.example", ".gemspec",
+                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS"]
     for pattern in register.STACK_PATTERNS:
-        sample = SAMPLES[pattern.pattern]
-        assert pattern.search(sample) and is_stack_file(Path("/work/shop") / sample), sample
+        assert any(pattern.search(sample) for sample in examples), pattern
+    for sample in examples:
+        assert is_stack_file(Path("/work/shop") / sample), sample
     # a name is whole and a suffix keeps its case, as the release compares them; a kind nobody names stays out
     for name in ("shop/my-nginx.conf", "shop/nginx.conf.bak", "shop/src/Orders.HS", "shop/.hs", "shop/photo.heic",
                  "shop/dependabot.yml.orig"):
@@ -908,6 +910,8 @@ def test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other():
     The folders are these (docs/backlog.md says what would settle them); a release that names another fails here."""
 
     assert register.STACK_FOLDERS == FOLDERS
+    assert {name for name in FOLDERS if name.startswith(".")} <= register.READ_DOT_DIRECTORIES
+    assert not {".git", ".daodan"} & register.READ_DOT_DIRECTORIES
     found, gaps = stack_recognition.found(component(evidence("circleci", "file", ".circleci", "/.circleci")),
                                           registry({"id": "circleci", "name": "CircleCI", "kind": "service"}),
                                           {".circleci/config.yml"}, ())
@@ -958,23 +962,32 @@ def test_the_scanner_command_writes_the_file_names_and_compares_them(tmp_path, m
     data = tmp_path / "stack-analyzer-files.json"
     monkeypatch.setattr(scanner, "PATH", data)
     catalogue = tmp_path / "catalogue.json"
-    catalogue.write_text(json.dumps(RULES), encoding="utf-8")
+    readers = {"files": ["Gemfile.lock"], "extensions": [".m"], "patterns": [{"pattern": r"\.tmpl$"}]}
+    export = {"rules": RULES, "readers": readers}
+    expected = scanner.names([*RULES, readers, {"files": readers["patterns"][0]}])
+    catalogue.write_text(json.dumps(export), encoding="utf-8")
     assert format_catalog.main(["scanner", "--catalogue", str(catalogue)]) == 0
     assert capsys.readouterr().out.strip() == "stack-analyzer-files.json: holds"
-    assert json.loads(data.read_text(encoding="utf-8")) == scanner.names(RULES)
+    assert json.loads(data.read_text(encoding="utf-8")) == expected
 
-    catalogue.write_text(json.dumps([*RULES, RAKE]), encoding="utf-8")
+    catalogue.write_text(json.dumps({**export, "rules": [*RULES, RAKE]}), encoding="utf-8")
     assert format_catalog.main(["scanner", "--check", "--catalogue", str(catalogue)]) == 1
     assert "Rakefile" in capsys.readouterr().err
-    assert json.loads(data.read_text(encoding="utf-8")) == scanner.names(RULES)  # `--check` writes nothing
+    assert json.loads(data.read_text(encoding="utf-8")) == expected  # `--check` writes nothing
 
-    assert format_catalog.main(["scanner", "--check"], rules=lambda: RULES) == 0  # `daodan formats scanner` asks the release
+    assert format_catalog.main(["scanner", "--check"], rules=lambda: export) == 0
+    changed = {**export, "readers": {**readers, "files": ["gems.locked"]}}
+    assert format_catalog.main(["scanner", "--check"], rules=lambda: changed) == 1
+    assert "gems.locked" in capsys.readouterr().err
+    for broken in (RULES, {"rules": RULES}, {**export, "readers": {**readers, "patterns": [{"pattern": "("}]}}):
+        assert format_catalog.main(["scanner"], rules=lambda: broken) == 1
+        assert json.loads(data.read_text(encoding="utf-8")) == expected
 
     def no_release():
         raise ValueError("stack_analyser_missing: install Node")
     assert format_catalog.main(["scanner"], rules=no_release) == 1
     assert "stack_analyser_missing" in capsys.readouterr().err
-    assert json.loads(data.read_text(encoding="utf-8")) == scanner.names(RULES)
+    assert json.loads(data.read_text(encoding="utf-8")) == expected
     catalogue.write_text("{", encoding="utf-8")
     assert format_catalog.main(["scanner", "--catalogue", str(catalogue)]) == 1
     with pytest.raises(SystemExit):  # the standalone package has no release to ask
@@ -991,7 +1004,7 @@ def test_the_file_names_of_the_scanner_are_part_of_the_parser_fingerprint(tmp_pa
 
 def test_the_data_of_the_file_names_is_the_catalogue_of_the_release(real_stack):
 
-    assert scanner.check(rules=stack_analyser.catalogue()) == []
+    assert scanner.check(rules=scanner.selectors(stack_analyser.inventory_catalogue())) == []
 
 
 def test_the_real_tool_finds_the_technology_of_every_file_its_rules_name(real_stack, tmp_path):

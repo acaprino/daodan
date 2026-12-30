@@ -43,9 +43,7 @@ DEPENDENCY_DIRECTORIES = frozenset(_register["dependency_directories"])
 # (mise's `.config/mise/config.toml`, `premap.task_commands`), `.mise` (`.mise/config.toml`, `command_nodes.MISEFILES`),
 # `.devcontainer` (`premap.devcontainer`), `.mvn`, and `.codesandbox` (Stack Analyzer's rule reads `.codesandbox/ci.json`:
 # a dot folder a file-name expression of the release names is read, `tests/test_codebase_map_stack_recognition.py`).
-# Every other dot directory (`.git`, `.daodan`, caches,
-# environments, tools' output) stays out.
-READ_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])
+CONFIG_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])
 
 # What the Stack Analyzer release Daodan ships matches by a file's name alone: `data/stack-analyzer-files.json`, written
 # by `daodan formats scanner` from the catalogue the release prints, never by hand. The snapshot records these files
@@ -72,4 +70,7 @@ if _stack.get("schema") != STACK_SCHEMA:
 STACK_FILES = frozenset(_stack["files"])  # a file with this exact name, in any folder
 STACK_EXTENSIONS = frozenset(_stack["extensions"])  # a file whose last suffix, or last two, is one of these: case counts
 STACK_PATTERNS: tuple[re.Pattern, ...] = tuple(stack_pattern(entry) for entry in _stack["patterns"])
-STACK_FOLDERS = frozenset(_stack["folders"])  # folders a rule names: no file is recorded for them
+STACK_FOLDERS = frozenset(_stack["folders"])
+# A folder rule needs a visible descendant, but doesn't make that folder shared build configuration.
+READ_DOT_DIRECTORIES = CONFIG_DOT_DIRECTORIES | frozenset(
+    name for name in STACK_FOLDERS if name.startswith(".") and name.casefold() not in {".git", ".daodan"})

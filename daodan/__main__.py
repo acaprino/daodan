@@ -35,11 +35,11 @@ def main(argv: list[str] | None = None) -> None:
         from daodan.core import languages  # binds Daodan's sha256-pinned tree-sitter loader on header.PARSER
         from daodan.formats import catalog
 
-        def rules() -> list[dict]:
+        def rules() -> dict:
             """The catalogue of the Stack Analyzer release Daodan ships, for `daodan formats scanner`."""
             from daodan.core import container, stack_analyser
             try:
-                return stack_analyser.catalogue()
+                return stack_analyser.inventory_catalogue()
             except container.Gap as gap:
                 raise ValueError(f"{gap.cause}: {gap.remedy}") from gap
 

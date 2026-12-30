@@ -142,7 +142,7 @@ const analysisOptions = {
 program
   .name(pkg.name)
   .description('CLI to extract metadata from repository')
-  .argument('[path]', 'repository to analyze, omitted for --catalogue, --inventory and --npm-aliases')
+  .argument('[path]', 'repository to analyze, omitted for standalone exports and --npm-aliases')
   .option('--inventory <FILE>', 'write the rules and reader file selectors without a project')
   .option('--npm-aliases <FILE>', 'parse [name, spec] pairs without scanning a project')
   .option(
@@ -199,7 +199,7 @@ program
             : []),
           ...Object.entries(analysisOptions)
             .filter(([name]) => program.getOptionValueSource(name) === 'cli')
-            .map(([, flag]) => flag),
+            .map(([, option]) => option),
         ];
         if (given.length > 0) {
           fail(
@@ -212,9 +212,8 @@ program
         const file = path.resolve(pathAtExecution, target);
         const entries = catalogue(registeredRules);
         const { files, extensions, patterns } = readerInputs();
-        const data = options.inventory
-          ? { rules: entries, readers: { files, extensions, patterns: patterns.map(patternOf) } }
-          : entries;
+        const readers = { files, extensions, patterns: patterns.map((p) => patternOf(p)) };
+        const data = options.inventory ? { rules: entries, readers } : entries;
 
         try {
           await writeAtomically(file, JSON.stringify(data, undefined, 2));

@@ -238,7 +238,7 @@ def check(value: object | None = None, *, supported: Iterable[str] | None = None
 
 
 def main(argv: list[str] | None = None, *, supported: Iterable[str] | None = None,
-         prog: str = "python -m daodan.formats", rules: Callable[[], list[dict]] | None = None) -> int:
+         prog: str = "python -m daodan.formats", rules: Callable[[], dict] | None = None) -> int:
     """`rules` gives the catalogue of the Stack Analyzer release when `scanner` is not handed its file."""
     from . import scanner as stack
 
@@ -248,17 +248,22 @@ def main(argv: list[str] | None = None, *, supported: Iterable[str] | None = Non
     build.add_argument("--gem", type=Path, help="Local github-linguist .gem archive (verified by sha256)")
     commands.add_parser("check", help="Check consistency of file-formats.json, linguist-catalog.json and language rules")
     scanner = commands.add_parser("scanner", help="Rewrite data/stack-analyzer-files.json from Stack Analyzer's catalogue")
-    scanner.add_argument("--catalogue", type=Path, help="The file the release wrote with `--catalogue`")
+    scanner.add_argument("--catalogue", type=Path, help="The file the release wrote with `--inventory`")
     scanner.add_argument("--check", action="store_true", help="Compare the data with the catalogue and write nothing")
     args = parser.parse_args(argv)
     if args.command == "scanner":
         if args.catalogue is None and rules is None:
-            parser.error("scanner needs --catalogue FILE, the file the release wrote with `--catalogue`")
+            parser.error("scanner needs --catalogue FILE, the file the release wrote with `--inventory`")
         try:
             catalogue = json.loads(args.catalogue.read_text(encoding="utf-8")) if args.catalogue else rules()
-            if not args.check:
-                _write_atomic(stack.PATH, stack.text(stack.names(catalogue)))
-            problems = stack.check(rules=catalogue)
+            selectors = stack.selectors(catalogue)
+            if args.check:
+                problems = stack.check(rules=selectors)
+            else:
+                data = stack.names(selectors)
+                problems = stack.check(data)
+                if not problems:
+                    _write_atomic(stack.PATH, stack.text(data))
         except (OSError, ValueError) as error:  # an unreadable file, a catalogue that is not one, no release to ask
             problems = [f"{stack.PATH.name}: {error}"]
         print("\n".join(problems) or f"{stack.PATH.name}: holds", file=sys.stderr if problems else sys.stdout)

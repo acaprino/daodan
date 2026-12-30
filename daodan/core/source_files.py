@@ -61,13 +61,12 @@ STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
 
 def is_stack_file(path: PurePath) -> bool:
-    """A file a rule of the Stack Analyzer release matches by its name: one of the release's file names, a last suffix
+    """A file a rule or reader of Stack Analyzer selects by name: one of the release's file names, a last suffix
     or a compound one (`.rs.in`) among its extensions, with their case as the release compares them, or one of its
     file-name expressions. The release tests some expressions on the path from the project's root, which is not known
     here: an expression is tried on the name and on every trailing part of the path, so the answer can be yes for a
     file the rule then does not match, never no for one it does. The names are data written from the release's own
-    catalogue (`daodan.formats.scanner`): a list of Daodan's would leave out a file the release reads, and the rule
-    that names it would never fire."""
+    inventory export (`daodan.formats.scanner`). A reader may need the file without treating its name as evidence."""
     name = path.name
     stem, suffix = posixpath.splitext(name)
     if name in file_formats.STACK_FILES or suffix and (
