@@ -464,6 +464,9 @@ did not see them. Run the tests again to refresh them.
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
 | `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host: at port 443 where its name leads to no public address, at port 80 for a plain HTTP request that is not an apt archive's file | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
+| `contact_limit` | egress | `daodan/core/egress.py` | the [proxy](../architecture/services/container-and-egress.md#wire-protocol) stopped reporting further contacts | |
+| `contact_private` | egress | `daodan/core/egress.py` | contact destination invalid or withheld by the secret check | |
+| `contact_phase_unknown` | egress | `daodan/core/egress.py` | a contact cannot be assigned to a specific phase | |
 | `download_size_unknown` | plan | `daodan/core/pipeline/plan.py` | no source gives a run's download size in advance | |
 | `no-analyzer`, `no-observer` | plan | `daodan/core/pipeline/plan.py` | a language with files and no analyzer, or no observer | |
 | `output_withheld` | secrets | `daodan/core/container.py` | Daodan withheld a result it could not verify or safely redact | |

@@ -31,7 +31,8 @@ and declaration locations where the snapshot supplies them. The reader never eva
 Identical literals on the same line of one function count once. The same text at another site remains evidence.
 
 **Example.** A payment URL includes a user name, password and a query. The reader omits these parts and the
-fragment. If the secret check flags the line, the record keeps the location and withholds the pattern.
+fragment. If the secret check flags the line or the user name is computed, the record keeps the location and
+withholds the pattern. [Graph assembly](08-assemble-graph.md#static-addresses) keeps that site unresolved.
 
 **Example.** The shop has a `POST /pay` route and more address data than the record can hold. The route and
 its handler remain available. The address record reports `address_record_too_large` and contains no partial

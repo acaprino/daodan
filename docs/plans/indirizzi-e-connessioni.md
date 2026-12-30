@@ -1,6 +1,9 @@
 # Piano di implementazione di indirizzi e connessioni
 
-**Stato al 30 dicembre 2026** · I1 ha trovato tutte le 20 righe etichettate. Le misure ancora aperte di I0 restano da fare.
+**Stato al 30 dicembre 2026** · I1 ha trovato tutte le 20 righe etichettate. Il grafo statico recupera
+16 insiemi di host esatti senza indice. Applicando SCIP ai quattro casi rimasti si arriva a 17
+([caso 13](https://github.com/acaprino/daodan/actions/runs/52856615070), `8b89afacc`).
+Restano aperte le misure di I0, la revisione IA e la correlazione a runtime.
 Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
 **Prerequisito Kiri verificato.** Due progetti si autenticano leggendo il file autorizzato. Se stampano
 l'URL, nel log resta `[.env:DATABASE_URL]`. I0 ha misurato quali righe del sorgente dare al modello.
@@ -8,8 +11,12 @@ L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-st
 resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 
 **Cosa si può usare oggi.** Oltre agli host e agli indizi del riconoscitore letti da `stack_recognition._signs`,
-`find_entry_points` registra le stringhe candidate in `address-sites.json`. Un sito indica dove compare un
-indirizzo. La destinazione calcolata a runtime e la connessione effettiva restano da dimostrare.
+`find_entry_points` registra le stringhe candidate in `address-sites.json`. Al passo 8, `flows` usa le
+dichiarazioni dimostrate, compreso l'eventuale indice del passo 5. Il passo 3 resta attivo perché il nuovo
+lettore copre [12 riferimenti sintetici su 23](../../benchmarks/service-hosts/README.md#does-the-flow-graph-retain-the-evidence).
+
+**Esempio.** Nel negozio, `paga` prepara un indirizzo e lo restituisce. Il flusso mostra la destinazione
+e la dichiarazione che la determina. Nessun arco afferma che `paga` si sia connessa a quel servizio.
 
 **Obiettivo.** Collegare la funzione all'indirizzo che chiama, distinguendo ciò che è scritto, dedotto e osservato.
 La scansione con Tree-sitter raccoglie i siti. Il modello indica la destinazione e la fonte delle parti mancanti.
@@ -183,6 +190,13 @@ nelle righe citate viene scartata.
 
 ## I3 · Unire lo schema del sito a un fatto intero
 
+**Parte deterministica già verificata.** La [misura del grafo](../../benchmarks/service-hosts/README.md#does-the-flow-graph-retain-the-evidence)
+in `0716f611a` e `7bb7003d3` ha recuperato 5 host scritti e 11 dedotti, senza attribuzioni errate
+sulle righe etichettate. In `8b89afacc` la [prova sulle chiavi e sui wrapper](https://github.com/acaprino/daodan/actions/runs/52856618723)
+conserva la chiave e la posizione di una lettura standard riconosciuta dall'indice, senza leggere il valore privato.
+Il confronto col registro richiede un host intero. Restano da verificare la selezione per profilo e il giudizio
+sulle rotte.
+
 - [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).
   Vince la destinazione più letterale. Un pareggio è un arco incerto con i candidati.
@@ -191,8 +205,11 @@ nelle righe citate viene scartata.
 - [ ] Per `configuration`, conservare la chiave e la sua provenienza fino all'unione con la corsa in I6.
   `commands.env_values` contiene solo i valori inseriti dalla persona. In `tests/test_codebase_map_flows_http_static.py`
   provare che la scansione dei siti lascia la chiave irrisolta senza leggere file privati.
-- [ ] Un sito con l'host non scritto entra nel grafo come indirizzo non risolto, attaccato alla sua funzione.
-- [ ] `LINKS_SCHEMA` cambia: `flow-links.json` si ricalcola (`flows.cached_links`).
+- [x] Un sito con host sconosciuto resta sulla funzione univoca, senza un arco di chiamata.
+  [Prova su ingressi variabili](https://github.com/acaprino/daodan/actions/runs/52855502208) in `815249861`
+  e [funzioni omonime](https://github.com/acaprino/daodan/actions/runs/52856214763) in `7bb7003d3`.
+- [x] `LINKS_SCHEMA` v5 in `815249861` tiene conto del record e della ricevuta.
+  [Prova di invalidazione](https://github.com/acaprino/daodan/actions/runs/52855502208).
 - [ ] Decidere con una misura che cosa diventa `http-clients.json` e la prova dei wrapper (`http_wrappers.py`):
   confronto degli archi sulle fixture `tests/fixtures/http-wrapper` e `http-wrapper-python`.
 
@@ -217,6 +234,13 @@ dà un indirizzo non risolto sulla funzione giusta e nessun servizio inventato. 
 memoria di Node sulla fixture a grammatiche miste (3,26 GiB nella misura del 13 dicembre) è rimisurata e scritta.
 
 ## I5 · Osservare le connessioni e chi le apre
+
+**Verifica parziale.** In `815249861` la [prova del proxy](https://github.com/acaprino/daodan/actions/runs/52855502208)
+mostra due trasporti aperti verso lo stesso host. In `7e33b5df0` il risultato del container distingue
+la build dell'immagine dalla fase ignota quando il proxy è condiviso. La [prova della mascheratura](https://github.com/acaprino/daodan/actions/runs/52856738962)
+in `31a6eb5be` è passata nella corsa che ha rilevato un errore nella fixture delle rotte. Nessuna di queste
+prove attribuisce il contatto al codice dell'applicazione. La [prova isolata della rotta](https://github.com/acaprino/daodan/actions/runs/52856917097)
+è passata in `b29a5886d` mantenendo gli stessi lettori di ingresso nelle due scansioni.
 
 Il proxy registra le connessioni di tutte le corse di Kiri. `run_and_observe` scrive nel suo record (`observed`)
 le chiamate attribuibili al codice senza rifare la scansione. La misura di I0 decide per ciascun runtime se
@@ -245,6 +269,10 @@ Per i runtime ammessi, proxy e registratore concordano sull'host e ogni chiamata
 Per una chiamata dentro un pacchetto è la riga del progetto che chiama il pacchetto.
 
 ## I6 · Correlare e consegnare
+
+La [riapertura del flusso](https://github.com/acaprino/daodan/actions/runs/52855975334) in `bce1ed09f`
+conserva l'indirizzo statico nel file `.daodan` e nell'API dell'App. La prova non copre la visualizzazione
+nella finestra né la correlazione di una connessione con la riga del sorgente.
 
 - [ ] In `tests/test_codebase_map_flows_observed.py` provare due moduli con la stessa chiave e un URL con
   credenziali. In `flows.link_facts` unire la chiave di I3 al solo host divulgabile della corsa, a parità di

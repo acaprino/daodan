@@ -223,6 +223,12 @@ over `/etc/resolv.conf` (declared limit: a step rewriting `/etc/resolv.conf` fai
 | Port 3128 (`CONNECT <host>:443`) | reserved exclusively for Daodan's passive OWASP ZAP route |
 | Any other port, SSH, UDP/QUIC, literal IP, TLS without SNI | no route; fails silently and never prompts |
 | Upstream `OSError` on an allowed host | logged as `@@daodan-unreached` (`MARK_UNREACHED`), **never** `@@daodan-refused` (#225), preventing false `host_denied` and Node seed cache invalidation |
+| Upstream socket established | [One contact per connection](../architecture/services/container-and-egress.md#wire-protocol), without an application call site |
+
+**Example.** A Python indexer needs a public download. If Kiri asks for the host and preparation stops
+pending an answer, the result is an unmeasured site. In the [index comparison](../../benchmarks/service-hosts/README.md#can-step-5-resolve-the-four-remaining-sites)
+the analysis answers once for public requests, records each decision and forgets it on exit.
+Keep the product's list of preapproved hosts unchanged.
 
 **Problems met.**
 

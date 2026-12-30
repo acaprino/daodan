@@ -29,6 +29,29 @@ pass report and this step returned, `pipeline._run` adds `assembly`, `module_gra
 (true only for the state `ready`) and `pipeline_complete: true` to `engine-report.json`, a `failed` verdict
 included.
 
+### Static addresses
+
+**Example.** A shop builds `https://{host}/orders/{order.id}` in its payment function. A unique binding gives
+`host` the value `pay.example`. The flow shows the inferred host and the line of its declaration even though
+the order is unknown. The address adds no call step.
+
+**Example.** The shop reads the host from an environment variable. If an index identifies the standard
+library reader and the key is a public literal, the flow can show the key and its source line. The address
+remains unresolved even if the analysis machine defines that variable.
+
+[`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
+[Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
+`flow-links.json` v5 keeps a separate `addresses` list. A row holds the site, the unique enclosing function
+when available, the host or null, the grade and any exact registry matches. A fixed host is `mentioned`.
+An `inferred` host requires a unique literal binding for every variable in the authority. Missing proof,
+an invalid authority or withheld text leaves `unresolved`. Module-level sites and ambiguous functions
+stay in the list without contributing to function traces.
+
+Only functions reached by the trace contribute addresses to the flow. The App flow API and saved
+`.daodan` keep those rows. MCP limits the rows and reports the total as `address_count`.
+An address alone cannot establish that the service was used, identify an internal route or confirm a
+network connection. The HTTP client and wrapper readers retain responsibility for route edges.
+
 ### Contract departures
 
 - **An input the step does not declare.** `AssembleGraph.INPUTS` does not name `premap`; `flows.link_facts` reads

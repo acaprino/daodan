@@ -61,7 +61,7 @@ order, not the identity. The plan is not a step ([The plan](#the-plan)).
 | 5 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
 | 6 | `find_entry_points` | Where a user or a request enters and where code mentions an address | `inventory`, `stack`, `premap`, `snapshot`, optional `edges` | `entry-points.json` for bound routes and pages, `entry-candidates.json` for desktop handlers, [`address-sites.json`](../architecture/steps/06-find-entry-points.md#candidate-addresses) for static candidates | Container for framework tools, no execution for candidate addresses |
 | 7 | `run_and_observe` | What is really called | `snapshot`, `premap`, `technologies`, `modules`, `entry_points`, `edges` | `commands-box.json`, the offered commands, the observed edges, the controls pressed with the functions they started | Container |
-| 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
+| 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | Static links, [address evidence](../architecture/steps/08-assemble-graph.md#static-addresses) separate from call edges, gaps and the event `graph.ready` or `graph.failed` | No |
 | 9 | `check_dependencies` | Dependency security | `snapshot`, `premap`, `technologies`, current `edges` when available, local catalog | `security.json` and the security summary in the journal | No |
 
 The «Runs project code» column is the step's `EXECUTES`: `no`, or `container` for Daodan's container

@@ -36,7 +36,7 @@ on:
         type: boolean
         default: false
       sites:
-        description: I1 only (unit, unit:<pytest -k filter>, registry, all, or a case such as test_candidate[8]).
+        description: Static addresses (unit, unit:<pytest -k filter>, registry, all, or comma-separated pytest cases).
         required: false
         type: string
 
