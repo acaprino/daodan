@@ -64,12 +64,11 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -q pytest pytest-cov "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
       - name: Test inventory and scanner together
+        env:
+          DAODAN_CI_PACKAGES_SMOKE: '1'  # real_stack takes both executables from Daodan's verified installation
         run: |
-          DAODAN_STACK_ANALYSER="$(python -c 'from daodan.core.stack_analyser import cli; print(cli())')"
-          NODE_DIR="$(python -c 'from pathlib import Path; from daodan.core.stack_analyser import node; print(node(Path.cwd()).parent)')"
-          export DAODAN_STACK_ANALYSER PATH="$NODE_DIR:$PATH"
-          node --version
           python -m daodan formats scanner --check
+          python -c 'from pathlib import Path; import subprocess; from daodan.core.stack_analyser import node; subprocess.run([node(Path.cwd()), "--version"], check=True)'
           python -B -m pytest -q -rs --tb=short tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py \
             tests/test_codebase_map_file_formats.py tests/test_codebase_map_premap_dockerfile.py \
             --cov=daodan.formats.scanner --cov=daodan.core.source_files --cov-report=term-missing
