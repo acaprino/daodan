@@ -19,12 +19,18 @@ def path(manifest: Path) -> Path:
     return manifest.with_name("address-sites.json")
 
 
+def _reader_digest() -> str:
+    # A cached gap can become obsolete even when no file in the snapshot changed.
+    return _digest([entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
+                    secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES])
+
+
 def for_inventory(manifest: Path, digest: str) -> dict:
     """A receipt alone cannot certify a later reading of the same inventory."""
     record = stack_recognition.verified_record(path(manifest), SCHEMA)
     if (digest and record.get("inventory_digest") == digest
             and record.get("snapshot_stamp") == premap._snapshot_stamp(manifest)
-            and record.get("queries") == _digest(entries.QUERIES["strings"])):
+            and record.get("reader_digest") == _reader_digest()):
         return record
     return {}
 
@@ -148,12 +154,13 @@ def _scan(inventory: _Inventory, facts: flows.Facts, record: dict) -> None:
 def write(manifest: Path, digest: str) -> dict:
     stamp = premap._snapshot_stamp(manifest)
     record = {"schema": SCHEMA, "inventory_digest": digest, "snapshot_stamp": stamp,
-              "queries": _digest(entries.QUERIES["strings"]), "sites": [], "gaps": []}
+              "reader_digest": _reader_digest(), "sites": [], "gaps": []}
     with open_snapshot(manifest) as store, ExitStack() as stack:
         inventory = _Inventory(store)
         if inventory.digest != digest:
             raise ValueError("inventory changed before reading addresses")
-        record["gaps"].extend(g for g in store.get("gaps", ()) if g["kind"] in ("file_unreadable", "file_too_large"))
+        unread = {"file_unreadable", "file_too_large", "file_name_not_utf8", "directory_unreadable"}
+        record["gaps"].extend(g for g in store.get("gaps", ()) if g["kind"] in unread)
         if store.get("reading") == "not-started":
             record["gaps"].append({"kind": "address_snapshot_missing", "detail": "read the snapshot for address sites"})
         else:

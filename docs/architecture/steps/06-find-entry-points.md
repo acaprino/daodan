@@ -21,7 +21,8 @@ string even if the registry has no matching service. The local record gives the 
 pattern `https://${}.example.org/orders`. A candidate alone proves no connection.
 
 **Example.** The shop also sets its payment address in `.env` and `settings.yaml`. The candidate reader reports
-the files it cannot read without copying their values. Step 3 still reports the mentions its own reader finds.
+the files it cannot read without copying their values. If a folder cannot be listed, the gap names the folder.
+Step 3 still reports the mentions its own reader finds.
 
 [`address_sites.py`](../../../daodan/core/address_sites.py) reads only files of the snapshot, verifying the
 bytes against the inventory. It uses the `strings` queries of [the entry readers](../../../daodan/data/entry-queries.json).
@@ -32,8 +33,17 @@ Identical literals on the same line of one function count once. The same text at
 **Example.** A payment URL includes a user name, password and a query. The reader omits these parts and the
 fragment. If the secret check flags the line, the record keeps the location and withholds the pattern.
 
+**Example.** The shop has a `POST /pay` route and more address data than the record can hold. The route and
+its handler remain available. The address record reports `address_record_too_large` and contains no partial
+list. If the limit increases, Daodan reads the candidates again.
+
+**Example.** After a Daodan update, the resolver that linked a variable to its declaration has changed.
+Daodan asks for a fresh snapshot before reusing those links. Routes remain available.
+
 The local record is `address-sites.json` beside the manifest. Its receipt, inventory digest, snapshot stamp
-and queries must still match on reuse. The `address_sites` product exposes only the candidate and gap counts.
+and reader digest must still match on reuse. The reader digest covers the grammar mapping, string queries,
+resolver version, secret mask schema and record size limit (64 MiB).
+The `address_sites` product exposes only the candidate and gap counts.
 Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points).
 The [benchmark](../../../benchmarks/service-hosts/README.md#i1-candidate-sites) checks the new sites and the
 existing scanner separately.
@@ -45,6 +55,7 @@ existing scanner separately.
 | **Step ID** | `find_entry_points` (`FindEntryPoints` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (the registry ids and imports Step 3 found), `premap` (toolchains, packages, units, starts, services, workflow triggers, declared entries, gaps and refused restores), `snapshot` (for the binding), optional `edges` for desktop arguments |
 | **Desktop cache** | `entry-candidates.json` beside the manifest. The cache key includes the edge store, the stack record and its receipt. A cache miss repeats the reading independently of the route tools. |
+| **Address output** | `address-sites.json` (`daodan/address-sites/v1`) beside the manifest holds the candidate sites, gaps and evidence for reuse. |
 | **Writes** | `entry-points.json` (`daodan/entry-points/v1`) beside the manifest: `binding`, `inputs_digest`, `sources` (one status per source), `noir_entries` (present when Noir ran, even with no row), `framework_entries` (present only when a framework source stated rows), `tool_versions` (present only when a source states the versions of its tool, today Next.js), `declared_entries`, `declaration_gaps`, `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`): Noir and the frameworks' tools. See [Run the analysed project's code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md) |
 | **Failure** | An unreadable snapshot or a missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` even with cached entries. A source exception becomes a gap. Other failures allow the analysis to continue without routes. |
