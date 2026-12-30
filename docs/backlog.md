@@ -236,9 +236,9 @@ giorno sulla release `1.27.6-daodan.32`.
   catalogo, 41 host in tutto: Stripe e Sentry non ne hanno. E il lettore
   (`stack-analyzer/src/rules/spec/hosts/index.ts`) cerca indirizzi solo nei sorgenti di 23 estensioni, nei modelli di
   `.env`, nei `.json` e negli `.yaml`, e solo se iniziano con `http://` o `https://`: non in `.toml`, `.ini`,
-  `.properties`, `.xml`, `nginx.conf`, `.tf` o in uno script di shell. Il lavoro è nel
-  [piano degli indirizzi](plans/indirizzi-e-connessioni.md); il primo passo è un test con la release che scrive lo
-  stesso indirizzo in ognuno di questi file.
+  `.properties`, `.xml`, `nginx.conf`, `.tf` o in uno script di shell. Questi limiti non si correggono nello scanner:
+  il [piano degli indirizzi](plans/indirizzi-e-connessioni.md) porta la ricerca in Daodan (I1) e toglie gli host dal
+  riconoscitore (I4). I file di configurazione senza lettore restano lì una lacuna dichiarata finché non ne hanno uno.
 
 ## Fermo o ritirato: non si rifà
 
