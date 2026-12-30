@@ -85,6 +85,29 @@ const base = "custom://";
     assert base["pattern"] == "custom://"
 
 
+def test_short_credentials_are_withheld_even_when_a_driver_writes_them_in_the_path(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"shop.js": 'const db = "jdbc:sqlserver://db;password=q7;";'})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert "password=q7" not in json.dumps(record)
+    assert record["sites"][0]["pattern"] is None
+
+
+def test_a_failed_secret_check_is_a_gap_without_the_text(tmp_path, monkeypatch):
+    from daodan.core import secret_mask
+
+    _, manifest = manifest_of(tmp_path, {"shop.js": 'const db = "https://canary.example.org";'})
+    premap.write(manifest)
+
+    def unavailable(*args):
+        raise ValueError("canary")
+
+    monkeypatch.setattr(secret_mask, "mask_prompt", unavailable)
+    record = discover(manifest)
+    assert not record["sites"] and "canary" not in json.dumps(record)
+    assert "protect" in record["gaps"][0]["detail"]
+
+
 def test_an_inventory_gap_remains_visible_even_without_a_file_header(tmp_path, monkeypatch):
     monkeypatch.setattr(file_inventory, "MAX_FILE_BYTES", 64)
     _, manifest = manifest_of(tmp_path, {"large.py": "#" * 65, "read.py": "x = 0"})
