@@ -684,7 +684,8 @@ class Facts:
                 else:
                     self._map_values[(holder, key_lit)].append((home, rhs))
 
-    def _env_call_literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+    def env_read(self, node, tree: Tree) -> tuple | None:
+        """The indexed standard-library call and its key expression, without reading any value or default."""
         from daodan.core import entries, protocol_stores
 
         callee = node.child_by_field_name("function") or (
@@ -696,7 +697,7 @@ class Facts:
         if not refs or any(edge_view.uncertainty(ref) for ref in refs):
             return None
         specs = [protocol_stores.env_reader(ref) for ref in refs]
-        if not all(specs):
+        if not all(specs) or any(spec != specs[0] for spec in specs[1:]):
             return None
         spec = specs[0]
         args = _positional(node, tree)
@@ -708,6 +709,13 @@ class Facts:
         key_node = _argument(call, spec["key"], self)
         if key_node is None or key_node is ABSENT:
             return None
+        return key_node, call, spec
+
+    def _env_call_literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+        read = self.env_read(node, tree)
+        if not read:
+            return None
+        key_node, call, spec = read
         env_key = self._literal(key_node, tree, seen)
         if env_key is None or "${" in env_key:
             return None

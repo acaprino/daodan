@@ -157,6 +157,8 @@ only. Require a fresh index and a usable edge view, otherwise report that case a
 unmeasured. Count an exact host set as a gain and reject any new wrong answer, including
 a single answer for a two-host reference. Count abstentions separately. An indexed
 binding alone cannot demonstrate contact or enumerate all arguments at call sites.
+For each gain, verify the previously unresolved graph row with the same index. Require
+the exact host and the annotated declaration at its original file and line.
 
 ### Does the flow graph retain the evidence?
 

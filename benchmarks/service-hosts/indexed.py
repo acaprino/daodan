@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from sites import CASES, candidate, evidence, flow_literal
-from daodan.core import edge_view, pipeline
+from daodan.core import edge_view, flows, pipeline
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1", reason="requires Kiri")
@@ -37,3 +37,12 @@ def test_indexed(tmp_path, monkeypatch, number):
         after = evidence(case, matches, flow_literal(manifest, matches[0]))[1]
         print("SCIP", number, "before", before, "after", after, flush=True)
         assert before == "unanswered" and after != "wrong"
+        site = matches[0]
+        row, = [item for item in flows.cached_links(manifest, [])["addresses"]
+                if all(item[key] == site[key] for key in ("file", "line", "column"))]
+        print("INDEXED GRAPH", number, row["grade"], flush=True)
+        if after == "exact":
+            assert row["host"] == case["host"] and row["grade"] == "inferred"
+            assert {"file": case["path"], "line": case["proof"]} in row["declarations"]
+        else:
+            assert row["host"] is None
