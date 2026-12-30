@@ -73,6 +73,47 @@ const no = "/orders";
     assert login["line"] == 5
 
 
+def test_pattern_retains_only_the_parts_of_the_public_address(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"shop.js": """
+const url = `https://${user}@${domain}/order/${id}?secret=${key}#${part}`;
+const base = "custom://";
+"""})
+    premap.write(manifest)
+    url, base = discover(manifest)["sites"]
+    assert url["pattern"] == "https://${}/order/${}"
+    assert [part[0]["name"] for part in url["parts"]] == ["domain", "id"]
+    assert base["pattern"] == "custom://"
+
+
+def test_an_inventory_gap_remains_visible_even_without_a_file_header(tmp_path, monkeypatch):
+    monkeypatch.setattr(file_inventory, "MAX_FILE_BYTES", 64)
+    _, manifest = manifest_of(tmp_path, {"large.py": "#" * 65, "read.py": "x = 0"})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert any(g.get("path") == "large.py" and g["kind"] == "file_too_large" for g in record["gaps"])
+
+
+def test_a_property_does_not_cite_an_unrelated_global(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"api.py": """
+host = "other"
+def pay(config):
+    return f"https://{config.host}/"
+"""})
+    premap.write(manifest)
+    site, = discover(manifest)["sites"]
+    assert all("line" not in name for name in site["parts"][0] if name["name"] == "host")
+
+
+def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch):
+    from daodan.core import semantic_store
+
+    _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org'"})
+    premap.write(manifest)
+    monkeypatch.setattr(semantic_store, "RESOLVER_VERSION", 999)
+    record = discover(manifest)
+    assert not record["sites"] and "resolver" in record["gaps"][0]["detail"]
+
+
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
     project, manifest = manifest_of(tmp_path, {
         "values.yaml": "url: https://canary.example.org",
