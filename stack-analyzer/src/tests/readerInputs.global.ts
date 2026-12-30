@@ -11,7 +11,12 @@ declare module 'vitest' {
   }
 }
 
-/** Load the rules once for the whole run. `openedFiles.ts` compares what each test opens with their `reads`. */
+/**
+ * Load the rules once for the whole run. `openedFiles.ts` compares what each test opens with their `reads`. A folder a
+ * rule matches by its name is collected as well, with the files in it.
+ */
 export default function setup(project: TestProject): void {
-  project.provide('readerInputs', readerInputs(registeredRules));
+  const files = registeredRules.flatMap(({ files: given }) => (Array.isArray(given) ? given : []));
+  const folders = files.filter((name) => name.endsWith('/'));
+  project.provide('readerInputs', [...readerInputs(registeredRules), { reads: folders }]);
 }
