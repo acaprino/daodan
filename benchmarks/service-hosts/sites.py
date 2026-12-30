@@ -6,9 +6,76 @@ import shutil
 import pytest
 
 from corpus import CASES
-from judgement import read_source
+from judgement import RADIUS, read_source
 from measure import BASELINE, EXPECTED, read_once, sample
 from daodan.core import file_inventory, pipeline, premap, snapshot
+
+
+def flow_literal(manifest, site):
+    """Compare the same string node with the existing flow reader, without an index or project settings."""
+    from daodan.core import address_sites, entries, flows, semantic_store
+    from daodan.core.snapshot_store import open_snapshot
+
+    with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
+        facts = flows.Facts(store, db)
+        tree = facts.tree(site["file"])
+        if isinstance(tree, flows.Tree):
+            query = entries._query(tree.grammar, "strings")
+            for node, _, holes in address_sites._strings(query, tree.root, tree.source):
+                if entries._at(node) == (site["line"], site["column"]):
+                    if holes:
+                        print("I1 reads", read_outcomes(facts, tree.file, holes))
+                    return facts.literal(node, tree)
+    pytest.fail("the flow reader could not locate the verified string", pytrace=False)
+
+
+def read_outcomes(facts, file, holes):
+    """Keep lexical diagnostics free of source text, identifiers and values."""
+    outcomes = []
+    for (path, line, column), reads in facts.reads.items():
+        if path != file or not any(h.start_point <= (line - 1, column) < h.end_point for h in holes):
+            continue
+        for ref in reads:
+            declaration = facts.declarations.get(ref.get("binding_id") or ref.get("target_id"))
+            reason = declaration["kind"] if declaration else ref.get("lexical_reason")
+            outcomes.append(reason if reason in {"parameter", "binding", "ambiguous-binding", "scope-unresolved",
+                                                 "unbound-name", "member-access"} else "other")
+    return sorted(outcomes)
+
+
+def evidence(case, matches, folded):
+    """Return grades only. Neither reader has access to the expected host or proof lines."""
+    from config_census import literal_host
+
+    if len(matches) != 1:
+        return "ambiguous", "ambiguous", False, False, False
+    site = matches[0]
+    if site["pattern"] is None:
+        return "withheld", "withheld", False, False, False
+
+    def grade(value):
+        if not (host := literal_host(value or "")):
+            return "unanswered"
+        expected = case.get("proof_hosts") or [case["host"]]
+        return "exact" if {host} == set(expected) else "wrong"
+
+    proof = case["proof"]
+    required = set(proof if isinstance(proof, list) else [proof])
+    linked = set(range(site["line"], site["end_line"] + 1))
+    linked.update(item["line"] for part in site["parts"] for item in part if item.get("file") == case["path"])
+    nearby = set(range(case["line"] - RADIUS, case["line"] + RADIUS + 1))
+    return grade(site["pattern"]), grade(folded), required <= linked, required <= nearby, required <= (nearby | linked)
+
+
+def test_evidence_scoring():
+    case = {"path": "api.py", "line": 10, "proof": [8, 40], "proof_hosts": ["a.example", "b.example"]}
+    site = {"line": 10, "end_line": 10, "pattern": "https://${}/x",
+            "parts": [[{"file": "other.py", "line": 8}, {"file": "api.py", "line": 40}]]}
+    assert evidence(case, [site], "https://a.example/x") == ("unanswered", "wrong", False, False, True)
+    assert evidence(case, [site, site], None)[:2] == ("ambiguous", "ambiguous")
+    assert evidence(case, [dict(site, pattern=None)], "https://a.example/x")[:2] == ("withheld", "withheld")
+    assert evidence(dict(case, proof=10, proof_hosts=["a.example"]), [dict(site, pattern="https://a.example/${}")],
+                    None) == ("exact", "unanswered", True, True, True)
 
 
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
@@ -27,10 +94,14 @@ def test_candidate(tmp_path, number):
     result = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
     assert "failed" not in result["find_entry_points"]
     record = address_sites.for_inventory(manifest, digest)
-    hit = any(site["file"] == case["path"] and site["line"] <= case["line"] <= site["end_line"]
-              for site in record["sites"])
+    matches = [site for site in record["sites"]
+               if site["file"] == case["path"] and site["line"] <= case["line"] <= site["end_line"]]
+    hit = bool(matches)
     print("I1", number, "hit", hit, "candidates", len(record["sites"]), "gaps", len(record["gaps"]))
     assert hit
+    folded = flow_literal(manifest, matches[0]) if len(matches) == 1 and matches[0]["pattern"] is not None else None
+    direct, flow, linked, nearby, combined = evidence(case, matches, folded)
+    print("I1 evidence", number, "pattern", direct, "flow", flow, "linked", linked, "nearby", nearby, "union", combined)
 
 
 @pytest.mark.parametrize("name", ["literals", *BASELINE])

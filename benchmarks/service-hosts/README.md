@@ -79,6 +79,74 @@ and [unreadable directory](https://github.com/acaprino/daodan/actions/runs/52848
 passed [after correction](https://github.com/acaprino/daodan/actions/runs/52848232275) at `9b538ddb4`.
 The reader recovers the address when the limit is restored and rejects stale resolver evidence.
 
+### How much evidence does the static reader supply?
+
+**Example.** A payment URL uses a variable declared 40 lines earlier. The address record can
+point to that declaration even when the value comes from a parameter. A parameter alone
+cannot identify which host each caller supplied.
+
+Run `gh workflow run stack-analyzer.yml --ref develop -f sites=test_candidate` on the same
+20 pinned files. Keep the original site check. Score the following separately in [sites.py](sites.py)
+after discovery, using [cases.json](cases.json) only for coordinates and scoring.
+
+1. Require one candidate covering the labelled line. Count multiple candidates as ambiguous
+   and never select one by its host. A withheld pattern remains unanswered.
+2. Compare the public pattern with the existing `flows.Facts.literal` reader on the same
+   syntax node. Use the census HTTP(S) hostname parser for both. Score the complete set in
+   `proof_hosts` (otherwise `host`). Report exact, unanswered and wrong separately. A single
+   host from a two-host reference is wrong. Never log source, values or predictions.
+3. Check how often all annotated proof coordinates appear in the string itself or its
+   same-file declarations. Compare with the three-line window and the union of both.
+   Count case 8 only if both argument lines are present. A coordinate match alone says
+   nothing about the value at that location.
+
+Report dynamic sites 1–15 and literal controls 16–20 separately. Keep every case in the
+denominator. Consider the flow reader for further study only if it gains exact answers
+without losing a control or introducing a wrong answer. Retain the window if it adds any
+missing proof lines. This comparison uses no indexer, project execution, model or private
+configuration. It cannot measure SCIP's contribution or demonstrate a network call.
+
+For an unanswered dynamic site, inspect the lexical reads inside the interpolation. Log
+only declaration kinds and a closed set of resolver outcomes. A missing or ambiguous
+binding stays unresolved even when a declaration with the right spelling is nearby.
+
+#### Static results on 30 December 2026
+
+[Scoring controls](https://github.com/acaprino/daodan/actions/runs/52850697892) and
+[all 20 files](https://github.com/acaprino/daodan/actions/runs/52850842556) at `d0a4b3092`,
+after the protocol in `e269a286d`. All 20 labelled sites were unique and readable.
+
+| What the benchmark recovered | Dynamic (15) | Literal (5) | Total (20) |
+|---|---:|---:|---:|
+| Exact host set from the public pattern | 0 | 5 | 5 |
+| Exact host set from the flow reader | 11 | 5 | 16 |
+| All proof lines in the three-line window | 5 | 5 | 10 |
+| All proof lines in the site and its declarations | 12 | 5 | 17 |
+| All proof lines in the union | 13 | 5 | 18 |
+
+Neither reader returned a wrong set. The flow reader gained cases 1–6, 10–12, 14 and 15.
+It warrants further study as a source of static evidence. Keep the nearby lines for case 9.
+The benchmark passes a syntax node to the reader directly. It does not show that the
+production graph already links those 16 sites, that a service is in use, or that a
+destination is internal or external. All 20 references are external by selection.
+
+- In case 7 the callback parameter declaration is on the same line as the test inputs.
+  The coordinate matches, but the flow reader cannot enumerate the two hosts.
+- In case 8, the two argument lines belong to separate calls. The declaration of the
+  parameter does not supply their values. Preserve each caller separately when testing
+  whether graph edges can recover those arguments.
+- The [case 9](https://github.com/acaprino/daodan/actions/runs/52851156026) and
+  [case 13](https://github.com/acaprino/daodan/actions/runs/52851171167) diagnostics
+  at `703dcc761` both report `scope-unresolved`. The annotated Python constant is one
+  line away in case 9 and 248 lines away in case 13. Check for an unambiguous indexed
+  read at the same position before using either declaration.
+
+The [address reader](../../daodan/core/address_sites.py) takes lexical reads from the snapshot.
+The [flow graph](../../daodan/core/flows.py) separately uses [indexed or lexical reads](../../daodan/core/edge_view.py)
+and [profile configuration](../../daodan/core/profile_flows.py). The [seven configuration
+cases](#what-does-the-configuration-value-add) used hand-selected keys and profiles. They do
+not measure whether the graph can select the right setting for a caller automatically.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
