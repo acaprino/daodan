@@ -305,14 +305,14 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             if index == len(eligible) or not eligible[index].startswith(prefix):
                 outside.append(path)
                 continue
-            # A descendant proves the directory exists. Its contents declare nothing by this rule.
-            kind, path = "folder", eligible[index]
+            # Two ancestors with the same name can share this descendant. Keep each directory's path.
+            kind, value, path = "folder", path, eligible[index]
         key = tech, kind, value, path, line, source
         if key not in placed:
             placed.add(key)
+            strength = "mentioned" if kind in ("env", "host", "folder") else "declared"
             signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
-                                               "line": line, "strength": "mentioned" if kind in ("env", "host", "folder") else "declared",
-                                               "source": source})
+                                               "line": line, "strength": strength, "source": source})
     return signs, gaps + ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
         [{"kind": "evidence_outside_snapshot", "count": len(outside), "paths": sorted(set(outside))[:5]}] if outside else []
     ) + ([{"kind": "evidence_malformed", "count": malformed}] if malformed else [])
