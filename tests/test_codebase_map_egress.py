@@ -38,6 +38,23 @@ def test_contact_summary_withholds_private_data_and_never_guesses_the_phase():
     assert "canary" not in json.dumps([rows, gaps])
 
 
+def test_proxy_contacts_go_through_the_runs_private_output_filter(tmp_path):
+    from daodan.core import egress_proxy as proxy
+
+    gaps, result = [], {}
+    active = container.RunOutput(tmp_path, {}, lambda text: text.replace("private.example", "[redacted]"), gaps)
+    token = container.RUN_OUTPUT.set(active)
+    try:
+        log = "\n".join(proxy.MARK_ALLOWED + json.dumps({"host": host, "port": "443"})
+                        for host in ("private.example", "public.example"))
+        container._record_contacts(result, log, "build")
+    finally:
+        container.RUN_OUTPUT.reset(token)
+    assert result == {"contacts": [{"host": "public.example", "port": 443, "phase": "build"}]}
+    assert gaps and gaps[0]["kind"] == "output_withheld"
+    assert "private.example" not in json.dumps(gaps)
+
+
 @pytest.fixture(autouse=True)
 def shared(tmp_path, monkeypatch):
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))

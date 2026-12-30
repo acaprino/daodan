@@ -331,3 +331,26 @@ def double():
     assert direct["declarations"] == [{"file": "shop.py", "line": 2}]
     assert private["host"] is None and suffix["host"] is None
     assert first["function"] is None and second["function"] is None
+
+
+def test_static_addresses_follow_only_the_function_of_the_bound_route(tmp_path):
+    from daodan.core import flows, visual
+    from test_codebase_map_manifest_entries import noir_route
+    from test_codebase_map_protocol_stores import _write_noir_routes
+
+    _, manifest = manifest_of(tmp_path, {"api.py": """def pay():
+    return 'https://cash.example/orders'
+def refund():
+    return 'https://bank.example/credits'
+"""})
+    premap.write(manifest)
+    _write_noir_routes(manifest, [noir_route("/pay", "POST", "api.py", "pay", 1)])
+    before = flows.cached_links(manifest, [])
+    assert before["entries"] and "addresses" not in before
+    discover(manifest)
+    after = flows.cached_links(manifest, [])
+    assert before["edges"] == after["edges"] and before["routes"] == after["routes"]
+    rows, _ = visual._flows(manifest, {}, {}, {}, [], lambda *args, **kwargs: None)
+    pay, = [item for item in rows if item["entry"] == "symbol:api.py::pay"]
+    assert [item["host"] for item in pay["addresses"]] == ["cash.example"]
+    assert not pay["steps"]
