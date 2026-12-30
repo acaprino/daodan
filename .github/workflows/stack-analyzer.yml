@@ -20,6 +20,11 @@ on:
       - daodan/formats/data/stack-analyzer-files.json
       - .github/workflows/stack-analyzer.yml
   workflow_dispatch:
+    inputs:
+      sites:
+        description: I1 only (unit, all, or one pytest case such as test_candidate[8]). Leave blank to build the scanner.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -30,7 +35,45 @@ defaults:
     working-directory: stack-analyzer
 
 jobs:
+  sites:
+    if: inputs.sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    env:
+      DAODAN_CONTAINER: 'off'
+      CASE: ${{ inputs.sites }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q pytest pytest-cov "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      - name: Check the static reader and its pipeline contract
+        if: inputs.sites == 'unit' || inputs.sites == 'all'
+        run: |
+          python -B -m pytest -q --tb=short tests/test_address_sites.py tests/test_analysis_contracts.py \
+            tests/test_codebase_map_pipeline.py::test_the_pipeline_declares_its_steps_in_one_place \
+            tests/test_codebase_map_entry_sources.py::test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary \
+            --cov=daodan.core.address_sites --cov-report=term-missing
+      - name: Compare labelled sites and the shipped scanner
+        if: inputs.sites != 'unit'
+        run: |
+          DAODAN_STACK_ANALYSER="$(python -c 'from daodan.core.stack_analyser import cli; print(cli())')"
+          NODE_DIR="$(python -c 'from pathlib import Path; from daodan.core.stack_analyser import node; print(node(Path.cwd()).parent)')"
+          export DAODAN_STACK_ANALYSER PATH="$NODE_DIR:$PATH"
+          if [[ "$CASE" == all ]]; then
+            python -B -m pytest -q --tb=short tests/test_registry_hosts.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py
+            CASE=''
+          fi
+          python -B -m pytest -q -s --tb=short "benchmarks/service-hosts/sites.py${CASE:+::$CASE}"
+
   package:
+    if: '!inputs.sites'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

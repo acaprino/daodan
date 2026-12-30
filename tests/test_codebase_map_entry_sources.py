@@ -203,7 +203,8 @@ def test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary(tmp_pa
     record = entry_points.read_record(manifest)
     assert record["declaration_gaps"]
     assert any("react-router-dom" in g["detail"] for g in record["declaration_gaps"])
-    assert result["find_entry_points"]["gaps"] == len(record["gaps"]) + len(record["declaration_gaps"])
+    assert result["find_entry_points"]["gaps"] == (len(record["gaps"]) + len(record["declaration_gaps"])
+                                                  + result["find_entry_points"]["address_sites"]["gaps"])
     emitted = [e["data"]["gap"] for e in seen if e["kind"] == "gap" and e["step"] == "find_entry_points"]
     for gap in record["declaration_gaps"]:
         assert gap in emitted
