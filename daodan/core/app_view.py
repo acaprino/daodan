@@ -872,7 +872,11 @@ def flow(
         }
         for div in (found.get("divergences") or ())
     ]
+    # A selected profile can exclude a whole branch, including its static address evidence.
+    addresses = [row for row in found.get("addresses", ()) if "symbol:" + row["function"] == found["entry"]
+                 or "symbol:" + row["function"] in reached]
     return {"flow": ref, "entry": seen(found["entry"]), "complete": complete, "steps": steps,
+            **({"addresses": addresses} if addresses else {}),
             "evidence_summary": flow_evidence.summary(raw_steps, flow_gaps),
             **({"profile": profile} if profile is not None else {}),
             **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
