@@ -39,6 +39,45 @@ No project execution or model is needed.
 
 Repeat only a failed case with its pytest selector, e.g. `-f 'sites=test_candidate[8]'`
 or `-f 'sites=test_scanner[atuin]'`. A download failure leaves that case unverified.
+Use `-f 'sites=unit:oversized_record'` for the route preservation test and `-f sites=registry`
+for the scanner integration checks.
+
+### Results on 30 December 2026
+
+The [first reading](https://github.com/acaprino/daodan/actions/runs/52847328720) at `ab98e96ce`
+and [the integrated reader](https://github.com/acaprino/daodan/actions/runs/52848250490) at
+`9b538ddb4` each covered all 20 labelled lines with zero gaps in every file. The 132 candidates
+include other strings in those files. Only the labelled lines were reviewed. This measures
+location coverage in one pinned file per project. It gives no precision or network activity estimate.
+
+| Case in [cases.json](cases.json) | Candidates per file in case order |
+|---|---|
+| 1–5 | 1, 1, 3, 3, 6 |
+| 6–10 | 3, 70, 1, 1, 1 |
+| 11–15 | 2, 3, 4, 2, 1 |
+| 16–20 | 2, 2, 3, 1, 22 |
+
+The [scanner before integration](https://github.com/acaprino/daodan/actions/runs/52847286875)
+(`ab98e96ce`, 1.27.6-daodan.32) and [the scanner on the updated inventory](https://github.com/acaprino/daodan/actions/runs/52847533725)
+(`66f7990a7`, 1.27.6-daodan.33) returned the same sorted rows. Both matched all 23 synthetic
+sites with no extras and all three real baselines in [measure.py](measure.py).
+The [five registry integration tests](https://github.com/acaprino/daodan/actions/runs/52847646302) passed.
+
+| Sample | Scanner sites | SHA-256 |
+|---|---:|---|
+| Synthetic | 23 | `851e6403fc70b99e75dfdf757bf6a80349b20eb35286ef18d4afccb057982da6` |
+| Atuin | 9 | `68434716e2a15d0d7db638a3e2638099ab5ce330d306e5867ecbfff4e6a8db58` |
+| Healthchecks | 19 | `d52542ed4750133c3f3483e710e6e735338e4f8455dee91b7a61b638b5f737b5` |
+| Caprine | 0 | `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` |
+
+The [initial run](https://github.com/acaprino/daodan/actions/runs/52843940286) passed 71 tests
+and failed seven. [Only those seven](https://github.com/acaprino/daodan/actions/runs/52847528725)
+ran again at `66f7990a7` and passed. With a 2 KiB test limit, the reader reports the oversized
+record without changing a byte of the saved routes. A recorded tool response supplies `POST /pay`.
+The [cache regressions](https://github.com/acaprino/daodan/actions/runs/52847985463)
+and [unreadable directory](https://github.com/acaprino/daodan/actions/runs/52848092991)
+passed [after correction](https://github.com/acaprino/daodan/actions/runs/52848232275) at `9b538ddb4`.
+The reader recovers the address when the limit is restored and rejects stale resolver evidence.
 
 ## Dynamic candidates
 
