@@ -889,12 +889,18 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     assert answer["ran"] == ["stack-analyser"], answer["gaps"]
 
     def sites(payload):
-        return {(row["tech"], row["kind"], row["path"].lstrip("/")) for row in payload["evidence"]}
+        found, pending = set(), [payload]
+        while pending:
+            component = pending.pop()
+            pending.extend(component["childs"])
+            for key in ("evidence", "declarations"):
+                found.update((row["path"].lstrip("/"), json.dumps(row, sort_keys=True))
+                             for row in component.get(key, ()))
+        return found
 
-    paths = {path for _, _, path in sites(direct)} | {row["path"] for row in direct.get("declarations", [])}
+    paths = {path for path, _ in sites(direct)}
     assert (set(READER_FILES) | FOLDERS) - paths == set()
     assert sites(staged) == sites(direct)
-    assert staged.get("declarations") == direct.get("declarations")
 
 
 def test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other():

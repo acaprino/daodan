@@ -530,6 +530,32 @@ async function runCatalogueCli(
   }
 }
 
+test('exports inventory inputs separately from technology signs without reading a project', async () => {
+  const { code, bytes, files } = await runCatalogueCli(['--inventory', 'inputs.json'], {
+    inputs: {},
+    written: 'inputs.json',
+  });
+
+  expect(code).toBe(0);
+  expect(files).toStrictEqual(['inputs.json']);
+  const inputs = JSON.parse(bytes!.toString('utf8')) as {
+    rules: unknown[];
+    readers: { files: string[]; patterns: { pattern: string; flags?: string }[] };
+  };
+
+  expect(inputs.rules).toStrictEqual(catalogue(rules.list));
+  expect(inputs.readers.files).toContain('Gemfile.lock');
+  expect(
+    inputs.readers.patterns.some(({ pattern, flags }) =>
+      new RegExp(pattern, flags).test('Dockerfile.dev')
+    )
+  ).toBe(true);
+  const conflict = await runCatalogueCli(['--inventory', 'i', '--catalogue', 'c'], { inputs: {} });
+
+  expect(conflict.code).toBe(1);
+  expect(conflict.files).toStrictEqual([]);
+}, 20_000);
+
 test('writes the catalogue of the rules without a project, and leaves nothing else behind', async () => {
   // A project in the folder it runs in, which must not be read, and a folder that already holds a file.
   const { code, out, bytes, files } = await runCatalogueCli(['--catalogue', 'out/rules.json'], {
