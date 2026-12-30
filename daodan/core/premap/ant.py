@@ -25,6 +25,8 @@ CACHE_KEYS = ("ant-tests-declaration-order-v1",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units",)
 MANIFEST, WRAPPER = "build.xml", "AntModel.java"
+# A target of an imported build file is a node only where the snapshot holds that file, which has any name and is XML.
+PROJECT_FILES = {"ant": (MANIFEST, "*.xml")}
 TESTS = ("junit", "junitlauncher")  # Ant's own tasks that run JUnit tests (ant.apache.org/manual/Tasks/)
 
 

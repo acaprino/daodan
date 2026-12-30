@@ -11,6 +11,7 @@ from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "clojure", "1.12.8.1686", "model"
 MANIFEST = "deps.edn"
+PROJECT_FILES = {"clojure": MANIFEST}
 COMMAND_NODES = True
 MODEL_FACETS = ("units",)
 DOWNLOAD = (f"https://github.com/clojure/brew-install/releases/download/{VERSION}/clojure-tools-{VERSION}.tar.gz",

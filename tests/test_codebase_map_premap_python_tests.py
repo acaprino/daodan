@@ -58,6 +58,7 @@ def test_pytest_among_the_declared_dependencies_declares_it(tmp_path):
         "extra/pyproject.toml": '[project]\nname = "b"\n[project.optional-dependencies]\ntest = ["pytest-asyncio"]\n',
         "poetry/pyproject.toml": '[tool.poetry]\nname = "c"\n[tool.poetry.group.dev.dependencies]\npytest = "^8"\n',
         "pip/requirements.txt": "requests\n", "pip/requirements-dev.txt": "-r requirements.txt\npytest==8.3.1\n",
+        "pip/requirements-dev.in": "pytest\n",  # the source of the compiled list, which is the one installed
         "none/pyproject.toml": '[project]\nname = "d"\ndependencies = ["pytestify"]\n'})
     assert found == [
         {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#dependency-groups.dev", "args": [],

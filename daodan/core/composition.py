@@ -90,15 +90,26 @@ SCRIPT_LANGUAGES = {"javascript", "typescript", "vue", "svelte"}
 TS_SUFFIXES = {".ts", ".tsx", ".mts", ".cts"}
 PYTHON_SUFFIXES = {".py", ".pyi"}
 RUST_SUFFIXES = {".rs"}
+TSCONFIGS = ("tsconfig.json", "tsconfig.*.json", "jsconfig.json", "jsconfig.*.json")
+CARGO_FILES = ("cargo.toml", "cargo.lock")
+PYTHON_CONFIGS = {
+    "python": ("pyproject.toml",), "setuptools": ("setup.py", "setup.cfg"), "pip": ("requirements*.txt",),
+    "pipenv": ("pipfile",), "poetry": ("poetry.lock",), "uv": ("uv.lock",), "tox": ("tox.ini",),
+    "mypy": ("mypy.ini",), "pytest": ("pytest.ini",), "ruff": ("ruff.toml",),
+}
+RUST_CONFIGS = ("rust-toolchain", "rust-toolchain.toml", "clippy.toml", ".clippy.toml")
 STACK_CONFIGS = {
-    "typescript": ("tsconfig.json", "tsconfig.*.json", "jsconfig.json", "jsconfig.*.json", "package.json"),
+    "typescript": (*TSCONFIGS, "package.json"),
     "react": ("package.json",),
-    "python": (
-        "pyproject.toml", "setup.py", "setup.cfg", "requirements*.txt", "pipfile",
-        "poetry.lock", "uv.lock", "tox.ini", "mypy.ini", "pytest.ini", "ruff.toml",
-    ),
+    "python": tuple(name for names in PYTHON_CONFIGS.values() for name in names),
     # Edition, rust-version and the release profile's overflow-checks and panic live here.
-    "rust": ("cargo.toml", "cargo.lock", "rust-toolchain", "rust-toolchain.toml", "clippy.toml", ".clippy.toml"),
+    "rust": (*CARGO_FILES, *RUST_CONFIGS),
+}
+PROJECT_FILES = {
+    **PYTHON_CONFIGS, "npm": STACK_CONFIGS["react"], "cargo": CARGO_FILES,
+    "typescript": (*TSCONFIGS, *(f"*{suffix}" for suffix in TS_SUFFIXES)),
+    "python": (*PYTHON_CONFIGS["python"], *(f"*{suffix}" for suffix in PYTHON_SUFFIXES)),
+    "rust": (*RUST_CONFIGS, *(f"*{suffix}" for suffix in RUST_SUFFIXES)),
 }
 
 

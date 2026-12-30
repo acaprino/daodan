@@ -93,6 +93,7 @@ RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
 VERSION_FILES = (".python-version", ".python-versions")  # what uv reads before a pyproject's requires-python
+PROJECT_FILES = {"python": (*VERSION_FILES, "pyproject.toml"), "setuptools": "setup.py", "uv": "uv.lock"}
 TOX_ONLY = preparation.python.TOX_ONLY
 
 
@@ -246,7 +247,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
             "detail": "no file of the project declares how its Python tests run (a pytest configuration, a "
                       "conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini "
                       "or a makefile): nothing is observed"}]}
-    # The snapshot keeps no lockfile: the ones the checkout holds beside a manifest name the folder's manager.
+    # A lockfile Git ignores is not in the snapshot: beside a manifest it still names the folder's manager.
     files = [*files, *preparation.python_locks(files, read)]
     held = preparation.python_environments(files)
     files, runs, gaps = set(files), [], []

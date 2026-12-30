@@ -283,8 +283,8 @@ Registries are data files the steps consult.
 
 | File | Content | Read by |
 |---|---|---|
-| `daodan/formats/data/file-formats.json` | Accepted formats, languages, excluded folders and names | `list_files` (`daodan.formats`) |
-| `daodan/formats/data/stack-analyzer-files.json` | `daodan formats scanner` records the names, extensions, folder names and file-name expressions exported by the rules and readers of the bundled scanner. Eligible files get a row so `recognize_stack` can pass their verified bytes to the scanner. | `list_files` (`source_files.is_stack_file`) |
+| `daodan/formats/data/file-formats.json` | What a file is: the language of an extension, presentation formats, build files. It collects nothing | `list_files`, `read_code` (`daodan.formats`) |
+| `daodan/formats/data/file-criteria.json` | The one register of the files step 1 collects: each criterion once, with the modules that need it (or `stack-analyzer`) and for which technologies. Written by `daodan formats criteria` from the `PROJECT_FILES` of the modules and the scanner's `--inventory` | `list_files` (`source_files.is_inventory_path`, `register.READ_DOT_DIRECTORIES`) |
 | `daodan/formats/data/linguist-catalog.json` | Names, types and `vendor`/`documentation` paths from Linguist | `list_files` (`daodan.formats`) |
 | `daodan/formats/data/language-rules.toml` | Rules that tell apart the languages sharing an extension | `list_files` (`daodan.formats`) |
 | `daodan/data/service-registry.json`, built from `registry-additions.json`; `marks/` | Each technology: name, `kind` (`service`, `project`), node type, site, `support` (`full`, `partial`, `none`) and, where present, `category` (`framework`, `library`, `tool`, `service`), logo and `surface` | `recognize_stack`, the map, the App |

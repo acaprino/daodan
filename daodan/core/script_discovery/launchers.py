@@ -42,6 +42,8 @@ from importlib import metadata
 
 from daodan.core import graph_algorithms
 
+PROJECT_FILES = {"python": "*.py"}
+
 
 def _module(symbol: str | None, *, imported: bool = True) -> str | None:
     """The module a SCIP symbol of scip-python names (`` `a.b`/__init__: ``), None for any other symbol; with

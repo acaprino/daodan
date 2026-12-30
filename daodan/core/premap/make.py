@@ -35,6 +35,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import graph_algorithms, manifest_syntax
 from daodan.core.premap import shell
 from daodan.core.paths import inside
+from daodan.formats import register
 
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
 CACHE_KEYS = ("make-command-files-v6",)
@@ -42,6 +43,11 @@ COMMAND_NODES = True
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
 # Only file names distinguish these dialects, among the files no dry run read. The pattern never reads a makefile.
 OTHERS = re.compile(r"(?i)^(makefile\..+|.+\.(mak|mms)|descrip\.mms)$")  # makefiles GNU Make does not read
+# With the fragments `include` takes, and the sources of GNU Make's own implicit rules (`.SUFFIXES` in its database),
+# which a unit lists when they are among its prerequisites.
+PROJECT_FILES = {"make": (*MAKEFILES, "makefile.*", "*.mak", "*.mms", "*.mk", "configure"),
+                 "autotools": ("configure.ac", "configure.in"), "c": register.sources("c"),
+                 "cplusplus": register.sources("cpp"), "objectivec": "*.m", None: ("*.s", "*.y", "*.l", "*.f")}
 OBJECTS = (".o", ".obj", ".lo")
 STANDARD = frozenset({  # the goals the GNU Coding Standards name (7.2.6), and `test`: actions, never a unit
     "all", "install", "install-html", "install-dvi", "install-pdf", "install-ps", "install-strip", "uninstall",

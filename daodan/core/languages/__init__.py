@@ -13,7 +13,7 @@ from __future__ import annotations
 from functools import cache
 from importlib import import_module
 
-from daodan.formats import SOURCES, detect_language
+from daodan.formats import SOURCES, detect_language, register
 from daodan.formats.rules import header as _header_rule
 
 from .base import (
@@ -97,6 +97,15 @@ READERS = {
     Language.CPP: ("cfamily", "cpp_adapter"),
 }
 SUPPORTED_LANGUAGES = tuple(READERS)
+# Every file read with symbols. The keys are the registry's ids, which are not always the names above.
+PROJECT_FILES = {
+    **{language: register.sources(language) for language in (
+        Language.PYTHON, Language.JAVA, Language.JAVASCRIPT, Language.TYPESCRIPT, Language.RUST, Language.CSS,
+        Language.KOTLIN, Language.CSHARP, Language.VUE, Language.ASTRO, Language.C)},
+    "golang": register.sources(Language.GO), "cplusplus": register.sources(Language.CPP),
+    "sveltejs": register.sources(Language.SVELTE),
+    None: register.sources(Language.SQL, Language.PLSQL, Language.MARKUP),
+}
 SUPPORTED_EXTENSIONS: dict[str, str] = SOURCES
 
 

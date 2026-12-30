@@ -76,6 +76,7 @@ def _javascript(root) -> Iterator[tuple[str, str | None]]:
 
 
 READERS = {".py": ("python", REQUIRE_VERSION.encode(), _python), ".js": ("javascript", b"gi://", _javascript)}
+PROJECT_FILES = {language: f"*{suffix}" for suffix, (language, _mark, _read) in READERS.items()}
 
 
 def asked(project: Path, sources) -> list[str]:

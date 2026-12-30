@@ -57,6 +57,8 @@ from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo,
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
 RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run` and the coverage gaps
+PYPROJECT, SETUP, UV_LOCK = "pyproject.toml", "setup.py", "uv.lock"
+PROJECT_FILES = {"python": PYPROJECT, "setuptools": SETUP, "uv": UV_LOCK}  # each source declares its own
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
@@ -456,7 +458,7 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
             gaps.append({"kind": "not_executed", "unit": name, "path": script, "source": RULE,
                          "detail": "a build script is present and Daodan's index does not run it: the code it "
                                    "generates and the cfg flags it sets are unknown"})
-        setup = modules._join(unit["root"], "setup.py")
+        setup = modules._join(unit["root"], SETUP)
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
             try:
                 is_setup = python_manifests.document(context.inventory, setup, context.inventory.text(setup)) is not None
@@ -574,7 +576,7 @@ def python_runs(record: dict) -> list[dict]:
         locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u.get("sources", ()))
                    and not any(inside(u["root"], w) for w in locked)]
         for folder in locked:  # the lock is read with the pyproject beside it
-            manifests |= {name if folder == "." else f"{folder}/{name}" for name in ("pyproject.toml", "uv.lock")}
+            manifests |= {name if folder == "." else f"{folder}/{name}" for name in (PYPROJECT, UV_LOCK)}
         top = next((u for u in held if u["root"] == root), None)
         runs.append({"root": "" if root == "." else root, "name": top.get("name") if top else None,
                      "manifests": sorted(manifests),
@@ -919,7 +921,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     if locked:
         record["units"] = [unit for unit in record.get("units", ())
                            if unit["kind"] != "python-project" or unit.get("manifest")
-                           or modules._join(unit["root"], "pyproject.toml") not in locked]
+                           or modules._join(unit["root"], PYPROJECT) not in locked]
     npm_lock.attach(record)
     desktop_entries.attach(record, context.inventory)
     gaps.extend({**gap, "source": label(nextest)} for gap in nextest.bind(record, context))

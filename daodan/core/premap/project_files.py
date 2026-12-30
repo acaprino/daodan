@@ -17,10 +17,15 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
+from daodan.core.premap.dotnet import PROJECTS
 
 NAME, VERSION, RANK = "project-files", "daodan/premap/v8", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
+SWIFT = "Package.swift"
+CENTRAL = "Directory.Packages.props"
+SHARED = ("Directory.Build.props", CENTRAL)
+PROJECT_FILES = {"swiftpm": SWIFT, "dotnet": (*(f"*{suffix}" for suffix in PROJECTS), *SHARED)}
 
 
 def _central(text: str) -> dict[str, str]:
@@ -96,10 +101,10 @@ def _swift_version(text):
 def run(context: FactContext) -> FactResult | None:
     toolchains, packages, gaps, seen = [], [], [], set()
     centrals = {PurePosixPath(rel).parent.as_posix(): _central(context.inventory.text(rel))
-                for rel in context.inventory.files if PurePosixPath(rel).name == "Directory.Packages.props"}
+                for rel in context.inventory.files if PurePosixPath(rel).name == CENTRAL}
     for rel in context.inventory.files:
         name = PurePosixPath(rel).name
-        if name == "Package.swift":
+        if name == SWIFT:
             try:
                 version = _swift_version(context.inventory.text(rel))
             except ValueError as error:
@@ -107,7 +112,7 @@ def run(context: FactContext) -> FactResult | None:
                              "remedy": "Check the Swift syntax and the first-line // swift-tools-version: directive."})
             else:
                 toolchains.append({"tool": "swift", "version": version, "declared_in": rel, "line": 1})
-        elif name.endswith((".csproj", ".fsproj", ".vbproj")) or name in ("Directory.Build.props", "Directory.Packages.props"):
+        elif name.endswith(PROJECTS) or name in SHARED:
             _msbuild(rel, context.inventory.text(rel), toolchains, packages, seen, gaps, _nearest(rel, centrals))
     if not toolchains and not packages and not gaps:
         return None

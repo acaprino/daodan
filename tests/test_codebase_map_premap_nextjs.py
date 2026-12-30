@@ -157,18 +157,20 @@ def test_an_import_that_matches_no_snapshot_file_is_a_gap_and_no_candidate(tmp_p
 
 
 def test_a_page_in_a_file_that_is_no_script_is_a_gap_naming_that_file_and_no_candidate(tmp_path):
-    """`app/orders/[id]/page.md` is in the snapshot (a `.mdx` is not: the snapshot holds no file of that suffix, and
-    the gap that says so is true): what typegen writes for it is not guessed, so it is no candidate, and the gap does
-    not say that the snapshot lacks the file."""
+    """`app/orders/[id]/page.md` and `page.mdx` are in the snapshot: what typegen writes for them is not guessed, so
+    neither is a candidate, and the gap does not say that the snapshot lacks the file. For a page the snapshot does not
+    hold it says exactly that."""
     files = {rel: text for rel, text in SHOP.items() if rel != "app/orders/[id]/page.tsx"}
     files["app/orders/[id]/page.md"] = "# An order\n"
     record, [gap], _ = read(tmp_path, files, {".": done()})
     assert (gap["kind"], gap["path"]) == ("model_partial", "app/orders/[id]/page.md")
     assert "page.md" in gap["detail"] and "no file" not in gap["detail"]
     assert found(record) == {site: row for site, row in CANDIDATES.items() if site != "app/orders/[id]/page.tsx"}
-    files["app/orders/[id]/page.mdx"] = "# An order\n"
-    files.pop("app/orders/[id]/page.md")
+    files["app/orders/[id]/page.mdx"] = files.pop("app/orders/[id]/page.md")
     _, [gap], _ = read(tmp_path / "mdx", files, {".": done()})
+    assert (gap["kind"], gap["path"]) == ("model_partial", "app/orders/[id]/page.mdx")
+    files.pop("app/orders/[id]/page.mdx")
+    _, [gap], _ = read(tmp_path / "none", files, {".": done()})
     assert gap["kind"] == "outside_snapshot" and "no file" in gap["detail"]
 
 

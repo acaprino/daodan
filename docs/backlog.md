@@ -213,7 +213,7 @@ Il [confronto su Janura](../benchmarks/service-hosts/README.md) documenta già l
 
 ### 9. File che Stack Analyzer usa e l'inventario non gli passa
 
-Il passo 1 registra [i file selezionati dalle regole e dai lettori di Stack Analyzer](adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md).
+Il passo 1 raccoglie [i file chiesti dalle regole e dai lettori di Stack Analyzer e dai moduli di Daodan](adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md), da un solo registro.
 La prova confronta le dichiarazioni e i segni restituiti dallo scanner direttamente e tramite l'inventario.
 Il [passo 3](architecture/steps/03-recognize-stack.md#signs) conserva come menzioni i segni delle 16 cartelle
 con almeno un file ammesso. La [misura sul corpus](../benchmarks/stack-coverage/README.md#directory-evidence)

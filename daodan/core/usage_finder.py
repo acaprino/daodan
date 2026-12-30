@@ -44,6 +44,10 @@ SOURCE_EXTENSIONS: tuple[str, ...] = tuple(_SUPPORTED_EXTENSIONS_MAP.keys())
 MARKUP_EXTENSIONS: tuple[str, ...] = (".vue", ".svelte", ".html", ".htm")
 SEARCH_EXTENSIONS: tuple[str, ...] = SOURCE_EXTENSIONS + MARKUP_EXTENSIONS
 
+ROOT_MANIFESTS = {"python": ("pyproject.toml",), "npm": ("package.json",), "maven": ("pom.xml",),
+                  "gradle": ("build.gradle", "build.gradle.kts")}  # the nearest folder with one is the project
+PROJECT_FILES = {**ROOT_MANIFESTS, None: tuple(f"*{suffix}" for suffix in SEARCH_EXTENSIONS)}
+
 DEFAULT_EXCLUDES = (
     "__pycache__",
     ".venv", "venv", ".tox",
@@ -307,7 +311,7 @@ def _is_same_file(candidate: str, source_file: Path) -> bool:
 
 
 def _project_root(source_file: Path) -> Path:
-    markers = ("pyproject.toml", "package.json", "pom.xml", "build.gradle", "build.gradle.kts", ".git")
+    markers = (*(name for names in ROOT_MANIFESTS.values() for name in names), ".git")
     return next((folder for folder in source_file.parents[:-1] if any((folder / name).exists() for name in markers)),
                 source_file.parent)
 

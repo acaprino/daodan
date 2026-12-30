@@ -834,6 +834,10 @@ def _rel_under_root(path: Path, root: Path) -> str | None:
         return None
 
 
+# A changed one asks for every import to be resolved again.
+PROJECT_FILES = {"typescript": ("tsconfig*.json", "jsconfig*.json"), "npm": "package.json"}
+
+
 def _is_config_path(rel: str, prev_config_files: set[str]) -> bool:
     name = Path(rel).name
     return (

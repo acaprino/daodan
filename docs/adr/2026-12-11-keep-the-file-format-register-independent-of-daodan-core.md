@@ -13,8 +13,12 @@ sha256-pinned tree-sitter loader, which lives in `daodan.core.languages`.
 ## Decision
 
 - `daodan/formats/` is a standalone package: it imports nothing from `daodan.core`. The core depends on it, never
-  the reverse. It owns `data/file-formats.json` (`register.py`), `data/linguist-catalog.json` (`catalog.py`) and the
-  content rules (`data/language-rules.toml`, `rules/`, `detection.py`).
+  the reverse. It owns `data/file-criteria.json` (`register.py`, written by `criteria.py`), `data/file-formats.json`
+  (`register.py`), `data/linguist-catalog.json` (`catalog.py`) and the content rules (`data/language-rules.toml`,
+  `rules/`, `detection.py`).
+- What the core needs is given to it, never fetched: `daodan formats criteria` passes in the files the modules declare
+  ([ADR](2026-12-30-collect-files-from-one-register-its-consumers-declare.md)), and
+  `python -m daodan.formats criteria`, which knows no module, takes the scanner's part alone.
 - The one core service it needs is injected: `daodan.core.languages` binds its pinned loader to
   `daodan.formats.rules.header.PARSER`. Unbound, `header.py` loads only the installed `tree_sitter_c` and
   `tree_sitter_cpp` packages from outside the working directory, and never downloads a grammar.

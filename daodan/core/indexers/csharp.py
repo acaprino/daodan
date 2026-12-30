@@ -96,6 +96,7 @@ from daodan.core.analysis_services import IndexResult
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.languages._treesitter import descendants
+from daodan.formats import register
 
 VERSION = "0.2.16"  # scip-dotnet's release, published 2026-10-21, at the commit its tag names (`fadd98aeb`)
 # The fork's commit on that release: a name with type arguments, a method group's one candidate
@@ -126,6 +127,8 @@ NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), froze
 INDEX_VERSION = BUILD
 ADAPTER_FILES = ("indexers/jvm.py", "indexers/clang.py")
 MODELS = ("dotnet",)  # the pre-map source of UNIT_KINDS
+PROJECT_FILES = {"csharp": register.sources(*LANGUAGES),
+                 "dotnet": tuple(f"*{suffix}" for suffix in (*SOLUTIONS, *PROJECTS))}
 
 
 # ---------------------------------------------------------------------------------------------------------

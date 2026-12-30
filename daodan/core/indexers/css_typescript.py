@@ -15,11 +15,14 @@ from __future__ import annotations
 from pathlib import Path
 
 from daodan.core.analysis_services import ParserRunner
+from daodan.formats import register
 from .css_contracts import ProgramIndex
 
 from .css_sass import failure
 
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
+PROJECT_FILES = {"typescript": (*register.sources("typescript"), "tsconfig.json"),
+                 "javascript": register.sources("javascript")}
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 

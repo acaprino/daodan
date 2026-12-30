@@ -138,7 +138,7 @@ reasons live here.
 | 2026-12-23 | [Share the prepared Python environment within each module](2026-12-23-share-the-prepared-python-environment-within-each-module.md) | Accepted |
 | 2026-12-26 | [List Next.js routes with the functions its build uses](2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md) | Accepted |
 | 2026-12-26 | [Record version support by operation](2026-12-26-record-version-support-by-operation.md) | Accepted |
-| 2026-12-30 | [Take inventory inputs from Stack Analyzer rules and readers](2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md) | Accepted |
+| 2026-12-30 | [Collect files from one register its consumers declare](2026-12-30-collect-files-from-one-register-its-consumers-declare.md) | Accepted |
 | 2026-12-30 | [Keep folder matches as stack mentions](2026-12-30-keep-folder-matches-as-stack-mentions.md) | Accepted |
 
 ### Build tools

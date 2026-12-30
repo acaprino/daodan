@@ -108,6 +108,8 @@ def tree(decl: dict) -> dict:
     n_langs = len(decl["supported"])
     n_exts = sum(len(item["extensions"]) for item in decl["languages"])
     row("s1", "p1", "perimetro", "tree_scope.py", "regola", "host", "Git: git ls-files --others --ignored", "Decide dove non entrare: ciò che Git ignora, cartelle con il punto, dipendenze e build, link.", all=True)
+    row("s1", "p1", "Registro di raccolta", "formats/data/file-criteria.json", "regola", "host", "Registro di daodan.formats, scritto da daodan formats criteria",
+        "Dice quali file elencare e chi ne ha bisogno: ogni criterio una volta sola, chiesto dai moduli di Daodan e da Stack Analyzer.", all=True)
     row("s1", "p1", "Daodan Formats", "formats/data/file-formats.json + formats/data/linguist-catalog.json",
         "strumento", "host", "Registro e regole di daodan.formats",
         f"Riconosce il formato e il linguaggio dei file ({n_langs} linguaggi, {n_exts} estensioni). "

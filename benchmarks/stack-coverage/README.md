@@ -165,8 +165,8 @@ facets. Confirm the command before changing the rule. Docker Hub and GHCR can co
 
 1. **Clojure and file admission.** [Three archived real cases](../tool-coverage/results/clojure-stack.json)
    report a missing Clojure ID. They are outside the 238 and are not added to Biff's count. The
-   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, absent from the
-   [format list](../../daodan/formats/data/file-formats.json). Biff has `dev/tasks.clj` and
+   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, which step 1 did not collect at the
+   audited revision. It does [since 30 December 2026](../../daodan/formats/data/file-criteria.json). Biff has `dev/tasks.clj` and
    [`deps.edn`](https://clojure.org/reference/deps_edn). A generic EDN file is the negative. Check
    step 1 before changing step 3. Scala, Lua, Ada, CoffeeScript, GLSL, Haskell and Perl have comparable
    static gaps. The Clojure and sbt models at step 4 can still run.

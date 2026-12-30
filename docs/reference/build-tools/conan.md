@@ -75,8 +75,8 @@ until they end.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): `conan`, `CONAN_PROFILE`, `GRAPHS`,
   `_manager`, `_profiles`, `_conan`.
 - [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `conan` manager's packages.
-- [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) (`BUILD_FOLDERS`): keeps the files without a
-  suffix of a `profiles` folder in the inventory.
+- `PROJECT_FILES` of [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): step 1 collects every file
+  directly in a `profiles` folder, `profiles/gcc-13.2` included.
 - [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 5 and 7
   share.
 

@@ -31,6 +31,7 @@ COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
 CONFIG_NAMES = ("tox.toml", "tox.ini", "pyproject.toml", "setup.cfg")
+PROJECT_FILES = {"tox": COMMAND_MANIFESTS, "python": set(CONFIG_NAMES) - set(COMMAND_MANIFESTS)}
 CONFIG_KEYS = ("commands", "deps", "extras", "dependency_groups", "description", "package", "skip_install", "base_python")
 ENV = {"NO_COLOR": "1", "TOX_WORK_DIR": "/tmp/daodan-tox-work"}
 

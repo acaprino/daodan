@@ -38,6 +38,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.premap.origins import origin
 from daodan.core.paths import outermost
+from daodan.formats import register
 
 NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
 CACHE_KEYS = (
@@ -51,6 +52,10 @@ MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
              "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff"),)  # what the runner carries
 FILE = "pom.xml"
+# With what `mvn` reads in `.mvn` by itself (maven.apache.org/configure.html). A source folder is one of the snapshot's
+# only when a file in it is (`source_roots`).
+PROJECT_FILES = {"maven": (FILE, ".mvn/maven.config", ".mvn/jvm.config", ".mvn/extensions.xml"),
+                 "java": register.sources("java"), "kotlin": register.sources("kotlin")}
 HELP = "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom"
 # `verbose`: each element with the pom and line it comes from, as a comment (the help plugin's InputLocation)
 SCRIPT = f'o=$(mktemp) && mvn -B -ntp -q {HELP} -Dverbose -Doutput="$o" >&2 && cat "$o"'

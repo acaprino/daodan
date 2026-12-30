@@ -85,6 +85,7 @@ ASPIRE = (("is an Aspire app host (Aspire.AppHost.Sdk)",
           ("tests an Aspire app host with Aspire.Hosting.Testing",
            re.compile(r'Include="Aspire\.Hosting\.Testing"', re.I)))
 PLATFORM = "Microsoft.Testing.Platform"
+PROJECT_FILES = {"csharp": "*.cs", "dotnet": ("*.csproj", "global.json")}
 from daodan.core.test_runners import DOTNET_RUNNER as RUNNER  # the SDK's command that runs a project's tests, read by the CI's reader too
 from daodan.core.preparation.dotnet import NO_BUILD, option  # the execution's: a build would overwrite the rewritten assemblies
 LIMIT = 1800  # the seconds one project's tests may take

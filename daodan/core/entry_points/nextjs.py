@@ -30,6 +30,7 @@ from daodan.core import versions
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.entry_points import frameworks
+from daodan.formats import register
 
 NAME, VERSION, RANK = "next", "daodan/premap/v5", "scanner"  # v5: the list of `next build`, and `tool_versions`
 ENTRY_KIND = "route"
@@ -37,6 +38,9 @@ PACKAGES = ("next",)  # the package a folder's `package.json` declares: the sour
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a `.js` import names: `.ts`, `.tsx`, `.js`, `.jsx`
 TYPES = ".next/types"
 VALIDATOR = f"{TYPES}/validator.ts"
+# With the pages written in Markdown, which Next.js lists and no row stands for (`_listed`).
+PROJECT_FILES = {**{language: register.sources(language) for language in SCRIPTS},
+                 "nextjs": r"/(?:^|/)(?:page|pages/.+)\.mdx?$/"}
 TYPEGEN_SINCE = "15.5.0"  # `packages/next/src/bin/next.ts` added `typegen` in Next.js 15.5.0
 
 

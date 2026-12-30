@@ -42,10 +42,13 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, memory_gb
 
 from daodan.core.entry_points import frameworks
+from daodan.formats import register
 
 NAME, VERSION, RANK = "sveltekit", "daodan/premap/v3", "scanner"  # v3: the route's `schema`
 ENTRY_KIND = "route"
 PACKAGES = ("@sveltejs/kit",)
+PROJECT_FILES = {"typescript": register.sources("typescript"), "javascript": register.sources("javascript"),
+                 "sveltejs": register.sources("svelte")}
 ENV = {"npm_config_offline": "true"}
 # shortcut: the file is the tool's own cache, not the output the documentation promises (the types and `tsconfig.json`), and it is
 # read where the tool writes it by default; a SvelteKit that changes its form is a gap saying so ("no JSON of the known layout") and

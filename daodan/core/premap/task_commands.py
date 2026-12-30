@@ -202,3 +202,11 @@ mise = Source("mise", preparation.NEEDS["mise"]["version"], command_nodes.MISEFI
 task = Source("task", preparation.NEEDS["task"]["version"], command_nodes.TASKFILES,
               ("--list-all", "--json"), _task, command_nodes._taskfile, "--taskfile")
 SOURCES = (just, mise, task)
+# With the files the listings name: Just takes `foo.just` or `foo/mod.just` for a module `foo` (just.systems/man,
+# "Modules"), and mise each file under its task folders, at any depth (mise.jdx.dev/tasks/task-discovery.html).
+PROJECT_FILES = {
+    "just": (*command_nodes.JUSTFILES, "*.just"),
+    "mise": (*command_nodes.MISEFILES, ".mise-tasks/", ".mise/tasks/", ".config/mise/tasks/",
+             r"/(?:^|/)\.?mise[-/]tasks/.+$/"),
+    "task": command_nodes.TASKFILES,
+}

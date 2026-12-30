@@ -83,8 +83,8 @@ JUSTFILES = ("justfile", "Justfile", ".justfile")
 # locations"): a path from the folder, whose tasks run in that folder (`folder`). `mise config ls` was evaluated: it
 # lists the files in use for its working folder and the folders above, never a project's subfolders, so it cannot
 # find them. Left out: the personal `*.local.toml` (kept out of version control), the `conf.d/*.toml` fragments and
-# the `mise.<env>.toml` of an environment Daodan does not select. `.config` and `.mise` are folders the snapshot reads
-# (`file-formats.json`).
+# the `mise.<env>.toml` of an environment Daodan does not select. The snapshot enters `.config` and `.mise` for them
+# (`PROJECT_FILES`).
 MISEFILES = ("mise.toml", ".mise.toml", "mise/config.toml", ".mise/config.toml", ".config/mise.toml",
              ".config/mise/mise.toml", ".config/mise/config.toml")
 # The files Task reads in a folder, in its order (taskfile.dev/docs/guide#supported-file-names).
@@ -92,6 +92,16 @@ TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "
              "Taskfile.dist.yaml", "taskfile.dist.yaml")
 TURBOFILES = ("turbo.json", "turbo.jsonc")
 SCRIPTS = (".sh", ".bash")  # the shell scripts bash runs; a file name has no grammar
+PACKAGE, PYPROJECT, COMPOSER, TOX, ANT = "package.json", "pyproject.toml", "composer.json", "tox.ini", "build.xml"
+PYTHON = ".py"
+PROJECT_FILES = {  # the files of `READERS`
+    "make": make.MAKEFILES, "just": JUSTFILES, "npm": PACKAGE, "python": (PYPROJECT, f"*{PYTHON}"),
+    "poethepoet": poe.POEFILES, "hatch": python_scripts.HATCHFILES, "pipenv": python_scripts.PIPFILES,
+    "phpcomposer": COMPOSER, "mise": MISEFILES, "task": TASKFILES, "tox": TOX,
+    "docker-compose": compose.PROJECT_FILES["docker-compose"], "ant": ANT, "turborepo": TURBOFILES,
+    "foreman-procfile": procfile.PROCFILES, **devcontainer.PROJECT_FILES,
+    "bash": tuple(f"*{suffix}" for suffix in SCRIPTS),
+}
 MAIN = "__main__"  # the name Python gives the module it runs as a program, and the file a package runs as one
 
 
@@ -709,7 +719,7 @@ def is_script(name: str) -> bool:
 
 
 def is_python(name: str) -> bool:
-    return name.endswith(".py")
+    return name.endswith(PYTHON)
 
 
 def _script(file: str, text: str, npm: str):
@@ -767,17 +777,17 @@ def _python(file: str, text: str, npm: str):
 READERS = (
     (make.MAKEFILES.__contains__, _make),
     (JUSTFILES.__contains__, _just),
-    (("package.json",).__contains__, _npm),
-    (("pyproject.toml",).__contains__, _pyproject),
+    ((PACKAGE,).__contains__, _npm),
+    ((PYPROJECT,).__contains__, _pyproject),
     (poe.POEFILES.__contains__, _poe),
     (python_scripts.HATCHFILES.__contains__, _hatch),
     (python_scripts.PIPFILES.__contains__, _pipenv),
-    (("composer.json",).__contains__, _composer),
+    ((COMPOSER,).__contains__, _composer),
     (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
-    (("tox.ini",).__contains__, _tox),
+    ((TOX,).__contains__, _tox),
     (compose.is_compose_file, _compose),
-    (("build.xml",).__contains__, _ant),
+    ((ANT,).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
     (procfile.PROCFILES.__contains__, _procfile),
     (is_dev_container_config, _devcontainer),

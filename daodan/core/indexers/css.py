@@ -378,8 +378,12 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, acquire=None,
     return runner
 
 
-LOCKS = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
-         "yarn.lock", ".yarnrc.yml", "bun.lock")  # what `preparation.node_prepare` reads of a Node package
+MANIFESTS = {"npm": ("package.json", "package-lock.json", "npm-shrinkwrap.json"),
+             "pnpm": ("pnpm-lock.yaml", "pnpm-workspace.yaml"), "yarn": ("yarn.lock",), "bunsh": ("bun.lock",)}
+# What `preparation.node_prepare` reads of a Node package. `.yarnrc.yml` is not declared: it can hold a token.
+LOCKS = (*(name for names in MANIFESTS.values() for name in names), ".yarnrc.yml")
+PROJECT_FILES = {None: tuple(f"*{suffix}" for suffix in sorted(SUFFIXES)),
+                 "typescript": CONFIG_FILES, **MANIFESTS}
 OUT = "/daodan/out"  # where Tailwind's run writes, brought back by the container
 PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package sheets, read in the container
 

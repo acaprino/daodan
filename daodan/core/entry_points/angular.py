@@ -32,11 +32,15 @@ import posixpath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, memory_gb, quoted
 
 from daodan.core.entry_points import frameworks
+from daodan.formats import register
 
 NAME, VERSION, RANK = "angular", "daodan/premap/v3", "scanner"  # v3: an error is checked for secrets before it is cut
 ENTRY_KIND = "template"
 SCRIPT = "daodan-angular"  # what `container_runner.TOOLS` installs: `angular_templates.mjs` run by the container's Node
 PACKAGES = ("@angular/core", "@angular/compiler")
+# A `templateUrl` can name any file. An SVG is a template only under the name Angular gives a component's files.
+PROJECT_FILES = {"typescript": (*register.sources("typescript"), "tsconfig.json"),
+                 "angular": ("*.html", "*.component.svg")}
 TYPES_TOTAL = 900  # seconds the type-checker may take in all the folders together: a run lasts 1800, the restore of the packages in it
 MEMORY_GB = 3  # what the run has (`container_runner.TOOLS["angular"]`, a test keeps the two equal)
 

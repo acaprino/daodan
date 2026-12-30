@@ -54,10 +54,10 @@ def _sources_for(stage: str, registered) -> list[dict]:
 
 
 def _sources() -> list[dict]:
-    admitted = {"manifests": sorted(register.MANIFESTS), "source_extensions": dict(sorted(register.SOURCES.items())),
-                "document_extensions": sorted(register.DOCUMENTS), "stack_extensions": dict(sorted(register.STACK_SOURCES.items())),
-                "presentation_extensions": sorted(register.PRESENTATION), "makefile_pattern": register.MAKEFILES.pattern}
-    sources = [{"stage": "file_inventory", "id": "file-formats", "file": register.PATH.relative_to(ROOT).as_posix(),
+    admitted = {"source_extensions": dict(sorted(register.SOURCES.items())),
+                "stack_extensions": dict(sorted(register.STACK_SOURCES.items())),
+                "presentation_extensions": sorted(register.PRESENTATION), "criteria": register.CRITERIA}
+    sources = [{"stage": "file_inventory", "id": "file-criteria", "file": register.CRITERIA_PATH.relative_to(ROOT).as_posix(),
                 "admitted": admitted}]
     sources.extend({"stage": "build_manifests", "id": name, "ecosystem": ecosystem, "file": _file(read)}
                    for name, (ecosystem, read) in build_units.READERS.items())

@@ -14,6 +14,7 @@ from .css_contracts import ItemIndex
 from . import css_sass
 
 SUFFIXES = (".astro",)
+PROJECT_FILES = {"astro": tuple(f"*{suffix}" for suffix in SUFFIXES)}
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 

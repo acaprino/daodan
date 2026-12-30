@@ -11,6 +11,8 @@ from . import shell
 NAME, VERSION, RANK = "documented-setup", "daodan/premap/v1", "reader"
 CACHE_KEYS = ("script-offer-links-v2",)
 SCRIPT_SUFFIXES = (".sh", ".bash")
+READMES = ("readme.md", "readme.markdown")
+PROJECT_FILES = {"bash": tuple(f"*{suffix}" for suffix in SCRIPT_SUFFIXES), None: READMES}
 
 
 def _scripts(inventory, rel: str):
@@ -39,7 +41,7 @@ def run(context: FactContext) -> FactResult | None:
         return None
     offers, gaps = [], []
     for rel in inventory.files:
-        if PurePosixPath(rel).name.casefold() not in ("readme.md", "readme.markdown"):
+        if PurePosixPath(rel).name.casefold() not in READMES:
             continue
         try:
             offers.extend(_scripts(inventory, rel))

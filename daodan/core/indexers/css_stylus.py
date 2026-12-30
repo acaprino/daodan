@@ -16,6 +16,7 @@ from .css_contracts import ItemIndex
 from . import css_sass
 
 SUFFIXES = (".styl", ".stylus")
+PROJECT_FILES = {"stylus": tuple(f"*{suffix}" for suffix in SUFFIXES)}
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 

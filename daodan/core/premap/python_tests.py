@@ -35,6 +35,10 @@ from daodan.core.paths import inside, outermost
 NAME, VERSION, RANK = "python-tests", "daodan/premap/v9", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.cfg", "Pipfile", *python_scripts.HATCHFILES)
+PROJECT_FILES = {"python": "pyproject.toml", "pytest": (*CONFIGS, "conftest.py"), "tox": "tox.ini",
+                 "setuptools": ("setup.cfg", "setup.py"), "pip": python_manifests.REQUIREMENTS,
+                 "hatch": python_scripts.HATCHFILES, "pipenv": python_scripts.PIPFILES,
+                 "poethepoet": poe.POEFILES, "make": make.MAKEFILES}
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
 
 
@@ -377,7 +381,7 @@ def run(context: FactContext) -> FactResult | None:
     conftests, manifests = [], set()
     gaps = []
     listed: dict[str, dict] = {}  # folder -> the first list that names pytest
-    for rel in inventory.files:
+    for rel in sorted(inventory.files, key=lambda rel: rel.endswith(".in")):  # a compiled list before its source
         name = PurePosixPath(rel).name
         if name in MANIFESTS:
             manifests.add(_folder(rel))

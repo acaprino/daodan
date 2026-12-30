@@ -78,6 +78,12 @@ MANIFEST = {"python-project": ("pyproject.toml", "setup.py", "setup.cfg"),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",),
             "bundler-project": ("Gemfile",), "gem": (".gemspec",), "deno-project": ("deno.json", "deno.jsonc"),
             "nx-project": ("project.json",)}
+# The Compose files it reads, and the manifests `missing_units` expects a unit of: `.sln` there is a suffix, not a name.
+_EXPECTED = {**MODEL_MANIFESTS, "project.json": "nx"}
+_TECHNOLOGIES = {"go": "golang", "nx": "nxjs", "lerna": None}  # the service registry's id, where it is another
+PROJECT_FILES = {"docker-compose": compose.PROJECT_FILES["docker-compose"], **{
+    _TECHNOLOGIES.get(tool, tool): [name if PurePosixPath(name).suffix else f"*{name}"
+                                    for name, its in _EXPECTED.items() if its == tool] for tool in _EXPECTED.values()}}
 
 
 def _manifest(module: dict, kind: str) -> str | None:

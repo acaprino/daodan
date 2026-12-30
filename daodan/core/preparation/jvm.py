@@ -46,6 +46,8 @@ PLANNING = {
 
 JDK = 17  # `TEMURIN`
 DAEMON = "gradle/gradle-daemon-jvm.properties"
+WRAPPERS = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
+JAVA_VERSION = ".java-version"
 PROGRAMS_MAP = {program: tool for tool, programs in PROGRAMS.items() for program in programs}
 GRADLE = ("9.9.1", "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228")
 MAVEN = ("3.10.0", "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff")
@@ -140,6 +142,11 @@ RESTORES = {
         "hosts": ("repo.clojars.org",),
         "line": "clojure -Srepro -P",
     },
+}
+PROJECT_FILES = {
+    "gradle": (*RESTORES["gradle"]["marks"], DAEMON, WRAPPERS["gradle"], PROGRAMS["gradle"][1]),
+    "maven": (*RESTORES["maven"]["marks"], WRAPPERS["maven"], PROGRAMS["maven"][1]),
+    "clojure": RESTORES["clojure"]["marks"], "java": JAVA_VERSION,
 }
 
 # How far a Gradle build is (`tool_progress`): the tasks that ended, of those its graph runs. An init script in Gradle's
@@ -524,22 +531,21 @@ def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
     from daodan.core import confinement, source_files
 
     project_root, out = Path(project_dir).resolve(), []
-    wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
     for tool in BUILD_TOOLS:
         if not any((project_root / name).is_file() for name in RESTORES[tool]["marks"]):
             continue
         try:
-            wrapper = confinement.safe_subpath(project_root, wrappers[tool])
+            wrapper = confinement.safe_subpath(project_root, WRAPPERS[tool])
             loaded = confinement.read_source(project_root, wrapper, source_files.MAX_PARSE_BYTES) if wrapper.is_file() else None
             values, _, unread = parse_properties(loaded[1].decode("utf-8", errors="replace")) if loaded is not None else ({}, {}, None)
         except (OSError, ValueError, confinement.ConfinementError) as error:
             values, unread = {}, str(error)
         if values.get("distributionUrl"):
-            out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
+            out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, WRAPPERS[tool]))
         elif unread:  # what the grammar did not read may hold it: no default Gradle or Maven for it
             from daodan.core import container
-            raise container.Gap(f"the {tool} wrapper ({wrappers[tool]}) could not be read: {unread}",
-                                f"check the syntax of {wrappers[tool]}")
+            raise container.Gap(f"the {tool} wrapper ({WRAPPERS[tool]}) could not be read: {unread}",
+                                f"check the syntax of {WRAPPERS[tool]}")
     return out
 
 
@@ -826,7 +832,7 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
     stated = applying(for_tool(record_toolchains(record), tool), build)
     runtime_files = {
         posixpath.join(build, name)
-        for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", DAEMON)
+        for name in (JAVA_VERSION, TOOL_VERSIONS, "mise.toml", ".mise.toml", DAEMON)
     }
     runtime_jdks = [
         item for item in stated

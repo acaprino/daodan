@@ -23,7 +23,9 @@ INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
 PATHS = ("./", "../", "/", "~/", "file:", "link:", "portal:")  # `~1.2` is a range, not a folder
-SOURCES = (".yarnrc.yml", "bun.lock", "npm-shrinkwrap.json", "package-lock.json", "pnpm-lock.yaml", "pnpm-workspace.yaml")
+PROJECT_FILES = {"npm": ("package.json", "npm-shrinkwrap.json", "package-lock.json"), "yarn": (".yarnrc.yml",),
+                 "bunsh": ("bun.lock",), "pnpm": ("pnpm-lock.yaml", "pnpm-workspace.yaml")}
+SOURCES = tuple(name for names in PROJECT_FILES.values() for name in names if name != "package.json")
 # hosted-git-info's shortcuts, which npm 6 and Bun write in their lockfiles for a repository
 GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
              "gist": "https://gist.github.com"}

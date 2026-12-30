@@ -29,10 +29,12 @@ PHASE_FILES = (
     "08-interconnect-map.md",
 )
 
-_KNOWN_BASENAMES = (
-    r"(?:GNU)?[Mm]akefile|Dockerfile|Containerfile|[Jj]ustfile|Vagrantfile|Procfile|"
-    r"Gemfile|Pipfile|Podfile|Kustomization|BUILD|WORKSPACE|rust-toolchain"
-)
+# The files without an extension that a claim can cite. One the inventory lacks is a claim no change ever marks.
+CITED_NAMES = ("GNUMakefile", "GNUmakefile", "Makefile", "makefile", "Dockerfile", "Containerfile", "Justfile",
+               "justfile", "Vagrantfile", "Procfile", "Gemfile", "Pipfile", "Podfile", "Kustomization", "BUILD",
+               "WORKSPACE", "rust-toolchain")
+PROJECT_FILES = {None: CITED_NAMES}
+_KNOWN_BASENAMES = "|".join(CITED_NAMES)
 _CITE_PATH_CORE = (
     rf"(?:[\w./\\-]+\.[A-Za-z0-9_]+|(?<![\w./\\-])(?:[\w./\\-]*[/\\])?(?:{_KNOWN_BASENAMES}|\.[A-Za-z][\w-]*(?:\.[\w-]+)*))"
 )

@@ -24,6 +24,7 @@ from daodan.core.paths import inside, is_template_path
 from daodan.core.premap import npm_tests, shell
 
 NAME, VERSION, RANK = "composer-scripts", "daodan/premap/v2", "reader"
+PROJECT_FILES = {"phpcomposer": "composer.json"}
 DEPTH = 8
 
 # Complete closed set of Composer's official command, installer, solver and plugin event hooks

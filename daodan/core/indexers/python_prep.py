@@ -24,6 +24,8 @@ from pathlib import Path
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 
+PROJECT_FILES = {"uv": "uv.lock", "poetry": "poetry.lock"}  # looked for beside each `pyproject.toml` it is given
+
 
 def _poetry_locked(lock_path: Path) -> list[str] | None:
     """Registry pins and their markers across all groups, or None for an unreadable lock.

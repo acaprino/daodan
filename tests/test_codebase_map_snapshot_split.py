@@ -94,7 +94,7 @@ class SnapshotSplitTests(unittest.TestCase):
 
     def test_the_header_counts_the_files_no_reader_reads_by_linguists_name_and_type(self):
         """`.nim` stays outside the inventory. Ruby and PHP are inventoried only for the stack, and so is Zig, whose
-        suffix a rule of Stack Analyzer gives (`source_files.is_stack_file`). All are counted from their names alone: a suffix several languages list stays under the suffix, a name Linguist
+        suffix a rule of Stack Analyzer gives. All are counted from their names alone: a suffix several languages list stays under the suffix, a name Linguist
         does not give is `Unknown`, and a file Daodan reads is not counted."""
         from daodan.core import file_inventory
         root = self.base / "tree"

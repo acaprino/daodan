@@ -44,6 +44,11 @@ HELM = (
 )
 
 KUSTOMIZE_NAMES = frozenset({"kustomization.yaml", "kustomization.yml", "Kustomization"})
+# A Kubernetes manifest has no name of its own: `apiVersion` and `kind` tell it.
+PROJECT_FILES = {"kubernetes": (*KUSTOMIZE_NAMES, "*.yaml", "*.yml"), "skaffold": ("skaffold*.yaml", "skaffold*.yml"),
+                 "helm": ("Chart.yaml", "requirements.yaml", "values-*.yaml", "values-*.yml"),
+                 "terraform": ("*.tfvars", "*.tfvars.json"), "cmake": "CMakePresets.json",
+                 "spring-boot": ("application-*.yaml", "application-*.yml", "application-*.properties")}
 WORKLOAD_KINDS = frozenset({"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "Pod"})
 MAX_KUSTOMIZE = 30
 MAX_HELM_VALUES = 30

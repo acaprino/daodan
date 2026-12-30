@@ -10,6 +10,8 @@ from daodan.core.paths import folder_of, nearest_first  # noqa: F401 - the frame
 
 
 _DEP_SECTIONS = ("dependencies", "devDependencies")
+LOCKS = {"npm": ("npm-shrinkwrap.json", "package-lock.json"), "pnpm": ("pnpm-lock.yaml",)}  # the first found is read
+PROJECT_FILES = {**LOCKS, "npm": ("package.json", *LOCKS["npm"])}
 
 
 def _alias_target(spec: object) -> tuple[str, str | None] | None:
@@ -131,7 +133,7 @@ def stated_versions(context, folders, name: str) -> dict[str, dict]:
     that folder. A value no file gives is left out: it is unknown, never the other one.
 
     **Example.** `web/package.json` asks for `next` `^14.2.0` and `pnpm-lock.yaml` selects `14.2.3` for `web`: the row holds both.
-    With Yarn it holds the range only, because the snapshot keeps no `yarn.lock`."""
+    With Yarn it holds the range only, because `yarn.lock` is not read here."""
     # shortcut: npm and pnpm; `bun.lock` and `yarn.lock` leave `resolved` unknown, read them when an operation depends on it
     from daodan.core import preparation, versions
     from daodan.core.premap import npm_lock, npm_start
@@ -143,7 +145,7 @@ def stated_versions(context, folders, name: str) -> dict[str, dict]:
             row["declared"] = {"version": quoted(declared) if "://" in declared else declared,
                                "from": posixpath.normpath(posixpath.join(folder, "package.json"))}
         root, manager = npm_start.scope(folder, inventory, managers)
-        names = {"npm": ("npm-shrinkwrap.json", "package-lock.json"), "pnpm": ("pnpm-lock.yaml",)}.get(manager, ())
+        names = LOCKS.get(manager, ())
         lock = next((rel for file in names if (rel := posixpath.normpath(posixpath.join(root, file))) in inventory.headers), None)
         if lock is None:
             continue
