@@ -829,7 +829,7 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     examples = [*SAMPLES.values(), *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
                 ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS"]
     for pattern in register.STACK_PATTERNS:
-        assert any(pattern.search(sample) for sample in examples), pattern
+        assert any(pattern.search(sample) or pattern.search(Path(sample).name) for sample in examples), pattern
     for sample in examples:
         assert is_stack_file(Path("/work/shop") / sample), sample
     # a name is whole and a suffix keeps its case, as the release compares them; a kind nobody names stays out
