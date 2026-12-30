@@ -134,8 +134,8 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
    named no language at all.
 
    **Example.** The shop has `.circleci/config.yml`. Stack Analyzer receives that file and reports `.circleci`.
-   Step 3 requires a file for each sign, so it records `evidence_outside_snapshot` for the folder.
-   [Placing that sign](../../backlog.md#9-file-che-stack-analyzer-usa-e-linventario-non-gli-passa) remains open.
+   Step 3 lists CircleCI as a mention on that file. A folder name alone gives the shop no CI service
+   node. A file under `.circleci-old/` cannot support the mention.
 
    `--inventory` includes the inputs of the readers alongside the rules. A name such as `Dockerfile.dev`
    selects a file for reading. The scanner decides which technologies its contents establish.
@@ -145,7 +145,10 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 5. **Signs.** `_signs` keeps each evidence item once and places it on an inventoried file. An `extension` item is
    bound to the first inventoried file with that suffix, in the folder or file the item cites, whose language is the
    suffix's own
-   ([ADR](../../adr/2026-12-06-stack-and-manifests.md)).
+   ([ADR](../../adr/2026-12-06-stack-and-manifests.md)). The scanner also reports a directory as `file`.
+   An exact file wins. For a [directory match](../../adr/2026-12-30-keep-folder-matches-as-stack-mentions.md)
+   the first eligible descendant in lexical order anchors the mention. Two identically named directories
+   can share a file and still have distinct paths in `value`.
 6. **Host mentions.** `--evidence-only` includes `mentions` at each component and `hostGaps` at the root.
    Each mention has exactly `tech`, `host`, `path`, `line`. Keep the site once per service and exact catalogue
    hostname on an inventoried file, with a positive line. Only the scanner parses URLs. See the [measurements and
@@ -162,10 +165,10 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 
 | Field | Meaning |
 |---|---|
-| `sign` | `package` (a dependency, a Docker image, a GitHub Action, a Terraform resource), `file`, `source`, `env`, `host`, or `extension` |
-| `value` | The matched token: package name, image, file name, import, URL host |
+| `sign` | `package` (a dependency, a Docker image, a GitHub Action, a Terraform resource), `file`, `folder`, `source`, `env`, `host`, or `extension` |
+| `value` | The matched token, or the project-relative directory path for `folder` |
 | `path`, `line` | Project-relative file and 1-based line; `line` is `null` for a file-level sign |
-| `strength` | `declared`, or `mentioned` for `env` and `host` signs |
+| `strength` | `declared`, or `mentioned` for `env`, `host` and `folder` signs |
 | `source` | `stack-analyser`, with `@<version>` appended for host mentions |
 
 A technology with only `mentioned` signs is no module's technology and no node of the map: see the
@@ -188,7 +191,7 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `perimeter_entry_left_out` | An `ignore` entry the scanner would refuse (a drive letter, a `..` segment) is not passed: the scanner enters that path and its evidence is dropped afterwards |
 | `evidence_malformed` | Evidence items or components of the wrong shape, counted and dropped |
 | `evidence_without_technology` | Evidence items that name no technology, counted |
-| `evidence_outside_snapshot` | Evidence on paths the inventory does not hold: the count and the first five paths. A folder a rule names (`.circleci`) is one of them |
+| `evidence_outside_snapshot` | Evidence without an inventoried site, including a reported directory without an eligible descendant. The gap gives the count and the first five paths |
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |

@@ -223,7 +223,6 @@ fires only on a file the inventory records.
 | --- | --- | --- |
 | Recognize a technology from a file name or an extension its rule gives (221 names, 99 extensions) | Every one gives a declared sign on that file | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), run with `DAODAN_STACK_ANALYSER`. Before the [change](adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md) 99 of the 321 gave none |
 | Recognize a technology from one of the 11 file-name expressions | One sample per expression gives a declared sign on that file. `.codesandbox/ci.json` needed the walk to enter `.codesandbox` | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_name_expression`. Other names an expression matches are unverified |
-| Recognize a technology from a folder its rule names (16 folders) | None: the evidence is the gap `evidence_outside_snapshot` | **Reader test**: `test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other` |
 
 **Inventory handoff · 30 December 2026 · Daodan `71e1acffe`.** The internal scanner is pinned to and runs
 `1.27.6-daodan.33` with Node `22.23.4`. Project package versions in the fixtures are test data. No installation,
@@ -231,7 +230,8 @@ resolution or execution of the project is verified.
 
 | Operation | Result | Evidence |
 | --- | --- | --- |
-| Stage inputs selected by readers and files in folders named by rules | 33 expected files, including 16 folders with one eligible file each. The prior version omitted 26. The direct and staged scanners report the same signs and declarations on the comparison fixture. Folder-only signs still have no file at step 3. | [Before](https://github.com/acaprino/daodan/actions/runs/52845364775) and [after with pinned Node](https://github.com/acaprino/daodan/actions/runs/52847228920). Repeat with `gh workflow run stack-analyzer.yml --ref develop -f inventory=true`. |
+| Stage inputs selected by readers and files in folders named by rules | 33 expected files, including 16 folders with one eligible file each. The prior version omitted 26. The direct and staged scanners report the same signs and declarations on the comparison fixture. | [Before](https://github.com/acaprino/daodan/actions/runs/52845364775) and [after with pinned Node](https://github.com/acaprino/daodan/actions/runs/52847228920). Repeat with `gh workflow run stack-analyzer.yml --ref develop -f inventory=true`. |
+| Place folder signs at step 3, Daodan `b5eb114ea`, 30 December 2026, same scanner and Node | All 16 have a verified site. A name alone is a mention. Tool versions, service calls and CI execution remain unverified. | [0/16](https://github.com/acaprino/daodan/actions/runs/52849180932) to [16/16 including the nested path controls](https://github.com/acaprino/daodan/actions/runs/52850110955). Same inventory command as above. [Corpus comparison](../benchmarks/stack-coverage/README.md#directory-evidence). |
 
 The scanner still emits the existing ecosystems, names, versions and declaration paths. Step 9 consumes
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology

@@ -806,7 +806,7 @@ SAMPLES = {
     r"^cypress\.config\.(?:[cm]?[jt]s)$": "cypress.config.mts",
     r"^tsconfig(?:\.[\w-]+)*\.json$": "tsconfig.app.json",
 }
-# A folder can reach the scanner without being a file on which the snapshot can place evidence.
+# Exercise every folder selector, including the root-only rule for SourceHut.
 FOLDERS = {".builds", ".circleci", ".github", ".jekyll-cache", ".jenkins", ".lego", ".meteor", ".nango", ".sonarlint",
            ".storybook", ".teamcity", ".terraform", ".vercel", ".vitepress", ".vuepress", "concourse-ci"}
 
@@ -903,19 +903,60 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     paths = {path for path, _ in sites(direct)}
     assert (set(READER_FILES) | FOLDERS) - paths == set()
     assert sites(staged) == sites(direct)
+    placed = {sign["path"] for entry in answer["found"] for sign in entry["signs"] if sign["sign"] == "folder"}
+    assert placed == {f"{folder}/config.yml" for folder in FOLDERS}
+    assert not [gap for gap in answer["gaps"] if gap["kind"] == "evidence_outside_snapshot"]
 
 
-def test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other():
-    """A rule that names a folder gives the snapshot no file to place a sign on: the evidence is a gap, never a sign.
-    The folders are these (docs/backlog.md says what would settle them); a release that names another fails here."""
-
+def test_folder_evidence_uses_the_first_verified_descendant_without_declaring_its_module():
     assert register.STACK_FOLDERS == FOLDERS
     assert {name for name in FOLDERS if name.startswith(".")} <= register.READ_DOT_DIRECTORIES
     assert not {".git", ".daodan"} & register.READ_DOT_DIRECTORIES
-    found, gaps = stack_recognition.found(component(evidence("circleci", "file", ".circleci", "/.circleci")),
-                                          registry({"id": "circleci", "name": "CircleCI", "kind": "service"}),
-                                          {".circleci/config.yml"}, ())
-    assert found == [] and gaps == [{"kind": "evidence_outside_snapshot", "count": 1, "paths": [".circleci"]}]
+    item = evidence("circleci", "file", ".circleci", "/shop/.circleci")
+    files = {"shop/.circleci/a.yml", "shop/.circleci/b/config.yml", "shop/.circleci/z.yml", ".circleci/config.yml"}
+    found, gaps = stack_recognition.found(component(item, item), service_registry.load(), files, ("shop/.circleci/a.yml",))
+    assert not gaps
+    [entry] = found
+    assert entry["id"] == "circleci"
+    assert entry["signs"] == [{"sign": "folder", "value": "shop/.circleci", "path": "shop/.circleci/b/config.yml",
+                               "line": None, "source": "stack-analyser", "strength": "mentioned"}]
+    assert not technologies.module_declaration(entry["signs"][0])
+    assert stack_recognition.ids({"found": found, "checkers": [{"checker": "stack-analyser", "state": "ran"}]}) == []
+
+
+def test_folder_evidence_keeps_distinct_ancestors_of_the_same_file(tmp_path, monkeypatch):
+    child = ".github/shop/.github/workflows/ci.yml"
+    manifest = snapshot_of(tmp_path, {child: "{}\n"})
+    payload = component(evidence("github", "file", ".github", "/.github"),
+                        evidence("github", "file", ".github", "/.github/shop/.github"))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    record = technologies.derive(manifest, service_registry.load(), {"packages": [], "excluded": []})
+    assert record["technologies"] == []
+    [entry] = record["mentioned"]
+    assert entry["id"] == "github"
+    assert [(s["value"], s["path"]) for s in entry["signs"]] == [(".github", child), (".github/shop/.github", child)]
+
+
+@pytest.mark.parametrize("change", [
+    {"kind": "source"}, {"value": ".github"}, {"line": 1}, {"source": "another"},
+    {"path": "/.other", "value": ".other"}, {"path": "/../.circleci"}, {"path": "//.circleci"}, {},
+])
+def test_folder_evidence_cannot_borrow_another_path_or_an_excluded_file(change):
+    item = evidence("circleci", "file", ".circleci", "/.circleci") | change
+    files = {".other/config.yml", ".circleci-old/config.yml", "sub/.circleci/config.yml", ".circleci/private/a.yml"}
+    if change:
+        files.add(".circleci/config.yml")
+    found, gaps = stack_recognition.found(component(item), service_registry.load(), files, (".circleci/private/",))
+    assert not found
+    assert gaps == [{"kind": "evidence_outside_snapshot", "count": 1, "paths": [item["path"][1:]]}]
+
+
+def test_folder_evidence_does_not_replace_an_exact_file_match():
+    item = evidence("concourseci", "file", "concourse-ci", "/concourse-ci")
+    found, gaps = stack_recognition.found(component(item), registry({"id": "concourseci"}), {"concourse-ci"}, ())
+    assert not gaps
+    [sign] = found[0]["signs"]
+    assert sign["sign"] == "file" and sign["strength"] == "declared"
 
 
 RULES = [

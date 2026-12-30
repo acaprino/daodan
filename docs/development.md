@@ -115,6 +115,7 @@ nothing: the repository is public and the runners are the standard ones.
 
 | Proof | Command |
 | --- | --- |
+| [Stack Analyzer with the inventory and the folder comparison](../benchmarks/stack-coverage/README.md#directory-evidence) | `gh workflow run stack-analyzer.yml --ref develop -f inventory=true` for the integration tests. Use `-f inventory_filter=folder_evidence` to narrow them. For the corpus use `-f folders=all` alone, or `-f folders=atuin` for one case. |
 | Real containers on Windows: how far each of 17 tools is, «Avvia» and «Spegni» | `gh workflow run windows-containers.yml --ref develop` |
 | [Compare three contexts for the same 20 service hosts](../benchmarks/service-hosts/README.md#which-lines-should-accompany-a-call) on Windows with Janura, without running project code | `gh workflow run windows-containers.yml --ref develop -f host_context=compare` |
 | [Compare the same sites with and without configuration values](../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add) on Windows with Janura | `gh workflow run windows-containers.yml --ref develop -f host_context=configuration` |

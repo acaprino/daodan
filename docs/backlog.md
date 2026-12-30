@@ -215,16 +215,10 @@ Il [confronto su Janura](../benchmarks/service-hosts/README.md) documenta già l
 
 Il passo 1 registra [i file selezionati dalle regole e dai lettori di Stack Analyzer](adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md).
 La prova confronta le dichiarazioni e i segni restituiti dallo scanner direttamente e tramite l'inventario.
-Restano due problemi successivi alla consegna.
+Il [passo 3](architecture/steps/03-recognize-stack.md#signs) conserva come menzioni i segni delle 16 cartelle
+con almeno un file ammesso. La [misura sul corpus](../benchmarks/stack-coverage/README.md#directory-evidence)
+distingue le tecnologie già dichiarate da quelle che comparirebbero per il solo nome di una cartella.
 
-**Esempio.** Il negozio ha solo `.circleci/config.yml` come segno di CircleCI. La regola nomina la cartella `.circleci/`. Lo scanner la trova, ma una cartella non è un file dell'inventario: la persona non vede CircleCI, e nella mappa resta la lacuna `evidence_outside_snapshot` con il percorso `.circleci`.
-
-- **Le regole che nominano una cartella** sono 16: `.builds`, `.circleci`, `.github`, `.jekyll-cache`, `.jenkins`,
-  `.lego`, `.meteor`, `.nango`, `.sonarlint`, `.storybook`, `.teamcity`, `.terraform`, `.vercel`, `.vitepress`,
-  `.vuepress`, `concourse-ci`. Il cammino ora entra in tutte e 16 e la copia contiene le cartelle con file ammessi.
-  Il passo 3 scarta ancora un segno posato sulla cartella (`test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other`).
-  Con `.github/` quasi ogni progetto riceverebbe il nodo «GitHub». Lo chiude una misura
-  sul corpus di quante tecnologie entrano e quante sono vere, poi la regola su dove si posa il segno.
 - **Gli host.** Non dipendono dall'inventario: i limiti sono dello scanner. Solo 36 regole su 1.388 hanno un host nel
   catalogo, 41 host in tutto: Stripe e Sentry non ne hanno. E il lettore
   (`stack-analyzer/src/rules/spec/hosts/index.ts`) cerca indirizzi solo nei sorgenti di 23 estensioni, nei modelli di

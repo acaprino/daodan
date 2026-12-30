@@ -25,6 +25,12 @@ on:
         description: Test the inventory with the bundled release instead of building the package
         type: boolean
         default: false
+      inventory_filter:
+        description: Optional pytest -k expression for a single inventory test or group
+        type: string
+      folders:
+        description: Measure folder signs on the pinned corpus (all or a comma-separated list of case names)
+        type: string
       refresh:
         description: During the inventory test, also regenerate registry and pipeline data as an artifact
         type: boolean
@@ -44,7 +50,11 @@ defaults:
 
 jobs:
   inventory:
-    if: inputs.inventory || inputs.sites
+    if: inputs.inventory || inputs.sites || inputs.folders
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.folders == 'all' && '[0,1,2,3,4,5,6,7]' || '[0]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -68,6 +78,9 @@ jobs:
             viewer
             docs/pipeline
             docs/reference
+      - name: Read the pinned references for the folder comparison
+        if: inputs.folders
+        run: git sparse-checkout add benchmarks/stack-coverage benchmarks/step4-baseline examples
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
@@ -76,12 +89,18 @@ jobs:
         if: inputs.inventory
         env:
           DAODAN_CI_PACKAGES_SMOKE: '1'  # real_stack takes both executables from Daodan's verified installation
+          FILTER: ${{ inputs.inventory_filter }}
         run: |
           python -m daodan formats scanner --check
           python -c 'from pathlib import Path; import subprocess; from daodan.core.stack_analyser import node; subprocess.run([node(Path.cwd()), "--version"], check=True)'
           python -B -m pytest -q -rs --tb=short tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py \
             tests/test_codebase_map_file_formats.py tests/test_codebase_map_premap_dockerfile.py \
-            --cov=daodan.formats.scanner --cov=daodan.core.source_files --cov-report=term-missing
+            -k "$FILTER" --cov=daodan.formats.scanner --cov=daodan.core.source_files --cov=daodan.core.stack_recognition --cov-report=term-missing
+      - name: Compare folder signs with the pinned references
+        if: inputs.folders
+        env:
+          CASES: ${{ inputs.folders }}
+        run: python -B benchmarks/stack-coverage/folders.py "$CASES" ${{ matrix.shard }} ${{ strategy.job-total }}
       - name: Refresh data from the pinned package
         if: inputs.refresh && !cancelled()
         id: regenerate
@@ -129,7 +148,7 @@ jobs:
           python -B -m pytest -q -s --tb=short "benchmarks/service-hosts/sites.py${CASE:+::$CASE}"
 
   package:
-    if: '!inputs.inventory && !inputs.sites'
+    if: '!inputs.inventory && !inputs.sites && !inputs.folders'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
