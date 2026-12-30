@@ -305,3 +305,29 @@ def test_flow_addresses_reopen_in_the_app_without_creating_a_step(tmp_path):
     assert flow["addresses"] == rows
     detail = app_view.flow(restored, flow["ref"])
     assert detail["addresses"] == rows and len(detail["steps"]) == 2
+
+
+def test_only_the_authority_requires_proof(tmp_path):
+    from daodan.core import flows
+
+    _, manifest = manifest_of(tmp_path, {"shop.py": """
+host = "example.org"
+def view(item):
+    return f"https://{host}/{item.id}"
+def hidden(user):
+    return f"https://{user}@example.org/a"
+def altered(suffix):
+    return f"https://example.org{suffix}/a"
+def double():
+    return 'https://first.example'
+def double():
+    return 'https://second.example'
+"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    direct, private, suffix, first, second = links["addresses"]
+    assert direct["grade"] == "inferred" and direct["host"] == "example.org"
+    assert direct["declarations"] == [{"file": "shop.py", "line": 2}]
+    assert private["host"] is None and suffix["host"] is None
+    assert first["function"] is None and second["function"] is None
