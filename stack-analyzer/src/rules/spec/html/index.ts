@@ -8,7 +8,7 @@ import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
 import type { Node } from 'web-tree-sitter';
 
 // A page, or a server template that writes one, loads a package from a CDN with a <script src> or a <link href>.
-const pageFile =
+export const pageFile =
   /\.(?:html?|xhtml|cshtml|razor|jsp|erb|ejs|hbs|handlebars|mustache|njk|twig|jinja2?|j2|liquid|gohtml|tmpl)$|\.blade\.php$/i;
 const maxFileSize = 500_000;
 // Keep included vendor pages. Documentation, examples and test fixtures have a separate scope.

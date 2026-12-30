@@ -216,10 +216,10 @@ async function centralVersions(
   return new Map();
 }
 
+export const projectFile = /\.(cs|fs|vb|vcx)proj$/i;
+
 export const detectNugetComponent: ComponentMatcher = async (files, provider) => {
-  const projects = files.filter(
-    (file) => file.type === 'file' && /\.(cs|fs|vb|vcx)proj$/i.test(file.name)
-  );
+  const projects = files.filter((file) => file.type === 'file' && projectFile.test(file.name));
   const managed = new Set(projects.filter((file) => !file.name.toLowerCase().endsWith('.vcxproj')));
   const namedFile = (name: string): ProviderFile | undefined =>
     files.find((file) => file.type === 'file' && file.name.toLowerCase() === name);

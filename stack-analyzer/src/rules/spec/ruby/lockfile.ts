@@ -5,8 +5,8 @@ import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Token } from '../manifestTokens.js';
 
 const gemName = /^[a-z\d][a-z\d_.-]*$/i;
-const gemfiles = new Set(['Gemfile', 'gems.rb']);
-const locks = new Map([
+export const gemspecFile = /\.gemspec$/;
+export const locks = new Map([
   ['Gemfile', 'Gemfile.lock'],
   ['gems.rb', 'gems.locked'],
 ]);
@@ -145,14 +145,12 @@ function lockedDirectGems(source: string): Map<string, string> {
 
 export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
   const available = files.filter((file) => file.type === 'file');
-  const manifests = available.filter(
-    (file) => gemfiles.has(file.name) || file.name.endsWith('.gemspec')
-  );
+  const manifests = available.filter((file) => locks.has(file.name) || gemspecFile.test(file.name));
   const components = [];
   for (const file of manifests) {
     const source = await sourceText(provider, file.fp);
     if (source === null) continue;
-    const gemspec = !gemfiles.has(file.name);
+    const gemspec = !locks.has(file.name);
     const packages = declaredGems(source, gemspec);
     const declared = new Map(packages);
     const lock = gemspec

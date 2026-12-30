@@ -49,12 +49,14 @@ function* names(statement: Node, text: string): Generator<{ name: string; at: nu
   }
 }
 
+export const pythonFile = /\.pyw?$/;
+
 /** Recognize absolute import statements in source, without loading the modules or claiming a PyPI dependency. */
 export async function detectPythonImports(
   files: ProviderFile[],
   { provider, payload }: { provider: BaseProvider; payload: Payload }
 ): Promise<void> {
-  const sources = files.filter((file) => file.type === 'file' && /\.pyw?$/.test(file.name));
+  const sources = files.filter((file) => file.type === 'file' && pythonFile.test(file.name));
   if (sources.length === 0 || pythonImports.size === 0) return;
   const roots = [...new Set([...pythonImports.keys()].map((name) => name.split('.')[0]))];
   // Absolute imports from nested packages can resolve at the project root.

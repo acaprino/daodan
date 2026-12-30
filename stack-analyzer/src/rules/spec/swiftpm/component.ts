@@ -151,9 +151,12 @@ async function manifestLine(text: string): Promise<number | undefined> {
   }
 }
 
+export const swiftLock = 'Package.resolved';
+export const swiftFile = /\.swift$/;
+
 export const detectSwiftComponent: ComponentMatcher = async (files, provider) => {
   const manifest = files.find((file) => file.type === 'file' && file.name === 'Package.swift');
-  const resolved = files.find((file) => file.type === 'file' && file.name === 'Package.resolved');
+  const resolved = files.find((file) => file.type === 'file' && file.name === swiftLock);
   const payloads: Payload[] = [];
   if (manifest || resolved) {
     const remotes = new Map<string, string>();
@@ -193,7 +196,7 @@ export const detectSwiftComponent: ComponentMatcher = async (files, provider) =>
     }
   }
   for (const file of files) {
-    if (file.type !== 'file' || !file.name.endsWith('.swift') || file === manifest) continue;
+    if (file.type !== 'file' || !swiftFile.test(file.name) || file === manifest) continue;
     const content = await sourceText(provider, file.fp);
     if (!content?.includes('import')) continue;
     const items = tokens(content, 'swift');

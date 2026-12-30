@@ -10,11 +10,12 @@ import kleur from 'kleur';
 import ora from 'ora';
 
 import { analyser, parseDeclarations } from './analyser/index.js';
-import { catalogue } from './catalogue.js';
+import { catalogue, patternOf } from './catalogue.js';
 import { l } from './common/log.js';
 import { writeAtomically } from './common/write.js';
 import { flatten } from './payload/helpers.js';
 import { FSProvider } from './provider/fs.js';
+import { readerInputs } from './readerInputs.js';
 import { registeredRules } from './register.js';
 import { npmAlias } from './rules/spec/nodejs/component.js';
 
@@ -141,7 +142,8 @@ const analysisOptions = {
 program
   .name(pkg.name)
   .description('CLI to extract metadata from repository')
-  .argument('[path]', 'repository to analyze, omitted for --catalogue and --npm-aliases')
+  .argument('[path]', 'repository to analyze, omitted for --catalogue, --inventory and --npm-aliases')
+  .option('--inventory <FILE>', 'write the rules and reader file selectors without a project')
   .option('--npm-aliases <FILE>', 'parse [name, spec] pairs without scanning a project')
   .option(
     '--catalogue <FILE>',
@@ -172,6 +174,7 @@ program
       arg: string | undefined,
       options: {
         catalogue?: string;
+        inventory?: string;
         npmAliases?: string;
         output?: string;
         flat: boolean;
@@ -186,24 +189,35 @@ program
 
       l.debug('Version', pkg.version);
 
-      if (options.catalogue !== undefined) {
+      if (options.catalogue !== undefined || options.inventory !== undefined) {
+        const flag = options.inventory === undefined ? '--catalogue' : '--inventory';
         // `--output` has a default value, so what counts is whether it was typed, not whether it has a value.
         const given = [
           ...(arg === undefined ? [] : ['the project']),
+          ...(options.inventory !== undefined && options.catalogue !== undefined
+            ? ['--catalogue']
+            : []),
           ...Object.entries(analysisOptions)
             .filter(([name]) => program.getOptionValueSource(name) === 'cli')
             .map(([, flag]) => flag),
         ];
         if (given.length > 0) {
           fail(
-            `--catalogue stands alone and analyses nothing: it cannot be combined with ${given.join(', ')}`
+            `${flag} stands alone and analyses nothing: it cannot be combined with ${given.join(', ')}`
           );
         }
-        if (!options.catalogue) fail('--catalogue needs a file name');
-        const file = path.resolve(pathAtExecution, options.catalogue);
+        const target = options.inventory ?? options.catalogue;
+
+        if (!target) fail(`${flag} needs a file name`);
+        const file = path.resolve(pathAtExecution, target);
         const entries = catalogue(registeredRules);
+        const { files, extensions, patterns } = readerInputs();
+        const data = options.inventory
+          ? { rules: entries, readers: { files, extensions, patterns: patterns.map(patternOf) } }
+          : entries;
+
         try {
-          await writeAtomically(file, JSON.stringify(entries, undefined, 2));
+          await writeAtomically(file, JSON.stringify(data, undefined, 2));
         } catch (err) {
           fail(`Catalogue "${file}":`, (err as Error).message);
         }

@@ -6,18 +6,13 @@ import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
-const dockerfile =
-  /^(?:(?:Dockerfile|Containerfile)(?:\.[\w.-]+)?|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
+export const dockerfile =
+  /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:\.[\w.-]+)?|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
 
 export const detectDockerfile: ComponentMatcher = async (files, provider) => {
   const group = new Payload({ name: null, folderPath: new Set<string>() });
   for (const file of files) {
-    if (
-      file.type !== 'file' ||
-      !dockerfile.test(file.name) ||
-      file.name.toLowerCase().endsWith('.dockerignore')
-    )
-      continue;
+    if (file.type !== 'file' || !dockerfile.test(file.name)) continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
     const parsed = DockerfileParser.parse(content);

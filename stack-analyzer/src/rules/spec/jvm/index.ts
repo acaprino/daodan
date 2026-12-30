@@ -196,9 +196,11 @@ export const detectGradle: ComponentMatcher = async (files, provider) => {
   return pl;
 };
 
+export const sbtFile = /\.sbt$/;
+
 // `build.sbt` is the project; the other `.sbt` files of its folder and of `project/` (plugins) add their module IDs.
 export const detectSbt: ComponentMatcher = async (files, provider) => {
-  const builds = files.filter((f) => f.type === 'file' && f.name.endsWith('.sbt'));
+  const builds = files.filter((f) => f.type === 'file' && sbtFile.test(f.name));
   if (builds.length === 0) return false;
   const payloads: Payload[] = [];
   for (const file of builds) {

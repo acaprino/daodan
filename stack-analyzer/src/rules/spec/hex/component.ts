@@ -95,9 +95,12 @@ function lockedHex(content: string): Map<string, string> {
   return packages;
 }
 
+export const mixLock = 'mix.lock';
+export const elixirFile = /\.exs?$/;
+
 export const detectHexComponent: ComponentMatcher = async (files, provider) => {
   const manifest = files.find((file) => file.type === 'file' && file.name === 'mix.exs');
-  const lock = files.find((file) => file.type === 'file' && file.name === 'mix.lock');
+  const lock = files.find((file) => file.type === 'file' && file.name === mixLock);
   const payloads: Payload[] = [];
   if (manifest || lock) {
     const { name, packages } = readManifest(
@@ -126,7 +129,7 @@ export const detectHexComponent: ComponentMatcher = async (files, provider) => {
     }
   }
   for (const file of files) {
-    if (file.type !== 'file' || !/\.exs?$/.test(file.name) || file === manifest) continue;
+    if (file.type !== 'file' || !elixirFile.test(file.name) || file === manifest) continue;
     const content = await sourceText(provider, file.fp);
     if (!content?.includes('ExUnit')) continue;
     const items = tokens(content, 'elixir');

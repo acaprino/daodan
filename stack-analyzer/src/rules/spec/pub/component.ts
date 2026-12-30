@@ -33,9 +33,11 @@ function manifestRequirements(data: Record<string, unknown>): Map<string, string
   return packages;
 }
 
+export const pubLock = 'pubspec.lock';
+
 export const detectPubComponent: ComponentMatcher = async (files, provider) => {
   const manifest = files.find((file) => file.type === 'file' && file.name === 'pubspec.yaml');
-  const lock = files.find((file) => file.type === 'file' && file.name === 'pubspec.lock');
+  const lock = files.find((file) => file.type === 'file' && file.name === pubLock);
   if (!manifest && !lock) return false;
 
   let name: null | string = null;

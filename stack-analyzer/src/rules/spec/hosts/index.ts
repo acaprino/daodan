@@ -15,7 +15,7 @@ import type { AnalyserOptions } from '../../../analyser/index.js';
 import type { ProviderFile } from '../../../provider/base.js';
 import type { HostHint, HostMention } from '../../../types/index.js';
 
-const configFile = /\.(?:json|ya?ml)$/i;
+export const configFile = /\.(?:json|ya?ml)$/i;
 // Standalone file-name policy. An explicit caller perimeter already selects the project files.
 const excluded =
   /(?:^|\/)(?:docs?|examples?|fixtures?|tests?|__tests__|__fixtures__|node_modules|vendor|generated)(?:\/|$)|(?:[.-](?:test|spec|min|generated)|(?:^|\/)test_[^/]*)\.[^.]+$|(?:^|\/)(?:package|composer)\.json$/i;

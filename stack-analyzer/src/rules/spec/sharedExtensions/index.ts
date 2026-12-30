@@ -14,6 +14,8 @@ const objectiveC =
   /^[ \t]*(#import\b|@(?:interface|implementation|protocol|import|class|property|end)\b)/m;
 const matlab = /^[ \t]*(function\b|classdef\b|%)/m;
 
+export const sharedExtensions = ['.m', '.h'];
+
 // Only headers need a sample. Each .m file contributes its own language count.
 const MAX_HEADERS_PER_FOLDER = 20;
 
@@ -29,7 +31,7 @@ export const detectSharedExtensions: ComponentMatcher = async (files, provider) 
   let headers = 0;
   for (const file of files) {
     const extension = path.extname(file.name);
-    if (file.type !== 'file' || (extension !== '.m' && extension !== '.h')) continue;
+    if (file.type !== 'file' || !sharedExtensions.includes(extension)) continue;
     if (extension === '.h' && (found.has('objectivec') || headers++ >= MAX_HEADERS_PER_FOLDER))
       continue;
     const content = await sourceText(provider, file.fp);

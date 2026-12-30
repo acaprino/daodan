@@ -39,7 +39,7 @@ export interface CatalogueEntry {
   catalogueOnly?: true;
 }
 
-function patternOf(expression: RegExp): CataloguePattern {
+export function patternOf(expression: RegExp): CataloguePattern {
   return expression.flags === ''
     ? { pattern: expression.source }
     : { pattern: expression.source, flags: expression.flags };

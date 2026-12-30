@@ -9,7 +9,7 @@ import { isRecord } from '../packageManifest.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
-const FILE = /\.tf$/;
+export const terraformFile = /\.tf$/;
 interface TerraformResource {
   resource: { name: string };
 }
@@ -17,7 +17,7 @@ interface TerraformResource {
 export const detectTerraformResource: ComponentMatcher = async (files, provider) => {
   const pls: Payload[] = [];
   for (const file of files) {
-    if (!FILE.test(file.name)) {
+    if (!terraformFile.test(file.name)) {
       continue;
     }
 
