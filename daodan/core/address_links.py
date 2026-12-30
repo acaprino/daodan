@@ -101,9 +101,9 @@ def collect(manifest, facts):
         if row["function"]:
             holder = facts.enclosing(file, site["line"], column=site["column"])
             row["function"] = facts.own_node(holder["id"]) if holder else None
-        host = _host(pattern)
+        host = None if site.get("computed_user") else _host(pattern)
         grade = "mentioned" if host else "unresolved"
-        if not host and site["parts"]:
+        if not host and site["parts"] and not site.get("computed_user"):
             if file != current:
                 current, nodes = file, {}
                 tree = facts.tree(file)
