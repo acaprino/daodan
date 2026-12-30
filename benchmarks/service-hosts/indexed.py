@@ -21,7 +21,13 @@ def test_indexed(tmp_path, monkeypatch, number):
         if len(matches) != 1 or matches[0]["pattern"] is None:
             pytest.fail("missing, ambiguous or withheld address", pytrace=False)
         before = evidence(case, matches, flow_literal(manifest, matches[0]))[1]
-        result = pipeline.run(manifest, start="link_calls", stop="link_calls", run_commands="none")
+        # Kiri still asks. The analysis answers once for public downloads only and records each answer.
+        events = []
+        result = pipeline.run(manifest, [events.append], start="link_calls", stop="link_calls",
+                              run_commands="none", allow_all_hosts=True)
+        for event in events:
+            for answer in event.get("data", {}).get("answers", ()):
+                print("KIRI", number, answer["host"], answer["answer"], flush=True)
         report = result["link_calls"]
         view = edge_view.load_edge_view(manifest)
         states = {language: row["state"] for language, row in report.get("languages", {}).items()}
