@@ -21,10 +21,26 @@ def flow_literal(manifest, site):
         tree = facts.tree(site["file"])
         if isinstance(tree, flows.Tree):
             query = entries._query(tree.grammar, "strings")
-            for node, _, _ in address_sites._strings(query, tree.root, tree.source):
+            for node, _, holes in address_sites._strings(query, tree.root, tree.source):
                 if entries._at(node) == (site["line"], site["column"]):
+                    if holes:
+                        print("I1 reads", read_outcomes(facts, tree.file, holes))
                     return facts.literal(node, tree)
     pytest.fail("the flow reader could not locate the verified string", pytrace=False)
+
+
+def read_outcomes(facts, file, holes):
+    """Keep lexical diagnostics free of source text, identifiers and values."""
+    outcomes = []
+    for (path, line, column), reads in facts.reads.items():
+        if path != file or not any(h.start_point <= (line - 1, column) < h.end_point for h in holes):
+            continue
+        for ref in reads:
+            declaration = facts.declarations.get(ref.get("binding_id") or ref.get("target_id"))
+            reason = declaration["kind"] if declaration else ref.get("lexical_reason")
+            outcomes.append(reason if reason in {"parameter", "binding", "ambiguous-binding", "scope-unresolved",
+                                                 "unbound-name", "member-access"} else "other")
+    return sorted(outcomes)
 
 
 def evidence(case, matches, folded):

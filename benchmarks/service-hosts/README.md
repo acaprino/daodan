@@ -106,6 +106,10 @@ without losing a control or introducing a wrong answer. Retain the window if it 
 missing proof lines. This comparison uses no indexer, project execution, model or private
 configuration. It cannot measure SCIP's contribution or demonstrate a network call.
 
+For an unanswered dynamic site, inspect the lexical reads inside the interpolation. Log
+only declaration kinds and a closed set of resolver outcomes. A missing or ambiguous
+binding stays unresolved even when a declaration with the right spelling is nearby.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
