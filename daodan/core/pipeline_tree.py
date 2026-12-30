@@ -293,7 +293,7 @@ def tree(decl: dict) -> dict:
 
 
     ALWAYS = "sempre"
-    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "Daodan Formats": ALWAYS, "ts.xml-document": "per ogni file .ts",
+    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "Registro di raccolta": ALWAYS, "Daodan Formats": ALWAYS, "ts.xml-document": "per ogni file .ts",
             "sql.oracle-words": "per ogni file .sql, .ddl, .dml", "sql.anchored-type": "per ogni file .sql, .ddl, .dml", "h.syntax-tree": "per ogni file .h",
             "Python più nuovo": "se un .py non si legge con il Python di Daodan", "collegamenti lessicali": ALWAYS,
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",

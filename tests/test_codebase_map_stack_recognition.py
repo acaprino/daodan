@@ -799,6 +799,7 @@ SAMPLES = {
     r"(?:^|\/)\.config\/nextest\.toml$": ".config/nextest.toml",
     r"\.(?:cs|fs|vb)proj$": "Shop.fsproj",
     r"^(?:.+\.)?Caddyfile$": "shop.Caddyfile",
+    r"^(?:docker-)?compose(?:[._-].+)?\.ya?ml$": "docker-compose.override.yml",
     r"^\.?justfile$": "JUSTFILE",
     r"^\.codesandbox\/ci\.json$": ".codesandbox/ci.json",
     r"^\.github\/dependabot\.ya?ml$": ".github/dependabot.yml",
