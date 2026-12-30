@@ -72,7 +72,7 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 
 - Adding a technology is one declaration beside its reader and one command. See
   [Changing the data](../../daodan/formats/README.md#changing-the-data).
-- On 30 December 2026 the register holds 803 criteria of 127 consumers. That is more than the 576 entries before it,
+- On 30 December 2026 the register holds 802 criteria of 127 consumers. That is more than the 576 entries before it,
   because each module's need is now written even where a wider criterion of another module covered it by chance.
   `tsconfig.json` stays beside `*.json`: when the module that asks for every JSON file goes, the TypeScript reader still
   has its own. A narrow and a wide criterion are two needs, never a duplicate. The same criterion in two spellings is one:

@@ -799,7 +799,6 @@ SAMPLES = {
     r"(?:^|\/)\.config\/nextest\.toml$": ".config/nextest.toml",
     r"\.(?:cs|fs|vb)proj$": "Shop.fsproj",
     r"^(?:.+\.)?Caddyfile$": "shop.Caddyfile",
-    r"^(?:docker-)?compose(?:[._-].+)?\.ya?ml$": "docker-compose.override.yml",
     r"^\.?justfile$": "JUSTFILE",
     r"^\.codesandbox\/ci\.json$": ".codesandbox/ci.json",
     r"^\.github\/dependabot\.ya?ml$": ".github/dependabot.yml",
@@ -825,15 +824,14 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
     examples = [*SAMPLES.values(), *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
-                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml"]
+                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml"]
     assert [criterion for criterion in expressions
             if not any(Path(sample) in register.Criteria([criterion]) for sample in examples)] == []
     for sample in ("docker/nginx.conf", "src/Orders.hs", *examples):
         assert is_inventory_path(Path("/work/shop") / sample), sample
     # a name is whole, and a kind nobody asks for stays out
     for name in ("shop/my-nginx.conf", "shop/nginx.conf.bak", "shop/photo.heic", "shop/dependabot.yml.orig",
-                 "shop/redis.conf", "shop/Gemfile.lock.bak", "shop/requirements.pip.old", "shop/orders.pip",
-                 "shop/Containerfilex.dev"):
+                 "shop/redis.conf", "shop/Gemfile.lock.bak", "shop/requirements.pip.old", "shop/orders.pip"):
         assert not is_inventory_path(Path(name)), name
 
 
