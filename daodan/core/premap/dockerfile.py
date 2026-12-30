@@ -60,8 +60,11 @@ TOOL = "daodan-dockerfile"
 COMMAND_MANIFESTS = compose.COMPOSE_FILES
 # What Linguist calls a Dockerfile, `Dockerfile.prod` as a Compose file or a CI step names it, and the ignore file of a
 # context or of one Dockerfile. `dockerfile_stages.go` finds the override beside a Compose file by itself.
+# `.docker/Dockerfile` is there for its folder: the walk enters a dot folder only when a criterion names it, and what it
+# finds inside is collected by its own kind (`docker-compose.yml`). The folder alone would take every file in it.
 PROJECT_FILES = {
-    "docker": ("Dockerfile", "Containerfile", "*.dockerfile", "*.containerfile", "Dockerfile.*", "*.dockerignore"),
+    "docker": ("Dockerfile", "Containerfile", "*.dockerfile", "*.containerfile", "Dockerfile.*", "*.dockerignore",
+               ".docker/Dockerfile"),
     "docker-compose": (*compose.COMPOSE_FILES, *compose.OVERRIDE_FILES),
 }
 # Compose prints unstructured diagnostics on stderr. This pattern reads diagnostics only.
