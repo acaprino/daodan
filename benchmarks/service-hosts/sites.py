@@ -11,6 +11,17 @@ from measure import BASELINE, EXPECTED, read_once, sample
 from daodan.core import file_inventory, pipeline, premap, snapshot
 
 
+def test_evidence_scoring():
+    case = {"path": "api.py", "line": 10, "proof": [8, 40], "proof_hosts": ["a.example", "b.example"]}
+    site = {"line": 10, "end_line": 10, "pattern": "https://${}/x",
+            "parts": [[{"file": "other.py", "line": 8}, {"file": "api.py", "line": 40}]]}
+    assert evidence(case, [site], "https://a.example/x") == ("unanswered", "wrong", False, False, True)
+    assert evidence(case, [site, site], None)[:2] == ("ambiguous", "ambiguous")
+    assert evidence(case, [dict(site, pattern=None)], "https://a.example/x")[:2] == ("withheld", "withheld")
+    assert evidence(dict(case, proof=10, proof_hosts=["a.example"]), [dict(site, pattern="https://a.example/${}")],
+                    None) == ("exact", "unanswered", True, True, True)
+
+
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
 def test_candidate(tmp_path, number):
     from daodan.core import address_sites

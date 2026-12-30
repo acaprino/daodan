@@ -79,6 +79,33 @@ and [unreadable directory](https://github.com/acaprino/daodan/actions/runs/52848
 passed [after correction](https://github.com/acaprino/daodan/actions/runs/52848232275) at `9b538ddb4`.
 The reader recovers the address when the limit is restored and rejects stale resolver evidence.
 
+### How much evidence does the static reader supply?
+
+**Example.** A payment URL uses a variable declared 40 lines earlier. The address record can
+point to that declaration even when the value comes from a parameter. A parameter alone
+cannot identify which host each caller supplied.
+
+Run `gh workflow run stack-analyzer.yml --ref develop -f sites=test_candidate` on the same
+20 pinned files. Keep the original site check. Score the following separately in [sites.py](sites.py)
+after discovery, using [cases.json](cases.json) only for coordinates and scoring.
+
+1. Require one candidate covering the labelled line. Count multiple candidates as ambiguous
+   and never select one by its host. A withheld pattern remains unanswered.
+2. Compare the public pattern with the existing `flows.Facts.literal` reader on the same
+   syntax node. Use the census HTTP(S) hostname parser for both. Score the complete set in
+   `proof_hosts` (otherwise `host`). Report exact, unanswered and wrong separately. A single
+   host from a two-host reference is wrong. Never log source, values or predictions.
+3. Check how often all annotated proof coordinates appear in the string itself or its
+   same-file declarations. Compare with the three-line window and the union of both.
+   Count case 8 only if both argument lines are present. A coordinate match alone says
+   nothing about the value at that location.
+
+Report dynamic sites 1–15 and literal controls 16–20 separately. Keep every case in the
+denominator. Consider the flow reader for further study only if it gains exact answers
+without losing a control or introducing a wrong answer. Retain the window if it adds any
+missing proof lines. This comparison uses no indexer, project execution, model or private
+configuration. It cannot measure SCIP's contribution or demonstrate a network call.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
