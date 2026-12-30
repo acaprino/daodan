@@ -918,10 +918,23 @@ def test_folder_evidence_uses_the_first_verified_descendant_without_declaring_it
     assert not gaps
     [entry] = found
     assert entry["id"] == "circleci"
-    assert entry["signs"] == [{"sign": "folder", "value": ".circleci", "path": "shop/.circleci/b/config.yml",
+    assert entry["signs"] == [{"sign": "folder", "value": "shop/.circleci", "path": "shop/.circleci/b/config.yml",
                                "line": None, "source": "stack-analyser", "strength": "mentioned"}]
     assert not technologies.module_declaration(entry["signs"][0])
     assert stack_recognition.ids({"found": found, "checkers": [{"checker": "stack-analyser", "state": "ran"}]}) == []
+
+
+def test_folder_evidence_keeps_distinct_ancestors_of_the_same_file(tmp_path, monkeypatch):
+    child = ".github/shop/.github/workflows/ci.yml"
+    manifest = snapshot_of(tmp_path, {child: "{}\n"})
+    payload = component(evidence("github", "file", ".github", "/.github"),
+                        evidence("github", "file", ".github", "/.github/shop/.github"))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    record = technologies.derive(manifest, service_registry.load(), {"packages": [], "excluded": []})
+    assert record["technologies"] == []
+    [entry] = record["mentioned"]
+    assert entry["id"] == "github"
+    assert [(s["value"], s["path"]) for s in entry["signs"]] == [(".github", child), (".github/shop/.github", child)]
 
 
 @pytest.mark.parametrize("change", [
