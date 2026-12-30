@@ -241,6 +241,7 @@ Recognition and output are those of `.33`.
 | --- | --- | --- |
 | Every file a rule names or a reader opens is in the register | Holds, compared with the built CLI and with the shipped one | [Package run](https://github.com/acaprino/daodan/actions/runs/52861575201). Repeat with `gh workflow run stack-analyzer.yml --ref develop` |
 | The release alone and the release on Daodan's copy, on the controlled fixture | The copy loses two of the signs' files, both left out on purpose: `docs/Dockerfile.dev` and `.other/Dockerfile.dev` | [Inventory run](https://github.com/acaprino/daodan/actions/runs/52862350701). Repeat with `-f inventory=true` |
+| The same comparison on the 254 pinned projects | Of 85,693 signs and declarations, none is lost because the register lacks the kind of file. 2,984 are left out on purpose, 326 lie in folders the walk does not enter or without a collected file | [Corpus run](https://github.com/acaprino/daodan/actions/runs/52863539251) and [its reading](../benchmarks/stack-coverage/README.md#what-daodans-copy-loses). Repeat with `-f folders=all` |
 
 The scanner still emits the existing ecosystems, names, versions and declaration paths. Step 9 consumes
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology

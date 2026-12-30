@@ -49,7 +49,8 @@ def compare(record: dict, named: set[str]) -> dict:
 
 def handoff(project: Path, manifest: Path, staged: dict) -> dict:
     """The signs and declarations of the scanner alone, and those it does not give on Daodan's copy, by reason.
-    `not_entered` counts them by the first folder that starts with a dot, or by file for a link or a binary.
+    `not_entered` counts them by the first folder that starts with a dot, else by path: a folder without a collected
+    file, a committed `dist/`, a link or a binary.
     `uncollected` names the files of a kind the register lacks: the loss this comparison is for."""
     alone = sites(stack_analyser.run(project, skip_dirs=(".git",)))
     with open_snapshot(manifest) as store:

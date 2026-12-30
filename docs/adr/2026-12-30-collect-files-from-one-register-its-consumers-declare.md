@@ -84,6 +84,8 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 - An expression of the scanner is JavaScript's and is read with `re` and `re.ASCII`; one `re` cannot read fails the check.
   It is tried on the name and on every trailing part of the path, so the inventory can hold a file the rule then does not
   match, never lack one it does.
+- The walk enters a dot folder only when a criterion names it. On the 254 pinned projects the scanner loses
+  [208 signs of 85,693](../../benchmarks/stack-coverage/README.md#what-daodans-copy-loses) in 32 folders nobody names.
 - A file whose name only the content of another file gives (`make -f rules.txt`, the sources of a `COPY`) is not
   collected for that. A module that follows such a reference finds it only when a criterion covers it.
 - A directory exists in the scanner's copy when a file lies directly in it or below it.
