@@ -112,8 +112,9 @@ This file is the brief of both the Claude and the Codex profile.
 2. Recognition belongs in `stack-analyzer/src/rules/`. A rule sees only the files of the inventory, and the
    inventory records the files the catalogue names: after a change to a rule's `files` or `extensions`, or a new
    archive, run `python -m daodan formats scanner` and keep `daodan/formats/data/stack-analyzer-files.json` in the
-   same change. Never add a name to that file by hand. A file a reader (`detect`) opens is not in the catalogue:
-   check that the inventory records it (`source_files.is_inventory_path`) and report it when it does not. Follow `stack-analyzer/CONTRIBUTING.md`. Add a
+   same change. Never add a name to that file by hand. Expose a reader's file selectors through
+   `stack-analyzer/src/readerInputs.ts`, sharing the constants with the reader. Include a case in the direct
+   scan comparison in `tests/test_codebase_map_stack_recognition.py`. Follow `stack-analyzer/CONTRIBUTING.md`. Add a
    positive example, a nearby negative and evidence of the matching site. Keep Daodan's local changes
    until their cases pass with the upstream replacement. Keep Daodan's tech ID when upstream renames one:
    a changed or removed ID is the owner's decision, reported with every file and stored map that uses it.

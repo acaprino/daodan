@@ -126,17 +126,19 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
    [`stack-analyzer-files.json`](../../../daodan/formats/data/stack-analyzer-files.json). The
    [Stack Analyzer workflow](../../../.github/workflows/stack-analyzer.yml) compares that file with the catalogue
    of the CLI it builds, and `tests/test_codebase_map_stack_recognition.py` runs the release on one file per name
-   ([ADR](../../adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md)).
+   ([ADR](../../adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md)).
 
    **Example.** The shop is written in Haskell and its only sign of the language is `src/Orders.hs`. The register
    reads no Haskell, and the Haskell rule lists `.hs`: step 1 gives the file a row, the scanner receives it and
    Haskell is in the stack, placed on `src/Orders.hs`. Before 30 December 2026 the file had no row and the stack
    named no language at all.
 
-   Two kinds of input still do not follow this rule, and both are in the [backlog](../../backlog.md#9-file-che-stack-analyzer-usa-e-linventario-non-gli-passa):
-   a folder a rule names (`.circleci/`, `.storybook/`), whose evidence is the gap `evidence_outside_snapshot`
-   because a folder is no file of the inventory, and the files the scanner's own readers open beyond the main
-   manifests (`Gemfile.lock`, `mix.lock`, a `Dockerfile.dev`), which the catalogue does not list.
+   **Example.** The shop has `.circleci/config.yml`. Stack Analyzer receives that file and reports `.circleci`.
+   Step 3 requires a file for each sign, so it records `evidence_outside_snapshot` for the folder.
+   [Placing that sign](../../backlog.md#9-file-che-stack-analyzer-usa-e-linventario-non-gli-passa) remains open.
+
+   `--inventory` includes the inputs of the readers alongside the rules. A name such as `Dockerfile.dev`
+   selects a file for reading. The scanner decides which technologies its contents establish.
 4. **Run.** `package/dist/cli.mjs` runs on the pinned Node in a temporary working folder outside every project, with
    the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s). V8 old space has a 1,024 MiB limit.
    The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.

@@ -19,13 +19,13 @@ as pinned static data ([ADR](../../docs/adr/2026-11-27-use-github-linguist-only-
   `linguist_files(name)` and `linguist_type(name)` answer from the catalogue alone (`Unknown` for a language without a
   type). `unambiguous_formats(path)` returns the single matches for accepted formats by extension and then by
   file name, ignoring case. The app uses that order when choosing file icons.
-- **Stack Analyzer's file names** (`scanner.py`): `names(rules)` turns the catalogue of a release into the data of
+- **Stack Analyzer's file names** (`scanner.py`). `names(selectors(export))` combines the rules and reader inputs in
   `data/stack-analyzer-files.json`, and `check(value=None, rules=None) -> list[str]` says what breaks it: a list that
   is not sorted, an expression `re` does not compile and, given the catalogue, any name the two do not share. The
   register reads the data at import and exposes `STACK_FILES`, `STACK_EXTENSIONS`, `STACK_PATTERNS` (compiled with
   `stack_pattern`) and `STACK_FOLDERS`. The snapshot records a file one of them matches
   (`daodan.core.source_files.is_stack_file`,
-  [ADR](../../docs/adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md)).
+  [ADR](../../docs/adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md)).
 - **Catalogue check** (`catalog.check(value=None, *, supported=None) -> list[str]`): one line per broken rule of
   register, catalogue and language rules; an empty list when they hold. With `supported`, it also reports where the
   register's languages and that set differ.
@@ -41,9 +41,9 @@ python -m daodan.formats check | build [--gem FILE] | scanner --catalogue FILE [
 
 `check` prints `linguist-catalog.json: holds` and exits 0, or prints the problems on standard error and exits 1.
 `check` also checks `data/stack-analyzer-files.json` on its own, without the release.
-`scanner` rewrites that file from the catalogue of the Stack Analyzer release Daodan ships, then compares the two;
-with `--check` it only compares. `daodan formats scanner` asks the installed release (`stack_analyser.catalogue`);
-`python -m daodan.formats scanner` needs `--catalogue FILE`, the file `cli.mjs --catalogue FILE` wrote, and so runs
+`scanner` validates the names before replacing that file. With `--check` it only compares.
+`daodan formats scanner` asks the installed release (`stack_analyser.inventory_catalogue`).
+`python -m daodan.formats scanner` needs `--catalogue FILE`, the file `cli.mjs --inventory FILE` wrote, and so runs
 without `daodan.core`. Both print `stack-analyzer-files.json: holds` and exit 0, or the problems and exit 1.
 `build` rewrites `data/linguist-catalog.json` from the `github-linguist` gem at `catalog.VERSION`, then runs `check`.
 Without `--gem` the gem is downloaded over HTTPS only, capped at 64 MiB; in both cases its SHA-256 must equal
@@ -75,11 +75,12 @@ secret file: that is [`daodan.secrets`](../secrets/README.md).
    names the field.
 3. The Linguist version: change `VERSION` and `SHA256` in `catalog.py`, then `daodan formats build`.
 4. A new Stack Analyzer release: `daodan formats scanner`, in the change that ships the archive. A file name a rule
-   needs is added to the rule in `stack-analyzer/src/rules/`, never to this data.
+   needs belongs to its rule in `stack-analyzer/src/rules/`. Export the selectors used by readers through
+   `stack-analyzer/src/readerInputs.ts`. Keep the generated data in the same commit as the archive.
 
 ## Tests
 
 `tests/test_codebase_map_stack_recognition.py` holds the contract of the scanner's file names: every name of the data
-is a file the snapshot records, and the release finds the technology of each.
+is a file the snapshot records. It compares a direct scan with a scan of the inventoried copy.
 `tests/test_codebase_map_file_formats.py` holds the rest of the contract: the register and catalogue hold, the package never
 imports `daodan.core`, the command runs in a fresh process, the download limits, and every rule on its own samples.

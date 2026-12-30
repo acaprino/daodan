@@ -209,8 +209,8 @@ needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **27 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.32`](../stack-analyzer/package.json)
+Checked in this repository on **30 December 2026**. Daodan maintains
+[`stack-analyzer-daodan` version `1.27.6-daodan.33`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
@@ -221,10 +221,21 @@ fires only on a file the inventory records.
 
 | Operation | Result | Evidence |
 | --- | --- | --- |
-| Recognize a technology from a file name or an extension its rule gives (221 names, 99 extensions) | Every one gives a declared sign on that file | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), run with `DAODAN_STACK_ANALYSER`. Before the [change](adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md) 99 of the 321 gave none |
+| Recognize a technology from a file name or an extension its rule gives (221 names, 99 extensions) | Every one gives a declared sign on that file | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), run with `DAODAN_STACK_ANALYSER`. Before the [change](adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md) 99 of the 321 gave none |
 | Recognize a technology from one of the 11 file-name expressions | One sample per expression gives a declared sign on that file. `.codesandbox/ci.json` needed the walk to enter `.codesandbox` | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_name_expression`. Other names an expression matches are unverified |
 | Recognize a technology from a folder its rule names (16 folders) | None: the evidence is the gap `evidence_outside_snapshot` | **Reader test**: `test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other` |
-| Hand the scanner the files its readers open beyond the catalogue (`Gemfile.lock`, `mix.lock`, `Dockerfile.dev`) | Unverified: the catalogue does not list them. See the [backlog](backlog.md#9-file-che-stack-analyzer-usa-e-linventario-non-gli-passa) | **Unverified** |
+
+**Inventory handoff · 30 December 2026 · Daodan `384ecb213`.** The internal scanner is pinned to and runs
+`1.27.6-daodan.33` with Node `22.23.4`. Project package versions in the fixtures are test data. No installation,
+resolution or execution of the project is verified.
+
+| Operation | Result | Evidence |
+| --- | --- | --- |
+| Stage inputs selected by readers and files in folders named by rules | 33 expected files, including 16 folders with one eligible file each. The prior version omitted 26. The direct and staged scanners report the same signs and declarations on the comparison fixture. Folder-only signs still have no file at step 3. | [Before](https://github.com/acaprino/daodan/actions/runs/52845364775) and [after](https://github.com/acaprino/daodan/actions/runs/52846924571). Repeat with `gh workflow run stack-analyzer.yml --ref develop -f inventory=true`. |
+
+The scanner still emits the existing ecosystems, names, versions and declaration paths. Step 9 consumes
+the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
+IDs, credential types, advisory sources, licences or coverage mappings changed.
 
 ## Register of forks and gaps
 
@@ -299,7 +310,7 @@ The upstream stays Specfy's official repository: Daodan's copy is a branch of it
 ancestors of the import (`14b97f27` is in this repository's history), so a later Specfy commit merges into
 `stack-analyzer/` as a normal three-way merge.
 
-**Last upstream review, 21 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
+**Last upstream review, 30 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
 (`14b97f27855679ec02bfae28ed8aa2af03704547`) was the base of the import and still the latest release, and
 Specfy's `main` pointed at the same commit (`git ls-remote https://github.com/specfy/stack-analyser HEAD`).
 There were no newer changes to port. The [D03.2a comparison](../benchmarks/stack-coverage/modules.md)
@@ -345,8 +356,8 @@ bundled Xcode and Java properties parsers, license files and the packed CLI on e
 4. **Update the archive and pins in the same pull request.** Download `stack-analyzer.tgz` from that artifact,
    verify its SHA-256 against the job log and replace `daodan/data/stack-analyzer.tgz`. Set `VERSION` and
    `SHA256` in `daodan/core/stack_analyser.py`. Regenerate the registry and `viewer/pipeline/data.ts` from
-   the Daodan root, in a cloud session: no workflow runs these commands. Review the resulting catalogue and commit
-   both files.
+   the Daodan root in a cloud session or with the [manual inventory and refresh inputs](reference/service-registry.md#refreshing-the-registry).
+   Review the resulting catalogue and include the generated page.
 
    ```sh
    python -m daodan.core.registry_build build --out daodan/data/service-registry.json

@@ -99,11 +99,12 @@ tests in a cloud session; locally only when the owner asks in the same request.
    for a new mark. Preserve local additions on every upstream refresh.
 4. For a runtime change use the [Stack Analyzer workflow](../../.github/workflows/stack-analyzer.yml)
    artifact from the exact revision. Align the archive and launcher pins. Regenerate the registry,
-   marks, pipeline data and the [file names the rules give](../../daodan/formats/README.md#commands) in the
+   marks, pipeline data and the [file selectors of rules and readers](../../daodan/formats/README.md#commands) in the
    remote checkout, then inspect technology IDs gained or lost,
    duplicate services, overridden fields, attribution, support and marks. The workflow fails while
-   `stack-analyzer-files.json` is not the catalogue of the CLI it built: the inventory would leave out a file a
-   new rule names.
+   `stack-analyzer-files.json` differs from the CLI's `--inventory` export. The `stack-analyzer` artifact
+   includes the generated names. Run the workflow manually with `inventory=true` to compare real scans,
+   adding `refresh=true` to regenerate the registry and pipeline page in the `scanner-data` artifact.
 5. Verify the packed CLI comparison, registry check, affected tests and generated pipeline page. Keep
    the archive, launcher pins, generated data, additions and tests in the same PR and revert them together.
 

@@ -50,8 +50,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
      imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
-   - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`read_dot_directories`
-     in `daodan/formats/data/file-formats.json`), such as `.github`, `.mvn` and `.devcontainer`.
+   - a dot directory outside `READ_DOT_DIRECTORIES`. This set combines the configuration folders in the format
+     register with the folder names the scanner exports. Git exclusions and link checks still apply.
    - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
      `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
      (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.
@@ -66,15 +66,14 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
    - a symbolic link or a Windows junction, whether or not its target exists.
 
-     **Example.** The project commits `.storybook/main.ts`, and `docs/orders.py`, a link to `api/orders.py`. Neither
-     gets a row: the first is in a folder that begins with a dot and is not in the list above, the second would show
-     the same functions twice. The header names the folder and the link, so you can see what is missing.
+     **Example.** The shop commits `.storybook/main.ts` and `docs/orders.py`, a link to `api/orders.py`.
+     The scanner names `.storybook/`, so Daodan records `main.ts`. The header lists the link as skipped.
 
    `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
    and build folders Git does not ignore, the links and the count of ignored paths.
 3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
-   folder, a file a rule of Stack Analyzer names, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
+   folder, a file a rule or reader of Stack Analyzer names, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
    `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
    The manifest list includes the exact names `Podfile` and `Podfile.lock` for CocoaPods.
    Both remain file-level inputs. Inventory reads the files without evaluating Ruby, declaring a
@@ -88,8 +87,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    a compound one among their extensions, with its case (`.hs`, `.rs.in`), or one of their file-name
    expressions (`shop.Caddyfile`). The names are data,
    [`stack-analyzer-files.json`](../../../daodan/formats/data/stack-analyzer-files.json), written by
-   `daodan formats scanner` from the catalogue the shipped release prints and never by hand
-   ([ADR](../../adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md)). The row has `language: null`
+   `daodan formats scanner` from the release's `--inventory` export
+   ([ADR](../../adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md)). The row has `language: null`
    unless a reader of Daodan's reads that kind. The release tests some expressions on the path from the
    project's root; step 1 tries each on the name and on every trailing part of the path, so it can record a file
    the rule then does not match, and never leaves out one it does.
@@ -97,6 +96,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    **Example.** The shop keeps `docker/nginx.conf` and `docker/redis.conf`. The register holds no `.conf`. nginx's
    rule names `nginx.conf`, so that file gets a row, step 3 hands it to Stack Analyzer and nginx is in the stack.
    No rule names `redis.conf`: it gets no row, and the header counts it under `unread`.
+
+   **Example.** The shop has `api/Dockerfile.dev` with `FROM redis:7` and a separate `Gemfile.lock`.
+   The readers select both files, so the inventory records their hashes. Stack Analyzer can now read the image
+   and the locked gems. A backup called `Gemfile.lock.bak` stays outside this selection.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
    hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
 5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a

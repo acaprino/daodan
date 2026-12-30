@@ -284,7 +284,7 @@ Registries are data files the steps consult.
 | File | Content | Read by |
 |---|---|---|
 | `daodan/formats/data/file-formats.json` | Accepted formats, languages, excluded folders and names | `list_files` (`daodan.formats`) |
-| `daodan/formats/data/stack-analyzer-files.json` | The file names, extensions and file-name expressions the rules of the shipped Stack Analyzer release give, written from its catalogue (`daodan formats scanner`): a file one of them matches gets its row, so that `recognize_stack` can hand it to the scanner | `list_files` (`source_files.is_stack_file`) |
+| `daodan/formats/data/stack-analyzer-files.json` | `daodan formats scanner` records the names, extensions, folder names and file-name expressions exported by the rules and readers of the bundled scanner. Eligible files get a row so `recognize_stack` can pass their verified bytes to the scanner. | `list_files` (`source_files.is_stack_file`) |
 | `daodan/formats/data/linguist-catalog.json` | Names, types and `vendor`/`documentation` paths from Linguist | `list_files` (`daodan.formats`) |
 | `daodan/formats/data/language-rules.toml` | Rules that tell apart the languages sharing an extension | `list_files` (`daodan.formats`) |
 | `daodan/data/service-registry.json`, built from `registry-additions.json`; `marks/` | Each technology: name, `kind` (`service`, `project`), node type, site, `support` (`full`, `partial`, `none`) and, where present, `category` (`framework`, `library`, `tool`, `service`), logo and `surface` | `recognize_stack`, the map, the App |
