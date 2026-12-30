@@ -334,9 +334,8 @@ def double():
 
 
 def test_static_addresses_follow_only_the_function_of_the_bound_route(tmp_path):
-    from daodan.core import flows, visual
+    from daodan.core import entry_points, flows, visual
     from test_codebase_map_manifest_entries import noir_route
-    from test_codebase_map_protocol_stores import _write_noir_routes
 
     _, manifest = manifest_of(tmp_path, {"api.py": """def pay():
     return 'https://cash.example/orders'
@@ -344,7 +343,11 @@ def refund():
     return 'https://bank.example/credits'
 """})
     premap.write(manifest)
-    _write_noir_routes(manifest, [noir_route("/pay", "POST", "api.py", "pay", 1)])
+    # Keep the same source set as find_entry_points. A Noir-only run has a different cache key.
+    endpoints = [noir_route("/pay", "POST", "api.py", "pay", 1)]
+    entry_points.write(manifest, runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": endpoints}), "stderr": ""}
+        for _ in commands])
     before = flows.cached_links(manifest, [])
     assert before["entries"] and "addresses" not in before
     discover(manifest)
