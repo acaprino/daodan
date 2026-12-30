@@ -137,6 +137,16 @@ def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch)
     assert not record["sites"] and "resolver" in record["gaps"][0]["detail"]
 
 
+def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
+    from daodan.core import stack_recognition
+
+    _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org/" + "a" * 4096 + "'"})
+    premap.write(manifest)
+    monkeypatch.setattr(stack_recognition, "MAX_RECORD_BYTES", 2048)
+    record = discover(manifest)
+    assert not record["sites"] and record["gaps"][0]["kind"] == "address_record_too_large"
+
+
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
     project, manifest = manifest_of(tmp_path, {
         "values.yaml": "url: https://canary.example.org",
