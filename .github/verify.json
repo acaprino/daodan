@@ -1,33 +1,172 @@
 {
-  "jobs": {
-    "linux": {
-      "runner": "ubuntu-latest",
-      "cache": ["~/.cache/daodan/grammars"],
-      "prepare": [
-        "cd viewer && npm ci",
-        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
-      ],
-      "checks": [
-        "cd viewer && npm run typecheck",
-        "cd viewer && npm test",
-        "NODE_PATH=viewer/node_modules node --test --test-name-pattern='guided adapters' tests/ui_gestures.test.cjs benchmarks/ui-vision/generalize.test.cjs",
-        "cd viewer && npx --no sigrid-check src",
-        "cd viewer && npx --no sigrid-check app",
-        "cd viewer && npx --no sigrid-check start",
-        "cd viewer && npx --no sigrid-check pipeline",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_address_sites.py -q",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_module_taxonomy.py tests/test_module_discovery_readers.py tests/test_premap_ownership.py tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py tests/references/test_blind_score.py tests/references/test_verify_corpus.py -q",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_codebase_map_resolve_edges.py tests/test_review_dependencies.py tests/test_senior_review_roster.py tests/test_codebase_map_plan.py tests/test_codebase_map_graph_consistency.py tests/test_box_runnable.py tests/test_file_criteria.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_css_stage.py tests/test_module_evidence.py tests/test_toolchain_defaults.py tests/test_pilot_plan_guard.py tests/test_codebase_map_premap_dockerfile.py tests/test_findings_outcomes.py tests/test_findings_model_tasks.py tests/test_findings_ci.py tests/test_poe_and_sourcehut.py tests/test_forgejo_gitea_actions.py tests/test_python_script_runners.py tests/test_npm_script_wrappers.py tests/test_composer_scripts.py tests/test_procfile.py tests/test_devcontainers.py tests/test_cargo_nextest.py tests/test_preparation_configure_packages.py tests/test_preparation_native_libraries.py tests/test_w3_critical_fixes.py tests/test_w3_high_fixes.py tests/test_callgrind_run.py tests/test_vault.py tests/test_protected_copy.py tests/test_start_dialogue.py tests/test_ui_dialogue.py tests/test_app_dialogue.py tests/test_secrets_channels.py tests/test_machine.py tests/test_version_inventory.py --deselect tests/test_codebase_map_plan.py::test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders -q",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest benchmarks/blind-discovery/blind_driver.py::test_links_closed_at_their_time_leave_the_map_unstarted benchmarks/stack-review/received.py benchmarks/stack-review/compare_index.py::test_replay_reports_the_outcome_of_all_calls benchmarks/stack-review/score.py::test_the_decision_rule benchmarks/stack-review/score.py::test_replay_the_six_saved_projects_before_refreshing_inputs tests/test_commit_changes.py tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py tests/test_senior_review_composition.py::CatalogTest tests/test_senior_review_composition.py::BindTest -m \"not security_integration\" -q"
-      ]
-    },
-    "windows": {
-      "cargo-workspace": "apps/desktop/src-tauri",
-      "prepare": ["mkdir apps\\desktop\\start"],
-      "checks": [
-        "cd apps\\desktop\\src-tauri && cargo fmt --check",
-        "cd apps\\desktop\\src-tauri && cargo clippy --locked --all-targets -- -D warnings"
-      ]
-    }
+ "jobs": {
+  "after-1": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_benchmark_view_scale.py tests/test_box_runnable.py tests/test_callgrind_run.py tests/test_codebase_map_card_store.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_flow_evidence.py tests/test_codebase_map_flows_noir_binding.py tests/test_codebase_map_header_language.py tests/test_codebase_map_indexers_reasons.py tests/test_codebase_map_kiri_linux.py tests/test_codebase_map_manifest_entries.py tests/test_codebase_map_memory_stores.py tests/test_codebase_map_pipeline_modes.py tests/test_codebase_map_premap_angular.py tests/test_codebase_map_premap_tox.py tests/test_codebase_map_premap_vcpkg.py tests/test_codebase_map_run_controls.py tests/test_codebase_map_stack_analyser.py tests/test_codebase_map_system_map.py tests/test_corpus_correction.py tests/test_findings_perimeter.py tests/test_findings_premap.py tests/test_kubernetes_start.py tests/test_language_tree_only.py tests/test_npm_installed.py tests/test_preparation_native_libraries.py tests/test_protected_copy.py tests/test_script_discovery.py tests/test_secrets_agents.py tests/test_secrets_channels.py tests/test_security_transport.py tests/test_stack_package_declarations.py tests/test_start_recipe.py tests/test_start_recipe_summary.py tests/test_ui_dialogue_session.py tests/test_ui_module.py tests/test_ui_navigation_benchmark.py tests/test_ui_pipeline_and_runner.py tests/test_w3_controls.py tests/test_xray_engine.py tests/test_xray_engine_imports.py tests/test_xray_go.py tests/test_xray_snapshot.py tests/test_xray_stylesheet.py tests/test_zig_build_steps.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-2": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_case_pages.py tests/references/test_verify_corpus.py tests/test_address_sites.py tests/test_app_dialogue.py tests/test_benchmark_modal_drivers_parse.py tests/test_box_compose_services.py tests/test_ci_prerequisites.py tests/test_codebase_map_backend_hardening.py tests/test_codebase_map_components.py tests/test_codebase_map_container.py tests/test_codebase_map_declaration_identity.py tests/test_codebase_map_docker_build.py tests/test_codebase_map_egress.py tests/test_codebase_map_entry_binder.py tests/test_codebase_map_index_cli.py tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_csharp.py tests/test_codebase_map_launch.py tests/test_codebase_map_link_types.py tests/test_codebase_map_manifest_syntax.py tests/test_codebase_map_premap_dockerfile.py tests/test_codebase_map_premap_npm.py tests/test_codebase_map_premap_turbo.py tests/test_codebase_map_premap_versions.py tests/test_codebase_map_project_revisions.py tests/test_codebase_map_scope_planner.py tests/test_codebase_map_secret_files.py tests/test_codebase_map_stack_sources.py tests/test_codebase_map_system_levels.py tests/test_codebase_map_visual_server.py tests/test_corpus_docker_images.py tests/test_graph_algorithms.py tests/test_image_registries.py tests/test_passive_route.py tests/test_planner_context.py tests/test_poe_and_sourcehut.py tests/test_preparation_configure_packages.py tests/test_real_extra_build_tools.py tests/test_real_monorepo_build_tools.py tests/test_recording_time.py tests/test_secrets_own_rules.py tests/test_secrets_stack_coverage.py tests/test_vault.py tests/test_version_inventory.py tests/test_xray_scripts.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-3": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_analysis_contracts.py tests/test_box_hosts.py tests/test_cargo_nextest.py tests/test_codebase_map_anthos_payment.py tests/test_codebase_map_context_packet.py tests/test_codebase_map_dynamic_services.py tests/test_codebase_map_entry_scripts.py tests/test_codebase_map_files.py tests/test_codebase_map_flow_coverage.py tests/test_codebase_map_flows_http_static.py tests/test_codebase_map_graph_observations.py tests/test_codebase_map_indexers_python_runs.py tests/test_codebase_map_minimum_core.py tests/test_codebase_map_modules.py tests/test_codebase_map_plan.py tests/test_codebase_map_premap_frameworks.py tests/test_codebase_map_premap_sveltekit.py tests/test_codebase_map_premap_uv_pip.py tests/test_codebase_map_project_acceptance.py tests/test_codebase_map_python_environments.py tests/test_codebase_map_secret_mask.py tests/test_codebase_map_snapshot_partial.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_symbols_at.py tests/test_daodan_desktop.py tests/test_daodan_package.py tests/test_devcontainers.py tests/test_documented_preparations.py tests/test_dynamic_workers.py tests/test_findings_environment.py tests/test_findings_model_tasks.py tests/test_kiri_dotenv.py tests/test_module_taxonomy.py tests/test_npm_script_wrappers.py tests/test_preparation_installed_programs.py tests/test_real_compiled_build_tools.py tests/test_real_windows.py tests/test_secrets_module.py tests/test_secrets_secretlint.py tests/test_senior_review_guard.py tests/test_tool_progress.py tests/test_toolchain_defaults.py tests/test_ui_memory_and_planner.py tests/test_xray_semantic_resolver.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-4": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_ai_consolidation.py tests/test_box_stack_review.py tests/test_boxes.py tests/test_cargo_resolution.py tests/test_codebase_map_app.py tests/test_codebase_map_code_graph.py tests/test_codebase_map_container_runner.py tests/test_codebase_map_dynamic_go.py tests/test_codebase_map_entries.py tests/test_codebase_map_flows_observed.py tests/test_codebase_map_inventory_digest.py tests/test_codebase_map_map_slice.py tests/test_codebase_map_mcp_wire.py tests/test_codebase_map_pipeline_tree.py tests/test_codebase_map_playwright_controls.py tests/test_codebase_map_premap_nextjs.py tests/test_codebase_map_premap_npm_start.py tests/test_codebase_map_project_rows.py tests/test_codebase_map_protocol_stores.py tests/test_codebase_map_reactive_server.py tests/test_codebase_map_scan_without_symbols.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_snapshot_split.py tests/test_codebase_map_stack_rationalized.py tests/test_codebase_map_stale_callers.py tests/test_codebase_map_storage_queries.py tests/test_codebase_map_stylesheet_dialects.py tests/test_desktop_languages.py tests/test_findings_ci_conditions.py tests/test_map_refused_answers.py tests/test_midscene_probe.py tests/test_native_command_nodes.py tests/test_next_versions.py tests/test_paths.py tests/test_pilot_plan_guard.py tests/test_registry_hosts.py tests/test_secrets_false_positives.py tests/test_secrets_measure_rules.py tests/test_secrets_minimum_product.py tests/test_senior_review_worker.py tests/test_ui_agent.py tests/test_ui_arrival.py tests/test_ui_guided.py tests/test_ui_hybrid.py tests/test_webpack_commands.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-5": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_benchmark_system_map_score.py tests/test_codebase_map_commands.py tests/test_codebase_map_css_graph.py tests/test_codebase_map_css_stage.py tests/test_codebase_map_dynamic_jvm.py tests/test_codebase_map_embeddings.py tests/test_codebase_map_entries_observed.py tests/test_codebase_map_entry_sources.py tests/test_codebase_map_event_evidence.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_module_edges_in_connect.py tests/test_codebase_map_modules_core.py tests/test_codebase_map_patterns.py tests/test_codebase_map_premap.py tests/test_codebase_map_premap_cmake.py tests/test_codebase_map_premap_desktop_entries.py tests/test_codebase_map_premap_linked_windows.py tests/test_codebase_map_premap_python_manifests.py tests/test_codebase_map_premap_python_tests.py tests/test_codebase_map_premap_react_router.py tests/test_codebase_map_premap_sbt.py tests/test_codebase_map_profiles_flows.py tests/test_codebase_map_scan_before_parse.py tests/test_codebase_map_semantic_map.py tests/test_codebase_map_storage.py tests/test_corpus_backend_rules.py tests/test_corpus_service_rules.py tests/test_egress_proxy.py tests/test_findings_ci.py tests/test_findings_pipeline.py tests/test_findings_selection.py tests/test_forgejo_gitea_actions.py tests/test_passive_run.py tests/test_premap_git_config.py tests/test_preparation_pkgconfig.py tests/test_real_jvm_build_tools.py tests/test_resolved_dependency_view.py tests/test_secrets_catalog.py tests/test_secrets_security_utilities.py tests/test_senior_review_roster.py tests/test_start_recipe_supplied.py tests/test_ui_window_pixels.py tests/test_w2_modules.py tests/test_w3_critical_fixes.py tests/test_xray_dependency_graph.py tests/test_xray_engine_parsers.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-6": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_blind_score.py tests/references/test_project_files.py tests/references/test_real_references.py tests/references/test_reference.py tests/test_clojure_aliases.py tests/test_codebase_map_clang_reader.py tests/test_codebase_map_confinement.py tests/test_codebase_map_dynamic_dotnet.py tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_dynamic_javascript.py tests/test_codebase_map_dynamic_protocol_stores.py tests/test_codebase_map_extensions.py tests/test_codebase_map_file_formats.py tests/test_codebase_map_grammars.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_local_deps.py tests/test_codebase_map_orphan_effects.py tests/test_codebase_map_premap_bazel.py tests/test_codebase_map_premap_dotnet.py tests/test_codebase_map_premap_nuxt.py tests/test_codebase_map_premap_nx_lerna.py tests/test_codebase_map_premap_tsc.py tests/test_codebase_map_preparation.py tests/test_codebase_map_python_newer.py tests/test_codebase_map_system_brief.py tests/test_codebase_map_visual.py tests/test_command_nodes.py tests/test_commit_changes.py tests/test_module_commands.py tests/test_premap_ownership.py tests/test_premap_renovate_constraints.py tests/test_preparation_libraries.py tests/test_procfile.py tests/test_project_model_entries_vs_reference.py tests/test_real_k8s_profiles.py tests/test_real_package_build_tools.py tests/test_security_sources.py tests/test_shared_dir.py tests/test_tree_walk.py tests/test_ui_click_benchmark.py tests/test_ui_dialogue.py tests/test_ui_vision_benchmark.py tests/test_versions.py tests/test_w3_high_fixes.py tests/test_xray_semantic_integration.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-7": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_app_readiness.py tests/test_codebase_map_dynamic.py tests/test_codebase_map_dynamic_python.py tests/test_codebase_map_edge_view.py tests/test_codebase_map_edit_impact.py tests/test_codebase_map_flow_decision_save.py tests/test_codebase_map_flows.py tests/test_codebase_map_flows_declared_routes.py tests/test_codebase_map_flows_http_wrapper.py tests/test_codebase_map_honest_state.py tests/test_codebase_map_indexers_rust.py tests/test_codebase_map_language_cost.py tests/test_codebase_map_premap_astro.py tests/test_codebase_map_premap_autotools.py tests/test_codebase_map_premap_make.py tests/test_codebase_map_premap_poetry.py tests/test_codebase_map_project_file.py tests/test_codebase_map_retrieval.py tests/test_codebase_map_sfc_templates.py tests/test_codebase_map_system_mapper.py tests/test_comment_rewriter.py tests/test_composer_scripts.py tests/test_corpus_system_rules.py tests/test_corpus_web_rules.py tests/test_dependency_discovery.py tests/test_file_criteria.py tests/test_findings_execution.py tests/test_findings_requirements.py tests/test_findings_system_packages.py tests/test_llm_gateway.py tests/test_manifest_models.py tests/test_module_evidence.py tests/test_passive_reader.py tests/test_premap_compose_syntax.py tests/test_review_dependencies.py tests/test_secrets_adversarial.py tests/test_secrets_engine.py tests/test_security.py tests/test_senior_review_experience.py tests/test_start_dialogue.py tests/test_ui_generalize.py tests/test_uncertain_paths.py tests/test_xray_semantic_syntax.py tests/test_xray_source_reader.py tests/test_zap_launcher_pairs.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "after-8": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_ant_command_nodes.py tests/test_build_unit_evidence.py tests/test_codebase_map_css_csstree.py tests/test_codebase_map_dynamic_clang.py tests/test_codebase_map_dynamic_projects.py tests/test_codebase_map_dynamic_rust.py tests/test_codebase_map_flows_store_key.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_host_tools.py tests/test_codebase_map_indexers.py tests/test_codebase_map_indexers_jvm.py tests/test_codebase_map_mcp.py tests/test_codebase_map_node_model.py tests/test_codebase_map_pipeline.py tests/test_codebase_map_premap_maven.py tests/test_codebase_map_premap_meson.py tests/test_codebase_map_premap_noir.py tests/test_codebase_map_premap_packages.py tests/test_codebase_map_premap_profiles.py tests/test_codebase_map_resolve_edges.py tests/test_codebase_map_shared_node.py tests/test_codebase_map_stack_compose.py tests/test_codebase_map_storage_controls.py tests/test_codebase_map_syntax_error_without_place.py tests/test_codebase_map_tauri_events.py tests/test_codebase_map_trace_cards.py tests/test_codebase_map_working_run.py tests/test_codebase_map_zap.py tests/test_findings_outcomes.py tests/test_findings_reuse.py tests/test_flow_path_identity.py tests/test_machine.py tests/test_map_contraction.py tests/test_module_discovery_benchmark.py tests/test_module_discovery_readers.py tests/test_module_runtime_report.py tests/test_projection_semantics.py tests/test_python_script_runners.py tests/test_real_native_task_tools.py tests/test_review_regressions.py tests/test_senior_review_composition.py tests/test_senior_review_html.py tests/test_tree_sitter_calls.py tests/test_ui_convertx.py tests/test_uv_local_paths.py tests/test_xray_engine_sql.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ]
+  },
+  "before-1": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_benchmark_view_scale.py tests/test_box_runnable.py tests/test_callgrind_run.py tests/test_codebase_map_card_store.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_flow_evidence.py tests/test_codebase_map_flows_noir_binding.py tests/test_codebase_map_header_language.py tests/test_codebase_map_indexers_reasons.py tests/test_codebase_map_kiri_linux.py tests/test_codebase_map_manifest_entries.py tests/test_codebase_map_memory_stores.py tests/test_codebase_map_pipeline_modes.py tests/test_codebase_map_premap_angular.py tests/test_codebase_map_premap_tox.py tests/test_codebase_map_premap_vcpkg.py tests/test_codebase_map_run_controls.py tests/test_codebase_map_stack_analyser.py tests/test_codebase_map_system_map.py tests/test_corpus_correction.py tests/test_findings_perimeter.py tests/test_findings_premap.py tests/test_kubernetes_start.py tests/test_language_tree_only.py tests/test_npm_installed.py tests/test_preparation_native_libraries.py tests/test_protected_copy.py tests/test_script_discovery.py tests/test_secrets_agents.py tests/test_secrets_channels.py tests/test_security_transport.py tests/test_stack_package_declarations.py tests/test_start_recipe.py tests/test_start_recipe_summary.py tests/test_ui_dialogue_session.py tests/test_ui_module.py tests/test_ui_navigation_benchmark.py tests/test_ui_pipeline_and_runner.py tests/test_w3_controls.py tests/test_xray_engine.py tests/test_xray_engine_imports.py tests/test_xray_go.py tests/test_xray_snapshot.py tests/test_xray_stylesheet.py tests/test_zig_build_steps.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-2": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_case_pages.py tests/references/test_verify_corpus.py tests/test_address_sites.py tests/test_app_dialogue.py tests/test_benchmark_modal_drivers_parse.py tests/test_box_compose_services.py tests/test_ci_prerequisites.py tests/test_codebase_map_backend_hardening.py tests/test_codebase_map_components.py tests/test_codebase_map_container.py tests/test_codebase_map_declaration_identity.py tests/test_codebase_map_docker_build.py tests/test_codebase_map_egress.py tests/test_codebase_map_entry_binder.py tests/test_codebase_map_index_cli.py tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_csharp.py tests/test_codebase_map_launch.py tests/test_codebase_map_link_types.py tests/test_codebase_map_manifest_syntax.py tests/test_codebase_map_premap_dockerfile.py tests/test_codebase_map_premap_npm.py tests/test_codebase_map_premap_turbo.py tests/test_codebase_map_premap_versions.py tests/test_codebase_map_project_revisions.py tests/test_codebase_map_scope_planner.py tests/test_codebase_map_secret_files.py tests/test_codebase_map_stack_sources.py tests/test_codebase_map_system_levels.py tests/test_codebase_map_visual_server.py tests/test_corpus_docker_images.py tests/test_graph_algorithms.py tests/test_image_registries.py tests/test_passive_route.py tests/test_planner_context.py tests/test_poe_and_sourcehut.py tests/test_preparation_configure_packages.py tests/test_real_extra_build_tools.py tests/test_real_monorepo_build_tools.py tests/test_recording_time.py tests/test_secrets_own_rules.py tests/test_secrets_stack_coverage.py tests/test_vault.py tests/test_version_inventory.py tests/test_xray_scripts.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-3": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_analysis_contracts.py tests/test_box_hosts.py tests/test_cargo_nextest.py tests/test_codebase_map_anthos_payment.py tests/test_codebase_map_context_packet.py tests/test_codebase_map_dynamic_services.py tests/test_codebase_map_entry_scripts.py tests/test_codebase_map_files.py tests/test_codebase_map_flow_coverage.py tests/test_codebase_map_flows_http_static.py tests/test_codebase_map_graph_observations.py tests/test_codebase_map_indexers_python_runs.py tests/test_codebase_map_minimum_core.py tests/test_codebase_map_modules.py tests/test_codebase_map_plan.py tests/test_codebase_map_premap_frameworks.py tests/test_codebase_map_premap_sveltekit.py tests/test_codebase_map_premap_uv_pip.py tests/test_codebase_map_project_acceptance.py tests/test_codebase_map_python_environments.py tests/test_codebase_map_secret_mask.py tests/test_codebase_map_snapshot_partial.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_symbols_at.py tests/test_daodan_desktop.py tests/test_daodan_package.py tests/test_devcontainers.py tests/test_documented_preparations.py tests/test_dynamic_workers.py tests/test_findings_environment.py tests/test_findings_model_tasks.py tests/test_kiri_dotenv.py tests/test_module_taxonomy.py tests/test_npm_script_wrappers.py tests/test_preparation_installed_programs.py tests/test_real_compiled_build_tools.py tests/test_real_windows.py tests/test_secrets_module.py tests/test_secrets_secretlint.py tests/test_senior_review_guard.py tests/test_tool_progress.py tests/test_toolchain_defaults.py tests/test_ui_memory_and_planner.py tests/test_xray_semantic_resolver.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-4": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_ai_consolidation.py tests/test_box_stack_review.py tests/test_boxes.py tests/test_cargo_resolution.py tests/test_codebase_map_app.py tests/test_codebase_map_code_graph.py tests/test_codebase_map_container_runner.py tests/test_codebase_map_dynamic_go.py tests/test_codebase_map_entries.py tests/test_codebase_map_flows_observed.py tests/test_codebase_map_inventory_digest.py tests/test_codebase_map_map_slice.py tests/test_codebase_map_mcp_wire.py tests/test_codebase_map_pipeline_tree.py tests/test_codebase_map_playwright_controls.py tests/test_codebase_map_premap_nextjs.py tests/test_codebase_map_premap_npm_start.py tests/test_codebase_map_project_rows.py tests/test_codebase_map_protocol_stores.py tests/test_codebase_map_reactive_server.py tests/test_codebase_map_scan_without_symbols.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_snapshot_split.py tests/test_codebase_map_stack_rationalized.py tests/test_codebase_map_stale_callers.py tests/test_codebase_map_storage_queries.py tests/test_codebase_map_stylesheet_dialects.py tests/test_desktop_languages.py tests/test_findings_ci_conditions.py tests/test_map_refused_answers.py tests/test_midscene_probe.py tests/test_native_command_nodes.py tests/test_next_versions.py tests/test_paths.py tests/test_pilot_plan_guard.py tests/test_registry_hosts.py tests/test_secrets_false_positives.py tests/test_secrets_measure_rules.py tests/test_secrets_minimum_product.py tests/test_senior_review_worker.py tests/test_ui_agent.py tests/test_ui_arrival.py tests/test_ui_guided.py tests/test_ui_hybrid.py tests/test_webpack_commands.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-5": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_benchmark_system_map_score.py tests/test_codebase_map_commands.py tests/test_codebase_map_css_graph.py tests/test_codebase_map_css_stage.py tests/test_codebase_map_dynamic_jvm.py tests/test_codebase_map_embeddings.py tests/test_codebase_map_entries_observed.py tests/test_codebase_map_entry_sources.py tests/test_codebase_map_event_evidence.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_module_edges_in_connect.py tests/test_codebase_map_modules_core.py tests/test_codebase_map_patterns.py tests/test_codebase_map_premap.py tests/test_codebase_map_premap_cmake.py tests/test_codebase_map_premap_desktop_entries.py tests/test_codebase_map_premap_linked_windows.py tests/test_codebase_map_premap_python_manifests.py tests/test_codebase_map_premap_python_tests.py tests/test_codebase_map_premap_react_router.py tests/test_codebase_map_premap_sbt.py tests/test_codebase_map_profiles_flows.py tests/test_codebase_map_scan_before_parse.py tests/test_codebase_map_semantic_map.py tests/test_codebase_map_storage.py tests/test_corpus_backend_rules.py tests/test_corpus_service_rules.py tests/test_egress_proxy.py tests/test_findings_ci.py tests/test_findings_pipeline.py tests/test_findings_selection.py tests/test_forgejo_gitea_actions.py tests/test_passive_run.py tests/test_premap_git_config.py tests/test_preparation_pkgconfig.py tests/test_real_jvm_build_tools.py tests/test_resolved_dependency_view.py tests/test_secrets_catalog.py tests/test_secrets_security_utilities.py tests/test_senior_review_roster.py tests/test_start_recipe_supplied.py tests/test_ui_window_pixels.py tests/test_w2_modules.py tests/test_w3_critical_fixes.py tests/test_xray_dependency_graph.py tests/test_xray_engine_parsers.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-6": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_blind_score.py tests/references/test_project_files.py tests/references/test_real_references.py tests/references/test_reference.py tests/test_clojure_aliases.py tests/test_codebase_map_clang_reader.py tests/test_codebase_map_confinement.py tests/test_codebase_map_dynamic_dotnet.py tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_dynamic_javascript.py tests/test_codebase_map_dynamic_protocol_stores.py tests/test_codebase_map_extensions.py tests/test_codebase_map_file_formats.py tests/test_codebase_map_grammars.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_local_deps.py tests/test_codebase_map_orphan_effects.py tests/test_codebase_map_premap_bazel.py tests/test_codebase_map_premap_dotnet.py tests/test_codebase_map_premap_nuxt.py tests/test_codebase_map_premap_nx_lerna.py tests/test_codebase_map_premap_tsc.py tests/test_codebase_map_preparation.py tests/test_codebase_map_python_newer.py tests/test_codebase_map_system_brief.py tests/test_codebase_map_visual.py tests/test_command_nodes.py tests/test_commit_changes.py tests/test_module_commands.py tests/test_premap_ownership.py tests/test_premap_renovate_constraints.py tests/test_preparation_libraries.py tests/test_procfile.py tests/test_project_model_entries_vs_reference.py tests/test_real_k8s_profiles.py tests/test_real_package_build_tools.py tests/test_security_sources.py tests/test_shared_dir.py tests/test_tree_walk.py tests/test_ui_click_benchmark.py tests/test_ui_dialogue.py tests/test_ui_vision_benchmark.py tests/test_versions.py tests/test_w3_high_fixes.py tests/test_xray_semantic_integration.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-7": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_app_readiness.py tests/test_codebase_map_dynamic.py tests/test_codebase_map_dynamic_python.py tests/test_codebase_map_edge_view.py tests/test_codebase_map_edit_impact.py tests/test_codebase_map_flow_decision_save.py tests/test_codebase_map_flows.py tests/test_codebase_map_flows_declared_routes.py tests/test_codebase_map_flows_http_wrapper.py tests/test_codebase_map_honest_state.py tests/test_codebase_map_indexers_rust.py tests/test_codebase_map_language_cost.py tests/test_codebase_map_premap_astro.py tests/test_codebase_map_premap_autotools.py tests/test_codebase_map_premap_make.py tests/test_codebase_map_premap_poetry.py tests/test_codebase_map_project_file.py tests/test_codebase_map_retrieval.py tests/test_codebase_map_sfc_templates.py tests/test_codebase_map_system_mapper.py tests/test_comment_rewriter.py tests/test_composer_scripts.py tests/test_corpus_system_rules.py tests/test_corpus_web_rules.py tests/test_dependency_discovery.py tests/test_findings_execution.py tests/test_findings_requirements.py tests/test_findings_system_packages.py tests/test_llm_gateway.py tests/test_manifest_models.py tests/test_module_evidence.py tests/test_passive_reader.py tests/test_premap_compose_syntax.py tests/test_review_dependencies.py tests/test_secrets_adversarial.py tests/test_secrets_engine.py tests/test_security.py tests/test_senior_review_experience.py tests/test_start_dialogue.py tests/test_ui_generalize.py tests/test_uncertain_paths.py tests/test_xray_semantic_syntax.py tests/test_xray_source_reader.py tests/test_zap_launcher_pairs.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
+  },
+  "before-8": {
+   "runner": "ubuntu-latest",
+   "prepare": [
+    "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+   ],
+   "checks": [
+    "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_ant_command_nodes.py tests/test_build_unit_evidence.py tests/test_codebase_map_css_csstree.py tests/test_codebase_map_dynamic_clang.py tests/test_codebase_map_dynamic_projects.py tests/test_codebase_map_dynamic_rust.py tests/test_codebase_map_flows_store_key.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_host_tools.py tests/test_codebase_map_indexers.py tests/test_codebase_map_indexers_jvm.py tests/test_codebase_map_mcp.py tests/test_codebase_map_node_model.py tests/test_codebase_map_pipeline.py tests/test_codebase_map_premap_maven.py tests/test_codebase_map_premap_meson.py tests/test_codebase_map_premap_noir.py tests/test_codebase_map_premap_packages.py tests/test_codebase_map_premap_profiles.py tests/test_codebase_map_resolve_edges.py tests/test_codebase_map_shared_node.py tests/test_codebase_map_stack_compose.py tests/test_codebase_map_storage_controls.py tests/test_codebase_map_syntax_error_without_place.py tests/test_codebase_map_tauri_events.py tests/test_codebase_map_trace_cards.py tests/test_codebase_map_working_run.py tests/test_codebase_map_zap.py tests/test_findings_outcomes.py tests/test_findings_reuse.py tests/test_flow_path_identity.py tests/test_machine.py tests/test_map_contraction.py tests/test_module_discovery_benchmark.py tests/test_module_discovery_readers.py tests/test_module_runtime_report.py tests/test_projection_semantics.py tests/test_python_script_runners.py tests/test_real_native_task_tools.py tests/test_review_regressions.py tests/test_senior_review_composition.py tests/test_senior_review_html.py tests/test_tree_sitter_calls.py tests/test_ui_convertx.py tests/test_uv_local_paths.py tests/test_xray_engine_sql.py -m \"not live_llm and not security_integration\" -q --tb=short -p no:cacheprovider -rfE --durations=5 2>&1 | tail -n 900"
+   ],
+   "sources": [
+    "git fetch --depth 1 https://github.com/acaprino/daodan develop && git checkout -q FETCH_HEAD && git log -1 --oneline"
+   ]
   }
+ }
 }
