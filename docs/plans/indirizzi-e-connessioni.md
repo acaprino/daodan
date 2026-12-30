@@ -1,14 +1,15 @@
 # Piano di implementazione di indirizzi e connessioni
 
-**Stato al 27 dicembre 2026** · Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
+**Stato al 30 dicembre 2026** · I1 ha trovato tutte le 20 righe etichettate. Le misure ancora aperte di I0 restano da fare.
+Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
 **Prerequisito Kiri verificato.** Due progetti si autenticano leggendo il file autorizzato. Se stampano
 l'URL, nel log resta `[.env:DATABASE_URL]`. I0 ha misurato quali righe del sorgente dare al modello.
 L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
 resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 
-**Cosa si può usare oggi.** Gli host scritti per intero e gli indizi del riconoscitore
-(`stack-analyzer/src/rules/spec/hosts/`), letti da `stack_recognition._signs`. Un indirizzo configurato o calcolato
-a runtime non ha un lettore. Una connessione permessa dal proxy non lascia traccia.
+**Cosa si può usare oggi.** Oltre agli host e agli indizi del riconoscitore letti da `stack_recognition._signs`,
+`find_entry_points` registra le stringhe candidate in `address-sites.json`. Un sito indica dove compare un
+indirizzo. La destinazione calcolata a runtime e la connessione effettiva restano da dimostrare.
 
 **Obiettivo.** Collegare la funzione all'indirizzo che chiama, distinguendo ciò che è scritto, dedotto e osservato.
 La scansione con Tree-sitter raccoglie i siti. Il modello indica la destinazione e la fonte delle parti mancanti.
@@ -137,24 +138,29 @@ la fase che ne dipende entra, cambia o resta una lacuna.
 
 ## I1 · Trovare i siti candidati dall'albero sintattico
 
-- [ ] Un modulo nuovo (nome proposto `address_sites.py`) seleziona i nodi stringa con le query `strings` di
+- [x] [`address_sites.py`](../../daodan/core/address_sites.py) seleziona i nodi stringa con le query `strings` di
   [`entry-queries.json`](../../daodan/data/entry-queries.json) (`entries._query`), le undici grammatiche che ci sono
   già, e visita l'albero con `nodes_of_types` di `languages/_treesitter.py`. Nessuna espressione regolare sul sorgente.
-- [ ] Un candidato è una stringa fuori dai commenti il cui testo fisso contiene `://` (la
+- [x] Un candidato è una stringa fuori dai commenti il cui testo fisso contiene `://` (la
   [regola A](../../benchmarks/service-hosts/candidates.md), tenuta dalla misura). Nessuna regola nomina un servizio,
   una libreria, una funzione o un identificatore.
-- [ ] Ogni sito porta file, riga, funzione che lo contiene, schema (il testo scritto, con un segnaposto per ogni
-  parte non scritta) e i nomi delle parti non scritte con le righe della loro dichiarazione, se I0 le tiene.
-- [ ] `pipeline.FindEntryPoints` scrive un record accanto allo snapshot e lo aggiunge ai suoi `OUTPUTS`. Il record
-  è legato al digest dell'inventario come `stack.json` (`stack_recognition.publish_record`, `verified_record`).
-  Letterali ripetuti contati una volta.
-- [ ] Lacune con la causa: file non letto, grammatica senza query `strings`, file di configurazione (JSON, YAML,
-  dotenv) finché non hanno un lettore qui.
+- [x] Ogni sito conserva posizione e funzione. Lo schema pubblico ha un segnaposto per parte variabile,
+  con i nomi e le dichiarazioni dimostrate dallo snapshot. Se la riga contiene segreti lo schema resta nascosto.
+- [x] `pipeline.FindEntryPoints` pubblica accanto allo snapshot un record verificabile legato al digest
+  dell'inventario, allo snapshot e al lettore. Conta una volta i letterali identici sulla stessa riga nella stessa
+  funzione. Se il record supera il limite segnala la lacuna e conserva le rotte.
+- [x] Il lettore segnala i percorsi illeggibili, le grammatiche senza query `strings` e i file senza lettore
+  dedicato, inclusi JSON, YAML e dotenv.
 
 **Criterio di accettazione.** Sui 20 progetti di [`cases.json`](../../benchmarks/service-hosts/cases.json) ogni riga
 etichettata è un sito, casi 8, 14 e 15 compresi. I 23 siti sintetici e i digest dei progetti reali del benchmark
 restano. La scansione dei siti legge solo lo snapshot e non esegue nulla del progetto, anche se il suo passo
 (`pipeline.FindEntryPoints`) dichiara `EXECUTES = "container"` per gli strumenti dei framework.
+
+**Verifica del 30 dicembre 2026.** In `9b538ddb4` la [prova sui file reali](https://github.com/acaprino/daodan/actions/runs/52848250490)
+trova 20 righe su 20, incluse 8, 14 e 15, senza lacune. In `66f7990a7` lo [scanner](https://github.com/acaprino/daodan/actions/runs/52847533725)
+conserva i 23 siti sintetici e tutti e tre i digest reali. Il [benchmark](../../benchmarks/service-hosts/README.md#i1-candidate-sites)
+riporta conteggi, limiti e prove delle correzioni, compresa la conservazione delle rotte.
 
 ## I2 · Far giudicare ogni sito al modello
 
