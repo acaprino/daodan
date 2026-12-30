@@ -1,5 +1,22 @@
 # D03 · Stack Analyzer coverage, 2026-12-20
 
+## Directory evidence
+
+**Example.** A shop has `.circleci/config.yml`. The scanner reports the directory. An inventory file
+proves that directory exists, but an empty file there gives no proof of a functioning CI pipeline.
+
+Run `gh workflow run stack-analyzer.yml --ref develop -f folders=all`. For a missed case replace
+`all` with its name. [The comparison](folders.py) uses one real inventory and scan per commit in
+`examples/*/source.json`, without a model or running project code. Each `FOLDER_RESULT` gives the
+case, commit and technology IDs with directory signs. For each pair, the first value gives its
+status without those signs (`absent`, `mentioned` or `declared`). The second says whether the
+[independent references](../step4-baseline/README.md) name the ID. Count a pair once per project.
+Blocked cases remain separate. Review missing confirmations against the pinned source before
+calling them false positives. A repository's host alone does not establish an application integration.
+Keep folder-only matches as mentions unless the evidence identifies a declaration in a file.
+
+## Catalogue coverage
+
 For D03.2b, see the [four Kiri observations and attribution decisions](ownership.md) and the
 [comparison by site](module-comparison.json). The additional 12 controls have a separate denominator.
 For D03.2c, see the [image registries in the services list](registries.md).
