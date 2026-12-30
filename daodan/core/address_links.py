@@ -23,10 +23,19 @@ def _host(value):
     return None
 
 
-def _inference(facts, tree, node, holes):
+def _inference(facts, tree, pattern, holes):
     """Only direct, unambiguous constant reads. Never substitute a private setting or a same-named property."""
+    try:
+        url = urlsplit(pattern)
+    except ValueError:
+        return None, []
+    authority = url.netloc
+    count = authority.count(address_sites.HOLE)
+    if not url.scheme or not count or len(holes) != pattern.count(address_sites.HOLE) or "@" in authority:
+        return None, []
     declarations = []
-    for hole in holes:
+    # A variable in the path has no bearing on the host. Do not evaluate it, even when it is a constant.
+    for hole in holes[:count]:
         children = [child for child in hole.named_children if not child.is_extra]
         if len(children) != 1 or children[0].type not in flows.NAMES:
             return None, []
@@ -46,8 +55,9 @@ def _inference(facts, tree, node, holes):
         literal = entries._string(value, home.source, home.grammar, exact=True) if value else None
         if not literal or "${" in literal or any(c in literal for c in "/?#@\\:"):
             return None, []
+        authority = authority.replace(address_sites.HOLE, literal, 1)
         declarations.append({"file": binding["file"], "line": binding["line"]})
-    host = _host(facts.literal(node, tree))
+    host = _host(f"{url.scheme}://{authority}")
     return (host, declarations) if host else (None, [])
 
 
@@ -67,6 +77,9 @@ def collect(manifest, facts):
     for site in record["sites"]:
         file, pattern = site["file"], site["pattern"]
         row = {key: site[key] for key in ("file", "line", "column", "function")}
+        if row["function"]:
+            holder = facts.enclosing(file, site["line"], column=site["column"])
+            row["function"] = facts.own_node(holder["id"]) if holder else None
         host = _host(pattern)
         grade = "mentioned" if host else "unresolved"
         if not host and site["parts"]:
@@ -74,10 +87,10 @@ def collect(manifest, facts):
                 current, nodes = file, {}
                 tree = facts.tree(file)
                 if isinstance(tree, flows.Tree) and (query := entries._query(tree.grammar, "strings")):
-                    nodes = {entries._at(node): (node, holes) for node, _, holes in
+                    nodes = {entries._at(node): (raw, holes) for node, raw, holes in
                              address_sites._strings(query, tree.root, tree.source)}
             found = nodes.get((site["line"], site["column"]))
-            if found and len(found[1]) == len(site["parts"]):
+            if found:
                 host, proof = _inference(facts, tree, *found)
                 if host:
                     grade = "inferred"

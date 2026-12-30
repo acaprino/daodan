@@ -127,6 +127,8 @@ def test_flow_addresses(tmp_path, number):
     grade = "unanswered" if not row["host"] else "exact" if {row["host"]} == set(expected) else "wrong"
     print("GRAPH", number, row["grade"], grade, "services", len(row["services"]))
     assert grade != "wrong"
+    if evidence(case, matches, flow_literal(manifest, site))[1] == "exact":
+        assert grade == "exact"
     if case["basis"] == "literal":
         assert grade == "exact" and row["grade"] == "mentioned"
 

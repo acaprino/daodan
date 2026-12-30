@@ -21,7 +21,7 @@ def path(manifest: Path) -> Path:
 
 def _reader_digest() -> str:
     # A cached gap can become obsolete even when no file in the snapshot changed.
-    return _digest([entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
+    return _digest(["authority-v2", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
                     secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES])
 
 
@@ -83,6 +83,9 @@ def _public_pattern(pattern: str, holes: list) -> tuple[str | None, list]:
     except ValueError:
         return None, []
     user, _, authority = url.netloc.rpartition("@")
+    if HOLE in user:
+        # A computed user may itself supply an authority delimiter. Never promote the remainder.
+        return None, []
     if any(c in pattern for c in "@?#"):
         if "@" in url.path or holes and pattern.count(HOLE) != len(holes):
             return None, []

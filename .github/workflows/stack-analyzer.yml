@@ -146,7 +146,12 @@ jobs:
             python -B -m pytest -q --tb=short tests/test_registry_hosts.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py
             CASE=''
           fi
-          python -B -m pytest -q -s --tb=short "benchmarks/service-hosts/sites.py${CASE:+::$CASE}"
+          targets=()
+          IFS=, read -ra selectors <<< "$CASE"
+          for selector in "${selectors[@]}"; do
+            targets+=("benchmarks/service-hosts/sites.py::$selector")
+          done
+          python -B -m pytest -q -s --tb=short "${targets[@]:-benchmarks/service-hosts/sites.py}"
 
   package:
     if: '!inputs.inventory && !inputs.sites && !inputs.folders'
