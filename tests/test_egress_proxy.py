@@ -483,6 +483,19 @@ def test_a_tls_client_told_nothing_reaches_an_allowed_host_and_checks_the_server
         {"host": "no.example", "port": "443"}, {"host": "ok.example.evil.example", "port": "443"}]
 
 
+def test_established_contacts_keep_repetitions_without_request_data(https_site):
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1", out=output) as proxy:
+        for _ in range(2):
+            fetch_https(proxy.tls_port, https_site, "ok.example")
+        with pytest.raises(ssl.SSLError):
+            fetch_https(proxy.tls_port, https_site, "no.example")
+    log = output.getvalue()
+    assert egress_proxy.parse_events(log, egress_proxy.MARK_ALLOWED) == [{"host": "ok.example", "port": "443"}] * 2
+    assert egress_proxy.parse_events(log) == [{"host": "no.example", "port": "443"}]
+    assert "/x" not in log
+
+
 def test_an_allowed_name_that_leads_to_no_public_address_is_refused(monkeypatch):
     monkeypatch.setattr(egress_proxy, "connect_public", lambda host, port, timeout=30.0: None)
     output = io.StringIO()

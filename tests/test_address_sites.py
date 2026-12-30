@@ -234,3 +234,53 @@ def test_unread_snapshot_and_edited_record_are_not_evidence(tmp_path):
     address_sites.path(manifest).write_text("{}", encoding="utf-8")
     assert not address_sites.for_inventory(manifest, record["inventory_digest"])
     assert discover(manifest) == record
+
+
+def test_address_links_keep_mentions_inferences_and_unknowns_apart(tmp_path):
+    from daodan.core import flows, mcp_service
+
+    _, manifest = manifest_of(tmp_path, {"pay.py": """
+host = "api.telegram.org"
+def pay():
+    return f"https://{host}/bill?private=canary"
+def cancel():
+    return "https://other.example/cancel"
+def user_input(host):
+    return f"https://{host}/orders"
+"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    paid, cancelled, unresolved = links["addresses"]
+    assert (paid["function"], paid["host"], paid["grade"], paid["services"]) == (
+        "pay.py::pay", "api.telegram.org", "inferred", ["telegram"])
+    assert (cancelled["host"], cancelled["grade"], cancelled["services"]) == ("other.example", "mentioned", [])
+    assert unresolved["host"] is None and unresolved["grade"] == "unresolved"
+    assert not unresolved["services"] and "canary" not in json.dumps(links["addresses"])
+    assert not any(e.get("observed") or e.get("type") == "usa" for e in links["edges"])
+    trace = flows.trace(links, "pay.py::pay", "from")
+    assert trace["addresses"] == [paid]
+    page = mcp_service.MapService._flow_page(trace, "from", "codice", 1, manifest)
+    assert page["addresses"] == [paid] and page["address_count"] == 1
+
+
+def test_address_links_reject_an_edited_receipt_or_untrusted_authority(tmp_path):
+    from daodan.core import address_sites, flows
+
+    _, manifest = manifest_of(tmp_path, {"api.py": """
+def redirect(settings):
+    return f"https://{settings.host}/x"
+def malformed():
+    return "https://a.example:bad/"
+def private():
+    return "jdbc:sqlserver://db;password=q7;"
+"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    assert len(links["addresses"]) == 3
+    assert all(row["host"] is None for row in links["addresses"])
+    assert "password" not in json.dumps(links["addresses"])
+    address_sites.path(manifest).write_text("{}", encoding="utf-8")
+    assert not flows.read_cached_links(manifest, [])
+    assert not flows.cached_links(manifest, []).get("addresses")
