@@ -47,8 +47,11 @@ const pylock = /^pylock\.[^.]+\.toml$/;
 /** The lockfiles that OSV-SCALIBR (`scalibr/main.go`) and, for yarn.lock, Yarn's own parser read. */
 export const lockfiles: FileSelector[] = [...names, pylock];
 
-/** Larger lockfiles are a gap. SCALIBR takes about a minute for 4 MiB of `bun.lock`, and seconds for the others. */
+/** Larger lockfiles are a gap. An ordinary one of this size takes from half a second to 45 seconds (`bun.lock`). */
 export const MAX_LOCKFILE_BYTES = 4 * 1024 * 1024;
+
+/** SCALIBR takes two minutes for 4 MiB of `Pipfile.lock`, and seven seconds for 1 MiB. */
+export const MAX_PIPFILE_BYTES = 1024 * 1024;
 
 /** What the WebAssembly module exports. */
 interface Reader {
@@ -139,7 +142,7 @@ type YarnLock = Record<string, undefined | YarnEntry>;
 /** `name@what follows`. The name of a package can start with `@`. */
 function split(text: string): [name: string, rest: string] {
   const at = text.indexOf('@', 1);
-  return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 1)];
+  return at === -1 ? [text, ''] : [text.slice(0, at), text.slice(at + 1)];
 }
 
 function berrySource(resolution: string): Source {
@@ -250,7 +253,9 @@ export async function readLockfiles(
     if (type !== 'file' || !(names.has(name) || pylock.test(name))) continue;
     if (shrinkwrap && name === 'package-lock.json') continue; // npm ignores it.
     const file = portablePath(path.relative(provider.basePath, fp));
-    const large = ((await provider.stat(fp))?.size ?? 0) > MAX_LOCKFILE_BYTES;
+    const stat = await provider.stat(fp);
+    const limit = name === 'Pipfile.lock' ? MAX_PIPFILE_BYTES : MAX_LOCKFILE_BYTES;
+    const large = (stat?.size ?? 0) > limit;
     const npm = name === 'npm-shrinkwrap.json' || name === 'package-lock.json';
     // npm's is opened whatever its size, to tell who reads it. Some editors put a byte order mark first.
     const raw = large && !npm ? null : await provider.open(fp);

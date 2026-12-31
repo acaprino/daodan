@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test, vi } from 'vitest';
 
 import { analyser } from './analyser/index.js';
-import { MAX_LOCKFILE_BYTES, lockfiles, readLockfiles } from './lockfiles.js';
+import { MAX_LOCKFILE_BYTES, MAX_PIPFILE_BYTES, lockfiles, readLockfiles } from './lockfiles.js';
 import { FakeProvider } from './provider/fake.js';
 import { FSProvider } from './provider/fs.js';
 
@@ -811,6 +811,14 @@ test('does not read a lockfile larger than its limit', async () => {
 
     expect(await read(new FSProvider({ path: root }))).toStrictEqual([
       { path: 'yarn.lock', packages: [], reason: 'too-large' },
+    ]);
+
+    // The reader of this one is the slowest, so its limit is lower.
+    await fs.rm(path.join(root, 'yarn.lock'));
+    await fs.writeFile(path.join(root, 'Pipfile.lock'), `{}${'\n'.repeat(MAX_PIPFILE_BYTES)}`);
+
+    expect(await read(new FSProvider({ path: root }))).toStrictEqual([
+      { path: 'Pipfile.lock', packages: [], reason: 'too-large' },
     ]);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
