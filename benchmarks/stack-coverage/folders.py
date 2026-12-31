@@ -1,5 +1,5 @@
 """One real inventory scan per pinned case, compared with the same result minus directory evidence and with the scanner
-alone on the checkout: what Daodan's copy loses, with the reason."""
+alone on the checkout: what Daodan's copy loses, with the reason. It also counts what the lockfiles give."""
 from __future__ import annotations
 
 import collections
@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from unittest import mock
 
@@ -47,6 +48,19 @@ def compare(record: dict, named: set[str]) -> dict:
     return matches
 
 
+def locked(record: dict) -> dict:
+    """By name of lockfile: the files, their releases, those with a group and the entries that are no release. Then the
+    files that were not read whole."""
+    names = {}
+    for lock in record.get("lockfiles", ()):
+        releases = lock.get("packages", ())
+        counts = 1, len(releases), sum(len(release) > 2 for release in releases), lock.get("ignored", 0)
+        name = Path(lock["path"]).name
+        names[name] = [*map(sum, zip(names.get(name, (0,) * 4), counts))]
+    return {"names": names, "unread": [[gap["path"], gap["reason"]] for gap in record["gaps"]
+                                       if gap["kind"] == "lockfile_unreadable"]}
+
+
 def handoff(project: Path, manifest: Path, staged: dict) -> dict:
     """The signs and declarations of the scanner alone, and those it does not give on Daodan's copy, by reason.
     `not_entered` counts them by the first folder that starts with a dot, else by path: a folder without a collected
@@ -77,11 +91,13 @@ def measure(case: Path) -> dict:
         file_inventory.write(project, manifest)
         staged, scan = {}, stack_analyser.run
         with mock.patch.object(stack_analyser, "run", lambda *a, **k: staged.update(scan(*a, **k)) or staged):
+            started = time.monotonic()
             record = stack_recognition.run(manifest)
+            seconds = round(time.monotonic() - started, 1)
         if not record["ran"]:
             return {"blocked": [gap["kind"] for gap in record["gaps"]]}
-        return {"commit": source["commit"], "matches": compare(record, references(case)),
-                "handoff": handoff(project, manifest, staged)}
+        return {"commit": source["commit"], "seconds": seconds, "matches": compare(record, references(case)),
+                "lockfiles": locked(record), "handoff": handoff(project, manifest, staged)}
 
 
 def main(cases: str, part: str, count: str) -> int:
@@ -92,6 +108,11 @@ def main(cases: str, part: str, count: str) -> int:
         {"id": "a", "signs": [folder, folder]}, {"id": "b", "signs": [folder, declared]},
         {"id": "c", "signs": [mention, folder]}, {"id": "d", "signs": [declared]},
     ]}, {"a"}) == {"a": ["absent", True], "b": ["declared", False], "c": ["mentioned", False]}
+    assert locked({"lockfiles": [
+        {"path": "a/yarn.lock", "packages": [["vue", "3.5.0"], ["vitest", "3.2.4", "dev"]], "ignored": 2},
+        {"path": "yarn.lock", "packages": [["vue", "3.5.0"]]}, {"path": "Gemfile.lock", "ignored": 1},
+    ], "gaps": [{"kind": "lockfile_unreadable", "path": "uv.lock", "reason": "invalid"}, {"kind": "checker_failed"}]}) == {
+        "names": {"yarn.lock": [2, 3, 1, 2], "Gemfile.lock": [1, 0, 0, 1]}, "unread": [["uv.lock", "invalid"]]}
     names = baseline.selected(None if cases == "all" else cases, f"{int(part) + 1}/{count}")
     failed = []
     for name in names:
