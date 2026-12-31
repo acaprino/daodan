@@ -847,7 +847,8 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
     examples = [*SAMPLES.values(), *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
-                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml"]
+                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml",
+                "api/pylock.dev.toml"]
     assert [criterion for criterion in expressions
             if not any(Path(sample) in register.Criteria([criterion]) for sample in examples)] == []
     for sample in ("docker/nginx.conf", "src/Orders.hs", *examples):
@@ -884,7 +885,7 @@ BINARY_FILES = {"api/bun.lockb": "\0bun", "db/schema.sqlite": "SQLite format 3\0
 
 def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch):
     wanted = {**READER_FILES, **FOLDER_FILES, **BINARY_FILES,
-              "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n"}
+              "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n", "api/pylock.dev.toml": 'lock-version = "1.0"\n'}
     refused = {"docs/Dockerfile.dev": "FROM nginx\n", ".other/config.yml": "no\n",
                ".daodan/config.yml": "no\n", "api/photo.heic": "no\n", "api/bin.m": "a\0b"}
     manifest = inventory_of(tmp_path, wanted | refused)
