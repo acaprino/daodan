@@ -11,6 +11,22 @@ from daodan.security import catalog
 OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
 STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
 CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
+# The manifest whose requests each lockfile answers.
+ANSWERS = {"package-lock.json": "package.json", "npm-shrinkwrap.json": "package.json", "pnpm-lock.yaml": "package.json",
+           "yarn.lock": "package.json", "bun.lock": "package.json", "Cargo.lock": "Cargo.toml",
+           "uv.lock": "pyproject.toml", "poetry.lock": "pyproject.toml", "pdm.lock": "pyproject.toml",
+           "Pipfile.lock": "Pipfile"}
+# What the project needs a package for, by the section of the manifest or the group of the lockfile that asks for it.
+# After a final dot, the project's own name for it.
+SCOPES = {
+    "runtime": ("prod", "dependencies", "peerDependencies", "packages", "project.dependencies", "tool.poetry.dependencies",
+                "setup.install_requires", "options.install_requires", "requires"),
+    "dev": ("dev", "devDependencies", "dev-dependencies", "dev-packages", "dependency-groups.", "tool.uv.dev-dependencies",
+            "tool.pdm.dev-dependencies.", "tool.poetry.dev-dependencies", "tool.poetry.group.", "tool.hatch.envs.", "envs."),
+    "build": ("build-dependencies", "build-system.requires", "build-requires", "python-requires"),
+    "optional": ("optional", "optionalDependencies", "project.optional-dependencies.", "setup.extras_require",
+                 "setup.extras_require.", "options.extras_require."),
+}
 
 
 def _declaration(row, path):
@@ -30,6 +46,16 @@ def _request(row, **site):
     return row["ecosystem"], name, row.get("version"), {"kind": "declared", **site, **_site(row)}
 
 
+def _scope(site):
+    if group := site.get("group"):
+        for scope, names in SCOPES.items():
+            if any(group.startswith(name) if name.endswith(".") else group == name for name in names):
+                return scope
+        if site["kind"] == "locked":  # Poetry's groups, the only ones a lockfile names as the project does
+            return "dev"
+    return None
+
+
 def _asks(row, path):
     """The line of a pnpm or Yarn catalog asks for nothing: the files that take their version from it do, each
     package.json and the catalog's own file when its `overrides` do."""
@@ -41,7 +67,26 @@ def _place(site):
     return site.get("path"), None if site.get("catalog") else site.get("declared_in"), site.get("alias")
 
 
-def _remaining(facts, projected, represented, observed):
+def _lock_answers(facts):
+    """By ecosystem and manifest, the releases of each package in its lockfile, which is its folder's or its workspace's."""
+    held = {}
+    for lock in facts.get("lockfiles", ()):
+        path = PurePosixPath(lock["path"])
+        if lock.get("packages") and path.name in ANSWERS:
+            eco = lock["ecosystem"]
+            releases = held.setdefault((eco, path.with_name(ANSWERS[path.name]).as_posix()), defaultdict(set))
+            for name, version, *_ in lock["packages"]:
+                releases[ecosystems.key(eco, name)].add(version)
+    for space in facts.get("workspace", ()):
+        eco = ecosystems.canonical(space["tool"])
+        for manifest in dict.fromkeys(ANSWERS.values()):
+            if releases := held.get((eco, (PurePosixPath(space["root"]) / manifest).as_posix())):
+                for member in space.get("members", ()):
+                    held.setdefault((eco, (PurePosixPath(member) / manifest).as_posix()), releases)
+    return held
+
+
+def _remaining(facts, projected, represented, asked):
     """Preserve evidence without an owning module, even in a partially modeled workspace."""
     from daodan.core import service_registry, stack_recognition
     excluded = stack_recognition._left_out(facts)
@@ -79,13 +124,13 @@ def _remaining(facts, projected, represented, observed):
             continue
         if service_registry._is_excluded(path, excluded):
             continue
-        if _declaration(row, path) in represented or observed(eco, name, path, row):
-            continue
-        yield _request(row, path=path, line=line)
+        if _declaration(row, path) not in represented:
+            yield asked(row, path=path, line=line)
 
 
 def inventory(stack, facts, environment, gaps, references=()):
-    """Preserve distinct modules, markers and evidence kinds. Declarations alone do not prove installation."""
+    """Preserve distinct modules, markers and evidence kinds. Declarations alone do not prove installation: one that a
+    known release answers has that release, and its own version in `requirement`."""
     for row in references:
         manager = (row["manager"] or "").lower()
         eco = ecosystems.canonical(manager)
@@ -119,16 +164,31 @@ def inventory(stack, facts, environment, gaps, references=()):
     distributions = {(root, catalog.key("pypi", name)): release
                      for root, packages in python.items() for name, release in packages.items()}
 
-    def observed(eco, name, path, row):
-        if row.get("marker") or row.get("target"):
-            return False
-        if eco == "pypi" and path:
-            root = environments.get(path) or row.get("environment_root") or Path(path).parent.as_posix()
-            release = distributions.get((root, catalog.key(eco, name)))
-            return versions.library_match(row, {"version": release}) is True
-        return eco == "npm" and any(
-            versions.library_match(row, choice) is True
-            for choice in selected.get((path, name), ()))
+    held = _lock_answers(facts)
+
+    def answers(row, path, resolved):
+        """The releases that answer a request, from the closest knowledge of what the project installs."""
+        eco, name = ecosystems.canonical(row["ecosystem"]), row["name"]
+        if not row.get("marker") and not row.get("target"):
+            if eco == "pypi" and path:
+                root = environments.get(path) or row.get("environment_root") or Path(path).parent.as_posix()
+                yield {"version": distributions.get((root, catalog.key(eco, name)))}
+            elif eco == "npm":
+                yield from selected.get((path, name), ())
+        yield from resolved
+        # A lockfile holds the releases for every marker and target, those of transitive requests too: one alone answers.
+        name = versions.npm_alias_target(row) or name
+        locked = [choice for release in held.get((eco, path), {}).get(ecosystems.key(eco, name), ())
+                  if versions.library_match(row, choice := {"name": name, "version": release}) is True]
+        if len(locked) == 1:
+            yield from locked
+
+    def asked(row, resolved=(), **site):
+        eco, name, stated, site = _request(row, **site)
+        release = next((choice["version"] for choice in answers(row, site.get("path"), resolved)
+                        if versions.library_match(row, choice) is True), None)
+        return (eco, name, release, {**site, "requirement": _display(stated or "*", eco)}) if release else (
+            eco, name, stated, site)
 
     represented = set()
     projected = set()
@@ -146,17 +206,14 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
-            if not _asks(row, row.get("path")):
-                continue
-            represented.add(_declaration(row, row.get("path")))
-            if observed(row["ecosystem"], row["name"], row.get("path"), row):
-                continue
-            if not any(versions.library_match(row, choice) is True for choice in seen[versions.library_key(row)]):
-                yield _request(row, module=module["id"], **{k: row[k] for k in ("path", "line") if k in row})
+            if _asks(row, row.get("path")):
+                represented.add(_declaration(row, row.get("path")))
+                yield asked(row, seen[versions.library_key(row)], module=module["id"],
+                            **{k: row[k] for k in ("path", "line") if k in row})
     # Fast scans may find a declaration before any native model assigns it to a build module.
     # These are the same external package facts and exclusion rules used by technologies.derive.
     if any(facts.get(key) for key in ("packages", "package_graphs", "services", "configured_services", "docker_builds")):
-        yield from _remaining(facts, projected, represented, observed)
+        yield from _remaining(facts, projected, represented, asked)
     for tool in facts.get("toolchains", ()):
         if tool.get("tool"):
             yield "toolchain", tool["tool"], tool.get("version"), {
@@ -164,10 +221,17 @@ def inventory(stack, facts, environment, gaps, references=()):
     for declaration in facts.get("node_declarations", ()):
         for row in declaration.get("locked", ()):
             local = row["location"].rsplit("node_modules/", 1)[-1]
-            yield "npm", row["name"], row.get("version"), {
-                "kind": "locked", "path": row["path"], "location": row["location"], **_site(row),
-                **({"alias": local} if local != row["name"] else {})}
+            for group in row.get("groups") or (None,):
+                yield "npm", row["name"], row.get("version"), {
+                    "kind": "locked", "path": row["path"], "location": row["location"], **_site(row),
+                    **({"group": group} if group else {}), **({"alias": local} if local != row["name"] else {})}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
+    for lock in facts.get("lockfiles", ()):
+        for name, version, *groups in lock.get("packages", ()):
+            for group in groups or (None,):
+                yield lock["ecosystem"], name, version, {
+                    "kind": "locked", "path": lock["path"], **({"group": group} if group else {})}
+        gaps["ignored_lock_entries"] += lock.get("ignored", 0)
     for root, packages in python.items():
         for name, version in packages.items():
             yield "pypi", name, version, {"kind": "installed", "root": root, "source": environment["source"]}
@@ -334,6 +398,17 @@ class Component:
     origin: str | None = None
     evidence: list[dict] = field(default_factory=list)
 
+    def scope(self):
+        """What needs the package, as its evidence says. `unknown` beside `dev`, `build` or `optional`: production can
+        need it too, since what selects the release does not say who does. Where a lockfile holds it, only that counts."""
+        said = [(site["kind"], _scope(site)) for site in self.evidence]
+        found = {scope for _, scope in said if scope}
+        selections = ([scope for kind, scope in said if kind == "locked"]
+                      or [scope for kind, scope in said if kind != "declared"])
+        if found and "runtime" not in found and None in selections:
+            found.add("unknown")
+        return [scope for scope in (*SCOPES, "unknown") if scope in found]
+
     def describe(self):
         item = {"ecosystem": self.ecosystem, "name": self.name, "evidence": self.evidence,
                 "category": ecosystems.describe(self.ecosystem).category}
@@ -341,18 +416,21 @@ class Component:
             item["requirement" if self.requested else "version"] = value
         if self.origin:
             item["origin"] = self.origin
+        if scope := self.scope():
+            item["scope"] = scope
         return item
 
 
 def components(stack, facts, environment, gaps, references=()):
     """One coordinate per release or unresolved request and origin, retaining all of its evidence sites."""
     grouped = {}
-    rows = list(inventory(stack, facts, environment, gaps, references))
+    # The requests that a release answers come last: they are more evidence of it, and never a release of their own.
+    rows = sorted(inventory(stack, facts, environment, gaps, references), key=lambda row: "requirement" in row[3])
     sources = Origins(rows, facts, environment)
     for manager, name, value, site in rows:
         eco = ecosystems.canonical(manager)
         name = ecosystems.key(eco, name)
-        requested = site["kind"] in ("declared", "toolchain")
+        requested = site["kind"] in ("declared", "toolchain") and "requirement" not in site
         identity = value
         comparable = False
         if not requested and eco in catalog.ECOSYSTEMS:
@@ -366,6 +444,8 @@ def components(stack, facts, environment, gaps, references=()):
         origin = sources.of(eco, name, site)
         key = eco, name, requested, identity, origin
         if key not in grouped:
+            if "requirement" in site:
+                continue  # its folder takes the package from another registry than the one that gave the release
             grouped[key] = Component(eco, name, value, requested, comparable, origin)
         component = grouped[key]
         if site["kind"] == "installed":

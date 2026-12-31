@@ -916,8 +916,86 @@ def test_alias_advisories_use_the_registry_name_and_keep_the_local_site(local, p
     report = scan.report(local, stack, facts)
     assert not report["unresolved"]
     [finding] = report["findings"]
-    [site] = finding["evidence"]
-    assert (finding["name"], site["kind"], site["alias"]) == ("@scope/example", "locked", "pretty")
+    assert finding["name"] == "@scope/example"
+    assert [(site["kind"], site["alias"], site.get("requirement")) for site in finding["evidence"]] == [
+        ("locked", "pretty", None), ("declared", "pretty", "^2")]
+
+
+def _lockfile(path, *releases, ecosystem="npm", name="@scope/example", groups=()):
+    return {"path": path, "ecosystem": ecosystem, "packages": [[name, release, *groups] for release in releases]}
+
+
+@pytest.mark.parametrize("groups,section,scope", [
+    (["prod"], None, ["runtime"]), (["dev"], None, ["dev"]), (["dev", "optional"], None, ["dev", "optional"]),
+    (["prod"], "devDependencies", ["runtime", "dev"]), (["docs"], None, ["dev"]), (["build-requires"], None, ["build"]),
+    ([], "dependencies", ["runtime"]), ([], "devDependencies", ["dev", "unknown"]), ([], None, None)])
+def test_the_scope_of_a_release_is_what_its_evidence_proves(local, groups, section, scope):
+    request = {"ecosystem": "npm", "name": "@scope/example", "version": "^2", "group": section, "declared_in": "package.json#L3"}
+    facts = {"packages": [request] if section else [], "lockfiles": [_lockfile("yarn.lock", "2.1.0", groups=groups)]}
+    report = scan.report(local, {"modules": []}, facts)
+    [component], [finding] = report["components"], report["findings"]
+    assert component.get("scope") == finding.get("scope") == scope and not report["unresolved"]
+    assert [(site["kind"], site["path"], site.get("requirement")) for site in component["evidence"]] == [
+        *[("locked", "yarn.lock", None)] * (len(groups) or 1), *([("declared", "package.json", "^2")] if section else [])]
+
+
+def test_a_second_lockfile_that_marks_nothing_leaves_the_other_uses_of_a_release_unknown(local):
+    marked, silent = _lockfile("a/package-lock.json", "2.1.0", groups=["dev"]), _lockfile("b/yarn.lock", "2.1.0")
+    for lockfiles, scope in (([marked], ["dev"]), ([marked, silent], ["dev", "unknown"])):
+        [component] = scan.report(local, {"modules": []}, {"lockfiles": lockfiles})["components"]
+        assert component["scope"] == scope
+
+
+@pytest.mark.parametrize("manifest,lockfiles,answered", [
+    ("web/package.json", [_lockfile("web/yarn.lock", "2.1.0")], True),
+    ("web/package.json", [_lockfile("web/yarn.lock", "1.9.0", "2.1.0")], True),
+    ("web/package.json", [_lockfile("web/yarn.lock", "1.9.0")], False),  # the lockfile is older than the request
+    ("web/package.json", [_lockfile("web/yarn.lock", "2.1.0", "2.2.0")], False),  # it does not say which of the two
+    ("web/package.json", [_lockfile("yarn.lock", "2.1.0")], False),  # another project's, as far as is known
+    ("web/package.json", [_lockfile("web/uv.lock", "2.1.0", ecosystem="pypi")], False),
+    ("api/package.json", [_lockfile("yarn.lock", "2.1.0")], True),  # its workspace's
+    ("api/package.json", [_lockfile("yarn.lock", "2.1.0"), _lockfile("api/yarn.lock", "1.9.0")], False),
+])
+def test_a_lockfile_answers_the_requests_of_its_folder_and_of_its_workspace(local, manifest, lockfiles, answered):
+    facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": manifest}],
+             "lockfiles": lockfiles, "workspace": [{"root": ".", "tool": "yarn", "members": ["api"]},
+                                                   {"root": ".", "tool": "cargo", "members": ["web"]}]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ([] if answered else ["^2"])
+    assert {(row["version"], len(row["evidence"])) for row in report["components"] if "version" in row} == {
+        (release, 1 + (answered and release == "2.1.0")) for lock in lockfiles for _, release in lock["packages"]}
+
+
+def test_a_python_lockfile_answers_for_every_marker_and_never_for_a_requirements_file(local):
+    requests = [{"ecosystem": "pypi", "name": "our_lib", "version": version, "marker": marker, "declared_in": path,
+                 "group": "project.dependencies"}
+                for version, marker, path in (("<1.10", "python_version < '3.12'", "pyproject.toml"),
+                                              (">=1.10", "python_version >= '3.12'", "pyproject.toml"),
+                                              ("<1.10", "python_version < '3.12'", "requirements.txt"))]
+    locked = _lockfile("uv.lock", "1.9", "1.10", ecosystem="pypi", name="our-lib")
+    report = scan.report(local, {"modules": []}, {"packages": requests, "lockfiles": [locked]})
+    assert [row["evidence"]["path"] for row in report["unresolved"]] == ["requirements.txt"]
+    assert [(row["version"], row["scope"], [site.get("requirement") for site in row["evidence"]])
+            for row in report["components"] if "version" in row] == [
+                ("1.10", ["runtime"], [None, ">=1.10"]), ("1.9", ["runtime"], [None, "<1.10"])]
+
+
+def test_a_locked_release_of_a_private_registry_is_not_checked_as_the_public_one(local):
+    facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": "package.json"}],
+             "lockfiles": [{**_lockfile("yarn.lock", "2.1.0"), "ignored": 3}],
+             "package_origins": _origins("npm", {".": {"@scope/": PRIVATE}})}
+    report = scan.report(local, {"modules": []}, facts)
+    [component] = report["components"]
+    assert (component["state"], component["origin"], len(component["evidence"])) == ("unsupported_source", PRIVATE, 2)
+    assert not report["findings"] and report["gaps"]["ignored_lock_entries"] == 3
+
+
+def test_a_lockfile_without_advisories_stays_visible(local):
+    lock = _lockfile("Gemfile.lock", "3.2.3", ecosystem="rubygems", name="rack")
+    report = scan.report(local, {"modules": []}, {"lockfiles": [lock]})
+    [component] = report["components"]
+    assert (component["name"], component["version"], component["state"]) == ("rack", "3.2.3", "unsupported_ecosystem")
+    assert "no_resolved_packages" not in report["gaps"]
 
 
 def test_alias_installation_only_satisfies_the_tag_of_its_target(local):
@@ -1318,7 +1396,9 @@ def test_conflicting_groups_at_one_site_and_a_lock_projection_stay_distinct(loca
     stack = {"modules": [{"id": "web", "resolved_libraries": [{**pin, "ecosystem": "npm"}], "libraries": [
         {**base, "version": "^2", "group": "dependencies"}, {**base, "version": "^3", "group": "peerDependencies"}]}]}
     data = scan.report(local, stack, {"node_declarations": [{"locked": [pin]}]})
-    assert data["checked"] == 1 and len(data["findings"][0]["evidence"]) == 1
+    assert data["checked"] == 1
+    assert [(site["kind"], site.get("group")) for site in data["findings"][0]["evidence"]] == [
+        ("locked", None), ("declared", "dependencies")]
     [missing] = data["unresolved"]
     assert missing["requirement"] == "^3" and missing["evidence"]["group"] == "peerDependencies"
 

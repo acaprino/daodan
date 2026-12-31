@@ -161,6 +161,65 @@ def test_real_stack_contributes_packages_once_at_the_right_site(real_stack, tmp_
     scan.assert_not_called()
 
 
+def test_real_lockfiles_answer_the_requests_and_say_what_needs_each_release(real_stack, tmp_path):
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {
+        "web/package.json": '{"name":"web","dependencies":{"vue":"^3.5.0"},"devDependencies":{"vitest":"^3.2.0"}}',
+        "web/yarn.lock": """# yarn lockfile v1
+
+
+picocolors@^1.0.0:
+  version "1.1.1"
+
+vitest@^3.2.0:
+  version "3.2.4"
+
+vue@^3.5.0:
+  version "3.5.22"
+""",
+        "old/package.json": '{"name":"old","dependencies":{"express":"^4.0.0"},"devDependencies":{"mocha":"^11.0.0"}}',
+        "old/package-lock.json": json.dumps({"lockfileVersion": 1, "dependencies": {
+            "express": {"version": "4.21.2"}, "mocha": {"version": "11.7.4", "dev": True}}}),
+        "api/pyproject.toml": """[project]
+name = "api"
+version = "0.1.0"
+dependencies = ["requests>=2"]
+[dependency-groups]
+dev = ["pytest>=9"]
+""",
+        "api/uv.lock": """version = 1
+[[package]]
+name = "api"
+version = "0.1.0"
+source = { editable = "." }
+[[package]]
+name = "pytest"
+version = "8.4.2"
+source = { registry = "https://pypi.org/simple" }
+[[package]]
+name = "requests"
+version = "2.32.5"
+source = { registry = "https://pypi.org/simple" }
+""",
+        "broken/uv.lock": "[[package",
+    })
+    stack = stack_recognition.ensure(manifest)
+    assert [gap for gap in stack["gaps"] if gap["kind"] == "lockfile_unreadable"] == [
+        {"kind": "lockfile_unreadable", "path": "broken/uv.lock", "reason": "invalid"}]
+    facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
+    assert sorted(row["path"] for row in facts["lockfiles"]) == ["api/uv.lock", "old/package-lock.json", "web/yarn.lock"]
+    assert not [gap for gap in facts["gaps"] if gap["kind"] == "lock_format_unsupported"]
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert {(row["name"], row.get("version") or row.get("requirement"), row.get("origin")): row.get("scope") for row in rows} == {
+        ("api", "0.1.0", "file:"): None,  # the project itself, and no package of PyPI
+        ("express", "4.21.2", None): ["runtime"], ("mocha", "11.7.4", None): ["dev"],
+        ("picocolors", "1.1.1", None): None, ("vue", "3.5.22", None): ["runtime"],
+        ("vitest", "3.2.4", None): ["dev", "unknown"],  # Yarn does not write whether production needs it too
+        ("requests", "2.32.5", None): ["runtime"],
+        ("pytest", "8.4.2", None): None, ("pytest", ">=9", None): ["dev"]}  # the lockfile is older than the request
+
+
 @pytest.mark.parametrize("target,release,matched", [
     ("@scope/real", "2.1.0", True), ("@scope/real", "1.5.0", False), ("other", "2.1.0", False)])
 def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path, monkeypatch, target, release, matched):
@@ -187,8 +246,8 @@ def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path
     assert rows[-1]["resolved_version"] == release
     for modules in ([], [unit]):
         evidence = list(inventory.inventory({"modules": modules}, facts, None, Counter()))
-        assert [(name, version) for _, name, version, site in evidence if site["kind"] == "declared"] == (
-            [] if matched else [("@scope/real", "^2")])
+        assert [(name, version, site.get("requirement")) for _, name, version, site in evidence
+                if site["kind"] == "declared"] == [("@scope/real", *(("2.1.0", "^2") if matched else ("^2", None)))]
 
 
 def test_alias_groups_and_distinct_import_names_survive_the_merge(real_stack, tmp_path):

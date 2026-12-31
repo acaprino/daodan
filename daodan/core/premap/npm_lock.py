@@ -17,7 +17,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v17", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v18", "reader"
 stack_inputs = stack_packages.stack_inputs
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -256,6 +256,9 @@ def locked(packages, path, *, public_only=False):
             gaps[reason] = gaps.get(reason, 0) + 1
             continue
         row = {"name": name, "version": version, "path": path, "location": location}
+        # npm marks what only development or only an optional dependency needs, and `devOptional` when both do.
+        marks = [group for group in ("dev", "optional") if entry.get(group) or entry.get("devOptional")]
+        row["groups"] = marks or ["prod"]
         # Only the exact workspace's own slot and declaration establish its request.
         # A hoisted or transitive package needs the manager's graph to identify its consumers.
         folder, separator, local = location.rpartition("/node_modules/")
@@ -305,9 +308,10 @@ def run(context: FactContext) -> FactResult | None:
     if not documents:
         return None
     locks = effective_locks(inventory.files)
+    stack = getattr(context, "stack", {})
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
-               for row in stack_packages.declarations(getattr(context, "stack", {}))
-               if row["ecosystem"] == "npm" and row.get("package_name")}
+               for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
+    scanned = {row["path"] for row in stack_packages.lockfiles(stack) if row.get("packages")}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
 
@@ -340,7 +344,8 @@ def run(context: FactContext) -> FactResult | None:
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
-        if lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict):
+        if (lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict)
+                and lock_path not in scanned):
             gaps.append({"kind": "lock_format_unsupported", "path": lock_path,
                          "cause": "npm lockfileVersion 1 has no packages table",
                          "detail": f"{lock_path} uses lockfileVersion 1, which omits the packages table needed to "

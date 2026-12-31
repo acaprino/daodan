@@ -23,6 +23,7 @@ from packaging.markers import InvalidMarker, Marker
 from daodan.core import analysis_services
 from daodan.core import confinement
 from daodan.core import container
+from daodan.core import ecosystems
 from daodan.core import service_registry
 from daodan.core import stack_analyser
 from daodan.core import versions
@@ -218,9 +219,27 @@ def _mention(item: object, known: dict, files: set[str]) -> tuple | None:
     return tech, "host", host, path, line, HOST_SOURCE
 
 
+def _lockfile(item: object, files: set[str]) -> dict | None:
+    """A lockfile of the inventory with its releases, each `[name, version, *groups]`, and the count of its entries that
+    are none. None for a site or a type that Stack Analyzer cannot have read there."""
+    if not isinstance(item, dict):
+        return None
+    path, kind, rows, ignored = (item.get(key) for key in ("path", "type", "packages", "ignored"))
+    if (not isinstance(path, str) or path not in files or not isinstance(rows, list)
+            or ignored is not None and (type(ignored) is not int or ignored < 1)
+            or item.get("reason") not in (None, *HOST_REASONS)):
+        return None
+    packages = [row for row in rows if isinstance(row, list) and len(row) > 1
+                and all(_identifier(text) and text.strip() for text in row)]
+    if packages and (not isinstance(kind, str) or ecosystems.canonical(kind) not in ecosystems.REGISTRY):
+        return None
+    return {"path": path, **({"ecosystem": ecosystems.canonical(kind), "packages": packages} if packages else {}),
+            **({"ignored": ignored} if ignored else {})}
+
+
 def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...],
            languages: dict[str, str | None], packages: list[dict] | None = None,
-           hints: list[dict] | None = None
+           hints: list[dict] | None = None, lockfiles: list[dict] | None = None
            ) -> tuple[dict[str, list[dict]], list[dict]]:
     """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
     An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
@@ -251,6 +270,15 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
                 gaps.append({"kind": "host_values_unreadable", "path": path, "reason": issue["reason"]})
         else:
             malformed += 1
+    for item in rows(payload, "lockfiles"):
+        if not (lock := _lockfile(item, files)):
+            malformed += 1
+        elif not service_registry._is_excluded(lock["path"], excluded):
+            malformed += len(item["packages"]) - len(lock.get("packages", ()))
+            if item.get("reason"):
+                gaps.append({"kind": "lockfile_unreadable", "path": lock["path"], "reason": item["reason"]})
+            if lockfiles is not None and len(lock) > 1:
+                lockfiles.append(lock)
     while pending:
         component = pending.pop()
         if not isinstance(component, dict):
@@ -328,11 +356,11 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
           *, languages: dict[str, str | None] | None = None,
-          packages: list[dict] | None = None, hints: list[dict] | None = None
-          ) -> tuple[list[dict], list[dict]]:
+          packages: list[dict] | None = None, hints: list[dict] | None = None,
+          lockfiles: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     """Place the component evidence once and attach the registry's metadata."""
     known = {entry["id"]: entry for entry in registry["entries"]}
-    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, hints)
+    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, hints, lockfiles)
     return entries_for(signs, known, gaps), gaps
 
 
@@ -421,11 +449,13 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         _failed("stack-analyser", f"{analysis_services.quoted(gap.cause)} ({gap.remedy})", checkers, gaps)
     except Exception as error:  # Unexpected tool diagnostics can contain source text.
         _failed("stack-analyser", type(error).__name__, checkers, gaps)
-    packages, hints = [], []
-    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages, hints=hints)
+    packages, hints, lockfiles = [], [], []
+    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages,
+                          hints=hints, lockfiles=lockfiles)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": ran,
             **({"host_hints": hints} if hints else {}),
-            **({"packages": packages, "package_source": stack_analyser.VERSION} if packages else {})}
+            **({"packages": packages} if packages else {}), **({"lockfiles": lockfiles} if lockfiles else {}),
+            **({"package_source": stack_analyser.VERSION} if packages or lockfiles else {})}
 
 
 def ids(record: dict, categories=None) -> list[str] | None:
@@ -456,7 +486,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v7"]
+                 stack_analyser.SHA256, "verified-inputs-v8"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.
@@ -585,7 +615,8 @@ def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | 
     if ((retry_failed or (str(path(manifest)), digest) not in _derived)
             and any(g.get("kind") == "checker_failed" and not stack_analyser._failed
                     or g.get("kind") in ("host_contract_missing", "evidence_malformed")
-                    or g.get("kind") == "host_values_unreadable" and g.get("reason") in ("parser", "unreadable")
+                    or g.get("kind") in ("host_values_unreadable", "lockfile_unreadable")
+                    and g.get("reason") in ("parser", "unreadable")
                     for g in record.get("gaps", ()))):
         return None
     return record

@@ -130,7 +130,7 @@ def report(path: Path | None, stack: dict, facts: dict, environment=None, *, ref
                 row["state"] = "uncomparable_advisories"
             if hits:
                 row.update(affected=True, malware=any(hit["malware"] for hit in hits))
-                findings.extend(hits)
+                findings.extend({**hit, **({"scope": row["scope"]} if "scope" in row else {})} for hit in hits)
         elsewhere = {(site["root"], site["location"]) for item in inventory if item.origin for site in item.evidence
                      if site["kind"] == "installed" and "location" in site}
         for tree in facts.get("node_installations", ()):

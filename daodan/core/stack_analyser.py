@@ -203,13 +203,18 @@ def _answer(ended: subprocess.CompletedProcess, output: Path):
 
 
 def _check_size(answer: dict) -> None:
+    lockfiles = answer.get("lockfiles")
+    rows = [lock["packages"] for lock in (lockfiles if isinstance(lockfiles, list) else ())
+            if isinstance(lock, dict) and isinstance(lock.get("packages"), list)]
+    if sum(map(len, rows)) > MAX_ITEMS:  # Stack Analyzer stops at the same number, and names the files it left out
+        raise Gap(f"stack-analyser's output exceeds {MAX_ITEMS} locked packages", "analyze a smaller project")
     pending = [answer]
     count = 1
     while pending:
         component = pending.pop()
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
-        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "childs"):
+        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "lockfiles", "childs"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)

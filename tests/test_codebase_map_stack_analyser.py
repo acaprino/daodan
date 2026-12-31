@@ -214,6 +214,16 @@ def test_item_budget_includes_every_nested_component_before_normalization(monkey
         stack_analyser.npm_aliases([(f"alias{i}", "npm:real@^1") for i in range(10)])
 
 
+def test_the_releases_of_the_lockfiles_have_the_same_budget_of_their_own(monkeypatch):
+    lock = {"path": "yarn.lock", "packages": [["one", "1.0.0"], ["two", "1.0.0", "dev"]]}
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 5)
+    stack_analyser._check_size({"lockfiles": [lock, lock, None, {"packages": None}]})
+    with pytest.raises(container.Gap, match="exceeds 5 locked packages"):
+        stack_analyser._check_size({"lockfiles": [lock] * 3})
+    with pytest.raises(container.Gap, match="exceeds 5 items"):
+        stack_analyser._check_size({"lockfiles": [{"packages": []}] * 5})
+
+
 def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):
     project, program, _cli = started
     monkeypatch.setattr(stack_analyser, "node", lambda _project: program.parent / "absent" / "node")

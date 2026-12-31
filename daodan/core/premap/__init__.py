@@ -105,7 +105,9 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "packages": (("ecosystem", "name", "declared_in"),),  # declared package/image signs for the stack step
     "package_graphs": (("ecosystem", "path"),),  # one native resolution per workspace manifest
     "package_origins": (("ecosystem", "path"),),  # where a folder or a requirements file takes packages from (`origins`)
+    "lockfiles": (("path",),),  # the releases a lockfile records, with the groups that need them (`stack_packages`)
 }
+PACKAGE_RESULTS = {"packages", "lockfiles"}  # model commands consume structure and tools, never package results
 EXECUTES = {  # unit kinds whose model or index exists only when the build runs project code
     "gradle-project": "Gradle runs the build scripts for the model and the compile tasks the index needs",
     "maven-module": "Maven runs the build's plugins to compile the module the index reads",
@@ -378,7 +380,7 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
         for facet, items in (parts[i].get("facts") or {}).items():
             if facet not in identity:
                 raise ValueError(f"{parts[i]['source']}: no facet {facet} in the record")
-            if for_model and facet == "packages":  # model commands consume structure and tools, never package results
+            if for_model and facet in PACKAGE_RESULTS:
                 continue
             entries = out.setdefault(facet, [])
             source = parts[i]["source"]
@@ -668,7 +670,8 @@ def _check_rows(facts: dict) -> None:
     """Fields consumed unconditionally by the join. Matching can use additional, optional fields."""
     for facet, fields in (("units", ("kind", "root")), ("packages", ("ecosystem", "name")),
                           ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",)),
-                          ("package_origins", ("ecosystem", "path")), ("starts", ("root", "declared_in")),
+                          ("package_origins", ("ecosystem", "path")), ("lockfiles", ("path",)),
+                          ("starts", ("root", "declared_in")),
                           ("image_builds", ("image", "declared_in")),
                           ("test_profiles", ("tool", "profile", "declared_in")),
                           ("workload_containers", ("declared_in", "workload", "image"))):
@@ -891,7 +894,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         else:
             ran[i] = _run(source, context, runner)
         part = ran[i][1]
-        if part and (part.get("covers") or any(facet != "packages" for facet in (part.get("facts") or ()))):
+        if part and (part.get("covers") or (part.get("facts") or {}).keys() - PACKAGE_RESULTS):
             dirty = True
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))

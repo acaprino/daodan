@@ -2,6 +2,8 @@
 from collections import Counter
 import json
 
+import pytest
+
 from daodan.core import modules, premap, snapshot, technologies, versions
 from daodan.security.inventory import inventory
 
@@ -448,6 +450,14 @@ def test_workspace_skips_missing_member_with_partial_gap_and_upgrades_pnpm_root_
     root_mod = next(m for m in graph["modules"] if m["provenance"] == "build" and m["members"][0]["path"] == ".")
     assert root_mod["kind"] == "npm-package"
     assert "npm" in root_mod["ecosystems"]
+
+
+@pytest.mark.parametrize("marks,groups", [
+    ({}, ["prod"]), ({"peer": True}, ["prod"]), ({"dev": True}, ["dev"]), ({"optional": True}, ["optional"]),
+    ({"dev": True, "optional": True}, ["dev", "optional"]), ({"devOptional": True}, ["dev", "optional"])])
+def test_npm_marks_every_locked_package_that_production_does_not_need(marks, groups):
+    [row] = premap.npm_lock.locked({"node_modules/demo": {"version": "1.0.0", **marks}}, "package-lock.json")["locked"]
+    assert row["groups"] == groups
 
 
 def test_npm_lock_v1_emits_lock_format_unsupported_and_tracks_stack_inputs(tmp_path):

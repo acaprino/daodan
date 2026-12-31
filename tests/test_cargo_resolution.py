@@ -157,8 +157,9 @@ def test_direct_targets_keep_their_release_without_leaking_to_another_member():
         "resolved_libraries": selections(path)}
     assert [(r.get("target"), r["resolved_version"]) for r in app_view._dependencies(module)] == [
         (v.get("target"), release["version"]) for v in variants]
-    assert [(site["kind"], site.get("target")) for _, _, _, site in inventory({"modules": [module]}, {}, None, Counter())] == [
-        ("resolved", v.get("target")) for v in variants]
+    assert [(version, site["kind"], site.get("target")) for _, _, version, site in inventory(
+        {"modules": [module]}, {}, None, Counter())] == [
+            (release["version"], kind, v.get("target")) for kind in ("resolved", "declared") for v in variants]
     transitive, = selections("crates/cli/Cargo.toml")
     assert not transitive["direct"] and "target" not in transitive
 
