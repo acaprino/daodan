@@ -71,11 +71,65 @@ def _node_key(facts, tree, value):
     return flows._key_name(value.child_by_field_name("property") or value.child_by_field_name("index"), tree)
 
 
+def _literal_key(tree, key):
+    if tree.grammar == "python":
+        # A query for text alone could return just the fixed prefix of a formatted key.
+        if not key or key.type != "string" or key.has_error or [n.type for n in key.named_children] != [
+                "string_start", "string_content", "string_end"]:
+            return None
+        if "b" in entries._text(tree.source, key.named_children[0]).lower():
+            return None
+    return entries._string(key, tree.source, tree.grammar, exact=True)
+
+
+def _python_key(facts, tree, value):
+    """SCIP identifies os.environ even under an alias. A generic mapping.get alone cannot."""
+    from daodan.core import edge_view, protocol_stores
+
+    if value.has_error:
+        return None
+    if value.type == "subscript" and not any(child.type == "," for child in value.children):
+        mapping = value.child_by_field_name("value")
+        key = value.child_by_field_name("subscript")
+    elif value.type == "call":
+        method = value.child_by_field_name("function")
+        prop = method.child_by_field_name("attribute") if method else None
+        if not prop or entries._text(tree.source, prop) != "get":
+            return None
+        args = flows._positional(value, tree)
+        if not args or len(args) > 2 or any(
+                arg is None or arg.type in ("list_splat", "dictionary_splat") for arg in args):
+            return None
+        mapping = method.child_by_field_name("object")
+        key = args[0]
+    else:
+        return None
+    if not mapping or mapping.type not in ("identifier", "attribute") or not key or key.type != "string":
+        return None
+    # When the read covers .get, the mapping has a separate occurrence at its own position.
+    member = mapping.child_by_field_name("attribute") or mapping
+    symbols = set(facts.occurrences.get((tree.file, *entries._at(member)), ()))
+    for read in facts.reads.get((tree.file, *entries._at(mapping)), ()):
+        if tuple(read["span"][2:]) != (mapping.end_point[0] + 1, mapping.end_point[1]):
+            continue
+        if read.get("target_id") or read.get("binding_id") or edge_view.uncertainty(read):
+            return None
+        symbols.update(read.get("external_symbols") or ())
+    if not protocol_stores.env_mapping(symbols):
+        return None
+    return _literal_key(tree, key)
+
+
 def _setting(facts, tree, value):
     if value is None:
         return None
     read = facts.env_read(value, tree)
-    key = entries._string(read[0], tree.source, tree.grammar, exact=True) if read else _node_key(facts, tree, value)
+    if read:
+        key = _literal_key(tree, read[0])
+    elif tree.grammar == "python":
+        key = _python_key(facts, tree, value)
+    else:
+        key = _node_key(facts, tree, value)
     if key and key.isascii() and key.isidentifier() and len(key) <= 128 and not secret_mask.named_credential(key, "x"):
         try:
             if secret_mask.mask_prompt(key) == key:

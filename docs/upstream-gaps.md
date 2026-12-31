@@ -69,6 +69,18 @@ at `44af66186` used `scip-typescript@0.6.2` with `@types/node@26.6.12`. The inde
 the merged global and the reader identifies the key. Node 22.19.8 type declarations are
 represented by synthetic symbols only. No Node runtime value or deployment was verified.
 
+**Python environment mapping · 31 December 2026.** On Windows with Python 3.13,
+Tree-sitter Python 0.25.0 and Kiri 0.3.2, `scip-python@0.6.8` indexed the mapping as
+`python python-stdlib 3.11 os/environ.environ.` in the [symbol check](https://github.com/acaprino/daodan/actions/runs/53032209386).
+The version in that symbol describes the index. The project's runtime version is unknown.
+At `5e506dc2b` the [real replay](https://github.com/acaprino/daodan/actions/runs/53032648585)
+passed `benchmarks/service-hosts/indexed.py::test_mapping_index` and
+`benchmarks/service-hosts/blind30.py::test_blind30[6]` on **Real containers on Windows**.
+Direct and aliased subscriptions and `.get` yield public literal keys. Dynamic keys,
+shadowed receivers and defaults supply no destination. The [reader suite](https://github.com/acaprino/daodan/actions/runs/53032648661)
+uses `sites=unit`. See the [whole repository checks](../benchmarks/service-hosts/repositories.md)
+for the separate question of deployment and caller evidence.
+
 ### Next.js
 
 **Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that

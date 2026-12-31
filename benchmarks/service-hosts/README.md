@@ -446,6 +446,32 @@ the earlier twelve files. The [first measurement](blind30.md#results-on-31-decem
 matched all criteria in 29 of 30 projects. A Python `os.environ` subscript lost its
 key. All 12 positive caller pairs matched. This sample is now reserved for regression tests.
 
+### Reading Python environment mappings
+
+**Example.** A shop reads `os.environ["PAY_HOST"]`. Another client imports that mapping
+under a local name and uses `.get("PAY_HOST", fallback)`. Both should identify the
+public key and its read site. Neither the fallback nor the runner supplies a host.
+
+Before changing the reader, require a standard-library mapping symbol from the index
+and a single literal key. Check direct and aliased reads, a default, a shadowing
+parameter, an unrelated package, missing evidence, computed and credential keys,
+and the existing profile and caller protections with `sites=unit:test_address_bindings`.
+Replay only [case 6](blind30.md#results-by-project) from the previous measurement.
+The key and its location must match with the host still open. Keep that result
+separate from any first measurement on new projects.
+
+The [first replay](https://github.com/acaprino/daodan/actions/runs/53030873825) missed
+the key. The [actual index](https://github.com/acaprino/daodan/actions/runs/53032209386)
+identified a different receiver descriptor than the fixture. With that descriptor
+in the standard library table, the [targeted replay](https://github.com/acaprino/daodan/actions/runs/53032648585)
+at `5e506dc2b` reported `complete grade key` with the host unresolved. The separate
+`benchmarks/service-hosts/indexed.py::test_mapping_index` checked direct and aliased
+reads and two negative controls. The original thirty-project score is unchanged.
+
+The [complete repository benchmark](repositories.md) checks service assignments,
+imported configuration and calls between files. Each reviewed link has to survive
+analysis of the entire checkout.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

@@ -402,6 +402,56 @@ function refund() { return url("north"); }
     assert flows.trace(links, "orders.ts::url", "from")["addresses"][0]["host"] is None
 
 
+@pytest.mark.parametrize("lookup", ['os.environ["PAY_HOST"]', 'os.environ.get("PAY_HOST", "fallback.example")'])
+def test_python_mapping_key_reaches_only_the_matching_deployment(tmp_path, monkeypatch, lookup):
+    monkeypatch.setenv("PAY_HOST", "runner-canary.example")
+    source = SOURCE.replace('os.getenv("PAY_HOST")', lookup)
+    env = "scip-python python python-stdlib 3.11 os/environ.environ."
+    occurrences = [item for item in OCCURRENCES if item[:2] != (6, "getenv")]
+    occurrences.append((6, "environ", 1, env, READ))
+    graph = flows.cached_links(project(tmp_path, source, occurrences), [])
+    live, = reached(graph, "checkout", "live")
+    assert live["configuration"] == {"key": "PAY_HOST", "file": FILE, "line": 6}
+    assert live["host"] == "api.telegram.org" and live["source"]["unit"] == "front"
+    assert reached(graph, "checkout", "test")[0]["host"] == "sandbox.example"
+    assert reached(graph, "checkout", "absent")[0]["host"] is None
+    assert reached(graph, "endpoint", "live")[0]["host"] is None
+    assert all(value not in json.dumps(graph["addresses"]) for value in ("runner-canary", "fallback.example"))
+
+
+def test_python_environment_mapping_requires_indexed_identity_and_a_public_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("STORE_HOST", "runner-canary.example")
+    source = """import os
+from os import environ as settings
+def buy(): return f"https://{os.environ['STORE_HOST']}/pay"
+def stock(): return f"https://{settings['STOCK_HOST']}/items"
+def cart(): return f"https://{os.environ.get('CART_HOST', 'fallback.example')}/cart"
+def shadow(os): return f"https://{os.environ['FAKE_HOST']}/pay"
+def other(): return f"https://{otherlib.environ['OTHER_HOST']}/pay"
+def missing(): return f"https://{os.environ['NO_INDEX']}/pay"
+def dynamic(key): return f"https://{os.environ[key]}/pay"
+def hidden(): return f"https://{os.environ['API_TOKEN']}/pay"
+def tuple_key(): return f"https://{os.environ['ONE', 'TWO']}/pay"
+def absent(): return f"https://{settings.get('SEARCH_HOST')}/search"
+def changed(): return f"https://{os.environ.pop('POP_HOST')}/pay"
+def binary(): return f"https://{os.environ[b'BIN_HOST']}/pay"
+def formatted(key): return f"https://{os.environ[f'PART_{key}']}/pay"
+"""
+    env = "scip-python python python-stdlib 3.11 os/environ.environ."
+    occurrences = [(line, "environ", 1, env, READ) for line in (3, 5, 9, 10, 11, 13, 14, 15)]
+    occurrences.extend([(4, "settings", 1, env, READ), (12, "settings", 1, env, READ),
+                        (6, "environ", 1, "local 1", READ),
+                        (7, "environ", 1, "scip-python python other 1.0 os/environ.environ.", READ)])
+    manifest = _write_indexed_project(tmp_path, "python", {FILE: source}, {FILE: occurrences}, PY_PREFIX)
+    address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
+    rows = flows.cached_links(manifest, [])["addresses"]
+    assert {row["line"] for row in rows} == set(range(3, 16))
+    assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
+        3: "STORE_HOST", 4: "STOCK_HOST", 5: "CART_HOST", 12: "SEARCH_HOST"}
+    assert all(r["host"] is None for r in rows)
+    assert not any(word in json.dumps(rows) for word in ("runner-canary", "fallback.example", "API_TOKEN"))
+
+
 def test_node_property_needs_the_index_and_a_public_static_key(tmp_path, monkeypatch):
     from test_codebase_map_memory_stores import TS_PREFIX
     monkeypatch.setenv("STORE_HOST", "local-canary.example")

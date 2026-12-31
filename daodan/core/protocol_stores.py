@@ -41,6 +41,10 @@ STORAGE_RECEIVERS = {
     _descriptor_key(item["manager"], item["package"], item["descriptors"]): item["store"]
     for item in _CATALOG["storage_receivers"]
 }
+ENV_MAPPINGS = {
+    _descriptor_key(item["manager"], item["package"], item["descriptors"])
+    for item in _CATALOG["env_mappings"]
+}
 ENV_READERS = {
     _descriptor_key(item["manager"], item["package"], item["descriptors"]): item
     for item in _CATALOG["env_readers"]
@@ -66,6 +70,12 @@ def operation(ref: dict) -> dict | None:
         for item in matched[1:]
     )
     return first if same else None
+
+
+def env_mapping(symbols) -> bool:
+    """Only one unambiguous standard-library mapping can establish a key read."""
+    identities = {_symbol_key(symbol) for symbol in symbols}
+    return len(identities) == 1 and identities <= ENV_MAPPINGS
 
 
 def env_reader(ref: dict) -> dict | None:

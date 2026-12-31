@@ -39,6 +39,18 @@ the order is unknown. The address adds no call step.
 library reader and the key is a public literal, the flow can show the key and its source line.
 The analysis machine's own environment never supplies the value.
 
+**Example.** A payment helper receives `os.environ["PAY_HOST"]`. Another caller reads
+`os.environ.get("PAY_HOST", "test.example")`. Each can identify the key and its line.
+The fallback alone leaves the host unresolved. A matching deployment can supply a host
+for one profile without giving the helper a universal destination.
+
+Python's index must identify the standard library mapping at the receiver, including
+when the import uses an alias. The `get` method of a generic dictionary is insufficient.
+The syntax tree must supply one literal text key. Byte strings, interpolation,
+multiple subscripts, secret names and conflicting identities leave the key open.
+The [whole repository checks](../../../benchmarks/service-hosts/repositories.md)
+measure deployment, import and direct caller evidence separately.
+
 For `process.env.PAY_HOST` and `process.env["PAY_HOST"]` the index must identify Node's
 global `process`. A shadowing parameter, a computed key or a credential name provides no key.
 

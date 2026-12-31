@@ -56,6 +56,9 @@
     {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Conn#ExecContext().", "protocol": "sql", "keys": ["arg1"]},
     {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Conn#PrepareContext().", "protocol": "sql", "keys": ["arg1"]}
   ],
+  "env_mappings": [
+    {"manager": "python", "package": "python-stdlib", "descriptors": "os/environ.environ."}
+  ],
   "env_readers": [
     {"manager": "python", "package": "python-stdlib", "descriptors": "os/getenv().", "key": 0, "default": 1, "parameters": ["key", "default"]},
     {"manager": "python", "package": "python-stdlib", "descriptors": "os/_Environ#get().", "key": 0, "default": 1, "parameters": ["key", "default"]},

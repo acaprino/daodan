@@ -19,7 +19,7 @@ def static_analysis(monkeypatch):
         yield
 
 
-def index_snapshot(manifest, number):
+def index_snapshot(manifest, number, *, required=(), diagnostic=False):
     # Kiri still asks. The analysis answers once for public downloads only and records each answer.
     events = []
     result = pipeline.run(manifest, [events.append], start="link_calls", stop="link_calls",
@@ -31,8 +31,42 @@ def index_snapshot(manifest, number):
     view = edge_view.load_edge_view(manifest)
     states = {language: row["state"] for language, row in report.get("languages", {}).items()}
     print("INDEX", number, states, view["coverage"]["status"], flush=True)
-    if not states or not view["profile"]["engine_available"] or set(states.values()) != {"fresh"}:
+    if diagnostic:
+        gaps = {gap["kind"] for engine in report.get("engines", {}).values() for gap in engine.get("gaps", ())}
+        print("INDEX GAPS", number, sorted(gaps), flush=True)
+    usable = {"fresh", "partial"} if diagnostic else {"fresh"}
+    if not states or not view["profile"]["engine_available"] or any(
+            states.get(language) not in usable for language in required or states):
         pytest.fail("no usable index for the comparison", pytrace=False)
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1", reason="requires Kiri")
+def test_mapping_index(tmp_path, monkeypatch):
+    """The actual standard library symbols and their spans, including a generic .get."""
+    from daodan.core import premap, snapshot
+
+    project = tmp_path / "input"
+    project.mkdir()
+    (project / "shop.py").write_text("""import os
+from os import environ as settings
+def checkout(): return f"https://{os.environ['PAY_HOST']}/"
+def stock(): return f"https://{os.environ.get('STOCK_HOST', 'fallback.example')}/"
+def orders(): return f"https://{settings['ORDER_HOST']}/"
+def shipping(): return f"https://{settings.get('SHIP_HOST')}/"
+def dynamic(key): return f"https://{os.environ[key]}/"
+def shadow(os): return f"https://{os.environ['FAKE_HOST']}/"
+""", encoding="utf-8")
+    with static_analysis(monkeypatch):
+        manifest = tmp_path / "out/manifest.sqlite"
+        snapshot.read_project(project, manifest)
+        premap.write(manifest)
+        index_snapshot(manifest, "mapping")
+        pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
+        rows = flows.cached_links(manifest, [])["addresses"]
+        assert {r["line"] for r in rows} == set(range(3, 9))
+        assert all(r["host"] is None for r in rows)
+        assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
+            3: "PAY_HOST", 4: "STOCK_HOST", 5: "ORDER_HOST", 6: "SHIP_HOST"}
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1", reason="requires Kiri")

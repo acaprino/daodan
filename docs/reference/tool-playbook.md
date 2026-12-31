@@ -237,6 +237,16 @@ can also give the same global several occurrences. [The real index](https://gith
 gave two terms and a namespace at the root. Require a value and agreement across every
 root occurrence. Repeat `sites=unit:test_node_property_needs_the_index`.
 
+**Example.** A Python shop imports `environ` as `settings` and reads `settings.get("PAY_HOST")`.
+The method can belong to a generic mapping. Check the indexed receiver at its own position.
+
+With `scip-python@0.6.8` the [real index](https://github.com/acaprino/daodan/actions/runs/53032209386)
+identified both direct and aliased receivers as `python python-stdlib 3.11 os/environ.environ.`.
+An earlier fixture used `os/environ.` and passed [simulated index checks](https://github.com/acaprino/daodan/actions/runs/53030870289) while the
+[pinned replay](https://github.com/acaprino/daodan/actions/runs/53030873825) reported `missing-key`.
+Check the grade inside the log. Repeat `benchmarks/service-hosts/indexed.py::test_mapping_index`
+on **Real containers on Windows** when updating the indexer or its symbol table.
+
 **Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
 shows the page that answered and marks the module `not_verified`, with the failed test beside it.
 
