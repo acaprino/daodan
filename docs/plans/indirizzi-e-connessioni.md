@@ -202,17 +202,32 @@ nelle righe citate viene scartata.
 in `0716f611a` e `7bb7003d3` ha recuperato 5 host scritti e 11 dedotti, senza attribuzioni errate
 sulle righe etichettate. In `8b89afacc` la [prova sulle chiavi e sui wrapper](https://github.com/acaprino/daodan/actions/runs/52856618723)
 conserva la chiave e la posizione di una lettura standard riconosciuta dall'indice, senza leggere il valore privato.
-Il confronto col registro richiede un host intero. Restano da verificare la selezione per profilo e il giudizio
-sulle rotte.
+Il confronto col registro richiede un host intero. La selezione per profilo è verificata sui dati
+di Compose descritti qui sotto. Restano aperti gli altri modelli di distribuzione e il giudizio sulle rotte.
+
+**Esempio.** Nel negozio, `checkout` legge `PAY_HOST`, assegna il valore a una variabile e la passa a
+`endpoint`. Anche `refund` chiama `endpoint`, con un altro host. La traccia di `checkout` mostra la riga
+di Compose, la lettura, la variabile, il parametro e il solo host di quel chiamante e profilo.
+
+- [x] [`address_bindings.py`](../../daodan/core/address_bindings.py) conserva gli argomenti distinti per
+  chiamata diretta. Usa una lettura lessicale univoca o quella dell'indice. Rifiuta una riassegnazione
+  e richiede una prova del punto in cui termina l'host.
+  [Prova con due metodi TypeScript e indice simulato](https://github.com/acaprino/daodan/actions/runs/52932937118)
+  in `3e028294d`.
+- [x] Il passo 8 collega la chiave pubblica di un lettore d'ambiente indicizzato alla dichiarazione
+  letterale in `services.<unità>.environment` se concordano il modello del passo 4, il contesto
+  di build e il profilo. Con più candidati la chiave resta irrisolta. Il filtro del profilo si
+  conserva riaprendo la mappa. [Prova](https://github.com/acaprino/daodan/actions/runs/52932208942)
+  in `7c776370c` e [varianti](https://github.com/acaprino/daodan/actions/runs/52932468472) in `07c81f24b`.
 
 - [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).
   Vince la destinazione più letterale. Un pareggio è un arco incerto con i candidati.
 - [ ] Host scritto in parte (`${tenant}.api.example.com`): confronto con gli host del registro
   (`service_registry.load`, campo `hosts`). Un indirizzo che nessuna voce nomina resta un indirizzo.
-- [ ] Per `configuration`, conservare la chiave e la sua provenienza fino all'unione con la corsa in I6.
-  `commands.env_values` contiene solo i valori inseriti dalla persona. In `tests/test_codebase_map_flows_http_static.py`
-  provare che la scansione dei siti lascia la chiave irrisolta senza leggere file privati.
+- [x] Per `configuration`, conservare la chiave e la sua provenienza nel grafo anche senza un valore
+  pubblico verificabile. [Prova senza file privati](https://github.com/acaprino/daodan/actions/runs/52932962218)
+  in `3e028294d`. La correlazione con una connessione osservata resta in I6.
 - [x] Un sito con host sconosciuto resta sulla funzione univoca, senza un arco di chiamata.
   [Prova su ingressi variabili](https://github.com/acaprino/daodan/actions/runs/52855502208) in `815249861`
   e [funzioni omonime](https://github.com/acaprino/daodan/actions/runs/52856214763) in `7bb7003d3`.

@@ -36,8 +36,32 @@ included.
 the order is unknown. The address adds no call step.
 
 **Example.** The shop reads the host from an environment variable. If an index identifies the standard
-library reader and the key is a public literal, the flow can show the key and its source line. The address
-remains unresolved even if the analysis machine defines that variable.
+library reader and the key is a public literal, the flow can show the key and its source line.
+The analysis machine's own environment never supplies the value.
+
+**Example.** Checkout reads `PAY_HOST`, stores it in a variable and passes it to a helper. Refunds
+pass another host to the same helper. Tracing checkout shows its own call site, variable, parameter
+and destination. Starting at the helper alone leaves the parameter unresolved.
+
+**Example.** The shop gives a client the entire `PAY_URL` variable. The address can be absent from
+source strings. An indexed HTTP client's URL argument and an indexed environment read establish
+which key the code requests. Looking up an arbitrary function with the same spelling gives no proof.
+
+[`address_bindings.py`](../../../daodan/core/address_bindings.py) follows unambiguous declarations and
+one direct caller through the existing edge view. A parameter needs an exact lexical binding or an
+indexed parameter read and the wrapper reader's position checks. Each alternative in `arguments`
+belongs to one call. The trace selects only direct, certain edges it traversed. A slash at the start
+of a path argument can close the authority even if a later path segment is computed.
+
+**Example.** The shop's live and test profiles set different hosts for the same service. Both
+profiles appear even when their functions and calls coincide. Selecting test in a saved flow
+shows the test address. Two services with the same build context in that profile leave the host open.
+
+For Compose the join requires the Step 4 image start, its build context covering the file that
+reads the key, and a literal `services.<unit>.environment` mapping in the snapshot. When profiles
+are declared, their service and value must also agree. Each matching `source` gives file, line,
+unit and optional profile. The trace keeps the checked host and exact catalog matches.
+The deployment remains conditional. Nothing here proves that a profile ran.
 
 [`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
 [Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
