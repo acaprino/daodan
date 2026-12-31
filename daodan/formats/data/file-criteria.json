@@ -289,6 +289,7 @@
   ".devcontainer.json": {"core/premap/command_nodes.py": ["devcontainers"], "core/premap/devcontainer.py": ["devcontainers"], "core/premap/renovate.py": ["devcontainers"]},
   ".devcontainer/": {"stack-analyzer": ["devcontainers"]},
   ".devcontainer/devcontainer.json": {"core/premap/command_nodes.py": ["devcontainers"], "core/premap/devcontainer.py": ["devcontainers"], "core/premap/renovate.py": ["devcontainers"]},
+  ".docker/Dockerfile": {"core/premap/dockerfile.py": ["docker"]},
   ".dockerignore": {"stack-analyzer": ["docker"]},
   ".drone.yml": {"stack-analyzer": ["droneci"]},
   ".eleventy.js": {"stack-analyzer": ["eleventy"]},

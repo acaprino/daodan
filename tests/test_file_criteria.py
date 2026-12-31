@@ -243,10 +243,12 @@ def test_a_module_that_declares_its_files_is_found_by_the_line_that_declares_the
 
 def test_the_exclusions_hold_for_a_file_the_register_asks_for(tmp_path):
     app = tmp_path / "app"
-    kept = ["package.json", ".meteor/packages", "bun.lockb", ".github/CODEOWNERS"]
+    kept = ["package.json", ".meteor/packages", "bun.lockb", ".github/CODEOWNERS", ".docker/Dockerfile",
+            ".docker/Dockerfile.dev", ".docker/docker-compose.yml"]
     out = [".git/config.json", ".daodan/run.json", ".other/package.json", "node_modules/a/package.json", "ignored/a.json",
-           "link.json", ".circleci"]
-    for path in [*kept, "node_modules/a/package.json", ".daodan/run.json", ".other/package.json", "ignored/a.json"]:
+           "link.json", ".circleci", ".docker/registry.key"]
+    for path in [*kept, ".docker/registry.key", "node_modules/a/package.json", ".daodan/run.json", ".other/package.json",
+                 "ignored/a.json"]:
         (app / path).parent.mkdir(parents=True, exist_ok=True)
         (app / path).write_text("{}\0" if path == "bun.lockb" else "{}\n", encoding="utf-8")
     (app / ".gitignore").write_text("ignored/\n", encoding="utf-8")
