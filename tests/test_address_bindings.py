@@ -6,7 +6,7 @@ import pytest
 from daodan.core import address_sites, flows, premap
 from daodan.core.premap import compose
 from test_codebase_map_memory_stores import DEFINITION, READ, PY_PREFIX, _write_indexed_project
-from test_codebase_map_protocol_stores import LexicalConfigAndEnvConstantUrlTests as HTTP
+import test_codebase_map_protocol_stores as protocols
 
 
 SOURCE = """import os
@@ -31,15 +31,15 @@ OCCURRENCES = [
     (4, "host", 1, "`shop.web`/endpoint().(host)", READ),
     (5, "checkout", 1, "`shop.web`/checkout().", DEFINITION),
     (6, "name", 1, "`shop.web`/checkout().name.", DEFINITION),
-    (6, "getenv", 1, HTTP.OS_GETENV, READ),
+    (6, "getenv", 1, protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV, READ),
     (7, "endpoint", 1, "`shop.web`/endpoint().", READ),
     (7, "name", 1, "`shop.web`/checkout().name.", READ),
     (8, "refund", 1, "`shop.web`/refund().", DEFINITION),
     (9, "endpoint", 1, "`shop.web`/endpoint().", READ),
     (10, "status", 1, "`shop.web`/status().", DEFINITION),
     (11, "url", 1, "`shop.web`/status().url.", DEFINITION),
-    (11, "getenv", 1, HTTP.OS_GETENV, READ),
-    (12, "get", 1, HTTP.REQ_GET, READ),
+    (11, "getenv", 1, protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV, READ),
+    (12, "get", 1, protocols.LexicalConfigAndEnvConstantUrlTests.REQ_GET, READ),
     (12, "url", 1, "`shop.web`/status().url.", READ),
     (13, "unknown", 1, "`shop.web`/unknown().", DEFINITION),
     (13, "value", 1, "`shop.web`/unknown().(value)", DEFINITION),
@@ -137,3 +137,51 @@ def test_reassigned_parameter_has_no_caller_evidence(tmp_path):
     manifest = project(tmp_path, SOURCE.replace("    return f", "    host = transform(host); return f"))
     row, = reached(flows.cached_links(manifest, []), "refund")
     assert "caller" not in row and row["host"] is None
+
+
+def test_plain_compose_and_ambiguous_build_contexts(tmp_path):
+    manifest = project(tmp_path)
+    record = premap.load_record(manifest)
+    record["profiles"] = []
+    second = record["starts"].pop()
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    only, = reached(flows.cached_links(manifest, []), "status")
+    assert only["host"] == "api.telegram.org"
+    assert only["source"] == {"file": "compose.live.yaml", "unit": "front", "line": 6}
+    record["starts"].append(second)
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    ambiguous, = reached(flows.cached_links(manifest, []), "status")
+    assert ambiguous["host"] is None and "source" not in ambiguous
+
+
+def test_hidden_argument_never_survives_the_file_check(tmp_path, monkeypatch):
+    from daodan.core import secret_mask
+    protect = secret_mask.mask_prompt
+
+    def mask(text, name=None):
+        return text.replace("refund.example", "hidden") if name == FILE and "def refund" in text else protect(text, name)
+
+    monkeypatch.setattr(secret_mask, "mask_prompt", mask)
+    row, = reached(flows.cached_links(project(tmp_path), []), "refund")
+    assert row["host"] is None and "refund.example" not in json.dumps(row)
+
+
+def test_profile_filter_survives_a_saved_flow(tmp_path):
+    from contextlib import closing
+    from daodan.core import app_view, project_file, project_rows
+    from test_codebase_map_project_rows import envelope
+
+    data = envelope()
+    data["flows"][0]["addresses"] = [
+        {"function": "src/a.py::run", "file": "src/a.py", "line": 2, "column": 7,
+         "source": {"file": "compose.yml", "profile": name, "unit": "front", "line": 3},
+         "host": name + ".example", "grade": "inferred", "services": []} for name in ("live", "test")]
+    target = tmp_path / "saved.daodan"
+    project_file.create(target, name="shop", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(data), {}))
+    with closing(project_file.open_project(target)) as db:
+        restored = project_rows.to_envelope(db)
+    flow, = restored["flows"]
+    detail = app_view.flow(restored, flow["ref"], profile="live")
+    assert [row["host"] for row in detail["addresses"]] == ["live.example"]
