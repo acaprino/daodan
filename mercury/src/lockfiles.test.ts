@@ -986,6 +986,7 @@ source = { registry = "https://pypi.org/simple" }
 
   const [crates] = await read(fixture({ 'Cargo.lock': cargo }));
   const [python] = await read(fixture({ 'uv.lock': uv }));
+
   expect(crates.roots).toStrictEqual([[0, 'cargo:local']]);
   expect(python.roots).toStrictEqual([[0, 'dev']]);
   expect(crates.partial).toBeUndefined();

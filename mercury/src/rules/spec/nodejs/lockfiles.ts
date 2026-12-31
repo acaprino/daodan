@@ -259,7 +259,7 @@ function yarn(path: string, { text, manifests }: YarnInput): Lock {
   if (folders.size === 0) {
     folders.add('.');
     // Classic omits workspace members, so root development use cannot prove exclusive use.
-    if (table(manifests.get(directory + 'package.json')).workspaces) result.skipped++;
+    if (table(manifests.get(directory + 'package.json')).workspaces !== undefined) result.skipped++;
   }
   for (const from of folders) {
     const file = directory + (from === '.' ? '' : from + '/') + 'package.json';
