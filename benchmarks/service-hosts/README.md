@@ -201,6 +201,17 @@ without extras. Missing are five configuration sites (JSON, YAML and dotenv) and
 source sites (Dart, Elixir, PHP, Ruby, Swift and Vue). Keep Step 3 and the historical
 [scanner baselines](#results-on-30-december-2026). This comparison did not measure Node memory.
 
+### Extending Step 6 to the remaining formats
+
+**Example.** A payment address in a public environment example appears on its own line.
+The map can show its host and key. The application might use a different value when it starts.
+
+Run `sites=unit:test_address_readers` and `sites=test_replacement_coverage` on GitHub Actions.
+Require all 23 annotated file and line pairs with no extras, including both Vue locations.
+Check the source grammars on interpolation and comments. For settings require public host evidence
+only, provenance for a published example and no exposure from private files or invalid documents.
+Compare the 20 real sites and the shipped scanner separately. Keep the existing scanner in place.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
