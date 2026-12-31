@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 from urllib.parse import urlsplit
 
-from daodan.core import address_sites, edge_view, egress_proxy, entries, flows, secret_mask, service_registry
+from daodan.core import address_sites, egress_proxy, entries, flows, secret_mask, service_registry
 from daodan.core.snapshot_store import inventory_digest
 
 
@@ -36,52 +36,24 @@ def _setting(facts, tree, value):
     return None
 
 
-def _inference(facts, tree, pattern, holes, bindings):
-    """Only direct, unambiguous constant reads. Never substitute a private setting or a same-named property."""
+def _inference(bindings, tree, pattern, holes):
+    """Consider only expressions in the authority and keep their original order."""
     try:
         url = urlsplit(pattern)
     except ValueError:
-        return None, []
+        return None
     authority = url.netloc
     count = authority.count(address_sites.HOLE)
     if not url.scheme or not count or len(holes) != pattern.count(address_sites.HOLE) or "@" in authority:
-        return None, []
+        return None
     # A variable in the path has no bearing on the host. Do not evaluate it, even when it is a constant.
     names = []
     for hole in holes[:count]:
         children = [child for child in hole.named_children if not child.is_extra]
         if len(children) != 1:
-            return None, []
+            return None
         names.append(children[0])
-    if proof := bindings.evidence(tree, names, f"{url.scheme}://{authority}"):
-        return None, proof
-    declarations = []
-    for name in names:
-        if name.type not in flows.NAMES:
-            return None, []
-        text = entries._text(tree.source, name)
-        reads = facts.reads.get((tree.file, *entries._at(name)), ())
-        if len(reads) != 1 or reads[0]["parts"] != [text] or edge_view.uncertainty(reads[0]):
-            return None, []
-        if not (reads[0].get("binding_id") or reads[0].get("target_id")):
-            return None, []
-        bindings = facts.constants(text, tree.file, *entries._at(name))
-        if len(bindings) != 1 or secret_mask.named_credential(text, "value"):
-            return None, []
-        binding = bindings[0]
-        if binding["id"] != (reads[0].get("binding_id") or reads[0].get("target_id")):
-            return None, []
-        home = facts.tree(binding["file"])
-        if not isinstance(home, flows.Tree):
-            return None, []
-        value = home.placed.get((binding["line"], binding["column"]))
-        literal = entries._string(value, home.source, home.grammar, exact=True) if value else None
-        if not literal or "${" in literal or any(c in literal for c in "/?#@\\:"):
-            return None, []
-        authority = authority.replace(address_sites.HOLE, literal, 1)
-        declarations.append({"file": binding["file"], "line": binding["line"]})
-    host = _host(f"{url.scheme}://{authority}")
-    return (host, declarations) if host else (None, [])
+    return bindings.evidence(tree, names, f"{url.scheme}://{authority}")
 
 
 def collect(manifest, facts, references):
@@ -117,13 +89,10 @@ def collect(manifest, facts, references):
                     nodes = {entries._at(node): (raw, holes) for node, raw, holes in
                              address_sites._strings(query, tree.root, tree.source)}
             found = nodes.get((site["line"], site["column"]))
-            if found:
-                host, proof = _inference(facts, tree, *found, bindings)
-                if host:
+            if found and (proof := _inference(bindings, tree, *found)):
+                row.update(proof)
+                if host := proof.get("host"):
                     grade = "inferred"
-                    row["declarations"] = proof
-                elif proof:
-                    row.update(proof)
         rows.append({**row, "host": host, "grade": grade, "services": sorted(registry.get(host, ()))})
     rows.extend(bindings.clients())
     return rows

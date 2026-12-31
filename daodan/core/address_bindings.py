@@ -223,14 +223,28 @@ class Bindings:
         return proof
 
     def evidence(self, tree, names, template=None):
+        """One binding walk for both constants and configuration. A withheld read has no fallback."""
         declarations = []
-        if len(names) == 1:
-            home, node = self._expression(tree, names[0], declarations)
-            if node is not None and (setting := address_links._setting(self.facts, home, node)):
+        authority = template
+        for name in names:
+            home, node = self._expression(tree, name, declarations)
+            if node is None:
+                break
+            if len(names) == 1 and (setting := address_links._setting(self.facts, home, node)):
                 proof = self._configured(setting, template)
                 if declarations:
                     proof["declarations"] = declarations
                 return proof
+            if not template or name.type not in flows.NAMES:
+                return None
+            literal = entries._string(node, home.source, home.grammar, exact=True)
+            if not literal or "${" in literal or any(c in literal for c in "/?#@\\:"):
+                return None
+            authority = authority.replace(address_sites.HOLE, literal, 1)
+        else:
+            if host := address_links._host(authority):
+                return {"host": host, "declarations": [{"file": d["file"], "line": d["line"]} for d in declarations]}
+            return None
         if all(name.type in flows.NAMES and self._public(tree, name) for name in names):
             if arguments := list(self._arguments(tree, names, template)):
                 return {"arguments": arguments}
