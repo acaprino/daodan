@@ -381,6 +381,16 @@ function refund() { return url("north"); }
 
 
 def test_node_property_needs_the_index_and_a_public_static_key(tmp_path, monkeypatch):
+    from daodan.core import address_links, entries
+    reader = address_links._node_key
+    def diagnostic(facts, tree, value):
+        answer = reader(facts, tree, value)
+        if entries._at(value)[0] == 2:
+            print("NODE", value, answer, [pair for pair in facts.occurrences.items() if pair[0][1] == 2],
+                  [pair for pair in facts.reads.items() if pair[0][1] == 2])
+            print("KEY", value.child_by_field_name("index"), flows._key_name(value.child_by_field_name("index"), tree))
+        return answer
+    monkeypatch.setattr(address_links, "_node_key", diagnostic)
     from test_codebase_map_memory_stores import TS_PREFIX
     monkeypatch.setenv("STORE_HOST", "local-canary.example")
     source = """function buy() { return `https://${process.env.STORE_HOST}/pay`; }
@@ -397,6 +407,7 @@ function absent() { return `https://${process.env.NO_INDEX}/pay`; }
     manifest = _write_indexed_project(tmp_path, "typescript", {"shop.ts": source}, {"shop.ts": occurrences}, TS_PREFIX)
     address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
     rows = flows.cached_links(manifest, [])["addresses"]
+    print("SITES", rows)
     assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
         1: "STORE_HOST", 2: "STOCK_HOST"}
     assert all(row["host"] is None for row in rows)
