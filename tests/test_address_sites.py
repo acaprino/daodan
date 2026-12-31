@@ -129,7 +129,7 @@ GUIDE = "https://api.<your-domain>, https://shop-<hash>-<team>.example.app/x or 
 SLANTED = "_https://shop.example.org_"
 CUT = "https://shop-" + region + ".example.org"
 TAGS = "<li>https://one.example.org<li>https://two.example.org/a<td>ann@mail.example.net https://three.example.org<b> or"
-ENDS = "Read https://three.example.org.<p>password"
+ENDS = "Read https://three.example.org.<b>Note</b>"
 LINES = "Base https://four.example.org<br>/orders, https://five.example.org.<p> or https://six.example.org.<LI>"
 MAIL = "Web: https://shop.example.org<br>" + "ann@example.org<br>"
 """})
@@ -361,6 +361,7 @@ page = '''
 const webhookSecret =
   "{secret}";
 '''
+quoted = "webhook_secret =\\n  \\"{secret}\\""
 """,
         "shown.py": r"""
 port = "port=1 SHOP_URL=https://shop.example.org/orders"
@@ -378,7 +379,7 @@ query = "https://shop.example.org/orders?token=canary"
     record = discover(manifest)
     assert "canary" not in json.dumps(record)
     assert [s["pattern"] for s in record["sites"] if s["file"] == "secret.py"] == [None] * 9 + [
-        "https://shop.example.org/a;API_TOKEN", *[None] * 5]
+        "https://shop.example.org/a;API_TOKEN", *[None] * 6]
     assert [s["pattern"] for s in record["sites"] if s["file"] == "shown.py"] == ["https://shop.example.org/orders"] * 10
 
 
