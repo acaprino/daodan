@@ -110,12 +110,12 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 
 #### Lockfiles
 
-Stack Analyzer reads the releases of 29 lockfile names and of `pylock.*.toml` with
-[OSV-SCALIBR's own readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly,
-and those of `yarn.lock` with Yarn's own parser. For each file `lockfiles` holds the `path`, the `ecosystem` and the
-`packages`, each `[name, version, group, …]`. `origins` says which packages come from each place, in `yarn.lock`,
-`Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml`: Step 4 joins it to the origins that it reads itself.
-`ignored` counts the entries that are not listed, such as one without an exact version.
+Stack Analyzer reads the releases of 29 lockfile names and of `pylock.*.toml`: `yarn.lock` with Yarn's own parser, the
+others with [OSV-SCALIBR's readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to
+WebAssembly. For each file `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each
+`[name, version, group, …]`. `origins` says which packages come from each place, in `yarn.lock`, `Cargo.lock`,
+`Pipfile.lock`, `pdm.lock` and `pylock.toml`: Step 4 joins it to the origins that it reads itself. `ignored` counts the
+entries that are not listed, such as one without an exact version.
 
 The groups say who needs a package: `prod`, `dev`, `optional`, or the name the format writes. A package has none where the
 format marks nothing, as `yarn.lock` and `Cargo.lock`. The lockfiles of npm 7 and later stay with Step 4's

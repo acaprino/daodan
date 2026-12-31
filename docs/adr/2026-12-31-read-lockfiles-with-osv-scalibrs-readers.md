@@ -88,8 +88,8 @@ packages keep their own evidence.
 - The archive grows from 8.2 to 12.4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
   usual file.
 - A lockfile over 4 MiB is a gap, and so is one that would bring a project over 100,000 releases or 8 MiB of answer: it is
-  left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to 45 seconds, and the
-  slowest are the formats where SCALIBR looks for the line of each package from the top: `bun.lock`, npm 6 and Composer.
+  left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to about 45 seconds, and
+  the slowest are the formats where SCALIBR looks for the line of each package from the top: `bun.lock`, npm 6 and Composer.
   `Pipfile.lock` would take two minutes, so its limit is 1 MiB.
 - A reader that takes more than 512 MiB stops, and so does one of a file nested deeply enough. The gap has the reason
   `parser`, and the next lockfile gets a new module.

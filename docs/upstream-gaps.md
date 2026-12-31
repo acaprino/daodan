@@ -341,13 +341,13 @@ seconds of a whole scan with one ordinary file, in a cloud session on 31 Decembe
 
 | Lockfile | 1 MiB | 2 MiB | 4 MiB |
 | --- | --- | --- | --- |
-| `Pipfile.lock` | 6.7 | 27.8, over the limit | 116.7, over the limit |
-| `bun.lock` | 3.1 | 11.4 | 43.7 (16,993 packages) |
-| `package-lock.json`, format 1 | 1.9 | 6.4 | 24.3 (10,477 packages) |
-| `pubspec.lock` | 1.6 | 4.1 | 9.5 |
-| `pnpm-lock.yaml` | 0.9 | not measured | 6.4 at 3.42 MiB |
-| `composer.lock` | 0.6 | 1.6 | 5.1 |
-| The others | | | up to 2.6 |
+| `Pipfile.lock` | 7.1 | 27.8, over the limit | 116.7, over the limit |
+| `bun.lock` | 3.8 | 12.0 | 46.1 (17,035 packages) |
+| `package-lock.json`, format 1 | 2.6 | 6.9 | 27.2 (10,503 packages) |
+| `pubspec.lock` | 1.5 | 3.6 | 10.3 |
+| `pnpm-lock.yaml` | 0.7 at 0.86 MiB | not measured | 4.7 at 3.43 MiB |
+| `composer.lock` | 0.7 | 1.7 | 5.2 |
+| The others | | | up to 2.9 |
 
 One MiB of the shortest rows that a reader accepts takes from 35 to 137 seconds. A whole scan has 300 seconds, so
 a project built to slow it, or with several `bun.lock` near the limit, can lose the scan (`checker_failed`).
