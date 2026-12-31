@@ -78,6 +78,18 @@ jobs:
             viewer
             docs/pipeline
             docs/reference
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: strategy.job-index == 0
+        with:
+          go-version-file: stack-analyzer/scalibr/go.mod
+          cache: false
+      - name: Say why one lockfile is refused
+        if: strategy.job-index == 0
+        run: |
+          git clone -q --filter=blob:none --no-checkout https://github.com/sveltejs/realworld "$RUNNER_TEMP/realworld"
+          git -C "$RUNNER_TEMP/realworld" show df796708040f5200ec572b28ab7f88ecee5794dd:pnpm-lock.yaml > "$RUNNER_TEMP/pnpm-lock.yaml"
+          cd stack-analyzer/scalibr
+          go run ./why "$RUNNER_TEMP/pnpm-lock.yaml"
       - name: Read the pinned references for the folder comparison
         if: inputs.folders
         run: git sparse-checkout add benchmarks/stack-coverage benchmarks/step4-baseline examples
