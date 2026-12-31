@@ -893,9 +893,7 @@ def test_multihop_caller_forwarding_verifies_full_chain_and_handles_cycles(tmp_p
     assert flows.trace(links, "client.py::passthrough", "from")["addresses"][0]["host"] is None
     assert flows.trace(links, "client.py::checkout", "from", max_edges=1).get("addresses", []) == []
     assert flows.trace(links, "client.py::cyc_a", "from")["addresses"][0]["host"] is None
-    assert flows.trace(links, "client.py::unbound", "from")["addresses"] == [] or all(
-        r["host"] is None for r in flows.trace(links, "client.py::unbound", "from")["addresses"]
-    )
+    assert all(r["host"] is None for r in flows.trace(links, "client.py::unbound", "from").get("addresses", []))
 
 
 def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settings(monkeypatch):
@@ -904,7 +902,7 @@ def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settin
     from daodan.core.indexers import runtime
 
     out = runtime.outcome("scip-python", "0.6.8", [{
-        "prefix": "", "index": None, "returncode": 0, "stderr_tail": "",
+        "prefix": "", "index": None, "returncode": 0, "seconds": 0.1, "stderr_tail": "",
         "gaps": [{"kind": "output_withheld", "detail": "out/index.scip holds the value of .env:POSTGRES_USER"}],
     }])
     assert out["state"] == "failed"
