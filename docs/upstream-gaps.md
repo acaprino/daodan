@@ -31,6 +31,23 @@ For Node.js, npm, pnpm, Yarn, Bun, TypeScript and Next.js the cases to measure, 
 still without proof, are in [`version-cases.json`](../benchmarks/tool-coverage/version-cases.json). The other technologies
 are in the [inventory](../benchmarks/tool-coverage/version-support.md).
 
+### Static addresses in settings and source strings
+
+**Example.** A shop lists its payment host in a YAML file and a Vue template. Daodan finds the two
+locations. The result gives no evidence that the running shop contacted the host.
+
+**31 December 2026 · Daodan `884b0db42` · Python 3.13 runner.** These are Daodan reader versions.
+The [synthetic benchmark](https://github.com/acaprino/daodan/actions/runs/52924716807) exercises
+the formats below. Project toolchains, runtime versions and untested syntax remain unverified.
+
+| Operation | Internal reader and limits | Evidence |
+|---|---|---|
+| Read Dart, Elixir, PHP, Ruby and Swift strings and Vue attributes | Tree-sitter 0.26.0 with language pack 1.13.5. Syntax locations only where symbols are unavailable. | [Fixtures and query compilation](https://github.com/acaprino/daodan/actions/runs/52923988142) at `8298007a2`, then the benchmark above |
+| Read JSON and YAML values | Python JSON validation for JSON and PyYAML node marks for both. PyYAML ≥6 declared, exact installed version unverified. Alias nodes count once. | [Reader tests](https://github.com/acaprino/daodan/actions/runs/52924714196) |
+| Read public environment examples | python-dotenv 1.2.2, pinned for `parser.parse_stream` and assignment locations. No environment expansion or active profile selection. | [Reader tests](https://github.com/acaprino/daodan/actions/runs/52924714196) |
+
+Repeat with `sites=unit:test_address_readers` and `sites=test_replacement_coverage` in Stack Analyzer.
+
 ### Next.js
 
 **Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that

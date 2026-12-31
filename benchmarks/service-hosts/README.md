@@ -196,8 +196,8 @@ Multiple affected selectors can share one run, e.g. `-f 'sites=test_flow_address
 | Inferred from declarations | 1–6, 10–12, 14–15 | 11 |
 | Unresolved | 7, 8, 9, 13 | 0 |
 
-No wrong answers. The candidate reader alone matched 12 of 23 synthetic references
-without extras. Missing are five configuration sites (JSON, YAML and dotenv) and six
+No wrong answers. The original candidate reader matched 12 of 23 synthetic references
+without extras. It missed five configuration sites (JSON, YAML and dotenv) and six
 source sites (Dart, Elixir, PHP, Ruby, Swift and Vue). Keep Step 3 and the historical
 [scanner baselines](#results-on-30-december-2026). This comparison did not measure Node memory.
 
@@ -211,6 +211,20 @@ Require all 23 annotated file and line pairs with no extras, including both Vue 
 Check the source grammars on interpolation and comments. For settings require public host evidence
 only, provenance for a published example and no exposure from private files or invalid documents.
 Compare the 20 real sites and the shipped scanner separately. Keep the existing scanner in place.
+
+On 31 December 2026 the [baseline](https://github.com/acaprino/daodan/actions/runs/52923739158)
+matched 12/23. [Six syntax fixtures and the grammar checks](https://github.com/acaprino/daodan/actions/runs/52923988142)
+passed at `8298007a2`. The [first settings run](https://github.com/acaprino/daodan/actions/runs/52924177552)
+reached 22/23. The secret check withheld an entire HTTP URL with credentials. At `884b0db42` the reader
+rechecked the origin alone and [matched all 23](https://github.com/acaprino/daodan/actions/runs/52924716807)
+with no extras. [Three targeted checks](https://github.com/acaprino/daodan/actions/runs/52924714196)
+covered redaction, YAML aliases and unexpanded variables.
+
+The [real files and scanner](https://github.com/acaprino/daodan/actions/runs/52924839722)
+(`sites=test_flow_addresses,test_scanner`, same revision) retained all 20 labelled locations with zero
+gaps. Without SCIP the graph returned five literal and eleven inferred exact destinations, no wrong ones
+and four unresolved cases (7, 8, 9 and 13). Scanner `1.27.6-daodan.34` matched all 23 sites and all three
+digests (Atuin 9, Healthchecks 19, Caprine 0). This run measured neither network activity nor peak memory.
 
 ## Dynamic candidates
 
