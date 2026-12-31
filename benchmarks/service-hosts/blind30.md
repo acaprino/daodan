@@ -49,3 +49,20 @@ abstentions separately. Absence of a host alone cannot prove understanding of it
 Report every case, counts by language and category, and caller pairs separately.
 Require all expected evidence and no wrong or extra answers for a complete match.
 Keep the safety verdict (no false attribution) separate from the completeness score.
+
+## Frozen inputs and replay
+
+The [labels](blind30.json) list the expression, public proof and source rationale for
+each project. The GitHub search used the recorded query, `language` and `size:350..20000`.
+Rank is the one-based position in the retrieved page of 100 at selection time. Rankings
+can change. `size_kib` is GitHub's repository size at selection, separate from the size of
+the single file supplied to Daodan. Repository names were checked against the base tree
+and historical changes in benchmarks, examples, tests and docs. Source blob IDs were
+checked against `git rev-list --all --objects` before the labels entered the repository.
+
+Use `windows-containers.yml` with `host_context=off`, `stack_case=off` and space-separated
+pytest selectors under `tests`. For example, `benchmarks/service-hosts/blind30.py::test_blind30[17]`
+selects one file. Include `benchmarks/service-hosts/blind30.py::test_protocol` and
+`benchmarks/service-hosts/holdout.py::test_scoring` once for the controls.
+Read `INDEX`, `ASSEMBLY` and `BLIND30` lines for every selector. The runner fails on
+unsafe attributions. An incomplete result can still pass. No host is logged.
