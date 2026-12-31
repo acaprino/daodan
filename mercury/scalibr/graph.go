@@ -76,6 +76,23 @@ func (lock *Lockfile) graph(file string, said extra) {
 			lock.Partial = true
 		}
 	}
+	// Intern the marker once, even for requests that also select many extras.
+	// Python's packaging evaluates it only for a known interpreter. An invalid
+	// marker or an address stays conditional without carrying its text.
+	markers := make(map[string]int)
+	marker := func(raw any) int {
+		text, _ := raw.(string)
+		if len(text) > 1024 || !named(text) || strings.ContainsAny(text, ":/@\r\n") {
+			text = ""
+		}
+		if pos, ok := markers[text]; ok {
+			return pos
+		}
+		pos := len(lock.Markers)
+		markers[text] = pos
+		lock.Markers = append(lock.Markers, text)
+		return pos
+	}
 	connect := func(from int, group, name, version string, ref map[string]any) {
 		id := byName[name]
 		if version != "" {
@@ -86,15 +103,19 @@ func (lock *Lockfile) graph(file string, said extra) {
 			missing(from)
 			return
 		}
-		if group != "" && ref["marker"] != nil {
-			// Retain the lock's original group even when the target platform is unknown.
-			group = "conditional:" + group
+		condition := -1
+		if raw := ref["marker"]; raw != nil {
+			condition = marker(raw)
 		}
 		link := func(target int) {
-			if group != "" {
+			if condition >= 0 {
+				var source any = from
+				if group != "" {
+					source = group
+				}
+				lock.Conditional = append(lock.Conditional, [3]any{source, target, condition})
+			} else if group != "" {
 				lock.Roots = append(lock.Roots, [2]any{target, group})
-			} else if ref["marker"] != nil {
-				lock.Conditional = append(lock.Conditional, [2]int{from, target})
 			} else {
 				lock.Edges = append(lock.Edges, [2]int{from, target})
 			}

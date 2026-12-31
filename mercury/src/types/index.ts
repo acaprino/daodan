@@ -46,8 +46,9 @@ export interface Lockfile {
   /** Local indices into packages followed by uv extras. No descriptor or source URL crosses the boundary. */
   edges?: [number, number][];
   roots?: [number, string][];
-  /** Edges with a uv marker. Marked roots keep their group with a conditional: prefix. */
-  conditional?: [number, number][];
+  /** uv links use a root group or a vertex as source. An empty marker stays unresolved. */
+  conditional?: [source: number | 'prod' | 'dev', target: number, marker: number][];
+  markers?: string[];
   /** Whether each extra's dependencies could be linked. Unselected extras do not affect completeness. */
   extraComplete?: boolean[];
   partial?: boolean;
