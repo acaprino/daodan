@@ -73,5 +73,17 @@ def test_blind30(tmp_path, monkeypatch, number):
     with static_analysis(monkeypatch):
         manifest, record = site_snapshot(tmp_path, number, source)
         index_snapshot(manifest, number)
+        from daodan.core import edge_view, secret_mask
+        view = edge_view.load_edge_view(manifest)
+        for item in view["occurrences"]:
+            if item["l0"] == case["label"]["line"]:
+                symbol = item["symbol"]
+                print("ENV occurrence", item["c0"], symbol if "python-stdlib " in symbol else "other")
+        for item in view["reads"]:
+            if item.get("span") and item["span"][0] == case["label"]["line"]:
+                print("ENV read", item["span"], bool(item.get("target_id")), bool(item.get("binding_id")),
+                      bool(edge_view.uncertainty(item)), [s for s in item.get("external_symbols") or () if "python-stdlib " in s])
+        key = case["label"]["setting"]
+        print("ENV sensitive", secret_mask.named_credential(key, "x"), secret_mask.mask_prompt(key) != key)
         links = holdout.assemble(manifest, number)
         measure(number, case, record, links)
