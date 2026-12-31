@@ -1,9 +1,10 @@
 """Candidate addresses in snapshot strings. A location proves neither a service nor a connection."""
 from __future__ import annotations
 
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 from contextlib import ExitStack
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 from daodan.core import container, entries, flows, premap, secret_mask, semantic_store, service_registry, stack_recognition
@@ -13,6 +14,20 @@ from daodan.core.snapshot_store import _unpack, open_snapshot
 
 SCHEMA = "daodan/address-sites/v1"
 HOLE = "${}"
+# An address inside the text of a string, which has no grammar. RFC 3986 spells its scheme and, in appendix C, closes it
+# at a blank, a double quote or an angle bracket. Evaluated: the `uri` of tree-sitter-comment reads `http` and `https`
+# alone and breaks at a placeholder.
+ADDRESS = re.compile(r"""
+    (?:(?<=\\.) | (?<![A-Za-z0-9+.\\-]) (?<!\$\{\}))      # after an escape, or where a word of letters and holes starts
+    [0-9+.-]*                                             # a scheme starts with a letter: `(+https://shop.example)`
+    ((?:(?:\$\{\}|[A-Za-z]) (?:\$\{\}|[A-Za-z0-9+.-])*)?  # a placeholder can fill the scheme
+     ://(?:[^\s"<>`\\] | \\(?![nrt"'`]))*                 # any other escape stays: `address_links._host` refuses it
+     (?<![.,;:!?')]))                                     # the punctuation of the sentence is not the address's
+""", re.VERBOSE)
+# A host and its port: up to five digits, or a value filled in later (`${}`, `{port}`, `%d`, `*`).
+AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:\$?\{\w*\}|%[a-z]|\*)*)?")
+NO_READER = "no address reader for the format"
+SHOWN = 5  # how many files, or formats, a gap names
 
 
 def path(manifest: Path) -> Path:
@@ -21,7 +36,7 @@ def path(manifest: Path) -> Path:
 
 def _reader_digest() -> str:
     # A cached gap can become obsolete even when no file in the snapshot changed.
-    return _digest(["authority-v3", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
+    return _digest(["authority-v4", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
                     secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES])
 
 
@@ -35,9 +50,13 @@ def for_inventory(manifest: Path, digest: str) -> dict:
     return {}
 
 
+# A variable, and a property by the names JavaScript's grammars give one: `process.env.API_HOST` is three names.
+NAMES = (*flows.NAMES, "simple_identifier", "interpolated_identifier", "property_identifier", "private_property_identifier")
+
+
 def _names(hole, grammar: str, source: bytes, facts: flows.Facts, file: str) -> list[dict]:
     names = []
-    for node in _treesitter.nodes_of_types(grammar, hole, ("identifier", "simple_identifier", "interpolated_identifier")):
+    for node in _treesitter.nodes_of_types(grammar, hole, NAMES):
         name = entries._text(source, node)
         # A same-named constant is no evidence for a property such as settings.host.
         reads = facts.reads.get((file, *entries._at(node)), ())
@@ -76,21 +95,33 @@ def _strings(query, root, source: bytes):
         yield string, b"".join(chunks).decode("utf-8"), missing
 
 
-def _public_pattern(pattern: str, holes: list) -> tuple[str | None, list, bool]:
+def addresses(raw: str, holes: list):
+    """Every address a string writes, without the text around it, and the holes it has."""
+    # A `${}` the source writes beside its holes leaves unknown which is whose.
+    known = holes and raw.count(HOLE) == len(holes)
+    for found in ADDRESS.finditer(raw):
+        first = raw.count(HOLE, 0, found.start(1)) if known else 0
+        yield found[1], holes[first:first + found[1].count(HOLE)] if known else []
+
+
+def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
     """Keep placeholders and their locations together when cutting private components."""
+    scheme, _, rest = address.partition("://")
     try:
-        url = urlsplit(pattern)
+        url = urlsplit("//" + rest)
     except ValueError:
         return None, [], False
     user, _, authority = url.netloc.rpartition("@")
-    if any(c in pattern for c in "@?#"):
-        if "@" in url.path or holes and pattern.count(HOLE) != len(holes):
-            return None, [], False
-        pattern = url._replace(netloc=authority, query="", fragment="").geturl()
-        start = user.count(HOLE)
-        holes = holes[start:start + pattern.count(HOLE)]
+    pattern = f"{scheme}://{authority}{url.path}"
+    # A string can end inside a password, which then reads as a port. A password can hold a slash, and its `@` then comes
+    # in the path. The `@` of a package's version (`cdn.example.org/cart@2`) comes after the name of a host.
+    if (not user and not AUTHORITY.fullmatch(authority) or "@" in url.path and (":" in url.netloc or "." not in url.netloc)
+            or secret_mask.named_credential("", pattern)):
+        return None, [], False
+    before = scheme.count(HOLE)
+    after = before + user.count(HOLE)
     # A placeholder removed before @ could supply an authority delimiter. Keep only that fact.
-    return (None, [], False) if secret_mask.named_credential("", pattern) else (pattern, holes, HOLE in user)
+    return pattern, holes[:before] + holes[after:after + pattern.count(HOLE) - before], HOLE in user
 
 
 def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Facts):
@@ -101,30 +132,31 @@ def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Fac
         end = node.end_point[0] + 1
         holder = facts.enclosing(file, line, column=column)
         function = facts.named(holder["id"]) if holder else None
-        if not holes:
-            key = line, function, raw
-            if key in seen:
-                continue
-            seen.add(key)
         if protected is None:
             # Scan the entire file before cutting out a site. Masking can change UTF-8 byte offsets.
             text = source.decode("utf-8")
             masked = secret_mask.mask_prompt(text, file)
             protected = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")), 1) if a != b}
         hidden = any(i in protected for i in range(line, end + 1))
-        pattern, public, computed_user = (None, [], False) if hidden else _public_pattern(raw, holes)
-        yield {"file": file, "line": line, "column": column, "end_line": end, "function": function,
-               **({"computed_user": True} if computed_user else {}),
-               "pattern": pattern, "parts": [_names(h, grammar, source, facts, file) for h in public]}
+        for nth, (address, inside) in enumerate(addresses(raw, holes)):
+            if not inside:
+                key = line, function, address
+                if key in seen:
+                    continue
+                seen.add(key)
+            pattern, public, computed_user = (None, [], False) if hidden else _public_pattern(address, inside)
+            yield {"file": file, "line": line, "column": column, "end_line": end, "function": function,
+                   **({"nth": nth} if nth else {}), **({"computed_user": True} if computed_user else {}),
+                   "pattern": pattern, "parts": [_names(h, grammar, source, facts, file) for h in public]}
 
 
 def _read_file(inventory: _Inventory, facts: flows.Facts, file: str, header: dict, sites: list) -> str | None:
     language = header.get("language")
     grammar = (header.get("parser_profile") or {}).get("grammar") or entries.QUERIES["grammars"].get(language)
     if grammar not in entries.QUERIES["strings"]:
-        return f"no strings query for {grammar or language}" if language else "no address reader for this file format"
+        return NO_READER
     if header.get("status") == "parse-skipped":
-        return "the snapshot skipped parsing this file"
+        return "the snapshot skipped parsing"
     query = entries._query(grammar, "strings")
     if query is None:
         return f"the {grammar} grammar or strings query is unavailable"
@@ -141,16 +173,29 @@ def _read_file(inventory: _Inventory, facts: flows.Facts, file: str, header: dic
     except ValueError:
         return "could not protect the source of address candidates"
     sites.extend(found)
-    return f"{grammar} syntax errors may hide address candidates" if root.has_error else None
+    return "syntax errors may hide address candidates" if root.has_error else None
+
+
+def _unread(reason: str, files: list[str]) -> dict:
+    """One gap for all the files a reason leaves unread: a project has hundreds in formats without a reader."""
+    names = files = sorted(files)
+    if reason == NO_READER:  # the most frequent formats first; a file with no suffix is a format of its own
+        formats = Counter(PurePosixPath(file).suffix or PurePosixPath(file).name for file in files)
+        names = [name for name, _ in formats.most_common()]
+    more = f" and {len(names) - SHOWN} more" if len(names) > SHOWN else ""
+    return {"kind": "address_sites_unread", "count": len(files), "paths": files[:SHOWN],
+            "detail": f"{reason}: {len(files)} file{'s' if len(files) > 1 else ''} ({', '.join(names[:SHOWN])}{more})"}
 
 
 def _scan(inventory: _Inventory, facts: flows.Facts, record: dict) -> None:
     excluded = stack_recognition._left_out(inventory.store)
+    unread = defaultdict(list)
     for file, header in inventory.store.iter_file_headers_only():
         if service_registry._is_excluded(file, excluded):
             continue
         if reason := _read_file(inventory, facts, file, header, record["sites"]):
-            record["gaps"].append({"kind": "address_sites_unread", "path": file, "detail": f"{file}: {reason}"})
+            unread[reason].append(file)
+    record["gaps"].extend(_unread(reason, files) for reason, files in unread.items())
 
 
 def write(manifest: Path, digest: str) -> dict:

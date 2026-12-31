@@ -1,6 +1,7 @@
 """A string is evidence of a candidate location, even when no service names it."""
 import json
 import os
+import re
 from pathlib import Path
 
 from daodan.core import file_inventory, pipeline, premap, snapshot
@@ -94,6 +95,67 @@ def test_short_credentials_are_withheld_even_when_a_driver_writes_them_in_the_pa
     assert record["sites"][0]["pattern"] is None
 
 
+def test_the_text_around_an_address_does_not_hide_its_host(tmp_path):
+    from daodan.core import flows
+
+    _, manifest = manifest_of(tmp_path, {"shop.py": r"""
+host = "pay.example.org"
+HELP = "Need help? Read https://docs.example.org/start. Or ask @shop #orders"
+CART = "https://cdn.example.org/npm/cart@2.1/cart.js"
+NOTE = 'See <https://notes.example.org> or "https://quote.example.org"'
+LINE = f"GET https://{host}/orders?id=1 HTTP/1.1"
+POLICY = f"img-src https://img.example.org; script-src https://{other}/a https://{host}/a"
+LOG = "\nhttps://log.example.org\n"
+DATABASE = "jdbc:postgresql://db.example.org:5432/shop"
+RULE = r"https://github\.com/shop"
+AGENT = "shop/1.0 (+https://shop.example.org)"
+"""})
+    premap.write(manifest)
+    sites = discover(manifest)["sites"]
+    assert [(s["line"], s["pattern"]) for s in sites] == [
+        (3, "https://docs.example.org/start"),
+        (4, "https://cdn.example.org/npm/cart@2.1/cart.js"),
+        (5, "https://notes.example.org"), (5, "https://quote.example.org"),
+        (6, "https://${}/orders"),
+        (7, "https://img.example.org"), (7, "https://${}/a"), (7, "https://${}/a"),
+        (8, "https://log.example.org"),
+        (9, "postgresql://db.example.org:5432/shop"),
+        (10, r"https://github\.com/shop"),
+        (11, "https://shop.example.org")]
+    rows = flows.cached_links(manifest, [])["addresses"]
+    assert [row["host"] for row in rows] == [
+        "docs.example.org", "cdn.example.org", "notes.example.org", "quote.example.org", "pay.example.org",
+        "img.example.org", None, "pay.example.org", "log.example.org", "db.example.org", None, "shop.example.org"]
+    assert [row["grade"] for row in rows if row["line"] == 7] == ["mentioned", "unresolved", "inferred"]
+
+
+def test_a_password_cut_from_its_host_is_withheld(tmp_path):
+    _, manifest = manifest_of(tmp_path, {
+        "split.py": """
+joined = "postgresql://admin:canary" + "@db.example.org/shop"
+beside = "postgresql://admin:canary" "@db.example.org/shop"
+slash = "postgresql://admin:7/canary@db.example.org/shop"
+blank = "postgresql://admin:canary word@db.example.org/shop"
+digits = "postgresql://admin:123456" + "@db.example.org/shop"
+""",
+        "split.js": "const url = `https://admin:canary${end}`;",
+        "ports.go": """package shop
+var local = "http://localhost:8080/pay"
+var six = "http://[::1]:8080/pay"
+var printed = "http://%s:%d/pay"
+var named = "http://127.0.0.1:{port}/pay"
+var any = "http://localhost:*"
+""",
+    })
+    premap.write(manifest)
+    record = discover(manifest)
+    assert not {"canary", "123456"} & set(re.findall(r"\w+", json.dumps(record)))
+    assert [s["pattern"] for s in record["sites"] if s["file"] != "ports.go"] == [None] * 6
+    assert [s["pattern"] for s in record["sites"] if s["file"] == "ports.go"] == [
+        "http://localhost:8080/pay", "http://[::1]:8080/pay", "http://%s:%d/pay", "http://127.0.0.1:{port}/pay",
+        "http://localhost:*"]
+
+
 def test_a_failed_secret_check_is_a_gap_without_the_text(tmp_path, monkeypatch):
     from daodan.core import secret_mask
 
@@ -143,6 +205,32 @@ def pay(config):
     premap.write(manifest)
     site, = discover(manifest)["sites"]
     assert all("line" not in name for name in site["parts"][0] if name["name"] == "host")
+
+
+def test_a_computed_part_keeps_the_whole_name_of_a_property(tmp_path):
+    source = """
+const host = "other", API_HOST = "other";
+class Shop {
+  #cart = 1;
+  pay(config) {
+    return [`https://${process.env.API_HOST}/orders`, `https://${config.host}/a`, `https://${this.host}/${this.#cart}`,
+            `https://${build({ host })}/b`, `https://${host}/c`];
+  }
+}
+"""
+    _, manifest = manifest_of(tmp_path, {f"shop.{ext}": source for ext in ("js", "ts", "tsx")})
+    premap.write(manifest)
+    sites = discover(manifest)["sites"]
+    assert len(sites) == 15
+    for i in range(0, 15, 5):
+        env, option, own, built, plain = ([[name["name"] for name in part] for part in s["parts"]] for s in sites[i:i + 5])
+        assert env == [["process", "env", "API_HOST"]]
+        assert option == [["config", "host"]]
+        assert own == [["host"], ["#cart"]]
+        assert built == [["build", "host"]] and plain == [["host"]]
+        # Only the variable `host` is declared on line 2. The properties of that name are not.
+        cited = [[name.get("line") for part in s["parts"] for name in part] for s in sites[i:i + 5]]
+        assert cited == [[None] * 3, [None] * 2, [None] * 2, [None, 2], [2]]
 
 
 def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch):
@@ -199,21 +287,24 @@ def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
 
 
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
+    unread = [".env", "config.json", "style.css", "values-1.yaml", "values-2.yaml", "values-3.yaml", "values-4.yaml"]
     project, manifest = manifest_of(tmp_path, {
-        "values.yaml": "url: https://canary.example.org",
-        ".env": "URL=https://canary.example.org",
-        "config.json": '{"url": "https://canary.example.org"}',
-        "style.css": "a { color: red }",
+        **dict.fromkeys(unread, "url: https://canary.example.org"),
         "api.py": "url = 'https://example.org'",
+        "broken.py": "url = 'https://example.org'\ndef (:\n",
+        "broken.ts": "const url = 'https://example.org';\nfunction (:\n",
     })
     premap.write(manifest)
     (project / "api.py").write_text("url = 'https://changed.example.org'", encoding="utf-8")
     events = []
     record = discover(manifest, events)
-    assert not record["sites"] and "canary" not in json.dumps(record)
-    assert {g["path"] for g in record["gaps"]} == {"values.yaml", ".env", "config.json", "style.css", "api.py"}
+    assert "canary" not in json.dumps(record)
+    assert sorted((g["detail"], g["count"], g["paths"]) for g in record["gaps"]) == [
+        ("no address reader for the format: 7 files (.yaml, .env, .json, .css)", 7, unread[:5]),
+        ("source missing or different from the snapshot: 1 file (api.py)", 1, ["api.py"]),
+        ("syntax errors may hide address candidates: 2 files (broken.py, broken.ts)", 2, ["broken.py", "broken.ts"])]
     emitted = [e["data"]["gap"] for e in events if e["kind"] == "gap"]
-    assert all(g["detail"] and g in emitted for g in record["gaps"])
+    assert [g for g in emitted if g["kind"] == "address_sites_unread"] == record["gaps"]
 
 
 def test_unread_snapshot_and_edited_record_are_not_evidence(tmp_path):

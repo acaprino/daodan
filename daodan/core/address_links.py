@@ -108,9 +108,10 @@ def collect(manifest, facts):
                 current, nodes = file, {}
                 tree = facts.tree(file)
                 if isinstance(tree, flows.Tree) and (query := entries._query(tree.grammar, "strings")):
-                    nodes = {entries._at(node): (raw, holes) for node, raw, holes in
-                             address_sites._strings(query, tree.root, tree.source)}
-            found = nodes.get((site["line"], site["column"]))
+                    nodes = {(*entries._at(node), nth): found
+                             for node, raw, holes in address_sites._strings(query, tree.root, tree.source)
+                             for nth, found in enumerate(address_sites.addresses(raw, holes))}
+            found = nodes.get((site["line"], site["column"], site.get("nth", 0)))
             if found:
                 host, proof = _inference(facts, tree, *found)
                 if host:
