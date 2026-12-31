@@ -10,6 +10,7 @@ file disponibili, comandi selezionati e autorizzazioni della singola analisi.
 
 | Domanda | Dove guardare |
 |---|---|
+| Come confluiscono in Stack Analyzer la lettura delle dipendenze e le funzioni oggi legate a Renovate? | [Piano di unificazione](unificazione-stack-analyzer.md), con le prove per la rimozione e le estensioni dai lockfile studiate in OSV-Scalibr. |
 | Quali versioni funzionano per una singola operazione? | [Registro delle prove](../upstream-gaps.md#version-support) e [piano per le combinazioni mancanti](compatibilita-versioni.md). La copertura degli avvisi si valuta a parte. |
 | Kiri sa installare e compilare, ma mancano gli avvisi? | [Java e Kotlin, Go, .NET e C/C++](#ecosistemi-con-un-percorso-di-esecuzione). Il catalogo confronta oggi solo npm, PyPI e crates.io. |
 | Daodan legge il manifesto, ma manca il percorso dinamico? | [Ruby, PHP, Dart, Swift e altri gestori](#manifesti-parziali-o-gestori-senza-percorso-dedicato). La tabella indica anche i gestori senza lettore dedicato. |
