@@ -72,3 +72,33 @@ def test_unread_private_changed_and_malformed_settings_are_not_evidence(tmp_path
     assert "canary" not in json.dumps(record) and not record["sites"]
     missing = {path for gap in record["gaps"] for path in gap.get("paths", [gap.get("path")])}
     assert {".env", "broken.json", "broken.yaml", "changed.yml"} <= missing
+
+
+def test_aliases_do_not_publicise_secrets_or_duplicate_values(tmp_path):
+    _, manifest = manifest_of(tmp_path, {
+        "shop.yml": """password: &p https://canary.example/path
+alias: *p
+url: &u https://public.example/path
+copy: *u
+loop: &loop [*loop]
+""",
+        "shop.json": '{"password":"https://canary.example", "url":"https://shop.example/path"}',
+    })
+    premap.write(manifest)
+    record = discover(manifest)
+    assert "canary" not in json.dumps(record)
+    rows = flows.cached_links(manifest, [])["addresses"]
+    assert sorted(row["host"] for row in rows) == ["public.example", "shop.example"]
+
+
+def test_address_settings_keep_an_unknown_host_variable_unresolved(tmp_path, monkeypatch):
+    monkeypatch.setenv("BILLING_HOST", "private-canary.example")
+    _, manifest = manifest_of(tmp_path, {
+        ".env.example": "URL=https://${BILLING_HOST}/orders",
+        "shop.yaml": 'url: "https://${BILLING_HOST}/canary"',
+    })
+    premap.write(manifest)
+    record = discover(manifest)
+    assert len(record["sites"]) == 2 and "canary" not in json.dumps(record)
+    rows = flows.cached_links(manifest, [])["addresses"]
+    assert all(row["host"] is None and row["grade"] == "unresolved" for row in rows)
