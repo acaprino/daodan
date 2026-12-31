@@ -17,7 +17,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v19", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v20", "reader"
 
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -29,6 +29,8 @@ SOURCES = tuple(name for names in PROJECT_FILES.values() for name in names if na
 # hosted-git-info's shortcuts, which npm 6 and Bun write in their lockfiles for a repository
 GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
              "gist": "https://gist.github.com"}
+PNPM_KEY_SEPARATOR = {"5": "/", "5.0": "/", "5.1": "/", "5.2": "/", "5.3": "/", "5.4": "/",
+                      "6": "@", "6.0": "@"}
 
 
 def stack_inputs(stack: dict) -> list:
@@ -152,6 +154,53 @@ def pnpm_importers(inventory, root: str) -> dict:
     return cache[root]
 
 
+def _pnpm_requests(doc, separator, root, documents, releases):
+    """Match the entire package key before looking up the release from SCALIBR.
+
+    Mercury's @pnpm/dependency-path expects name@version. Formats 5 and 6 use /name/version
+    and /name@version. The workspace list gives members and no registry selections.
+    """
+    from daodan.core import mercury, versions
+
+    positions = {(name, version): i for i, (name, version, *_) in enumerate(releases)}
+    packages = _table(doc.get("packages"))
+    for folder, importer in _table(doc.get("importers", {".": doc})).items():
+        if not isinstance(folder, str) or not isinstance(importer, dict):
+            continue
+        path = PurePosixPath(folder)
+        if path.is_absolute() or path.as_posix() != folder or ".." in path.parts or ":" in folder or "\\" in folder:
+            continue
+        place = _join(root, folder)
+        if place not in documents:
+            continue
+        for field in sorted(mercury.GROUPS):
+            for name, entry in _table(importer.get(field)).items():
+                if not isinstance(name, str) or not mercury.NAME.fullmatch(name):
+                    continue
+                spec = _table(importer.get("specifiers")).get(name)
+                if isinstance(entry, dict):
+                    spec, entry = entry.get("specifier"), entry.get("version")
+                if not isinstance(spec, str) or _table(documents[place].get(field)).get(name) != spec:
+                    continue
+                if not isinstance(entry, str) or "patch_hash=" in entry:
+                    continue
+                key = entry if entry.startswith("/") else f"/{name}{separator}{entry}"
+                item = packages.get(key)
+                if not mercury.TOKEN.fullmatch(key) or not isinstance(item, dict):
+                    continue
+                if {"gitHosted", "repo", "directory", "type", "commit"} & _table(item.get("resolution")).keys():
+                    continue
+                target = _identity(key)
+                prefix = f"/{target}{separator}"
+                if not target or not key.startswith(prefix) or item.get("name", target) != target:
+                    continue
+                release = versions.pnpm_release(key[len(prefix):])
+                index = positions.get((target, release))
+                if index is not None and item.get("version", release) == release:
+                    yield {"declared_in": _join(place, "package.json"), "group": field, "name": name,
+                           "key": key, "to": index}
+
+
 def _identity(key) -> str | None:
     """The name in pnpm's and Bun's `name@what was selected`: pnpm wrote `/name@version` in its lockfile 6 and
     `/name/version` before it. None for a key that says no name."""
@@ -205,7 +254,7 @@ def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[
             if isinstance(table, dict)]
 
 
-def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside) -> list[tuple[str, str | None]]:
+def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside, pnpm: dict) -> list[tuple[str, str | None]]:
     """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
     give for it. Another lockfile holds the packages of `beside` and can leave out where they come from: npm's says it
     for those that it holds too."""
@@ -216,11 +265,6 @@ def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside) -> list
            ] or list(_first_format(lock.get("dependencies")))
     npm = [*whole("npm", npm), *((name, url) for name, url in npm if isinstance(name, str) and name in beside)]
     urls = []
-    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, pnpm_lock)
-    if pnpm:
-        if not hasattr(inventory, "_pnpm_importers"):
-            inventory._pnpm_importers = {}
-        inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
     for key, entry in _table(pnpm.get("packages")).items():
         name, resolution = _table(entry).get("name") or _identity(key), _table(_table(entry).get("resolution"))
         urls.extend((name, url) for field in ("tarball", "repo", "directory") if isinstance(url := resolution.get(field), str)
@@ -346,12 +390,26 @@ def run(context: FactContext) -> FactResult | None:
     selections = _selections(stack)
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
-    scanned = {row["path"]: {name for name, *_ in row["packages"]}
-               for row in stack_packages.lockfiles(stack) if row.get("packages")}
-    # By folder, the packages of the lockfiles that can leave out where they come from.
-    beside = {root: set().union(*(scanned.get(_join(root, name), ()) for name in stack_packages.SILENT)) for root in locks}
+    scanned = {row["path"]: row["packages"] for row in stack_packages.lockfiles(stack) if row.get("packages")}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
+    requests = []
+
+    def sources(root, lock):
+        """One YAML read for origins, workspace links and direct pnpm requests."""
+        beside = {name for file in stack_packages.SILENT for name, *_ in scanned.get(_join(root, file), ())}
+        path = _join(root, "pnpm-lock.yaml")
+        pnpm = _document(inventory, path, gaps, pnpm_lock)
+        if pnpm:
+            if not hasattr(inventory, "_pnpm_importers"):
+                inventory._pnpm_importers = {}
+            inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
+            separator = PNPM_KEY_SEPARATOR.get(str(pnpm.get("lockfileVersion")))
+            if separator and path in scanned:
+                sites = _pnpm_requests(pnpm, separator, root, documents, scanned[path])
+                # The pre-map joins by lock path. An empty list rules out a transitive fallback.
+                requests.append({"path": path, "requests": list(sites)})
+        return _origins(inventory, root, lock, gaps, beside, pnpm)
 
     managers = npm_start.named(documents)
 
@@ -403,7 +461,7 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _origins(inventory, root, lock, gaps, beside.get(root, ()))
+        origins = sources(root, lock)
         declaration = {}
         _described(declaration, manifest)
         if lock_path:
@@ -445,7 +503,7 @@ def run(context: FactContext) -> FactResult | None:
             declarations.append({"root": root, **declaration})
     for root in sorted(alone - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
-        statements += stated("npm", root, _origins(inventory, root, lock, gaps, beside.get(root, ())))
+        statements += stated("npm", root, sources(root, lock))
         if root in locks and (found := pins(locks[root], _table(lock.get("packages")))):
             declarations.append({"root": root, **found})
     # Include unused entries for the inventory. Only explicit consumers count as requests.
@@ -491,7 +549,7 @@ def run(context: FactContext) -> FactResult | None:
                 entry.setdefault("used_in", []).append(sign["declared_in"])
     signs = [*central.values(), *members]
     return {"facts": {key: items for key, items in (("packages", signs), ("toolchains", list(tools.values())),
-                                                    ("node_declarations", declarations),
+                                                    ("node_declarations", declarations), ("lockfiles", requests),
                                                     ("package_origins", statements)) if items},
             "gaps": gaps}
 

@@ -313,6 +313,11 @@ def library_key(item: dict) -> tuple:
     return eco, name, item.get("marker"), item.get("target")
 
 
+def pnpm_release(reference: str) -> str:
+    """Release in a pnpm importer, before its peer context `(react@…)` or, up to format 5, `_react@…`."""
+    return reference.partition("(")[0].partition("_")[0]
+
+
 def npm_lock_slot(row: dict) -> tuple[str, str] | None:
     """The exact consumer and local import name recorded by the producer. Keep transitive slots separate."""
     location = row["location"]

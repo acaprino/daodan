@@ -47,6 +47,131 @@ def test_lock_selections_reach_report(real_stack, tmp_path, database, project, e
         assert site["dev_only"] is True
 
 
+@pytest.mark.parametrize("fmt", ["5.0", "5.1", "5.2", "5.3", "5.4", "6.0"])
+def test_pnpm_importer_selects_one_of_two_compatible_releases(real_stack, tmp_path, database, fmt):
+    old = fmt.startswith("5.")
+    spec = "specifiers:\n  '@scope/example': ^2\n" if old else ""
+    version = "2.1.0_react@18.1.0" if old else "2.1.0(react@18.1.0)"
+    entry = version if old else "{specifier: ^2, version: " + version + "}"
+    prefix = "/@scope/example/" if old else "/@scope/example@"
+    files = {"package.json": {"dependencies": {"@scope/example": "^2"}},
+             "pnpm-lock.yaml": f"""lockfileVersion: '{fmt}'
+{spec}dependencies:
+  '@scope/example': {entry}
+packages:
+  {prefix}{version}: {{resolution: {{integrity: sha512-A==}}, dev: false}}
+  {prefix}2.3.0: {{resolution: {{integrity: sha512-B==}}, dev: true}}
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    direct = rows["@scope/example", "2.1.0"]
+    assert [site.get("requirement") for site in direct["evidence"] if site["kind"] == "declared"] == ["^2"]
+    other = rows["@scope/example", "2.3.0"]
+    assert other["scope"] == ["dev"] and all(e["kind"] == "locked" for e in other["evidence"])
+    assert any(hit["version"] == "2.1.0" and hit["evidence"] == direct["evidence"] for hit in findings)
+
+
+def test_pnpm_importers_keep_their_own_alias_and_private_origin(real_stack, tmp_path, database):
+    files = {"web/a/package.json": {"dependencies": {"paint": "^1"}},
+             "web/b/package.json": {"devDependencies": {"ink": "npm:paint@^1"}},
+             "web/pnpm-lock.yaml": """lockfileVersion: '6.0'
+importers:
+  a:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+  b:
+    devDependencies:
+      ink: {specifier: 'npm:paint@^1', version: /paint@1.3.0}
+packages:
+  /paint@1.1.0: {resolution: {integrity: sha512-A==}, dev: false}
+  /paint@1.3.0: {resolution: {tarball: 'https://reader:canary@repo.example/pkg?x=secret'}, dev: true}
+"""}
+    stack, facts = recognize(tmp_path, files)
+    assert "canary" not in json.dumps([stack, facts])
+    [lock] = facts["lockfiles"]
+    assert {edge["key"] for edge in lock["requests"]} == {"/paint@1.1.0", "/paint@1.3.0"}
+    report = scan.report(database, {"modules": []}, facts)
+    for version, path, alias in (("1.1.0", "web/a/package.json", None), ("1.3.0", "web/b/package.json", "ink")):
+        row, = [r for r in report["components"] if r.get("version") == version and r["name"] == "paint"]
+        [site] = [e for e in row["evidence"] if e["kind"] == "declared"]
+        assert (site["path"], site.get("alias")) == (path, alias)
+        assert row["state"] == "unsupported_source"
+
+
+@pytest.mark.parametrize("entry", ["{specifier: ~1.1, version: 1.1.0}", "{specifier: ^1, version: 1.1.0(react@18)}",
+                                   "{specifier: ^1, version: 'link:lib'}", "{}"])
+def test_pnpm_incomplete_importer_cannot_borrow_a_transitive_release(real_stack, tmp_path, database, entry):
+    files = {"package.json": {"dependencies": {"paint": "^1"}},
+             "pnpm-lock.yaml": f"""lockfileVersion: '6.0'
+dependencies:
+  paint: {entry}
+packages:
+  /paint@1.1.0: {{resolution: {{integrity: sha512-A==}}, dev: false}}
+"""}
+    _, facts = recognize(tmp_path, files)
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+    assert any(row.get("version") == "1.1.0" for row in report["components"])
+
+
+@pytest.mark.parametrize("parent", ["""lockfileVersion: '6.0'
+importers:
+  app:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+packages:
+  /paint@1.1.0: {resolution: {integrity: sha512-A==}, dev: false}
+""", """lockfileVersion: '9.0'
+importers:
+  app:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+packages:
+  paint@1.1.0: {resolution: {integrity: sha512-A==}}
+snapshots:
+  paint@1.1.0: {}
+"""])
+def test_pnpm_member_lock_takes_precedence_and_stays_in_its_section(real_stack, tmp_path, database, parent):
+    files = {"app/package.json": {"dependencies": {"paint": "^1"}, "peerDependencies": {"paint": "^1"}},
+             "pnpm-lock.yaml": parent, "app/pnpm-lock.yaml": """lockfileVersion: 5.4
+specifiers:
+  paint: ^1
+dependencies:
+  paint: 1.2.0
+packages:
+  /paint/1.2.0: {resolution: {integrity: sha512-B==}, dev: false}
+"""}
+    _, facts = recognize(tmp_path, files)
+    facts["workspace"] = [{"tool": "pnpm", "root": ".", "members": ["app"]}]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {site["group"]: row.get("version") for row in report["components"]
+            for site in row["evidence"] if site["kind"] == "declared"} == {
+                "dependencies": "1.2.0", "peerDependencies": None}
+
+
+def test_pnpm_importer_needs_a_real_site_and_a_release_from_mercury():
+    doc = npm_lock.pnpm_lock("""lockfileVersion: '6.0'
+importers:
+  ../other:
+    dependencies:
+      paint: {specifier: ^1, version: 1.3.0}
+  .:
+    dependencies:
+      paint: {specifier: ^1, version: 1.2.0}
+    optionalDependencies:
+      patched: {specifier: ^1, version: 1.3.0(patch_hash=abc)}
+      local: {specifier: ^1, version: 1.3.0}
+packages:
+  /paint@1.2.0: {}
+  /paint@1.3.0: {}
+  /patched@1.3.0(patch_hash=abc): {}
+  /local@1.3.0: {resolution: {directory: lib}}
+""")
+    documents = dict.fromkeys(["web", "other"], {"dependencies": {"paint": "^1"},
+                                                "optionalDependencies": {"patched": "^1", "local": "^1"}})
+    releases = [[name, "1.3.0", "dev"] for name in ("paint", "patched", "local")]
+    assert not list(npm_lock._pnpm_requests(doc, "@", "web", documents, releases))
+
+
 def test_private_alias_stays_private(real_stack, tmp_path, database):
     stack, facts = recognize(tmp_path, {"package.json": {"dependencies": {"alias": "npm:real@^1.0.0"}},
         "pnpm-lock.yaml": """lockfileVersion: '9.0'

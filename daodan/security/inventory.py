@@ -86,6 +86,9 @@ def _lock_answers(facts, members):
             continue
         releases = held.setdefault(places[0], defaultdict(set))
         held.update(dict.fromkeys(places, releases))
+        if "requests" in lock:
+            # A member's own pnpm file blocks inheritance even when its importer is stale.
+            continue
         for name, version, *_ in lock["packages"]:
             releases[ecosystems.key(eco, name)].add((lock["path"], version))
     for space in facts.get("workspace", ()):
@@ -167,6 +170,20 @@ def inventory(stack, facts, environment, gaps, references=()):
             members.update(dict.fromkeys(manifests, space["tool"]))
     installed, slots = defaultdict(list), defaultdict(list)
     selections = defaultdict(set)
+    pnpm = {PurePosixPath(lock["path"]).with_name("package.json").as_posix(): lock
+            for lock in [*lockfiles, *graphs] if PurePosixPath(lock["path"]).name == "pnpm-lock.yaml"
+            and (lock.get("packages") or "nodes" in lock)}
+
+    def pnpm_owns(manifest, owner):
+        """Only pnpm lets a member have its own lockfile. Its selections take precedence."""
+        return members.get(manifest, "pnpm") == "pnpm" and (owner == manifest or owner not in pnpm)
+
+    for manifest, lock in pnpm.items():
+        for edge in lock.get("requests", ()):
+            owner = edge["declared_in"]
+            if pnpm_owns(manifest, owner):
+                name, version, *_ = lock["packages"][edge["to"]]
+                selections[owner, edge["name"], edge["group"]].add((name, version))
     for lock in graphs:
         direct = defaultdict(list)
         manifest = PurePosixPath(lock["path"]).with_name("package.json").as_posix()
@@ -188,7 +205,7 @@ def inventory(stack, facts, environment, gaps, references=()):
                 edges = [*edges, {"group": "dev" if dev else "prod"} if whole else {}]
             for edge in edges:
                 owner = edge.get("declared_in")
-                if owner:
+                if owner and (lock["manager"] != "pnpm" or pnpm_owns(manifest, owner)):
                     slots[owner, edge["name"]].append({**node, "path": lock["path"]})
                 yield "npm", node["name"], node["version"], {
                     "kind": "locked", "path": lock["path"], "manager": lock["manager"], "key": node["key"],
