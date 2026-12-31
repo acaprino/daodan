@@ -23,8 +23,8 @@ import type { AnalyserJson, Declaration, HostGap, HostHint, Lockfile } from './t
 
 import './autoload.js';
 
-/** Releases written from all the lockfiles. One that does not fit is a gap, so that Daodan can still read the output. */
-const MAX_LOCKED = 100_000;
+/** The room of all the lockfiles in the output. One that does not fit is a gap, so that Daodan can still read the rest. */
+const LOCKFILE_ROOM = { packages: 100_000, bytes: 8 * 1024 * 1024 };
 
 // Typed explicitly: TypeScript only narrows after a `never` call such as program.error() on an annotated name.
 const program: Command = new Command();
@@ -350,7 +350,7 @@ program
       const hostGaps: HostGap[] = [];
       const hostHints: HostHint[] = [];
       const lockfiles: Lockfile[] = [];
-      let locked = 0;
+      const room = { ...LOCKFILE_ROOM };
       const res = await analyser({
         provider,
         declarations,
@@ -358,8 +358,13 @@ program
         onHostHint: options.evidenceOnly ? (hint) => hostHints.push(hint) : undefined,
         onLockfile: options.evidenceOnly
           ? (lockfile) => {
-              const fits = locked + lockfile.packages.length <= MAX_LOCKED;
-              if (fits) locked += lockfile.packages.length;
+              const { length } = lockfile.packages;
+              const bytes = Buffer.byteLength(JSON.stringify(lockfile));
+              const fits = length <= room.packages && bytes <= room.bytes;
+              if (fits) {
+                room.packages -= length;
+                room.bytes -= bytes;
+              }
               lockfiles.push(
                 fits ? lockfile : { path: lockfile.path, packages: [], reason: 'too-large' }
               );

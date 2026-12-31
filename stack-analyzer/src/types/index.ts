@@ -30,7 +30,7 @@ export interface HostGap {
   reason: 'invalid' | 'parser' | 'too-large' | 'unreadable';
 }
 
-/** What a file that records exact releases holds, as OSV-SCALIBR reads it. */
+/** What a file that records exact releases holds, as OSV-SCALIBR or, for yarn.lock, Yarn's own parser reads it. */
 export interface Lockfile {
   /** Path relative to the analysed project. */
   path: string;
@@ -38,7 +38,12 @@ export interface Lockfile {
   type?: string;
   /** Name and version, then the groups that need the package (`prod`, `dev`, `optional`) when the lockfile says them. */
   packages: [name: string, version: string, ...groups: string[]][];
-  /** Entries left out because they are no release of a registry: a repository, a folder, an address. */
+  /**
+   * The packages by where the lockfile takes them from: the scheme and the host of an address, `file:` for a folder, and
+   * nothing for those without either. Absent when no package has one.
+   */
+  origins?: Record<string, string[]>;
+  /** Entries left out: without an exact version, or from a repository, a folder or an address that `origins` would not say. */
   ignored?: number;
   /** Why packages are missing. */
   reason?: HostGap['reason'];

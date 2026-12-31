@@ -972,24 +972,41 @@ test('a lock pin never replaces a manifest constraint or becomes a declaration',
   expect(output?.declarations ?? []).toHaveLength(0);
 }, 20_000);
 
+/** A Gemfile.lock of this many packages, with names of this length. */
+function gems(count: number, length: number): string {
+  let text = 'GEM\n  remote: https://rubygems.org/\n  specs:\n';
+  for (let i = 0; i < count; i++) text += `    ${String(i).padStart(length, 'g')} (1.0)\n`;
+  return text;
+}
+
 test('writes the releases of the lockfiles with the evidence only, and a gap for one that does not fit', async () => {
-  const gems = Array.from({ length: 100_001 }, (_, at) => `    gem${at} (1.0)`).join('\n');
-  const files = {
-    'api/yarn.lock': '# yarn lockfile v1\n\n\n"react@^19.0.0":\n  version "19.3.1"\n',
-    'web/Gemfile.lock': `GEM\n  remote: https://rubygems.org/\n  specs:\n${gems}\n`,
-  };
-  const [evidence, whole] = await Promise.all([
-    runCli(files, ['--evidence-only']),
-    runCli(files, []),
+  const react = '# yarn lockfile v1\n\n\n"react@^19.0.0":\n  version "19.3.1"\n';
+  const read = { path: 'api/yarn.lock', type: 'npm', packages: [['react', '19.3.1']] };
+  const [many, long, whole] = await Promise.all([
+    runCli({ 'api/yarn.lock': react, 'web/Gemfile.lock': gems(100_000, 6) }, ['--evidence-only']),
+    runCli(
+      {
+        'api/yarn.lock': react,
+        'one/Gemfile.lock': gems(1000, 4000),
+        'three/Gemfile.lock': gems(1000, 4000),
+        'two/Gemfile.lock': gems(1000, 4000),
+      },
+      ['--evidence-only']
+    ),
+    runCli({ 'api/yarn.lock': react }, []),
   ]);
 
-  expect(evidence.code).toBe(0);
-  expect(evidence.output).toMatchObject({
-    lockfiles: expect.arrayContaining([
-      { path: 'api/yarn.lock', type: 'npm', packages: [['react', '19.3.1']] },
-      { path: 'web/Gemfile.lock', packages: [], reason: 'too-large' },
-    ]),
-  });
+  // Each one would fit by itself.
+  expect(many.output).toHaveProperty('lockfiles', [
+    read,
+    { path: 'web/Gemfile.lock', packages: [], reason: 'too-large' },
+  ]);
+  expect(long.output).toHaveProperty('lockfiles', [
+    read,
+    expect.objectContaining({ path: 'one/Gemfile.lock', type: 'gem' }),
+    expect.objectContaining({ path: 'three/Gemfile.lock', type: 'gem' }),
+    { path: 'two/Gemfile.lock', packages: [], reason: 'too-large' },
+  ]);
   expect(whole.code).toBe(0);
   expect(whole.output).not.toHaveProperty('lockfiles');
 }, 30_000);

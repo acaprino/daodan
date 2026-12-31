@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"slices"
@@ -29,7 +30,6 @@ import (
 	"github.com/google/osv-scalibr/extractor/filesystem/language/javascript/bunlock"
 	"github.com/google/osv-scalibr/extractor/filesystem/language/javascript/packagelockjson"
 	"github.com/google/osv-scalibr/extractor/filesystem/language/javascript/pnpmlock"
-	"github.com/google/osv-scalibr/extractor/filesystem/language/javascript/yarnlock"
 	"github.com/google/osv-scalibr/extractor/filesystem/language/julia/manifesttoml"
 	"github.com/google/osv-scalibr/extractor/filesystem/language/php/composerlock"
 	"github.com/google/osv-scalibr/extractor/filesystem/language/python/pdmlock"
@@ -49,9 +49,10 @@ import (
 )
 
 // The readers of the files that record the exact version of every package. SCALIBR reads mix.lock twice, for Elixir and
-// for Erlang, with the same code: one is enough.
+// for Erlang, with the same code: one is enough. Its reader of yarn.lock drops the address of each package, so
+// src/lockfiles.ts reads that file with Yarn's own parser.
 var constructors = []func(*cpb.PluginConfig) (filesystem.Extractor, error){
-	bunlock.New, packagelockjson.New, pnpmlock.New, yarnlock.New,
+	bunlock.New, packagelockjson.New, pnpmlock.New,
 	pdmlock.New, pipfilelock.New, poetrylock.New, pylock.New, uvlock.New,
 	cargolock.New, gemfilelock.New, composerlock.New, pubspec.New, mixlock.New, rebarlock.New,
 	packageresolved.New, podfilelock.New, packagesconfig.New, packageslockjson.New, paketlock.New,
@@ -66,10 +67,13 @@ const (
 
 // Lockfile is what one lockfile gave.
 type Lockfile struct {
-	Type     string     `json:"type,omitempty"`    // the type of its packages in a package URL
-	Packages [][]string `json:"packages"`          // the name, the version, then the groups the file gives the package
-	Ignored  int        `json:"ignored,omitempty"` // the entries that are no release of a registry
-	Failed   bool       `json:"failed,omitempty"`  // SCALIBR stopped. Its message can quote the file, so it goes no further
+	Type     string     `json:"type,omitempty"` // the type of its packages in a package URL
+	Packages [][]string `json:"packages"`       // the name, the version, then the groups the file gives the package
+	// A package and the address or the path it comes from, in the lockfiles that beside reads. An address can hold a
+	// credential: src/lockfiles.ts keeps its host alone.
+	Sources [][2]string `json:"sources,omitempty"`
+	Ignored int         `json:"ignored,omitempty"` // the entries left out of Packages
+	Failed  bool        `json:"failed,omitempty"`  // SCALIBR stopped. Its message can quote the file, so it goes no further
 }
 
 // Read gives the packages of a lockfile. SCALIBR chooses the reader by the file's name.
@@ -94,18 +98,25 @@ func Read(name string, text []byte) (lock Lockfile) {
 		found, err := reader.Extract(context.Background(), &filesystem.ScanInput{
 			FS: folder, Path: name, Info: info, Reader: bytes.NewReader(text),
 		})
-		said := beside(name, text)
-		for _, pkg := range found.Packages {
-			if !released(pkg) || said.elsewhere[[2]string{pkg.Name, pkg.Version}] {
-				lock.Ignored++
-				continue
+		var said extra
+		if err == nil && len(found.Packages) > 0 {
+			if said, err = beside(name, text); err != nil {
+				return lock // without its origin, a private package would pass for the public one of the same name
 			}
-			row := append([]string{pkg.Name, pkg.Version}, said.groups(name, pkg)...)
-			lock.Type, lock.Packages = pkg.PURLType, append(lock.Packages, row)
+		}
+		for _, pkg := range found.Packages {
+			switch {
+			case said.own[release{pkg.Name, pkg.Version}], strings.HasPrefix(pkg.Version, "workspace:"): // Bun's own
+			case !released(pkg):
+				lock.Ignored++
+			default:
+				row := append([]string{pkg.Name, pkg.Version}, said.groups(name, pkg)...)
+				lock.Type, lock.Packages = pkg.PURLType, append(lock.Packages, row)
+			}
 		}
 		slices.SortFunc(lock.Packages, slices.Compare[[]string]) // some come in the order of a Go map
 		lock.Packages = slices.CompactFunc(lock.Packages, slices.Equal[[]string])
-		lock.Failed = err != nil
+		lock.Sources, lock.Failed = said.sources, err != nil
 		return lock
 	}
 	return lock
@@ -113,77 +124,172 @@ func Read(name string, text []byte) (lock Lockfile) {
 
 // extra is what a lockfile says of its packages and SCALIBR does not pass on.
 type extra struct {
-	marked    bool                   // each package that production does not need carries its group
-	elsewhere map[[2]string]bool     // the packages of another registry, of a folder or of an address
-	pdm       map[[2]string][]string // the groups of the packages of pdm.lock: SCALIBR drops `default` beside `dev`
+	own     map[release]bool     // those of the project itself: their code is in it, and no registry has them
+	needs   map[release][]string // the groups, in the files where SCALIBR drops some
+	sources [][2]string          // a package and where it comes from
 }
 
-func beside(name string, text []byte) (said extra) {
+type release struct{ name, version string }
+
+type place struct{ URL, Path string }
+
+// entry is a package of Cargo.lock, pdm.lock, Pipfile.lock, poetry.lock, pylock.toml or uv.lock.
+type entry struct {
+	Name, Version  string
+	Groups         []string
+	Category       string // the group, before Poetry 1.5
+	Optional       bool
+	Source         any // an address in Cargo.lock, a table in poetry.lock and uv.lock
+	Git, URL, File string
+	Path, Index    string
+	Directory, VCS place
+	Archive, Sdist place
+	Wheels, Files  []place
+}
+
+// own tells a package of the project itself.
+func (pkg entry) own() bool {
+	source, _ := pkg.Source.(map[string]any)
+	return pkg.Directory.Path != "" || source["type"] == "directory" ||
+		source["directory"] != nil || source["editable"] != nil || source["virtual"] != nil
+}
+
+// address gives where a package comes from, or nothing when the lockfile does not say it.
+func (pkg entry) address() string {
+	if source, _ := pkg.Source.(string); source == cratesIO {
+		return "https://index.crates.io"
+	} else if _, address, ok := strings.Cut(source, "+"); ok {
+		return address
+	}
+	from := []string{pkg.Git, pkg.URL, pkg.File, pkg.Path, pkg.Directory.Path, pkg.VCS.URL, pkg.VCS.Path,
+		pkg.Archive.URL, pkg.Archive.Path, pkg.Index}
+	for _, file := range slices.Concat(pkg.Wheels, []place{pkg.Sdist}, pkg.Files) { // pip writes no index
+		from = append(from, file.URL, file.Path)
+	}
+	return cmp.Or(from...)
+}
+
+// beside reads a lockfile again, with the parser that SCALIBR uses, where SCALIBR drops a part of what it says.
+func beside(name string, text []byte) (said extra, err error) {
+	var lock struct{ Package, Packages []entry }
 	switch name {
-	case "composer.lock", "npm-shrinkwrap.json", "package-lock.json", "Pipfile.lock", "pnpm-lock.yaml":
-		said.marked = true
-	case "poetry.lock": // Poetry writes the groups since its version 2
-		said.marked = bytes.Contains(text, []byte("\ngroups = ["))
-	case "Cargo.lock", "pdm.lock":
-		var lock struct {
-			Packages []struct {
-				Name, Version, Source, Path, URL string
-				Groups                           []string
-			} `toml:"package"`
-		}
-		_ = toml.Unmarshal(text, &lock) // SCALIBR's reader, with the same parser, reports a file that is not TOML
-		said.elsewhere, said.pdm = map[[2]string]bool{}, map[[2]string][]string{}
-		for _, pkg := range lock.Packages {
-			key := [2]string{pkg.Name, pkg.Version}
-			if pkg.Path != "" || pkg.URL != "" || pkg.Source != "" && pkg.Source != cratesIO {
-				said.elsewhere[key] = true
-			}
-			for _, group := range pkg.Groups {
-				switch group {
-				case "default":
-					said.pdm[key] = append(said.pdm[key], production)
-				case "dev": // whether another group is an extra or for development, only pyproject.toml says
-					said.pdm[key] = append(said.pdm[key], group)
-				}
-			}
+	case "Cargo.lock", "pdm.lock", "poetry.lock", "uv.lock":
+		err = toml.Unmarshal(text, &lock)
+	case "Pipfile.lock":
+		lock.Packages, err = pipenv(text)
+	default:
+		if strings.HasPrefix(name, "pylock.") {
+			err = toml.Unmarshal(text, &lock)
 		}
 	}
-	return said
+	said = extra{own: map[release]bool{}, needs: map[release][]string{}}
+	for _, pkg := range slices.Concat(lock.Package, lock.Packages) {
+		at := release{pkg.Name, pkg.Version}
+		said.own[at] = said.own[at] || pkg.own()
+		said.needs[at] = append(said.needs[at], pkg.needs(name)...)
+		switch {
+		case name == "poetry.lock", name == "uv.lock", !named(pkg.Name): // Daodan reads the sources of these two by itself
+		case name == "Cargo.lock" && pkg.Source == nil: // a crate of the workspace, or of another folder
+			said.sources = append(said.sources, [2]string{pkg.Name, "file:"})
+		default:
+			said.sources = append(said.sources, [2]string{pkg.Name, pkg.address()})
+		}
+	}
+	slices.SortFunc(said.sources, func(a, b [2]string) int { return slices.Compare(a[:], b[:]) })
+	said.sources = slices.Compact(said.sources)
+	return said, err
+}
+
+// pipenv gives the packages of Pipfile.lock, by the category that asks for them. One that names no index comes from the
+// first source.
+func pipenv(text []byte) (found []entry, err error) {
+	var lock struct {
+		Meta struct {
+			Sources []struct{ Name, URL string }
+		} `json:"_meta"`
+		Default, Develop map[string]entry
+	}
+	err = json.Unmarshal(text, &lock)
+	indexes := map[string]string{}
+	for _, source := range slices.Backward(lock.Meta.Sources) {
+		indexes[source.Name], indexes[""] = source.URL, source.URL
+	}
+	for group, packages := range map[string]map[string]entry{"default": lock.Default, "develop": lock.Develop} {
+		for name, pkg := range packages {
+			pkg.Name, pkg.Version = name, strings.TrimPrefix(pkg.Version, "==")
+			pkg.Groups, pkg.Index = []string{group}, indexes[pkg.Index]
+			found = append(found, pkg)
+		}
+	}
+	return found, err
+}
+
+// What the groups of a lockfile are called here. Poetry's others keep their names. PDM's others are left out: whether one
+// is an extra or for development, only pyproject.toml says.
+var words = map[string]map[string]string{
+	"Pipfile.lock": {"default": production, "develop": "dev"},
+	"pdm.lock":     {"default": production, "dev": "dev"},
+	"poetry.lock":  {"main": production},
+}
+
+func (pkg entry) needs(name string) (found []string) {
+	for _, group := range append(pkg.Groups, pkg.Category) {
+		word := words[name][group]
+		if word == production && pkg.Optional {
+			word = "optional"
+		} else if word == "" && name == "poetry.lock" {
+			word = group
+		}
+		if word != "" {
+			found = append(found, word)
+		}
+	}
+	return found
 }
 
 // groups gives those that need a package, `prod` for production. None when the lockfile does not say it.
 func (said extra) groups(name string, pkg *extractor.Package) []string {
-	var found []string
-	if name == "pdm.lock" {
-		found = said.pdm[[2]string{pkg.Name, pkg.Version}]
-	} else if metadata, ok := pkg.Metadata.(osv.DepGroups); ok && name != "uv.lock" {
-		found = metadata.DepGroups() // in uv.lock SCALIBR takes the extras of the last package for the project's
-	}
-	if len(found) == 0 && said.marked {
-		return []string{production}
+	found := said.needs[release{pkg.Name, pkg.Version}]
+	metadata, ok := pkg.Metadata.(osv.DepGroups)
+	switch name {
+	case "pdm.lock", "uv.lock":
+		// SCALIBR takes PDM's other groups for extras, and the extras of the last package of uv.lock for the project's.
+	case "composer.lock", "npm-shrinkwrap.json", "package-lock.json", "pnpm-lock.yaml":
+		if ok {
+			found = metadata.DepGroups()
+		}
+		if len(found) == 0 { // these files mark each package that production does not need
+			found = []string{production}
+		}
+	default:
+		if ok && len(found) == 0 {
+			found = metadata.DepGroups()
+		}
 	}
 	return slices.Compact(slices.Sorted(slices.Values(found)))
 }
 
-// released tells a release of a registry. A package of a repository, of a folder or of an address is none, and the
-// place of its version or of its name can hold a credential.
+// released tells the packages to list from those to count: a package of a repository, of a folder or of an address, whose
+// version or name can hold a credential.
 func released(pkg *extractor.Package) bool {
-	if pkg.Name == "" || strings.Contains(pkg.Name, "://") || strings.LastIndex(pkg.Name, "@") > 0 {
-		return false
-	}
-	switch {
-	case pkg.Version == "" || strings.ContainsAny(pkg.Version, ":/@"):
-		return false
-	case pkg.Version == "0.0.0-use.local": // what Yarn writes for a package of the workspace
+	if !named(pkg.Name) || pkg.Version == "" || strings.ContainsAny(pkg.Version, ":/@") {
 		return false
 	}
 	switch pkg.PURLType {
 	case purl.TypeGit, purl.TypeGithub:
 		return false
+	case purl.TypeCargo, purl.TypePyPi: // listed with where it comes from, which decides what it is checked against
+		return true
 	case purl.TypeComposer, purl.TypeHex, purl.TypeJulia: // these lockfiles record a hash for a release too
 		return true
 	}
 	return pkg.SourceCode == nil || pkg.SourceCode.Commit == ""
+}
+
+// named tells the name of a package from an address, which can hold a credential, and from a folder of a computer.
+func named(name string) bool {
+	return name != "" && name[0] != '/' && strings.LastIndex(name, "@") <= 0 &&
+		!strings.Contains(name, "://") && !strings.ContainsAny(name, `?#\`)
 }
 
 // silent drops SCALIBR's messages, which quote the lines of a lockfile.

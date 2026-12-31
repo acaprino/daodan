@@ -15,8 +15,8 @@ import type { Lockfile } from './types/index.js';
 const commit = '0123456789abcdef0123456789abcdef01234567';
 const repository = 'https://user:canary@example.org/forked.git';
 
-// One lockfile of each kind, with what SCALIBR and `scalibr/main.go` give for it. Where the kind can hold one, an entry
-// that is no release of a registry too: it is counted in `ignored`, and its address is never written.
+// One lockfile of each kind, with what it gives. Where the kind can hold one, a package of a repository too: it is listed
+// with its origin, or counted in `ignored` where the kind does not give one. Its address is never written.
 const samples: ({ name: string; text: string } & Omit<Lockfile, 'path'>)[] = [
   {
     name: 'package-lock.json',
@@ -86,26 +86,114 @@ snapshots:
     ignored: 1,
   },
   {
+    name: 'pnpm-lock.yaml', // Since pnpm 11, the packages that pnpm itself needs come first, in a document of their own.
+    text: `---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      pnpm:
+        specifier: 11.0.0
+        version: 11.0.0
+
+packages:
+
+  pnpm@11.0.0:
+    resolution: {integrity: sha512-A==}
+
+snapshots:
+
+  pnpm@11.0.0: {}
+
+---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    devDependencies:
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.4
+
+packages:
+
+  vitest@3.2.4:
+    resolution: {integrity: sha512-A==}
+
+snapshots:
+
+  vitest@3.2.4: {}
+`,
+    type: 'npm',
+    packages: [['vitest', '3.2.4', 'dev']],
+  },
+  {
+    // An address can stand in the place of a name, and an offline mirror writes a file in the place of an address.
     name: 'yarn.lock',
     text: `# yarn lockfile v1
 
 
-"@babel/core@^7.0.0":
+"@babel/core@^7.0.0", "@babel/core@^7.1.0":
   version "7.28.0"
   resolved "https://registry.yarnpkg.com/@babel/core/-/core-7.28.0.tgz#0123"
 
 "forked@git+${repository}":
   version "1.0.0"
   resolved "git+${repository}#${commit}"
+
+"git+${repository}":
+  version "1.0.0"
+  resolved "git+${repository}#${commit}"
+
+"local@file:../local":
+  version "1.2.0"
+
+"lodash-3@npm:lodash@^3.0.0":
+  version "3.10.1"
+  resolved "https://canary@npm.example.org/lodash/-/lodash-3.10.1.tgz#0123"
+
+mirrored@latest:
+  version "1.4.0"
+  resolved mirrored-1.4.0.tgz#0123
+
+"ssh@git@github.com:acme/ssh.git":
+  version ""
+  resolved "git+ssh://git@github.com/acme/ssh.git#${commit}"
 `,
     type: 'npm',
-    packages: [['@babel/core', '7.28.0']],
-    ignored: 1,
+    packages: [
+      ['@babel/core', '7.28.0'],
+      ['forked', '1.0.0'],
+      ['local', '1.2.0'],
+      ['lodash', '3.10.1'],
+      ['mirrored', '1.4.0'],
+    ],
+    origins: {
+      '': ['mirrored'],
+      'file:': ['local'],
+      'https://example.org': ['forked'],
+      'https://npm.example.org': ['lodash'],
+      'https://registry.yarnpkg.com': ['@babel/core'],
+      'ssh://github.com': ['ssh'],
+    },
+    ignored: 2,
   },
   {
-    name: 'yarn.lock', // Yarn 2 and later. A package of the workspace has a version of its own.
+    // Yarn 2 and later. A package of the workspace is no release, and a patched one is listed without its patch. YAML
+    // asks for another form of the keys over 1024 characters.
+    name: 'yarn.lock',
     text: `__metadata:
   version: 8
+
+"@acme/private@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@acme/private@npm:1.0.0::__archiveUrl=https%3A%2F%2Fuser%3Acanary%40npm.example.org%2Fprivate-1.0.0.tgz"
+  languageName: node
+  linkType: hard
 
 "@acme/web@workspace:packages/web":
   version: 0.0.0-use.local
@@ -113,15 +201,50 @@ snapshots:
   languageName: unknown
   linkType: soft
 
-"react@npm:^19.0.0":
+"forked@${repository}":
+  version: 1.0.0
+  resolution: "forked@${repository}#commit=${commit}"
+  languageName: node
+  linkType: hard
+
+"local@file:../local::locator=shop%40workspace%3A.":
+  version: 1.2.0
+  resolution: "local@file:../local#../local::hash=0123&locator=shop%40workspace%3A."
+  languageName: node
+  linkType: hard
+
+? "${Array.from({ length: 100 }, (_, index) => `ms@npm:^2.0.${index}`).join(', ')}"
+: version: 2.1.3
+  resolution: "ms@npm:2.1.3"
+  languageName: node
+  linkType: hard
+
+"react-19@npm:react@^19.0.0, react@npm:latest":
   version: 19.3.1
   resolution: "react@npm:19.3.1"
   languageName: node
   linkType: hard
+
+"react@patch:react@npm%3A19.3.1#~/.yarn/patches/react.patch":
+  version: 19.3.1
+  resolution: "react@patch:react@npm%3A19.3.1#~/.yarn/patches/react.patch::version=19.3.1&hash=0123"
+  languageName: node
+  linkType: hard
 `,
     type: 'npm',
-    packages: [['react', '19.3.1']],
-    ignored: 1,
+    packages: [
+      ['@acme/private', '1.0.0'],
+      ['forked', '1.0.0'],
+      ['local', '1.2.0'],
+      ['ms', '2.1.3'],
+      ['react', '19.3.1'],
+    ],
+    origins: {
+      '': ['ms', 'react'],
+      'file:': ['local'],
+      'https://example.org': ['forked'],
+      'https://npm.example.org': ['@acme/private'],
+    },
   },
   {
     name: 'bun.lock',
@@ -136,10 +259,11 @@ snapshots:
 }`,
     type: 'npm',
     packages: [['express', '4.21.2']],
-    ignored: 2,
+    ignored: 1,
   },
   {
     // The project itself is in it, as a package. SCALIBR takes the extras of the last package for its own: no group.
+    // Daodan reads where the packages of this one and of poetry.lock come from by itself.
     name: 'uv.lock',
     text: `version = 1
 [[package]]
@@ -159,14 +283,31 @@ socks = [{ name = "app" }]
 `,
     type: 'pypi',
     packages: [
-      ['app', '0.1.0'],
+      ['forked', '1.0.0'],
       ['requests', '2.32.5'],
     ],
-    ignored: 1,
   },
   {
     name: 'poetry.lock',
     text: `[[package]]
+name = "forked"
+version = "1.0.0"
+optional = false
+groups = ["main"]
+[package.source]
+type = "git"
+url = "${repository}"
+reference = "main"
+resolved_reference = "${commit}"
+[[package]]
+name = "local"
+version = "1.2.0"
+optional = false
+groups = ["main"]
+[package.source]
+type = "directory"
+url = "../local"
+[[package]]
 name = "psycopg"
 version = "3.2.9"
 optional = true
@@ -184,15 +325,47 @@ groups = ["main", "dev"]
 `,
     type: 'pypi',
     packages: [
+      ['forked', '1.0.0', 'prod'],
       ['psycopg', '3.2.9', 'optional'],
       ['pytest', '8.4.2', 'dev'],
-      ['requests', '2.32.5', 'prod'],
+      ['requests', '2.32.5', 'dev', 'prod'],
+    ],
+  },
+  {
+    name: 'poetry.lock', // Before Poetry 1.5.
+    text: `[[package]]
+name = "pytest"
+version = "7.4.0"
+category = "dev"
+optional = false
+[[package]]
+name = "requests"
+version = "2.31.0"
+category = "main"
+optional = false
+[[package]]
+name = "rich"
+version = "13.4.2"
+category = "main"
+optional = true
+`,
+    type: 'pypi',
+    packages: [
+      ['pytest', '7.4.0', 'dev'],
+      ['requests', '2.31.0', 'prod'],
+      ['rich', '13.4.2', 'optional'],
     ],
   },
   {
     name: 'pdm.lock',
     // `lint` can be an extra or a group for development: only pyproject.toml says which.
     text: `[[package]]
+name = "forked"
+version = "1.0.0"
+git = "${repository}"
+revision = "${commit}"
+groups = ["default"]
+[[package]]
 name = "local"
 version = "1.0.0"
 path = "./local"
@@ -212,32 +385,86 @@ groups = ["lint"]
 `,
     type: 'pypi',
     packages: [
+      ['forked', '1.0.0', 'prod'],
+      ['local', '1.0.0', 'prod'],
       ['pytest', '8.4.2', 'dev'],
       ['requests', '2.32.5', 'dev', 'prod'],
       ['ruff', '0.14.0'],
     ],
-    ignored: 1,
+    origins: {
+      '': ['pytest', 'requests', 'ruff'],
+      'file:': ['local'],
+      'https://example.org': ['forked'],
+    },
   },
   {
     name: 'Pipfile.lock',
+    // A package without an index comes from the first source. One of a repository has no version.
     text: JSON.stringify({
-      default: { requests: { version: '==2.32.5' } },
+      _meta: {
+        sources: [
+          { name: 'pypi', url: 'https://pypi.org/simple' },
+          { name: 'acme', url: 'https://user:canary@pypi.example.org/simple' },
+        ],
+      },
+      default: {
+        forked: { git: repository, ref: commit },
+        private: { index: 'acme', version: '==1.0.0' },
+        requests: { index: 'pypi', version: '==2.32.5' },
+      },
       develop: { pytest: { version: '==8.4.2' }, requests: { version: '==2.32.5' } },
     }),
     type: 'pypi',
     packages: [
+      ['private', '1.0.0', 'prod'],
       ['pytest', '8.4.2', 'dev'],
-      ['requests', '2.32.5', 'prod'],
+      ['requests', '2.32.5', 'dev', 'prod'],
     ],
+    origins: {
+      'https://example.org': ['forked'],
+      'https://pypi.example.org': ['private'],
+      'https://pypi.org': ['pytest', 'requests'],
+    },
   },
   ...['pylock.toml', 'pylock.dev.toml'].map((name) => ({
     name,
-    text: 'lock-version = "1.0"\n[[packages]]\nname = "requests"\nversion = "2.32.5"\n',
+    text: `lock-version = "1.0"
+[[packages]]
+name = "archived"
+version = "1.0.0"
+archive = { url = "https://canary@files.example.org/archived.zip" }
+[[packages]]
+name = "forked"
+vcs = { type = "git", url = "${repository}", commit-id = "${commit}" }
+[[packages]]
+name = "local"
+directory = { path = "../local" }
+[[packages]]
+name = "private"
+version = "1.0.0"
+index = "https://user:canary@pypi.example.org/simple"
+[[packages]]
+name = "requests"
+version = "2.32.5"
+wheels = [{ url = "https://files.pythonhosted.org/packages/requests-2.32.5-py3-none-any.whl" }]
+`,
     type: 'pypi',
-    packages: [['requests', '2.32.5']] as Lockfile['packages'],
+    packages: [
+      ['archived', '1.0.0'],
+      ['private', '1.0.0'],
+      ['requests', '2.32.5'],
+    ] as Lockfile['packages'],
+    origins: {
+      'file:': ['local'],
+      'https://example.org': ['forked'],
+      'https://files.example.org': ['archived'],
+      'https://files.pythonhosted.org': ['requests'],
+      'https://pypi.example.org': ['private'],
+    },
+    ignored: 1,
   })),
   {
-    name: 'Cargo.lock', // The packages of the workspace have no `source`, and SCALIBR leaves them out.
+    name: 'Cargo.lock', // The packages of the workspace, and those of a folder, have no `source`.
     text: `[[package]]
 name = "app"
 version = "0.1.0"
@@ -255,8 +482,16 @@ version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 `,
     type: 'cargo',
-    packages: [['serde', '1.0.228']],
-    ignored: 2,
+    packages: [
+      ['forked', '1.0.0'],
+      ['private', '1.0.0'],
+      ['serde', '1.0.228'],
+    ],
+    origins: {
+      'file:': ['app'],
+      'https://example.org': ['forked', 'private'],
+      'https://index.crates.io': ['serde'],
+    },
   },
   ...['Gemfile.lock', 'gems.locked'].map((name) => ({
     name,
@@ -331,12 +566,14 @@ PLATFORMS
         { location: 'https://github.com/acme/branch.git', state: { branch: 'main' } },
         { location: 'https://github.com/apple/swift-nio.git', state: { version: '2.86.0' } },
         { location: 'https://canary@example.org/token.git', state: { version: '1.0.0' } },
+        { location: 'https://example.org/query.git?token=canary', state: { version: '1.0.0' } },
+        { location: '/Users/canary/local', state: { version: '1.0.0' } },
         { location: repository, state: { version: '1.0.0' } },
       ].map((pin) => ({ ...pin, state: { ...pin.state, revision: commit } })),
     }),
     type: 'swift',
     packages: [['github.com/apple/swift-nio', '2.86.0']],
-    ignored: 3,
+    ignored: 5,
   },
   {
     name: 'Podfile.lock',
@@ -470,6 +707,8 @@ test.each(samples)('reads $name as $type', async ({ name, text, ...lockfile }) =
 
   expect(found).toStrictEqual([{ path: name, ...lockfile }]);
   expect(JSON.stringify(found)).not.toContain('canary');
+  // Some editors put a byte order mark first.
+  expect(await read(fixture({ [name]: `\uFEFF${text}` }))).toStrictEqual(found);
 });
 
 test('has a sample for each file it selects', () => {
@@ -497,10 +736,11 @@ test('says which files it could not read, without their text, and reads the othe
   const depth = 100_000;
   const provider = fixture({
     'Cargo.lock': `[[package]\nname = "${repository}"`,
+    'Pipfile.lock': '{}',
     'mix.lock': samples.find(({ name }) => name === 'mix.lock')!.text,
     'poetry.lock': '',
     'uv.lock': `a = ${'['.repeat(depth)}${']'.repeat(depth)}`, // It ends the WebAssembly module.
-    'yarn.lock': '# yarn lockfile v1\n',
+    'yarn.lock': `"forked@${repository}"`,
   });
   const open = provider.open.bind(provider);
   vi.spyOn(provider, 'open').mockImplementation((file, maxBytes) =>
@@ -510,17 +750,64 @@ test('says which files it could not read, without their text, and reads the othe
 
   expect(found).toStrictEqual([
     { path: 'Cargo.lock', packages: [], reason: 'invalid' },
+    { path: 'Pipfile.lock', packages: [] },
     { path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']], ignored: 1 },
     { path: 'poetry.lock', packages: [], reason: 'unreadable' },
     { path: 'uv.lock', packages: [], reason: 'parser' },
-    { path: 'yarn.lock', packages: [] },
+    { path: 'yarn.lock', packages: [], reason: 'invalid' },
+  ]);
+});
+
+test('stops a reader that takes too much memory, and reads the next lockfile', async () => {
+  const start = performance.now();
+  const found = await read(
+    fixture({
+      'pdm.lock': `${'a.'.repeat(20_000)}a = 1`, // Without a limit, 4 GiB and most of a minute.
+      'mix.lock': samples.find(({ name }) => name === 'mix.lock')!.text,
+    })
+  );
+
+  expect(performance.now() - start).toBeLessThan(10_000);
+  expect(found).toStrictEqual([
+    { path: 'pdm.lock', packages: [], reason: 'parser' },
+    { path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']], ignored: 1 },
+  ]);
+}, 60_000);
+
+test('does not read a lockfile whose merge is not finished', async () => {
+  // SCALIBR's reader of this format would list both sides.
+  const merge = `GEM
+  remote: https://rubygems.org/
+  specs:
+<<<<<<< HEAD
+    rack (3.2.3)
+=======
+    rack (3.2.4)
+>>>>>>> feature
+`;
+
+  expect(await read(fixture({ 'Gemfile.lock': merge }))).toStrictEqual([
+    { path: 'Gemfile.lock', packages: [], reason: 'invalid' },
   ]);
 });
 
 test('does not read a lockfile larger than its limit', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'stack-analyser-lockfiles-'));
+  const lockfile = path.join(root, 'package-lock.json');
+  const padding = '\n'.repeat(MAX_LOCKFILE_BYTES);
   try {
-    await fs.writeFile(path.join(root, 'yarn.lock'), Buffer.alloc(MAX_LOCKFILE_BYTES + 1, '\n'));
+    await fs.writeFile(lockfile, `{"lockfileVersion":1}${padding}`);
+
+    expect(await read(new FSProvider({ path: root }))).toStrictEqual([
+      { path: 'package-lock.json', packages: [], reason: 'too-large' },
+    ]);
+
+    // Daodan reads this one by itself, with a limit of its own.
+    await fs.writeFile(lockfile, `{"lockfileVersion":3,"packages":{}}${padding}`);
+
+    expect(await read(new FSProvider({ path: root }))).toStrictEqual([]);
+
+    await fs.rename(lockfile, path.join(root, 'yarn.lock'));
 
     expect(await read(new FSProvider({ path: root }))).toStrictEqual([
       { path: 'yarn.lock', packages: [], reason: 'too-large' },
