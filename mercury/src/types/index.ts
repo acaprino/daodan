@@ -43,9 +43,13 @@ export interface Lockfile {
    * nothing for those without either. Absent when no package has one.
    */
   origins?: Record<string, string[]>;
-  /** Indices into packages, local to this file. No descriptor, source URL or manifest code crosses the boundary. */
+  /** Local indices into packages followed by uv extras. No descriptor or source URL crosses the boundary. */
   edges?: [number, number][];
   roots?: [number, string][];
+  /** An unresolved marker makes the target's group uncertain even if reached through a selected extra. */
+  conditional?: [number, number][];
+  /** Whether each extra's dependencies could be linked. Unselected extras do not affect completeness. */
+  extraComplete?: boolean[];
   partial?: boolean;
   /** Entries left out: without an exact version, or from a repository, a folder or an address that `origins` would not say. */
   ignored?: number;

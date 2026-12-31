@@ -486,6 +486,66 @@ dependencies = [{ name = "common" }, { name = "leaf", version = "2" }]
     assert ("shop", "1") not in rows
 
 
+def test_uv_extra_belongs_to_the_requesting_path(real_stack, tmp_path, database):
+    lock = """version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "api" }, { name = "storage", extra = ["export"] }]
+[package.dev-dependencies]
+test = [{ name = "api", extra = ["debug"] }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "base" }]
+[package.optional-dependencies]
+debug = [{ name = "storage", extra = ["trace"] }]
+unused = [{ name = "unused" }]
+[[package]]
+name = "storage"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+export = [{ name = "writer" }, { name = "common" }]
+trace = [{ name = "logger" }, { name = "common" }, { name = "api", extra = ["debug"] }]
+""" + "".join(f'[[package]]\nname = "{name}"\nversion = "1"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for name in ("base", "writer", "logger", "common", "unused"))
+    rows, _ = locked_report(tmp_path, {"uv.lock": lock}, database)
+    assert {name: row.get("scope") for (name, _), row in rows.items()} == {
+        "api": ["runtime", "dev"], "storage": ["runtime", "dev"], "base": ["runtime", "dev"],
+        "common": ["runtime", "dev"], "writer": ["runtime"], "logger": ["dev"], "unused": None}
+
+
+def test_uv_local_extra_needs_an_explicit_unconditional_path(real_stack, tmp_path, database):
+    lock = """version = 1
+[manifest]
+members = ["shop", "tools"]
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "tools", extra = ["pdf"], marker = "sys_platform == 'win32'" }]
+[package.dev-dependencies]
+test = [{ name = "tools", extra = ["pdf", "preview"] }]
+[[package]]
+name = "tools"
+version = "1"
+source = { editable = "tools" }
+[package.optional-dependencies]
+pdf = [{ name = "platform" }]
+preview = [{ name = "render", version = "2" }]
+unused = [{ name = "render", version = "1" }]
+""" + "".join(f'[[package]]\nname = "{name}"\nversion = "{v}"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for name, v in [("platform", "1"), ("render", "1"), ("render", "2")])
+    rows, _ = locked_report(tmp_path, {"uv.lock": lock}, database)
+    assert rows["render", "2"]["scope"] == ["dev"]
+    assert "scope" not in rows["render", "1"]
+    assert "scope" not in rows["platform", "1"]
+    assert len(rows) == 3
+
+
 def test_cargo_local_owners_do_not_mix_releases(real_stack, tmp_path, database):
     files = {"Cargo.toml": '[workspace]\nmembers = ["shop", "test"]\n',
              "shop/Cargo.toml": '[package]\nname="shop"\nversion="1.0.0"\n[dependencies]\napi="1"\n',

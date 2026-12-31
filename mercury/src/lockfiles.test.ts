@@ -240,6 +240,7 @@ source = { registry = "https://pypi.org/simple" }
 socks = [{ name = "app" }]
 `,
     type: 'pypi',
+    extraComplete: [true],
     packages: [
       ['forked', '1.0.0'],
       ['requests', '2.32.5'],
@@ -947,6 +948,44 @@ source = { registry = "https://pypi.org/simple" }
       ],
     },
   ]);
+});
+
+test('uv extras have separate targets, even when only development requests the extra', async () => {
+  const uv = `version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "api" }]
+[package.dev-dependencies]
+test = [{ name = "api", extra = ["trace"] }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+trace = [{ name = "log" }, { name = "win", marker = "sys_platform == 'win32'" }]
+unused = [{ name = "missing" }]
+[[package]]
+name = "log"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[[package]]
+name = "win"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+`;
+  const [lock] = await read(fixture({ 'uv.lock': uv }));
+  expect(lock.packages).toHaveLength(3);
+  expect(lock.roots).toStrictEqual([
+    [0, 'dev'],
+    [0, 'prod'],
+    [3, 'dev'],
+  ]);
+  expect(lock.extraComplete).toStrictEqual([true, false]);
+  expect(lock.edges).toStrictEqual([[3, 1]]);
+  expect(lock.conditional).toStrictEqual([[3, 2]]);
+  expect(lock.partial).toBeUndefined();
 });
 
 test('a dependency between local members leaves the external graph complete', async () => {
