@@ -108,6 +108,9 @@ async function main(workdir) {
   for (const { file, source } of Object.values(literals)) await writeFile(join(sample, file), source);
   await writeFile(join(sample, 'canary.mjs'), 'process.exit(92); const u = "https://api.telegram.org/";');
   await writeFile(join(sample, 'dynamic.mjs'), 'const u = `https://${TELEGRAM_HOST}/?dynamic-canary`;');
+  // A lockfile that is Elixir: a reader that ran it would leave the file `executed`.
+  const release = '"phoenix": {:hex, :phoenix, "1.8.1", "0123", [:mix], [], "hexpm", "4567"}';
+  await writeFile(join(sample, 'mix.lock'), `%{\n  ${release},\n  "mark": File.write!("executed", ""),\n}\n`);
   await runCli([sample, '--evidence-only', '--output', 'mentions.json']);
   const findings = await readJson(join(unpacked, 'mentions.json'), 'host mentions');
   if (!findings.hostHints?.some(h => h.path === 'dynamic.mjs' && h.line === 1 && h.basis === 'variable' &&
@@ -117,15 +120,20 @@ async function main(workdir) {
   if (findings.hostGaps.length || !findings.mentions.some(m => m.path === 'canary.mjs') || Object.values(literals).some(({ file }) =>
     !findings.mentions.some(m => m.path === file && m.line === 2 && m.tech === 'telegram' && m.host === 'api.telegram.org')
   )) throw new Error('Missing host grammar or site in the standalone package');
+  const locked = JSON.stringify([{ path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']] }]);
+  if (JSON.stringify(findings.lockfiles) !== locked || (await exists(join(unpacked, 'executed'))) || (await exists(join(sample, 'executed'))))
+    throw new Error(`Expected the releases of mix.lock, read and not run: ${JSON.stringify(findings.lockfiles)}`);
 
   // Missing runtime assets must surface as safe gaps, with other evidence intact.
-  const wasm = join(unpacked, 'package/node_modules/@lumis-sh/wasm-python/tree-sitter-python.wasm');
-  await rename(wasm, wasm + '.held');
+  const assets = ['node_modules/@lumis-sh/wasm-python/tree-sitter-python.wasm', 'scalibr/readers.wasm.gz'];
+  for (const asset of assets) await rename(join(unpacked, 'package', asset), join(unpacked, 'package', asset + '.held'));
   await runCli([sample, '--evidence-only', '--output', 'missing.json']);
-  await rename(wasm + '.held', wasm);
-  const partial = await readJson(join(unpacked, 'missing.json'), 'missing grammar');
+  for (const asset of assets) await rename(join(unpacked, 'package', asset + '.held'), join(unpacked, 'package', asset));
+  const partial = await readJson(join(unpacked, 'missing.json'), 'missing grammar and readers');
   if (!partial.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
       !partial.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');
+  if (JSON.stringify(partial.lockfiles) !== JSON.stringify([{ path: 'mix.lock', packages: [], reason: 'parser' }]))
+    throw new Error('Expected the lockfile as a gap without its readers');
 
   // A perimeter that skips nothing and ignores nothing: the file is read and accepted, and the analysis still ends.
   await writeFile(join(unpacked, 'perimeter.json'), JSON.stringify({ skipDirs: [], ignore: [] }));

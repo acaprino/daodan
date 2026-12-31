@@ -51,7 +51,7 @@ from daodan.core import build_units, confinement, python_manifests
 from daodan.core.premap import poetry, uv
 from daodan.core.premap.origins import EVERY, LOCAL, PYPI, disk_text, registries, requirement, source, stated
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v20", "reader"  # v20: the packages of each origin
+NAME, VERSION, RANK = "python-build", "daodan/premap/v21", "reader"  # v21: a lockfile without its pyproject.toml
 PROJECT_FILES = {"python": "pyproject.toml", "setuptools": ("setup.cfg", "setup.py"), "hatch": "hatch.toml",
                  "pipenv": "Pipfile", "uv": "uv.lock", "poetry": "poetry.lock"}
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
@@ -370,7 +370,8 @@ def run(context: FactContext) -> FactResult | None:
         above = [projects[folder] for path in PurePosixPath(root).parents if (folder := path.as_posix()) in projects]
         pairs[root].extend(_origins(data, above[::-1]))
     for name, tool in (("uv.lock", uv), ("poetry.lock", poetry)):
-        for root in sorted({*python_manifests.uv_roots(inventory), *projects}):
+        # The snapshot can lack the lockfile of a project, and hold one whose pyproject.toml it lacks or cannot read.
+        for root in sorted({*projects, *(str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name == name)}):
             lock = _join(root, name)
             try:
                 if (text := disk_text(context, lock)) is not None:

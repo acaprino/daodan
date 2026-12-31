@@ -2,6 +2,8 @@
 from collections import Counter
 import json
 
+import pytest
+
 from daodan.core import modules, premap, snapshot, technologies, versions
 from daodan.security.inventory import inventory
 
@@ -64,6 +66,26 @@ def test_workspace_lock_selections_keep_the_requesting_modules(tmp_path):
                 for lib in unit.get("installed_libraries", [])} == {"apps/a": 456, "apps/b": 123}
     installations[0]["installed"][0]["version"] = "1.3.0"
     assert technologies.ensure(manifest, facts=facts)["inputs_digest"] != result["inputs_digest"]
+
+
+def test_the_lockfile_of_a_workspace_answers_the_requests_of_a_member_s_module(tmp_path):
+    """npm puts the package at the root, and `workspace = true` leaves its version to the Cargo.toml there."""
+    manifest = project(tmp_path, {"app/package.json": "{}", "app/main.js": "export default 1;", "app/Cargo.toml": "[package]\n"})
+    facts = premap.write(manifest, (premap.npm_lock,))
+    facts.update(
+        units=[{"kind": kind, "root": "app", "name": kind, "manifest": f"app/{file}", "sources": ["fixture@1"]}
+               for kind, file in (("npm-package", "package.json"), ("cargo-crate", "Cargo.toml"))],
+        workspace=[{"root": ".", "tool": tool, "members": ["app"]} for tool in ("npm", "cargo")],
+        packages=[{"ecosystem": "npm", "name": "demo", "version": "^1", "declared_in": "app/package.json"},
+                  {"ecosystem": "crates", "name": "demo", "inherited": True, "declared_in": "app/Cargo.toml"}],
+        node_declarations=[{"root": ".", "locked": [
+            {"name": "demo", "version": "1.1.0", "path": "package-lock.json", "location": "node_modules/demo"}]}],
+        lockfiles=[{"path": "Cargo.lock", "ecosystem": "crates", "packages": [["demo", "1.2.0"]]}])
+    modules.sync_with_premap(manifest, facts)
+    result = technologies.ensure(manifest, facts=facts)
+    assert {(eco, version, site["requirement"], bool(site["module"])) for eco, _, version, site
+            in inventory(result, facts, {}, Counter()) if site["kind"] == "declared"} == {
+        ("npm", "1.1.0", "^1", True), ("crates", "1.2.0", "*", True)}
 
 
 def test_lock_gaps_withhold_private_values_and_report_missing_versions():
@@ -450,10 +472,24 @@ def test_workspace_skips_missing_member_with_partial_gap_and_upgrades_pnpm_root_
     assert "npm" in root_mod["ecosystems"]
 
 
-def test_npm_lock_v1_emits_lock_format_unsupported_and_tracks_stack_inputs(tmp_path):
-    from daodan.core.premap import npm_lock, stack_packages
+@pytest.mark.parametrize("marks,groups", [
+    ({}, ["prod"]), ({"peer": True}, ["prod"]), ({"dev": True}, ["dev"]), ({"optional": True}, ["optional"]),
+    ({"dev": True, "optional": True}, ["dev"]),  # an optional dependency of one for development
+    ({"devOptional": True}, ["dev", "optional"])])
+def test_npm_marks_every_locked_package_that_production_does_not_need(marks, groups, tmp_path):
+    manifest = project(tmp_path, {"package.json": '{"name":"shop"}\n', "package-lock.json": json.dumps(
+        {"lockfileVersion": 3, "packages": {"node_modules/demo": {"version": "1.0.0", **marks}}})})
+    [shop] = premap.write(manifest, sources=(premap.npm_lock,))["node_declarations"]
+    assert [row["groups"] for row in shop["locked"]] == [groups]
 
-    assert npm_lock.stack_inputs is stack_packages.stack_inputs
+
+def test_npm_lock_v1_emits_lock_format_unsupported_and_tracks_stack_inputs(tmp_path):
+    from daodan.core import stack_analyser
+    from daodan.core.premap import npm_lock
+
+    stack = {"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"]}
+    read = {"path": "package-lock.json", "ecosystem": "npm", "packages": [["lodash", "4.17.21"]]}
+    assert npm_lock.stack_inputs(stack) != npm_lock.stack_inputs({**stack, "lockfiles": [read]})
     manifest = project(tmp_path, {
         "package.json": '{"name":"legacy","dependencies":{"lodash":"^4.17.21"}}\n',
         "package-lock.json": json.dumps({"name": "legacy", "lockfileVersion": 1,

@@ -27,10 +27,12 @@ with Daodan's own Node.js runtime in a temporary working directory outside the a
 
 The recognizer reports what each manifest **declares**. For example, `^3.2.0` is a request that several releases
 can satisfy. Daodan records the release a resolver selected and the release observed in an installation separately.
+The exact releases of the [lockfiles](#lockfiles) come from its own readers and from [OSV-SCALIBR](https://github.com/google/osv-scalibr)'s.
 The shared [version engine](../daodan/core/versions.py) interprets constraints and compares releases by ecosystem.
 
 For changes, see [Contributing](./CONTRIBUTING.md) and
-[Updating the stack recognizer from Specfy](../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
+[Updating the stack recognizer from Specfy](../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy) or
+[the lockfile readers from OSV-SCALIBR](../docs/upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
 
 ## Python UI toolkits, frameworks and component libraries
 
@@ -107,7 +109,7 @@ own declaration and its line from the TOML grammar. An inherited package is name
 table (the one `package.workspace` names, or the nearest ancestor); where that table is out of reach it keeps its key
 as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
 `composer-*-api`) are not declared, as Composer installs none of them. Flattening keeps the original manifest paths.
-Lockfile pins stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
+The lockfile pins that this module's own readers know stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools
 
@@ -151,6 +153,41 @@ Optional root `hostHints` contains only `{tech, host, path, line, basis}`. A sim
 interpolation can suggest a single catalogue pair through the fixed DNS suffix (`domain`) or the existing
 environment rules (`variable`). The identifier and the rest of the URL stay local. The host is a possible
 completion only. It never enters `mentions`, technologies or evidence.
+
+### Lockfiles
+
+Mercury's own readers give the releases of npm 7 and later (`npmLocks`), `pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`
+(`nodeLocks`). `--evidence-only` also writes `lockfiles` on the root, one row for each other lockfile the scan meets and
+for each one that those readers refuse:
+
+```json
+{
+  "path": "Pipfile.lock",
+  "type": "pypi",
+  "packages": [["pytest", "8.4.2", "dev"], ["requests", "2.32.5", "dev", "prod"], ["shop-ui", "2.1.0", "prod"]],
+  "origins": { "https://pypi.org": ["pytest", "requests"], "https://pypi.shop.example": ["shop-ui"] }
+}
+```
+
+- `type` is the one of a [package URL](https://github.com/package-url/purl-spec).
+- `packages` has the name, the version and the groups that need each package, when the format says them.
+- `origins` has the packages of each place: the scheme and the host of an address, `file:` for a folder, and an empty
+  name for those whose place the file does not say. The rest of an address can hold a credential, so it is never written.
+  An address that is only a variable, such as `$PIP_INDEX_URL`, is `file:` too: the file does not say its host. Only
+  `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` have `origins`. Daodan reads those of npm,
+  pnpm, Bun, uv and Poetry by itself.
+- `ignored` counts the entries that the reader gives and that are not in `packages`, such as one without an exact version.
+  The project's own packages are neither listed nor counted, and nothing counts what the reader passes over.
+- `reason` says why packages are missing. `invalid` is a file that its reader refuses, or with the marks of an unfinished
+  merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one over 4 MiB (1 MiB
+  for `Pipfile.lock`), or one that would bring the scan over 100,000 packages or 8 MiB of output. It is left out whole,
+  and the next ones are read. `unreadable` is one that cannot be opened. A file that no reader can read and that
+  Mercury's own refused has no row: its gap is in `readerGaps`.
+
+The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0), compiled to WebAssembly from
+[`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go
+modules in them are in `scalibr/LICENSES.txt` of the package. See the
+[formats and limits](../docs/upstream-gaps.md#lockfile-readers).
 
 ### Choosing which folders are skipped
 

@@ -11,7 +11,9 @@ from daodan.core import ecosystems, python_manifests
 
 EVERY = "*"  # in `package_origins`, every package that no other key names: a registry a configuration sets
 LOCKED = "=="  # in `package_origins`, every package that no other key names: a lockfile takes it from the public registry
-UNSAID = "?"  # in `package_origins`, a package that such a lockfile holds without its registry: the settings say it
+# In `package_origins`, a package that a lockfile holds without its registry, beside some of the public one or where the
+# settings always say it. Another lockfile of the folder answers for it only when it holds the package too.
+UNSAID = "?"
 PYPI = "https://pypi.org"
 LOCAL = "file:"  # in `package_origins`, a package taken from a path: no registry gives it
 CRATES_INDEX = "https://github.com/rust-lang/crates.io-index"  # what Cargo calls crates.io, whatever protocol it uses

@@ -309,13 +309,25 @@ def test_explicit_generated_and_documentation_flags_still_apply_to_bundled_files
     assert set(stack_recognition._left_out(header)) == {"vendor/generated.js", "vendor/manual.css"}
 
 
+def test_a_generated_lockfile_alone_in_its_folder_is_still_evidence(tmp_path):
+    """The mark on the file folds it in a diff. The one on the folder says that nothing in it is the project's own."""
+    from daodan.core import file_inventory, stack_recognition
+
+    project = git(files(tmp_path / "source", {
+        ".gitattributes": "*.lock linguist-generated\ngen/** linguist-generated\n", "app.py": "x = 1\n",
+        "locks/poetry.lock": "version = 1\n", "gen/poetry.lock": "version = 1\n", "gen/client.py": "x = 1\n"}))
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert stack_recognition._left_out(header) == ("gen/",)
+
+
 def test_documentation_build_inputs_reach_the_scanner_and_security(tmp_path, monkeypatch):
     from daodan.core import file_inventory, stack_analyser, stack_recognition
     from daodan.security.inventory import inventory
 
     manifests = {"docs/requirements.txt": "mkdocs==1.6.1\n",
                  "docs/pyproject.toml": '[project]\ndependencies = ["mkdocs-material"]\n',
-                 "docs/uv.lock": "version = 1\n"}
+                 **dict.fromkeys(("docs/uv.lock", "docs/poetry.lock", "docs/pdm.lock", "docs/pylock.toml",
+                                  "docs/pylock.site.toml"), "version = 1\n")}
     project = git(files(tmp_path / "source", {
         **manifests, ".gitattributes": "docs/requirements-dev.txt linguist-documentation\n"
                                       "docs/requirements-build.txt linguist-generated\n",

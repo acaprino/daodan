@@ -35,6 +35,7 @@ REGISTRY = {
     "jsr": Ecosystem(),
     "pub": Ecosystem(aliases=("melos",)),
     "swiftpm": Ecosystem(aliases=("swift",)),
+    "cocoapods": Ecosystem(),
     "hex": Ecosystem(aliases=("mix",)),
     "hackage": Ecosystem(aliases=("cabal",)),
     "julia": Ecosystem(),

@@ -21,9 +21,12 @@ import { readerInputs } from './readerInputs.js';
 import { registeredRules } from './register.js';
 import { npmAlias } from './rules/spec/nodejs/component.js';
 
-import type { AnalyserJson, Declaration, HostGap, HostHint } from './types/index.js';
+import type { AnalyserJson, Declaration, HostGap, HostHint, Lockfile } from './types/index.js';
 
 import './autoload.js';
+
+/** The room of all the lockfiles in the output. One that does not fit is a gap, so that Daodan can still read the rest. */
+const LOCKFILE_ROOM = { packages: 100_000, bytes: 8 * 1024 * 1024 };
 
 // Typed explicitly: TypeScript only narrows after a `never` call such as program.error() on an annotated name.
 const program: Command = new Command();
@@ -153,7 +156,11 @@ program
   )
   .option('-o, --output <FILENAME>', 'output json to a file', 'output.json')
   .option('--flat', 'flatten the output', false)
-  .option('--evidence-only', 'write evidence, declarations, host mentions and gaps only', false)
+  .option(
+    '--evidence-only',
+    'write evidence, declarations, host mentions, gaps and the releases of the lockfiles only',
+    false
+  )
   .option(
     '--declarations <FILE>',
     'JSON file with an array of declarations that other tools already read'
@@ -356,6 +363,8 @@ program
       });
       const hostGaps: HostGap[] = [];
       const hostHints: HostHint[] = [];
+      const lockfiles: Lockfile[] = [];
+      const room = { ...LOCKFILE_ROOM };
       const inventory = options.evidenceOnly ? new Inventory() : undefined;
       const res = await analyser({
         inventory,
@@ -363,6 +372,20 @@ program
         declarations,
         onHostGap: (gap) => hostGaps.push(gap),
         onHostHint: options.evidenceOnly ? (hint) => hostHints.push(hint) : undefined,
+        onLockfile: options.evidenceOnly
+          ? (lockfile) => {
+              const { length } = lockfile.packages;
+              const bytes = Buffer.byteLength(JSON.stringify(lockfile));
+              const fits = length <= room.packages && bytes <= room.bytes;
+              if (fits) {
+                room.packages -= length;
+                room.bytes -= bytes;
+              }
+              lockfiles.push(
+                fits ? lockfile : { path: lockfile.path, packages: [], reason: 'too-large' }
+              );
+            }
+          : undefined,
       }).catch((err: unknown) =>
         fail('Analysis failed while reading project data:', inputError(err))
       );
@@ -380,6 +403,7 @@ program
                 hostGaps,
                 ...inventory,
                 ...(hostHints.length > 0 && { hostHints }),
+                ...(lockfiles.length > 0 && { lockfiles }),
               })
             : JSON.stringify(json, undefined, 2)
         );

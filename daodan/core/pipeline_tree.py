@@ -144,10 +144,10 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "Mercury", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Mercury con il Node di Daodan", "Riconosce le tecnologie e distingue le dipendenze dichiarate dalle versioni selezionate nei lockfile. Non esegue il progetto.", all=True)
+    row("s3", "p3", "Mercury", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Mercury con il Node di Daodan", "Riconosce le tecnologie e distingue le dipendenze dichiarate dalle versioni selezionate nei lockfile, anche con i lettori di OSV-SCALIBR. Non esegue il progetto.", all=True)
 
     # 4 moduli (find_modules)
-    row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")
+    row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce alle altre fonti le dichiarazioni e le versioni dei lockfile già raccolte, con file, vincoli, gruppi e condizioni.", all=True, declared="stack-analyser")
     row("s4", "p4", "lettori dei manifest", "build_units.py, module_derive.py, premap/module_graph.py", "lettore", "host", "Parser dei formati, Tree-sitter, packaging e poetry-core", "Una lettura dei manifest conserva vincoli, gruppi e posizioni. Le unità npm, Cargo, Go, Maven e .NET richiedono il modello nel container. Se manca, resta la causa.", all=True, declared="modules.py")
     B = [("python-build", "python_build.py", "lettore", "host", "File di configurazione della build Python", "Le cartelle dei pacchetti e gli script di avvio che la build dichiara.", ["python"]),
          ("requirements", "requirements.py", "lettore", "host", "File requirements, letti come li legge pip", "I pacchetti dichiarati.", ["python"]),

@@ -33,6 +33,19 @@ node benchmarks/replay-declarations.mjs ../stack-analyser-upstream . ../daodan/b
 
 The report counts each expected product name once per project and facet. It compares both IDs and display names, with the same explicit spelling equivalences on both sides. It also lists every emitted ID, gained and lost names, and outstanding labels per project. This measurement isolates package rules. Whole-project traversal, manifest extraction, files, source references, URLs and module ownership require a separate analyser run.
 
+## Node's WASI functions
+
+`src/lockfiles.ts` gives its WebAssembly module functions of its own, which call the ones of `node:wasi`. This script shows
+why: a small module calls Node's function, first as it is and then through one of ours, while the memory is full.
+
+```sh
+node benchmarks/node-wasi-crash.mjs
+```
+
+On Node 22.23.4 the first way ends with `SIGSEGV` and the second with `exit 0`. On Node 24.24.0 both end with `exit 0`
+(31 December 2026, a cloud session on Linux). The script exits with 1 when the second way fails too. Run it again when the
+Node that Daodan pins changes.
+
 ## GitHub review
 
 The `github-review-*` scripts compare two built packages on pinned public repositories. They read files and

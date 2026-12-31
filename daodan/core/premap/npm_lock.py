@@ -17,7 +17,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v18", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v19", "reader"
 
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -32,8 +32,8 @@ GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bi
 
 
 def stack_inputs(stack: dict) -> list:
-    """The Mercury scan supplies registry aliases and npm slots for this exact snapshot."""
-    return [stack.get("package_source"), stack_packages.declarations(stack), _selections(stack)]
+    """The Mercury scan supplies registry aliases, npm slots and the packages of the lockfiles for this exact snapshot."""
+    return [stack.get("package_source"), stack_packages.declarations(stack), _selections(stack), stack_packages.lockfiles(stack)]
 
 
 def _selections(stack):
@@ -182,7 +182,9 @@ def _first_format(dependencies):
     tables = [_table(dependencies)]
     for table in tables:  # it grows with the packages inside each package
         for name, entry in ((name, _table(entry)) for name, entry in table.items()):
-            text = entry.get("resolved") or entry.get("version")
+            if is_alias(version := entry.get("version")):
+                name = _identity(version.partition(":")[2])
+            text = entry.get("resolved") or version
             yield (None if entry.get("bundled") else name,
                    _written(text) if ":" in str(text) and not is_alias(text) else None)
             tables.append(_table(entry.get("dependencies")))
@@ -203,14 +205,16 @@ def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[
             if isinstance(table, dict)]
 
 
-def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
+def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside) -> list[tuple[str, str | None]]:
     """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
-    give for it."""
+    give for it. Another lockfile holds the packages of `beside` and can leave out where they come from: npm's says it
+    for those that it holds too."""
     packages = _table(lock.get("packages"))
-    npm = whole("npm", [(None if entry.get("inBundle") or "node_modules/" not in location
-                         else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
-                        for location, entry in ((location, _table(entry)) for location, entry in packages.items())]
-                or list(_first_format(lock.get("dependencies"))))
+    npm = [(None if entry.get("inBundle") or "node_modules/" not in location
+            else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
+           for location, entry in ((location, _table(entry)) for location, entry in packages.items())
+           ] or list(_first_format(lock.get("dependencies")))
+    npm = [*whole("npm", npm), *((name, url) for name, url in npm if isinstance(name, str) and name in beside)]
     urls = []
     pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, pnpm_lock)
     if pnpm:
@@ -252,6 +256,14 @@ def effective_locks(files):
         if path.name == "npm-shrinkwrap.json" or (path.name == "package-lock.json" and root not in locks):
             locks[root] = rel
     return locks
+
+
+def _groups(entry) -> list[str]:
+    """What needs a package of npm's lockfile. npm marks what only development or only an optional dependency needs, and
+    `devOptional` when both do. With `dev`, `optional` is of a package that only development asks for."""
+    marks = ["dev"] if entry.get("dev") else [group for group in ("dev", "optional")
+                                              if entry.get("devOptional") or entry.get(group)]
+    return marks or ["prod"]
 
 
 def locked(packages, path, *, public_only=False):
@@ -325,17 +337,30 @@ def run(context: FactContext) -> FactResult | None:
 
     inventory = context.inventory
     documents, unread = package_documents(context)
-    if not documents:
+    # A folder above a package can hold their settings, or a lockfile, without a package.json.
+    alone = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
+    if not documents and not alone:
         return None
     locks = effective_locks(inventory.files)
-    selections = _selections(getattr(context, "stack", {}))
+    stack = getattr(context, "stack", {})
+    selections = _selections(stack)
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
-               for row in stack_packages.declarations(getattr(context, "stack", {}))
-               if row["ecosystem"] == "npm" and row.get("package_name")}
+               for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
+    scanned = {row["path"]: {name for name, *_ in row["packages"]}
+               for row in stack_packages.lockfiles(stack) if row.get("packages")}
+    # By folder, the packages of the lockfiles that can leave out where they come from.
+    beside = {root: set().union(*(scanned.get(_join(root, name), ()) for name in stack_packages.SILENT)) for root in locks}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
 
     managers = npm_start.named(documents)
+
+    def pins(path: str, packages: dict) -> dict:
+        """The releases of npm's lockfile, with what needs each. No cached selection is consulted by
+        preparation.node.npm_refusal."""
+        found = selections[path] if path in selections else locked(packages, path)
+        rows = [{**row, "groups": _groups(_table(packages.get(row["location"])))} for row in found.get("locked", ())]
+        return {**found, "locked": rows} if rows else found
 
     @cache
     def held(folder: str, manager: str) -> list[tuple[str, str, dict]]:
@@ -364,7 +389,8 @@ def run(context: FactContext) -> FactResult | None:
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
-        if lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict):
+        if (lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict)
+                and lock_path not in scanned):
             gaps.append({"kind": "lock_format_unsupported", "path": lock_path,
                          "cause": "npm lockfileVersion 1 has no packages table",
                          "detail": f"{lock_path} uses lockfileVersion 1, which omits the packages table needed to "
@@ -377,12 +403,11 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _origins(inventory, root, lock, gaps)
+        origins = _origins(inventory, root, lock, gaps, beside.get(root, ()))
         declaration = {}
         _described(declaration, manifest)
-        # No cached selection is consulted by preparation.node.npm_refusal.
         if lock_path:
-            declaration.update(selections[lock_path] if lock_path in selections else locked(packages, lock_path))
+            declaration.update(pins(lock_path, packages))
         if manager := npm_start.locked_manager(root, inventory):  # the folder with a lockfile is a project of its own
             declaration["manager"] = manager
         try:
@@ -418,14 +443,14 @@ def run(context: FactContext) -> FactResult | None:
         statements += stated("npm", root, origins)
         if declaration:
             declarations.append({"root": root, **declaration})
-    # A folder above a package can hold their settings, or a pnpm workspace's lockfile, without a package.json.
-    settings = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
-    for root in sorted(settings - documents.keys()):
+    for root in sorted(alone - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
-        statements += stated("npm", root, _origins(inventory, root, lock, gaps))
+        statements += stated("npm", root, _origins(inventory, root, lock, gaps, beside.get(root, ())))
+        if root in locks and (found := pins(locks[root], _table(lock.get("packages")))):
+            declarations.append({"root": root, **found})
     # Include unused entries for the inventory. Only explicit consumers count as requests.
     entries = []
-    for root in sorted(settings | documents.keys()):
+    for root in sorted(alone | documents.keys()):
         for path, title, table in held(root, "npm"):
             if PurePosixPath(path).name == "package.json":
                 continue  # Bun shares the manifest site. Keep version_from on each requesting group.

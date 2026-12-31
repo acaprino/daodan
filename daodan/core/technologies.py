@@ -40,7 +40,7 @@ from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 18  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 19  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -504,7 +504,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
                 **({"package_name": package_name} if package_name else {}),
                 **{k: declaration[k] for k in ("marker", "sources", "group", "target", "alias", "role",
-                                              "catalog", "version_from", "conflicts") if declaration.get(k)},
+                                              "catalog", "version_from", "conflicts", "inherited") if declaration.get(k)},
                 **{k: scoped_package[k] for k in ("declared_in", "optional") if k in scoped_package},
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),

@@ -431,6 +431,7 @@ def test_partial_results_keep_only_catalogued_mentions_on_verified_files(tmp_pat
 @pytest.mark.parametrize("partial", [
     {"childs": [], "evidence": FORK["evidence"]},
     {**FORK, "mentions": [], "hostGaps": [{"path": "api/pay.py", "reason": "parser"}]},
+    {**FORK, "mentions": [], "lockfiles": [{"path": "api/requirements.txt", "packages": [], "reason": "parser"}]},
 ])
 def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_path, monkeypatch, partial):
     manifest = snapshot_of(tmp_path, FILES)
@@ -438,11 +439,53 @@ def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_pat
     monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: next(answers))
     incomplete = stack_recognition.ensure(manifest, REGISTRY)
     assert {e["id"] for e in incomplete["found"]} == {"redis", "python"}
-    assert any(g["kind"] in {"host_contract_missing", "host_values_unreadable"} for g in incomplete["gaps"])
+    assert any(g["kind"] in {"host_contract_missing", "host_values_unreadable", "lockfile_unreadable"}
+               for g in incomplete["gaps"])
     assert stack_recognition.ensure(manifest, REGISTRY) == incomplete
     complete = stack_recognition.ensure(manifest, REGISTRY, retry_failed=True)
     assert [s["line"] for e in complete["found"] if e["id"] == "stripe" for s in e["signs"]] == [2]
     assert stack_recognition.ensure(manifest, REGISTRY, retry_failed=True) == complete
+
+
+def test_a_lockfile_keeps_its_valid_releases_and_says_what_is_missing():
+    lock = {"path": "web/yarn.lock", "type": "npm", "packages": [["vue", "3.5.0"], ["vitest", "3.2.4", "dev"]], "ignored": 2,
+            "origins": {"": ["vitest"], "file:": ["local"], "https://npm.example.org": ["vue", "https://example.org/a.tgz", 1],
+                        "git+https://user:example-only@npm.example.org/forked.git": ["forked"]}}
+    origins = {"": ["vitest"], "file:": ["local"], "https://npm.example.org": ["vue", "forked"]}
+    bad = [None, {}, {**lock, "path": "../yarn.lock"}, {**lock, "path": 1}, {**lock, "packages": {}},
+           {**lock, "type": "unknown"}, {**lock, "type": None}, {**lock, "ignored": 0}, {**lock, "ignored": True},
+           {**lock, "reason": "/home/user/project"}, {**lock, "origins": ["vue"]}, {**lock, "origins": {"file:": "vue"}},
+           {**lock, "origins": {"ssh://\ud800.example.org": ["vue"]}}]
+    rows = [["serde", "1.0.228"], ["alone"], ["number", 1], ["blank", " "], "text",
+            ["private", "https://user:example-only@example.org/a.tgz"]]
+    payload = {**component(), "lockfiles": [
+        lock, {"path": "api/Cargo.lock", "type": "cargo", "packages": rows, "reason": "invalid"},
+        {"path": "uv.lock", "packages": [], "reason": "parser", "origins": {"file:": ["own"]}},
+        {"path": "Gemfile.lock", "packages": [], "ignored": 3},
+        {**lock, "path": "vendor/yarn.lock"}, *bad]}
+    files, lockfiles = {"web/yarn.lock", "api/Cargo.lock", "uv.lock", "Gemfile.lock", "vendor/yarn.lock"}, []
+    _, gaps = stack_recognition.found(payload, REGISTRY, files, ("vendor",), lockfiles=lockfiles)
+    assert lockfiles == [
+        {"path": "web/yarn.lock", "ecosystem": "npm", "packages": lock["packages"], "origins": origins, "ignored": 2},
+        {"path": "api/Cargo.lock", "ecosystem": "crates", "packages": rows[:1]}, {"path": "Gemfile.lock", "ignored": 3}]
+    assert gaps == [{"kind": "lockfile_unreadable", "path": "api/Cargo.lock", "reason": "invalid"},
+                    {"kind": "lockfile_unreadable", "path": "uv.lock", "reason": "parser"},
+                    {"kind": "evidence_malformed", "count": len(bad) + len(rows) - 1}]
+
+
+def test_a_lockfile_marked_as_generated_is_still_evidence():
+    """`*.lock linguist-generated` folds it in a diff. A folder that is generated as a whole stays out."""
+    left_out = stack_recognition._left_out({"excluded": [{"path": path, "why": "generated"} for path in (
+        "web/yarn.lock", "api/pylock.dev.toml", "api/client.py", "gen/")]})
+    assert left_out == ("api/client.py", "gen/")
+
+
+def test_the_lockfiles_are_among_those_the_scanner_reads(real_stack, tmp_path):
+    """Its inventory names them in the reader of no rule, beside the other files of the package managers."""
+    written = tmp_path / "inventory.json"
+    subprocess.run([stack_analyser.node(tmp_path), stack_analyser.cli(), "--inventory", written], check=True)
+    [reads] = [reader["reads"] for reader in json.loads(written.read_text(encoding="utf-8"))["readers"] if "tech" not in reader]
+    assert stack_recognition.LOCKFILES <= {name for name in reads if isinstance(name, str)}
 
 
 def test_an_untrusted_host_cannot_be_smuggled_in_as_a_declaration():
@@ -836,7 +879,8 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
     examples = [*SAMPLES.values(), *MANAGER_FILES, *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
-                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml"]
+                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml",
+                "api/pylock.dev.toml"]
     assert [criterion for criterion in expressions
             if not any(Path(sample) in register.Criteria([criterion]) for sample in examples)] == []
     for sample in ("docker/nginx.conf", "src/Orders.hs", *examples):
@@ -873,7 +917,7 @@ BINARY_FILES = {"api/bun.lockb": "\0bun", "db/schema.sqlite": "SQLite format 3\0
 
 def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch):
     wanted = {**READER_FILES, **FOLDER_FILES, **BINARY_FILES,
-              "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n"}
+              "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n", "api/pylock.dev.toml": 'lock-version = "1.0"\n'}
     refused = {"docs/Dockerfile.dev": "FROM nginx\n", ".other/config.yml": "no\n",
                ".daodan/config.yml": "no\n", "api/photo.heic": "no\n", "api/bin.m": "a\0b"}
     manifest = inventory_of(tmp_path, wanted | refused)

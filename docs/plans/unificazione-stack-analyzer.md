@@ -41,7 +41,9 @@ Le due origini Git di Hoppscotch restano una lacuna esplicita.
 **Obiettivo.** Mercury legge una volta i file del progetto e descrive pacchetti, versioni richieste,
 selezioni dei lockfile, strumenti e CI. Daodan elimina installazione, esecuzione e dati operativi di Renovate.
 Da OSV-Scalibr riprendiamo il modo di estrarre e verificare i fatti. Il prodotto continua a funzionare
-senza un secondo scanner, senza Go aggiuntivo e senza inviare l'inventario all'esterno.
+senza un secondo scanner, senza Go aggiuntivo e senza inviare l'inventario all'esterno. I suoi lettori dei lockfile che
+Mercury non legge da sé [stanno nell'archivio di Mercury](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)
+come WebAssembly. Go serve solo ad Actions, quando li compila.
 
 | Ordine | Risultato verificabile | Condizione per passare oltre |
 |---|---|---|

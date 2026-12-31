@@ -277,8 +277,21 @@ Where a unit's packages come from is its `registries`. The facet `package_origin
 a row for a folder, or for a requirements file, with the origin of each package that a lockfile, the manager's own model
 or a declared URL names (`file:` for a path). `@scope/` stands for an npm scope, `*` for every package when a
 configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry.
-A package that an npm lockfile holds without an address has `?` ([origins.py](../../../daodan/core/premap/origins.py)).
+`?` stands for a package that a lockfile holds without an address, and that no other lockfile of the folder holds with one:
+only the settings can say its registry, and `==` does not speak of it
+([origins.py](../../../daodan/core/premap/origins.py)).
+The origins of `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are the ones that
+[Step 3 read](03-recognize-stack.md#lockfiles).
 Of two origins of one name, the one that is not public stays.
+A lockfile is read also where its `package.json` or `pyproject.toml` is missing or no parser can read it.
+
+**Example.** The shop moved from npm to Yarn and left its `package-lock.json`, which takes every package from npm (`==`).
+`yarn.lock` holds `@shop/ui` without an address, and `.yarnrc.yml` gives the scope `@shop` a private registry. `@shop/ui`
+has `?`, so the dependency check takes the registry from `.yarnrc.yml` and never compares the package with the public one.
+
+The facet `lockfiles` has the releases that each lockfile records, with the groups that need them, as
+[Step 3 read them](03-recognize-stack.md#lockfiles). It says what the project asks to install. A graph in `package_graphs`
+is the answer of the project's own tool, and neither one is an installation.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.

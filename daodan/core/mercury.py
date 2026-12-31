@@ -155,3 +155,18 @@ def selection_graph(lock):
             node = {**node, "dev_only": True}
         nodes.append(node)
     return {**lock, "nodes": nodes}
+
+
+def releases(facts):
+    """Every lockfile in one shape, `path`, `ecosystem`, `packages` and `origins`: the rows of SCALIBR's readers, and those
+    of Mercury's for Yarn, Bun and pnpm 9. A patched package, or one of an unknown place, has no origin here: its own
+    evidence says it."""
+    rows = list(facts.get("lockfiles", ()))
+    for lock in facts.get("node_lockfiles", ()):
+        given = {}
+        for node in lock["nodes"]:
+            if (host := node.get("origin")) and host not in ("unknown", "patch"):
+                given.setdefault(f"https://{host}", []).append(node["name"])
+        rows.append({"path": lock["path"], "ecosystem": "npm", "origins": given,
+                     "packages": [[node["name"], node["version"]] for node in lock["nodes"]]})
+    return rows

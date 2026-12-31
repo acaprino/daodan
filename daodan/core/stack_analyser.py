@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.analysis_services import Gap
 
-VERSION = "1.27.6-daodan.37"
+VERSION = "1.27.6-daodan.38"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"
-SHA256 = "108579ab80fdf565624ea741c49e1a9abd5667bd4f3ec31d07714f806a011810"  # of the `.tgz` above
+SHA256 = "0cd3e0d0b7b5a6dc2bf57917b0b318b091aa30f3b98e1cac5b7c08d7e30645d3"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -209,13 +209,18 @@ def _answer(ended: subprocess.CompletedProcess, output: Path):
 
 
 def _check_size(answer: dict) -> None:
+    lockfiles = answer.get("lockfiles")
+    rows = [lock["packages"] for lock in (lockfiles if isinstance(lockfiles, list) else ())
+            if isinstance(lock, dict) and isinstance(lock.get("packages"), list)]
+    if sum(map(len, rows)) > MAX_ITEMS:  # Mercury stops at the same number, and names the files it left out
+        raise Gap(f"stack-analyser's output exceeds {MAX_ITEMS} locked packages", "analyze a smaller project")
     pending = [answer]
     count = 1
     while pending:
         component = pending.pop()
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
-        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "childs",
+        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "lockfiles", "childs",
                       "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry"):
             items = component.get(field)
             if isinstance(items, list):

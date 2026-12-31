@@ -10,7 +10,7 @@ PACKAGE_READERS = {"modules.py", mercury_ci.NAME, mercury_yarn.NAME, mercury_man
 FAILURES = {"source_failed", "source_unavailable", "model_not_run", "model_failed", "model_partial",
             "model_unit_missing", "restore_failed", "toolchain_unavailable", "approval_required", "host_denied"}
 INVENTORY_GAPS = {"manifest_unreadable", "compose_not_read", "malicious_dependency_refused", "dependency_check_unavailable",
-                  "local_dependency_refused", "restore_failed", "dependency_unresolved"}
+                  "local_dependency_refused", "restore_failed", "dependency_unresolved", "lockfile_unreadable"}
 DECLARE_NONE = {"nextest"}  # readers of files that can declare no dependency
 
 

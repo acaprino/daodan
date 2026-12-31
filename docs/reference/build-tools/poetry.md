@@ -20,6 +20,7 @@ Poetry is a Python build tool and package manager (`pyproject.toml` with `[tool.
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `poetry` source is enabled |
+| 3 `recognize_stack` | Host | Reads the releases of `poetry.lock` and the groups that Poetry 2, and Poetry before 1.5, write there | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
 | 4 `find_modules` | Host | The family's readers read `[tool.poetry]`: `packages[].from`, `source`, `scripts`, the dependency tables | `source_roots`, `registries`, `starts`, `tests`; command nodes for `[tool.poetry.scripts]` |
 | 4 `find_modules` | Host | Reads from `poetry.lock` where each package comes from, and the `priority` of each `source` | `package_origins` |
 | 4 `find_modules` | Container | In each folder with a `poetry.lock`, Poetry prints its own resolution of the lock, creating no environment | One `package_graphs` entry (`pypi`) per folder |

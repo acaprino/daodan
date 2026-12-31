@@ -68,6 +68,56 @@ only case that lost any there: [run again](https://github.com/acaprino/daodan/ac
 Of the 191, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
 one that says how a project runs.
 
+## Releases of the lockfiles
+
+**Example.** The shop's `web/yarn.lock` holds `vue` `3.5.22`. Here it counts as one file of `yarn.lock` with one release
+and no group. The shop's `package-lock.json` was written by npm 11. It is not counted, because Step 4 reads it.
+
+The table was measured before Mercury. Since `1.27.6-daodan.38` Mercury's own readers take `yarn.lock`, `bun.lock` and
+`pnpm-lock.yaml` 9, so a new run counts only the other files. Those readers have their own
+[comparison](../dependency-check/lockfiles/README.md).
+
+The same command counts what OSV-SCALIBR's readers give for the
+[lockfiles](../../docs/architecture/steps/03-recognize-stack.md#lockfiles). In the `lockfiles` of each `FOLDER_RESULT`,
+`names` gives for each name of a file how many there are, their releases, those with a group and the entries left out.
+`unread` names the files that were not read whole, with the reason, and `empty` those that gave nothing.
+
+[31 December 2026](https://github.com/acaprino/daodan/actions/runs/52985939914), Daodan `bf072c0c7`, Stack Analyzer
+`1.27.6-daodan.36` on Node `22.23.4`, all 254 cases.
+
+| Lockfile | Projects | Files | Releases | With a group | Entries left out |
+|---|---:|---:|---:|---:|---:|
+| `pnpm-lock.yaml` | 36 | 49 | 46,671 | 46,671 | 14 |
+| `Cargo.lock` | 38 | 52 | 22,318 | 0 | 0 |
+| `yarn.lock` | 21 | 27 | 22,139 | 0 | 0 |
+| `uv.lock` | 28 | 34 | 3,690 | 0 | 0 |
+| `bun.lock` | 8 | 11 | 3,190 | 0 | 0 |
+| `Gemfile.lock` | 9 | 11 | 1,475 | 0 | 1 |
+| `package-lock.json`, format 1 | 1 | 1 | 1,421 | 1,421 | 0 |
+| `packages.lock.json` | 3 | 24 | 1,367 | 0 | 47 |
+| `composer.lock` | 4 | 4 | 802 | 802 | 0 |
+| `pubspec.lock` | 2 | 3 | 455 | 5 | 4 |
+| `mix.lock` | 4 | 4 | 433 | 0 | 15 |
+| `Podfile.lock` | 5 | 7 | 401 | 0 | 0 |
+| `poetry.lock` | 3 | 3 | 215 | 165 | 0 |
+| `buildscript-gradle.lockfile` | 1 | 1 | 153 | 0 | 0 |
+| `pdm.lock` | 1 | 4 | 115 | 52 | 0 |
+| `Package.resolved` | 9 | 11 | 64 | 0 | 6 |
+| `pylock.toml` | 1 | 1 | 10 | 0 | 0 |
+| `stack.yaml.lock` | 1 | 1 | 10 | 0 | 0 |
+| `packages.config` | 1 | 1 | 5 | 0 | 0 |
+| Total | 141 | 249 | 104,934 | 49,116 | 87 |
+
+- **Not read whole:** the `pnpm-lock.yaml` of `sveltekit-realworld`, which has the key `devalue@5.8.1` twice (`invalid`).
+- **Gave nothing:** the `pnpm-lock.yaml` at the root of `polar`, where only pnpm 11 itself is locked, its
+  `dev/cli/uv.lock`, the `cabal.project.freeze` of `postgrest` and one of the two `yarn.lock` of `bootzooka`.
+- **Not in these projects:** `Manifest.toml`, `Pipfile.lock`, `conan.lock`, `gems.locked`, `gradle.lockfile`,
+  `npm-shrinkwrap.json` of npm 6, `paket.lock`, `rebar.lock`, `renv.lock` and `pylock.<name>.toml`. Only the sample of the
+  [reader test](../../mercury/src/lockfiles.test.ts) proves these readers.
+
+The table says how much the readers find. It does not prove that each release is the right one: the samples of the test
+do that, one for each file name.
+
 ## Catalogue coverage
 
 For D03.2b, see the [four Kiri observations and attribution decisions](ownership.md) and the

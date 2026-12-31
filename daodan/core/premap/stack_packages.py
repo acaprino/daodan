@@ -1,22 +1,33 @@
-"""Re-use the inventory's stack scan. Mercury keeps file candidates, declarations and lock evidence distinct."""
+"""Re-use the inventory's stack scan. Mercury keeps file candidates, declarations and lock evidence distinct: its sited
+declarations are manifest facts, and the releases of the lockfiles are what these files say, never an installation."""
 
+from collections import defaultdict
 from pathlib import PurePosixPath
 import posixpath
 import tomllib
 
+from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
-NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v2", "scanner"
+from daodan.core.premap import origins
+
+NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v3", "scanner"
+SILENT = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "pdm.lock")  # their packages can have no address: the settings say it
 
 
 def declarations(stack: dict) -> list:
     return _facts(stack).get("packages", [])
 
 
+def lockfiles(stack: dict) -> list:
+    from daodan.core import mercury
+    return mercury.releases(_facts(stack))
+
+
 def _facts(stack: dict) -> dict:
     from daodan.core import stack_analyser
     if stack.get("package_source") != stack_analyser.VERSION or NAME not in (stack.get("ran") or ()):
         return {}
-    return {key: stack[key] for key in ("packages", "toolchains", "node_lockfiles") if stack.get(key)}
+    return {key: stack[key] for key in ("packages", "toolchains", "node_lockfiles", "lockfiles") if stack.get(key)}
 
 
 def stack_inputs(stack: dict) -> list:
@@ -63,11 +74,33 @@ def _cargo_sites(rows, inventory):
     return rows
 
 
+def _origins(locks: list) -> list:
+    """Where the packages of each folder's lockfiles come from, by ecosystem."""
+    pairs, said, unsaid = defaultdict(list), defaultdict(set), defaultdict(set)
+    for lock in locks:
+        eco, given = lock.get("ecosystem"), lock.get("origins") or {}
+        folder, file = posixpath.split(lock["path"])
+        place, silent = (eco, folder or "."), file in SILENT
+        named = [(ecosystems.key(eco, name), url) for url, names in given.items() if url or not silent for name in names]
+        held = {ecosystems.key(eco, name) for name, *_ in lock.get("packages", ())}
+        without = held - {name for name, _ in named} if silent else set()
+        pairs[place] += origins.whole(eco, named)
+        unsaid[place] |= without
+        said[place] |= held - without
+    for place, names in unsaid.items():  # another lockfile of the folder does not say it for them, unless it holds them too
+        pairs[place] += [(name, origins.UNSAID) for name in names - said[place]]
+    return [row for (eco, folder), named in pairs.items() for row in origins.stated(eco, folder, named)]
+
+
 def run(context: FactContext) -> FactResult | None:
     from daodan.core import mercury
     if facts := _facts(context.stack):
         if rows := facts.get("packages"):
             facts["packages"] = _cargo_sites([dict(row) for row in rows], context.inventory)
+        if stated := _origins(mercury.releases(facts)):
+            facts["package_origins"] = stated
+        if locks := facts.get("lockfiles"):
+            facts["lockfiles"] = [{key: value for key, value in lock.items() if key != "origins"} for lock in locks]
         if locks := facts.get("node_lockfiles"):
             facts["node_lockfiles"] = [mercury.selection_graph(lock) for lock in locks]
         return {"version": context.stack["package_source"], "facts": facts}
