@@ -3,7 +3,6 @@ import gzip
 import json
 from pathlib import Path
 import sys
-from types import SimpleNamespace
 
 import pytest
 
@@ -11,7 +10,6 @@ CORE = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import technologies  # noqa: E402
-from daodan.core.premap import renovate  # noqa: E402
 from test_codebase_map_stack_recognition import package_signs, recognized  # noqa: E402
 
 BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
@@ -44,14 +42,26 @@ BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
 def test_packages_have_their_native_identity_and_source_in_the_archive(real_stack, tmp_path, fixture, ecosystem, labels):
     with gzip.open(BENCH / "results/premap-runs" / f"{fixture}.json.gz", "rt", encoding="utf-8") as stream:
         runs = json.load(stream)["runs"]
-    # This archive has the Renovate report alone, with no snapshot to verify toolchain constraints.
-    context = SimpleNamespace(inventory=SimpleNamespace(files=(), headers={}, text=lambda _: ""), stated={})
-    packages = [{**p, "sources": ["renovate@1"]} for run in runs
-                if run["command"]["argv"][0] == "renovate" and run["result"]["returncode"] == 0
-                for p in renovate.read(context, [], [run["result"]])["facts"].get("packages", ())
-                if p["ecosystem"] == ecosystem and p["name"] in labels]
-    matches = package_signs(recognized(tmp_path, packages=packages))
-    actual = {(name, ident) for ident, name, path, _ in matches if path}
+    # The corpus stores coordinates only. Use them as an independent input to real manifest parsers.
+    manager = {"crates": "cargo", "go": "gomod", "hex": "mix", "pub": "pub"}[ecosystem]
+    names = {dep["depName"] for run in runs if run["command"]["argv"][0] == "renovate"
+             for file in json.loads(run["result"]["stdout"])["repositories"]["local"]["packageFiles"].get(manager, [])
+             for dep in file.get("deps", ()) if dep.get("depName") in labels}
+    assert names == set(labels)
+    if ecosystem == "crates":
+        files = {"Cargo.toml": '[package]\nname = "sample"\nversion = "1.0.0"\n[dependencies]\n'
+                 + "".join(f'"{name}" = "1"\n' for name in sorted(names))}
+    elif ecosystem == "go":
+        files = {"go.mod": "module example.test/sample\n\nrequire (\n"
+                 + "".join(f"\t{name} v1.0.0\n" for name in sorted(names)) + ")\n"}
+    elif ecosystem == "pub":
+        files = {"pubspec.yaml": "name: example\ndependencies:\n"
+                 + "".join(f"  {name}: ^1.0.0\n" for name in sorted(names))}
+    else:
+        deps = ", ".join(f'{{:{name}, "~> 1.0"}}' for name in sorted(names))
+        files = {"mix.exs": f"defmodule Example do\n defp deps, do: [{deps}]\nend\n"}
+    matches = package_signs(recognized(tmp_path, files))
+    actual = {(name, ident) for ident, name, path, _ in matches if path in files}
     assert set(labels.items()) <= actual
 
 

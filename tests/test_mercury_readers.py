@@ -3,11 +3,11 @@ import json
 
 from daodan.core import premap
 from daodan.core.entry_points import flow_entries
-from daodan.core.premap import mercury_ci, mercury_ci_files, mercury_yarn, npm_tests, renovate
+from daodan.core.premap import mercury_ci, mercury_ci_files, mercury_yarn, npm_tests, mercury_manifests
 from test_security_sources import record
 
 WORKFLOW = ".github/workflows/test.yml"
-READERS = (mercury_ci_files, mercury_ci, mercury_yarn, renovate)
+READERS = (mercury_ci_files, mercury_ci, mercury_yarn, mercury_manifests)
 
 
 def reply(text, code=0):
@@ -39,7 +39,7 @@ def test_workflow_only_uses_the_bundled_command_and_keeps_each_ref(tmp_path):
     assert all(row["sources"] == [premap.label(mercury_ci)] for row in facts["packages"])
 
 
-def test_failed_report_does_not_hide_ci_or_yarn_refusals(tmp_path):
+def test_mixed_project_needs_only_mercury_and_preserves_yarn_refusals(tmp_path):
     steps = [{"uses": "oven-sh/setup-bun@v2", "with": {"bun-version": "1.2.3"}},
              {"uses": "pnpm/action-setup@v4", "with": {"version": 10}}]
     doc = {"on": "push", "jobs": {"verify": {"steps": steps}}}
@@ -48,19 +48,16 @@ def test_failed_report_does_not_hide_ci_or_yarn_refusals(tmp_path):
     def run(commands, refused=()):
         [command] = commands
         seen.append(command["tool"])
-        if command["tool"] == "renovate":
-            assert [r["file"] for r in refused] == ["yarn.lock"]
-            return reply("", 1)
         if command["argv"][2] == mercury_ci.EACH:
             return workflow_reply(doc)
         return reply(json.dumps({"yarn.lock": {"descriptors": ["outside@file:../outside"], "origins": []}}))
 
     files = {WORKFLOW: doc, "package.json": {"name": "example"}, "yarn.lock": "# yarn lockfile v1\n"}
     _, facts = record(tmp_path, files, READERS, run)
-    assert seen == ["mercury", "mercury", "renovate"]
+    assert seen == ["mercury", "mercury"]
     assert {(row["tool"], row["version"]) for row in facts["toolchains"]} == {("bun", "1.2.3"), ("pnpm", "10")}
     assert {(gap["kind"], gap["source"]) for gap in facts["gaps"]} >= {
-        ("local_dependency_refused", premap.label(mercury_yarn)), ("model_failed", premap.label(renovate))}
+        ("local_dependency_refused", premap.label(mercury_yarn))}
 
 
 def test_only_workflow_failures_affect_trigger_coverage(tmp_path):
@@ -85,13 +82,11 @@ def test_a_malformed_answer_does_not_erase_a_readable_workflow():
     assert [(g["kind"], g["path"]) for g in gaps] == [("model_failed", ".github/workflows/bad.yml")]
 
 
-def test_legacy_report_cannot_add_workflow_packages_but_keeps_composite_actions(tmp_path):
-    report = {"repositories": {"local": {"packageFiles": {"github-actions": [
-        {"packageFile": path, "deps": [{"depName": "org/action", "currentValue": "v1"}]}
-        for path in (WORKFLOW, "action.yml")]}}}}
-    _, facts = record(tmp_path, {WORKFLOW: "on: push\n", "action.yml": "runs: {}\n"}, (renovate,),
-                      lambda commands: reply(json.dumps(report)))
-    assert [p["declared_in"] for p in facts["packages"]] == ["action.yml"]
+def test_composite_actions_use_literal_refs_outside_the_workflow_reader(tmp_path):
+    action = {"runs": {"using": "composite", "steps": [{"uses": "org/action@v1"}, {"uses": "./local"}]}}
+    _, facts = record(tmp_path, {WORKFLOW: "on: push\n", "action.yml": action}, (mercury_manifests,))
+    assert [(p["name"], p["version"], p["declared_in"]) for p in facts["packages"]] == [
+        ("org/action", "v1", "action.yml")]
 
 
 def test_bundled_parsers_reproduce_both_historical_replies(tmp_path, mercury_package):
@@ -144,12 +139,9 @@ def test_failed_sourcehut_command_reports_the_root_manifest(tmp_path):
         (premap.label(mercury_ci), ".build.yml")]
 
 
-def test_legacy_failure_only_affects_triggers_in_maps_before_the_split():
-    old = premap.label(renovate)
-    failed = {"kind": "source_failed", "source": old, "detail": "report unavailable"}
-    report = {"declared_entries": [], "gaps": [failed], "sources": [{"source": old, "state": "failed"}]}
-    assert failed in flow_entries.from_premap(report, None)[1]
-    report["sources"].append({"source": premap.label(mercury_ci), "state": "ran"})
+def test_manifest_failures_do_not_hide_triggers():
+    failed = {"kind": "source_failed", "source": premap.label(mercury_manifests), "detail": "unavailable"}
+    report = {"declared_entries": [], "gaps": [failed]}
     assert failed not in flow_entries.from_premap(report, None)[1]
 
 

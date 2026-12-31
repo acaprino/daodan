@@ -148,7 +148,6 @@ def from_premap(report, store):
     else:
         rows = [dict(row) for row in rows]
     sources = {s["source"]: s for s in report.get("sources", ())}
-    separate_ci = any(name.partition("@")[0] == mercury_ci.NAME for name in sources)
     unavailable = {"source_unavailable", "source_failed", "model_not_run"}
     for gap in report.get("gaps", ()):
         source = gap.get("source", "").partition("@")[0]
@@ -157,10 +156,8 @@ def from_premap(report, store):
             gaps.append(gap)
         elif source == module_graph.NAME and kind in unavailable | {"compose_not_read"}:
             gaps.append(gap)
-        elif source == mercury_ci.NAME or (source == "renovate" and not separate_ci):
-            # Saved maps can still have a second workflow command on the legacy reader.
-            ran_ci = source == mercury_ci.NAME or sources.get(gap["source"], {}).get("commands", 2) > 1
-            if (kind == "model_failed" and mercury_ci_files.in_workflows(path)) or (kind in unavailable and ran_ci):
+        elif source == mercury_ci.NAME:
+            if (kind == "model_failed" and mercury_ci_files.in_workflows(path)) or kind in unavailable:
                 gaps.append(gap)
     if any(s.startswith("python-build@") and s != f"python-build@{python_build.VERSION}" for s in sources):
         detail = "the saved Python reader did not verify package-directory mappings"

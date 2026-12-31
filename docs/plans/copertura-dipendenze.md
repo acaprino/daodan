@@ -10,7 +10,7 @@ file disponibili, comandi selezionati e autorizzazioni della singola analisi.
 
 | Domanda | Dove guardare |
 |---|---|
-| Come confluiscono in Stack Analyzer la lettura delle dipendenze e le funzioni oggi legate a Renovate? | [Piano di unificazione](unificazione-stack-analyzer.md), con le prove per la rimozione e le estensioni dai lockfile studiate in OSV-Scalibr. |
+| Come legge le dipendenze Mercury dopo la rimozione del processo Renovate? | [Piano di unificazione](unificazione-stack-analyzer.md), con i risultati del confronto sui lockfile e le estensioni studiate in OSV-Scalibr. |
 | Quali versioni funzionano per una singola operazione? | [Registro delle prove](../upstream-gaps.md#version-support) e [piano per le combinazioni mancanti](compatibilita-versioni.md). La copertura degli avvisi si valuta a parte. |
 | Kiri sa installare e compilare, ma mancano gli avvisi? | [Java e Kotlin, Go, .NET e C/C++](#ecosistemi-con-un-percorso-di-esecuzione). Il catalogo confronta oggi solo npm, PyPI e crates.io. |
 | Daodan legge il manifesto, ma manca il percorso dinamico? | [Ruby, PHP, Dart, Swift e altri gestori](#manifesti-parziali-o-gestori-senza-percorso-dedicato). La tabella indica anche i gestori senza lettore dedicato. |
@@ -100,7 +100,8 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Swift · SwiftPM e Xcode | `Package.swift` parziale. Il file `project.pbxproj` identifica il progetto Xcode | Correlare `Package.resolved`, repository, revisione e prodotto. Un progetto Xcode da solo non identifica un pacchetto |
 | Apple · CocoaPods, Carthage | [Il passo 1 conserva Podfile e Podfile.lock](../../benchmarks/stack-coverage/recurring-2.md) senza eseguire Ruby. L’inventario dei file non assegna ai singoli pod identità o versioni. Carthage resta senza percorso dedicato | Verificare lock e framework per piattaforma. Prima del confronto degli avvisi per i pod servono identità e PURL, versioni risolte, regole di confronto, fonte con licenza verificata e relativo adattatore |
 | Elixir/Erlang · Mix, Hex | `mix.exs` parziale | Risolvere `mix.lock` e un progetto umbrella. Valutare Rebar3 a parte |
-| Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza JSR, npm o URL |
+| Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza npm o URL |
+| Deno · JSR | Mercury distingue gli import e gli operandi letterali `jsr:` da `npm:`. Conserva ecosistema `jsr`, nome, richiesta e file. Il controllo segnala `unsupported_ecosystem` | Verificare le selezioni in `deno.lock`, la forma PURL e le regole di versione. Prima di abilitare il confronto servono una fonte di avvisi con licenza verificata, il suo adattatore e prove del rapporto e dell’App |
 | Haskell · Cabal, Stack, Hackage | Rilevamento `*.cabal` e workspace `stack.yaml` | Acquisire il piano effettivo con flag e componenti |
 | Julia · Pkg | `Project.toml`, nomi dichiarati | Legare UUID e release di `Manifest.toml` all'ambiente effettivo |
 | OCaml · Dune, opam | Rilevamento `dune-project`, nessun risolutore opam | Identificare lo switch e i pacchetti risolti |

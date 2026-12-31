@@ -30,7 +30,7 @@ from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v10", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v11", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -184,13 +184,18 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
             return
         coord = f"{owner}:{artifact}" if owner else artifact
         version, key = pom_version((node.findtext("version") or "").strip(), properties), coord.casefold()
+        role = ("parent" if node.tag == "parent" else
+                "bom" if managed and (node.findtext("scope") or "").strip() == "import"
+                and (node.findtext("type") or "").strip() == "pom" else None)
         if key in seen:
+            if role:
+                seen[key]["role"] = role
             # Maven gives a dependency or a plugin with no version the one its managed section writes
             if managed and version and "version" not in seen[key]:
                 seen[key]["version"] = version
             return
         seen[key] = {"ecosystem": "maven", "name": coord, "declared_in": f"{rel}#L{lines[artifact_node]}",
-                     **({"version": version} if version else {})}
+                     **({"role": role} if role else {}), **({"version": version} if version else {})}
         packages.append(seen[key])
 
     for key in JAVA_PROPERTIES:
@@ -247,7 +252,7 @@ def run(context: FactContext) -> FactResult | None:
             scripts.append(rel)
         elif base == POM:
             poms.append(rel)
-    if not scripts and not poms:
+    if not scripts and not poms and not any(rel.endswith(CATALOGS) for rel in context.inventory.files):
         return None
     toolchains, packages, gaps, seen = [], [], [], set()
     own = set()
@@ -289,5 +294,10 @@ def run(context: FactContext) -> FactResult | None:
             _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
+    # Kotlin plugin IDs (not their Maven artifacts) share a compiler version within a catalog.
+    kotlin = dict.fromkeys((item["declared_in"].partition("#")[0], item["version"]) for item in packages
+                           if item["name"].startswith("org.jetbrains.kotlin.") and ":" not in item["name"]
+                           and item.get("version"))
+    toolchains.extend({"tool": "kotlin", "declared_in": path, "version": version} for path, version in kotlin)
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {})}
     return {"facts": facts, "gaps": gaps}

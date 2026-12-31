@@ -158,3 +158,49 @@ snapshots:
   expect(lock.nodes.map((node) => node.name)).toStrictEqual(['ms']);
   expect(JSON.stringify(lock)).not.toContain('secret');
 });
+
+test('npm keeps alias slots, links, literal tools and private URLs separate', async () => {
+  const files = {
+    '/.tool-versions': 'nodejs 22.1.0 # comment\npython 3.13 3.12\nbad path:../escape',
+    '/package.json':
+      '{"dependencies":{"typescript":"npm:other@1"},"devDependencies":{"typescript":"~5.7.0"}}',
+    '/npm-shrinkwrap.json': JSON.stringify({
+      lockfileVersion: 3,
+      packages: {
+        web: { dependencies: { alias: 'npm:actual@1' } },
+        'node_modules/web': { link: true, resolved: 'web' },
+        'web/node_modules/alias': {
+          name: 'actual',
+          version: '1.0.0',
+          resolved: 'https://user:token@private.example/pkg.tgz',
+        },
+        'web/node_modules/alias/node_modules/sub': { version: '2.0.0' },
+        '../node_modules/escape': { version: '3.0.0' },
+      },
+    }),
+  };
+  const provider = new FakeProvider({
+    paths: { '/': Object.keys(files).map((file) => file.slice(1)) },
+    files,
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+
+  expect(inventory.npmLocks).toStrictEqual([
+    {
+      path: 'npm-shrinkwrap.json',
+      skipped: 1,
+      nodes: [
+        { name: 'actual', version: '1.0.0', location: 'web/node_modules/alias', workspace: 'web' },
+        { name: 'sub', version: '2.0.0', location: 'web/node_modules/alias/node_modules/sub' },
+      ],
+    },
+  ]);
+  expect(inventory.toolchains.map(({ tool, version }) => [tool, version])).toStrictEqual([
+    ['node', '22.1.0'],
+    ['python', '3.13'],
+    ['python', '3.12'],
+    ['typescript', '~5.7.0'],
+  ]);
+  expect(JSON.stringify(inventory)).not.toContain('token');
+});

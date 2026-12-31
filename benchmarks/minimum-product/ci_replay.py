@@ -125,6 +125,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     sys.path.insert(0, str(args.reader.resolve()))
     from daodan.core import premap
-    reader = premap.mercury_ci if hasattr(premap, "mercury_ci") else premap.renovate  # older --reader checkout
+    reader = premap.mercury_ci
     for result in measure(args.sources, reader):
         print(json.dumps(result, sort_keys=True), flush=True)

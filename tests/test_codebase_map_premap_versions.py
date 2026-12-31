@@ -1,8 +1,6 @@
-"""The language versions of the pre-map: Renovate's packages that are the language or its build tool, the files that
-declare the language version as data (Package.swift, .csproj), and Gradle's model of the Java and Kotlin targets.
+"""Language versions from Mercury, project files and Gradle's model of Java and Kotlin targets.
 
-Renovate's answers are the recorded ones of the corpus (`tests/fixtures/benchmarks/project-model/results/premap-runs/`), Gradle's
-are recorded in a container by `tests/fixtures/premap/versions/gradle/record.py` (`<fixture>.json` beside it).
+Gradle's answers are recorded in a container by `tests/fixtures/premap/versions/gradle/record.py`.
 """
 from __future__ import annotations
 
@@ -14,7 +12,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
-from daodan.core.premap import gradle, jvm_files, project_files, renovate  # noqa: E402
+from daodan.core.premap import gradle, jvm_files, project_files, mercury_manifests, npm_lock  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
@@ -52,38 +50,38 @@ def toolchains(record: dict, *tools: str) -> list[tuple]:
                   if t["tool"] in tools)
 
 
-# ------------------------------------------------------------------ Renovate
+# ------------------------------------------------------------------ Mercury
 
 def test_the_typescript_a_manifest_declares_is_a_toolchain(tmp_path):
-    record = build(tmp_path, "js-vite-react-ts", (renovate,))
+    record = build(tmp_path, "js-vite-react-ts", (npm_lock,))
     assert toolchains(record, "typescript") == [("typescript", "~5.6.2", "package.json")]
     assert "dependencies" not in record
 
 
 def test_a_catalog_reference_is_no_version_and_the_catalog_states_it(tmp_path):
-    record = build(tmp_path, "js-pnpm-workspace", (renovate,))
+    record = build(tmp_path, "js-pnpm-workspace", (npm_lock,))
     assert toolchains(record, "typescript") == [("typescript", "^5.6.2", "pnpm-workspace.yaml")]
 
 
 def test_bun_reads_the_same_manifest(tmp_path):
-    record = build(tmp_path, "js-bun", (renovate,))
+    record = build(tmp_path, "js-bun", (npm_lock,))
     assert toolchains(record, "typescript") == [("typescript", "^5.6.0", "package.json")]
 
 
 def test_a_kotlin_gradle_plugin_gives_the_kotlin_version_and_other_plugins_none(tmp_path):
-    record = build(tmp_path, "jvm-android-app-lib", (renovate,))
+    record = build(tmp_path, "jvm-android-app-lib", (jvm_files,))
     assert toolchains(record, "kotlin", "com.android.application") == [("kotlin", "2.0.21", "build.gradle.kts")]
 
 
 def test_the_kotlin_plugins_of_one_catalog_are_one_kotlin_version(tmp_path):
     """KotlinConf's version catalog: six org.jetbrains.kotlin.* plugins share `kotlin`; kotlin-wrappers and
     kotlinx are libraries."""
-    record = build(tmp_path, "kotlinconf-catalog", (renovate,))
+    record = build(tmp_path, "kotlinconf-catalog", (jvm_files,))
     assert toolchains(record, "kotlin") == [("kotlin", "2.5.0-RC", "gradle/libs.versions.toml")]
 
 
 def test_sbt_gives_the_scala_version_and_its_own(tmp_path):
-    record = build(tmp_path, "jvm-sbt-two-subprojects", (renovate,))
+    record = build(tmp_path, "jvm-sbt-two-subprojects", (mercury_manifests,))
     assert toolchains(record, "scala", "sbt", "org.typelevel:cats-core") == [
         ("sbt", "1.10.5", "project/build.properties"), ("scala", "3.3.4", "build.sbt")]
 
@@ -472,9 +470,9 @@ def test_a_platform_a_gradle_project_imports_is_a_package_with_the_bom_role():
     assert "packages" not in failed["facts"]
 
 
-def test_gradle_s_platform_gives_the_role_to_renovate_s_entry_at_its_line_or_in_the_catalog(tmp_path):
+def test_gradle_s_platform_gives_the_role_to_the_entry_at_its_line_or_in_the_catalog(tmp_path):
     """`testImplementation platform('org.junit:junit-bom:5.11.3')`, `implementation(platform("...firebase-bom..."))`
-    and `testImplementation(platform(libs.junit.bom))`: Renovate states the line and the version, Gradle's model that
+    and `testImplementation(platform(libs.junit.bom))`: jvm-files states the line and version. Gradle's model says that
     the dependency is a platform; in a catalog the entry is the catalog's, its use the project's build file."""
     def boms(name: str) -> list:
         return [p for p in premap_of(tmp_path, name)["packages"] if p.get("role")]
@@ -482,7 +480,7 @@ def test_gradle_s_platform_gives_the_role_to_renovate_s_entry_at_its_line_or_in_
     [groovy] = boms("jvm-gradle-groovy-wrapper")
     assert (groovy["name"], groovy["declared_in"].split("#")[0], groovy["version"], groovy["role"]) == (
         "org.junit:junit-bom", "build.gradle", "5.11.3", "bom")
-    assert {"gradle", "renovate"} <= {s.partition("@")[0] for s in groovy["sources"]}
+    assert {"gradle", "jvm-files"} <= {s.partition("@")[0] for s in groovy["sources"]}
     [android] = boms("jvm-android-app-lib")
     assert (android["name"], android["declared_in"].split("#")[0], android["version"]) == (
         "com.google.firebase:firebase-bom", "app/build.gradle.kts", "33.7.0")
@@ -493,12 +491,12 @@ def test_gradle_s_platform_gives_the_role_to_renovate_s_entry_at_its_line_or_in_
 
 
 def premap_of(tmp_path, name: str) -> dict:
-    """The pre-map of a corpus fixture from Renovate's recorded answer, Gradle's (`gradle/<name>`) and the build files."""
+    """Combine Gradle's recorded model (`gradle/<name>`) with the fixture's build files."""
     project = tmp_path / name / "proj"
     shutil.copytree(CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
     manifest = tmp_path / name / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    return premap.write(manifest, sources=(renovate, jvm_files, gradle), runner=replay(name, f"gradle/{name}"))
+    return premap.write(manifest, sources=(jvm_files, gradle), runner=replay(name, f"gradle/{name}"))
 
 
 # ------------------------------------------------------------ CMake and Cargo

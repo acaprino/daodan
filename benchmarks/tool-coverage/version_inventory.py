@@ -5,7 +5,7 @@
 Every ID of the catalogue has one destination: `review`, one row each, or `excluded` with the reason. Every integration this
 checkout registers (`catalog.py`: readers, preparation, restores, indexers, observers, launchers) belongs to an ID or stays in
 `additional` with the reason. A new one without a destination ends the script with exit 1 and its name. The rules of the bundled
-Stack Analyzer say how a project's use of an ID is recognized, and through which package ecosystems. Renovate reads the range a manifest
+Mercury package describe how an ID is recognized and through which ecosystems. The manifest readers report the range a project
 declares in each of them; `resolved_by` names the ones where a reader also gives the release the module uses (`resolving_readers`), and
 `toolchains`, the pre-map facet, for a tool Daodan installs. Empty, the range is the most Daodan knows.
 
@@ -39,7 +39,7 @@ LANGUAGES = {"cpp": "cplusplus", "go": "golang", "svelte": "sveltejs", "styleshe
 # An integration under another name than its ID's; the others are found by their name or by `build-tools.json`.
 IDS = {"angular-workspace": ("angular",), "autotools-model": ("autotools",), "buildkit": ("docker",), "bun": ("bunsh",),
        "compose": ("docker-compose",), "composer-scripts": ("phpcomposer",), "devcontainer": ("devcontainers",), "go": ("golang",), "image": ("docker",),
-       "jvm-files": ("gradle", "maven"), "next": ("nextjs",),
+       "jvm-files": ("gradle", "maven"), "mercury-yarn": ("yarn",), "next": ("nextjs",),
        "node": ("nodejs",), "nuxt": ("nuxtjs",), "nx": ("nxjs",), "poe": ("poethepoet",),
        "procfile": ("foreman-procfile", "honcho", "overmind"), "profiles": ("helm",), "profiles-files": ("helm",),
        "pyproject": ("python", "poetry", "poethepoet", "hatch", "pdm", "taskipy"), "python-build": ("python",), "react-router": ("reactrouterdom", "remixrun"),
@@ -59,7 +59,7 @@ ADDITIONAL = {
     "stack-analyser": "Daodan's own recognizer, at its own version",
     "daodan": "Daodan's own plugin manifest",
     **{name: "a reader of several technologies, which are reviewed under their IDs" for name in
-       ("documented-setup", "gitmodules", "modules.py", "project-files")}}
+       ("documented-setup", "gitmodules", "mercury-ci", "mercury-ci-files", "mercury-manifests", "modules.py", "project-files")}}
 IMAGE_OR_RESOURCE = {"docker", "terraform", "terraform-resource", "github-actions"}  # no package a module installs
 
 
@@ -150,7 +150,7 @@ def dumped(value: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--rules", type=Path, help="the rules of the bundled Stack Analyzer already exported (`--catalogue`)")
+    parser.add_argument("--rules", type=Path, help="the rules of the bundled Mercury package already exported (`--catalogue`)")
     parser.add_argument("--out", type=Path, help="write the result here instead of stdout")
     args = parser.parse_args()
     try:

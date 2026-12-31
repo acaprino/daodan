@@ -2,7 +2,7 @@ import { parse as toml } from 'smol-toml';
 import { parse as yaml } from 'yaml';
 
 import { managersFor } from './managerFiles.js';
-import { nodeLocks, readLock } from './rules/spec/nodejs/lockfiles.js';
+import { nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { isRecord, nodeManifest, projectPath } from './rules/spec/packageManifest.js';
 
 import type { BaseProvider, ProviderFile } from './provider/base.js';
@@ -39,6 +39,7 @@ const aliases: Record<string, string> = {
 export class Inventory {
   managerFiles: { path: string; managers: string[] }[] = [];
   nodeLocks: Lock[] = [];
+  npmLocks: ReturnType<typeof npmSelections>[] = [];
   toolchains: { path: string; tool: string; version: string }[] = [];
   readerGaps: { path: string; reason: string }[] = [];
 
@@ -53,8 +54,11 @@ export class Inventory {
       return;
     }
     const runtime = versions.get(name);
+    const npm = name === 'package-lock.json' || name === 'npm-shrinkwrap.json';
     if (
       !runtime &&
+      !npm &&
+      name !== '.tool-versions' &&
       !nodeLocks.includes(name) &&
       !jsonFiles.has(name) &&
       !tomlFiles.has(name) &&
@@ -91,6 +95,18 @@ export class Inventory {
         this.readerGaps.push({ path, reason: 'unreadable' });
         return;
       }
+      if (npm) {
+        this.npmLocks.push(npmSelections(path, text));
+        return;
+      }
+      if (name === '.tool-versions') {
+        // asdf reads whitespace-separated fields, in fallback order. Ignore comments and path: plugins.
+        for (const line of text.split('\n')) {
+          const [id, ...values] = line.split('#')[0].trim().split(/\s+/);
+          for (const value of values) tool(id, value);
+        }
+        return;
+      }
       if (nodeLocks.includes(name)) {
         const lock = readLock(path, text);
         this.nodeLocks.push(lock);
@@ -99,7 +115,7 @@ export class Inventory {
         return;
       }
       if (runtime && !text.trimStart().startsWith('[')) {
-        tool(runtime, text.trim());
+        for (const line of text.split('\n')) tool(runtime, line.split('#')[0].trim());
         return;
       }
       const doc = table(
@@ -115,6 +131,16 @@ export class Inventory {
         case 'package.json': {
           for (const section of ['engines', 'volta']) {
             for (const [id, value] of Object.entries(table(doc[section]))) tool(id, value);
+          }
+          const optional = table(doc.optionalDependencies);
+          for (const section of [
+            'dependencies',
+            'optionalDependencies',
+            'devDependencies',
+            'peerDependencies',
+          ]) {
+            if (section === 'dependencies' && Object.hasOwn(optional, 'typescript')) continue;
+            tool('typescript', table(doc[section]).typescript);
           }
           if (typeof doc.packageManager === 'string') {
             const index = doc.packageManager.lastIndexOf('@');
@@ -165,7 +191,9 @@ export class Inventory {
                   for (const [id, value] of Object.entries(
                     name === '.prototools' ? doc : table(doc.tools)
                   )) {
-                    tool(id, table(value).version ?? value);
+                    for (const item of Array.isArray(value) ? value : [value]) {
+                      tool(id, table(item).version ?? item);
+                    }
                   }
                 }
               }

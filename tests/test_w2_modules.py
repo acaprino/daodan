@@ -138,7 +138,7 @@ def test_mixed_stack_routes_include_manifest_signals_and_explain_omissions():
     assert reasons["npm-files"]["via"] == "declaration"
     assert reasons["go"]["via"] == "tool"
     assert reasons["cargo"]["via"] == "skipped"
-    assert reasons["renovate"]["via"] == "universal"
+    assert reasons["mercury-manifests"]["via"] == "universal"
     assert set(reasons) == {s.NAME for s in premap.SOURCES}
     assert premap.routes(None, None, {})[0] == premap.SOURCES
     assert premap.routes(None, [], {})[0] == premap.SOURCES
@@ -476,7 +476,7 @@ def test_tox_env_rank_uses_shared_python_version_policy():
 def test_used_preserves_non_group_site_metadata():
     central = {"ecosystem": "npm", "name": "react", "declared_in": "pnpm-workspace.yaml",
                "catalog": "catalog:default", "version": "^19.0.0", "used_in": ["web/package.json"],
-               "sources": ["renovate@1"]}
+               "sources": ["mercury-manifests@1"]}
     use = {"ecosystem": "npm", "name": "react", "declared_in": "web/package.json#L4",
            "catalog": "catalog:default", "package_name": "preact-compat", "optional": True,
            "sources": ["npm-files@1"]}

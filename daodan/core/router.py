@@ -50,7 +50,7 @@ class CatalogRouter(Generic[T]):
 
     When `detected` is None (the upstream recognizer did not run), every candidate source runs; when `detected` is a
     sequence of recognized IDs, any source claimed by the catalog runs only if at least one of its owning IDs is in
-    `detected`, while unmapped universal sources (e.g. Noir, Renovate) always pass through in original order.
+    `detected`, while unmapped universal sources (e.g. Noir, Mercury) always pass through in original order.
     """
 
     def __init__(self, name: str, catalog: Mapping[str, Iterable[str]], key_of: Callable[[T], str]):

@@ -258,7 +258,7 @@ def test_cargo_central_use_does_not_erase_a_member_override():
                "used_in": ["app/Cargo.toml"]}
     joined = premap.join([
         {"rank": "scanner", "source": "stack-analyser@1", "facts": {"packages": fork}},
-        {"rank": "reader", "source": "renovate@1", "facts": {"packages": [central]}},
+        {"rank": "reader", "source": "stack-analyser@1", "facts": {"packages": [central]}},
     ])["packages"]
     assert any(p.get("version") == "=1.0.200" and p["group"] == "dev-dependencies" for p in joined)
     assert next(p for p in joined if p.get("version") == "1")["used_in"] == ["app/Cargo.toml#L2"]
@@ -313,14 +313,11 @@ def test_node_sources_share_one_decode_per_manifest_and_inventory(tmp_path, monk
             context = premap.Context(manifest, store)
             assert premap.npm_start.run(context)
             context.stated = premap.npm_tests.run(context)["facts"]
-            files = {"npm": [{"packageFile": "package.json", "extractedConstraints": {"node": ">=18"}}]}
-            report = {"repositories": {"local": {"packageFiles": files}}}
             workflow = {"jobs": {"tests": {"steps": [{"run": "npm test"}]}}}
-            answers = [{"returncode": 0, "stdout": json.dumps(report)},
-                       {"returncode": 0, "stdout": f".github/workflows/ci.yml\n{json.dumps(workflow)}\n", "stderr": ""}]
-            manifest_facts = premap.renovate.read(context, [], answers[:1])["facts"]
+            answers = [{"returncode": 0, "stdout": f".github/workflows/ci.yml\n{json.dumps(workflow)}\n", "stderr": ""}]
+            manifest_facts = premap.mercury_manifests.run(context)["facts"]
             assert manifest_facts["toolchains"] == [{"tool": "node", "version": ">=18", "declared_in": "package.json"}]
-            ci = premap.mercury_ci.read(context, [], answers[1:])
+            ci = premap.mercury_ci.read(context, [], answers)
             assert premap.npm.commands(context)
             [install] = premap.npm_installed.commands(context)
             assert json.loads(install["inputs"][premap.npm_installed.ROOTS]) == ["."]

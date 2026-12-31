@@ -224,3 +224,51 @@ export function readLock(path: string, text: string): Lock {
   if (file === 'bun.lock') return bun(path, text);
   throw new Error('unsupported lockfile');
 }
+
+/** npm lockfile v2/v3 packages table. Keep physical slots for nested installations and aliases.
+ * The caller chooses shrinkwrap over package-lock in the same folder, even when it cannot read it.
+ * The independent preflight reads the actual restore bytes again before allowing installation. */
+interface NpmLock {
+  path: string;
+  nodes: { name: string; version: string; location: string; workspace?: string }[];
+  skipped: number;
+}
+
+export function npmSelections(path: string, text: string): NpmLock {
+  const doc = table(JSON.parse(text));
+  if (!isRecord(doc.packages)) throw new Error('npm packages table missing');
+  const packages = doc.packages;
+  const nodes: NpmLock['nodes'] = [];
+  let skipped = 0;
+  for (const [location, raw] of entries(packages)) {
+    const entry = table(raw);
+    const parts = location.split('/');
+    const slot = parts.lastIndexOf('node_modules');
+    if (slot === -1 || Boolean(entry.link)) continue;
+    const local = parts.slice(slot + 1).join('/');
+    const name = entry.name ?? local;
+    const version = entry.version;
+    if (
+      typeof name !== 'string' ||
+      !identifier(name) ||
+      !identifier(local) ||
+      typeof version !== 'string' ||
+      !/^[\w.+-]{1,256}$/.test(version) ||
+      !safeKey(location) ||
+      parts.some((part) => !part || part === '.' || part === '..')
+    ) {
+      skipped++;
+      continue;
+    }
+    const folder = parts.slice(0, slot).join('/');
+    const owner = table(packages[folder]);
+    const direct =
+      folder !== '' &&
+      parts.indexOf('node_modules') === slot &&
+      ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].some((key) =>
+        Object.hasOwn(table(owner[key]), local)
+      );
+    nodes.push({ name, version, location, ...(direct && { workspace: folder }) });
+  }
+  return { path, nodes, skipped };
+}

@@ -13,7 +13,7 @@ from daodan.core import dynamic, ecosystems, engine_pass, languages, modules, pr
 from daodan.core.delegated_tasks import commands as commands_task, module_commands
 from daodan.core.dynamic import app, runner as dynamic_runner
 from daodan.core.paths import is_dev_container_config
-from daodan.core.premap import command_nodes, compose, devcontainer, dockerfile, renovate
+from daodan.core.premap import command_nodes, compose, devcontainer, dockerfile
 from daodan.core.snapshot_store import open_snapshot
 from daodan.formats import catalog as format_catalog, register as file_formats
 from daodan.security.coverage import coverage_gaps
@@ -528,22 +528,19 @@ def test_a_compose_file_of_the_workspace_is_text_and_never_hides_the_application
     assert [one["argv"][1] for one in commands if one["argv"][0] != "sh"] == ["Dockerfile"]
 
 
-def test_renovate_alone_states_the_toolchain_of_the_image(tmp_path):
-    """Renovate reads the version in the image's tag (`renovate.DEV_CONTAINERS`); this reader adds the image and the
-    Features as dependencies and no second toolchain."""
+def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):
+    """Mercury derives one toolchain from the tag alongside the image and Feature packages."""
     name = "mcr.microsoft.com/devcontainers/python"
     project = _write(tmp_path / "project", {CONFIG: json.dumps({"image": f"{name}:3.13", "features": {
         "./local": {}, "https://example.invalid/a.tgz": {}, "ghcr.io/devcontainers/features/node:1.6": {"version": "22"}}})})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    report = {"repositories": {"local": {"packageFiles": {"devcontainer": [{"packageFile": CONFIG, "deps": [
-        {"depName": name, "currentValue": "3.13", "datasource": "docker", "depType": "image"}]}]}}}}
     with open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
-        found = renovate.read(context, [], [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])["facts"]
         own = devcontainer.run(context)
+        found = own["facts"]
     assert [(row["tool"], row["version"]) for row in found["toolchains"]] == [("python", "3.13")]
-    assert set(own["facts"]) == {"packages"} and [
+    assert set(own["facts"]) == {"packages", "toolchains"} and [
         (row["ecosystem"], row["name"], row.get("version")) for row in own["facts"]["packages"]] == [
         ("docker", name, None), ("devcontainer-feature", "ghcr.io/devcontainers/features/node", "1.6")]
     assert ecosystems.describe("devcontainer-feature").osv is None  # no source of advisories: visible, unchecked

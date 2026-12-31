@@ -325,9 +325,9 @@ def test_on_modal_mercury_s_yaml_library_with_the_reader_s_visitor_marks_each_gi
 
 
 def test_a_service_is_one_fact_per_declaration():
-    part = {"source": "renovate", "rank": "reader", "facts": {"services": [TUDUDI, {**TUDUDI, "image": "postgres:17"}]}}
-    assert premap.join([part])["services"] == [{**TUDUDI, "sources": ["renovate"]}, {
-        **TUDUDI, "image": "postgres:17", "sources": ["renovate"]}]
+    part = {"source": "mercury-ci", "rank": "reader", "facts": {"services": [TUDUDI, {**TUDUDI, "image": "postgres:17"}]}}
+    assert premap.join([part])["services"] == [{**TUDUDI, "sources": ["mercury-ci"]}, {
+        **TUDUDI, "image": "postgres:17", "sources": ["mercury-ci"]}]
 
 
 # ------------------------------------------------------------------ a compose file a CI step starts
@@ -1578,7 +1578,7 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
         asked, _ = egress.preflight(str(project.resolve()), preparation.toolchains([], required=["rust"])["hosts"])
         for request in asked:
             egress.respond(request["host"], str(project.resolve()), "once")
-        for tool in ("daodan-dockerfile", "renovate", "cargo"):
+        for tool in ("daodan-dockerfile", "mercury", "cargo"):
             container_runner.runner(manifest)([{"tool": tool, "argv": [tool], "cwd": ".", "env": {}}])
     assert given == [True, False, False]
 
@@ -1596,7 +1596,7 @@ def test_the_readers_on_the_host_read_an_environment_file_as_any_file_of_the_pro
 
 def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project(tmp_path):
     """AGENTS.md's rule: on the host Daodan reads the project's CI, its scripts and its compose files as text, and
-    Compose, Renovate and its YAML library run in the container (the runner's commands). Each file here leaves a
+    Compose and the bundled Mercury workflow parser run in the container (the runner's commands). Each file here leaves a
     mark if run; with every way to start a program refused, the reading states its facts and no mark appears."""
     mark = tmp_path / "mark"
     leave = f'touch "{mark.as_posix()}"'
@@ -1683,7 +1683,7 @@ def test_on_modal_compose_s_own_config_gives_the_services_the_fastapi_template_s
 # ------------------------------------------------------------------ the plan
 
 def test_the_plan_starts_what_the_ci_declares_and_gives_the_tests_the_job_s_variables():
-    planned = dynamic.services({"services": [{**TUDUDI, "sources": ["renovate@44.239.1"]}]})
+    planned = dynamic.services({"services": [{**TUDUDI, "sources": ["mercury-ci@1"]}]})
     assert planned == {"services": [SPEC], "env": {"DATABASE_URL": DATABASE_URL}, "gaps": []}
     assert dynamic.services({}) == {"services": [], "env": {}, "gaps": []}
 

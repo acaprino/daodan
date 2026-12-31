@@ -111,8 +111,8 @@ def test_kiri_stages_mercury_for_auxiliary_parsers_only():
         assert "npm install" not in setup["argv"][-1] and "renovate" not in setup["argv"][-1]
         assert "registries" not in container_runner.TOOLS["mercury"]
         assert "expressions.tgz" not in setup["argv"][-1]
-    _, files, *_ = container_runner.plan("renovate", [{"env": {}}])
-    assert not any(name == "mercury.tgz" for _, _, name in files)
+    assert "renovate" not in container_runner.TOOLS
+    assert "renovate" not in {source.NAME for source in premap.SOURCES}
 
 
 def test_upstream_changes_separate_reader_code_from_manager_defaults(tmp_path):
@@ -214,3 +214,41 @@ def test_git_vertex_preserves_reachability_and_cannot_become_an_npm_package():
     assert selected["nodes"] == lock["nodes"]
     assert "dev_only" not in selected["nodes"][0]
     assert selected["non_registry"] == ["git-0"]
+
+
+def test_npm_snapshot_reuses_the_winning_lock_and_preserves_workspace_aliases(real_stack, tmp_path, monkeypatch):
+    manifest, _ = record(tmp_path, {
+        "package.json": {"name": "root", "workspaces": ["web"]},
+        "web/package.json": {"name": "web", "dependencies": {"alias": "npm:real@1"}},
+        "package-lock.json": {"lockfileVersion": 3, "packages": {"node_modules/stale": {"version": "0.1.0"}}},
+        "npm-shrinkwrap.json": {"lockfileVersion": 3, "packages": {
+            "web": {"dependencies": {"alias": "npm:real@1"}},
+            "node_modules/web": {"link": True, "resolved": "web"},
+            "web/node_modules/alias": {"name": "real", "version": "1.0.0",
+                                       "resolved": "https://user:canary@registry.example/real.tgz"},
+            "web/node_modules/alias/node_modules/transitive": {"version": "2.0.0"}}},
+        "renovate.json": {"extends": ["github>private/example"]},
+    }, ())
+    stack = stack_recognition.ensure(manifest)
+    assert any(row["id"] == "renovate" for row in stack["found"])
+    assert "canary" not in json.dumps(stack)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("the verified selection already exists")
+
+    monkeypatch.setattr(npm_lock, "locked", unexpected)
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages), runner=unexpected)
+    [root] = [row for row in facts["node_declarations"] if row["root"] == "."]
+    assert [(r["name"], r["version"], r.get("declared_in")) for r in root["locked"]] == [
+        ("real", "1.0.0", "web/package.json"), ("transitive", "2.0.0", None)]
+    assert {r["path"] for r in root["locked"]} == {"npm-shrinkwrap.json"}
+    assert "canary" not in json.dumps(facts)
+
+
+def test_archive_has_no_external_manager_runtime_or_transitive_install(mercury_package):
+    assert not (mercury_package / "node_modules/renovate").exists()
+    for path in [mercury_package / "package.json", *(mercury_package / "node_modules").rglob("package.json")]:
+        package = json.loads(path.read_text(encoding="utf-8"))
+        assert package.get("name") != "renovate", path
+        for key in ("dependencies", "optionalDependencies", "peerDependencies"):
+            assert "renovate" not in (package.get(key) or {}), path

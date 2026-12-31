@@ -230,7 +230,7 @@ def test_a_local_dependency_only_yarn_lock_states_keeps_its_restore_from_running
     stated = mercury_yarn._yarn_refused({"returncode": 0, "stderr": "",
                                      "stdout": json.dumps({"app/yarn.lock": {"descriptors": ["y@file:../../outside/y"],
                                                                            "origins": []}})})
-    record = {"gaps": [{**gap, "source": "renovate@44.239.1"} for gap in stated]}
+    record = {"gaps": [{**gap, "source": "mercury-yarn@1"} for gap in stated]}
     planned = preparation.node_prepare(sorted(files), files.get, preparation.refusals(record))
     assert planned["restores"] == {} and planned["lines"] == []
     assert not [gap for gap in planned["gaps"] if gap["kind"] == "restore_failed"]

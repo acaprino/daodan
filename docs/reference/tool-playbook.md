@@ -57,8 +57,13 @@ opaque, walk both paths and report the unsupported Git identity separately.
 - Treat YAML diagnostics as potential project data. Parser warnings about an unrecognized tag can print a
   URL from the file. The CLI test with a tagged pubspec URL checks the combined logs and result.
 - Stage the checked Mercury archive for the CI and Yarn helpers. Verify `tests/test_findings_ci_conditions.py`
-  and `tests/test_forgejo_gitea_actions.py` before changing YAML or expressions. The external model extraction
-  still has its own lifecycle during [migration](../plans/unificazione-stack-analyzer.md).
+  and `tests/test_forgejo_gitea_actions.py` before changing YAML or expressions. Mercury supplies the
+  [manifest facts](../../daodan/core/premap/mercury_manifests.py) directly. Check that a disabled bot
+  or a private preset cannot suppress extraction, invoke npm or open a host.
+- With npm locks, check the selected root, link exclusions and member paths in `tests/test_mercury.py`.
+  The independent check in `preparation/node.py` reads the effective lock again before restoration.
+  A catalog entry can have many consumers with different scopes. Exercise the security report with
+  `tests/test_security_sources.py` and keep the origin of each consumer.
 
 ## How a tool is composed in Daodan
 
@@ -69,7 +74,7 @@ isolated container engine, where project tools and code run.
 ```mermaid
 flowchart LR
     subgraph Host["Host (read-only data, never runs project code)"]
-        S1["1-2 · File inventory & AST"] --> S3["3 · Stack Analyzer"]
+        S1["1-2 · File inventory & AST"] --> S3["3 · Mercury"]
         S3 --> S4H["4a · Static manifest readers"]
     end
     subgraph Kiri["Kiri container (isolated copy + transparent gateway)"]
@@ -473,7 +478,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 | [Python](build-tools/families/python.md#which-interpreter) | `.python-version`, `requires-python`, `uv.lock` range, tox `base_python` | an interpreter from `mise` or `uv` | Explicit version file, else intersection of all folder ranges (including `uv.lock`). Suites with distinct versions get separate containers (#166) |
 | [uv](build-tools/uv.md#commands-daodan-runs) | `uv.lock` beside `pyproject.toml` | `uv export` and `uv tree` on the frozen lock; a locked `uv sync` of every workspace package, without installing the project | Must unset `UV_FROZEN` so `--locked` succeeds (W3 C6). Preserves local edges without locked version (#142). VCS retry drops failing Git packages (`vcs_not_installed`) |
 | [pip](build-tools/pip.md#commands-daodan-runs) | `*requirements*.{txt,in}`, `requirements/*`, `pyproject.toml`, `setup.py` | Daodan's pinned `uv`: `uv pip compile` with index annotations (step 4) and `uv pip install` (step 7) | Installs non-standard filenames (`requirements/base.txt`, `requirements-dev.txt`); if combined install fails, retries root alone (`DAODAN-ALONE`) with a gap (#166). VCS retry via `--overrides without-vcs.txt` |
-| [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. `_requires_python` in `renovate.py` works around Renovate `44.239.1` dropping PEP 621 `requires-python` on Poetry 2 (#49). No VCS retry |
+| [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. Mercury reads PEP 621 `requires-python` alongside the Poetry constraint (#49). No VCS retry |
 | [tox](build-tools/tox.md#commands-daodan-runs) | `tox.toml` > `tox.ini` > `[tool.tox]` > `[tox:tox]` | `tox list` and `tox config` of every environment; environments created without running tests in the preparation; a run that skips the package install and passes the worker caps through `TOX_OVERRIDE` | Prefers direct `pytest`/`unittest` unless tox substitutions/factors or explicit user selection. Env `< 3.12` -> `python_too_old`. Custom `pass_env` or `tox.toml` can drop worker caps |
 | [pytest, unittest, Django](build-tools/families/python.md#tests-and-apps-step-7) | config, CI step, test files | the project's own command under `python_record.py`. For unittest and Django it names [the reader that counts the tests](languages.md#progress-of-the-tools-without-a-card) | Exit 5 or exit 0 with only skipped/deselected summaries (pure pytest log) -> `no_tests` (#39). Wrapper failing before tests -> `tests_not_started` ([ADR 22/12](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)) |
 

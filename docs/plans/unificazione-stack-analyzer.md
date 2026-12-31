@@ -1,8 +1,29 @@
 # Unificare in Mercury la lettura delle dipendenze
 
 **Stato al 31 dicembre 2026.** Il pacchetto interno si chiama **Mercury**, versione
-`1.27.6-daodan.36`. L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
+`1.27.6-daodan.37`. L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
 La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
+
+## Esito della migrazione
+
+**Esempio.** Un repository contiene un preset privato e due applicazioni che scelgono versioni diverse
+di React tramite cataloghi. La mappa conserva il catalogo e i consumatori di ciascuna versione.
+Il preset resta un indizio della tecnologia usata dal cliente e non provoca una richiesta di rete.
+
+Con i lotti B–F è stato rimosso il processo esterno. Daodan usa l’inventario di Mercury,
+i lettori statici della copia verificata e i modelli nativi di Daodan. Il [lettore dei manifesti](../../daodan/core/premap/mercury_manifests.py)
+copre anche i vincoli quando manca il risultato del passo 3. Il [lettore Node](../../daodan/core/premap/npm_lock.py)
+sceglie il lock della radice e collega origini, gruppi e cataloghi. Il controllo immediatamente prima
+del ripristino continua a leggere il lock effettivo. Il [ponte](../../daodan/core/premap/stack_packages.py)
+collega le dipendenze condivise di Cargo ai membri. Restano da verificare la parità sull’intero corpus
+in Kiri, le varianti non coperte dai campioni e i costi sullo stesso runner delle misure storiche.
+
+**Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
+Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare
+il preset privato o avviare lo script del progetto. Nel [confronto offline](../../benchmarks/dependency-check/lockfiles/mercury-results.json)
+con OSV-Scanner 2.8.1 coincidono le 3.594 coppie npm esterne sommate sugli otto campioni. Le altre sei di OSV
+sono membri locali dei workspace. Il controllo locale usa 3.593 coppie perché una ha una patch.
+Le due origini Git di Hoppscotch restano una lacuna esplicita.
 
 ## Registro interno e manutenzione
 
@@ -13,9 +34,9 @@ La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2
 |---|---|---|
 | [Registro dei gestori](../../mercury/src/managers.json) | Tutti i 122 identificatori di Renovate 44.239.1 e le categorie. [Selettori interni](../../mercury/src/managerFiles.ts) per i 109 gestori con criteri predefiniti. I 13 che richiedono contesto o configurazione restano inattivi | Verificare per ogni famiglia le varianti di percorso e l'estrazione effettiva. Un gestore censito da solo non dà copertura |
 | [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 194 cartelle di codice dei lettori di Scalibr | Ad ogni aggiornamento esaminare anche librerie comuni, test e nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
-| [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Completare i lettori della fase 3, con misure indipendenti per ciascuno |
-| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Verificare la preparazione in Kiri e completare i cataloghi Node del lotto B |
-| [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo prima del ritiro del comando esterno |
+| [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni npm v2/v3, pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Ampliare i casi indipendenti della fase 3 |
+| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Verificare la preparazione in Kiri |
+| [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo sullo stesso runner storico |
 
 **Obiettivo.** Mercury legge una volta i file del progetto e descrive pacchetti, versioni richieste,
 selezioni dei lockfile, strumenti e CI. Daodan elimina installazione, esecuzione e dati operativi di Renovate.
@@ -39,11 +60,10 @@ il relativo lettore è autonomo. Una funzione nuova di Scalibr non deve ritardar
 indica la versione. La persona vede una dichiarazione condivisa e i due usi, anche se il conteggio dei
 pacchetti distinti resta uno.
 
-Oggi [Mercury](../../daodan/core/stack_recognition.py) produce dichiarazioni al passo 3.
-Al passo 4 [`SOURCES`](../../daodan/core/premap/__init__.py) registra sia [`stack_packages`](../../daodan/core/premap/stack_packages.py)
-sia [`renovate`](../../daodan/core/premap/renovate.py). Il [runner](../../daodan/core/container_runner.py)
-installa `renovate@44.239.1` in Kiri per `--platform=local --dry-run=extract`. Daodan usa l'estrazione.
-Aggiornamenti automatici, pull request, configurazioni e preset del bot escono dal perimetro.
+[Mercury](../../daodan/core/stack_recognition.py) produce dichiarazioni al passo 3.
+Al passo 4 [le fonti registrate](../../daodan/core/premap/__init__.py) le combinano con i dati
+dei modelli. Il [runner](../../daodan/core/container_runner.py) prepara il solo archivio verificato di
+Mercury per i lettori CI e Yarn. Le prove storiche qui sotto descrivono la base del confronto.
 
 | Prova già disponibile | Che cosa dimostra | Uso nella migrazione |
 |---|---|---|
@@ -138,12 +158,11 @@ precedenti riconoscono ancora le lacune CI storiche. Per il lotto B sono indipen
 sui percorsi locali prima del ripristino. Le [prove di isolamento](../../tests/test_mercury_readers.py) usano
 esempi sintetici e i parser inclusi nel pacchetto. Resta da provare il giro completo in Kiri.
 
-Procedere nell'ordine della tabella, una modifica verificabile per riga. Per ogni famiglia partire dai
+La tabella conserva il piano per famiglia e le prove da estendere. Per ogni famiglia partire dai
 lettori interni esistenti, provare il parser ufficiale, poi una libreria mantenuta con licenza compatibile.
 Per sorgente e markup usare gli alberi sintattici. Documentare una lettura manuale solo dove le alternative
 non danno il dato. Incorporare i dati del registro secondo la matrice delle fonti. Ricostruire gli algoritmi dai contratti pubblici e dai parser dei fornitori.
-Per ogni lotto trasferito escludere subito i relativi fatti dall'adattatore precedente. Provare il nuovo
-percorso da solo. Finché restano famiglie da trasferire, il processo esterno può ancora partire in Kiri.
+Per ogni estensione provare il lettore da solo e insieme ai modelli. Il processo esterno è stato eliminato anche in Kiri.
 
 | Lotto | Cosa trasferire in Mercury | Prova di uscita specifica |
 |---|---|---|
@@ -184,14 +203,14 @@ Nessuna nuova regola di blocco per altri gestori in questa migrazione.
 **Esempio.** Un cliente usa Renovate e nel suo repository un preset punta a un host irraggiungibile.
 Daodan riconosce la tecnologia, legge normalmente il progetto e non richiede accesso a quell'host.
 
-| Superficie | Operazione da completare |
+| Superficie | Stato della rimozione |
 |---|---|
-| Esecuzione | Cancellare `premap/renovate.py`, registrazione in `SOURCES`, setup npm, comandi ausiliari, variabili, richieste di rete per preset, pin, percorsi e cache in `container_runner.py`. Aggiornare `pipeline_tree.py`, routing, stati e messaggi |
+| Esecuzione | Rimossi il lettore esterno, la registrazione, il setup npm del bot, i parametri, le richieste di preset e la cache dedicata. Aggiornati albero della pipeline, routing e messaggi |
 | Chiamanti | Migrati i lettori CI in `commands.py`, `delegated_tasks/{commands,module_commands}.py`, `container.py`, `entry_points/flow_entries.py`, `preparation/base.py`, `system_brief.py` e `security/coverage.py`. Conservare la compatibilità con le mappe precedenti fino alla loro invalidazione |
 | Dati operativi | Ritirati il vecchio elenco CI, il suo generatore e la configurazione del bot. Eliminata la seconda visita del progetto per i file CI |
-| Prodotto e prove | Migrare test, fixture correnti e riproduzioni su input indipendenti. Verificare dipendenze dirette e transitive, contenuto dell'archivio e della wheel, immagini, documentazione operativa e schede degli strumenti. Conservare prove storiche isolate e il [riconoscimento nel progetto analizzato](../../mercury/src/rules/ci/renovate.ts) con il suo ID |
+| Prodotto e prove | Convertite le prove correnti in letture dei file. Verificati pacchetto, wheel e dipendenze di produzione. Restano le registrazioni storiche, la provenienza del registro e il [riconoscimento nei progetti](../../mercury/src/rules/ci/renovate.ts). Il percorso nativo completo va provato in Kiri |
 
-### Condizioni per eliminare l'ultima chiamata
+### Criteri di verifica per il rilascio
 
 - **Copertura.** Tutti i fatti validati della fase 1 ritrovati, zero perdite inspiegate e zero falsi abbinamenti
   nei casi negativi. Ogni correzione ha una fonte indipendente. Verificare anche comando, directory, servizio,

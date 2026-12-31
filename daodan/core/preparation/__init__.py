@@ -346,7 +346,7 @@ def mised_tools(stated: list[dict], *, required=()) -> set[str]:
 
 def _imaged(item: dict) -> bool:
     """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
-    names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
+    names a variant (`alpine`, `lts-alpine`), not a release (`premap/mercury_manifests.py`, `_image_version`)."""
     return base.imaged(item)
 
 

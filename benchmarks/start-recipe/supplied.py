@@ -90,7 +90,7 @@ def main() -> None:
     import yaml
 
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot
-    from daodan.core.premap import compose, dockerfile, mercury_ci, mercury_ci_files, mercury_yarn, profiles, renovate
+    from daodan.core.premap import compose, dockerfile, mercury_ci, mercury_ci_files, mercury_yarn, profiles, mercury_manifests
     from real_build_tools import checkout_source
 
     pin = json.loads((HERE.parents[1] / "examples" / args.case / "source.json").read_text(encoding="utf-8"))
@@ -107,7 +107,7 @@ def main() -> None:
             with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=True):
                 record = premap.write(manifest, runner=container_runner.runner(manifest),
                                       sources=(profiles.FILES_READER, mercury_ci_files, mercury_ci, mercury_yarn,
-                                               renovate, compose, profiles, dockerfile))
+                                               mercury_manifests, compose, profiles, dockerfile))
                 report.update(measured(record, project, args.root, args.name, data,
                                        dict(one.split("=", 1) for one in args.set), Path(folder) / "tries"))
                 report["network"] = egress.answered(str(project))

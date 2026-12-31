@@ -35,7 +35,7 @@ ALLOWED = {
     "mark_svg.py": 11, "mcp_service.py": 1,
     "module_inventory.py": 1, "modules.py": 1,
     "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 2,
-    "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/renovate.py": 6,
+    "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/mercury_manifests.py": 5,
     "premap/sbt.py": 2, "premap/uv.py": 1,
     "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
     "preparation/__init__.py": 4, "registry_build.py": 6, "repository.py": 3,

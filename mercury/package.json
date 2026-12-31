@@ -1,7 +1,7 @@
 {
   "name": "daodan-mercury",
   "private": true,
-  "version": "1.27.6-daodan.36",
+  "version": "1.27.6-daodan.37",
   "description": "Mercury, Daodan’s static technology and dependency recognizer. Derived from Specfy's stack-analyser (MIT).",
   "main": "./dist/index.js",
   "bin": {

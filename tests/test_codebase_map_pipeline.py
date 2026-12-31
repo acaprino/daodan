@@ -855,8 +855,8 @@ def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_f
         result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points", discovery_only=True)
     assert "failed" not in result["find_modules"] and "failed" not in result["find_entry_points"]
     assert found.call_count == 1
-    assert [tool for tool, _ in asked] == ["renovate", "go", "noir"]
-    assert [given for _, given in asked] == [engine, None, None]
+    assert [tool for tool, _ in asked] == ["go", "noir"]
+    assert [given for _, given in asked] == [engine, None]
     ran = [*premap.load_record(manifest)["sources"], *entry_points.read_record(manifest)["sources"]]
     assert not [s for s in ran if s["state"] == "not_run"]
     sources = {e["data"]["phase"] for e in seen if e["kind"] == "progress" and e["step"] in ("find_modules", "find_entry_points")}
@@ -878,10 +878,10 @@ def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_a
     assert "failed" not in result["find_modules"] and found.call_count == 1  # once for the pre-map and the entry points
     record, found = premap.load_record(manifest), entry_points.read_record(manifest)
     model = [s for s in (*record["sources"], *found["sources"]) if s["state"] not in ("ran", "not_needed")]
-    assert {s["source"].split("@")[0] for s in model} == {"renovate", "go", "noir"}
+    assert {s["source"].split("@")[0] for s in model} == {"go", "noir"}
     assert {s["state"] for s in model} == {"not_run"}
     named = [g for g in (*record["gaps"], *found["gaps"]) if g["kind"] == "model_not_run"]
-    assert len(named) == 3 and all(gap.cause in g["detail"] and g["remedy"] == gap.remedy for g in named)
+    assert len(named) == 2 and all(gap.cause in g["detail"] and g["remedy"] == gap.remedy for g in named)
     assert sum(1 for e in seen if e["kind"] == "gap" and gap.cause in e["message"]) == len(named)
     assert premap.state(manifest, runner=lambda commands: [])["state"] == "stale"  # retried once one answers
 

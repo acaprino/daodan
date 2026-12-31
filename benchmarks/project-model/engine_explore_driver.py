@@ -36,7 +36,7 @@ from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import visual  # noqa: E402
 from daodan.core.dynamic import APP, RUNS, app  # noqa: E402
-from daodan.core.premap import cargo, compose, dockerfile, dotnet, go, gradle, maven, renovate  # noqa: E402
+from daodan.core.premap import cargo, compose, dockerfile, dotnet, go, gradle, maven, mercury_manifests  # noqa: E402
 from daodan.core.snapshot_store import STORAGE_VERSION  # noqa: E402
 
 def _prepare_project(project: Path, commit_override: str = "") -> dict | None:
@@ -262,7 +262,7 @@ def _run_fixture_with_engine(project: Path, asks: dict, started: float, ROUNDS: 
             manifest,
             sources=[item for item in premap.SOURCES
                      if not hasattr(item, "commands") or item in (
-                         premap.mercury_ci, premap.mercury_yarn, renovate, compose, dockerfile, cargo, go, dotnet, gradle, maven)],
+                         premap.mercury_ci, premap.mercury_yarn, mercury_manifests, compose, dockerfile, cargo, go, dotnet, gradle, maven)],
             runner=container_runner.runner(manifest, engine=engine),
         )
 

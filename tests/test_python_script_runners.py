@@ -385,7 +385,7 @@ def test_taskipy_reads_variables_settings_hooks_and_never_interferes_with_go_tas
 
 
 # ---------------------------------------------------------------------------
-# Pipenv (`Pipfile` `[scripts]`) + `python_tests` + `renovate`
+# Pipenv (`Pipfile` `[scripts]`) + `python_tests` + `mercury_manifests`
 # ---------------------------------------------------------------------------
 
 PIPFILE = """\
@@ -635,7 +635,7 @@ check = "python -m unittest {args}"
     assert list(sec_coverage.coverage_gaps({}, {"gaps": tagged_gaps})) == []
 
 
-def test_renovate_suppresses_outer_wrapper_when_pdm_script_named_pytest_changes_cwd_or_runs_linter() -> None:
+def test_mercury_suppresses_outer_wrapper_when_pdm_script_named_pytest_changes_cwd_or_runs_linter() -> None:
     monorepo_files = {
         "pyproject.toml": (
             '[project]\nname = "root"\n[tool.pdm.scripts]\n'

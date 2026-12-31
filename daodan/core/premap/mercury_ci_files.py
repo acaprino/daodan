@@ -67,12 +67,12 @@ def ci_file(rel: str) -> bool:
 #   of theirs, which Daodan does not read
 # - gitlabci / gitlabci-include: `mercury/src/rules/ci/gitlab.ci.ts` (`.gitlab-ci.{yml,yaml}`, deduplicated)
 # - jenkins: `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `mercury/src/rules/ci/jenkins.ts`
-#   (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM spec (replaces Renovate's `plugins.{txt,yml,yaml}`)
+#   (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM spec
 # - semaphore: Semaphore pipeline YAML reference (`.semaphore/semaphore.yml` and pipeline YAMLs in `.semaphore/`)
 # - sourcehut: `mercury/src/rules/ci/sourcehut.ts` (`.build.{yml,yaml}`, `.builds/*.{yml,yaml}`; root read by `ci_file`)
 # - teamcity: `mercury/src/rules/ci/teamcity.ts` (`.teamcity/`), `linguist-catalog.json` (`(^|/)\.teamcity/`),
 #   and TeamCity versioned settings spec (`.teamcity/settings.kts` and XML configs, excluding Maven's `pom.xml`)
-# - tekton: Tekton Pipelines-as-Code repository spec (`.tekton/*.yaml`, `.tekton/*.yml`; Renovate's default is empty)
+# - tekton: Tekton Pipelines-as-Code repository spec (`.tekton/*.yaml`, `.tekton/*.yml`)
 # - travis: `mercury/src/rules/ci/travisci.ts` (`.travis.yml`, `.travis.yaml`, root and nested folders)
 # - woodpecker: Woodpecker CI workflow syntax (`.woodpecker.yml`, `.woodpecker.yaml`, `.woodpecker/**/*.{yml,yaml}`)
 CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {

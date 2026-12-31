@@ -6,6 +6,8 @@ The release runs it on the wheel it built (`DAODAN_WHEEL`, `.github/release.json
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -13,6 +15,8 @@ import zipfile
 from pathlib import Path
 
 import pytest
+
+from daodan.core import stack_analyser
 
 REPO = Path(__file__).resolve().parents[1]
 HELD = ("daodan/__main__.py", "daodan/core/__init__.py", "daodan/core/mcp_server.py", "daodan/core/app.py", "daodan/core/indexers/css_sass.js",
@@ -49,6 +53,12 @@ def test_the_wheel_holds_the_command_and_what_its_tools_read(tmp_path):
         names = set(archive.namelist())
         entry = next(name for name in names if name.endswith(".dist-info/entry_points.txt"))
         assert "daodan = daodan.__main__:main" in archive.read(entry).decode("utf-8")
+        assert "daodan/core/premap/renovate.py" not in names
+        assert "daodan/core/premap/mercury_manifests.py" in names
+        assert hashlib.sha256(archive.read("daodan/data/mercury.tgz")).hexdigest() == stack_analyser.SHA256
+        versions = json.loads(archive.read("daodan/data/service-registry.json"))["versions"]
+        criteria = json.loads(archive.read("daodan/formats/data/file-criteria.json"))
+        assert versions["stack-analyser"] == criteria["scanner"] == stack_analyser.VERSION
     assert not [name for name in HELD if name not in names]
     for page in ("app", "viewer"):
         assets = REPO / "daodan" / "assets" / page

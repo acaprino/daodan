@@ -202,7 +202,7 @@ def tree(decl: dict) -> dict:
     row("s4", "p4", "mercury-ci-files", "premap/mercury_ci_files.py", "lettore", "host", "Mercury", "Segnala le pipeline non lette e gli avvii di Compose negli script di test.", all=True, declared="mercury-ci-files")
     row("s4", "p4", "mercury-ci", "premap/mercury_ci.py", "comando", "container", "Mercury, YAML ed espressioni Actions", "Legge workflow, servizi, strumenti e passaggi di test.", all=True, declared="mercury-ci")
     row("s4", "p4", "mercury-yarn", "premap/mercury_yarn.py", "comando", "container", "Mercury, parser Yarn", "Controlla le origini e i percorsi locali dei pacchetti in yarn.lock.", all=True, declared="mercury-yarn")
-    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti ancora supportati da Renovate.", all=True, declared="renovate")
+    row("s4", "p4", "mercury-manifests", "premap/mercury_manifests.py", "lettore", "host", "Mercury", "Legge vincoli degli strumenti, immagini e dichiarazioni dai file inventariati.", all=True, declared="mercury-manifests")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
 
     # 5 chiamate (link_calls)
@@ -324,7 +324,7 @@ def tree(decl: dict) -> dict:
             "mercury-ci-files": "sui file inventariati e sugli script di test",
             "mercury-ci": "se trova workflow Actions, GitLab CI o SourceHut",
             "mercury-yarn": "se trova yarn.lock vicino a package.json",
-            "renovate": "se ci sono altri file oltre alle pipeline lette da Mercury", "next": "se un package.json dichiara next",
+            "mercury-manifests": "se ci sono manifesti, immagini o versioni degli strumenti", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",

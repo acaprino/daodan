@@ -22,14 +22,14 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.analysis_services import Gap
 
-VERSION = "1.27.6-daodan.36"
+VERSION = "1.27.6-daodan.37"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"
-SHA256 = "22fa13a35ef299e760d669a93959f4f586808fe5acf8dab0af688498cfb59a75"  # of the `.tgz` above
+SHA256 = "108579ab80fdf565624ea741c49e1a9abd5667bd4f3ec31d07714f806a011810"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
               "terraform.resource": "terraform-resource", "deno": "deno", "nuget": "nuget", "maven": "maven",
-              "pub": "pub", "hex": "hex", "swiftpm": "swiftpm"}
+              "pub": "pub", "hex": "hex", "swiftpm": "swiftpm", "conan": "conan", "jsr": "jsr"}
 TIMEOUT = 300  # seconds for one project, start included; the real run time is not measured yet
 MAX_HEAP_MIB = 1024  # V8 old space on the host. A killed Node is a failed checker, never an empty stack.
 HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"

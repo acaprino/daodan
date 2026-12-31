@@ -32,6 +32,7 @@ REGISTRY = {
     "rubygems": Ecosystem(aliases=("bundler", "gem")),
     "composer": Ecosystem(aliases=("packagist",)),
     "deno": Ecosystem(),
+    "jsr": Ecosystem(),
     "pub": Ecosystem(aliases=("melos",)),
     "swiftpm": Ecosystem(aliases=("swift",)),
     "hex": Ecosystem(aliases=("mix",)),

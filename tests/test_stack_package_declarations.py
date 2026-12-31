@@ -209,18 +209,11 @@ def test_catalog_alias_keeps_the_request_and_the_member_that_runs_the_cli(real_s
     from daodan.core.snapshot_store import open_snapshot
 
     member = "web/package.json"
-    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}'})
+    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}',
+                                      catalog: "catalog:\n  cli: 'npm:@react-router/dev@^7'\n",
+                                      "package.json": json.dumps({"packageManager": manager + "@1.0.0"})})
     stack_recognition.ensure(manifest)
-    report = {"repositories": {"local": {"packageFiles": {"npm": [
-        {"packageFile": catalog, "deps": [{"depName": "cli", "currentValue": "^7",
-            "currentRawValue": "npm:@react-router/dev@^7", "depType": f"{manager}.catalog.default"}]},
-        {"packageFile": member, "deps": [{"depName": "cli", "currentValue": "catalog:"}]},
-    ]}}}}
-
-    def replay(commands):
-        return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""} for _ in commands]
-
-    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages, premap.renovate), runner=replay)
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages))
     [request] = facts["packages"]
     assert (request["name"], request["package_name"], request["version"]) == ("cli", "@react-router/dev", "^7")
     assert request["declared_in"] == catalog and request["used_in"] == [member + "#L1"]

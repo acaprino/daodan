@@ -64,11 +64,45 @@ def _lock(row, files):
             "skipped": row["skipped"], **({"non_registry": vertices} if vertices else {})}
 
 
+def _npm_lock(row, files):
+    """Validate physical slots and direct workspace sites before they enter the snapshot."""
+    path = PurePosixPath(row["path"])
+    nodes, skipped = row["nodes"], row["skipped"]
+    if (path.name not in ("package-lock.json", "npm-shrinkwrap.json") or not isinstance(nodes, list)
+            or type(skipped) is not int or skipped < 0):
+        raise ValueError
+    locked = []
+    seen = set()
+    for node in nodes:
+        if not isinstance(node, dict) or node.keys() - {"location", "name", "version", "workspace"}:
+            raise ValueError
+        location = node["location"]
+        if (not _token(TOKEN, location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
+                or location in seen or any(part in ("", ".", "..") for part in location.split("/"))):
+            raise ValueError
+        seen.add(location)
+        folder, separator, local = ("/" + location).rpartition("/node_modules/")
+        if not separator or not _token(NAME, local):
+            raise ValueError
+        entry = {"path": row["path"], "name": node["name"], "version": node["version"], "location": location}
+        if "workspace" in node:
+            if not folder or node["workspace"] != folder[1:] or "node_modules" in folder.split("/"):
+                raise ValueError
+            owner = (path.parent / node["workspace"] / "package.json").as_posix()
+            if owner in files:
+                entry["declared_in"] = owner
+        locked.append(entry)
+    return {"path": row["path"], **({"locked": locked} if locked else {}),
+            **({"ignored_lock_entries": skipped, "lock_gaps": {"missing_identity_or_version": skipped}}
+               if skipped else {})}
+
+
 def facts(payload, files, gaps, source):
-    """Accept only the four supported collections and sites in this scan. Reject malformed files individually."""
+    """Accept only the supported collections and sites in this scan. Reject malformed files individually."""
     result = {}
     for field, facet in (("managerFiles", "manager_files"), ("toolchains", "toolchains"),
-                         ("nodeLocks", "node_lockfiles"), ("readerGaps", "reader_gaps")):
+                         ("nodeLocks", "node_lockfiles"), ("npmLocks", "npm_selections"),
+                         ("readerGaps", "reader_gaps")):
         rows = payload.get(field, [])
         for row in rows if isinstance(rows, list) else [None]:
             try:
@@ -84,6 +118,8 @@ def facts(payload, files, gaps, source):
                     if not _token(TOOL, row["tool"]) or not _token(VERSION, row["version"]):
                         raise ValueError
                     value = {"declared_in": path, "tool": row["tool"], "version": row["version"]}
+                elif field == "npmLocks":
+                    value = _npm_lock(row, files)
                 elif field == "nodeLocks":
                     value = _lock(row, files)
                 else:

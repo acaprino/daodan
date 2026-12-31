@@ -97,7 +97,7 @@ jobs:
           python -m daodan formats criteria --check
           python -c 'from pathlib import Path; import subprocess; from daodan.core.stack_analyser import node; subprocess.run([node(Path.cwd()), "--version"], check=True)'
           python -B -m pytest -q -rs --tb=short tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py \
-            tests/test_file_criteria.py tests/test_mercury.py tests/test_codebase_map_file_formats.py tests/test_codebase_map_premap_dockerfile.py \
+            tests/test_file_criteria.py tests/test_mercury.py tests/test_mercury_manifests.py tests/test_mercury_readers.py tests/test_codebase_map_file_formats.py tests/test_codebase_map_premap_dockerfile.py \
             -k "$FILTER" --cov=daodan.formats.criteria --cov=daodan.formats.register --cov=daodan.core.source_files --cov=daodan.core.stack_recognition --cov-report=term-missing
       - name: Compare folder signs with the pinned references
         if: inputs.folders

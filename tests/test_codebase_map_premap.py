@@ -14,7 +14,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core.pipeline import FindModules  # noqa: E402
 from daodan.core import premap  # noqa: E402
-from daodan.core.premap import cargo, go, mercury_ci, module_graph, npm, renovate, tsc, uv  # noqa: E402
+from daodan.core.premap import cargo, go, mercury_ci, module_graph, npm, mercury_manifests, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.module_inventory import StaleSource  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -108,7 +108,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "composer-scripts": "not_needed", "procfile": "not_needed", "devcontainer": "not_needed", "autotools": "not_needed",
         "mercury-ci-files": "not_needed", "mercury-ci": "not_needed", "mercury-yarn": "not_needed",
-        "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
+        "vcpkg": "not_needed", "mercury-manifests": "not_needed", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed", "stack-analyser": "not_needed",
         "go": "not_needed", "cargo": "not_needed", "nextest": "not_needed",
         "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
@@ -547,9 +547,9 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
 
 
 def test_every_command_is_data_with_its_network():
-    for source in (go, cargo, uv, renovate, tsc, npm):
+    for source in (go, cargo, uv, tsc, npm):
         assert hasattr(source, "commands") and hasattr(source, "read")
-    assert all(source.RANK == "model" for source in (go, cargo, uv, tsc, npm)) and renovate.RANK == "reader"
+    assert all(source.RANK == "model" for source in (go, cargo, uv, tsc, npm)) and mercury_manifests.RANK == "reader"
     from daodan.core import resolve_edges as rx
     assert (go.VERSION, cargo.VERSION) == (rx.GO_VERSION, rx.RUST_VERSION)
 
@@ -836,7 +836,7 @@ def test_go_reader_gives_the_nested_module_and_what_the_build_leaves_out(tmp_pat
     assert units["_examples/demo"]["depends_on"] == ["example.com/app"]
     assert units["."]["config"]["ignored_files"] == ["gen.go"]
     assert {"tool": "go", "version": "1.22", "declared_in": "go.mod",
-            "sources": [label, premap.label(renovate)]} in record["toolchains"]  # the model first, Renovate agrees
+            "sources": [label, premap.label(mercury_manifests)]} in record["toolchains"]  # the model first, Mercury agrees
     assert not gaps(record, "model_failed") and not gaps(record, "model_not_run")
 
 
@@ -1299,7 +1299,7 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
         runner = replay(case)
         with open_snapshot(manifest) as store:
             context = premap.Context(manifest, store)
-            for source in (go, cargo, uv, tsc, npm, renovate):
+            for source in (go, cargo, uv, tsc, npm):
                 commands = source.commands(context)
                 if not commands:
                     continue
@@ -1428,84 +1428,51 @@ def test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names(
     assert [w for w in record["workspace"] if w["tool"] == "npm"] == []
 
 
-def _renovate(tmp_path, files: dict, package_files: dict) -> dict:
-    """What the Renovate reader keeps of a report, on a project of `files`."""
-    project = tmp_path / "proj"
-    for rel, text in files.items():
-        (project / rel).parent.mkdir(parents=True, exist_ok=True)
-        (project / rel).write_text(text, encoding="utf-8", newline="\n")
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.read_project(project, manifest)
-    report = {"repositories": {"local": {"packageFiles": package_files}}}
+def _declarations(tmp_path, files, source=mercury_manifests):
+    from test_security_sources import record
+    manifest, _ = record(tmp_path, files, ())
     with open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
-        return renovate.read(context, [], [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])["facts"]
+        return (source.run(context) or {}).get("facts", {})
 
 
-def test_a_constraint_renovate_extracts_from_the_file_is_a_toolchain_not_a_package(tmp_path):
-    """Poetry's `python`, Composer's `php`, pub's `dart` and `flutter`, global.json's SDK: the same file states
-    them as constraints. Not packages a unit uses: `rich` is one. Renovate's poetry manager reports no constraint for
-    a `[project]` table's `requires-python` and supersedes the manager that does (as on Gaphor): the reader states it
-    from the file; a poetry file without the field states none."""
+def test_a_constraint_mercury_extracts_from_the_file_is_a_toolchain_not_a_package(tmp_path):
+    """Both Poetry and PEP 621 can constrain Python. A manifest that declares only rich gives no constraint."""
     files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n',
              "gui/pyproject.toml": '[project]\nname = "gui"\nrequires-python = ">=3.13,<3.16"\ndependencies = ["rich"]\n',
              "old/pyproject.toml": '[tool.poetry]\nname = "old"\n[tool.poetry.dependencies]\nrich = "^13"\n'}
-    facts = _renovate(tmp_path, files, {"poetry": [
-        {"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
-         "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
-                  {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]},
-        {"packageFile": "gui/pyproject.toml", "extractedConstraints": {}, "deps": []},
-        {"packageFile": "old/pyproject.toml", "extractedConstraints": {}, "deps": []}]})
-    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"},
-                                    {"tool": "python", "version": ">=3.13,<3.16", "declared_in": "gui/pyproject.toml"}],
-                     "packages": [{"ecosystem": "pypi", "name": "rich", "declared_in": "pyproject.toml",
-                                   "version": "^13"}]}
+    facts = _declarations(tmp_path, files)
+    assert {(item["declared_in"], item["version"]) for item in facts["toolchains"]} == {
+        ("pyproject.toml", "^3.10"), ("gui/pyproject.toml", ">=3.13,<3.16")}
+    declared = _declarations(tmp_path / "libs", files, module_graph)["packages"]
+    assert {item["name"] for item in declared} == {"rich"}
 
 
 def test_a_deno_task_is_no_package_and_the_npm_package_it_runs_is_one(tmp_path):
-    """Renovate 44.239.1's own answer for this file: a task whose command names no package is a dependency named by the
-    whole command, password included. One that runs `npm:vite@5.4.0` names Vite, without the rest of the command."""
+    """Only the npm operand of deno run names a package. Credentials and task arguments stay out of the map."""
     word = "hunter2"  # invented, and out of the commands: a scanner of secrets reads this file
     text = json.dumps({"tasks": {"start": f"API_PASSWORD={word} deno run -A main.ts",
                                  "seed": {"command": f"deno run seed.ts --token {word}"},
                                  "build": f"TOKEN={word} deno run -A npm:vite@5.4.0 build"},
                        "imports": {"preact": "npm:preact@^10.19.0"}})
-    unsupported = {"skipStage": "extract", "skipReason": "unsupported"}
-    facts = _renovate(tmp_path, {"web/deno.json": text}, {"deno": [{"packageFile": "web/deno.json", "deps": [
-        {"datasource": "npm", "versioning": "deno", "depName": "preact", "currentValue": "^10.19.0",
-         "depType": "imports", "currentRawValue": "npm:preact@^10.19.0", "packageName": "preact"},
-        *({"depType": kind, "depName": command, "packageName": command, **unsupported} for kind, command in (
-            ("tasks", f"API_PASSWORD={word} deno run -A main.ts"),
-            ("tasks.command", f"deno run seed.ts --token {word}"))),
-        {"datasource": "npm", "versioning": "deno", "depName": "vite", "currentValue": "5.4.0", "depType": "tasks",
-         "currentRawValue": "npm:vite@5.4.0", "packageName": "vite"}]}]})
+    facts = _declarations(tmp_path, {"web/deno.json": text})
     assert [(p["ecosystem"], p["name"]) for p in facts["packages"]] == [("npm", "preact"), ("npm", "vite")]
     assert word not in json.dumps(facts)
 
 
 def test_a_pub_sdk_is_the_module_graph_s_toolchain_and_no_package(tmp_path):
-    """`flutter: {sdk: flutter}` is the Flutter SDK, which the pubspec's `sdk:` names: a toolchain, not the package
-    Renovate's pub manager reports; `flutter_test`, a package the SDK ships, stays one."""
+    """The Flutter SDK supplies a toolchain and ships the flutter_test package."""
     files = {"pubspec.yaml": "name: app\ndependencies:\n  flutter:\n    sdk: flutter\n  dio: ^5.0.0\n"
                              "dev_dependencies:\n  flutter_test:\n    sdk: flutter\n"}
-    facts = _renovate(tmp_path, files, {"pub": [{"packageFile": "pubspec.yaml", "deps": [
-        {"depName": "flutter", "depType": "dependencies", "currentValue": "", "datasource": "dart"},
-        {"depName": "dio", "depType": "dependencies", "currentValue": "^5.0.0", "datasource": "dart"},
-        {"depName": "flutter_test", "depType": "dev_dependencies", "currentValue": "", "datasource": "dart"}],
-        "extractedConstraints": {}}]})
-    assert [p["name"] for p in facts["packages"]] == ["dio", "flutter_test"]
-    with open_snapshot(tmp_path / "out" / "manifest.sqlite") as store:
-        found = module_graph.run(premap.Context(tmp_path / "out" / "manifest.sqlite", store))["facts"]
+    found = _declarations(tmp_path, files, module_graph)
     assert found["toolchains"] == [{"tool": "flutter", "declared_in": "pubspec.yaml"}]
     assert {p["name"] for p in found["packages"]} == {"dio", "flutter_test"}
 
 
 def test_the_sdk_of_global_json_is_the_dotnet_toolchain(tmp_path):
-    """Renovate names it `dotnet-sdk`: the tool the build runs on is `dotnet`, the name the preparation installs."""
+    """The SDK names the dotnet tool that preparation installs."""
     files = {"global.json": '{"sdk": {"version": "8.0.404", "rollForward": "latestFeature"}}\n'}
-    facts = _renovate(tmp_path, files, {"nuget": [{"packageFile": "global.json", "deps": [
-        {"depName": "dotnet-sdk", "depType": "dotnet-sdk", "currentValue": "8.0.404"}],
-        "extractedConstraints": {"dotnet-sdk": "8.0.404"}}]})
+    facts = _declarations(tmp_path, files)
     assert facts == {"toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}]}
 
 
@@ -1522,19 +1489,16 @@ def test_the_bun_a_workflow_sets_up_is_the_bun_toolchain():
 
 
 def test_a_constraint_no_file_writes_is_left_out_and_a_written_one_stays(tmp_path):
-    """Renovate derives `npm >=7` from the lockfile's format and repeats the root's `packageManager` on every
-    member: a toolchain is what a file writes."""
+    """The root engine constraint belongs to the root manifest alone."""
     files = {"package.json": '{"name": "a", "engines": {"node": ">=18"}}\n', "web/package.json": '{"name": "w"}\n'}
-    facts = _renovate(tmp_path, files, {"npm": [
-        {"packageFile": "package.json", "extractedConstraints": {"node": ">=18", "npm": ">=7"}, "deps": []},
-        {"packageFile": "web/package.json", "extractedConstraints": {"npm": "10.8.2"}, "deps": []}]})
+    facts = _declarations(tmp_path, files)
     assert facts["toolchains"] == [{"tool": "node", "version": ">=18", "declared_in": "package.json"}]
 
 
 def test_the_maven_wrapper_gives_maven_and_not_its_own_version(tmp_path):
-    files = {"pom.xml": "<project/>\n", ".mvn/wrapper/maven-wrapper.properties": "distributionUrl=x\n"}
-    facts = _renovate(tmp_path, files, {"maven-wrapper": [{"packageFile": ".mvn/wrapper/maven-wrapper.properties", "deps": [
-        {"depName": "maven", "currentValue": "3.9.9"}, {"depName": "maven-wrapper", "currentValue": "3.3.2"}]}]})
+    files = {"pom.xml": "<project/>\n", ".mvn/wrapper/maven-wrapper.properties":
+             "distributionUrl=https://example.org/apache-maven-3.9.9-bin.zip\nwrapperVersion=3.3.2\n"}
+    facts = _declarations(tmp_path, files, premap.jvm_files)
     assert [(t["tool"], t["version"]) for t in facts["toolchains"]] == [("maven", "3.9.9")]
 
 
@@ -1543,31 +1507,20 @@ def test_the_packages_a_file_declares_give_no_fact_and_its_runtime_is_a_toolchai
     file requires is a toolchain. A Conan file's requirements are packages of ecosystem `conan`."""
     files = {"MODULE.bazel": 'bazel_dep(name = "rules_cc", version = "0.0.9")\n', "conanfile.txt": "[requires]\nfmt/10.2.1\n",
              "main.tf": 'terraform {\n  required_version = ">= 1.6.0"\n}\n', "charts/shop/Chart.yaml": "name: shop\n"}
-    facts = _renovate(tmp_path, files, {
-        "bazel-module": [{"packageFile": "MODULE.bazel", "deps": [{"depName": "rules_cc", "currentValue": "0.0.9", "depType": "bazel_dep"}]}],
-        "conan": [{"packageFile": "conanfile.txt", "deps": [{"depName": "fmt", "currentValue": "10.2.1", "depType": "requires"}]}],
-        "terraform": [{"packageFile": "main.tf", "deps": [
-            {"depName": "cloudposse/label/null", "currentValue": "0.25.0", "depType": "module"},
-            {"depName": "hashicorp/terraform", "currentValue": ">= 1.6.0", "depType": "required_version"}]}],
-        "helmv3": [{"packageFile": "charts/shop/Chart.yaml", "deps": [{"depName": "postgresql", "currentValue": "16.2.1"}]}]})
+    facts = _declarations(tmp_path, files)
     assert facts == {"toolchains": [{"tool": "terraform", "version": ">= 1.6.0", "declared_in": "main.tf"}],
                      "packages": [{"ecosystem": "conan", "name": "fmt", "version": "10.2.1",
                                    "declared_in": "conanfile.txt"}]}
 
 
-def test_an_image_tag_gives_the_version_renovates_docker_versioning_reads_and_one_without_stays_a_gap(tmp_path):
-    """tududi's `FROM node:22-alpine`: Renovate's docker versioning reads a tag as a version, past a `v`, up
-    to the first hyphen, and a compatibility suffix, the image's variant: Node 22 on Alpine. A tag whose first part
-    is no version, or that looks like a commit hash, stays as the file writes it, which no preparation installs."""
+def test_an_image_tag_gives_the_version_docker_versioning_reads_and_one_without_stays_a_gap(tmp_path):
+    """A versioned tag identifies the runtime. Opaque tags and commit hashes remain unresolved."""
     from daodan.core import preparation
 
-    def image(name, tag):
-        return {"depName": name, "currentValue": tag, "datasource": "docker", "depType": "final"}
-    facts = _renovate(tmp_path, {"Dockerfile": "FROM node:22-alpine\n"}, {
-        "dockerfile": [{"packageFile": "Dockerfile", "deps": [
-            image("node", "22-alpine"), image("python", "v3.12.4-slim-bookworm"), image("eclipse-temurin", "21.0.5_11-jdk"),
-            image("ruby", "alpine"), image("golang", "deadbee")]}],
-        "docker-compose": [{"packageFile": "docker-compose.yml", "deps": [image("node", "lts-alpine")]}]})
+    facts = _declarations(tmp_path, {
+        "Dockerfile": "FROM node:22-alpine\nFROM python:v3.12.4-slim-bookworm\nFROM eclipse-temurin:21.0.5_11-jdk\n"
+                      "FROM ruby:alpine\nFROM golang:deadbee\n",
+        "docker-compose.yml": "services:\n  app:\n    image: node:lts-alpine\n"})
     assert [(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]] == [
         ("node", "22", "Dockerfile"), ("python", "3.12.4", "Dockerfile"), ("java", "21.0.5_11", "Dockerfile"),
         ("ruby", "alpine", "Dockerfile"), ("go", "deadbee", "Dockerfile"), ("node", "lts-alpine", "docker-compose.yml")]
@@ -1582,12 +1535,9 @@ def test_a_dev_container_image_s_tag_gives_its_language_s_version_by_that_image_
     """kotlinconf's devcontainer starts from mcr.microsoft.com/devcontainers/java:1-21. That family's tags
     are `<image version>-<Java version>[-<OS>]` or `<Java version>[-<OS>]` (devcontainers/images, src/java/README.md:
     `3.1.9-11-bookworm`, `25-trixie`): Java 21, not the image's own 1."""
-    def image(tag):
-        return {"depName": "mcr.microsoft.com/devcontainers/java", "currentValue": tag, "datasource": "docker",
-                "depType": "image"}
-    facts = _renovate(tmp_path, {".devcontainer/devcontainer.json": "{}\n"}, {"devcontainer": [
-        {"packageFile": ".devcontainer/devcontainer.json",
-         "deps": [image(tag) for tag in ("1-21", "3.1.9-11-bookworm", "25-trixie", "17", "latest")]}]})
+    facts = _declarations(tmp_path, {f".devcontainer/{i}/devcontainer.json":
+        {"image": f"mcr.microsoft.com/devcontainers/java:{tag}"}
+        for i, tag in enumerate(("1-21", "3.1.9-11-bookworm", "25-trixie", "17", "latest"))}, premap.devcontainer)
     assert [t["version"] for t in facts["toolchains"]] == ["21", "11", "25", "17", "latest"]
     assert {t["tool"] for t in facts["toolchains"]} == {"java"}
 
@@ -1595,15 +1545,15 @@ def test_a_dev_container_image_s_tag_gives_its_language_s_version_by_that_image_
 def test_the_same_toolchain_in_one_file_is_one_fact_with_or_without_a_fragment():
     parts = [part("jvm-files", "reader", toolchains=[{"tool": "gradle", "version": "8.11.1",
                                                       "declared_in": "gradle/wrapper/gradle-wrapper.properties#distributionUrl"}]),
-             part("renovate", "reader", toolchains=[{"tool": "gradle", "version": "8.11.1",
+             part("mercury-manifests", "reader", toolchains=[{"tool": "gradle", "version": "8.11.1",
                                                      "declared_in": "gradle/wrapper/gradle-wrapper.properties"}])]
     [entry] = premap.join(parts)["toolchains"]
-    assert entry["sources"] == ["jvm-files", "renovate"]
+    assert entry["sources"] == ["jvm-files", "mercury-manifests"]
 
 
-def test_renovate_reader_gives_declared_toolchains(tmp_path):
+def test_mercury_reader_gives_declared_toolchains(tmp_path):
     _, _, record = build(tmp_path, "versions", runner=replay("versions"))
-    label = premap.label(renovate)
+    label = premap.label(mercury_manifests)
     node = {(t["declared_in"], t["version"]) for t in record["toolchains"] if t["tool"] == "node" and label in t["sources"]}
     assert node >= {(".nvmrc", "20.11.0"), ("package.json", ">=20")}
     assert "dependencies" not in record
@@ -1642,33 +1592,10 @@ def test_a_ci_step_that_runs_a_jvm_or_dotnet_build_s_tests_is_a_tests_entry_of_t
     assert {"gradle", "gradlew", "mvn", "mvnw", "dotnet test"} <= set(mercury_ci._runners())
 
 
-def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_empty_answer(tmp_path):
-    """Renovate's local platform reads the project's config and resolves the presets it extends: with the network
-    blocked one of GitHub's ends the repository, and so does a config that disables Renovate, each with exit 0 and no
-    file read (answers recorded on Modal, `fixtures/premap/renovate/ended.json`). Each is a `model_failed` gap that says
-    why, not an extraction that found nothing."""
-    recorded = json.loads((FIXTURES / "renovate" / "ended.json").read_text(encoding="utf-8"))
-    files = {"pyproject.toml": '[project]\nname = "syn"\nversion = "0"\nrequires-python = ">=3.12"\n',
-             ".python-version": "3.12\n", "main.py": "print(1)\n"}
-    for case, said in (("preset", "Host error: getaddrinfo EAI_AGAIN api.github.com: https://api.github.com/repos/"
-                                  "GoogleCloudPlatform/kubernetes-engine-samples/contents/.github/renovate-configs/"
-                                  "dee-platform-ops.json5"), ("disabled", "(disabled)")):
-        project, manifest = tmp_path / case / "proj", tmp_path / case / "out" / "manifest.sqlite"
-        for rel, text in {**files, "renovate.json": json.dumps(recorded[case]["renovate.json"])}.items():
-            (project / rel).parent.mkdir(parents=True, exist_ok=True)
-            (project / rel).write_text(text, encoding="utf-8", newline="\n")
-        snapshot.read_project(project, manifest)
-        answer = recorded[case]["answer"]
-        assert answer["returncode"] == 0
-        with open_snapshot(manifest) as store:
-            result = renovate.read(premap.Context(manifest, store), [], [answer])
-        assert "toolchains" not in result["facts"] and "packages" not in result["facts"]
-        [gap] = [g for g in result["gaps"] if g["kind"] == "model_failed"]
-        assert gap["detail"].startswith("renovate ended the repository (") and said in gap["detail"], gap
-        # the host of the URL the preset was asked at, which the runner asks the user about (`container_runner.reach`)
-        assert renovate.asked(answer) == (["api.github.com"] if case == "preset" else [])
-    for other in ({"stdout": '{"yarn.lock": {"descriptors": [], "origins": []}}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
-        assert renovate.asked(other) == []  # the answers of the other commands name no host
+def test_a_disabled_bot_or_an_offline_preset_does_not_change_extraction(tmp_path):
+    for case, config in enumerate(({"enabled": False}, {"extends": ["github>private/example"]})):
+        facts = _declarations(tmp_path / str(case), {"renovate.json": config, ".nvmrc": "22"})
+        assert facts == {"toolchains": [{"tool": "node", "version": "22", "declared_in": ".nvmrc"}]}
 
 
 # -------------------------------------------------------- requirements files
@@ -2039,7 +1966,6 @@ UNGATED = "it looks for its own manifests whatever step 3 found (04-find-modules
 STACK_INDEPENDENT_MODELS = {
     "mercury-ci": "CI workflows can exist without any build tool",
     "mercury-yarn": "check local dependencies before any restore",
-    "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
     "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",
     "buildkit": "the stages of a Dockerfile, the images: the stack's services",
@@ -2079,7 +2005,7 @@ def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():
     named = {name for names in premap.BUILD_TOOLS.values() for name in names}
     kept = {source.NAME for source in premap._chosen(None, ["cargo"])}
     assert "cargo" in kept and not (named - {"cargo"}) & kept
-    assert {source.NAME for source in premap.SOURCES} - named <= kept  # renovate, compose, noir, cmake...
+    assert {source.NAME for source in premap.SOURCES} - named <= kept  # universal readers and models
     assert premap._chosen(None, None) == premap.SOURCES
     assert {source.NAME for source in premap._chosen(None, ["nodejs"])} & named == {"npm", "npm-files", "npm-tests",
                                                                                    "npm-start", "npm-installed"}
@@ -2103,7 +2029,7 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
     assert premap.state(manifest)["state"] == "stale"
     record = FindModules.ensure_premap(manifest)
     stated = {s["source"].partition("@")[0] for s in record["sources"]}
-    assert not {"npm", "npm-files", "npm-tests", "npm-start", "npm-installed"} & stated and {"go", "renovate"} <= stated
+    assert not {"npm", "npm-files", "npm-tests", "npm-start", "npm-installed"} & stated and {"go", "mercury-manifests"} <= stated
     assert premap.state(manifest)["state"] == "fresh"
     stack(["golang"], inventory="another")
     assert premap.state(manifest)["state"] == "stale"  # every source again
@@ -2128,31 +2054,28 @@ def test_an_inventoried_pyproject_declares_its_cli_when_the_stack_only_finds_set
 
 
 def test_a_bom_and_a_pom_parent_are_dependencies_with_their_role(tmp_path):
-    """Renovate's maven depTypes: `import` is a BOM of `dependencyManagement`, `parent` and `parent-root` the POM parent;
-    both stay dependencies, with `role`; a dependency to compile with has none."""
-    files = {"pom.xml": "<project/>\n"}
-    facts = _renovate(tmp_path, files, {"maven": [{"packageFile": "pom.xml", "deps": [
-        {"depName": "org.springframework.boot:spring-boot-starter-parent", "currentValue": "3.4.0", "depType": "parent"},
-        {"depName": "org.acme:root", "currentValue": "1", "depType": "parent-root"},
-        {"depName": "org.springframework.cloud:spring-cloud-dependencies", "currentValue": "2025.1.0", "depType": "import",
-         "sharedVariableName": "spring-cloud.version"},
-        {"depName": "junit:junit", "currentValue": "4.13.2", "depType": "test"}]}]})
+    pom = """<project>
+      <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>
+      <version>3.4.0</version></parent>
+      <dependencyManagement><dependencies><dependency><groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-dependencies</artifactId><version>${cloud.version}</version>
+      <type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+      <dependencies><dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version>
+      </dependency></dependencies></project>"""
+    facts = _declarations(tmp_path, {"pom.xml": pom}, premap.jvm_files)
+    assert "version" not in next(p for p in facts["packages"] if p.get("role") == "bom")
     assert [(p["name"], p.get("role")) for p in facts["packages"]] == [
-        ("org.springframework.boot:spring-boot-starter-parent", "parent"), ("org.acme:root", "parent"),
-        ("org.springframework.cloud:spring-cloud-dependencies", "bom"), ("junit:junit", None)]
+        ("org.springframework.boot:spring-boot-starter-parent", "parent"), ("junit:junit", None),
+        ("org.springframework.cloud:spring-cloud-dependencies", "bom")]
 
 
 def test_a_composer_platform_requirement_is_no_package(tmp_path):
     """`php`, `ext-*` and `lib-*` are what the PHP running the project has (Composer's platform packages): no package a
     unit downloads. A vendor's package whose name starts the same way stays."""
-    files = {"composer.json": '{"require": {"php": "^8.2", "ext-json": "*", "lib-icu": "*", "monolog/monolog": "^3"}}\n'}
-    facts = _renovate(tmp_path, files, {"composer": [{"packageFile": "composer.json", "deps": [
-        {"depName": "php", "currentValue": "^8.2", "depType": "require", "datasource": "github-tags"},
-        {"depName": "ext-json", "currentValue": "*", "depType": "require", "skipReason": "unsupported"},
-        {"depName": "lib-icu", "currentValue": "*", "depType": "require"},
-        {"depName": "phpunit/phpunit", "currentValue": "^11", "depType": "require-dev"},
-        {"depName": "php-http/client", "currentValue": "^1", "depType": "require"}]}]})
-    assert [p["name"] for p in facts["packages"]] == ["phpunit/phpunit", "php-http/client"]
+    files = {"composer.json": {"require": {"php": "^8.2", "ext-json": "*", "lib-icu": "*", "php-http/client": "^1"},
+                               "require-dev": {"phpunit/phpunit": "^11"}}}
+    facts = _declarations(tmp_path, files, module_graph)
+    assert {p["name"] for p in facts["packages"]} == {"phpunit/phpunit", "php-http/client"}
 
 
 def test_what_the_inventory_could_not_read_is_a_gap_of_the_premap(tmp_path, monkeypatch):

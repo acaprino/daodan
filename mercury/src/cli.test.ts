@@ -844,7 +844,16 @@ test('reports the manifest range and tag even when a lock lists an exact version
       expect.objectContaining({ name: 'lodash', version: 'latest', path: 'web/package.json' }),
     ])
   );
-  expect(JSON.stringify(output)).not.toContain('18.3.1');
+  expect(JSON.stringify(output?.childs)).not.toContain('18.3.1');
+  expect(output).toMatchObject({
+    npmLocks: [
+      {
+        path: 'web/package-lock.json',
+        nodes: [{ name: 'react', version: '18.3.1', location: 'node_modules/react' }],
+        skipped: 0,
+      },
+    ],
+  });
 }, 20_000);
 
 test('omits legacy URLs at every level of evidence-only output', async () => {

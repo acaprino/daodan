@@ -22,7 +22,7 @@ import pytest
 
 from daodan.core import container, container_runner, dynamic, egress, preparation, premap, snapshot
 from daodan.core.dynamic import app, jvm
-from daodan.core.premap import cmake, mercury_ci, mercury_ci_files, renovate
+from daodan.core.premap import cmake, mercury_ci, mercury_ci_files, mercury_manifests
 from daodan.core.snapshot_store import open_snapshot
 
 NEEDS_KIRI = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
@@ -121,7 +121,7 @@ def job(run: str) -> dict:
 
 
 def test_an_android_assemble_is_not_the_gradle_test_command():
-    """`android.yml` runs `./gradlew assembleDebug`, `ci.yml` runs `./gradlew test` (Renovate lists them in glob order).
+    """`android.yml` runs `./gradlew assembleDebug`, `ci.yml` runs `./gradlew test` (the reader lists them in glob order).
     Correct: the JVM observer's run for `.` does not run `assembleDebug`."""
     facts, plan = jvm_run(((".github/workflows/android.yml", job("./gradlew assembleDebug")),
                            (".github/workflows/ci.yml", job("./gradlew test"))), "gradle-project", "gradlew")
@@ -209,7 +209,7 @@ def write(root: Path, contents: dict) -> Path:
 
 @pytest.fixture(scope="module")
 def pre(tmp_path_factory):
-    """The real pre-map of the project above: Renovate with `workflow_linux.mjs` and CMake's configure, in Kiri."""
+    """The real pre-map of the project above: Mercury with `workflow_linux.mjs` and CMake's configure, in Kiri."""
     base = tmp_path_factory.mktemp("ci-packages")
     project, manifest = write(base / "proj", FILES), base / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
@@ -324,7 +324,7 @@ def test_a_model_that_failed_where_the_ci_installs_system_packages_names_them():
                            {"ecosystem": "npm", "name": "left-pad", "root": "gtk", "declared_in": "gtk/package.json"}]}
     gaps = [{"kind": "model_failed", "path": "gtk", "source": "cmake@4.4.5", "detail": "configure failed."},
             {"kind": "model_failed", "path": "api", "source": "cmake@4.4.5", "detail": "configure failed."},
-            {"kind": "model_failed", "path": "gtk", "source": "renovate@44.239.1", "detail": "extract failed."}]
+            {"kind": "model_failed", "path": "gtk", "source": "mercury-ci@1", "detail": "extract failed."}]
     found = premap._prerequisites(record, gaps, {"cmake@4.4.5"})
     assert found[0]["kind"] == "model_failed" and found[0]["packages"] == ["libgtk-3-dev"], found
     assert found[0]["cause"] == "system prerequisites not applied" and "libgtk-3-dev" in found[0]["detail"], found
@@ -717,7 +717,7 @@ def test_a_joined_suite_is_the_ci_s_only_with_the_ci_s_command():
     tox = {"source": "tox@1", "rank": "model", "facts": {"tests": [
         {"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "py313"], "declared_in": "tox.ini#testenv",
          "args": []}]}}
-    ci = {"source": "renovate@1", "rank": "reader", "facts": {"tests": [
+    ci = {"source": "mercury-ci@1", "rank": "reader", "facts": {"tests": [
         {"root": ".", "runner": "tox", "argv": ["tox", "-e", "py311,lint"], "declared_in": f"{CI}#jobs.test.steps.2",
          "source": "ci"}]}}
     suites = premap.join([ci, tox])["tests"]
@@ -887,9 +887,8 @@ def test_workflows_skips_empty_yaml_and_read_keeps_workflow_facts_on_bad_json(tm
     with context(tmp_path, {"README.md": "# demo\n", CI: "on: push\n"}) as ctx:
         result = {"returncode": 0, "stdout": f"{CI}\n{json.dumps(doc)}\n", "stderr": ""}
         out = mercury_ci.read(ctx, mercury_ci.commands(ctx), [result])
-        failed = renovate.read(ctx, renovate.commands(ctx), [{"returncode": 0, "stdout": "{bad json", "stderr": ""}])
     assert [t["runner"] for t in out["facts"].get("tests", ())] == ["pytest"]
-    assert any(g["kind"] == "model_failed" and "invalid JSON" in g["detail"] for g in failed["gaps"])
+    assert not any(g["kind"] == "model_failed" for g in out.get("gaps", []))
 
 
 def test_runner_filters_jvm_non_tests_and_pytest_targets_skip_flag_values():
@@ -1375,14 +1374,13 @@ def test_mercury_ci_files_cache_key_bump_invalidates_stale_premap_and_recomputes
     })
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    report = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
-    sources = (premap.module_graph, mercury_ci_files, renovate)
+    sources = (premap.module_graph, mercury_ci_files, mercury_manifests)
     runs = 0
 
     def fake_runner(cmds, **_kwargs):
         nonlocal runs
         runs += 1
-        return [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""} for i in range(len(cmds))]
+        return [{"returncode": 0, "stdout": "", "stderr": ""} for i in range(len(cmds))]
 
     monkeypatch.setattr(mercury_ci_files, "CACHE_KEYS", ("old-ci-patterns",))
     stale_record = premap.write(manifest, sources=sources, runner=fake_runner)
@@ -1398,6 +1396,6 @@ def test_mercury_ci_files_cache_key_bump_invalidates_stale_premap_and_recomputes
     assert exc_info.value.state == "stale"
 
     fresh_record = premap.write(manifest, sources=sources, runner=fake_runner)
-    assert runs == 2
+    assert runs == 0
     assert premap.state(manifest, sources=sources, runner=fake_runner)["state"] == "fresh"
     assert [g["path"] for g in fresh_record["gaps"] if g["kind"] == "ci_not_read"] == ["Jenkinsfile"]

@@ -13,7 +13,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import premap  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
-from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, renovate, requirements  # noqa: E402
+from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, mercury_manifests, requirements  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import technologies  # noqa: E402
@@ -97,17 +97,16 @@ def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(r
         path.write_text(body, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    report = {"repositories": {"local": {"packageFiles": {"pep621": [
-        {"packageFile": local_manifest, "deps": [{"depName": "sentry-sdk", "currentValue": "*"}]}]}}}}
+    from daodan.core import stack_recognition
+    stack_recognition.ensure(manifest)
+
     def replay(commands):
-        if commands[0]["tool"] == "renovate":
-            return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}]
         said = {"returncode": 0, "stdout": json.dumps([{"name": "web", "location": ""}]), "stderr": ""}
         model = json.dumps({"web": {"lock": said, "tree": said, "links": {**said, "stdout": "[]"}}})  # `npm.MODEL`
         return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else model}
                 for cmd in commands]
 
-    facts = premap.write(manifest, sources=(module_graph, requirements, renovate, premap.npm_lock, premap.npm),
+    facts = premap.write(manifest, sources=(module_graph, requirements, premap.stack_packages, premap.npm_lock, premap.npm),
                          runner=replay)
     assert not any(item["state"] == "failed" for item in facts["sources"])
     assert any(unit["name"] == "app" and "sentry_sdk" in unit["depends_on"] for unit in facts["units"])
@@ -386,7 +385,7 @@ def test_two_groups_that_take_a_package_from_a_catalog_are_two_requests():
 def test_a_request_of_its_own_stays_beside_the_one_taken_from_the_shared_file(ecosystem, central, member, own):
     package = {"ecosystem": ecosystem, "name": "kit"}
     joined = premap.join([
-        {"source": "renovate@1", "rank": "reader", "facts": {"packages": [
+        {"source": "stack-analyser@1", "rank": "reader", "facts": {"packages": [
             {**package, **central, "version": "^2.1.0", "used_in": [member]}]}},
         {"source": "files@1", "rank": "reader", "facts": {"packages": [{**package, **own, "declared_in": f"{member}#L5"}]}},
     ])["packages"]
@@ -401,68 +400,41 @@ def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     readers = [{"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props#L6", "version": "4.1.0"},
                {"ecosystem": "nuget", "name": "serilog", "declared_in": "a/A.csproj#L7", "version": "4.1.0"},
                {"ecosystem": "nuget", "name": "Serilog", "declared_in": "c/C.csproj#L3", "version": "3.0.0"}]
-    renovate_csproj = [{"ecosystem": "nuget", "name": "Serilog", "declared_in": "b/B.csproj"}]
+    other_csproj = [{"ecosystem": "nuget", "name": "Serilog", "declared_in": "b/B.csproj"}]
     joined = premap.join([{"source": "dotnet@1", "rank": "model", "facts": {"packages": [model]}},
                           {"source": "project-files@1", "rank": "reader", "facts": {"packages": readers}},
-                          {"source": "renovate@1", "rank": "reader", "facts": {"packages": renovate_csproj}}])["packages"]
+                          {"source": "stack-analyser@1", "rank": "reader", "facts": {"packages": other_csproj}}])["packages"]
     assert [(p["declared_in"], p.get("used_in"), p["sources"]) for p in joined] == [
-        ("Directory.Packages.props#L6", ["a/A.csproj#L7", "b/B.csproj"], ["dotnet@1", "project-files@1", "renovate@1"]),
+        ("Directory.Packages.props#L6", ["a/A.csproj#L7", "b/B.csproj"], ["dotnet@1", "project-files@1", "stack-analyser@1"]),
         ("c/C.csproj#L3", None, ["project-files@1"])]
     assert service_registry.step1_packages(Path("unused"), {"packages": joined}) == [
         ("nuget", "Serilog", "Directory.Packages.props", 6, "4.1.0"), ("nuget", "Serilog", "a/A.csproj", 7, "4.1.0"),
         ("nuget", "Serilog", "b/B.csproj", None, "4.1.0"), ("nuget", "Serilog", "c/C.csproj", 3, "3.0.0")]
 
 
-def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path):
-    """Renovate's answer: a pnpm catalog's entry (`pnpm.catalog.<name>`) and Cargo's `[workspace.dependencies]` are the
-    package, at their file; `catalog:`/`catalog:<name>` and `{ workspace = true }` (`inherited-dependency`) are its uses,
-    in the nearest table file above them. A use no table holds stays a package of its own file."""
-    class Ctx:
-        root, stated = tmp_path, {}
-        inventory = type("Inv", (), {"files": [], "directories": {"."}, "text": lambda self, _rel: ""})()
-
-    report = json.dumps({"repositories": {"local": {"packageFiles": {
-        "npm": [{"packageFile": "pnpm-workspace.yaml", "deps": [
-                    {"depName": "react", "currentValue": "^18.3.1", "depType": "pnpm.catalog.default"},
-                    {"depName": "react", "currentValue": "^17.0.2", "depType": "pnpm.catalog.legacy"}]},
-                {"packageFile": "apps/web/package.json", "deps": [
-                    {"depName": "react", "currentValue": "catalog:", "skipReason": "unspecified-version"},
-                    {"depName": "zod", "currentValue": "catalog:", "skipReason": "unspecified-version"}]},
-                {"packageFile": "apps/old/package.json", "deps": [
-                    {"depName": "react", "currentValue": "catalog:legacy", "skipReason": "unspecified-version"}]},
-                {"packageFile": "tools/pnpm-workspace.yaml", "deps": [
-                    {"depName": "react", "currentValue": "^19.0.0", "depType": "pnpm.catalog.default"}]},
-                {"packageFile": "tools/cli/package.json", "deps": [
-                    {"depName": "react", "currentValue": "catalog:", "skipReason": "unspecified-version"}]}],
-        "cargo": [{"packageFile": "Cargo.toml", "deps": [
-                      {"depName": "serde", "currentValue": "1.0.210", "depType": "workspace.dependencies"}]},
-                  {"packageFile": "crates/core/Cargo.toml", "deps": [
-                      {"depName": "serde", "depType": "dependencies", "skipReason": "inherited-dependency"}]}],
-    }}}})
-    got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
-    assert sorted((p["name"], p["declared_in"], p.get("version"), p.get("used_in")) for p in got["facts"]["packages"]) == [
+def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path, real_stack):
+    from test_mercury import recognize
+    _, facts = recognize(tmp_path, {
+        "pnpm-workspace.yaml": "catalog:\n  react: ^18.3.1\ncatalogs:\n  legacy:\n    react: ^17.0.2\n",
+        "apps/web/package.json": {"peerDependencies": {"react": "catalog:", "zod": "catalog:"}},
+        "apps/old/package.json": {"dependencies": {"react": "catalog:legacy"}},
+        "tools/pnpm-workspace.yaml": "catalog:\n  react: ^19.0.0\n",
+        "tools/cli/package.json": {"dependencies": {"react": "catalog:"}},
+        "Cargo.toml": '[workspace]\nmembers = ["crates/core"]\n[workspace.dependencies]\nserde = "1.0.210"\n',
+        "crates/core/Cargo.toml": '[package]\nname = "core"\n[dependencies]\nserde.workspace = true\n'})
+    rows = facts["packages"]
+    assert sorted((p["name"], p["declared_in"].split("#")[0], p.get("version"),
+                   [site.split("#")[0] for site in p.get("used_in", [])]) for p in rows) == [
         ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json"]),
         ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json"]),
         ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json"]),
         ("serde", "Cargo.toml", "1.0.210", ["crates/core/Cargo.toml"]),
-        ("zod", "apps/web/package.json", None, None)]
-    reader = [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L3",
-               "group": "peerDependencies"},
-              {"ecosystem": "crates", "name": "serde", "declared_in": "crates/core/Cargo.toml#L7"},
-              {"ecosystem": "crates", "name": "serde", "declared_in": "Cargo.toml#L4", "version": "1.0.210"}]
-    joined = premap.join([{"source": "renovate@1", "rank": "reader", "facts": {"packages": got["facts"]["packages"]}},
-                          {"source": "modules.py@1", "rank": "reader", "facts": {"packages": reader}}])["packages"]
-    assert [(p["name"], p["declared_in"], p.get("used_in")) for p in joined if p["name"] != "zod"] == [
-        ("react", "pnpm-workspace.yaml", ["apps/web/package.json#L3"]),
-        ("react", "pnpm-workspace.yaml", ["apps/old/package.json"]),
-        ("react", "tools/pnpm-workspace.yaml", ["tools/cli/package.json"]),
-        ("serde", "Cargo.toml#L4", ["crates/core/Cargo.toml#L7"])]
-    sites = service_registry.package_sites(Path("unused"), {"packages": joined})
+        ("zod", "apps/web/package.json", None, [])]
+    sites = service_registry.package_sites(Path("unused"), facts)
     assert {(path, p["version"], p.get("group")) for _, name, path, _, p in sites
             if name == "react" and path.startswith("apps/")} == {
         ("apps/web/package.json", "^18.3.1", "peerDependencies"),
-        ("apps/old/package.json", "^17.0.2", None),
-    }
+        ("apps/old/package.json", "^17.0.2", "dependencies")}
 
 
 def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
@@ -572,7 +544,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("pub", "dio", "mobile/pubspec.yaml") in got
     assert ("pypi", "fastapi", "py/requirements.txt") in got
     assert ("pypi", "sqlmodel", "py/extra.txt") in got
-    assert not any(path == "Dockerfile" for _, _, path in got)
+    assert {name for _, name, path in got if path == "Dockerfile"} == {"node", "postgres"}
     assert any(g["kind"] == "model_not_run" and g["source"].startswith("buildkit@") for g in record["gaps"])
     assert ("docker", "build", "Dockerfile") not in got
     assert ("docker", "redis", "docker-compose.yml") in got
@@ -581,7 +553,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     }
 
 
-def test_model_sources_emit_packages_without_changing_recorded_commands(tmp_path):
+def test_model_sources_emit_packages_without_changing_recorded_commands(tmp_path, real_stack):
     class Inv:
         files = ["pom.xml", "build.gradle.kts", "App.csproj"]
         directories = {"."}
@@ -595,22 +567,13 @@ def test_model_sources_emit_packages_without_changing_recorded_commands(tmp_path
     assert dotnet.ITEMS == ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
     assert [c["argv"][0] for c in maven.commands(Ctx())] == ["sh"]
     assert [c["tool"] for c in gradle.commands(Ctx())] == ["gradle"]
-    assert renovate.commands(Ctx())[0]["tool"] == "renovate"
-
-    ren_out = json.dumps({"repositories": {"local": {"packageFiles": {
-        "gradle": [{"packageFile": "build.gradle.kts", "deps": [
-            {"depName": "org.hibernate.orm:hibernate-core", "currentValue": "6.6.0"},
-        ]}],
-        "nuget": [{"packageFile": "App.csproj", "deps": [
-            {"depName": "Serilog.AspNetCore", "currentValue": "8.0.0"},
-        ]}],
-        "hex": [{"packageFile": "mix.exs", "deps": [{"depName": "phoenix", "currentValue": "1.7.0"}]}],
-    }}}})
-    ren_read = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": ren_out, "stderr": ""}])
-    ren_pkgs = {(p["ecosystem"], p["name"], p["declared_in"]) for p in ren_read["facts"]["packages"]}
-    assert ("maven", "org.hibernate.orm:hibernate-core", "build.gradle.kts") in ren_pkgs
-    assert ("nuget", "Serilog.AspNetCore", "App.csproj") in ren_pkgs
-    assert ("hex", "phoenix", "mix.exs") in ren_pkgs
+    from test_mercury import recognize
+    stack, _ = recognize(tmp_path, {
+        "build.gradle.kts": 'dependencies { implementation("org.hibernate.orm:hibernate-core:6.6.0") }',
+        "App.csproj": '<Project><ItemGroup><PackageReference Include="Serilog.AspNetCore" Version="8.0.0" /></ItemGroup></Project>',
+        "mix.exs": 'defmodule Demo do\n defp deps, do: [{:phoenix, "~> 1.7.0"}]\nend\n'})
+    assert {(p["ecosystem"], p["name"]) for p in stack["packages"]} >= {
+        ("maven", "org.hibernate.orm:hibernate-core"), ("nuget", "Serilog.AspNetCore"), ("hex", "phoenix")}
 
     pom_xml = (
         '<project xmlns="http://maven.apache.org/POM/4.0.0">'
@@ -625,32 +588,20 @@ def test_model_sources_emit_packages_without_changing_recorded_commands(tmp_path
     }
 
 
-def test_renovate_carries_the_value_the_file_writes_and_maven_s_effective_pom_none(tmp_path):
+def test_mercury_carries_the_value_the_file_writes_and_maven_s_effective_pom_none(tmp_path):
     class Ctx:
         root, stated = tmp_path, {}
         inventory = type("Inv", (), {"files": ["pom.xml"], "directories": {"."}, "text": lambda self, _rel: ""})()
 
-    report = json.dumps({"repositories": {"local": {"packageFiles": {
-        "npm": [{"packageFile": "package.json", "deps": [
-            {"depName": "react", "currentValue": "^18.2.0"},
-            {"depName": "@acme/lib", "currentValue": "file:../lib", "skipReason": "file"},
-            {"depName": "is-number", "currentValue": "7.0.0", "skipReason": "github-token-required",
-             "currentRawValue": "git+https://github.com/jonschlinkert/is-number.git#7.0.0"},
-            {"depName": "left", "currentValue": "^1.0.0", "currentRawValue": "npm:right@^1.0.0"},
-            {"depName": "short", "currentValue": "NPM:@scope/right@^1.0.0"},
-            {"depName": "vitest"}]}],
-        "gradle": [{"packageFile": "gradle/libs.versions.toml", "deps": [
-            {"depName": "io.coil-kt.coil3:coil-compose", "currentValue": "3.6.3", "sharedVariableName": "coil"}]}],
-        "dockerfile": [{"packageFile": "Dockerfile", "deps": [
-            {"depName": "docker.io/library/postgres", "currentValue": "16-alpine"},
-            {"depName": "registry.internal:5000/library/postgres", "currentValue": "16"},
-            {"depName": "redis", "currentDigest": "sha256:ab"}]}],
-    }}}})
-    got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
-    assert {(p["name"], p.get("version")) for p in got["facts"]["packages"]} == {
+    files = {"package.json": json.dumps({"dependencies": {"react": "^18.2.0", "@acme/lib": "file:../lib",
+                                                              "is-number": "git+https://example.org/o/is-number#7.0.0",
+                                                              "vitest": ""}}),
+             "Dockerfile": "FROM docker.io/library/postgres:16-alpine\nFROM registry.internal:5000/library/postgres:16\n"
+                           "FROM redis@sha256:" + "a" * 64 + "\n"}
+    got = {**_versions(tmp_path, files, premap.npm_lock), **_versions(tmp_path / "docker", files, mercury_manifests)}
+    assert {(name, value) for (_, name, _), value in got.items()} == {
         ("react", "^18.2.0"), ("@acme/lib", None), ("is-number", None), ("vitest", None),
-        ("io.coil-kt.coil3:coil-compose", None), ("postgres", "16-alpine"),
-        ("registry.internal:5000/library/postgres", "16"), ("redis", None)}
+        ("postgres", "16-alpine"), ("registry.internal:5000/library/postgres", "16"), ("redis", None)}
 
     effective = ('<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>com.acme</groupId><artifactId>svc</artifactId>'
                  "<build><directory>/work/target</directory></build><dependencies><dependency><groupId>com.fasterxml"
@@ -725,7 +676,7 @@ def test_julia_dependency_uuid_is_not_a_release(tmp_path):
 def test_composer_platform_names_match_without_backtracking_on_a_long_requirement():
     import time
 
-    from daodan.core.premap.renovate import COMPOSER_PLATFORM
+    from daodan.core.premap.mercury_manifests import COMPOSER_PLATFORM
 
     start = time.perf_counter()
     assert not COMPOSER_PLATFORM.match("ext-" + "a" * 5000 + "!")

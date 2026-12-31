@@ -231,7 +231,7 @@ def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path
         files[f"{app}/yarn.lock"] = "# yarn lockfile v1\n"
     _, manifest = manifest_of(tmp_path, files)
     refused = [{"kind": "local_dependency_refused", "path": "out", "file": "out/yarn.lock",
-                "entry": "y@file:../../outside/y", "detail": "outside", "source": "renovate@44.239.1"}]
+                "entry": "y@file:../../outside/y", "detail": "outside", "source": "mercury-yarn@1"}]
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         [answer] = container_runner.runner(manifest)([command("tsc")], refused=refused)
@@ -375,7 +375,7 @@ def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "zig": premap.zig, "clojure": premap.clojure, "cargo": premap.cargo,
              "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm,
              "npm-installed": premap.npm_installed, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
-             "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
+             "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
              "bazel": premap.bazel, "make": premap.make, "autotools-model": premap.autotools.MODEL, "ant": premap.ant, "gradle": premap.gradle, "maven": premap.maven,
@@ -400,13 +400,13 @@ CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one pro
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),
     "uv": ("py-uv-workspace", premap.uv), "tsc": ("js-vite-react-ts", premap.tsc),
     "npm-installed": ("js-npm-single", premap.npm_installed),
-    "npm": ("js-npm-workspaces", premap.npm), "renovate": ("js-npm-single", premap.renovate),
+    "npm": ("js-npm-workspaces", premap.npm),
     "cmake": ("sys-cmake-targets", premap.cmake),
     "meson": ("sys-meson", premap.meson), "bazel": ("sys-bazel", premap.bazel),
     "make": ("sys-make-plain", premap.make), "gradle": ("jvm-gradle-groovy-wrapper", premap.gradle),
     "maven": ("jvm-maven-multi-bom-profile", premap.maven), "sbt": ("jvm-sbt-two-subprojects", premap.sbt),
     "dotnet": ("mix-dotnet-central", premap.dotnet)}
-FIRST = {"dotnet": (premap.renovate,)}  # global.json pins the SDK: Renovate reads it, the preparation installs it
+FIRST = {"dotnet": (premap.mercury_manifests,)}  # global.json pins the SDK: Mercury reads it, the preparation installs it
 
 
 @pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run each source in a real container")
@@ -957,47 +957,14 @@ def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_it
     assert [row["host"] for row in egress.pending(str(project.resolve()))] == ["maven.example.dev"]
 
 
-def test_a_renovate_preset_on_a_host_is_asked_and_once_approved_the_one_run_reaches_it_behind_the_proxy(
-        tmp_path, no_download, monkeypatch):
-    """A preset Renovate's config extends on GitHub ends the repository when the host is closed (the answer recorded
-    on Modal, `fixtures/premap/renovate/ended.json`): the host of the URL it asked at is a request, with the
-    `approval_required` gap beside the reader's `model_failed`. Once the user approved it, the extraction, in the
-    execution behind the run's proxy that opens it (`container.start_proxy`, `T1.F.3`), runs once: no run again, even
-    when its answer still names the host, and no request. Refused, nothing is asked and the extraction runs once:
-    `host_denied`, and the reader's gap stays."""
-    from daodan.core.premap import renovate
-    monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("140.82.121.6", 0))])
-    ended = json.loads((ROOT / "tests/fixtures/premap/renovate/ended.json").read_text(encoding="utf-8"))
-    ended = ended["preset"]["answer"]
-    project, manifest = manifest_of(tmp_path, {".python-version": "3.12\n", "renovate.json": "{}\n"})
-    name = str(project.resolve())
-    for reply in (None, "always", "no"):
-        monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / f"shared-{reply}"))  # the user's answers, each case its own
-        monkeypatch.setattr(egress, "project_file_of", lambda project, reply=reply: tmp_path / f"lists-{reply}.daodan")
-        egress.begin(name)  # and no request of the case before, in this process either
-        calls = []
-
-        def run_commands(project, commands, **options):
-            calls.append({"commands": commands, **options})
-            return {"state": "done", "root": "/work", "results": [{"returncode": 0, "stdout": "", "stderr": ""},
-                                                                  ended]}
-        if reply:
-            egress.respond("api.github.com", name, reply)
-        with mock.patch.object(container, "run_commands", run_commands):
-            [answer] = container_runner.runner(manifest)([command("renovate")])
-        kinds = [gap["kind"] for gap in answer.get("gaps", [])]
-        assert len(calls) == 1 and calls[0]["commands"][1]["phase"] == "execute"  # the execution, behind the proxy
-        if reply == "always":  # open in the run itself: nothing asked, nothing denied, no second run
-            assert answer["stdout"] == ended["stdout"] and kinds == [] and not egress.pending(name)
-            continue
-        assert "api.github.com" not in calls[0]["registries"]
-        assert answer["stdout"] == ended["stdout"] and renovate.asked(answer) == ["api.github.com"]
-        if reply is None:  # nobody decided: a request of Renovate's, and the gap until the user answers
-            [gap] = answer["gaps"]
-            assert (gap["kind"], gap["hosts"]) == ("approval_required", ["api.github.com"])
-            assert [(row["host"], row["tool"]) for row in egress.pending(name)] == [("api.github.com", "renovate")]
-        else:  # refused: no request
-            assert kinds == ["host_denied"] and not egress.pending(name)
+def test_a_project_preset_never_registers_a_host_or_a_command(tmp_path):
+    project, manifest = manifest_of(tmp_path, {
+        ".python-version": "3.12\n", "renovate.json": '{"extends":["github>private/example"]}'})
+    with mock.patch.object(container, "run_commands") as run:
+        facts = premap.write(manifest, sources=(premap.mercury_manifests,), runner=container_runner.runner(manifest))
+    run.assert_not_called()
+    assert "renovate" not in container_runner.TOOLS and not egress.pending(str(project.resolve()))
+    assert [row["version"] for row in facts["toolchains"]] == ["3.12"]
 
 
 def test_a_tool_whose_fixed_hosts_ask_does_not_start_and_says_approval_required(tmp_path, no_download, monkeypatch,

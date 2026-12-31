@@ -588,7 +588,7 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions; `untested` on a job Daodan runs
     that runs no test the pre-map reads, which may test with a command no reader knows), each file not given whole by path
     and size and one with no verdict; all of it within `room` characters, the lines past it a count (`+N`). The same
-    for every unit: no rule says which jobs serve which module, the model reads them. The files are those Renovate
+    for every unit: no rule says which jobs serve which module, the model reads them. The files are those Mercury
     reads (`mercury_ci_files.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
     jobs past the room and `unread` the files the snapshot cannot read, which gaps name."""
     from daodan.core.premap import mercury_ci_files

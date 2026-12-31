@@ -183,7 +183,7 @@ def test_real_versions_list_the_routes_the_build_serves(tmp_path, name):
     with egress.analysis(asked := egress.name(project), allow_all_hosts=True):
         real = container_runner.runner(target)
         # The Node.js the project asks for, where it does, is read as in an analysis.
-        stated = premap.write(target, sources=(premap.renovate,), runner=real) if case.get("toolchain") else premap.write(target)
+        stated = premap.write(target, sources=(premap.mercury_manifests,), runner=real) if case.get("toolchain") else premap.write(target)
         record = entry_points.write(target, sources=(nextjs,), runner=runner, stated=stated)
         hosts = sorted({row["host"] for row in egress.answered(asked) if row["answer"] == "once"})
     rows = [row for row in record.get("framework_entries", []) if row["shape"] != "LayoutConfig"]
