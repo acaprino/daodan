@@ -951,6 +951,11 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     left_out = {"docs/Dockerfile.dev": "FROM nginx:1\n", ".other/Dockerfile.dev": "FROM nginx:1\n"}
     managed = {"app/.node-version": "22.1.0", "ops/Chart.yaml": "name: example",
                "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}",
+               "shop/package.json": '{"devDependencies":{"runner":"1"}}',
+               "shop/yarn.lock": ('# yarn lockfile v1\n\n"runner@1":\n  version "1.0.0"\n'
+                                  '  resolved "https://registry.yarnpkg.com/runner/-/runner-1.0.0.tgz"\n'
+                                  '  dependencies:\n    helper "2"\n\n"helper@2":\n  version "2.0.0"\n'
+                                  '  resolved "https://registry.yarnpkg.com/helper/-/helper-2.0.0.tgz"\n'),
                "app/Chart.yaml.old": "name: ignored"}
     manifest = inventory_of(tmp_path, READER_FILES | FOLDER_FILES | BINARY_FILES | left_out | managed)
     run = stack_analyser.run
@@ -971,6 +976,9 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
         assert "app/Chart.yaml.old" not in candidates
         assert {"path": "app/.node-version", "tool": "node", "version": "22.1.0"} in source["toolchains"]
         assert any(lock["path"] == "app/pnpm-lock.yaml" for lock in source["nodeLocks"])
+        [yarn] = [lock for lock in source["nodeLocks"] if lock["path"] == "shop/yarn.lock"]
+        assert yarn["roots"] == [{"from": ".", "group": "devDependencies", "name": "runner", "to": "runner@1.0.0"}]
+        assert yarn["edges"] == [{"from": "runner@1.0.0", "group": "dependencies", "name": "helper", "to": "helper@2.0.0"}]
     assert not left_out.keys() & candidates.keys()
     alone, inside = sites(direct), sites(staged)
     assert (set(READER_FILES) | set(BINARY_FILES) | set(left_out) | FOLDERS) - {path for path, _ in alone} == set()
