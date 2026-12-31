@@ -159,7 +159,9 @@ def _first_format(dependencies):
     tables = [_table(dependencies)]
     for table in tables:  # it grows with the packages inside each package
         for name, entry in ((name, _table(entry)) for name, entry in table.items()):
-            text = entry.get("resolved") or entry.get("version")
+            if is_alias(version := entry.get("version")):
+                name = _identity(version.partition(":")[2])
+            text = entry.get("resolved") or version
             yield (None if entry.get("bundled") else name,
                    _written(text) if ":" in str(text) and not is_alias(text) else None)
             tables.append(_table(entry.get("dependencies")))
@@ -307,7 +309,9 @@ def run(context: FactContext) -> FactResult | None:
 
     inventory = context.inventory
     documents, unread = package_documents(context)
-    if not documents:
+    # A folder above a package can hold their settings, or a lockfile, without a package.json.
+    alone = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
+    if not documents and not alone:
         return None
     locks = effective_locks(inventory.files)
     stack = getattr(context, "stack", {})
@@ -399,11 +403,11 @@ def run(context: FactContext) -> FactResult | None:
         statements += stated("npm", root, origins)
         if declaration:
             declarations.append({"root": root, **declaration})
-    # A folder above a package can hold their settings, or a pnpm workspace's lockfile, without a package.json.
-    held = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
-    for root in sorted(held - documents.keys()):
+    for root in sorted(alone - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
         statements += stated("npm", root, _origins(inventory, root, lock, gaps))
+        if pins := locked(_table(lock.get("packages")), locks.get(root)):
+            declarations.append({"root": root, **pins})
     if pending:
         read_aliases(pending, signs, gaps)
     return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations),

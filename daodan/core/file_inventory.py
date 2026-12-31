@@ -62,14 +62,16 @@ def _holds(why: str, rel: str, value: str | None) -> bool:
         # manifest directly in the documentation root describes its build. Keep examples below it out.
         path = PurePosixPath(rel)
         if (str(path.parent).casefold() in {"doc", "docs", "documentation"}
-                and (path.name in {"pyproject.toml", "uv.lock"} or python_manifests.is_requirements(rel))):
+                and (path.name in {"pyproject.toml", "uv.lock", "poetry.lock", "pdm.lock", "pylock.toml"}
+                     or path.match("pylock.*.toml") or python_manifests.is_requirements(rel))):
             return False
     return True
 
 
 def grouped(reasons: dict[str, str | None]) -> list[dict]:
     """`[{path, why}]` of the files with a reason: a folder whose every file has one reason is one entry, `folder/`;
-    the files of a mixed folder stay apart."""
+    the files of a mixed folder stay apart. So does a generated lockfile, which is still evidence (`_left_out`)."""
+    from daodan.core.stack_recognition import _is_lockfile
     under: dict[str, set] = collections.defaultdict(set)
     for path, why in reasons.items():
         parts = path.split("/")
@@ -80,7 +82,7 @@ def grouped(reasons: dict[str, str | None]) -> list[dict]:
         if why is None:
             continue
         parts, entry = path.split("/"), path
-        for depth in range(1, len(parts)):
+        for depth in () if why == "generated" and _is_lockfile(path) else range(1, len(parts)):
             if under["/".join(parts[:depth])] == {why}:
                 entry = "/".join(parts[:depth]) + "/"
                 break

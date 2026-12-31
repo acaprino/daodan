@@ -68,6 +68,26 @@ def test_workspace_lock_selections_keep_the_requesting_modules(tmp_path):
     assert technologies.ensure(manifest, facts=facts)["inputs_digest"] != result["inputs_digest"]
 
 
+def test_the_lockfile_of_a_workspace_answers_the_requests_of_a_member_s_module(tmp_path):
+    """npm puts the package at the root, and `workspace = true` leaves its version to the Cargo.toml there."""
+    manifest = project(tmp_path, {"app/package.json": "{}", "app/main.js": "export default 1;", "app/Cargo.toml": "[package]\n"})
+    facts = premap.write(manifest, (premap.npm_lock,))
+    facts.update(
+        units=[{"kind": kind, "root": "app", "name": kind, "manifest": f"app/{file}", "sources": ["fixture@1"]}
+               for kind, file in (("npm-package", "package.json"), ("cargo-crate", "Cargo.toml"))],
+        workspace=[{"root": ".", "tool": tool, "members": ["app"]} for tool in ("npm", "cargo")],
+        packages=[{"ecosystem": "npm", "name": "demo", "version": "^1", "declared_in": "app/package.json"},
+                  {"ecosystem": "crates", "name": "demo", "inherited": True, "declared_in": "app/Cargo.toml"}],
+        node_declarations=[{"root": ".", "locked": [
+            {"name": "demo", "version": "1.1.0", "path": "package-lock.json", "location": "node_modules/demo"}]}],
+        lockfiles=[{"path": "Cargo.lock", "ecosystem": "crates", "packages": [["demo", "1.2.0"]]}])
+    modules.sync_with_premap(manifest, facts)
+    result = technologies.ensure(manifest, facts=facts)
+    assert {(eco, version, site["requirement"], bool(site["module"])) for eco, _, version, site
+            in inventory(result, facts, {}, Counter()) if site["kind"] == "declared"} == {
+        ("npm", "1.1.0", "^1", True), ("crates", "1.2.0", "*", True)}
+
+
 def test_lock_gaps_withhold_private_values_and_report_missing_versions():
     packages = {
         "node_modules/private": {"version": "2.0.0", "resolved": "https://name:secret@corp.invalid/x.tgz"},

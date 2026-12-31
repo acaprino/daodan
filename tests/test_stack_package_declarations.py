@@ -257,8 +257,66 @@ def test_the_lockfiles_of_a_folder_say_together_where_its_packages_come_from():
     assert facts["package_origins"] == [
         {"ecosystem": "pypi", "path": "api", "origins": {
             "==": "https://pypi.org", "acme-lib": "https://pypi.example.org", "rich": "?", "shared": "file:"}},
-        {"ecosystem": "npm", "path": ".", "origins": {"forked": "https://github.com"}}]
+        {"ecosystem": "npm", "path": ".", "origins": {"forked": "https://github.com", "vue": "?"}}]
     assert facts["lockfiles"] == [{key: row[key] for key in row if key != "origins"} for row in rows]
+
+
+NPM_LEFT = {"package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {"node_modules/vue": {
+    "version": "3.5.10", "resolved": "https://registry.npmjs.org/vue/-/vue-3.5.10.tgz"}}})}
+PDM_LEFT = {"Pipfile.lock": json.dumps({"_meta": {"sources": [{"name": "pypi", "url": "https://pypi.org/simple"}]},
+                                        "default": {"requests": {"version": "==2.31.0", "index": "pypi"}}})}
+
+
+@pytest.mark.parametrize("files", [
+    {**NPM_LEFT, ".yarnrc.yml": "npmScopes:\n  acme:\n    npmRegistryServer: https://npm.acme.example\n", "yarn.lock": """__metadata:
+  version: 8
+
+"@acme/ui@npm:^1.0.0":
+  version: 1.2.0
+  resolution: "@acme/ui@npm:1.2.0"
+  linkType: hard
+"""},
+    {**NPM_LEFT, "pnpm-workspace.yaml": 'registries:\n  "@acme": https://npm.acme.example\n', "pnpm-lock.yaml": """lockfileVersion: '9.0'
+
+packages:
+
+  '@acme/ui@1.2.0':
+    resolution: {integrity: sha512-aa}
+"""},
+    {**PDM_LEFT, "pyproject.toml": '[[tool.pdm.source]]\nname = "acme"\nurl = "https://pypi.acme.example/simple"\n',
+     "pdm.lock": '[[package]]\nname = "acme-lib"\nversion = "1.0.0"\ngroups = ["default"]\n'}], ids=["yarn", "pnpm", "pdm"])
+def test_a_lockfile_left_behind_does_not_say_where_the_packages_of_the_other_come_from(real_stack, tmp_path, files):
+    """It names the public registry. The lockfile in use holds a private package, whose registry only the settings say."""
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {"package.json": "{}", **files})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert {row["name"]: row.get("origin") for row in rows} in (
+        {"@acme/ui": "https://npm.acme.example", "vue": None}, {"acme-lib": "https://pypi.acme.example", "requests": None})
+
+
+def test_a_public_package_beside_a_private_index_stays_public(real_stack, tmp_path):
+    """uv.lock writes both, and step 4 reads them there: the settings do not decide."""
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {
+        "pyproject.toml": '[[tool.uv.index]]\nname = "acme"\nurl = "https://pypi.acme.example/simple"\n',
+        "uv.lock": """version = 1
+[[package]]
+name = "acme-lib"
+version = "1.0.0"
+source = { registry = "https://pypi.acme.example/simple" }
+[[package]]
+name = "requests"
+version = "2.32.5"
+source = { registry = "https://pypi.org/simple" }
+"""})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.python_build, premap.stack_packages))
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert {row["name"]: row.get("origin") for row in rows} == {"acme-lib": "https://pypi.acme.example", "requests": None}
 
 
 @pytest.mark.parametrize("target,release,matched", [

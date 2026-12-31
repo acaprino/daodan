@@ -281,6 +281,29 @@ def test_a_git_dependency_says_nothing_of_the_other_packages(tmp_path, lock, nam
     assert "https://github.com" in row["registries"]
 
 
+def test_an_alias_in_the_lockfile_of_npm_6_is_the_package_it_names(tmp_path):
+    """`ui` is the name that the project gives it. A private package under its own name must not pass for the public one."""
+    lock = {"lockfileVersion": 1, "dependencies": {
+        "ui": {"version": "npm:@acme/ui@1.2.0", "resolved": "https://npm.acme.example/@acme/ui/-/ui-1.2.0.tgz"},
+        "x": {"version": "1.0.0", "resolved": "https://registry.npmjs.org/x/-/x-1.0.0.tgz"}}}
+    manifest = _project(tmp_path, {"package.json": "{}", "package-lock.json": json.dumps(lock)})
+    [said] = premap.write(manifest, sources=(premap.npm_lock,))["package_origins"]
+    assert said["origins"] == {"==": "https://registry.npmjs.org", "@acme/ui": "https://npm.acme.example"}
+
+
+def test_a_lockfile_is_read_without_its_package_json(tmp_path):
+    """The rest of the project can stay out of the repository, or be a template that no parser reads."""
+    release = {"version": "3.5.10", "resolved": "https://registry.npmjs.org/vue/-/vue-3.5.10.tgz"}
+    manifest = _project(tmp_path, {
+        "layer/package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {"node_modules/vue": release}}),
+        "web/pnpm-lock.yaml": "packages:\n  '@acme/ui@1.2.0':\n    resolution: {tarball: https://npm.acme.example/ui.tgz}\n"})
+    record = premap.write(manifest, sources=(premap.npm_lock,))
+    assert {row["path"]: row["origins"] for row in record["package_origins"]} == {
+        "layer": {"==": "https://registry.npmjs.org"}, "web": {"@acme/ui": "https://npm.acme.example"}}
+    [declaration] = record["node_declarations"]
+    assert (declaration["root"], [(row["name"], row["version"]) for row in declaration["locked"]]) == ("layer", [("vue", "3.5.10")])
+
+
 def test_yarn_s_locks_give_each_package_the_host_it_is_taken_from(tmp_path):
     """Yarn's own parser is in the image: a stand-in of its version reads the entries as JSON."""
     parsers = tmp_path / "parsers"

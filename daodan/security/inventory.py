@@ -11,11 +11,12 @@ from daodan.security import catalog
 OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
 STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
 CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
-# The manifest whose requests each lockfile answers. pylock.toml can be an export of one of the others, which come first.
-ANSWERS = {"package-lock.json": "package.json", "npm-shrinkwrap.json": "package.json", "pnpm-lock.yaml": "package.json",
-           "yarn.lock": "package.json", "bun.lock": "package.json", "Cargo.lock": "Cargo.toml",
-           "uv.lock": "pyproject.toml", "poetry.lock": "pyproject.toml", "pdm.lock": "pyproject.toml",
-           "Pipfile.lock": "Pipfile", "pylock.toml": "pyproject.toml"}
+PYTHON = ("pyproject.toml", "setup.cfg", "setup.py")  # `project.dynamic` leaves the requests to the last two
+# The manifests whose requests each lockfile answers. pylock.toml can be an export of one of the others, which come first.
+ANSWERS = {"package-lock.json": ("package.json",), "npm-shrinkwrap.json": ("package.json",),
+           "pnpm-lock.yaml": ("package.json",), "yarn.lock": ("package.json",), "bun.lock": ("package.json",),
+           "Cargo.lock": ("Cargo.toml",), "uv.lock": PYTHON, "poetry.lock": PYTHON, "pdm.lock": PYTHON,
+           "Pipfile.lock": ("Pipfile",), "pylock.toml": PYTHON}
 # The requests that no lockfile holds: the build and Hatch install them in environments of their own.
 APART = ("build-system.requires", "tool.hatch.envs.")
 # What the project needs a package for, by the section of the manifest or the group of the lockfile that asks for it.
@@ -74,17 +75,17 @@ def _lock_answers(facts):
     held = {}
     locks = [(PurePosixPath(lock["path"]), lock) for lock in facts.get("lockfiles", ()) if lock.get("packages")]
     for path, lock in sorted(locks, key=lambda item: item[0].name == "pylock.toml"):
-        if path.name not in ANSWERS:
+        eco = lock["ecosystem"]
+        places = [(eco, path.with_name(manifest).as_posix()) for manifest in ANSWERS.get(path.name, ())]
+        if not places or path.name == "pylock.toml" and places[0] in held:
             continue
-        eco, manifest = lock["ecosystem"], path.with_name(ANSWERS[path.name]).as_posix()
-        if path.name == "pylock.toml" and (eco, manifest) in held:
-            continue
-        releases = held.setdefault((eco, manifest), defaultdict(set))
+        releases = held.setdefault(places[0], defaultdict(set))
+        held.update(dict.fromkeys(places, releases))
         for name, version, *_ in lock["packages"]:
             releases[ecosystems.key(eco, name)].add(version)
     for space in facts.get("workspace", ()):
         eco = ecosystems.canonical(space["tool"])
-        for manifest in dict.fromkeys(ANSWERS.values()):
+        for manifest in {name for names in ANSWERS.values() for name in names}:
             if releases := held.get((eco, (PurePosixPath(space["root"]) / manifest).as_posix())):
                 for member in space.get("members", ()):
                     place = eco, (PurePosixPath(member) / manifest).as_posix()
@@ -151,22 +152,32 @@ def inventory(stack, facts, environment, gaps, references=()):
     submodules = tuple(row["path"] for row in facts.get("excluded", ()) if row.get("why") == "submodule")
     units, lockfiles = ([row for row in facts.get(facet, ()) if not service_registry._is_excluded(row.get(place), submodules)]
                         for facet, place in (("node_declarations", "root"), ("lockfiles", "path")))
-    selected = defaultdict(list)  # the installed release first: a lockfile can be older, or of another tool
+    # npm puts at the root what a member of the workspace has not in its own folder. No package manager reads npm's
+    # lockfile in the folder of a member.
+    above, members = {}, set()
+    for space in facts.get("workspace", ()):
+        manifests = {(PurePosixPath(member) / "package.json").as_posix() for member in space.get("members", ())}
+        if space["tool"] == "npm":
+            above.update(dict.fromkeys(manifests, (PurePosixPath(space["root"]) / "package.json").as_posix()))
+        if ecosystems.canonical(space["tool"]) == "npm":
+            members |= manifests
+    installed, slots = defaultdict(list), defaultdict(list)
     for tree in facts.get("node_installations", ()):
         if tree.get("partial"):
             gaps["incomplete_node_installation"] += 1
         for row in tree["installed"]:
             if row["direct"]:
                 path = (Path(tree["root"]) / "package.json").as_posix()
-                selected[path, row.get("alias", row["name"])].append(row)
+                installed[path, row.get("alias", row["name"])].append(row)
             yield "npm", row["name"], row["version"], {
                 "kind": "installed", "root": tree["root"], "observed_at": tree["observed_at"],
                 **{k: row[k] for k in ("direct", "location", "alias", "tag") if k in row}}
     locks = set()
     for unit in units:
         for row in unit.get("locked", ()):
-            if slot := versions.npm_lock_slot(row):
-                selected[slot].append(row)
+            slot = versions.npm_lock_slot(row)
+            if slot and PurePosixPath(row["path"]).with_name("package.json").as_posix() not in members:
+                slots[slot].append(row)
             locks.add((row["path"], row["location"], row["name"], row.get("version")))
     python = (environment or {}).get("packages", {})
     environments = {}
@@ -177,28 +188,33 @@ def inventory(stack, facts, environment, gaps, references=()):
                      for root, packages in python.items() for name, release in packages.items()}
 
     held = _lock_answers(facts)
-    # npm puts at the root what a member of the workspace has not in its own folder.
-    above = {(PurePosixPath(member) / "package.json").as_posix(): (PurePosixPath(space["root"]) / "package.json").as_posix()
-             for space in facts.get("workspace", ()) if space["tool"] == "npm" for member in space.get("members", ())}
 
     def answers(row, path, resolved):
-        """The releases that answer a request, from the closest knowledge of what the project installs."""
+        """The releases that answer a request, from the closest knowledge of what the project installs: a lockfile can be
+        older, or of another tool."""
         eco, name = ecosystems.canonical(row["ecosystem"]), row["name"]
+
+        def placed(found):
+            return found.get((path, name)) or found.get((above.get(path), name), ()) if eco == "npm" else ()
+
         if not row.get("marker") and not row.get("target"):
             if eco == "pypi" and path:
                 root = environments.get(path) or row.get("environment_root") or Path(path).parent.as_posix()
                 yield {"version": distributions.get((root, catalog.key(eco, name)))}
-            elif eco == "npm":
-                yield from selected.get((path, name)) or selected.get((above.get(path), name), ())
+            yield from placed(installed)
         yield from resolved
-        if (row.get("group") or "").startswith(APART) or eco in ("npm", "crates") and not row.get("version"):
-            return  # without a version it asks for a repository, an address or a folder, which no release answers
+        target = versions.npm_alias_target(row) or name
+        # npm's lockfile says the release at the place of the request, whatever it asks for.
+        locked = {(slot["name"], slot.get("version")) for slot in placed(slots)}
+        # Without a version it asks for a repository, an address or a folder, which no release answers.
+        if not (row.get("group") or "").startswith(APART) and (
+                eco not in ("npm", "crates") or row.get("version") or row.get("inherited")):
+            locked.update((target, release) for release in held.get((eco, path), {}).get(ecosystems.key(eco, target), ()))
         # A lockfile holds the releases for every marker and target, those of transitive requests too: one alone answers.
-        name = versions.npm_alias_target(row) or name
-        locked = [choice for release in held.get((eco, path), {}).get(ecosystems.key(eco, name), ())
-                  if versions.library_match(row, choice := {"name": name, "version": release}) is True]
-        if len(locked) == 1:
-            yield from locked
+        choices = [choice for found, release in locked
+                   if versions.library_match(row, choice := {"name": found, "version": release}) is True]
+        if len(choices) == 1:
+            yield from choices
 
     def asked(row, resolved=(), **site):
         eco, name, stated, site = _request(row, **site)
@@ -292,11 +308,21 @@ class Origins:
         self.known = locked | {root for root, row in rows if row["installed"]}
         self.listed = locked | self.known - {root for root, row in rows if row.get("partial")}
         self.answers = {}
-        if not self.stated:
-            return
         from daodan.core import service_registry
         from daodan.core.technologies import python_environments
-        environments = python_environments(facts) if (environment or {}).get("packages") and facts.get("units") else {}
+        python = (environment or {}).get("packages") or ()
+        environments = python_environments(facts) if python and facts.get("units") else {}
+        # By ecosystem and folder, the root of the project that installs its packages: it has a lockfile or an environment.
+        self.projects = defaultdict(dict)
+        for manager, _, _, site in sites:
+            if site["kind"] == "locked":
+                folder = PurePosixPath(site["path"]).parent.as_posix()
+                self.projects[ecosystems.canonical(manager)][folder] = folder
+        self.projects["pypi"].update({root: root for root in python} | {
+            PurePosixPath(path).parent.as_posix(): root for path, root in environments.items()})
+        self.projects["npm"].update(self.trees)
+        if not self.stated:
+            return
         for path, root in environments.items():
             self.files[root].add(path)
         # A declaration that an installed package answers is not in `sites`.
@@ -313,6 +339,11 @@ class Origins:
                     self.installed[*package, None].add(row)
             elif manager == "npm" and site["kind"] == "installed":  # its tree holds it, even if no file selects it
                 self.installed.setdefault(("npm", ecosystems.key("npm", name), self._root(site["root"])), set())
+
+    def project(self, eco, site):
+        """The root of the project that a site is part of: the nearest that has one, else its own folder."""
+        here = site.get("root") or PurePosixPath(site.get("path") or ".").parent.as_posix()
+        return next((self.projects[eco][place] for place in _places(here) if place in self.projects[eco]), here)
 
     def _roots(self, path):
         """The roots of the npm projects around a path, nearest first: the members of a workspace share theirs."""
@@ -414,15 +445,18 @@ class Component:
     comparable: bool
     origin: str | None = None
     evidence: list[dict] = field(default_factory=list)
+    projects: list[str] = field(default_factory=list)  # of each evidence site
 
     def scope(self):
         """What needs the package, as its evidence says. `unknown` beside `dev`, `build` or `optional`: production can
-        need it too, since what selects the release does not say who does. Where a lockfile holds it, only that counts."""
-        said = [(site["kind"], _scope(site)) for site in self.evidence]
-        found = {scope for _, scope in said if scope}
-        selections = ([scope for kind, scope in said if kind == "locked"]
-                      or [scope for kind, scope in said if kind != "declared"])
-        if found and "runtime" not in found and None in selections:
+        need it too, since what selects the release does not say who does. Where a lockfile of the project holds it, only
+        that counts for the project."""
+        said = [(project, site["kind"], _scope(site)) for project, site in zip(self.projects, self.evidence, strict=True)]
+        found = {scope for _, _, scope in said if scope}
+        locked = {project for project, kind, _ in said if kind == "locked"}
+        if found and "runtime" not in found and any(
+                scope is None and (kind == "locked" or kind != "declared" and project not in locked)
+                for project, kind, scope in said):
             found.add("unknown")
         return [scope for scope in (*SCOPES, "unknown") if scope in found]
 
@@ -468,4 +502,5 @@ def components(stack, facts, environment, gaps, references=()):
         if site["kind"] == "installed":
             component.value = value
         component.evidence.append(site)
+        component.projects.append(sources.project(eco, site))
     return sorted(grouped.values(), key=lambda c: (c.ecosystem, c.name, c.requested, c.value or "", c.origin or ""))

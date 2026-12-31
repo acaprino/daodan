@@ -7,6 +7,7 @@ from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.premap import origins
 NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v1", "scanner"
+SILENT = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "pdm.lock")  # their packages can have no address: the settings say it
 
 
 def _facts(stack: dict, key: str) -> list:
@@ -33,8 +34,12 @@ def _origins(locks: list) -> list:
     pairs = defaultdict(list)
     for lock in locks:
         eco, given = lock.get("ecosystem"), lock.get("origins") or {}
-        pairs[eco, posixpath.dirname(lock["path"]) or "."] += origins.whole(
-            eco, [(ecosystems.key(eco, name), url) for url, names in given.items() for name in names])
+        folder, file = posixpath.split(lock["path"])
+        named = [(ecosystems.key(eco, name), url) for url, names in given.items() for name in names]
+        pairs[eco, folder or "."] += origins.whole(eco, named)
+        if file in SILENT:  # another lockfile of the folder must not say it for them
+            held = {ecosystems.key(eco, name) for name, *_ in lock.get("packages", ())}
+            pairs[eco, folder or "."] += [(name, origins.UNSAID) for name in held - {name for name, url in named if url}]
     return [row for (eco, folder), named in pairs.items() for row in origins.stated(eco, folder, named)]
 
 
