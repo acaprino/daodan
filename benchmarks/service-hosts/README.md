@@ -259,10 +259,26 @@ the two excerpts at lines 74 and 104. Line 151 supplies a third host. In the
 the old comparison failed with five caller functions and three hosts. Those counts alone
 cannot establish which calls were correct.
 
+On 31 December 2026 the [scoring controls and case 8 replay](https://github.com/acaprino/daodan/actions/runs/52941015380)
+at `e69e8faac` used the same reader. The candidate matched line 58. The TypeScript index
+(`scip-typescript@0.6.2`) was fresh with lower-bound coverage. The helper retained no
+unconditional host. Five caller functions supplied all three hosts across these results.
+
+| Static attribution | Call lines | Count |
+|---|---|---:|
+| Correct | 151, 177, 227, 252, 283 | 5 |
+| Unanswered | 74, 104, 131, 162, 204, 218, 275 | 7 |
+| Wrong or extra | None | 0 |
+
+Both original proof lines were unanswered. Six misses are in properties with repeated names
+and line 275 passes a computed path. The measurement did not isolate the causes.
+
 This file informed development. Use it for regression checks only. To assess generalisation,
 freeze the reader and scoring rule, hold out whole repositories and review their labels
 before running. Include negative and ambiguous cases. Report wrong, extra and unanswered
 results alongside correct ones, separately by repository. Never infer network activity.
+
+#### Earlier fixture and unindexed results
 
 On 31 December 2026 the [initial four failures](https://github.com/acaprino/daodan/actions/runs/52931548777)
 covered caller isolation, missing whole URLs and cache invalidation. The
