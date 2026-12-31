@@ -2,6 +2,7 @@ import { cleanPath } from '../common/helpers.js';
 import { detectLang } from '../common/languages.js';
 import { nid } from '../common/nid.js';
 import { rulesComponents } from '../loader.js';
+import { readLockfiles } from '../lockfiles.js';
 import { matchAllFilesWithEvidence } from '../matchAllFiles.js';
 import { evidenceKind, matchDependenciesWithNames } from '../matchDependencies.js';
 import { IGNORED_DIVE_PATHS } from '../provider/base.js';
@@ -174,6 +175,7 @@ export class Payload implements Analyser {
       },
     });
     for (const mention of mentions) ctx.mentions.push(mention);
+    await readLockfiles(files, options);
 
     // Recursively dive in folders
     const skipDirs = provider.skipDirs ?? IGNORED_DIVE_PATHS;

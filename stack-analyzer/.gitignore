@@ -122,3 +122,7 @@ dontcommit.*
 action/
 *.generated.ts
 .jcode/local/
+
+# Built from scalibr/ by scalibr/build.sh
+scalibr/readers.wasm*
+scalibr/LICENSES.txt

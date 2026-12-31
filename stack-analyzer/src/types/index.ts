@@ -30,6 +30,20 @@ export interface HostGap {
   reason: 'invalid' | 'parser' | 'too-large' | 'unreadable';
 }
 
+/** What a file that records exact releases holds, as OSV-SCALIBR reads it. */
+export interface Lockfile {
+  /** Path relative to the analysed project. */
+  path: string;
+  /** The type its packages have in a package URL (`npm`, `pypi`, `cargo`). Absent when it holds none. */
+  type?: string;
+  /** Name and version, then the groups the lockfile gives the package (`dev`, `optional`). */
+  packages: [name: string, version: string, ...groups: string[]][];
+  /** Entries left out because they are no release of a registry: a repository, a folder, an address. */
+  ignored?: number;
+  /** Why packages are missing. */
+  reason?: HostGap['reason'];
+}
+
 export type EvidenceKind =
   | 'action'
   | 'env'

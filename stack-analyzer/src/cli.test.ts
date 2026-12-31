@@ -972,6 +972,25 @@ test('a lock pin never replaces a manifest constraint or becomes a declaration',
   expect(output?.declarations ?? []).toHaveLength(0);
 }, 20_000);
 
+test('writes the releases of the lockfiles with the evidence only, and a gap for one that does not fit', async () => {
+  const gems = Array.from({ length: 100_001 }, (_, at) => `    gem${at} (1.0)`).join('\n');
+  const files = {
+    'api/yarn.lock': '# yarn lockfile v1\n\n\n"react@^19.0.0":\n  version "19.3.1"\n',
+    'web/Gemfile.lock': `GEM\n  remote: https://rubygems.org/\n  specs:\n${gems}\n`,
+  };
+  const [evidence, whole] = await Promise.all([runCli(files, ['--evidence-only']), runCli(files, [])]);
+
+  expect(evidence.code).toBe(0);
+  expect(evidence.output).toMatchObject({
+    lockfiles: expect.arrayContaining([
+      { path: 'api/yarn.lock', type: 'npm', packages: [['react', '19.3.1']] },
+      { path: 'web/Gemfile.lock', packages: [], reason: 'too-large' },
+    ]),
+  });
+  expect(whole.code).toBe(0);
+  expect(whole.output).not.toHaveProperty('lockfiles');
+}, 30_000);
+
 test('the GitHub Action writes the legacy result without printing private dependency URLs', async () => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'stack-analyser-action-'));
   try {

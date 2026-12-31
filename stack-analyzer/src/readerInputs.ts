@@ -1,4 +1,5 @@
 import { patternOf } from './catalogue.js';
+import { lockfiles } from './lockfiles.js';
 import { envTemplate } from './rules/spec/dotenv/index.js';
 import { grammars } from './rules/spec/hosts/source.js';
 import { pageFile } from './rules/spec/html/index.js';
@@ -12,7 +13,7 @@ export interface ReaderInput {
   reads: (CataloguePattern | string)[];
 }
 
-/** The readers no single rule owns: environment templates, pages, and the configuration and source with their hosts. */
+/** The readers no single rule owns: environment templates, pages, lockfiles, and the configuration and source with their hosts. */
 const shared: FileSelector[] = [
   envTemplate,
   pageFile,
@@ -21,6 +22,7 @@ const shared: FileSelector[] = [
   '*.yaml',
   '*.yml',
   ...[...grammars.keys()].map((extension) => `*.${extension}`),
+  ...lockfiles,
 ];
 
 /** The dot folders in a rule's example. Its expression alone does not say which ones have to be entered. */

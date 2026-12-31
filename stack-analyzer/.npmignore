@@ -15,3 +15,6 @@ __fixtures__/
 *.ts.map
 .superpowers/
 effectiveness-metrics.json
+scalibr/*.go
+scalibr/go.*
+scalibr/build.sh

@@ -180,6 +180,17 @@ jobs:
           node-version-file: stack-analyzer/.nvmrc
           cache: npm
           cache-dependency-path: stack-analyzer/package-lock.json
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: stack-analyzer/scalibr/go.mod
+          cache-dependency-path: stack-analyzer/scalibr/go.sum
+      - name: Build SCALIBR's lockfile readers
+        working-directory: stack-analyzer/scalibr
+        run: |
+          go mod verify
+          GOOS=wasip1 GOARCH=wasm go vet .
+          ./build.sh
+          ls -l readers.wasm.gz LICENSES.txt
       - run: npm ci
       - run: node benchmarks/host-trees.mjs --memory
       - run: npm run prebuild
@@ -225,6 +236,7 @@ jobs:
           cd "$RUNNER_TEMP"
           cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
           diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
+          diff -qr shipped/package/scalibr built/package/scalibr
           test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"
       # A rule fires only on a file step 1 collects, and step 1 reads the register alone.
       - name: Check that the register holds every file this CLI asks for
