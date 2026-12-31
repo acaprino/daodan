@@ -697,9 +697,11 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             variants: list[dict] = []
         else:
             flow = flows.trace(links, entry["symbol"], "from", index=trace_adj)
-            flow_profiles = sorted({edge["profile"] for edge in flow["edges"] if edge.get("profile")})
+            flow_profiles = {edge["profile"] for edge in flow["edges"] if edge.get("profile")}
+            flow_profiles.update(row["source"]["profile"] for row in flow.get("addresses", ())
+                                 if row.get("source", {}).get("profile"))
             variants = []
-            for prof in flow_profiles:
+            for prof in sorted(flow_profiles):
                 padj = profile_adj.get(prof)
                 if padj is None:
                     padj = profile_adj[prof] = flows.trace_index(links, profile=prof)

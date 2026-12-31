@@ -44,7 +44,7 @@ def _invalid_constant(_):
     raise ValueError("non-JSON constant")
 
 
-def _documents(text, kind):
+def _documents(text, kind, *, environment=False):
     import yaml
 
     # JSON's parser rejects comments and YAML-only syntax. PyYAML supplies the value positions
@@ -54,7 +54,7 @@ def _documents(text, kind):
     lines = text.splitlines()
     try:
         for doc in yaml.compose_all(text, Loader=yaml.SafeLoader):
-            pending, seen = [(doc, "")], set()
+            pending, seen = [(doc, ())], set()
             while pending:
                 node, key = pending.pop()
                 if node in seen:
@@ -66,17 +66,42 @@ def _documents(text, kind):
                     for name, value in reversed(node.value):
                         field = None
                         if key is not None and isinstance(name, yaml.ScalarNode) and not secret_mask.named_credential(name.value, "x"):
-                            field = name.value
+                            field = (*key, name.value) if environment else (name.value,)
                         pending.append((value, field))
                         pending.append((name, None))
                 elif isinstance(node, yaml.SequenceNode):
-                    pending.extend((value, key) for value in reversed(node.value))
-                elif key is not None and isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str" and "://" in node.value:
+                    pending.extend((value, None if environment else key) for value in reversed(node.value))
+                elif key is not None and isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str":
                     start = node.start_mark
-                    column = len(lines[start.line][:start.column].encode("utf-8"))
-                    yield key, node.value, start.line + 1, column, node.end_mark.line + 1
+                    if environment:
+                        if len(key) == 4 and key[0] == "services" and key[2] == "environment":
+                            yield (key[1], key[3]), node.value, start.line + 1, node.end_mark.line + 1
+                    elif "://" in node.value:
+                        column = len(lines[start.line][:start.column].encode("utf-8"))
+                        yield key[-1] if key else "", node.value, start.line + 1, column, node.end_mark.line + 1
     except yaml.YAMLError:
         raise ValueError("invalid configuration") from None
+
+
+def environment_lines(inventory, file, requested):
+    """Anchor a Compose model's literal assignments. Ignore overrides, aliases and substituted values."""
+    if (format_of(file) != "yaml" or file not in inventory.headers
+            or inventory.headers[file]["size"] > source_files.MAX_PARSE_BYTES):
+        return {}
+    try:
+        text = inventory.text(file, cache=False)
+        masked = secret_mask.mask_prompt(text, file)
+        public = {i for i, (a, b) in enumerate(zip(text.splitlines(), masked.splitlines()), 1) if a == b}
+        lines, seen = {}, set()
+        for pair, value, line, end in _documents(text, "yaml", environment=True):
+            if pair in seen:
+                lines.pop(pair, None)
+            elif line == end and line in public and requested.get(pair) == value:
+                lines[pair] = line
+            seen.add(pair)
+        return lines
+    except (ImportError, ValueError, RecursionError, OverflowError):
+        return {}
 
 
 def _origin(url, file, protected):

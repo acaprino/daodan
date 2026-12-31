@@ -184,6 +184,14 @@ For rule 12, visit YAML nodes once in source order, including withheld subtrees.
 values. Run the [address reader checks](https://github.com/acaprino/daodan/actions/runs/52924714196)
 with `sites=unit:test_address_readers` when changing the parser or secret handling.
 
+**Example.** Two functions pass different hosts to one payment helper. A trace that starts at
+the helper cannot choose a caller. A selected profile can also remove one of those calls.
+
+For Step 8 keep caller arguments on the resolved call and intersect them with traversed edges.
+Check the full source file before retaining a literal argument. Repeat `sites=unit:test_address_bindings`
+after changing the wrapper, deployment, secret or profile readers. Include the saved map because the
+same set of functions can carry different addresses across profiles.
+
 **Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
 shows the page that answered and marks the module `not_verified`, with the failed test beside it.
 

@@ -1401,7 +1401,6 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
         from daodan.core import address_links
-        addresses = address_links.collect(manifest, facts)
         from daodan.core import profile_flows
         declared_profiles = profile_flows.load_profiles(manifest)
         facts.env_constants = profile_flows.config_constants(declared_profiles)
@@ -1411,6 +1410,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         declared, source_gaps = evidence(manifest)
         resolver = semantic_store._Resolver(db)
         declared = bind_declared(declared, facts, view, rules, manifest)
+        addresses = address_links.collect(manifest, facts, view["references"])
         # The HTTP calls the engine resolves into the client table, read with no model: the rule each proved wrapper
         # proposes, and a call of the client outside them, read as a `rotta` rule reads it (`http_wrappers.asked`).
         from daodan.core import http_wrappers
@@ -1814,6 +1814,7 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "next_routes.mjs",
                  SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
                  SCRIPT_DIR / "technologies.py", SCRIPT_DIR / "address_sites.py", SCRIPT_DIR / "address_links.py",
+                 SCRIPT_DIR / "address_bindings.py",
                  SCRIPT_DIR / "egress_proxy.py", SCRIPT_DIR / "secret_mask.py", SCRIPT_DIR / "address_settings.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
@@ -2341,7 +2342,7 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
                 "entries": hits, "incomplete_entries": incomplete,
                 "stopped": None if links["entries"] else "no_entries",
                 "complete": bool(links["entries"]) and not incomplete}
-    return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
+    return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming, profile)
 
 
 def _trace_steps(direction, outgoing, incoming, node):
@@ -2375,7 +2376,7 @@ def _reached_gaps(links, seen):
         not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
 
 
-def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming):
+def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming, profile=None):
     """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
 
     An uncertain edge is a barrier, a store read or write ends its path, an edge outside
@@ -2416,7 +2417,8 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
         if stopped_at is not None:
             break
     files, gaps = _reached_gaps(links, seen)
-    addresses = [row for row in links.get("addresses", ()) if row["function"] in seen]
+    from daodan.core import address_bindings
+    addresses = list(address_bindings.reached(links.get("addresses", ()), seen, followed, profile))
     return {"schema": FLOW_SCHEMA, "start": start, "direction": direction,
             **({"addresses": addresses} if addresses else {}),
             "nodes": sorted(seen), "edges": followed, "outside_boundary": outside, "gaps": gaps + barriers,

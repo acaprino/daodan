@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from sites import CASES, candidate, evidence, flow_literal
+from sites import CASES, candidate, compare_callers, evidence, flow_literal
 from daodan.core import edge_view, flows, pipeline
 
 
@@ -38,8 +38,10 @@ def test_indexed(tmp_path, monkeypatch, number):
         print("SCIP", number, "before", before, "after", after, flush=True)
         assert before == "unanswered" and after != "wrong"
         site = matches[0]
-        row, = [item for item in flows.cached_links(manifest, [])["addresses"]
+        links = flows.cached_links(manifest, [])
+        row, = [item for item in links["addresses"]
                 if all(item[key] == site[key] for key in ("file", "line", "column"))]
+        compare_callers(number, links, row, case.get("proof_hosts") or [case["host"]])
         print("INDEXED GRAPH", number, row["grade"], flush=True)
         if after == "exact":
             assert row["host"] == case["host"] and row["grade"] == "inferred"
