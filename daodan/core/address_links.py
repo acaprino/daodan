@@ -98,6 +98,8 @@ def collect(manifest, facts):
     for site in record["sites"]:
         file, pattern = site["file"], site["pattern"]
         row = {key: site[key] for key in ("file", "line", "column", "function")}
+        if "configuration" in site:
+            row["configuration"] = site["configuration"]
         if row["function"]:
             holder = facts.enclosing(file, site["line"], column=site["column"])
             row["function"] = facts.own_node(holder["id"]) if holder else None

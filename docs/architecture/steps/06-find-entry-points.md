@@ -20,10 +20,19 @@ With a Python desktop graph it also reads the syntax candidates before observati
 string even if the registry has no matching service. The local record gives the function, file, line and the
 pattern `https://${}.example.org/orders`. A candidate alone proves no connection.
 
-**Example.** The shop also sets its payment address in `.env` and in 40 YAML files. The candidate reader has no
-query for these formats, and the person sees one gap for all of them: 41 files, the first five paths and the most
-frequent formats. No value is copied. If a folder cannot be listed, a gap of its own names the folder.
-Step 3 still reports the mentions its own reader finds.
+**Example.** The shop lists a payment URL in `settings.yaml` and publishes another in `.env.example`.
+The map gives each origin its own location and marks the example. Private `.env` files stay unread.
+If a document is invalid, the gap names the file and no partial list comes from it.
+
+**Example.** The shop also has 40 style sheets and a private `.env`. The candidate reader has no query for these formats.
+The person sees one gap for all of them, with the number of files (41) and the most frequent formats, and the record
+keeps the first five paths. No value is copied. If a folder cannot be listed, a gap of its own names the folder.
+
+[`address_settings.py`](../../../daodan/core/address_settings.py) reads string values in JSON and YAML and
+assignments in public environment examples that passed the secret check. It keeps a public key when safe.
+It never expands variables, follows aliases to publish hidden fields or chooses a deployment profile.
+For HTTP credentials, only the separately checked origin can survive filtering. Settings paths, user
+information, queries and fragments stay out of the record. Step 3 still runs its own scanner.
 
 [`address_sites.py`](../../../daodan/core/address_sites.py) reads only files of the snapshot, verifying the
 bytes against the inventory. It uses the `strings` queries of [the entry readers](../../../daodan/data/entry-queries.json).
@@ -40,6 +49,10 @@ An address inside a text ends at a blank, a double quote or an angle bracket
 it is left out. A string with several addresses gives one site for each, at the position of the string, with their order
 in `nth` from the second on. The same address on the same line of one function counts once. At another site it
 remains evidence.
+
+**Example.** The shop sets an image URL in a Vue template and a different URL in its script. Both
+locations appear. The attribute has no enclosing function. Dart, Elixir, PHP, Ruby and Swift files
+collected without symbols can likewise supply string locations without a function.
 
 **Example.** A payment URL includes a user name, password and a query. The reader omits these parts and the
 fragment. If the secret check flags the line, the record keeps the location and withholds the pattern.
@@ -63,7 +76,7 @@ Daodan asks for a fresh snapshot before reusing those links. Routes remain avail
 
 The local record is `address-sites.json` beside the manifest. Its receipt, inventory digest, snapshot stamp
 and reader digest must still match on reuse. The reader digest covers the grammar mapping, string queries,
-resolver version, secret mask schema and record size limit (64 MiB).
+settings reader version, resolver version, secret mask schema and record size limit (64 MiB).
 The `address_sites` product exposes only the candidate and gap counts.
 Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points),
 one gap for each cause.

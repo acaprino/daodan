@@ -1814,7 +1814,7 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "next_routes.mjs",
                  SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
                  SCRIPT_DIR / "technologies.py", SCRIPT_DIR / "address_sites.py", SCRIPT_DIR / "address_links.py",
-                 SCRIPT_DIR / "egress_proxy.py", SCRIPT_DIR / "secret_mask.py",
+                 SCRIPT_DIR / "egress_proxy.py", SCRIPT_DIR / "secret_mask.py", SCRIPT_DIR / "address_settings.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
                  SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",

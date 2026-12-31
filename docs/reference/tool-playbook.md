@@ -176,6 +176,14 @@ Each rule cost at least one wrong run or broken release. They hold for every too
 | 15 | Keep PRs small and scoped per wave; never combine unrelated waves | Mega-commit `e7bbd476e` (169 files across W2–W4) introduced circular imports, exceeded TS regex cap and added 4 untested failing tests |
 | 16 | The files a reader needs are declared beside its code (`PROJECT_FILES`, or `files`, `extensions` and `reads` in the scanner), never in a second list, and a test compares the two | The inventory chose its files from Daodan's format register alone, so 99 of the 321 file names and extensions the rules of Stack Analyzer `1.27.6-daodan.32` give never reached the scanner (`nginx.conf`, `Rakefile`, `.hs`): the technology was missing and no gap said why. The same defect was inside Daodan: the CI reader looked for `gradlew`, which no list collected, so `./gradlew test` was dropped without a gap. Since 30 December 2026 `daodan formats criteria` writes one register from both sources, the scanner's suite records every file a reader opens, and the manual inventory test names what a scan of the copy loses ([ADR](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)) |
 
+**Example.** The shop stores an HTTPS URL with a password in JSON. The secret check can hide the
+entire URL. The settings reader removes credentials and paths, then checks the origin again before
+publishing it. A YAML alias of a password field stays hidden even under a public key.
+
+For rule 12, visit YAML nodes once in source order, including withheld subtrees. Read only scalar
+values. Run the [address reader checks](https://github.com/acaprino/daodan/actions/runs/52924714196)
+with `sites=unit:test_address_readers` when changing the parser or secret handling.
+
 **Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
 shows the page that answered and marks the module `not_verified`, with the failed test beside it.
 

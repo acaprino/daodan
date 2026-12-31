@@ -287,9 +287,9 @@ def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
 
 
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
-    unread = [".env", "config.json", "style.css", "values-1.yaml", "values-2.yaml", "values-3.yaml", "values-4.yaml"]
+    unread = [".env", "config.ini", "style.css", "values-1.toml", "values-2.toml", "values-3.toml", "values-4.toml"]
     project, manifest = manifest_of(tmp_path, {
-        **dict.fromkeys(unread, "url: https://canary.example.org"),
+        **dict.fromkeys(unread, "url = 'https://canary.example.org'"),
         "api.py": "url = 'https://example.org'",
         "broken.py": "url = 'https://example.org'\ndef (:\n",
         "broken.ts": "const url = 'https://example.org';\nfunction (:\n",
@@ -300,7 +300,7 @@ def test_missing_reader_and_changed_source_are_visible_without_exposing_values(t
     record = discover(manifest, events)
     assert "canary" not in json.dumps(record)
     assert sorted((g["detail"], g["count"], g["paths"]) for g in record["gaps"]) == [
-        ("no address reader for the format: 7 files (.yaml, .env, .json, .css)", 7, unread[:5]),
+        ("no address reader for the format: 7 files (.toml, .env, .ini, .css)", 7, unread[:5]),
         ("source missing or different from the snapshot: 1 file (api.py)", 1, ["api.py"]),
         ("syntax errors may hide address candidates: 2 files (broken.py, broken.ts)", 2, ["broken.py", "broken.ts"])]
     emitted = [e["data"]["gap"] for e in events if e["kind"] == "gap"]

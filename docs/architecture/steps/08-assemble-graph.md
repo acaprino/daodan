@@ -50,7 +50,11 @@ An `inferred` host requires a unique literal binding for every variable in the a
 an invalid authority or withheld text leaves `unresolved`. Module-level sites and ambiguous functions
 stay in the list without contributing to function traces.
 
-Only functions reached by the trace contribute addresses to the flow. The App flow API and saved
+**Example.** The shop publishes a sample `PAY_URL` and reads a variable of that name in its checkout
+function. The sample address stays separate. The name alone cannot identify the active configuration.
+
+Rows from public settings keep their file, line, optional key and example flag in `configuration`.
+They have no enclosing function. Only functions reached by the trace contribute addresses to the flow. The App flow API and saved
 `.daodan` keep those rows. MCP limits the rows and reports the total as `address_count`.
 An address alone cannot establish that the service was used, identify an internal route or confirm a
 network connection. The HTTP client and wrapper readers retain responsibility for route edges.
