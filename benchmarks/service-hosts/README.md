@@ -407,6 +407,37 @@ Reject a new wrong host or provenance even if the total improves. Report missing
 separately. Compare the gaps in cases 2, 3, 4, 5 and 8 against the frozen labels. Any replay
 is a regression check on known files.
 
+#### Targeted replay on 31 December 2026
+
+The [criteria and fixtures](https://github.com/acaprino/daodan/commit/dfa4c230ca91afa74fbab508ef98006415e5c9e5) preceded
+the reader changes. The [caller replay](https://github.com/acaprino/daodan/actions/runs/53007611992)
+at `0497b98b1` used the same pinned blobs and labels as the first measurement.
+The [extended checks](https://github.com/acaprino/daodan/actions/runs/53008901941) at `44af66186`
+also cover an argument before a spread, a Python keyword after variadic parameters and
+TypeScript's merged declarations.
+All 359 tests and 128 subtests passed.
+
+| Case | Previously missing caller and address pairs recovered | Other results |
+|---|---:|---|
+| 2 | 4/4 | A TypeScript method default applies to each of four calls. |
+| 3 | 2/2 | Python binds both host components by keyword at each call. |
+| 4 | 9/9 | Three calls from the module each reach three expressions. The deployment remains unknown. |
+| 5 | 2/2 | Both omissions use the default. Line 315 still has no host. |
+
+Across these four files, seven address expressions kept their unconditional host empty.
+The traces recovered 17 previously missing pairs with zero wrong and zero extra attributions.
+Nine pairs share one helper. A pair counts one call location and one expression, so these
+counts cannot establish accuracy on new repositories or prove a network request.
+
+Case 8 [initially missed the key](https://github.com/acaprino/daodan/actions/runs/53007807729).
+[SCIP reported three declarations](https://github.com/acaprino/daodan/actions/runs/53008368728)
+of Node's global at the same position. The [single-file replay](https://github.com/acaprino/daodan/actions/runs/53008897426)
+at `44af66186` identified `API_HOST` at line 3 and left its value unknown.
+
+All five indexes were fresh with lower-bound coverage. Assembly stayed partial with
+`model_not_run` and `not-observed`. Case 8 also reported `routes-not-joined`.
+The other seven files were outside this replay. No project ran.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

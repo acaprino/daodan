@@ -227,6 +227,16 @@ Check the full source file before retaining a literal argument. Repeat `sites=un
 after changing the wrapper, deployment, secret or profile readers. Include the saved map because the
 same set of functions can carry different addresses across profiles.
 
+**Example.** A shop reads `process.env.PAY_HOST` in one file and `process.env["PAY_HOST"]`
+in another. Both should identify the key. A function parameter called `process` gives no such proof.
+
+For Node, check the exact root occurrence. A read of the whole `process.env` expression can
+start at the same column and carry the symbol of `env`. Combining both symbols as candidates
+for `process` loses the bracketed key. [TypeScript declaration merging](https://www.typescriptlang.org/docs/handbook/declaration-merging.html)
+can also give the same global several occurrences. [The real index](https://github.com/acaprino/daodan/actions/runs/53008368728)
+gave two terms and a namespace at the root. Require a value and agreement across every
+root occurrence. Repeat `sites=unit:test_node_property_needs_the_index`.
+
 **Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
 shows the page that answered and marks the module `not_verified`, with the failed test beside it.
 

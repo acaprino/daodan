@@ -39,9 +39,17 @@ the order is unknown. The address adds no call step.
 library reader and the key is a public literal, the flow can show the key and its source line.
 The analysis machine's own environment never supplies the value.
 
+For `process.env.PAY_HOST` and `process.env["PAY_HOST"]` the index must identify Node's
+global `process`. A shadowing parameter, a computed key or a credential name provides no key.
+
 **Example.** Checkout reads `PAY_HOST`, stores it in a variable and passes it to a helper. Refunds
 pass another host to the same helper. Tracing checkout shows its own call site, variable, parameter
 and destination. Starting at the helper alone leaves the parameter unresolved.
+
+**Example.** The shop calls a helper with `region="eu"` by default. A call that omits the
+argument inherits the public literal and records its line. A call that passes a value read
+at runtime leaves the region open. Module initializers can supply arguments when their own
+direct edge appears in the trace.
 
 **Example.** The shop gives a client the entire `PAY_URL` variable. The address can be absent from
 source strings. An indexed HTTP client's URL argument and an indexed environment read establish
@@ -49,9 +57,15 @@ which key the code requests. Looking up an arbitrary function with the same spel
 
 [`address_bindings.py`](../../../daodan/core/address_bindings.py) follows unambiguous declarations and
 one direct caller through the existing edge view. A parameter needs an exact lexical binding or an
-indexed parameter read and the wrapper reader's position checks. Each alternative in `arguments`
-belongs to one call. The trace selects only direct, certain edges it traversed. A slash at the start
+indexed parameter read. Python's `inspect.Signature.bind` matches syntax nodes to parameters
+by position or name without importing the project. Python, JavaScript and TypeScript can supply
+literal defaults for omitted arguments. Each alternative in `arguments` belongs to one call.
+The trace selects only direct, certain edges it traversed. A slash at the start
 of a path argument can close the authority even if a later path segment is computed.
+
+**Example.** The shop passes `build("eu", ...options)`. The prefix is known even if the
+options are computed. With `build(...options, "eu")` the prefix could be another argument.
+Python calls with unpacking or conflicting keywords are left open.
 
 **Example.** The shop's live and test profiles set different hosts for the same service. Both
 profiles appear even when their functions and calls coincide. Selecting test in a saved flow
