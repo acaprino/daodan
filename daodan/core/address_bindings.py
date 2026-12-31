@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from functools import cached_property
+from inspect import Parameter, Signature
 
 from daodan.core import address_links, address_settings, address_sites, edge_view, entries, flows, http_wrappers, premap, secret_mask
 from daodan.core.module_inventory import _Inventory
@@ -59,6 +60,59 @@ def _deployments(manifest, facts):
                 declarations = {key: (value, {**source, "line": lines[unit, key]}) for key, value in env.items()
                                 if (unit, key) in lines and wanted[unit, key] == value}
                 yield source.get("profile", ""), image["context"], declarations
+
+
+def _python_signature(tree, formal):
+    """SCIP locates the callee. Let Python bind its syntax nodes without importing the project."""
+    kind = (Parameter.POSITIONAL_ONLY if any(p.type == "positional_separator" for p in formal)
+            else Parameter.POSITIONAL_OR_KEYWORD)
+    parameters = []
+    try:
+        for item in formal:
+            if item.type == "positional_separator":
+                kind = Parameter.POSITIONAL_OR_KEYWORD
+                continue
+            if item.type == "keyword_separator":
+                kind = Parameter.KEYWORD_ONLY
+                continue
+            pattern = http_wrappers._pattern(item)
+            if pattern is None:
+                return None
+            if pattern.type in ("list_splat_pattern", "dictionary_splat_pattern"):
+                kind = Parameter.VAR_POSITIONAL if pattern.type == "list_splat_pattern" else Parameter.VAR_KEYWORD
+                pattern = next(iter(pattern.named_children), None)
+            if pattern is None or pattern.type != "identifier":
+                return None
+            default = item.child_by_field_name("value")
+            parameters.append(Parameter(entries._text(tree.source, pattern), kind, default=default or Parameter.empty))
+            if kind == Parameter.VAR_POSITIONAL:
+                kind = Parameter.KEYWORD_ONLY
+        return Signature(parameters)
+    except ValueError:
+        return None
+
+
+def _bind(call, signature, receiver):
+    """Keep omission distinct from a supplied expression whose value is unknown."""
+    if call["node"].has_error:
+        return None
+    if signature is None:
+        return dict(enumerate(call["args"])) if all(
+            arg is not None and arg.type != "spread_element" for arg in call["args"]) else None
+    positional, named = [None] * receiver, {}
+    for key, value in entries._arguments(call["node"], call["tree"].source):
+        if value.type in ("list_splat", "dictionary_splat") or key in named:
+            return None
+        if key is not None:
+            named[key] = value
+        elif named:
+            return None
+        else:
+            positional.append(value)
+    try:
+        return signature.bind(*positional, **named).arguments
+    except TypeError:
+        return None
 
 
 class Bindings:
@@ -139,7 +193,7 @@ class Bindings:
     def callers(self):
         return http_wrappers._calls({"references": self.references})
 
-    def _parameter(self, tree, name, owner):
+    def _parameter(self, tree, name, owner, formal, receiver, signature):
         """Require the exact lexical parameter binding or its indexed read in this scope."""
         text = entries._text(tree.source, name)
         reads = self.facts.reads.get((tree.file, *entries._at(name)), ())
@@ -152,44 +206,73 @@ class Bindings:
         binding = reads[0].get("binding_id")
         if binding != declared[0]["id"] and (binding or reads[0].get("detail") != "parameter"):
             return None
+        declaration = {"file": tree.file, "line": declared[0]["line"], "name": text}
+        if signature is not None:
+            param = signature.parameters.get(text)
+            if not param or param.kind in (Parameter.VAR_POSITIONAL, Parameter.VAR_KEYWORD):
+                return None
+            if receiver and text == next(iter(signature.parameters)):
+                return None
+            return text, None if param.default is Parameter.empty else param.default, declaration
         index, _ = http_wrappers._place(owner, tree, declared[0], text)
-        if index is not None:
-            return index, {"file": tree.file, "line": declared[0]["line"], "name": text}
-        return None
+        if index is None:
+            return None
+        default = None
+        if tree.grammar in ("javascript", "typescript", "tsx"):
+            item = formal[index + receiver]
+            default = item.child_by_field_name("right" if item.type == "assignment_pattern" else "value")
+        return index, default, declaration
 
     def _arguments(self, tree, names, template):
-        """Reuse the HTTP wrapper proof of a position, including shadowing, rest and receiver checks."""
+        """Bind only a resolved call to a readable declaration and a distinct graph caller."""
         line, column = entries._at(names[0])
         owner = self.facts.enclosing(tree.file, line, column=column)
         if (not owner or not self.facts.own_node(owner["id"]) or self.snapshot.unresolved(owner)
                 or self.snapshot.unread(owner) or self.snapshot.reads_arguments(owner)):
             return
-        parameters = [self._parameter(tree, name, owner) for name in names]
+        formal, receiver, reason = http_wrappers._formals(owner, tree)
+        if reason:
+            return
+        signature = None
+        if tree.grammar == "python":
+            signature = _python_signature(tree, formal)
+            if signature is None:
+                return
+        parameters = [self._parameter(tree, name, owner, formal, receiver, signature) for name in names]
         if not all(parameters):
             return
-        last = max(index for index, _ in parameters)
         for ref in self.callers.get(owner["id"], ()):
             if edge_view.undecided(ref) or ref.get("confidence") == edge_view.OBSERVED:
                 continue
             caller = self.facts.own_node(ref.get("caller"))
+            if ref.get("caller") is None and ref.get("scope") == "module":
+                caller = f"{ref['file']}::{flows.MODULE}"
             call = flows._read_call(self.facts, ref, ref["parts"])
-            if not caller or isinstance(call, str) or last >= len(call["args"]):
+            if not caller or isinstance(call, str):
                 continue
-            if any(arg is None or arg.type in ("spread_element", "list_splat") for arg in call["args"][:last + 1]):
+            supplied = _bind(call, signature, receiver)
+            if supplied is None:
                 continue
-            if not (proof := self._substitute(call, parameters, template)):
+            if not (proof := self._substitute(tree, call["tree"], supplied, parameters, template)):
                 continue
             yield {"caller": {"function": caller, "file": ref["file"], "line": ref["span"][0],
                               "column": ref["span"][1]}, **proof}
 
-    def _substitute(self, call, parameters, template):
+    def _substitute(self, tree, caller, supplied, parameters, template):
         """Only combine arguments from this call. A leading literal slash ends the authority."""
         declarations, used = [], []
         pieces = template.split(address_sites.HOLE) if template else []
         authority = pieces[0] if pieces else ""
         setting = None
-        for i, (index, declaration) in enumerate(parameters):
-            home, arg = self._expression(call["tree"], call["args"][index], declarations)
+        for i, (index, default, declaration) in enumerate(parameters):
+            if index in supplied:
+                home, arg = self._expression(caller, supplied[index], declarations)
+            elif (default is not None and self._public(tree, default)
+                  and entries._string(default, tree.source, tree.grammar, exact=True)):
+                home, arg = tree, default
+                declaration = {**declaration, "default_line": entries._at(default)[0]}
+            else:
+                return None
             if arg is None:
                 return None
             used.append(declaration)

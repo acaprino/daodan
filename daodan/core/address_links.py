@@ -23,16 +23,45 @@ def _host(value):
     return None
 
 
+def _node_key(facts, tree, value):
+    """Node's process.env keys have an index signature. SCIP identifies the global, not the key."""
+    from daodan.core import protocol_stores
+
+    if tree.grammar not in ("javascript", "typescript", "tsx") or value.type not in (
+            "member_expression", "subscript_expression"):
+        return None
+    env = value.child_by_field_name("object")
+    if env is None or env.type != "member_expression" or flows._key_name(env.child_by_field_name("property"), tree) != "env":
+        return None
+    root = env.child_by_field_name("object")
+    if root is None or root.type != "identifier" or entries._text(tree.source, root) != "process":
+        return None
+    at = (tree.file, *entries._at(root))
+    symbols = set(facts.occurrences.get(at, ()))
+    for read in facts.reads.get(at, ()):
+        if read.get("binding_id") or read.get("target_id"):
+            return None
+        symbols.update(read.get("external_symbols") or ())
+    if len(symbols) != 1:
+        return None
+    symbol = protocol_stores._symbol_key(symbols.pop())
+    if (not symbol or symbol[:2] != ("npm", "@types/node")
+            or symbol[2][-2:] != (("global", "namespace"), ("process", "term"))):
+        return None
+    return flows._key_name(value.child_by_field_name("property") or value.child_by_field_name("index"), tree)
+
+
 def _setting(facts, tree, value):
-    read = facts.env_read(value, tree) if value else None
-    if read:
-        key = entries._string(read[0], tree.source, tree.grammar, exact=True)
-        if key and key.isascii() and key.isidentifier() and len(key) <= 128 and not secret_mask.named_credential(key, "x"):
-            try:
-                if secret_mask.mask_prompt(key) == key:
-                    return {"key": key, "file": tree.file, "line": entries._at(value)[0]}
-            except ValueError:
-                pass
+    if value is None:
+        return None
+    read = facts.env_read(value, tree)
+    key = entries._string(read[0], tree.source, tree.grammar, exact=True) if read else _node_key(facts, tree, value)
+    if key and key.isascii() and key.isidentifier() and len(key) <= 128 and not secret_mask.named_credential(key, "x"):
+        try:
+            if secret_mask.mask_prompt(key) == key:
+                return {"key": key, "file": tree.file, "line": entries._at(value)[0]}
+        except ValueError:
+            pass
     return None
 
 
