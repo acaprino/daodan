@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None, *, supported: Iterable[str] | None = Non
     build.add_argument("--gem", type=Path, help="Local github-linguist .gem archive (verified by sha256)")
     commands.add_parser("check", help="Check consistency of file-formats.json, linguist-catalog.json and language rules")
     collected = commands.add_parser("criteria", help="Rewrite data/file-criteria.json from what its consumers declare")
-    collected.add_argument("--catalogue", type=Path, help="The file a Stack Analyzer release wrote with `--inventory`")
+    collected.add_argument("--catalogue", type=Path, help="The file a Mercury release wrote with `--inventory`")
     collected.add_argument("--check", action="store_true", help="Compare the register and write nothing")
     args = parser.parse_args(argv)
     held = json.loads(register.CRITERIA_PATH.read_text(encoding="utf-8"))

@@ -1,7 +1,7 @@
 """Daodan's two registers of files, both data in `data/`.
 
 - `file-criteria.json` says which files step 1 collects, and why. It is the only list step 1 reads. Each criterion is there
-  once, with everyone that needs it (a module of Daodan by its path, or Stack Analyzer) and the technologies each needs it
+  once, with everyone that needs it (a module of Daodan by its path, or Mercury) and the technologies each needs it
   for. It is written from what the modules and the scanner declare (`criteria.py`), never by hand.
 - `file-formats.json` says what Daodan makes of a file it has collected: the language of an extension and that language's
   names in Linguist, the templates and stylesheets without a reader, the build files. It is kept by hand and collects

@@ -482,7 +482,7 @@ def header(given: dict, name: str) -> str:
     imports = gui_signs(given.get("gui_imports") or {}, (given.get("evidence") or {}).get(name, ()))
     hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in imports[:HEAD_ITEMS]]
     if hints:
-        lines.append("Stack Analyser found Python desktop toolkit imports here. Use the source and other evidence "
+        lines.append("Mercury found Python desktop toolkit imports here. Use the source and other evidence "
                      "to identify the actual launcher. If no start is supported, report a gap.")
         lines.extend(hints)
     return "\n".join(lines)

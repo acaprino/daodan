@@ -27,11 +27,11 @@ def inventory() -> dict[str, dict]:
     inventory = {rule["tech"]: rule for rule in rules}
     registry = json.loads((ROOT / "daodan/data/service-registry.json").read_text(encoding="utf-8"))
     if registry["versions"]["stack-analyser"] != stack_analyser.VERSION:
-        raise ValueError("refresh service-registry.json for the bundled Stack Analyzer")
+        raise ValueError("refresh service-registry.json for the bundled Mercury package")
     technologies = [row["id"] for row in registry["entries"] if "stack-analyser" in row["from"]]
     unique = len(technologies) == len(inventory) == len(rules)
     if not inventory or not unique or set(technologies) != inventory.keys():
-        raise ValueError("the bundled Stack Analyzer and the service registry disagree on technology IDs")
+        raise ValueError("the bundled Mercury package and the service registry disagree on technology IDs")
     return inventory
 
 

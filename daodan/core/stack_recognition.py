@@ -24,7 +24,7 @@ from daodan.core import analysis_services
 from daodan.core import confinement
 from daodan.core import container
 from daodan.core import service_registry
-from daodan.core import stack_analyser
+from daodan.core import mercury, stack_analyser
 from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
@@ -40,10 +40,10 @@ _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by thi
 _temporary: dict[Path, bytes] = {}  # process-only receipts when the user's cache is unavailable
 
 
-# The sources only the stack is read from. What Stack Analyzer itself asks for comes from its own inventory.
+# The sources only the stack is read from. What Mercury itself asks for comes from its own inventory.
 PROJECT_FILES = {language: tuple(f"*{suffix}" for suffix, of in file_formats.STACK_SOURCES.items() if of == language)
                  for language in file_formats.STACK_SOURCES.values()}
-# The folders a rule of Stack Analyzer matches by their name, whatever they hold.
+# The folders a rule of Mercury matches by their name, whatever they hold.
 STACK_FOLDERS = frozenset(criterion[:-1] for criterion, consumers in file_formats.CRITERIA.items()
                           if criterion.endswith("/") and file_formats.SCANNER in consumers)
 
@@ -133,7 +133,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
                      languages: dict[str, str | None]) -> dict[tuple[str, str], str | None]:
     """For each cited folder or file, the first inventoried file bearing each reported suffix.
 
-    Stack Analyzer supplies the technology and the case-sensitive suffix, including compound suffixes.
+    Mercury supplies the technology and the case-sensitive suffix, including compound suffixes.
     None means the suffix exists but all its files were excluded or classified differently by content.
     """
     wanted: dict[str, set[str]] = {}
@@ -162,7 +162,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
     return sites
 
 
-TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Stack Analyzer writes them
+TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Mercury writes them
 _EXCLUDED = object()
 
 
@@ -423,9 +423,12 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         _failed("stack-analyser", type(error).__name__, checkers, gaps)
     packages, hints = [], []
     entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages, hints=hints)
+    verified = {rel for rel in files if not service_registry._is_excluded(rel, fork_excluded)}
+    inventory = mercury.facts(payload, verified, gaps, HOST_SOURCE)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": ran,
+            **inventory, **({"package_source": stack_analyser.VERSION} if packages or inventory else {}),
             **({"host_hints": hints} if hints else {}),
-            **({"packages": packages, "package_source": stack_analyser.VERSION} if packages else {})}
+            **({"packages": packages} if packages else {})}
 
 
 def ids(record: dict, categories=None) -> list[str] | None:
@@ -456,7 +459,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v7"]
+                 stack_analyser.SHA256, "verified-inputs-v8"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.

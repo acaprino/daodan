@@ -806,6 +806,18 @@ SAMPLES = {
     r"^cypress\.config\.(?:[cm]?[jt]s)$": "cypress.config.mts",
     r"^tsconfig(?:\.[\w-]+)*\.json$": "tsconfig.app.json",
 }
+# Manager candidates supplement the technology rules above. Each file must reach Mercury even if
+# its contents never establish a declaration.
+MANAGER_FILES = [
+    ".mise.toml", "azure-pipelines.yml", "renovate.json5", "gradle/extra.toml", "helmfile.yaml",
+    ".github/workflows/build.yml", "composer.json", ".buildkite/test.yml", ".circleci/config.yml",
+    ".config/mise/conf.d/test.toml", ".copier-answers.yml", ".crow/test.yml", ".woodpecker/build.yaml",
+    "project/Dependencies.scala", "src/main/features/app.json", "tasks/main.yml", "library.bzl",
+    "web.container", "gradle/libs.versions.toml", "test.MODULE.bazel", "infra.bicep", "tool.cabal",
+    "build.cake", "app.html", "test.main.kts", "app.pom.xml", "spec.typ", "Formula/cli.rb",
+]
+
+
 # Exercise every folder selector, including the root-only rule for SourceHut.
 FOLDERS = {".builds", ".circleci", ".github", ".jekyll-cache", ".jenkins", ".lego", ".meteor", ".nango", ".sonarlint",
            ".storybook", ".teamcity", ".terraform", ".vercel", ".vitepress", ".vuepress", "concourse-ci"}
@@ -823,7 +835,7 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     # The walk reaches every sample: a dot folder an expression names is one the walk enters (`.codesandbox`).
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
-    examples = [*SAMPLES.values(), *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
+    examples = [*SAMPLES.values(), *MANAGER_FILES, *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
                 ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml"]
     assert [criterion for criterion in expressions
             if not any(Path(sample) in register.Criteria([criterion]) for sample in examples)] == []
@@ -893,7 +905,10 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     """Compare the release alone on a controlled fixture with the same release inside Daodan, before sign placement. What
     the second loses is counted too: only what Daodan leaves out on purpose."""
     left_out = {"docs/Dockerfile.dev": "FROM nginx:1\n", ".other/Dockerfile.dev": "FROM nginx:1\n"}
-    manifest = inventory_of(tmp_path, READER_FILES | FOLDER_FILES | BINARY_FILES | left_out)
+    managed = {"app/.node-version": "22.1.0", "ops/Chart.yaml": "name: example",
+               "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}",
+               "app/Chart.yaml.old": "name: ignored"}
+    manifest = inventory_of(tmp_path, READER_FILES | FOLDER_FILES | BINARY_FILES | left_out | managed)
     run = stack_analyser.run
     direct = run(tmp_path / "app", skip_dirs=(".git",))
     staged = {}
@@ -906,6 +921,13 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     answer = stack_recognition.run(manifest)
     assert answer["ran"] == ["stack-analyser"], answer["gaps"]
 
+    for source in (direct, staged):
+        candidates = {row["path"]: row["managers"] for row in source["managerFiles"]}
+        assert candidates["ops/Chart.yaml"] == ["helmv3"]
+        assert "app/Chart.yaml.old" not in candidates
+        assert {"path": "app/.node-version", "tool": "node", "version": "22.1.0"} in source["toolchains"]
+        assert any(lock["path"] == "app/pnpm-lock.yaml" for lock in source["nodeLocks"])
+    assert not left_out.keys() & candidates.keys()
     alone, inside = sites(direct), sites(staged)
     assert (set(READER_FILES) | set(BINARY_FILES) | set(left_out) | FOLDERS) - {path for path, _ in alone} == set()
     assert {path for path, _ in alone - inside} == set(left_out)

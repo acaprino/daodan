@@ -96,6 +96,22 @@ def inventory(stack, facts, environment, gaps, references=()):
             k: row[k] for k in ("path", "source", "language")}}
     selected = defaultdict(list)
     locks = set()
+    for lock in facts.get("node_lockfiles", ()):
+        direct = defaultdict(list)
+        for edge in lock["roots"]:
+            if edge.get("declared_in"):
+                direct[edge["to"]].append(edge)
+        for node in lock["nodes"]:
+            for edge in direct[node["key"]] or [{}]:
+                owner = edge.get("declared_in")
+                if owner:
+                    selected[owner, edge["name"]].append({**node, "declared_in": owner})
+                yield "npm", node["name"], node["version"], {
+                    "kind": "locked", "path": lock["path"], "manager": lock["manager"],
+                    "key": node["key"], **({"declared_in": owner, "group": edge["group"]} if owner else {}),
+                    **({"alias": edge["name"]} if owner and edge["name"] != node["name"] else {}),
+                    **({"origin": node["origin"]} if "origin" in node else {}),
+                    **({"dev_only": True} if node.get("dev_only") else {})}
     for unit in facts.get("node_declarations", ()):
         for row in unit.get("locked", ()):
             if slot := versions.npm_lock_slot(row):
@@ -264,6 +280,14 @@ class Origins:
         return None, False
 
     def of(self, eco, name, site):
+        if site["kind"] == "locked" and site.get("origin"):
+            host = site["origin"]
+            url = "https://" + host
+            try:
+                if not origins.public(eco, url):
+                    return url if host not in ("unknown", "patch") else host
+            except ValueError:
+                return "unknown"
         if not self.stated:
             return None
         if site["kind"] not in OBSERVED:

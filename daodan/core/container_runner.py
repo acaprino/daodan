@@ -256,11 +256,16 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
         lines.append(preparation.COREPACK_INSTALL)
     registries = preparation.NODE_REGISTRIES if managers - {None} else ()
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
+    mercury = any(c.get("env", {}).get("DAODAN_MERCURY") for c in commands)
+    if mercury:
+        from daodan.core.premap.mercury_readers import HOME
+        lines.append(f"mkdir -p {HOME} && tar --no-same-owner -xzf {IN}/mercury.tgz -C {HOME} --strip-components=1")
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
     files = [*([] if replaced else spec["files"]), *((JDK,) if bundled_jdk else ()), *chains["files"], *needs["files"]]
-    if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
-        files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
+    if mercury:
+        from daodan.core import stack_analyser
+        files.append((stack_analyser.verified_archive, None, "mercury.tgz"))
     return (first, files,
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"], *registries), chains["gaps"], tools)
 

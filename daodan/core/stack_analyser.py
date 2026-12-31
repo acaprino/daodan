@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.35"
-ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
-SHA256 = "740880d1b1d45d85a492b798fa4b7fedfa4689fd6ee612449fc2b738c80e9883"  # of the `.tgz` above
+VERSION = "1.27.6-daodan.36"
+ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"
+SHA256 = "22fa13a35ef299e760d669a93959f4f586808fe5acf8dab0af688498cfb59a75"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -68,6 +68,14 @@ def _remembered(function):
     return wrapper
 
 
+def verified_archive() -> Path:
+    """The same checksum protects the host CLI and the readers staged for Kiri."""
+    from daodan.core import engine_tools
+    if engine_tools._sha256(ARCHIVE) != SHA256:
+        raise ValueError(f"checksum mismatch for {ARCHIVE.name}")
+    return ARCHIVE
+
+
 @_remembered
 @functools.cache
 def cli() -> Path:
@@ -75,22 +83,20 @@ def cli() -> Path:
     from daodan.core import engine_tools
 
     def fill(partial: Path) -> None:
-        if engine_tools._sha256(ARCHIVE) != SHA256:
-            raise ValueError(f"checksum mismatch for {ARCHIVE.name}")
-        engine_tools.unpack(ARCHIVE, partial)
+        engine_tools.unpack(verified_archive(), partial)
         if not (partial / PROGRAM).is_file():
             raise ValueError(f"archive is missing {PROGRAM}")
 
     try:
         home = engine_tools.shared_engine_dir("stack-analyser") / f"{VERSION}-{SHA256[:16]}"
         if not (home / ".installed").is_file():
-            print(f"installing stack-analyser {VERSION} into {home} (first use)", file=sys.stderr, flush=True)
+            print(f"installing Mercury {VERSION} into {home} (first use)", file=sys.stderr, flush=True)
             engine_tools.publish(home, fill, VERSION)
     except (OSError, ValueError, EOFError, tarfile.TarError) as error:
-        raise Gap(f"stack-analyser {VERSION} could not be installed: {error}",
+        raise Gap(f"Mercury {VERSION} could not be installed: {error}",
                   "check the shared folder permissions and free space, or reinstall Daodan") from error
     if not (home / PROGRAM).is_file():
-        raise Gap(f"stack-analyser {VERSION} is installed without {PROGRAM}",
+        raise Gap(f"Mercury {VERSION} is installed without {PROGRAM}",
                   f"remove {home}, then analyze again")
     return home / PROGRAM
 
@@ -140,11 +146,11 @@ def _write(path: Path, content, what: str) -> Path:
     try:
         path.write_bytes(json.dumps(content, ensure_ascii=False).encode("utf-8"))
     except UnicodeError as error:  # a lone surrogate: a manifest's `\ud800`, a file name that is not UTF-8
-        raise Gap(f"stack-analyser's {what} could not be written: one holds text that is not valid Unicode",
+        raise Gap(f"Mercury's {what} could not be written: one holds text that is not valid Unicode",
                   "rename the file or folder whose name is not valid UTF-8, or fix the manifest string that holds a "
                   "lone surrogate, then analyze again") from error
     except OSError as error:
-        raise Gap(f"stack-analyser's {what} could not be written: {error}",
+        raise Gap(f"Mercury's {what} could not be written: {error}",
                   f"free space on the drive of {tempfile.gettempdir()}, then analyze again") from error
     return path
 
@@ -155,7 +161,7 @@ def _folder():
     try:
         made = tempfile.TemporaryDirectory(prefix="daodan-stack-")
     except OSError as error:
-        raise Gap(f"stack-analyser's folder could not be made: {error}",
+        raise Gap(f"Mercury's folder could not be made: {error}",
                   f"free space on the drive of {tempfile.gettempdir()}, then analyze again") from error
     failed = False
     try:
@@ -169,7 +175,7 @@ def _folder():
             made.cleanup()
         except OSError as error:
             if not failed:
-                raise Gap("stack-analyser's temporary files could not be removed",
+                raise Gap("Mercury's temporary files could not be removed",
                           f"check permissions and remove {made.name}") from error
 
 
@@ -180,26 +186,26 @@ def _start(argv: list[str], folder: Path) -> subprocess.CompletedProcess:
         return subprocess.run(argv, cwd=folder, env=_environment(), stdin=subprocess.DEVNULL,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=TIMEOUT)
     except subprocess.TimeoutExpired as error:
-        raise Gap(f"stack-analyser gave no answer within {TIMEOUT} s",
+        raise Gap(f"Mercury gave no answer within {TIMEOUT} s",
                   "check a smaller project, or leave out its large folders") from error
     except OSError as error:
-        raise Gap(f"stack-analyser could not start: {error}", "check Node in Daodan's tool folder") from error
+        raise Gap(f"Mercury could not start: {error}", "check Node in Daodan's tool folder") from error
 
 
 def _answer(ended: subprocess.CompletedProcess, output: Path):
     """The JSON the release wrote to `output`. `Gap` on a failure or an output that is not JSON."""
     remedy = "check the available memory, or analyze a smaller project"
     if ended.returncode:
-        raise Gap(f"stack-analyser failed (exit {ended.returncode}, Node heap limit {MAX_HEAP_MIB} MiB)", remedy)
+        raise Gap(f"Mercury failed (exit {ended.returncode}, Node heap limit {MAX_HEAP_MIB} MiB)", remedy)
     try:
         read = confinement.read_source(output.parent, output, MAX_OUTPUT_BYTES)
         if read is None:
-            raise Gap(f"stack-analyser's output exceeds {MAX_OUTPUT_BYTES} bytes", remedy)
+            raise Gap(f"Mercury's output exceeds {MAX_OUTPUT_BYTES} bytes", remedy)
         return json.loads(read[1])
     except OSError as error:
-        raise Gap(f"stack-analyser wrote no readable output ({error})", remedy) from error
+        raise Gap(f"Mercury wrote no readable output ({error})", remedy) from error
     except (ValueError, RecursionError) as error:
-        raise Gap("stack-analyser's output is not JSON", remedy) from error
+        raise Gap("Mercury's output is not JSON", remedy) from error
 
 
 def _check_size(answer: dict) -> None:
@@ -209,13 +215,14 @@ def _check_size(answer: dict) -> None:
         component = pending.pop()
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
-        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "childs"):
+        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "childs",
+                      "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)
                 if count > MAX_ITEMS:
-                    raise Gap(f"stack-analyser's output exceeds {MAX_ITEMS} items", "analyze a smaller project")
-                if field == "childs":
+                    raise Gap(f"Mercury's output exceeds {MAX_ITEMS} items", "analyze a smaller project")
+                if field in ("childs", "nodeLocks"):
                     pending.extend(items)
 
 
@@ -229,7 +236,7 @@ def run(project: Path, *, skip_dirs: tuple[str, ...] = (), ignore: tuple[str, ..
         perimeter = _write(folder / "perimeter.json", {"skipDirs": list(skip_dirs), "ignore": list(ignore)}, "perimeter")
         answer = _answer(_start(command(program, script, project, output, perimeter), folder), output)
         if not isinstance(answer, dict):
-            raise Gap("stack-analyser's output is not JSON: expected a JSON object",
+            raise Gap("Mercury's output is not JSON: expected a JSON object",
                       "remove the release in Daodan's tool folder to install it again")
         _check_size(answer)
         return answer
@@ -246,7 +253,7 @@ def npm_aliases(requests: list[tuple[str, str]]) -> list[dict | None]:
         argv = [str(program), HEAP_OPTION, str(script), "--npm-aliases", str(source), "--output", str(output)]
         targets = _answer(_start(argv, folder), output)
         if not isinstance(targets, list) or len(targets) != len(requests):
-            raise Gap("invalid npm alias results", "reinstall Daodan's stack-analyser")
+            raise Gap("invalid npm alias results", "reinstall Daodan's Mercury")
         return targets
 
 
@@ -261,7 +268,7 @@ def catalogue() -> list[dict]:
     """Only technology rules. An input to a reader is not itself a sign."""
     answer = _export("--catalogue")
     if not isinstance(answer, list):
-        raise Gap("stack-analyser's catalogue is not a JSON array",
+        raise Gap("Mercury's catalogue is not a JSON array",
                   "remove the release in Daodan's tool folder to install it again")
     return answer
 
@@ -270,5 +277,5 @@ def inventory_catalogue() -> dict:
     """Both the rules and the selectors of the shipped readers, without opening a project."""
     answer = _export("--inventory")
     if not isinstance(answer, dict):
-        raise Gap("stack-analyser's inventory is not a JSON object", "reinstall Daodan's stack-analyser")
+        raise Gap("Mercury's inventory is not a JSON object", "reinstall Daodan's Mercury")
     return answer

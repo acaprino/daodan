@@ -1,0 +1,160 @@
+import { expect, test } from 'vitest';
+
+import { Inventory } from './inventory.js';
+import { managerCatalogue, managersFor } from './managerFiles.js';
+import { FakeProvider } from './provider/fake.js';
+import { readLock } from './rules/spec/nodejs/lockfiles.js';
+import { nodeManifest } from './rules/spec/packageManifest.js';
+
+test('indexes every manager and leaves custom and opt-in managers inactive', () => {
+  expect(managerCatalogue).toHaveLength(122);
+  expect(managerCatalogue.filter((m) => m.automatic)).toHaveLength(109);
+  expect(managerCatalogue.find((m) => m.id === 'custom.regex')?.files).toStrictEqual([]);
+  expect(managersFor('app/.github/workflows/test.yml')).toContain('github-actions');
+  expect(managersFor('app/.github/workflows/test.yml.old')).toStrictEqual([]);
+  expect(managersFor('app/package.json')).toStrictEqual(['bun', 'npm']);
+  expect(managersFor('app/gradle/wrapper/gradle-wrapper.properties')).toContain('gradle-wrapper');
+  expect(managersFor('app/Containerfile.dev.dockerignore')).toStrictEqual([]);
+});
+
+test('reads toolchains once and keeps candidates separate from extracted facts', async () => {
+  const files = {
+    '/package.json':
+      '{"packageManager":"pnpm@9.0.1","engines":{"node":">=20"},"volta":{"node":"22.1.0"}}',
+    '/pyproject.toml': '[project]\nrequires-python=">=3.10"',
+    '/Chart.yaml': 'ignored',
+    '/.nvmrc': '$(touch test)',
+    '/bun.lockb': 'ignored',
+    '/yarn.lock': 'invalid: [',
+  };
+  const provider = new FakeProvider({
+    paths: { '/': Object.keys(files).map((file) => file.slice(1)) },
+    files,
+  });
+  const inventory = new Inventory();
+  const first = await nodeManifest(provider, '/package.json');
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+
+  expect(await nodeManifest(provider, '/package.json')).toBe(first);
+  expect(inventory.managerFiles).toContainEqual({ path: 'Chart.yaml', managers: ['helmv3'] });
+  expect(inventory.toolchains).toStrictEqual([
+    { path: 'package.json', tool: 'node', version: '>=20' },
+    { path: 'package.json', tool: 'node', version: '22.1.0' },
+    { path: 'package.json', tool: 'pnpm', version: '9.0.1' },
+    { path: 'pyproject.toml', tool: 'python', version: '>=3.10' },
+  ]);
+  expect(inventory.nodeLocks).toStrictEqual([]);
+  expect(inventory.readerGaps).toStrictEqual([
+    { path: 'bun.lockb', reason: 'binary-lock' },
+    { path: 'yarn.lock', reason: 'invalid-or-unsupported' },
+  ]);
+});
+
+test('pnpm resolves aliases, peer variants and workspace roots without disclosing a source URL', () => {
+  const lock = readLock(
+    'web/pnpm-lock.yaml',
+    `
+lockfileVersion: '9.0'
+importers:
+  .:
+    configDependencies: {}
+---
+lockfileVersion: '9.0'
+importers:
+  apps/site:
+    dependencies:
+      alias: { version: 'real@1.2.3(peer@4.0.0)' }
+      local: { version: 'link:../shared' }
+packages:
+  real@1.2.3:
+    resolution: {tarball: 'https://client:password@repo.example/pkg?secret=1'}
+  peer@4.0.0: {}
+snapshots:
+  real@1.2.3(peer@4.0.0):
+    optionalDependencies: { peer: '4.0.0' }
+  peer@4.0.0: {}
+`
+  );
+
+  expect(lock.skipped).toBe(0);
+  expect(lock.roots).toStrictEqual([
+    { from: 'apps/site', group: 'dependencies', name: 'alias', to: 'real@1.2.3(peer@4.0.0)' },
+  ]);
+  expect(lock.edges).toStrictEqual([
+    { from: lock.roots[0].to, group: 'optionalDependencies', name: 'peer', to: 'peer@4.0.0' },
+  ]);
+  expect(lock.nodes[0].origin).toBe('repo.example');
+  expect(JSON.stringify(lock)).not.toMatch(/password|secret|client/);
+  expect(() => readLock('pnpm-lock.yaml', "lockfileVersion: '6.0'\nimporters: {}")).toThrow(
+    'unsupported lock'
+  );
+  expect(() =>
+    readLock('pnpm-lock.yaml', "lockfileVersion: '9.0'\nimporters: {}\n---\nx: bad")
+  ).toThrow('unsupported lock');
+});
+
+test('yarn Classic and Berry omit local sources and keep the registry identity', () => {
+  const classic = readLock(
+    'yarn.lock',
+    '# yarn lockfile v1\n\nms@^2:\n  version "2.1.3"\n  resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz"\n'
+  );
+
+  expect(classic.nodes).toStrictEqual([
+    { name: 'ms', key: 'ms@2.1.3', version: '2.1.3', origin: 'registry.yarnpkg.com' },
+  ]);
+
+  const berry = readLock(
+    'yarn.lock',
+    `__metadata:
+  version: 8
+"test@workspace:.":
+  resolution: "test@workspace:."
+  version: 0.0.0
+  linkType: soft
+"alias@npm:real@1":
+  resolution: "real@npm:1.0.0"
+  version: 1.0.0
+`
+  );
+
+  expect(berry.nodes).toStrictEqual([{ key: 'real@1.0.0', name: 'real', version: '1.0.0' }]);
+});
+
+test('bun reads JSONC, skips workspace entries and refuses malformed JSON', () => {
+  const bun = readLock(
+    'bun.lock',
+    '{"lockfileVersion":1,/* comment */"packages":{"foo":["foo@workspace:a"],"ms":["ms@2.1.3","",{}],},}'
+  );
+
+  expect(bun.nodes).toStrictEqual([{ key: 'ms', name: 'ms', version: '2.1.3' }]);
+  expect(() => readLock('bun.lock', '{"lockfileVersion":1, "packages": {')).toThrow('invalid lock');
+});
+
+test('a Git dependency keeps its edges without claiming an npm release or exporting its URL', () => {
+  const lock = readLock(
+    'pnpm-lock.yaml',
+    `
+lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      external: {version: 'external@https://private.example/secret'}
+packages:
+  external@https://private.example/secret:
+    resolution: {gitHosted: true, tarball: 'https://private.example/secret'}
+    version: 1.0.0
+  ms@2.1.3: {}
+snapshots:
+  external@https://private.example/secret:
+    dependencies: {ms: '2.1.3'}
+  ms@2.1.3: {}
+`
+  );
+
+  expect(lock.skipped).toBe(0);
+  expect(lock.nonRegistry).toStrictEqual(['git-0']);
+  expect(lock.roots[0].to).toBe(lock.edges[0].from);
+  expect(lock.edges[0].to).toBe('ms@2.1.3');
+  expect(lock.nodes.map((node) => node.name)).toStrictEqual(['ms']);
+  expect(JSON.stringify(lock)).not.toContain('secret');
+});

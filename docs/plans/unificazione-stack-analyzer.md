@@ -1,16 +1,31 @@
-# Unificare in Stack Analyzer la lettura delle dipendenze
+# Unificare in Mercury la lettura delle dipendenze
 
-**Proposta su [develop · 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb).** Stack Analyzer interno `1.27.6-daodan.35`. La migrazione è da realizzare.
+**Stato al 31 dicembre 2026.** Il pacchetto interno si chiama **Mercury**, versione
+`1.27.6-daodan.36`. L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
+La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
 
-**Obiettivo.** Stack Analyzer legge una volta i file del progetto e descrive pacchetti, versioni richieste,
+## Registro interno e manutenzione
+
+**Esempio.** Un file `package.json` può interessare due gestori. Per dire quale versione di una libreria
+è stata selezionata occorre un lockfile. Per dichiararla installata serve la prova di un'installazione.
+
+| Componente | Disponibile | Resta da fare |
+|---|---|---|
+| [Registro dei gestori](../../mercury/src/managers.json) | Tutti i 122 identificatori di Renovate 44.239.1 e le categorie. [Selettori interni](../../mercury/src/managerFiles.ts) per i 109 gestori con criteri predefiniti. I 13 che richiedono contesto o configurazione restano inattivi | Verificare per ogni famiglia le varianti di percorso e l'estrazione effettiva. Un gestore censito da solo non dà copertura |
+| [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 194 cartelle di codice dei lettori di Scalibr | Ad ogni aggiornamento esaminare anche librerie comuni, test e nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
+| [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Completare i lettori della fase 3, con misure indipendenti per ciascuno |
+| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | YAML, espressioni GitHub e parser Yarn dall'archivio verificato di Mercury. Nessuna ricerca dei parser nell'installazione di Renovate | Separare l'orchestrazione e l'interpretazione CI dal report esterno e verificare la preparazione in Kiri |
+| [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo prima del ritiro del comando esterno |
+
+**Obiettivo.** Mercury legge una volta i file del progetto e descrive pacchetti, versioni richieste,
 selezioni dei lockfile, strumenti e CI. Daodan elimina installazione, esecuzione e dati operativi di Renovate.
 Da OSV-Scalibr riprendiamo il modo di estrarre e verificare i fatti. Il prodotto continua a funzionare
 senza un secondo scanner, senza Go aggiuntivo e senza inviare l'inventario all'esterno.
 
 | Ordine | Risultato verificabile | Condizione per passare oltre |
 |---|---|---|
-| 1 · [Misurare](#1-misurare) | Un confronto ripetibile per file, dipendenza e consumatore | Ogni fatto oggi usato ha un esempio verificabile e una destinazione |
-| 2 · [Unificare](#2-unificare) | Un'uscita statica di Stack Analyzer per scansione rapida e completa | Anche un progetto con sola CI o solo vincoli di versione conserva i dati |
+| 1 · [Integrare](#1-integrare-e-verificare-il-registro) | Registro di Renovate in Mercury e verifica per file, dipendenza e consumatore | Ogni fatto oggi usato ha un esempio verificabile e una destinazione |
+| 2 · [Unificare](#2-unificare) | Un'uscita statica di Mercury per scansione rapida e completa | Anche un progetto con sola CI o solo vincoli di versione conserva i dati |
 | 3 · [Trasferire](#3-trasferire) | Migrazione per famiglia, comprese CI e origini Yarn | Ogni famiglia passa le prove senza l'aiuto di Renovate |
 | 4 · [Rimuovere](#4-rimuovere) | Eliminazione del programma, del lettore e dei dati derivati | Prodotto confezionato verificato da cache vuota, zero dipendenze operative |
 | 5 · [Estendere](#5-estendere) | Grafi dai lockfile con dipendenze transitive e gruppi di sviluppo | Ogni nuova selezione ha una prova e un'origine esplicita o ignota |
@@ -18,13 +33,13 @@ senza un secondo scanner, senza Go aggiuntivo e senza inviare l'inventario all'e
 La fase 4 conclude la sostituzione. La copertura aggiuntiva della fase 5 può procedere per formato appena
 il relativo lettore è autonomo. Una funzione nuova di Scalibr non deve ritardare la rimozione.
 
-## 1. Misurare
+## 1. Integrare e verificare il registro
 
 **Esempio.** Nel negozio, il sito e il pannello ordini chiedono la stessa libreria. Un solo catalogo ne
 indica la versione. La persona vede una dichiarazione condivisa e i due usi, anche se il conteggio dei
 pacchetti distinti resta uno.
 
-Oggi [Stack Analyzer](../../daodan/core/stack_recognition.py) produce dichiarazioni al passo 3.
+Oggi [Mercury](../../daodan/core/stack_recognition.py) produce dichiarazioni al passo 3.
 Al passo 4 [`SOURCES`](../../daodan/core/premap/__init__.py) registra sia [`stack_packages`](../../daodan/core/premap/stack_packages.py)
 sia [`renovate`](../../daodan/core/premap/renovate.py). Il [runner](../../daodan/core/container_runner.py)
 installa `renovate@44.239.1` in Kiri per `--platform=local --dry-run=extract`. Daodan usa l'estrazione.
@@ -41,7 +56,7 @@ In `monitorcontrol`, `clojure-test-runner` e `cppitertools` la proiezione `stack
 `not_needed` mentre Renovate risultava `ran`. Ispezionare per primi questi casi e `gin-vue-admin`, dove
 Renovate non è partito. La proiezione delle dichiarazioni è distinta dall'esecuzione del passo 3.
 
-**Prima modifica proposta.** Riutilizzare il confronto per fonte dell'[audit dei 23 progetti](../../benchmarks/box-context/dependency-sources/README.md)
+**Verifica restante.** Riutilizzare il confronto per fonte dell'[audit dei 23 progetti](../../benchmarks/box-context/dependency-sources/README.md)
 per produrre una tabella delle differenze in `benchmarks/box-context/dependency-sources/`. Affiancare le
 [prove dei lockfile](../../benchmarks/dependency-check/lockfiles/compare.py) e la [riproduzione dei workflow](../../benchmarks/minimum-product/ci_replay.py).
 L'audit storico usava versioni precedenti del riconoscitore. Riprendere i casi, misurare di nuovo il contributo
@@ -69,7 +84,7 @@ distinta da quella installata. [Caso reale riproducibile](../../benchmarks/depen
 
 | Proprietario | Cosa produce o consuma |
 |---|---|
-| **Stack Analyzer, passo 3** | Un solo passaggio `--evidence-only` sulla copia verificata dell'inventario. I lettori in `stack-analyzer/src/rules/` associano dichiarazioni, vincoli, lock e dati CI ai file. Registrare gli input in `reads` o [`readerInputs.ts`](../../stack-analyzer/src/readerInputs.ts). Nessun secondo giro sul disco |
+| **Mercury, passo 3** | Un solo passaggio `--evidence-only` sulla copia verificata dell'inventario. I lettori in `mercury/src/rules/` associano dichiarazioni, vincoli, lock e dati CI ai file. Registrare gli input in `reads` o [`readerInputs.ts`](../../mercury/src/readerInputs.ts). Nessun secondo giro sul disco |
 | **Ponte Python, passi 3–4** | [`stack_recognition`](../../daodan/core/stack_recognition.py) valida il contratto. `stack_packages` proietta i fatti in `premap` senza riaprire i file. Il passo 4 associa moduli e usi, applica le regole di preparazione e lega i job ai test già noti |
 | **Gestori ufficiali in Kiri** | Producono membri effettivi dei workspace, modelli di build, risoluzioni per ambiente e installazioni. Arricchiscono gli stessi fatti. Il passo 3 resta indipendente da questi risultati, così può scegliere i gestori da eseguire |
 | **Indici, osservazione e passo 9** | Conservano riferimenti ed esecuzioni osservate come prove distinte. Il controllo usa i fatti registrati, [`versions.py`](../../daodan/core/versions.py), [`ecosystems.py`](../../daodan/core/ecosystems.py) e il catalogo locale. Nessun nuovo lettore, comando o accesso al progetto al passo 9 |
@@ -98,9 +113,9 @@ con zero pacchetti. Se il workflow è illeggibile, la versione Node resta dispon
   va ricostruita. Se il riconoscimento fallisce, conservare `tools = null`, la causa e i modelli nativi disponibili.
 
 **Un solo produttore per fatto statico.** [`module_graph.package_facts`](../../daodan/core/premap/module_graph.py)
-oggi affianca a Stack Analyzer sette lettori. Per ciascun lotto confrontare anche `module_graph`,
+oggi affianca a Mercury sette lettori. Per ciascun lotto confrontare anche `module_graph`,
 `python_build`, `requirements`, `npm_lock`, `jvm_files`, `project_files` e `vcpkg`. Portare sotto il contratto
-di Stack Analyzer le dichiarazioni che producono. Conservare il parser ufficiale già valido, per esempio
+di Mercury le dichiarazioni che producono. Conservare il parser ufficiale già valido, per esempio
 quello dei requirements pip, tramite il ponte se serve Python. Lasciare al passo 4 radici, unità, comandi,
 modelli e collegamenti. Rimuovere la produzione duplicata appena il nuovo percorso supera le prove.
 Verificare anche la scansione rapida, la ripresa con Kiri e il recupero da cache corrotta.
@@ -119,14 +134,14 @@ Una variabile calcolata che non si riesce a interpretare rimane segnalata sullo 
 Procedere nell'ordine della tabella, una modifica verificabile per riga. Per ogni famiglia partire dai
 lettori interni esistenti, provare il parser ufficiale, poi una libreria mantenuta con licenza compatibile.
 Per sorgente e markup usare gli alberi sintattici. Documentare una lettura manuale solo dove le alternative
-non danno il dato. Riscrivere dai contratti pubblici senza incorporare codice o tabelle di Renovate.
+non danno il dato. Incorporare i dati del registro secondo la matrice delle fonti. Ricostruire gli algoritmi dai contratti pubblici e dai parser dei fornitori.
 Per ogni lotto trasferito escludere subito i relativi fatti dall'adattatore precedente. Provare il nuovo
 percorso da solo. Finché restano famiglie da trasferire, il processo esterno può ancora partire in Kiri.
 
-| Lotto | Cosa trasferire in Stack Analyzer | Prova di uscita specifica |
+| Lotto | Cosa trasferire in Mercury | Prova di uscita specifica |
 |---|---|---|
-| A · CI | Separare `_workflows` e la classificazione dei file dal report esterno. Portare nel pacchetto la lettura YAML ed espressioni oggi legata a `workflow_linux.mjs`, con dipendenze dirette verificate `yaml` e `@actions/expressions`. Coprire GitHub, Forgejo, Gitea, GitLab e SourceHut | Provare trigger, `uses` e riferimenti multipli, setup, servizi, matrici, defaults, `!reference`, job condizionali, shell, directory, APT, Docker e Compose. Un file CI riconosciuto ma non letto conserva `ci_not_read` |
-| B · Yarn e Node | Sganciare `@yarnpkg/parsers` dalla directory di Renovate. Accorpare in `rules/spec/nodejs` i fatti statici duplicati di `npm_lock`, cataloghi pnpm e Yarn, alias tramite `npm-package-arg`, sezioni di sviluppo, dipendenze locali, origini e lock npm. Includere Bun e distinguere Deno, JSR e `npm:` | Classic e Berry, `__archiveUrl`, registri per scope, `portal:`, `file:`, `link:`, workspace, override, alias omonimi e lock annidati. Provare rifiuto dei percorsi fuori copia prima del ripristino |
+| A · CI | Separare `_workflows` e la classificazione dei file dal report esterno. Usare i parser e [il valutatore](../../mercury/workflow_linux.mjs) già trasferiti nel pacchetto. Coprire GitHub, Forgejo, Gitea, GitLab e SourceHut | Provare trigger, `uses` e riferimenti multipli, setup, servizi, matrici, defaults, `!reference`, job condizionali, shell, directory, APT, Docker e Compose. Un file CI riconosciuto ma non letto conserva `ci_not_read` |
+| B · Yarn e Node | Il parser Yarn è già in Mercury. Accorpare in `rules/spec/nodejs` i fatti statici duplicati di `npm_lock`, cataloghi pnpm e Yarn, alias tramite `npm-package-arg`, sezioni di sviluppo, dipendenze locali, origini e lock npm. Includere Bun e distinguere Deno, JSR e `npm:` | Classic e Berry, `__archiveUrl`, registri per scope, `portal:`, `file:`, `link:`, workspace, override, alias omonimi e lock annidati. Provare rifiuto dei percorsi fuori copia prima del ripristino |
 | C · Strumenti e immagini | Trasferire `VERSION_MANAGERS`, `TOOL_DEPTYPES`, `PACKAGE_TOOLS` e vincoli da asdf, mise, proto, nvm, nodenv, pyenv, Rust, wrapper Maven e Gradle, Bazelisk, Ruby, Bun, Terraform, manifesti, CI, Dockerfile, Compose e devcontainer | Distinguere runtime, gestore, wrapper e libreria. `engines`, `packageManager`, Volta, `global.json`, Python, Go, SDK e compilatori devono avere un sito. Separare tag, variante e digest delle immagini |
 | D · Python, Rust e Go | Completare i lettori di PEP 621, Poetry, requirements, Pipenv, `setup.cfg`, parti letterali di `setup.py`, Cargo e Go Modules. Conservare marker, extras, gruppi, rinomina crate, `workspace.dependencies`, `replace` e vincoli di toolchain | Due target incompatibili restano separati. Un file eseguibile o una build dinamica richiede Kiri per ogni valutazione. Una sostituzione locale resta locale |
 | E · JVM e .NET | Coprire Maven, Gradle, Gradle Lite, sbt e NuGet. Conservare ruoli parent e BOM, cataloghi, proprietà, plugin Kotlin, Scala, versioni centrali e framework | Confrontare dichiarazioni con modelli Maven, Gradle e MSBuild per configurazione. Il BOM mantiene il ruolo e una proprietà irrisolta rimane tale |
@@ -166,8 +181,8 @@ Daodan riconosce la tecnologia, legge normalmente il progetto e non richiede acc
 |---|---|
 | Esecuzione | Cancellare `premap/renovate.py`, registrazione in `SOURCES`, setup npm, comandi ausiliari, variabili, richieste di rete per preset, pin, percorsi e cache in `container_runner.py`. Aggiornare `pipeline_tree.py`, routing, stati e messaggi |
 | Chiamanti | Sostituire gli import e i confronti sul nome della fonte in `commands.py`, `delegated_tasks/{commands,module_commands}.py`, `container.py`, `entry_points/flow_entries.py`, `preparation/base.py`, `system_brief.py` e `security/coverage.py`. Usare i fatti CI comuni e il registro dei runner |
-| Dati operativi | Sostituire [`ci-managers.json`](../../daodan/data/ci-managers.json) con selettori del catalogo interno documentati dai fornitori. Ritirare [il generatore dal pacchetto npm](../../benchmarks/minimum-product/ci_managers.py), la scansione aggiuntiva di `_other_ci` e la configurazione ereditata `stack-analyzer/.renovaterc.json` |
-| Prodotto e prove | Migrare test, fixture correnti e riproduzioni su input indipendenti. Verificare dipendenze dirette e transitive, contenuto dell'archivio e della wheel, immagini, documentazione operativa e schede degli strumenti. Conservare prove storiche isolate e il [riconoscimento nel progetto analizzato](../../stack-analyzer/src/rules/ci/renovate.ts) con il suo ID |
+| Dati operativi | Ritirati il vecchio elenco CI, il suo generatore e la configurazione del bot. Riunire la scansione aggiuntiva di `_other_ci` nel catalogo interno |
+| Prodotto e prove | Migrare test, fixture correnti e riproduzioni su input indipendenti. Verificare dipendenze dirette e transitive, contenuto dell'archivio e della wheel, immagini, documentazione operativa e schede degli strumenti. Conservare prove storiche isolate e il [riconoscimento nel progetto analizzato](../../mercury/src/rules/ci/renovate.ts) con il suo ID |
 
 ### Condizioni per eliminare l'ultima chiamata
 
@@ -182,7 +197,7 @@ Daodan riconosce la tecnologia, legge normalmente il progetto e non richiede acc
   errori e timeout. Indagare ogni regressione ripetibile del percorso rapido prima del rilascio.
 - **Consegna.** Eseguire i test di contratto e dei consumatori in CI, inclusi `test_stack_package_declarations`,
   `test_ci_prerequisites`, `test_codebase_map_local_deps` e `test_security_sources`. Per ogni modifica al pacchetto
-  usare [Stack Analyzer su GitHub Actions](../../.github/workflows/stack-analyzer.yml), CLI confezionata, versioni,
+  usare [Mercury su GitHub Actions](../../.github/workflows/mercury.yml), CLI confezionata, versioni,
   archivio e SHA allineati. Rigenerare criteri file e cataloghi interessati, verificare gli ID e la copertura
   dei segreti. Registrare versioni, licenze, prove e limiti in [upstream-gaps](../upstream-gaps.md#version-support).
   Le prove reali in Kiri partono su GitHub Actions su richiesta del proprietario.
@@ -209,7 +224,7 @@ lo strumento nativo. Una coincidenza tra due scanner da sola non certifica la co
 |---|---|
 | [Selezione dei file ed estrazione separate](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/filesystem.go#L54-L85) | Applicare già in fase 2 le regole del catalogo al perimetro inventariato. Condividere il documento interpretato tra lettori dello stesso formato |
 | [Fonte, durata ed errori per file](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/filesystem.go#L621-L645) | Conservare i fatti validi degli altri file, distinguere vuoto, escluso, parziale e illeggibile. Misurare il costo per lettore nel benchmark |
-| [Lock pnpm formato 9, visite separate](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go#L260-L338) | Stack Analyzer estrae nodi e archi. Il ponte applica [`reachable`](../../daodan/core/graph_algorithms.py) per workspace dalle radici ordinarie e opzionali e poi da quelle di sviluppo. Conservare varianti peer e opzionalità fino all'aggregazione. Con archi mancanti l'uso rimane incerto |
+| [Lock pnpm formato 9, visite separate](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go#L260-L338) | Mercury estrae nodi e archi. Il ponte applica [`reachable`](../../daodan/core/graph_algorithms.py) per workspace dalle radici ordinarie e opzionali e poi da quelle di sviluppo. Conservare varianti peer e opzionalità fino all'aggregazione. Con archi mancanti l'uso rimane incerto |
 | [Cargo locale e Git](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/language/rust/cargolock/cargolock.go#L97-L124), [sostituzioni Go](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/language/golang/gomod/gomod.go#L154-L186) e [gruppi uv](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/language/python/uvlock/uvlock.go#L110-L151) | Registrare origine, revisione, gruppo e sostituzione effettiva. Verificare contro Cargo, Go e uv nell'ambiente pertinente prima di attribuire una selezione a un modulo |
 
 **Esempio.** Il negozio scarica `prezzi@2.0.0` da `npm.interno.example`. Daodan conserva l'origine

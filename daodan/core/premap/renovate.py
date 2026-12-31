@@ -67,7 +67,7 @@ GitHub's @actions/expressions evaluates Linux guards on Ubuntu setup steps in Ki
 literal APT arguments. Keep their source in `packages` and their order and test association in `ci_steps`.
 
 Where the copy holds a `yarn.lock` beside a manifest, one more command reads each one with Yarn's own parser
-(`@yarnpkg/parsers`' `parseSyml`, v1 and Berry, the version Renovate pins, beside the Renovate on the path) and prints
+(`@yarnpkg/parsers`' `parseSyml`, v1 and Berry, the version Mercury ships) and prints
 the descriptors whose range names a folder (`file:`, `link:`, `portal:`): a local dependency a package of the registry
 brings is written there only, in no manifest of the copy. One at an absolute path or outside the copy is a
 `local_dependency_refused` gap (`preparation.refusal`), which keeps the restore of its folder from running
@@ -75,7 +75,6 @@ brings is written there only, in no manifest of the copy. One at an absolute pat
 """
 from __future__ import annotations
 
-from fnmatch import translate
 from functools import lru_cache
 import json
 from pathlib import Path, PurePosixPath
@@ -94,11 +93,16 @@ from daodan.core import build_units, python_manifests, test_runners
 from daodan.core.preparation import PROJECT_HOSTS, system_packages
 from daodan.core.premap import compose, composer_scripts, npm_lock, npm_tests, poe, python_scripts, shell
 from daodan.core.premap.module_graph import declared_image
+from daodan.core.premap.mercury_readers import (
+    EACH, ENV as MERCURY_ENV, GITLAB, SOURCEHUT, SOURCEHUT_DIR, WORKFLOW_FOLDERS, WORKFLOWS,
+    YARN_LOCKS, YARN_NAME,
+)
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
     "ci-prerequisites-v16",
+    "mercury-readers-v1",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -151,75 +155,6 @@ PACKAGE_TOOLS = (  # (manager, package, depType or None, tool): a package that i
 CANON = {"nodejs": "node", "golang": "go", "rustc": "rust", "cpython": "python", "jdk": "java", "jre": "java",
          "temurin": "java", "openjdk": "java", "node.js": "node", "gradle-wrapper": "gradle",
          "hashicorp/terraform": "terraform", "dotnet-sdk": "dotnet"}
-WORKFLOWS = ".github/workflows"  # where GitHub reads a repository's workflows
-# Forgejo Actions and Gitea Actions run the same workflow language with a runner built on `act`, each from its own
-# folder (Forgejo's ListWorkflows and Gitea's: `modules/actions/workflows.go`). Each forge runs the first folder it
-# finds, `.github/workflows` last. The checkout does not say which forge runs it, so Daodan reads them all.
-WORKFLOW_FOLDERS = (WORKFLOWS, ".forgejo/workflows", ".gitea/workflows")
-GITLAB = ".gitlab-ci.yml"  # where GitLab reads a project's pipeline, unless the project's settings name another
-SOURCEHUT = ".build.yml"  # where SourceHut Builds reads a root manifest (man.sr.ht/builds.sr.ht)
-SOURCEHUT_DIR = ".builds"  # where SourceHut Builds reads up to four `*.yml` / `*.yaml` manifests
-# Renovate's YAML library, beside the Renovate on the path: yaml 2.9.1, the version Renovate 44.239.1 pins.
-# GitHub's own parser, @actions/workflow-parser 0.3.61, was measured against it (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/ci-workflows, T3.B.4):
-# it reads every valid workflow and gives the schema's errors, but its converted model drops each step's
-# `working-directory` and `shell` and the `defaults` they come from, and rewrites a line with `${{ }}` as
-# `format(...)`: what this reader takes of a step. So the workflows stay on this library, with the rules here.
-YAML ='"$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/yaml/bin.mjs"'
-# The library's visitor (its CLI's `--visit`) that prints GitLab's `!reference [path]`, a tag the library does
-# not know and would print as the path itself, as `{"!reference": [path]}`, which the reader resolves.
-REFERENCE = ('export default { Seq(_, node) { if (node.tag !== "!reference") return;'
-             ' const Scalar = node.items[0]?.constructor;'
-             ' if (Scalar) return new Scalar({ "!reference": node.toJSON() }); } };')
-VISITOR = "/tmp/daodan-reference.mjs"
-EXPRESSIONS = ("https://registry.npmjs.org/@actions/expressions/-/expressions-0.3.62.tgz",
-               "d62b2111d2e4153fc5fd8b7b23e16f9efbc75c5245ba201eced2d86767d733b4", "expressions.tgz")
-# Each workflow of the copy, then its document as JSON, or `null` and the library's message on stderr.
-EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
-        'if [ -n "${DAODAN_WORKFLOW:-}" ]; then mkdir -p "$DAODAN_WORKFLOW/expressions" && '
-        'tar --no-same-owner -xzf "$DAODAN_WORKFLOW/expressions.tgz" -C "$DAODAN_WORKFLOW/expressions"'
-        ' --strip-components=1 || exit 1; fi\n'
-        f'for f in {" ".join(f"{folder}/*.yml {folder}/*.yaml" for folder in WORKFLOW_FOLDERS)} '
-        f'{GITLAB} {SOURCEHUT} {SOURCEHUT_DIR}/*.yml {SOURCEHUT_DIR}/*.yaml;'
-        ' do [ -f "$f" ] && [ ! -L "$f" ] || continue; '
-        # neither the file's folder nor the dot folder that holds it is a link (`.forgejo/workflows`, `.forgejo`)
-        'd="${f%/*}"; [ ! -L "$d" ] && [ ! -L "${d%/*}" ] || continue; echo "$f"; '
-        f'{{ node {YAML} --json --single --strict --merge --visit {VISITOR} < "$f" > /tmp/daodan-workflow.json && '
-        f'case "$f" in "{GITLAB}"|"{SOURCEHUT}"|{SOURCEHUT_DIR}/*) cat /tmp/daodan-workflow.json;; '
-        '*) node "$DAODAN_WORKFLOW/workflow_linux.mjs" < /tmp/daodan-workflow.json;; esac; } 2> /tmp/daodan-yaml.err'
-        ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
-# Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
-# JSON per lock: the folder descriptors and, by package, the origins of Yarn Classic's resolved and Berry's resolution
-# URLs. null for a lock Yarn cannot read, and the others are still read. Berry (`berry`) writes the address of a package
-# only where it is not its registry's usual one: its other packages come from the registry of `.yarnrc.yml`.
-# Yarn's structUtils is not in the image. Compare the protocol in each parsed descriptor with the folder protocols.
-YARN_PARSERS = "3.1.0"
-YARN_SCRIPT = "/tmp/daodan-yarn-locks.cjs"
-YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require('fs');\n"
-             "const version = require(dir + '/package.json').version;\n"
-             f"if (version !== '{YARN_PARSERS}') {{ console.error(`@yarnpkg/parsers ${{version}}, not {YARN_PARSERS}`);"
-             " process.exit(2); }\n"
-             "const { parseSyml } = require(dir); const out = {};\n"
-             "const range = d => d.slice(d.indexOf('@', 1) + 1), name = d => d.slice(0, d.indexOf('@', 1));\n"
-             "for (const lock of locks) try {\n"
-             "  const entries = parseSyml(fs.readFileSync(lock, 'utf8'));\n"
-             "  const descriptors = Object.keys(entries).flatMap(key => key.split(', '))"
-             ".filter(d => ['file:', 'link:', 'portal:'].some(p => range(d).startsWith(p)));\n"
-             "  const origins = new Map();\n"
-             "  for (const [key, entry] of Object.entries(entries)) {\n"
-             "    const said = entry?.resolved || (entry?.resolution && range(entry.resolution)) || '';\n"
-             "    const value = new URLSearchParams(said.split('::')[1]).get('__archiveUrl') || said;\n"
-             "    const url = URL.canParse(value) ? new URL(value) : // Git's user@host:path, also after git+ssh://\n"
-             "      {protocol: 'ssh:', host: value.match(/^(?:[^@/]+:\\/\\/)?[^@/]+@([^:/]+):/)?.[1]};\n"
-             "    const pair = [name(key), url.protocol + '//' + url.host];\n"
-             "    if (url.host) origins.set(pair.join(' '), pair);\n"
-             "  }\n"
-             "  out[lock] = {descriptors, origins: [...origins.values()], ...(entries.__metadata && {berry: true})};\n"
-             "} catch { out[lock] = null; }\n"
-             "process.stdout.write(JSON.stringify(out));")
-YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
-              f'node {YARN_SCRIPT} "$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/@yarnpkg/parsers"'
-              ' "$@"')
-YARN_NAME = "daodan-yarn-locks"  # the `$0` of the command: what `read` tells its answer by
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 # The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
@@ -298,8 +233,6 @@ def _holds_yaml(context: FactContext, folder: str) -> bool:
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
     actions = any(_holds_yaml(context, folder) for folder in WORKFLOW_FOLDERS)
-    from daodan.core.preparation import IN
-    workflow_env = {"DAODAN_WORKFLOW": IN} if actions else {}
     pipeline = context.root / GITLAB
     sh_root = context.root / SOURCEHUT
     sh_named = (any(is_sourcehut(rel) for rel in context.inventory.files)
@@ -307,10 +240,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     named = actions or GITLAB in context.inventory.files or (not pipeline.is_symlink() and pipeline.is_file()) or sh_named
     if not context.inventory.files and not named:
         return None
-    workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": workflow_env, "phase": "execute"}] \
+    workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": MERCURY_ENV, "phase": "execute"}] \
         if named else []
     locks = _yarn_locks(context)
-    yarn = [{"tool": "renovate", "argv": ["sh", "-c", YARN_LOCKS, YARN_NAME, *locks], "cwd": ".", "env": {},
+    yarn = [{"tool": "renovate", "argv": ["sh", "-c", YARN_LOCKS, YARN_NAME, *locks], "cwd": ".", "env": MERCURY_ENV,
              "phase": "execute"}] if locks else []
     return [{"tool": "renovate", "argv": ["renovate", "--platform=local", "--dry-run=extract", "--report-type=file",
                                           "--report-path=/dev/stdout"], "cwd": ".", "env": ENV, "phase": "execute"},
@@ -426,36 +359,36 @@ def ci_file(rel: str) -> bool:
     return rel == GITLAB or is_sourcehut(rel) or is_workflow(rel)
 
 
-# Declarative CI pipeline patterns where Renovate's default `managerFilePatterns` (`daodan/data/ci-managers.json`)
+# Declarative CI pipeline patterns where generic manager defaults
 # are absent, target non-pipeline files (`jenkins` plugin lists, `buildpacks` `project.toml`, `github-actions`
 # `action.yml` and `workflow-templates`), duplicate another manager (`gitlabci-include`, `bitbucket-pipelines`
 # `*-pipelines.yml`), leave dots or ends unanchored (`azure-pipelines`, `buildkite`, `cloudbuild`, `gitlabci`), or
 # anchor to the root only (`travis`, `woodpecker`, `crow`):
-# - appveyor: `stack-analyzer/src/rules/ci/appveyor.ts` (`.appveyor.{yml,yaml}`) and AppVeyor `appveyor.yml` spec
+# - appveyor: `mercury/src/rules/ci/appveyor.ts` (`.appveyor.{yml,yaml}`) and AppVeyor `appveyor.yml` spec
 # - aws-codebuild: AWS CodeBuild build spec reference (`buildspec.yml`, `buildspec.yaml`)
-# - azure-pipelines: `stack-analyzer/src/rules/ci/azure.ci.ts`, `stack-analyzer/src/provider/base.ts`
+# - azure-pipelines: `mercury/src/rules/ci/azure.ci.ts`, `mercury/src/provider/base.ts`
 #   (`.azure-pipelines`), and Azure Pipelines YAML spec (`azure-pipelines*.{yml,yaml}`, `.azuredevops/*.{yml,yaml}`)
-# - bitbucket-pipelines: `stack-analyzer/src/rules/ci/atlassian.bitbucketpipelines.ts` (`bitbucket-pipelines.{yml,yaml}`)
+# - bitbucket-pipelines: `mercury/src/rules/ci/atlassian.bitbucketpipelines.ts` (`bitbucket-pipelines.{yml,yaml}`)
 # - buildkite: Buildkite pipeline spec (`buildkite.{yml,yaml}`, `.buildkite.{yml,yaml}`, `.buildkite/**/*.{yml,yaml}`)
 # - buildpacks: Cloud Native Buildpacks `project.toml` is an image descriptor, not a CI pipeline (disabled)
-# - circleci: `stack-analyzer/src/rules/ci/circleci.ts` (`.circleci/**/*.{yml,yaml}`, `circle.{yml,yaml}`)
-# - cirrus: `stack-analyzer/src/rules/ci/cirrusci.ts` and Cirrus CI spec (`.cirrus.yml`, `.cirrus.yaml`)
+# - circleci: `mercury/src/rules/ci/circleci.ts` (`.circleci/**/*.{yml,yaml}`, `circle.{yml,yaml}`)
+# - cirrus: `mercury/src/rules/ci/cirrusci.ts` and Cirrus CI spec (`.cirrus.yml`, `.cirrus.yaml`)
 # - cloudbuild: Google Cloud Build config spec (`cloudbuild.yaml`, `cloudbuild.yml`, anchored at filename end)
-# - concourse: `stack-analyzer/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline spec
+# - concourse: `mercury/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline spec
 # - crow: Crow CI workflow syntax (`.crow.yml`, `.crow.yaml`, `.crow/**/*.yml`, `.crow/**/*.yaml`)
-# - droneci: `stack-analyzer/src/rules/ci/droneci.ts` and Drone CI pipeline spec (`.drone.yml`, `.drone.yaml`)
+# - droneci: `mercury/src/rules/ci/droneci.ts` and Drone CI pipeline spec (`.drone.yml`, `.drone.yaml`)
 # - github-actions: workflow directories (`WORKFLOW_FOLDERS`; `ci_file` leaves out what Daodan reads), excluding
 #   `action.{yml,yaml}`, `.github/actions`, `workflow-templates`. Forgejo and Gitea also run the workflows in subfolders
 #   of theirs, which Daodan does not read
-# - gitlabci / gitlabci-include: `stack-analyzer/src/rules/ci/gitlab.ci.ts` (`.gitlab-ci.{yml,yaml}`, deduplicated)
-# - jenkins: `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `stack-analyzer/src/rules/ci/jenkins.ts`
+# - gitlabci / gitlabci-include: `mercury/src/rules/ci/gitlab.ci.ts` (`.gitlab-ci.{yml,yaml}`, deduplicated)
+# - jenkins: `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `mercury/src/rules/ci/jenkins.ts`
 #   (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM spec (replaces Renovate's `plugins.{txt,yml,yaml}`)
 # - semaphore: Semaphore pipeline YAML reference (`.semaphore/semaphore.yml` and pipeline YAMLs in `.semaphore/`)
-# - sourcehut: `stack-analyzer/src/rules/ci/sourcehut.ts` (`.build.{yml,yaml}`, `.builds/*.{yml,yaml}`; root read by `ci_file`)
-# - teamcity: `stack-analyzer/src/rules/ci/teamcity.ts` (`.teamcity/`), `linguist-catalog.json` (`(^|/)\.teamcity/`),
+# - sourcehut: `mercury/src/rules/ci/sourcehut.ts` (`.build.{yml,yaml}`, `.builds/*.{yml,yaml}`; root read by `ci_file`)
+# - teamcity: `mercury/src/rules/ci/teamcity.ts` (`.teamcity/`), `linguist-catalog.json` (`(^|/)\.teamcity/`),
 #   and TeamCity versioned settings spec (`.teamcity/settings.kts` and XML configs, excluding Maven's `pom.xml`)
 # - tekton: Tekton Pipelines-as-Code repository spec (`.tekton/*.yaml`, `.tekton/*.yml`; Renovate's default is empty)
-# - travis: `stack-analyzer/src/rules/ci/travisci.ts` (`.travis.yml`, `.travis.yaml`, root and nested folders)
+# - travis: `mercury/src/rules/ci/travisci.ts` (`.travis.yml`, `.travis.yaml`, root and nested folders)
 # - woodpecker: Woodpecker CI workflow syntax (`.woodpecker.yml`, `.woodpecker.yaml`, `.woodpecker/**/*.{yml,yaml}`)
 CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {
     "appveyor": ("/(^|/)(?i:\\.?appveyor)\\.ya?ml$/",),
@@ -466,7 +399,9 @@ CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {
     ),
     "bitbucket-pipelines": ("/(^|/)bitbucket-pipelines\\.ya?ml$/",),
     "buildkite": ("/(^|/)(?:\\.?buildkite\\.ya?ml|\\.buildkite/.+\\.ya?ml)$/",),
+    "bitrise": (r"/(^|/)bitrise\.ya?ml$/",),
     "buildpacks": (),
+    "velaci": (r"/(^|/)\.vela\.ya?ml$/",),
     "circleci": ("/(^|/)(?:\\.circleci/.+|circle)\\.ya?ml$/",),
     "cirrus": ("/(^|/)\\.cirrus\\.ya?ml$/",),
     "cloudbuild": ("/(^|/)cloudbuild\\.ya?ml$/",),
@@ -554,13 +489,8 @@ PROJECT_FILES = {
 
 @lru_cache(maxsize=1)
 def _ci_patterns() -> dict[str, list[re.Pattern[str]]]:
-    # Filename patterns from Renovate's pinned schema (`ci_managers.py`), supplemented by `CI_PIPELINE_PATTERNS`.
-    data = json.loads((Path(__file__).parents[2] / "data" / "ci-managers.json").read_text(encoding="utf-8"))
-    if data["renovate"] != VERSION:
-        raise ValueError("Refresh Renovate's CI manager snapshot")
-    merged = {**data["managers"], **CI_PIPELINE_PATTERNS}
-    return {name: [re.compile(pattern[1:-1] if pattern.startswith("/") else translate(pattern.removeprefix("**/")))
-                   for pattern in patterns] for name, patterns in sorted(merged.items()) if patterns}
+    return {name: [re.compile(pattern[1:-1]) for pattern in patterns]
+            for name, patterns in sorted(CI_PIPELINE_PATTERNS.items()) if patterns}
 
 
 def matching_ci_managers(rel: str) -> list[str]:

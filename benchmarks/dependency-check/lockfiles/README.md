@@ -105,3 +105,30 @@ the indicated subdirectories. The script verifies their digests.
 | `memos` | [package.json](https://github.com/usememos/memos/blob/509e41bd1a1b2882404ad804ce2f2954cfad236a/web/package.json) and [pnpm-lock.yaml](https://github.com/usememos/memos/blob/509e41bd1a1b2882404ad804ce2f2954cfad236a/web/pnpm-lock.yaml) |
 | `hoppscotch` | [pnpm-lock.yaml](https://github.com/hoppscotch/hoppscotch/blob/55908a76a1d0555c9bbb5d74244c14173df95b06/pnpm-lock.yaml) |
 | `full-stack-fastapi` | [bun.lock](https://github.com/fastapi/full-stack-fastapi-template/blob/aabb90126964a164e02aff39e7c385bb0598236d/bun.lock) |
+
+## Mercury inventory on 31 December 2026
+
+**Example.** A patched dependency in Memos has a version in the lockfile. Mercury records that selection
+and its patch origin. The public catalog comparison excludes that release.
+
+[The new comparison](mercury_compare.py) passes the original files through the verified Mercury package,
+the npm file reader, the pre-map and the security report. It uses no Renovate report. It compares sets of
+name/version pairs with OSV-Scanner 2.8.1 using synthetic offline advisories. The [results](mercury-results.json)
+include both directions of the difference. Counts do not measure vulnerabilities in these projects.
+
+| Input | Daodan locked npm pairs | OSV npm pairs | Checked locally | Difference |
+| --- | ---: | ---: | ---: | --- |
+| Five fixtures above | 12 | 16 | 12 | OSV lists four local workspace members. All 12 external pairs match. The previous static reader supplied 5 |
+| Memos | 314 | 314 | 313 | All 54 direct edges and 139 development-only pairs retained. The development sets match. One patch |
+| Hoppscotch | 2,678 | 2,678 | 2,678 | All 1,196 development-only pairs match. OSV separately identifies two Git dependencies. Mercury retains their graph edges and reports a coverage gap |
+| Full Stack FastAPI | 590 | 592 | 590 | OSV also returns the local workspaces `emails` and `frontend` |
+
+Direct edges count importer links, including links through Git vertices. A link can have a manifest site
+only if the sample includes the corresponding manifest. Peer variants stay separate for reachability.
+Development-only classification currently applies to pnpm v9. The Bun and Yarn readers report selections.
+
+Use the same binary and files as in [Repeat](#repeat), plus Daodan's pinned Node release and bundled archive.
+
+```sh
+PYTHONPATH=.:tests python -B benchmarks/dependency-check/lockfiles/mercury_compare.py /path/to/osv-scanner /path/to/samples
+```

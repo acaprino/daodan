@@ -2,7 +2,7 @@
 
 The package manager owns package units, resolved links and membership. JSON gives the declarations independently, including
 the script warning and the URLs a lockfile writes. npm's bundled npm-package-arg resolves hosted Git shorthand
-in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (premap.renovate).
+in the container (premap.npm). Mercury supplies the parser of yarn.lock (premap.mercury_readers).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
 NAME, VERSION, RANK = "npm-files", "daodan/premap/v17", "reader"
-stack_inputs = stack_packages.stack_inputs
+
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -29,6 +29,11 @@ SOURCES = tuple(name for names in PROJECT_FILES.values() for name in names if na
 # hosted-git-info's shortcuts, which npm 6 and Bun write in their lockfiles for a repository
 GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
              "gist": "https://gist.github.com"}
+
+
+def stack_inputs(stack: dict) -> list:
+    """Only declarations affect this reader. Mercury binds its lock graphs independently."""
+    return [stack.get("package_source"), stack_packages.declarations(stack)]
 
 
 def _fallback(setting: str) -> str:

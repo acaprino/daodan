@@ -346,9 +346,9 @@ def test_sourcehut_ubuntu_lts_binds_apt_packages_neutralizes_leading_cd_and_keep
     tagged = [{**amb_gaps[0], "source": f"{renovate.NAME}@{renovate.VERSION}"}]
     assert list(coverage_gaps({}, {"gaps": tagged})) == []
 
-    # `renovate.commands` runs `EACH` without `DAODAN_WORKFLOW` when only `.builds/*.yml` exists.
+    # `renovate.commands` selects Mercury’s YAML reader when only `.builds/*.yml` exists.
     (tmp_path / ".builds").mkdir()
     (tmp_path / ".builds" / "linux.yml").write_text("image: ubuntu/lts\n", encoding="utf-8")
     cmds = renovate.commands(SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=[], headers={})))
     assert cmds is not None and len(cmds) == 2
-    assert cmds[1]["env"] == {}
+    assert cmds[1]["env"] == renovate.MERCURY_ENV

@@ -9,6 +9,7 @@ import subprocess
 import pytest
 
 from daodan.core import premap, snapshot
+from daodan.core.premap import mercury_readers
 from daodan.core.delegated_tasks import commands, module_commands
 from daodan.core.snapshot_store import open_snapshot
 
@@ -25,7 +26,7 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     project = tmp_path / "project"
     member = project / "packages" / "site"
     member.mkdir(parents=True)
-    root = {"name": "root", "workspaces": ["packages/*"], "packageManager": "pnpm@10.0.0",
+    root = {"name": "root", "workspaces": ["packages/*"], "packageManager": "npm@11.6.0",
             "scripts": {"bundle": "webpack --mode production", "verify": "node --test"}}
     site = {"name": "site", "scripts": {"bundle": "webpack serve --port 8081"}}
     root_text = json.dumps(root, indent=2).replace("{\n", '{\n  "scripts": {"old": "echo old"},\n', 1)
@@ -47,12 +48,12 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     assert root_listing["partial"] and not member_listing["partial"]
     assert root_listing["nodes"][0]["runs"][0][1] == "webpack --mode production"
     [native] = member_listing["nodes"]
-    assert (native["root"], native["line"], native["call"]) == ("packages/site", 4, ["pnpm", "run", "bundle"])
+    assert (native["root"], native["line"], native["call"]) == ("packages/site", 4, ["npm", "run", "bundle"])
 
     graph = {"modules": [{"id": "site", "name": "site", "provenance": "build", "paths": ["packages/site"],
                           "manifests": ["packages/site/package.json"], "excluded": []}], "edges": []}
     given = commands.given(manifest, graph=graph, premap_record=record)
-    assert '"root":"packages/site","argv":["pnpm","run","bundle"]' in commands.header(given, "site")
+    assert '"root":"packages/site","argv":["npm","run","bundle"]' in commands.header(given, "site")
     assert "packages/site/package.json" not in commands.header(given, "")
     with commands._read(manifest, graph) as (checked, *_), open_snapshot(manifest) as store:
         nodes, _, _ = module_commands._nodes(checked, manifest, store, record)
@@ -60,7 +61,7 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
             "package.json:bundle": "tool", "package.json:verify": "static", "packages/site/package.json:bundle": "tool"}
         exact = {"kind": "starts", "unit": "site", "root": "packages/site", "argv": native["call"], "source": "project",
                  "declared_in": "packages/site/package.json:4", "has": None, "port": None}
-        different = {**exact, "argv": ["pnpm", "run", "invented"]}
+        different = {**exact, "argv": ["npm", "run", "invented"]}
         misplaced = {**exact, "unit": None}
         output, gaps = commands.check(given, {"commands": [exact, different, misplaced], "gaps": []}, checked)
         assert output["commands"] == [exact]
@@ -285,9 +286,9 @@ def test_yarn_s_locks_give_each_package_the_host_it_is_taken_from(tmp_path):
     """Yarn's own parser is in the image: a stand-in of its version reads the entries as JSON."""
     parsers = tmp_path / "parsers"
     parsers.mkdir()
-    (parsers / "package.json").write_text(json.dumps({"version": premap.renovate.YARN_PARSERS, "main": "index.js"}))
+    (parsers / "package.json").write_text(json.dumps({"version": mercury_readers.YARN_PARSERS, "main": "index.js"}))
     (parsers / "index.js").write_text("exports.parseSyml = JSON.parse;")
-    (tmp_path / "read.cjs").write_text(premap.renovate.YARN_READ)
+    (tmp_path / "read.cjs").write_text(mercury_readers.YARN_READ)
     (tmp_path / "yarn.lock").write_text(json.dumps({
         "x@^1.0.0": {"resolved": "https://user:token@npm.example/x/-/x-1.0.0.tgz#ab"},
         "@acme/ui@npm:^1.0.0": {"resolution": "@acme/ui@npm:1.0.0::__archiveUrl=https%3A%2F%2Fnpm.corp.example%2Fui.tgz"},

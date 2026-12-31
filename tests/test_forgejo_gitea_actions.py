@@ -1,31 +1,23 @@
 """Forgejo Actions and Gitea Actions workflows (`.forgejo/workflows/`, `.gitea/workflows/`), read as GitHub's.
 
-The reader runs for real where it runs no project code: the shell loop the container runs (`renovate.EACH`) on a
-checkout in a temporary folder, with the YAML library Renovate pins and GitHub's `@actions/expressions` that
-`renovate.EXPRESSIONS` pins, both unpacked from their npm tarballs. Those downloads are the only network these tests
-use. Without Node, `sh`, `tar` or the downloads the tests that need them are skipped, with the cause."""
+The Kiri loop runs on a temporary fixture with Mercury's offline YAML and expressions parsers."""
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import urllib.request
 
 import pytest
 
 from daodan.core import container, dynamic, preparation, premap, review_roster, snapshot, system_brief
 from daodan.core.entry_points import flow_entries
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_readers, renovate
 from daodan.core.snapshot_store import open_snapshot
 
 FORGEJO, GITEA = ".forgejo/workflows/test-php.yml", ".gitea/workflows/ci.yaml"
-# The YAML library of Renovate 44.239.1 (its package.json), whose command line `EACH` runs.
-YAML = ("https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz",
-        "4ef6c54cf559b8a207b7b518378230805a1c84af239b14960e8c67c7d59de5d3", "yaml.tgz")
 REPORT = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
 DATABASE_URL = "mysql://bookstack-test:bookstack-test@localhost/bookstack-test"
 SUITE = {"root": ".", "runner": "phpunit", "argv": ["phpunit"], "declared_in": "composer.json#scripts.test"}
@@ -117,26 +109,13 @@ def write(root: Path, files: dict[str, str]) -> Path:
 
 
 @pytest.fixture(scope="module")
-def tools(tmp_path_factory) -> dict:
+def tools(tmp_path_factory, mercury_package) -> dict:
     """The programs `EACH` runs in the container, unpacked where it expects them."""
-    missing = [name for name in ("node", "sh", "tar") if shutil.which(name) is None]
+    missing = [name for name in ("node", "sh") if shutil.which(name) is None]
     if missing or os.name == "nt":
         pytest.skip(f"the workflow reader needs {', '.join(missing) or 'a POSIX shell'}")
     home = tmp_path_factory.mktemp("workflow-reader")
-    for url, digest, name in (YAML, renovate.EXPRESSIONS):
-        try:
-            with urllib.request.urlopen(url, timeout=120) as response:
-                data = response.read()
-        except OSError as error:
-            pytest.skip(f"download of {url} failed: {type(error).__name__}: {error}")
-        assert hashlib.sha256(data).hexdigest() == digest, url
-        (home / name).write_bytes(data)
-    (home / "yaml").mkdir()
-    subprocess.run(["tar", "--no-same-owner", "-xzf", str(home / "yaml.tgz"), "-C", str(home / "yaml"),
-                    "--strip-components=1"], check=True)
-    shutil.copyfile(Path(renovate.__file__).with_name("workflow_linux.mjs"), home / "workflow_linux.mjs")
-    return {"home": home, "each": renovate.EACH.replace(renovate.YAML, f'"{home}/yaml/bin.mjs"')
-            .replace("/tmp/daodan-", f"{home}/daodan-")}  # one scratch folder for each run of the tests
+    return {"home": mercury_package, "each": mercury_readers.EACH.replace("/tmp/daodan-", f"{home}/daodan-")}
 
 
 @contextlib.contextmanager
@@ -150,7 +129,7 @@ def context(project: Path):
 def answer(tools: dict, project: Path) -> dict:
     """What the container's command prints for the checkout `project`."""
     ran = subprocess.run(["sh", "-c", tools["each"]], cwd=project, capture_output=True, text=True, timeout=300,
-                         env={**os.environ, "DAODAN_WORKFLOW": str(tools["home"])}, check=False)
+                         env={**os.environ, "DAODAN_MERCURY": str(tools["home"])}, check=False)
     return {"returncode": ran.returncode, "stdout": ran.stdout, "stderr": ran.stderr, "root": str(project)}
 
 
@@ -461,7 +440,7 @@ def test_a_workflow_yaml_does_not_parse_is_a_gap_and_the_others_are_read(tools, 
 def test_a_reader_that_fails_has_its_gap_on_the_folder_of_the_workflows(tmp_path):
     with context(write(tmp_path / "shop", {GITEA: GITEA_CI})) as ctx:
         commands = renovate.commands(ctx)
-        assert commands[1]["env"] == {"DAODAN_WORKFLOW": preparation.IN}
+        assert commands[1]["env"] == mercury_readers.ENV
         out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": REPORT, "stderr": ""},
                                             {"returncode": 1, "stdout": "", "stderr": "node: not found"}])
     [gap] = [gap for gap in out["gaps"] if gap["kind"] == "model_failed"]

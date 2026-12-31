@@ -1,4 +1,4 @@
-"""The bundled stack-analyser installs on first use, checked by its sha256, and starts outside the analysed
+"""The bundled Mercury installs on first use, checked by its sha256, and starts outside the analysed
 project (AGENTS.md): no path into the project but its argument, no `NODE_` variable of the caller.
 
 The stand-in `fake_stack_analyser` takes the place of Node; no test needs Node, the network or a container. That the
@@ -399,7 +399,7 @@ def test_a_first_install_writes_nothing_on_stdout(tmp_path, monkeypatch, install
         shutil.rmtree(item)
     stack_analyser.catalogue()
     out, err = capfd.readouterr()
-    assert out == "" and err.count("installing stack-analyser") == 2 and err.count("installing node") == 2
+    assert out == "" and err.count("installing Mercury") == 2 and err.count("installing node") == 2
 
 
 def test_node_is_not_installed_when_the_release_cannot_be_had(started, monkeypatch):

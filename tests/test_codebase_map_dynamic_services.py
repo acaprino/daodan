@@ -37,12 +37,12 @@ from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
 from daodan.core.dynamic import app, runner  # noqa: E402
-from daodan.core.premap import compose, renovate  # noqa: E402
+from daodan.core.premap import compose, mercury_readers, renovate  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
 from test_codebase_map_dynamic import BOX_LIB, gaps, static_store, step, write_project  # noqa: E402
 
-# chrisvel/tududi at 71da9d7b34dfd1600657e9c5ddf40420206fd263, .github/workflows/ci.yml as Renovate's YAML library
+# chrisvel/tududi at 71da9d7b34dfd1600657e9c5ddf40420206fd263, .github/workflows/ci.yml as Mercury’s YAML library
 # prints it: the job that runs the backend's tests and the PostgreSQL its tests reach at localhost
 CI = {"name": "CI", "on": {"pull_request": {"branches": ["main"]}, "push": {"branches": ["main"]}},
       "permissions": {"contents": "read"},
@@ -100,13 +100,14 @@ def context_of(tmp_path, files: dict):
 WORKFLOW = "jobs:\n  test:\n    services:\n      postgres:\n        image: postgres:16-alpine\n"
 
 
-def test_renovate_reads_declared_workflow_files_with_its_existing_yaml_library(tmp_path):
+def test_declared_workflows_use_mercurys_yaml_library(tmp_path):
     """The workflow path selects the container's YAML reader even for reusable workflows without shell steps."""
     with context_of(tmp_path / "a", {"package.json": "{}\n", ".github/workflows/ci.yml": WORKFLOW}) as context:
         extract, workflows = renovate.commands(context)
     assert extract["argv"][0] == "renovate" and workflows["phase"] == "execute" and workflows["cwd"] == "."
-    assert workflows["tool"] == "renovate" and renovate.YAML in workflows["argv"][-1]
-    assert "command -v renovate" in renovate.YAML and renovate.YAML.endswith('/node_modules/yaml/bin.mjs"')
+    assert workflows["tool"] == "renovate" and mercury_readers.YAML in workflows["argv"][-1]
+    assert workflows["env"] == mercury_readers.ENV
+    assert mercury_readers.YAML == '"$DAODAN_MERCURY/node_modules/yaml/bin.mjs"'
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/ci.txt": "on: push\n"}) as context:
         only_link = context.root / ".github/workflows/linked.yaml"
         only_link.symlink_to(context.root / "package.json")
@@ -164,7 +165,7 @@ def test_a_workflow_the_yaml_library_cannot_read_is_a_gap_with_its_message(tmp_p
                                   "column 9:")
 
 
-# A GitLab pipeline as Renovate's YAML library prints it: a job extends a hidden one, others take `default:`'s
+# A GitLab pipeline as Mercury’s YAML library prints it: a job extends a hidden one, others take `default:`'s
 # services or none, one inherits a single global variable; its variables reference each other and GitLab's own.
 GITLAB = {
     "include": [{"template": "Security/SAST.gitlab-ci.yml"}, "ci/extra.yml"],
@@ -248,7 +249,7 @@ def test_each_service_a_gitlab_job_runs_with_is_a_fact_with_the_names_and_variab
 
 
 def mark(*path):
-    """A `!reference [path]` as the reader's visitor of Renovate's YAML library prints it (`renovate.REFERENCE`)."""
+    """A `!reference [path]` as the reader's visitor of Mercury’s YAML library prints it (`mercury_readers.REFERENCE`)."""
     return {"!reference": list(path)}
 
 
@@ -265,12 +266,12 @@ REFERENCED = {  # a pipeline that reuses its templates' sections with `!referenc
 def test_a_gitlab_reference_is_the_section_it_names_and_one_not_in_the_file_is_a_gap(tmp_path):
     """GitLab resolves `!reference [<job>, <key>, ...]` when it loads the pipeline, before `extends`: the value at
     that path, its own references resolved too (ten levels at most), a list in a script's lines flattened
-    (docs.gitlab.com/ci/yaml/yaml_optimization). Renovate's YAML library does not know the tag and would print
+    (docs.gitlab.com/ci/yaml/yaml_optimization). Mercury’s YAML library does not know the tag and would print
     its path as the value (`[".setup", "services"]`, a service named `.setup`): the reader's visitor marks it, and
     the reader resolves it. A list built from references is only a script's, so a `services:` one gives none, as
     GitLab rejects it; a path the file does not hold (in a file it includes, which Daodan does not read) is a gap
     naming the job, and nothing of that job is stated."""
-    assert "--visit" in renovate.EACH and "!reference" in renovate.REFERENCE
+    assert "--visit" in renovate.EACH and "!reference" in mercury_readers.REFERENCE
     tests = [{"root": ".", "runner": "jest", "declared_in": "package.json#scripts.test"},
              {"root": "frontend", "runner": "jest", "declared_in": "package.json#scripts.frontend:test"}]
     files = {"package.json": json.dumps({"scripts": {"test": "jest", "frontend:test": "cd frontend && jest",
@@ -299,8 +300,8 @@ def test_a_gitlab_reference_is_the_section_it_names_and_one_not_in_the_file_is_a
 
 
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="runs in the Modal test container")
-def test_on_modal_renovate_s_yaml_library_with_the_reader_s_visitor_marks_each_gitlab_reference():
-    """yaml 2.9.1, the library Renovate 44.239.1 pins, run as `EACH` runs it on a pipeline with `!reference`: its
+def test_on_modal_mercury_s_yaml_library_with_the_reader_s_visitor_marks_each_gitlab_reference():
+    """yaml 2.9.1, the library Mercury pins, run as `EACH` runs it on a pipeline with `!reference`: its
     JSON holds the marks the reader resolves, and its warning stays on stderr."""
     import modal
     pipeline = ("include: ci/e2e.yml\n.setup:\n  script: [npm ci]\n  services: ['postgres:16']\n"
@@ -309,7 +310,7 @@ def test_on_modal_renovate_s_yaml_library_with_the_reader_s_visitor_marks_each_g
     app = modal.App.lookup("daodan-pipeline-sandboxes", create_if_missing=True)
     box = modal.Sandbox.create(image=modal.Image.from_registry("node:22-bookworm-slim"), app=app, timeout=600)
     try:
-        each = renovate.EACH.replace(renovate.YAML, "/tmp/node_modules/yaml/bin.mjs")
+        each = renovate.EACH.replace(mercury_readers.YAML, "/tmp/node_modules/yaml/bin.mjs")
         script = (f"cd /tmp && npm install --silent yaml@2.9.1 >/dev/null 2>&1 && mkdir -p /p && cd /p && "
                   f"cat > {renovate.GITLAB} <<'EOF'\n{pipeline}EOF\n{each}")
         run = box.exec("sh", "-c", script)
@@ -662,7 +663,7 @@ def ubuntu_fixture(doc):
 
 
 def read_steps(tmp_path, files: dict, tests: list[dict], workflows: dict) -> dict:
-    """What the workflow reader states of `workflows` (`{path: document}`, as Renovate's YAML library prints them)
+    """What the workflow reader states of `workflows` (`{path: document}`, as Mercury’s YAML library prints them)
     for a project of `files` whose `tests` entries the readers before it state."""
     with context_of(tmp_path, {**files, ".github/workflows/ci.yml": WORKFLOW}) as context:
         context.stated = {"tests": tests}

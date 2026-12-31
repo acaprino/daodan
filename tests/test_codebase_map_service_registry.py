@@ -61,7 +61,7 @@ class DistributedRegistryTests(unittest.TestCase):
 
     def test_every_planner_card_is_linked_from_its_entry(self):
         """`card` names the expert whose PLANNING holds the planner card, on every card's entry and no other. Every
-        card has an entry: a card keyed by a program Stack Analyzer does not recognize needs a rule for it first."""
+        card has an entry: a card keyed by a program Mercury does not recognize needs a rule for it first."""
         cards = registry_build.cards()
         self.assertEqual({e["id"]: e["card"] for e in self.value["entries"] if "card" in e}, cards)
         self.assertEqual(set(cards) - self.entries.keys(), set())
@@ -86,7 +86,7 @@ class DistributedRegistryTests(unittest.TestCase):
         self.assertNotIn("webappanalyzer", json.dumps(self.value).lower())
 
     def test_it_is_the_register_of_names_of_the_release_in_use(self):
-        """The rules are Stack Analyzer's: an entry carries no sign, and the release that made the file is the one pinned."""
+        """The rules are Mercury's: an entry carries no sign, and the release that made the file is the one pinned."""
         self.assertEqual(self.value["versions"]["stack-analyser"], stack_analyser.VERSION)
         self.assertEqual([i for i, e in self.entries.items() if "signs" in e], [])
 
@@ -132,7 +132,7 @@ class DistributedRegistryTests(unittest.TestCase):
             self.assertIn("stack-analyser", self.entries[ident]["from"], ident)
 
     def test_a_renamed_rule_leaves_no_entry_under_its_old_id_and_its_curated_data_moves_with_it(self):
-        """Stack Analyzer's renames (`react-email`, `kafka`, `vault`): the old id is no entry, the new one has what was curated."""
+        """Mercury's renames (`react-email`, `kafka`, `vault`): the old id is no entry, the new one has what was curated."""
         self.assertEqual({"react-email", "kafka", "vault"} & self.entries.keys(), set())
         self.assertEqual(self.entries["reactemail"]["site"], "https://react.email")
         self.assertEqual(self.entries["hashicorp_vault"]["type"], "servizio o API")
@@ -152,7 +152,7 @@ class DistributedRegistryTests(unittest.TestCase):
 
 
 def test_every_rule_of_the_release_has_a_registry_entry(real_stack):
-    """What Stack Analyzer recognizes the registry names: its id, name, type and hosts, from the release in use."""
+    """What Mercury recognizes the registry names: its id, name, type and hosts, from the release in use."""
     entries = {e["id"]: e for e in json.loads(REGISTRY.read_text(encoding="utf-8"))["entries"]}
     rules = stack_analyser.catalogue()
     assert len(rules) > 1000
@@ -202,12 +202,12 @@ class CheckTests(unittest.TestCase):
                              [f"e0: surface is one of {', '.join(registry_build.SURFACES)}, or a list of them"])
 
     def test_a_sign_is_refused_in_an_entry_and_in_the_additions(self):
-        """The rules are Stack Analyzer's: the registry names, it does not recognize."""
+        """The rules are Mercury's: the registry names, it does not recognize."""
         self.assertIn("e0: no signs", " ".join(self.problems(lambda e: e[0].update(signs={"packages": {"npm": ["stripe"]}}))))
         self.assertIn("e0: no signs", " ".join(self.problems(lambda e: e[0].update(signs=None))))
         for field in ("signs", "wrong_signs"):
             found = self.problems(lambda e: None, additions=[{"id": "stripe", "by": "catalog", field: {"files": ["x"]}}])
-            self.assertEqual(found, [f"additions: stripe has {field}, the rules are Stack Analyzer's"])
+            self.assertEqual(found, [f"additions: stripe has {field}, the rules are Mercury's"])
         self.assertEqual(self.problems(lambda e: None, additions=[{"id": "stripe", "category": "service", "by": "catalog"}]), [])
 
 

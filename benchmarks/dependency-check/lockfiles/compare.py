@@ -175,6 +175,14 @@ def compare_matching(binary, tmp, db, coordinates):
     return comparisons
 
 
+def git_catalog(tmp):
+    git = tmp / "osv-scalibr/GIT"
+    git.mkdir()
+    (git / "all.zip").write_bytes(_zip({"id": "OSV-test", "modified": "2026-01-02T00:00:00Z",
+                                        "affected": [{"package": {"ecosystem": "GIT", "name": "example"},
+                                                      "versions": ["1.0.0"]}]}))
+
+
 def main():
     binary = Path(sys.argv[1]).resolve()
     verify(binary, DIGEST)
@@ -189,11 +197,7 @@ def main():
             captures[case] = {"sites": len(entries), "locked": sum(bool(d.get("lockedVersion")) for _, d in entries)}
         output = {"scanner": "v2.8.1", "fixtures": results, "recordings": captures, "matching": findings}
         if len(sys.argv) > 2:
-            git = tmp / "osv-scalibr/GIT"
-            git.mkdir()
-            (git / "all.zip").write_bytes(_zip({"id": "OSV-test", "modified": "2026-01-02T00:00:00Z",
-                                                "affected": [{"package": {"ecosystem": "GIT", "name": "example"},
-                                                              "versions": ["1.0.0"]}]}))
+            git_catalog(tmp)
             output["samples"] = [sample(binary, tmp, db, Path(sys.argv[2]).resolve(), case) for case in SAMPLES]
         print(json.dumps(output, indent=2))
 

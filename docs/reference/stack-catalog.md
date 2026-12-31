@@ -1,8 +1,8 @@
-# Stack Analyzer and UI catalog
+# Mercury and UI catalog
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.35` has [rules](../../stack-analyzer/src/rules/) for **1,378** of the **2,727** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Mercury `1.27.6-daodan.36` has [rules](../../mercury/src/rules/) for **1,378** of the **2,727** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**212 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**212 entries.** Mercury can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -537,7 +537,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Services
 
-**727 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**727 entries.** Mercury can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · 1Password
 

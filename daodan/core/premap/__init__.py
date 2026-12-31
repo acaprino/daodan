@@ -78,6 +78,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "excluded": (("path",),),
     "node_installations": (("root",),),
     "node_declarations": (("root",),),
+    "node_lockfiles": (("path",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
     "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
