@@ -329,6 +329,24 @@ def invalid():
     assert reached(links, "invalid")[0]["host"] is None
 
 
+def test_keyword_after_variadic_parameters_still_needs_an_unambiguous_call(tmp_path):
+    links = lexical_links(tmp_path, FILE, """def url(*parts, host: str = "shop.example", **options):
+    return f"https://{host}/pay"
+def simple():
+    return url("a", "b", timeout=1)
+def named():
+    return url("a", host="other.example", timeout=1)
+def spread(parts):
+    return url(*parts)
+def conflict():
+    return url(host="east.example", host="west.example")
+""")
+    assert reached(links, "simple")[0]["host"] == "shop.example"
+    assert reached(links, "named")[0]["host"] == "other.example"
+    for name in ("spread", "conflict"):
+        assert reached(links, name)[0]["host"] is None
+
+
 @pytest.mark.parametrize("file,parameter", [
     ("store.ts", 'region: string = "east"'), ("store.js", 'region = "east"'),
 ])
@@ -340,11 +358,15 @@ function checkout() { return build("pay"); }
 function refund() { return build("pay", "west"); }
 function unknown(arg) { return build("pay", arg); }
 function spread(args) { return build(...args); }
+function shifted(args) { return build(...args, "north"); }
+function trailing(args) { return build("pay", "south", ...args); }
 function empty() { return build("pay", null); }
+function explicit() { return build("pay", undefined); }
 """.replace("PARAM", parameter)
     links = lexical_links(tmp_path, file, source)
     for name, region in (("checkout", "east"), ("refund", "west"), ("unknown", None),
-                         ("spread", None), ("empty", None), ("build", None)):
+                         ("spread", None), ("shifted", None), ("trailing", "south"),
+                         ("empty", None), ("explicit", None), ("build", None)):
         row, = flows.trace(links, f"{file}::{name}", "from")["addresses"]
         assert row["host"] == (f"{region}.shop.example" if region else None)
 

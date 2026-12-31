@@ -63,7 +63,7 @@ def _deployments(manifest, facts):
 
 
 def _python_signature(tree, formal):
-    """SCIP locates the callee. Let Python bind its syntax nodes without importing the project."""
+    """The graph locates the callee. Let Python bind its syntax nodes without importing the project."""
     kind = (Parameter.POSITIONAL_ONLY if any(p.type == "positional_separator" for p in formal)
             else Parameter.POSITIONAL_OR_KEYWORD)
     parameters = []
@@ -92,13 +92,8 @@ def _python_signature(tree, formal):
         return None
 
 
-def _bind(call, signature, receiver):
+def _bind_python(call, signature, receiver):
     """Keep omission distinct from a supplied expression whose value is unknown."""
-    if call["node"].has_error:
-        return None
-    if signature is None:
-        return dict(enumerate(call["args"])) if all(
-            arg is not None and arg.type != "spread_element" for arg in call["args"]) else None
     positional, named = [None] * receiver, {}
     for key, value in entries._arguments(call["node"], call["tree"].source):
         if value.type in ("list_splat", "dictionary_splat") or key in named:
@@ -248,11 +243,19 @@ class Bindings:
             if ref.get("caller") is None and ref.get("scope") == "module":
                 caller = f"{ref['file']}::{flows.MODULE}"
             call = flows._read_call(self.facts, ref, ref["parts"])
-            if not caller or isinstance(call, str):
+            if not caller or isinstance(call, str) or call["node"].has_error:
                 continue
-            supplied = _bind(call, signature, receiver)
-            if supplied is None:
-                continue
+            if signature is not None:
+                supplied = _bind_python(call, signature, receiver)
+                if supplied is None:
+                    continue
+            else:
+                # Spreading later arguments does not change an already supplied position.
+                last = max(index for index, _, _ in parameters)
+                args = call["args"][:last + 1]
+                if any(arg is None or arg.type in ("spread_element", "list_splat") for arg in args):
+                    continue
+                supplied = dict(enumerate(args))
             if not (proof := self._substitute(tree, call["tree"], supplied, parameters, template)):
                 continue
             yield {"caller": {"function": caller, "file": ref["file"], "line": ref["span"][0],
