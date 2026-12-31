@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
@@ -17,19 +18,32 @@ SCHEMA = "daodan/address-sites/v1"
 HOLE = "${}"
 # Both readers consume the same registered sources without symbol extraction.
 PROJECT_FILES = stack_recognition.PROJECT_FILES
+# A placeholder can fill a scheme, and an app's own can hold `_`, which RFC 3986 leaves out.
+SCHEME = r"(?:\$\{\}|[A-Za-z])(?:\$\{\}|[A-Za-z0-9+._-])*"
 # An address inside the text of a string, which has no grammar. RFC 3986 spells its scheme and, in appendix C, closes it
 # at a blank, a double quote or an angle bracket. Evaluated: the `uri` of tree-sitter-comment reads `http` and `https`
 # alone and breaks at a placeholder.
-ADDRESS = re.compile(r"""
-    (?:(?<=\\.) | (?<![A-Za-z0-9+.\\-]) (?<!\$\{\}))      # after an escape, or where a word of letters and holes starts
-    [0-9+.-]*                                             # a scheme starts with a letter: `(+https://shop.example)`
-    ((?:(?:\$\{\}|[A-Za-z]) (?:\$\{\}|[A-Za-z0-9+.-])*)?  # a placeholder can fill the scheme
-     ://(?:[^\s"<>`\\] | \\(?![nrt"'`]))*                 # any other escape stays: `address_links._host` refuses it
+ADDRESS = re.compile(rf"""
+    (?:(?<![\w.-]) (?P<setting>[\w.-]+) \s*=\s* \\?['"]?   # the setting it is the value of: `SHOP_SECRET=https://…`
+       | (?<=\\.) | (?<![A-Za-z0-9+._\\-]) (?<!\$\{{\}}))   # after an escape, or where a word of letters and holes starts
+    [0-9+._-]*                                            # a scheme starts with a letter: `(+https://shop.example)`
+    (?P<address>(?:{SCHEME} | %[sv])?
+     ://(?:(?![\]),;|'(]{{1,3}} {SCHEME} ://)               # a list without blanks: `https://a.example,https://b.example`
+           (?:[^\s"<>`\\]
+              | (?<!:)<[\w .-]+>(?=[.:/]) | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<br>` and `:<port>` close
+              | \\(?![nrt"'`])))*                         # any other escape stays: `address_links._host` refuses it
      (?<![.,;:!?')]))                                     # the punctuation of the sentence is not the address's
 """, re.VERBOSE)
-# A host and its port: up to five digits, or a value filled in later (`${}`, `{port}`, `%d`, `*`).
-AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:\$?\{\w*\}|%[a-z]|\*)*)?")
+# A host and its port: up to five digits, or a value filled in later (`${}`, `{port}`, `${server.port}`, `%d`, `*`). A
+# driver lists more after a comma: `db1.example.org:27017,db2.example.org:27017`.
+AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:[\\$]*\{(?:\$\{\}|[\w.:-]*)\}|%[a-z]|\*)*(?:,[^:,]*:\d{1,5})*)?")
+# What joins strings into one, by the names of the grammars: a node that holds them side by side, or an operation.
+SIDE_BY_SIDE = {"chained_string", "concatenated_string"}
+OPERATIONS = {"additive_expression", "binary", "binary_expression", "binary_operator"}
+JOINS = {"+", ".", "<>", "additive_operator"}
 NO_READER = "no address reader for the format"
+LEFT_OUT = {"file_unreadable": "could not be read", "file_too_large": "too large to read",
+            "file_name_not_utf8": "not named in UTF-8"}
 SHOWN = 5  # how many files, or formats, a gap names
 
 
@@ -75,7 +89,10 @@ def _names(hole, grammar: str, source: bytes, facts: flows.Facts, file: str) -> 
 
 
 def _strings(query, root, source: bytes):
-    """Group captures by their immediate string. A nested literal belongs only to itself."""
+    """Every string with a `://`, its text, its holes and the `@` that the string joined to it begins with.
+
+    Captures are grouped by their immediate string. A nested literal belongs only to itself.
+    """
     from tree_sitter import QueryCursor
 
     captures = QueryCursor(query).captures(root)
@@ -87,6 +104,23 @@ def _strings(query, root, source: bytes):
     # Dart has delimiter tokens and substitutions but no content nodes. Only text between those
     # tokens can contribute the scheme. Adjacent literals are distinct pairs of delimiters.
     delimited = set(captures.get("delimited", ()))
+    literals = sorted({*pieces, *delimited}, key=lambda n: n.start_byte)
+
+    def joined(string) -> str:
+        """The `@` of `"postgresql://admin:…" + "@db.example.org"`: what comes before it is a user name or a password."""
+        nth = bisect_left(literals, string.end_byte, key=lambda n: n.start_byte)
+        if nth == len(literals):
+            return ""
+        after = literals[nth]
+        begins = after.children[0].end_byte if after in delimited else min(n.start_byte for n in pieces[after])
+        node = after.parent if source.startswith(b"@", begins) else None
+        while node and (node.type in SIDE_BY_SIDE
+                        or node.type in OPERATIONS and JOINS.intersection(child.type for child in node.children)):
+            if node.start_byte <= string.start_byte:
+                return "@"
+            node = node.parent
+        return ""
+
     for string in sorted(delimited, key=lambda n: n.start_byte):
         children = string.children
         if len(children) < 2 or any(not child.is_named for child in children[1:-1]):
@@ -100,7 +134,7 @@ def _strings(query, root, source: bytes):
                 start = child.end_byte
         chunks.append(source[start:children[-1].start_byte])
         if any(b"://" in chunk for chunk in chunks):
-            yield string, HOLE.join(chunk.decode("utf-8") for chunk in chunks), missing
+            yield string, HOLE.join(chunk.decode("utf-8") for chunk in chunks), missing, joined(string)
     segmented = set(captures.get("segmented", ()))
     for string in sorted(pieces, key=lambda n: n.start_byte):
         if string in delimited:
@@ -112,7 +146,7 @@ def _strings(query, root, source: bytes):
             # Swift holds the interpolation delimiters outside the expression.
             if all(child in pieces[string] for child in string.named_children):
                 yield string, "".join(HOLE if n in holes else entries._text(source, n) for n in parts), [
-                    n for n in parts if n in holes]
+                    n for n in parts if n in holes], joined(string)
             continue
         # Preserve escapes between fragments, without folding any part of an expression.
         start, chunks, missing = parts[0].start_byte, [], []
@@ -122,19 +156,22 @@ def _strings(query, root, source: bytes):
                 start = node.end_byte
                 missing.append(node)
         chunks.append(source[start:parts[-1].end_byte])
-        yield string, b"".join(chunks).decode("utf-8"), missing
+        yield string, b"".join(chunks).decode("utf-8"), missing, joined(string)
 
 
 def addresses(raw: str, holes: list):
-    """Every address a string writes, without the text around it, and the holes it has."""
+    """Every address a string writes, without the text around it, the holes it has and the setting it is the value of."""
     # A `${}` the source writes beside its holes leaves unknown which is whose.
     known = holes and raw.count(HOLE) == len(holes)
+    first = at = 0
     for found in ADDRESS.finditer(raw):
-        first = raw.count(HOLE, 0, found.start(1)) if known else 0
-        yield found[1], holes[first:first + found[1].count(HOLE)] if known else []
+        address, start = found["address"], found.start("address")
+        if known:
+            first, at = first + raw.count(HOLE, at, start), start
+        yield address, holes[first:first + address.count(HOLE)] if known else [], found["setting"] or ""
 
 
-def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
+def _public_pattern(address: str, holes: list, setting: str = "") -> tuple[str | None, list, bool]:
     """Keep placeholders and their locations together when cutting private components."""
     scheme, _, rest = address.partition("://")
     try:
@@ -143,10 +180,13 @@ def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
         return None, [], False
     user, _, authority = url.netloc.rpartition("@")
     pattern = f"{scheme}://{authority}{url.path}"
-    # A string can end inside a password, which then reads as a port. A password can hold a slash, and its `@` then comes
-    # in the path. The `@` of a package's version (`cdn.example.org/cart@2`) comes after the name of a host.
-    if (not user and not AUTHORITY.fullmatch(authority) or "@" in url.path and (":" in url.netloc or "." not in url.netloc)
-            or secret_mask.named_credential("", pattern)):
+    # A password can hold `/`, `?` or `#`, and its `@` then comes after them. The `@` of a package's version
+    # (`cdn.example.org/cart@2`) comes after the name of a host.
+    late = "@" in rest[len(url.netloc):] and (":" in url.netloc or "." not in url.netloc)
+    # An address in the path can have a user part of its own.
+    nested = any("@" in part.partition("/")[0] for part in url.path.split("://")[1:])
+    # A string can end inside a password, which then reads as a port.
+    if late or nested or not AUTHORITY.fullmatch(authority) or secret_mask.named_credential(setting, pattern):
         return None, [], False
     before = scheme.count(HOLE)
     after = before + user.count(HOLE)
@@ -157,7 +197,7 @@ def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
 def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Facts):
     seen = set()
     protected = None
-    for node, raw, holes in _strings(query, root, source):
+    for node, raw, holes, after in _strings(query, root, source):
         line, column = entries._at(node)
         end = node.end_point[0] + 1
         holder = facts.enclosing(file, line, column=column)
@@ -168,16 +208,17 @@ def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Fac
             masked = secret_mask.mask_prompt(text, file)
             protected = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")), 1) if a != b}
         hidden = any(i in protected for i in range(line, end + 1))
-        for nth, (address, inside) in enumerate(addresses(raw, holes)):
+        for nth, (address, inside, setting) in enumerate(addresses(raw + after, holes)):
             if not inside:
                 key = line, function, address
                 if key in seen:
                     continue
                 seen.add(key)
-            pattern, public, computed_user = (None, [], False) if hidden else _public_pattern(address, inside)
+            pattern, public, computed_user = (None, [], False) if hidden else _public_pattern(address, inside, setting)
             yield {"file": file, "line": line, "column": column, "end_line": end, "function": function,
                    **({"nth": nth} if nth else {}), **({"computed_user": True} if computed_user else {}),
-                   "pattern": pattern, "parts": [_names(h, grammar, source, facts, file) for h in public]}
+                   "pattern": pattern and pattern.removesuffix(after),
+                   "parts": [_names(h, grammar, source, facts, file) for h in public]}
 
 
 def _read_file(inventory: _Inventory, facts: flows.Facts, file: str, header: dict, sites: list) -> str | None:
@@ -226,14 +267,14 @@ def _read_file(inventory: _Inventory, facts: flows.Facts, file: str, header: dic
     return "syntax errors may hide address candidates" if root.has_error else None
 
 
-def _unread(reason: str, files: list[str]) -> dict:
+def _unread(reason: str, files: list[str], kind: str = "address_sites_unread") -> dict:
     """One gap for all the files a reason leaves unread: a project has hundreds in formats without a reader."""
     names = files = sorted(files)
     if reason == NO_READER:  # the most frequent formats first; a file with no suffix is a format of its own
         formats = Counter(PurePosixPath(file).suffix or PurePosixPath(file).name for file in files)
         names = [name for name, _ in formats.most_common()]
     more = f" and {len(names) - SHOWN} more" if len(names) > SHOWN else ""
-    return {"kind": "address_sites_unread", "count": len(files), "paths": files[:SHOWN],
+    return {"kind": kind, "count": len(files), "paths": files[:SHOWN],
             "detail": f"{reason}: {len(files)} file{'s' if len(files) > 1 else ''} ({', '.join(names[:SHOWN])}{more})"}
 
 
@@ -256,8 +297,16 @@ def write(manifest: Path, digest: str) -> dict:
         inventory = _Inventory(store)
         if inventory.digest != digest:
             raise ValueError("inventory changed before reading addresses")
-        unread = {"file_unreadable", "file_too_large", "file_name_not_utf8", "directory_unreadable"}
-        record["gaps"].extend(g for g in store.get("gaps", ()) if g["kind"] in unread)
+        left_out = defaultdict(list)
+        for gap in store.get("gaps", ()):
+            if gap["kind"] in LEFT_OUT:
+                left_out[gap["kind"]].append(gap)
+            elif gap["kind"] == "directory_unreadable":
+                record["gaps"].append(gap)
+        for kind, gaps in left_out.items():
+            # A file alone keeps the gap that says why.
+            files = [gap["path"] for gap in gaps]
+            record["gaps"].extend(gaps if len(gaps) == 1 else [_unread(LEFT_OUT[kind], files, kind)])
         if store.get("reading") == "not-started":
             record["gaps"].append({"kind": "address_snapshot_missing", "detail": "read the snapshot for address sites"})
         else:

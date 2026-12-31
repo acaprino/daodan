@@ -21,7 +21,7 @@ def flow_literal(manifest, site):
         tree = facts.tree(site["file"])
         if isinstance(tree, flows.Tree):
             query = entries._query(tree.grammar, "strings")
-            for node, _, holes in address_sites._strings(query, tree.root, tree.source):
+            for node, _, holes, _ in address_sites._strings(query, tree.root, tree.source):
                 if entries._at(node) == (site["line"], site["column"]):
                     if holes:
                         print("I1 reads", read_outcomes(facts, tree.file, holes))
