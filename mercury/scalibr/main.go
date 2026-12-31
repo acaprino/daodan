@@ -67,6 +67,9 @@ const (
 
 // Lockfile is what one lockfile gave.
 type Lockfile struct {
+	Edges   [][2]int `json:"edges,omitempty"`
+	Roots   [][2]any `json:"roots,omitempty"`
+	Partial bool     `json:"partial,omitempty"`
 	Type     string     `json:"type,omitempty"` // the type of its packages in a package URL
 	Packages [][]string `json:"packages"`       // the name, the version, then the groups the file gives the package
 	// A package and the address or the path it comes from, in the lockfiles that beside reads. An address can hold a
@@ -123,6 +126,9 @@ func Read(name string, text []byte) (lock Lockfile) {
 		slices.SortFunc(lock.Packages, slices.Compare[[]string]) // some come in the order of a Go map
 		lock.Packages = slices.CompactFunc(lock.Packages, slices.Equal[[]string])
 		lock.Sources, lock.Failed = said.sources, err != nil
+		if err == nil && (name == "Cargo.lock" || name == "uv.lock") {
+			lock.graph(name, said)
+		}
 		return lock
 	}
 	return lock
@@ -130,6 +136,8 @@ func Read(name string, text []byte) (lock Lockfile) {
 
 // extra is what a lockfile says of its packages and SCALIBR does not pass on.
 type extra struct {
+	entries []entry
+	members []string
 	own     map[release]bool     // those of the project itself: their code is in it, and no registry has them
 	needs   map[release][]string // the groups, in the files where SCALIBR drops some
 	sources [][2]string          // a package and where it comes from
@@ -141,6 +149,8 @@ type place struct{ URL, Path string }
 
 // entry is a package of Cargo.lock, pdm.lock, Pipfile.lock, poetry.lock, pylock.toml or uv.lock.
 type entry struct {
+	Dependencies any
+	Dev          map[string][]map[string]any `toml:"dev-dependencies"`
 	Name, Version  string
 	Groups         []string
 	Category       string // the group, before Poetry 1.5
@@ -177,7 +187,10 @@ func (pkg entry) address() string {
 
 // beside reads a lockfile again, with the parser that SCALIBR uses, where SCALIBR drops a part of what it says.
 func beside(name string, text []byte) (said extra, err error) {
-	var lock struct{ Package, Packages []entry }
+	var lock struct {
+		Package, Packages []entry
+		Manifest struct{ Members []string }
+	}
 	switch name {
 	case "Cargo.lock", "pdm.lock", "poetry.lock", "uv.lock":
 		err = toml.Unmarshal(text, &lock)
@@ -189,7 +202,8 @@ func beside(name string, text []byte) (said extra, err error) {
 		}
 	}
 	said = extra{own: map[release]bool{}, needs: map[release][]string{}}
-	for _, pkg := range slices.Concat(lock.Package, lock.Packages) {
+	said.entries, said.members = slices.Concat(lock.Package, lock.Packages), lock.Manifest.Members
+	for _, pkg := range said.entries {
 		at := release{pkg.Name, pkg.Version}
 		own, met := said.own[at]
 		said.own[at] = pkg.own() && (own || !met) // a registry can give the same release

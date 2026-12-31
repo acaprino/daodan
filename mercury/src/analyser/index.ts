@@ -114,6 +114,7 @@ export async function analyser(opts: AnalyserOptions): Promise<Payload> {
   const pl = new Payload({ name: 'main', folderPath: '/' });
 
   await pl.recurse({ ...opts, provider }, provider.basePath);
+  opts.inventory?.finish();
 
   // They go on the root component: nothing says which module of the project another tool meant.
   for (const { type, name, path: file, line, source } of declarations) {

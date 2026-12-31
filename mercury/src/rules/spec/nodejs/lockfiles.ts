@@ -147,10 +147,46 @@ function pnpm(path: string, text: string): Lock {
   return result;
 }
 
-function yarn(path: string, text: string): Lock {
+function connectPackages(
+  lock: Lock,
+  { from, item, root, resolve }: {
+    from: string;
+    item: Fields;
+    root: boolean;
+    resolve: (name: string, request: string) => string | undefined;
+  }
+): void {
+  if (
+    root &&
+    from !== '.' &&
+    (from.includes(':') ||
+      from.includes('\\') ||
+      from.split('/').some((part) => !part || part === '..' || part === '.'))
+  ) {
+    lock.skipped++;
+    return;
+  }
+  for (const group of root
+    ? ['dependencies', 'devDependencies', 'optionalDependencies']
+    : ['dependencies', 'optionalDependencies']) {
+    for (const [name, request] of entries(item[group])) {
+      const to = typeof request === 'string' && identifier(name) ? resolve(name, request) : undefined;
+      if (to === '') continue; // a workspace supplies its own roots
+      if (!to) lock.skipped++;
+      else (root ? lock.roots : lock.edges).push({ from, group, name, to });
+    }
+  }
+}
+
+function yarn(path: string, text: string, manifests: Map<string, unknown>): Lock {
   const result: Lock = { manager: 'yarn', path, nodes: [], edges: [], roots: [], skipped: 0 };
   const packages: unknown = parseSyml(text);
   if (!isRecord(packages)) throw new Error('invalid lock');
+  // Yarn Project.generateLockfile coalesces descriptors with ", ". Resolve exactly, never by name.
+  const choices = new Map<string, string>();
+  const items = new Map<string, Fields>();
+  const folders = new Set<string>();
+  const directory = path.slice(0, -'yarn.lock'.length);
   for (const [descriptor, raw] of entries(packages)) {
     if (descriptor === '__metadata') continue;
     const { resolution, resolved, version, linkType } = table(raw);
@@ -158,9 +194,13 @@ function yarn(path: string, text: string): Lock {
     const separator = spec.indexOf('@', 1);
     const name = spec.slice(0, separator);
     const range = spec.slice(separator + 1);
+    if (range.startsWith('workspace:')) {
+      folders.add(range.slice('workspace:'.length));
+      for (const selector of descriptor.split(', ')) choices.set(selector, '');
+      continue;
+    }
     if (
       linkType === 'soft' ||
-      range.startsWith('workspace:') ||
       range.startsWith('link:') ||
       range.startsWith('file:') ||
       range.startsWith('portal:')
@@ -184,7 +224,27 @@ function yarn(path: string, text: string): Lock {
       result.skipped++;
       continue;
     }
-    result.nodes.push({ key: name + '@' + version, name, version, ...(origin && { origin }) });
+    const id = name + '@' + version;
+    const key = items.has(id) ? id + '@' + items.size : id;
+    result.nodes.push({ key, name, version, ...(origin && { origin }) });
+    items.set(key, table(raw));
+    for (const selector of descriptor.split(', ')) {
+      if (choices.has(selector)) result.skipped++;
+      choices.set(selector, key);
+    }
+  }
+  function resolve(name: string, request: string): string | undefined {
+    return choices.get(name + '@' + request) ?? choices.get(name + '@npm:' + request);
+  }
+  for (const [from, item] of items) {
+    connectPackages(result, { from, item, root: false, resolve });
+  }
+  if (!folders.size) folders.add('.');
+  for (const from of folders) {
+    const file = directory + (from === '.' ? '' : from + '/') + 'package.json';
+    const item = manifests.get(file);
+    if (isRecord(item)) connectPackages(result, { from, item, root: true, resolve });
+    else if (manifests.size) result.skipped++;
   }
   return result;
 }
@@ -200,12 +260,17 @@ function bun(path: string, text: string): Lock {
   )
     throw new Error('invalid lock');
   const result: Lock = { manager: 'bun', path, nodes: [], edges: [], roots: [], skipped: 0 };
+  const items = new Map<string, Fields>();
+  const local = new Set<string>();
   for (const [key, row] of entries(doc.packages)) {
     if (!Array.isArray(row) || typeof row[0] !== 'string') {
       result.skipped++;
       continue;
     }
-    if (row[0].includes('@workspace:')) continue;
+    if (row[0].includes('@workspace:')) {
+      local.add(key);
+      continue;
+    }
     const { name, version } = dependencyPath(row[0]);
     if (typeof row[1] !== 'string' || !name || !version || !identifier(name) || !safeKey(key)) {
       result.skipped++;
@@ -213,14 +278,43 @@ function bun(path: string, text: string): Lock {
     }
     const origin = source(row[1]);
     result.nodes.push({ key, name, version, ...(origin && { origin }) });
+    items.set(key, table(row[2]));
+  }
+  // Bun's text lock uses slash-separated slots. A scoped identifier occupies a single slot.
+  function lookup(parent: string, name: string): string | undefined {
+    for (let at = parent; at; ) {
+      const key = at + '/' + name;
+      if (items.has(key)) return key;
+      if (local.has(key)) return '';
+      const cut = at.lastIndexOf('/');
+      if (cut < 0) break;
+      const prefix = at.slice(0, cut);
+      at = prefix.slice(prefix.lastIndexOf('/') + 1).startsWith('@')
+        ? prefix.slice(0, Math.max(0, prefix.lastIndexOf('/')))
+        : prefix;
+    }
+    return local.has(name) ? '' : items.has(name) ? name : undefined;
+  }
+  for (const [from, item] of items) {
+    connectPackages(result, { from, item, root: false, resolve: (name) => lookup(from, name) });
+  }
+  for (const [folder, raw] of entries(doc.workspaces)) {
+    const item = table(raw);
+    const parent = folder && typeof item.name === 'string' ? item.name : '';
+    connectPackages(result, {
+      from: folder || '.',
+      item,
+      root: true,
+      resolve: (name) => lookup(parent, name),
+    });
   }
   return result;
 }
 
-export function readLock(path: string, text: string): Lock {
+export function readLock(path: string, text: string, manifests = new Map<string, unknown>()): Lock {
   const file = path.split('/').at(-1);
   if (file === 'pnpm-lock.yaml') return pnpm(path, text);
-  if (file === 'yarn.lock') return yarn(path, text);
+  if (file === 'yarn.lock') return yarn(path, text, manifests);
   if (file === 'bun.lock') return bun(path, text);
   throw new Error('unsupported lockfile');
 }

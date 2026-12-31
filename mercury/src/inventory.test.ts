@@ -34,6 +34,7 @@ test('reads toolchains once and keeps candidates separate from extracted facts',
   const inventory = new Inventory();
   const first = await nodeManifest(provider, '/package.json');
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
 
   expect(await nodeManifest(provider, '/package.json')).toBe(first);
   expect(inventory.managerFiles).toContainEqual({ path: 'Chart.yaml', managers: ['helmv3'] });
@@ -185,6 +186,7 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
   });
   const inventory = new Inventory();
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
 
   expect(inventory.npmLocks).toStrictEqual([
     {
@@ -203,4 +205,51 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
     ['typescript', '~5.7.0'],
   ]);
   expect(JSON.stringify(inventory)).not.toContain('token');
+});
+
+test('Yarn connects a workspace and two ranges of the same package by descriptor', () => {
+  const lock = readLock(
+    'web/yarn.lock',
+    `__metadata:
+  version: 8
+"shop@workspace:app":
+  resolution: "shop@workspace:app"
+  linkType: soft
+"runner@npm:^2":
+  resolution: "runner@npm:2.1.0"
+  version: 2.1.0
+  dependencies:
+    paint: "npm:^1"
+"paint@npm:^1, paint@npm:1":
+  resolution: "paint@npm:1.0.0"
+  version: 1.0.0
+"paint@npm:2":
+  resolution: "paint@npm:2.0.0"
+  version: 2.0.0
+`,
+    new Map([['web/app/package.json', { devDependencies: { runner: '^2' } }]])
+  );
+  expect(lock.roots).toStrictEqual([
+    { from: 'app', group: 'devDependencies', name: 'runner', to: 'runner@2.1.0' },
+  ]);
+  expect(lock.edges).toStrictEqual([
+    { from: 'runner@2.1.0', group: 'dependencies', name: 'paint', to: 'paint@1.0.0' },
+  ]);
+});
+
+test('Bun selects the nearest slot including scoped packages', () => {
+  const lock = readLock(
+    'bun.lock',
+    JSON.stringify({
+      lockfileVersion: 1,
+      workspaces: { '': { dependencies: { '@shop/ui': '1' } } },
+      packages: {
+        '@shop/ui': ['@shop/ui@1.0.0', '', { dependencies: { paint: '1' } }],
+        '@shop/ui/paint': ['paint@1.2.3', '', {}],
+        paint: ['paint@2.0.0', '', {}],
+      },
+    })
+  );
+  expect(lock.roots[0].to).toBe('@shop/ui');
+  expect(lock.edges[0].to).toBe('@shop/ui/paint');
 });

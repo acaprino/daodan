@@ -3,6 +3,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 import { portablePath } from './common/helpers.js';
+import { gemGraph } from './rules/spec/ruby/lockfile.js';
 
 import type { AnalyserOptions } from './analyser/index.js';
 import type { ProviderFile } from './provider/base.js';
@@ -171,6 +172,7 @@ async function extract(file: string, text: string): Promise<Found> {
     // The memory of a module never shrinks. What a large lockfile took must not count for the next one.
     if (memory.buffer.byteLength > MAX_MEMORY_BYTES / 8) running = undefined;
     const found = { ...rest, ...byOrigin(sources) };
+    if (!failed && (file === 'Gemfile.lock' || file === 'gems.locked')) gemGraph(text, found);
     return failed ? { ...found, reason: 'invalid' } : found;
   } catch {
     // A file nested deep enough, or that takes too much memory, ends the module. The next lockfile gets a new one.
