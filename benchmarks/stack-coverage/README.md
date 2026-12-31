@@ -61,11 +61,11 @@ only case that lost any there: [run again](https://github.com/acaprino/daodan/ac
 |---|---:|
 | Given by the scanner alone | 85,693 |
 | Lost in documentation and generated files, left out on purpose | 2,984 |
-| Lost in 31 folders that start with a dot and no criterion names, in 31 projects | 196 |
-| Lost on a folder without a collected file, a committed `dist/`, a link or a binary | 118 |
+| Lost in 29 folders that start with a dot and no criterion names, in 29 projects | 191 |
+| Lost on a folder without a collected file, a committed `dist/`, a link or a binary | 123 |
 | Lost because the register lacks the kind of file | 0 |
 
-Of the 196, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
+Of the 191, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
 one that says how a project runs.
 
 ## Catalogue coverage
