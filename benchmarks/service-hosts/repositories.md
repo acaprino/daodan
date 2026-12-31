@@ -38,3 +38,48 @@ An absent address or edge cannot earn credit for abstaining. Report partial evid
 Freeze the cohort and reader during measurement, with no case replacement.
 Retry only individual infrastructure failures at the same revision. Report the first
 measurement independently of later regression checks. No static result proves traffic.
+
+## Frozen sample
+
+The [criteria](https://github.com/acaprino/daodan/commit/be3456d75) precede the
+[labels](https://github.com/acaprino/daodan/commit/119b5be32). The [manifest](repositories.json)
+records GitHub repository and owner IDs, full commits, two blob IDs per project, the number
+of regular files and the reason for each judgement. We screened names against prior searches,
+the tree at `b93f2fdaa` and its history in benchmarks, examples, tests and docs. We checked
+the nine address blobs against local Git history. Code search and manual review favour small
+public projects with visible patterns. The numbers below concern the reviewed sites only.
+
+| # | Address and line | Other file and lines | Files | Expected evidence |
+|---|---|---|---:|---|
+| 1 | [hungnguyen0508/FSDS · 6](https://github.com/hungnguyen0508/FSDS/blob/44c4b3bb088b339cd13d26448bd4db307683de03/frontend/fe_team.py#L6) | [docker-compose.yml · 44](https://github.com/hungnguyen0508/FSDS/blob/44c4b3bb088b339cd13d26448bd4db307683de03/docker-compose.yml#L44) | 76 | `backend_host` → frontend / backend |
+| 2 | [Camillox2/Prova-DevOps · 18](https://github.com/Camillox2/Prova-DevOps/blob/21f1cb4c5b7fa0139cb2228b6fde3fbb99f5b485/orders/app.py#L18) | [docker-compose.yml · 21](https://github.com/Camillox2/Prova-DevOps/blob/21f1cb4c5b7fa0139cb2228b6fde3fbb99f5b485/docker-compose.yml#L21) | 11 | `PRODUCTS_API_HOST` → orders / products |
+| 3 | [sahtiwk/Task-App · 13](https://github.com/sahtiwk/Task-App/blob/4c6b6e1e3794488eb206298fc30ad4bcfd68ac3f/frontend/vite.config.ts#L13) | [docker-compose.yml · 30](https://github.com/sahtiwk/Task-App/blob/4c6b6e1e3794488eb206298fc30ad4bcfd68ac3f/docker-compose.yml#L30) | 58 | `BACKEND_HOST` → ui / backend |
+| 4 | [mattsroufe/esp32_rc_cars · 36](https://github.com/mattsroufe/esp32_rc_cars/blob/cb953b081f9b259d63b6efb554615b8a5a15cdae/web_socket_server/app.py#L36) | [web_socket_server/config.py · 5](https://github.com/mattsroufe/esp32_rc_cars/blob/cb953b081f9b259d63b6efb554615b8a5a15cdae/web_socket_server/config.py#L5) | 27 | `HOST` → open |
+| 5 | [viduycheung/ticktick-obsidian · 19](https://github.com/viduycheung/ticktick-obsidian/blob/d39c652532b31effc296e51a51fe2ea75436dac4/main.ts#L19) | [config.ts · 1](https://github.com/viduycheung/ticktick-obsidian/blob/d39c652532b31effc296e51a51fe2ea75436dac4/config.ts#L1) | 18 | ticktick.com |
+| 6 | [doinel1a/astro-vanilla-ts · 11](https://github.com/doinel1a/astro-vanilla-ts/blob/8257c8918216844c0af5f71c317b5569f7875efd/astro.config.mjs#L11) | [_config.ts · 1](https://github.com/doinel1a/astro-vanilla-ts/blob/8257c8918216844c0af5f71c317b5569f7875efd/_config.ts#L1) | 43 | astro-vanilla-ts.d1a.app |
+| 7 | [Touiku411/wikigame · 31](https://github.com/Touiku411/wikigame/blob/b28bbe8f9e79d91d8bf3c5f4b8ec3ac392c292e6/server/crawler.py#L31) | [server/server.py · 88, 89, 124, 125](https://github.com/Touiku411/wikigame/blob/b28bbe8f9e79d91d8bf3c5f4b8ec3ac392c292e6/server/server.py#L88) | 12 | en.wikipedia.org |
+| 8 | [boyney123/eventbridge-lens · 6](https://github.com/boyney123/eventbridge-lens/blob/146abafff7a9634177420b69ea3e63e378c42cec/src/utilities/aws/url-generator.ts#L6) | [src/commands/explorer-aws-open-in-console.ts · 15](https://github.com/boyney123/eventbridge-lens/blob/146abafff7a9634177420b69ea3e63e378c42cec/src/commands/explorer-aws-open-in-console.ts#L15) | 144 | open |
+| 9 | [kernel-community/services · 13](https://github.com/kernel-community/services/blob/12e3f9f2367386635143711de7f098431c8e7a78/packages/common/src/utils/urls.js#L13) | [packages/wallet/src/views/Portal.jsx · 27](https://github.com/kernel-community/services/blob/12e3f9f2367386635143711de7f098431c8e7a78/packages/wallet/src/views/Portal.jsx#L27) | 490 | open |
+
+In 2, the default equals the deployment value. Require the exact service and assignment.
+In 3, column 43 (zero-based bytes) identifies the first template on a line with a fallback.
+In 4, the address appears in a startup message. In 7, two handlers each call the same
+helper twice. In 8 a parsed region depends on the argument. In 9 the caller fixes one
+part of the name but a deployment setting controls the prefix.
+
+## Replay
+
+Use **Real containers on Windows** with `host_context=off`, `stack_case=off` and a single
+pytest selector such as `benchmarks/service-hosts/repositories.py::test_repository[4]`.
+For the scoring controls use `benchmarks/service-hosts/repositories.py::test_scoring`.
+Every checkout starts detached with hooks disabled and LFS smudging off. Check the revision,
+tracked file count, two Git objects and final checkout status. Use the regular reader and
+module discovery, index the whole snapshot and require fresh indices for the labelled source
+languages. Keep unrelated language failures visible. Check the inventory digest and read
+the published cache. The address and graph steps run in fast mode. Skip Step 7 entirely.
+The scorer consults the expected labels only after assembly.
+
+`TREE` reports the pin and file count. `INDEX` and `ASSEMBLY` report analysis coverage.
+`COVER` reports the inventory digest and site counts. `WHOLE` is the result for that case.
+A green job can still have an incomplete answer. Missing evidence is a measured gap.
+An incorrect attribution fails the job. A missing prerequisite leaves the project unmeasured.

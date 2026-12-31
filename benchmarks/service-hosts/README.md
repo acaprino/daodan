@@ -460,6 +460,10 @@ Replay only [case 6](blind30.md#results-by-project) from the previous measuremen
 The key and its location must match with the host still open. Keep that result
 separate from any first measurement on new projects.
 
+The [complete repository benchmark](repositories.md) checks service assignments,
+imported configuration and calls between files. Each reviewed link has to survive
+analysis of the entire checkout.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

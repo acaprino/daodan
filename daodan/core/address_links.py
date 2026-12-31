@@ -115,8 +115,7 @@ def _python_key(facts, tree, value):
         if read.get("target_id") or read.get("binding_id") or edge_view.uncertainty(read):
             return None
         symbols.update(read.get("external_symbols") or ())
-    identity = protocol_stores._descriptor_key("python", "python-stdlib", "os/environ.")
-    if not symbols or any(protocol_stores._symbol_key(s) != identity for s in symbols):
+    if not protocol_stores.env_mapping(symbols):
         return None
     return _literal_key(tree, key)
 
