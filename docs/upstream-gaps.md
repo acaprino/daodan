@@ -383,6 +383,13 @@ preserves every locked pair in eight inputs. It finds 238 development-only pairs
 Native installation and runtime use remain unverified.
 Roll back readers, archive, pins, generated data and the Python bridge together.
 
+**Direct Yarn requests · 31 December 2026 · Daodan `9d70af34d`, Mercury `1.27.6-daodan.39`, Node `22.23.4`.**
+The [inventory](../daodan/security/inventory.py) uses the Classic v1 or Berry v8 descriptor within a manifest
+and dependency section. The [tests](../tests/test_mercury.py) distinguish compatible releases, private aliases,
+missing descriptors, old member locks and installed evidence. Repeat with the packaged CLI in
+`DAODAN_STACK_ANALYSER` and `python -B -m pytest -q tests/test_mercury.py -k yarn`.
+Classic workspace members absent from the lock remain unverified. No manager ran.
+
 **Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
 compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says
 that some of their entries come from a repository, and Daodan counts those as `ignored`. It lists as the others a branch,

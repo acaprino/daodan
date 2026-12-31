@@ -422,3 +422,97 @@ DEPENDENCIES
     assert rows["server", "1.0.0"]["scope"] == ["runtime"]
     assert rows["helper", "1.0.0"]["scope"] == ["dev"]
     assert "scope" not in rows["unresolved", "1.0.0"]
+
+
+def test_yarn_classic_direct_descriptor_beats_a_compatible_transitive(real_stack, tmp_path, database):
+    files = {"package.json": {"dependencies": {"@scope/example": "^2", "tool": "1"}},
+             "yarn.lock": """# yarn lockfile v1
+
+"@scope/example@^2":
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/@scope/example/-/example-2.1.0.tgz"
+
+"@scope/example@^2.2":
+  version "2.3.0"
+  resolved "https://registry.yarnpkg.com/@scope/example/-/example-2.3.0.tgz"
+
+tool@1:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/tool/-/tool-1.0.0.tgz"
+  dependencies:
+    "@scope/example" "^2.2"
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    direct = rows["@scope/example", "2.1.0"]
+    assert [site.get("requirement") for site in direct["evidence"] if site["kind"] == "declared"] == ["^2"]
+    assert all(site["kind"] == "locked" for site in rows["@scope/example", "2.3.0"]["evidence"])
+    assert any(hit["version"] == "2.1.0" and hit["evidence"] == direct["evidence"] for hit in findings)
+
+
+def test_yarn_berry_consumers_keep_their_own_alias_and_private_origin(real_stack, tmp_path, database):
+    files = {"package.json": {"private": True, "workspaces": ["apps/*"]},
+             "apps/a/package.json": {"name": "a", "dependencies": {"paint": "^1"}},
+             "apps/b/package.json": {"name": "b", "devDependencies": {"ink": "npm:paint@^1.2"}},
+             "yarn.lock": """__metadata:
+  version: 8
+
+"root@workspace:.":
+  resolution: "root@workspace:."
+  linkType: soft
+"a@workspace:apps/a":
+  resolution: "a@workspace:apps/a"
+  linkType: soft
+"b@workspace:apps/b":
+  resolution: "b@workspace:apps/b"
+  linkType: soft
+"paint@npm:^1":
+  version: 1.1.0
+  resolution: "paint@npm:1.1.0"
+"ink@npm:paint@^1.2":
+  version: 1.3.0
+  resolution: "paint@npm:1.3.0"
+""", ".yarnrc.yml": 'npmRegistryServer: "https://registry.corp.example"\n'}
+    rows, findings = locked_report(tmp_path, files, database)
+    assert not findings
+    for version, path, alias, scope in (("1.1.0", "apps/a/package.json", None, "runtime"),
+                                       ("1.3.0", "apps/b/package.json", "ink", "dev")):
+        row = rows["paint", version]
+        assert row["scope"] == [scope] and row["state"] == "unsupported_source"
+        [site] = [e for e in row["evidence"] if e["kind"] == "declared"]
+        assert (site["path"], site.get("alias")) == (path, alias)
+
+
+def test_yarn_missing_descriptor_cannot_borrow_a_transitive_selection(real_stack, tmp_path, database):
+    files = {"package.json": {"dependencies": {"paint": "^1"}}, "yarn.lock": """# yarn lockfile v1
+
+paint@~1.2:
+  version "1.2.3"
+  resolved "https://registry.yarnpkg.com/paint/-/paint-1.2.3.tgz"
+"""}
+    _, facts = recognize(tmp_path, files)
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+    assert any(row.get("version") == "1.2.3" for row in report["components"])
+
+
+def test_yarn_request_uses_its_section_and_workspace_then_yields_to_an_installation(database):
+    def graph(path, folder, version):
+        root = {"declared_in": "app/package.json", "name": "paint", "from": folder, "group": "dependencies",
+                "to": "paint@" + version}
+        return mercury.selection_graph({"manager": "yarn", "path": path, "roots": [root], "skipped": 0, "edges": [],
+                                        "nodes": [{"name": "paint", "version": version, "key": root["to"]}]})
+
+    facts = {"workspace": [{"tool": "yarn", "root": ".", "members": ["app"]}],
+             "packages": [{"ecosystem": "npm", "declared_in": "app/package.json", "name": "paint",
+                           "version": "^1", "group": group} for group in ("dependencies", "peerDependencies")],
+             "node_lockfiles": [graph("yarn.lock", "app", "1.1.0"), graph("app/yarn.lock", ".", "1.2.0")]}
+
+    def declared():
+        report = scan.report(database, {"modules": []}, facts)
+        return {site["group"]: row.get("version") for row in report["components"]
+                for site in row["evidence"] if site["kind"] == "declared"}
+
+    assert declared() == {"dependencies": "1.1.0", "peerDependencies": None}
+    facts["node_installations"] = [{"root": "app", "observed_at": 1, "installed": [
+        {"name": "paint", "location": "node_modules/paint", "direct": True, "version": "1.3.0"}]}]
+    assert declared() == {"dependencies": "1.3.0", "peerDependencies": "1.3.0"}
