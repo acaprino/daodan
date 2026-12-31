@@ -12,6 +12,7 @@ import (
 	"testing/fstest"
 	"unsafe"
 
+	"github.com/BurntSushi/toml"
 	cpb "github.com/google/osv-scalibr/binary/proto/config_go_proto"
 	"github.com/google/osv-scalibr/extractor"
 	"github.com/google/osv-scalibr/extractor/filesystem"
@@ -57,6 +58,12 @@ var constructors = []func(*cpb.PluginConfig) (filesystem.Extractor, error){
 	gradlelockfile.New, cabalprojectfreeze.New, stacklock.New, renvlock.New, manifesttoml.New, conanlock.New,
 }
 
+const (
+	production = "prod" // the group of the packages that production needs
+	// What Cargo writes for crates.io, also when it reads its sparse index or a mirror.
+	cratesIO = "registry+https://github.com/rust-lang/crates.io-index"
+)
+
 // Lockfile is what one lockfile gave.
 type Lockfile struct {
 	Type     string     `json:"type,omitempty"`    // the type of its packages in a package URL
@@ -87,17 +94,13 @@ func Read(name string, text []byte) (lock Lockfile) {
 		found, err := reader.Extract(context.Background(), &filesystem.ScanInput{
 			FS: folder, Path: name, Info: info, Reader: bytes.NewReader(text),
 		})
+		said := beside(name, text)
 		for _, pkg := range found.Packages {
-			if !released(pkg) {
+			if !released(pkg) || said.elsewhere[[2]string{pkg.Name, pkg.Version}] {
 				lock.Ignored++
 				continue
 			}
-			row := []string{pkg.Name, pkg.Version}
-			// In uv.lock SCALIBR takes the extras of the last package for those of the project.
-			if metadata, ok := pkg.Metadata.(osv.DepGroups); ok && name != "uv.lock" {
-				row = append(row, metadata.DepGroups()...)
-				slices.Sort(row[2:])
-			}
+			row := append([]string{pkg.Name, pkg.Version}, said.groups(name, pkg)...)
 			lock.Type, lock.Packages = pkg.PURLType, append(lock.Packages, row)
 		}
 		slices.SortFunc(lock.Packages, slices.Compare[[]string]) // some come in the order of a Go map
@@ -106,6 +109,60 @@ func Read(name string, text []byte) (lock Lockfile) {
 		return lock
 	}
 	return lock
+}
+
+// extra is what a lockfile says of its packages and SCALIBR does not pass on.
+type extra struct {
+	marked    bool                   // each package that production does not need carries its group
+	elsewhere map[[2]string]bool     // the packages of another registry, of a folder or of an address
+	pdm       map[[2]string][]string // the groups of the packages of pdm.lock: SCALIBR drops `default` beside `dev`
+}
+
+func beside(name string, text []byte) (said extra) {
+	switch name {
+	case "composer.lock", "npm-shrinkwrap.json", "package-lock.json", "Pipfile.lock", "pnpm-lock.yaml":
+		said.marked = true
+	case "poetry.lock": // Poetry writes the groups since its version 2
+		said.marked = bytes.Contains(text, []byte("\ngroups = ["))
+	case "Cargo.lock", "pdm.lock":
+		var lock struct {
+			Packages []struct {
+				Name, Version, Source, Path, URL string
+				Groups                           []string
+			} `toml:"package"`
+		}
+		_ = toml.Unmarshal(text, &lock) // SCALIBR's reader, with the same parser, reports a file that is not TOML
+		said.elsewhere, said.pdm = map[[2]string]bool{}, map[[2]string][]string{}
+		for _, pkg := range lock.Packages {
+			key := [2]string{pkg.Name, pkg.Version}
+			if pkg.Path != "" || pkg.URL != "" || pkg.Source != "" && pkg.Source != cratesIO {
+				said.elsewhere[key] = true
+			}
+			for _, group := range pkg.Groups {
+				switch group {
+				case "default":
+					said.pdm[key] = append(said.pdm[key], production)
+				case "dev": // whether another group is an extra or for development, only pyproject.toml says
+					said.pdm[key] = append(said.pdm[key], group)
+				}
+			}
+		}
+	}
+	return said
+}
+
+// groups gives those that need a package, `prod` for production. None when the lockfile does not say it.
+func (said extra) groups(name string, pkg *extractor.Package) []string {
+	var found []string
+	if name == "pdm.lock" {
+		found = said.pdm[[2]string{pkg.Name, pkg.Version}]
+	} else if metadata, ok := pkg.Metadata.(osv.DepGroups); ok && name != "uv.lock" {
+		found = metadata.DepGroups() // in uv.lock SCALIBR takes the extras of the last package for the project's
+	}
+	if len(found) == 0 && said.marked {
+		return []string{production}
+	}
+	return slices.Compact(slices.Sorted(slices.Values(found)))
 }
 
 // released tells a release of a registry. A package of a repository, of a folder or of an address is none, and the

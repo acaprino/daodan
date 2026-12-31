@@ -39,7 +39,7 @@ const samples: ({ name: string; text: string } & Omit<Lockfile, 'path'>)[] = [
     type: 'npm',
     packages: [
       ['both', '1.0.0', 'dev', 'optional'],
-      ['express', '4.21.2'],
+      ['express', '4.21.2', 'prod'],
       ['fsevents', '2.3.3', 'optional'],
       ['vitest', '3.2.4', 'dev'],
     ],
@@ -49,7 +49,7 @@ const samples: ({ name: string; text: string } & Omit<Lockfile, 'path'>)[] = [
     name: 'npm-shrinkwrap.json',
     text: JSON.stringify({ lockfileVersion: 1, dependencies: { express: { version: '4.21.2' } } }),
     type: 'npm',
-    packages: [['express', '4.21.2']],
+    packages: [['express', '4.21.2', 'prod']],
   },
   {
     name: 'pnpm-lock.yaml',
@@ -78,8 +78,8 @@ snapshots:
 `,
     type: 'npm',
     packages: [
-      ['express', '4.21.2'],
-      ['ms', '2.1.3'],
+      ['express', '4.21.2', 'prod'],
+      ['ms', '2.1.3', 'prod'],
       ['vite', '7.0.0', 'dev'],
       ['vitest', '3.2.4', 'dev'],
     ],
@@ -186,25 +186,37 @@ groups = ["main", "dev"]
     packages: [
       ['psycopg', '3.2.9', 'optional'],
       ['pytest', '8.4.2', 'dev'],
-      ['requests', '2.32.5'],
+      ['requests', '2.32.5', 'prod'],
     ],
   },
   {
     name: 'pdm.lock',
+    // `lint` can be an extra or a group for development: only pyproject.toml says which.
     text: `[[package]]
+name = "local"
+version = "1.0.0"
+path = "./local"
+groups = ["default"]
+[[package]]
 name = "pytest"
 version = "8.4.2"
 groups = ["dev"]
 [[package]]
 name = "requests"
 version = "2.32.5"
-groups = ["default"]
+groups = ["default", "dev"]
+[[package]]
+name = "ruff"
+version = "0.14.0"
+groups = ["lint"]
 `,
     type: 'pypi',
     packages: [
       ['pytest', '8.4.2', 'dev'],
-      ['requests', '2.32.5'],
+      ['requests', '2.32.5', 'dev', 'prod'],
+      ['ruff', '0.14.0'],
     ],
+    ignored: 1,
   },
   {
     name: 'Pipfile.lock',
@@ -215,7 +227,7 @@ groups = ["default"]
     type: 'pypi',
     packages: [
       ['pytest', '8.4.2', 'dev'],
-      ['requests', '2.32.5'],
+      ['requests', '2.32.5', 'prod'],
     ],
   },
   ...['pylock.toml', 'pylock.dev.toml'].map((name) => ({
@@ -234,13 +246,17 @@ name = "forked"
 version = "1.0.0"
 source = "git+${repository}#${commit}"
 [[package]]
+name = "private"
+version = "1.0.0"
+source = "sparse+${repository}/index/"
+[[package]]
 name = "serde"
 version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 `,
     type: 'cargo',
     packages: [['serde', '1.0.228']],
-    ignored: 1,
+    ignored: 2,
   },
   ...['Gemfile.lock', 'gems.locked'].map((name) => ({
     name,
@@ -270,7 +286,7 @@ PLATFORMS
     }),
     type: 'composer',
     packages: [
-      ['monolog/monolog', '3.9.0'],
+      ['monolog/monolog', '3.9.0', 'prod'],
       ['phpunit/phpunit', '12.4.1', 'dev'],
     ],
   },

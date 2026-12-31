@@ -36,7 +36,7 @@ export interface Lockfile {
   path: string;
   /** The type its packages have in a package URL (`npm`, `pypi`, `cargo`). Absent when it holds none. */
   type?: string;
-  /** Name and version, then the groups the lockfile gives the package (`dev`, `optional`). */
+  /** Name and version, then the groups that need the package (`prod`, `dev`, `optional`) when the lockfile says them. */
   packages: [name: string, version: string, ...groups: string[]][];
   /** Entries left out because they are no release of a registry: a repository, a folder, an address. */
   ignored?: number;
