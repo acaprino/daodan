@@ -305,6 +305,93 @@ at `1997f0960` retained all 20 locations, five written and eleven inferred exact
 wrong ones and four unresolved (7, 8, 9 and 13). No additional caller-specific host was proved
 on these snapshots. The positive deployment and method results above apply to fixtures only.
 
+### Independent Step 8 sample
+
+**Example.** A shop passes a region to a helper that builds both a testing URL and a production
+URL. One call gives two address and call pairs. Each needs its own host. If the region comes
+from an unknown input, the graph should leave both hosts open.
+
+Freeze Daodan at `09320f88a` and [the expected answers](holdout.json) before the first run.
+This is a purposive sample of 12 public, non-fork repositories, one pinned file per project.
+GitHub code search targeted interpolated authorities in Python, TypeScript and JavaScript
+using terms such as `subdomain`, `lang`, `host`, `API_HOST` and standard environment reads.
+Review direct callers from the source including defaults and unresolved arguments. Include
+literal and constant controls. Exclude repositories already named in Daodan's versioned
+benchmark, example or test data, forks, copied sources and files already in Git by blob ID.
+No guarantee covers unrecorded experiments. The old 20 projects remain regression cases.
+
+| Case in file order | What the pinned source establishes |
+|---|---|
+| 1 | Lines 312 and 314 pass different languages to the same helper. |
+| 2 | Four method calls omit the subdomain and use the default on line 70. |
+| 3 | Two Python calls pass the domain and subdomain by keyword. |
+| 4 | Three module-level calls each supply a prefix for three URL expressions. No deployment choice is implied. |
+| 5 | Two calls use the default on line 277. The lookup on line 315 depends on the locale. |
+| 6 | A literal and a loop over three languages on line 73. |
+| 7 | A host derived from the input URL on line 96 and two fixed hosts with dynamic paths. |
+| 8–9 | A public environment key is visible at the URL. No deployment value is supplied. |
+| 10–11 | Three URLs use constants declared at lines 37 and 6 in their respective files. |
+| 12 | A forwarded parameter and an instance property supply no fixed subdomain. |
+
+#### Decision rule before measurement
+
+1. Verify the pinned Git blob and use only that file in a fresh snapshot. No project commands,
+   model, deployment inputs or Step 7. Require a fresh index in Kiri and use the cache written
+   by `assemble_graph` with enrichment off. Record the assembly state and index coverage.
+   A download or index failure is unmeasured. Replay only the affected project.
+2. Score all 19 address lines independently of discovery. Require one readable candidate and
+   one graph row at the same file, line and column. Missing or ambiguous evidence cannot earn
+   credit, even for an expected abstention. Report the three literals, three constants with
+   their declaration coordinates, 13 sites with no single host and two configuration keys
+   with their read coordinates separately. Keys overlap with two of the 13 sites.
+3. For each labelled expression and direct call, compare the traced host at the caller's file
+   and line. Require agreement with the graph's argument evidence. There are 23 pairs on
+   17 distinct call lines. Of these, 19 have a specific host and four require no fixed answer
+   (`null`). An empty answer to a positive is missing. Distinguish an abstention from a
+   recovered binding. Reject a conflicting host, a host for an unknown value, an unexpected
+   call attribution or a wrong source. Log coordinates and grades only.
+4. Report each repository separately. A green safety check permits omissions. Full coverage
+   requires every positive, no missing evidence and no mistakes. Do not tune the reader or
+   replace a case after seeing results. Retire this sample into regression testing after
+   disclosure. These single files cannot establish population accuracy or network activity.
+
+On request, use `gh workflow run windows-containers.yml --ref develop -f host_context=off
+-f stack_case=off -f 'tests=benchmarks/service-hosts/holdout.py'`. For one failed project use
+its selector, e.g. `tests=benchmarks/service-hosts/holdout.py::test_holdout[3]`. Read the
+`INDEX`, `ASSEMBLY` and `HOLDOUT` lines. The last line for each site lists its unconditional
+grade followed by separate counts and missing or wrong line numbers for its callers.
+
+#### First measurement on 31 December 2026
+
+The [labels and decision rule](https://github.com/acaprino/daodan/commit/b814778f25da09504f91de6fb63d12ce7d7bee37)
+preceded both runs at `ea04f68d4`. Only the benchmark changed. [Python](https://github.com/acaprino/daodan/actions/runs/52960883659)
+used `scip-python@0.6.8` and [JavaScript and TypeScript](https://github.com/acaprino/daodan/actions/runs/52960889358)
+used `scip-typescript@0.6.2`, both in Kiri 0.3.2. All 12 indexes were fresh with lower-bound
+coverage. All 12 assemblies were partial with `model_not_run` and `not-observed` as expected.
+Case 8 also reported `routes-not-joined`. Both scoring controls passed.
+
+| Case and source | Result for the reviewed sites |
+|---|---|
+| 1 · [professorsolderin/project-lighthouse](https://github.com/professorsolderin/project-lighthouse/blob/c65be885c414b02e16ea6bccf7f40cffd8b8a694/src/nam_status.py#L229) | Both hosts correct at 312 and 314 within one function. |
+| 2 · [adam-s/traderrrr](https://github.com/adam-s/traderrrr/blob/83b9d9317d32b275f59550bb47b74ee261f68e12/src/content/lib/api/API.ts#L73) | Missing all four default arguments at 87, 101, 125 and 140. |
+| 3 · [EshanJayasundara/Stackoverflow-Python-Q-and-A-Extractor](https://github.com/EshanJayasundara/Stackoverflow-Python-Q-and-A-Extractor/blob/fa79f034847e2b7335ffaa869a5448a21fca9a94/api_call.py#L97) | Missing both attributions at 190 and 242. |
+| 4 · [Dembrane/echo](https://github.com/Dembrane/echo/blob/595991a45fc5939226557ba6f631366b243d3067/dembrane/frontend/src/config.ts#L95) | Missing all nine pairs across calls 157, 161 and 166. |
+| 5 · [yehshune/PoeXD-Extension](https://github.com/yehshune/PoeXD-Extension/blob/317a7fc4eb9cb6c5075ccd19b59b7cf2d9032335/utils/trade-realms.ts#L280) | Missing 306 and 309. No claim at 315. |
+| 6 · [lqtue/vietnam-map-archive](https://github.com/lqtue/vietnam-map-archive/blob/9813335805b94144c8f0dac99eedd85b7d67d066/work/proto/fabric/enrich.py#L43) | Literal correct. No single host assigned to the loop. |
+| 7 · [beenruuu/Mentha](https://github.com/beenruuu/Mentha/blob/c2cff1b30f3a6c41f98030d34aa03e2913351896/apps/api/src/core/indexing.ts#L28) | Both literals correct. No claim at 97. |
+| 8 · [braxex/nuscript-transliterator](https://github.com/braxex/nuscript-transliterator/blob/fac3133ffacb16f8357306495f2cae174eabd9fd/pages/api/words-api/fetch-word-data.js#L3) | Missing the key at 3. No host assigned. |
+| 9 · [NITHISH0728/eneeyan](https://github.com/NITHISH0728/eneeyan/blob/978abc1f2a8a36fb58e57490a257241b97ce2f24/backend/worker.py#L12) | Key and read location correct. No host assigned. |
+| 10 · [Orkas-AI/Orkas](https://github.com/Orkas-AI/Orkas/blob/a3db9a826830ea37b5bce3caa4e8dd61c07426be/src/main/features/video_polyhaven.ts#L141) | Both constant hosts and declaration locations correct. |
+| 11 · [konradflis/Flights](https://github.com/konradflis/Flights/blob/3d821cab385f581d18fd74ec3c5ce59070a9c88e/requests_hist_flights.py#L15) | Constant host and declaration location correct. |
+| 12 · [island-is/milli-mala-multi-tenant](https://github.com/island-is/milli-mala-multi-tenant/blob/61d7b19f8ab54e5b7399e614c9e42319bb169a49/src/platform/zendesk.ts#L59) | No claim at 91 or 116. |
+
+All 19 locations reached the graph. The three literal and three constant controls were correct.
+All 13 variable sites retained no unconditional host. One of two environment reads was linked.
+Only 2 of 19 positive call pairs were recovered. Nine of the 17 omissions come from one
+repository. There were no wrong or extra attributions. All four unknown pairs had no host
+and no caller evidence, so the test cannot establish that the graph understood the ambiguity.
+The sample is now a regression set. No project ran and no deployment or network use was verified.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

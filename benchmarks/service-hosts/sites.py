@@ -78,21 +78,31 @@ def test_evidence_scoring():
                     None) == ("exact", "unanswered", True, True, True)
 
 
-def candidate(tmp_path, number):
+def site_snapshot(tmp_path, number, case):
     from daodan.core import address_sites
 
-    case = CASES[number - 1]
     project = tmp_path / "input"
     source = project / case["path"]
     source.parent.mkdir(parents=True)
-    source.write_text(read_source(number, case), encoding="utf-8", newline="")
+    data = read_source(number, case).encode("utf-8")
+    if "blob" in case:
+        # Compare the exact Git object supplied by GitHub, before any line-ending conversion.
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data, usedforsecurity=False).hexdigest()
+        if blob != case["blob"]:
+            pytest.fail(f"unexpected source revision at site {number}", pytrace=False)
+    source.write_bytes(data)
 
     manifest = tmp_path / "out/manifest.sqlite"
     snapshot.read_project(project, manifest)
     digest = premap.write(manifest)["binding"]["inventory_digest"]
     result = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
     assert "failed" not in result["find_entry_points"]
-    record = address_sites.for_inventory(manifest, digest)
+    return manifest, address_sites.for_inventory(manifest, digest)
+
+
+def candidate(tmp_path, number):
+    case = CASES[number - 1]
+    manifest, record = site_snapshot(tmp_path, number, case)
     matches = [site for site in record["sites"]
                if site["file"] == case["path"] and site["line"] <= case["line"] <= site["end_line"]]
     hit = bool(matches)
@@ -156,15 +166,14 @@ def test_caller_scoring():
     assert caller_scores(case, calls + [swapped[0], ("other.py", 10, "a.example")]) == (2, [], [10], 1)
 
 
-def compare_callers(number, links, row):
-    """Measure conditional answers separately from the site's unconditional host."""
+def traced_callers(links, row):
+    """Keep predictions separate from labels and require the trace to preserve each call."""
     from daodan.core import flows
 
     def answers(items, caller):
         return {(item["caller"]["file"], item["caller"]["line"], item["host"]) for item in items
                 if item.get("host") and item.get("caller", {}).get("function") == caller}
 
-    case = CASES[number - 1]
     callers = {arg["caller"]["function"] for arg in row.get("arguments", ())}
     found = set()
     for caller in sorted(callers):
@@ -174,6 +183,13 @@ def compare_callers(number, links, row):
         if reached != answers(row["arguments"], caller):
             pytest.fail("trace disagrees with caller evidence", pytrace=False)
         found.update(reached)
+    return callers, found
+
+
+def compare_callers(number, links, row):
+    """Measure conditional answers separately from the site's unconditional host."""
+    case = CASES[number - 1]
+    callers, found = traced_callers(links, row)
     hosts = {host for _, _, host in found}
     if "caller_lines" in case:
         exact, missing, wrong, extra = caller_scores(case, found)
