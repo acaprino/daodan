@@ -1015,6 +1015,26 @@ def test_the_real_tool_finds_the_technology_of_every_file_its_rules_name(real_st
     assert not [gap for gap in answer["gaps"] if gap["kind"] == "evidence_outside_snapshot"]
 
 
+def test_the_real_tool_declares_a_file_beside_a_folder_of_the_same_rule(real_stack, tmp_path):
+    """The loss of a Terraform project outside Git: `.terraform/` comes before `main.tf` in the listing, and its name alone
+    is a mention. Every rule of the release that names a folder, with each file it names and each extension beside it."""
+    files, wanted = {}, {}
+    for rule in stack_analyser.catalogue():
+        named = rule["files"] if isinstance(rule.get("files"), list) else []
+        beside = [(name, "file") for name in named if not name.endswith("/") and f"{name}/" not in named]
+        beside += [(f"orders{suffix}", "extension") for suffix in rule.get("extensions") or ()]
+        for folder in (name for name in named if name.endswith("/")):
+            for number, (name, sign) in enumerate(beside):
+                home = "" if rule["tech"] == "sourcehut" else f"{rule['tech']}.{number}/"  # read at the root alone
+                files |= {f"{home}{folder}notes": "shop\n", f"{home}{name}": "\n"}
+                wanted[f"{home}{name}"] = rule["tech"], sign
+    assert {"terraform", "vercel", "nango", "circleci"} <= {tech for tech, _ in wanted.values()}
+    answer = recognized(tmp_path, files)
+    signs = {(found["id"], sign["sign"], sign["path"]) for found in answer["found"] for sign in found["signs"]
+             if sign["strength"] == "declared"}
+    assert sorted(rel for rel, (tech, sign) in wanted.items() if (tech, sign, rel) not in signs) == []
+
+
 def test_the_real_tool_finds_the_technology_of_every_file_name_expression(real_stack, tmp_path):
     """One file per file-name expression of the release, where the expression reads its folders: a declared sign on it."""
     wanted = {}

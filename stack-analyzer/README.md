@@ -315,8 +315,9 @@ for a repository with an unusually large lockfile.
 - **Shared directories.** When one directory holds a single manifest, the technologies and endpoint mentions
   found there belong to that module. When it holds several, for example `package.json` next to `Cargo.toml`,
   they stay on the parent, because nothing in the directory says which module owns them.
-- **Files.** Rules match regular files and, where a rule names one, directories. A symbolic link never counts
-  as evidence, and neither does a directory whose name looks like a file extension.
+- **Files.** Rules match regular files and, where a rule names one, directories. A directory is the evidence only
+  when the rule matches no file beside it: `main.tf`, or any `.tf` file, comes before `.terraform/` in the same folder.
+  A symbolic link never counts as evidence, and neither does a directory whose name looks like a file extension.
 
 ## Output
 

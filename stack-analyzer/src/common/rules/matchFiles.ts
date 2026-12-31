@@ -20,16 +20,23 @@ export function matchFiles({
   matchFullPath?: boolean;
   basePath?: string;
 }): [Rule, string, string] | false {
+  let folder: [Rule, string, string] | false = false;
   for (const file of files) {
     const name = matchFullPath
       ? portablePath(basePath ? path.relative(basePath, file.fp) : file.fp)
       : file.name;
-    if (matches.includes(file.type === 'dir' ? name + '/' : name)) {
-      return [listIndexed[key], matchFullPath ? file.fp : file.name, file.fp];
-    }
+    if (!matches.includes(file.type === 'dir' ? name + '/' : name)) continue;
+    const found: [Rule, string, string] = [
+      listIndexed[key],
+      matchFullPath ? file.fp : file.name,
+      file.fp,
+    ];
+    // A listing gives `.terraform/` before `main.tf`: a folder answers only when no file does.
+    if (file.type === 'file') return found;
+    folder ||= found;
   }
 
-  return false;
+  return folder;
 }
 
 export function matchFilesRegex({

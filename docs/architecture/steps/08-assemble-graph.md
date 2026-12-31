@@ -63,6 +63,10 @@ are declared, their service and value must also agree. Each matching `source` gi
 unit and optional profile. The trace keeps the checked host and exact catalog matches.
 The deployment remains conditional. Nothing here proves that a profile ran.
 
+**Example.** The shop's help text says `Read https://docs.example.org/start. Or ask @shop`. The flow shows the host
+`docs.example.org`. A string with two addresses gives two rows at the same position, each with its own host and grade.
+Two pages of the same site in one string give one row, because a row holds the host and not the page.
+
 [`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
 [Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
 `flow-links.json` v5 keeps a separate `addresses` list. A row holds the site, the unique enclosing function

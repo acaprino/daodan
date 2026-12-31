@@ -269,6 +269,15 @@ Recognition and output are those of `.33`.
 | The release alone and the release on Daodan's copy, on the controlled fixture | The copy loses two of the signs' files, both left out on purpose: `docs/Dockerfile.dev` and `.other/Dockerfile.dev` | [Inventory run](https://github.com/acaprino/daodan/actions/runs/52862350701). Repeat with `-f inventory=true` |
 | The same comparison on the 254 pinned projects | Of 85,693 signs and declarations, none is lost because the register lacks the kind of file. 2,984 are left out on purpose, 314 lie in folders the walk does not enter or without a collected file | [Corpus run](https://github.com/acaprino/daodan/actions/runs/52863539251), [`flame` again](https://github.com/acaprino/daodan/actions/runs/52866272209) and [its reading](../benchmarks/stack-coverage/README.md#what-daodans-copy-loses). Repeat with `-f folders=all` |
 
+**A rule's file before its folder · 31 December 2026 · Daodan `da511f95` · release `1.27.6-daodan.35`, Node
+`22.23.4`.** A rule can name a folder and a file, as Terraform's does with `.terraform/` and `main.tf`. For each
+directory it lists, the release gives one of the two. When both are there, it is now the file.
+
+| Operation | Result | Evidence |
+| --- | --- | --- |
+| Declare a technology on a file that stands beside a folder of the same rule | All 10 pairs of the six rules whose file and folder can stand side by side (CircleCI, Jenkins, Nango, SourceHut, Terraform, Vercel) give a declared sign on the file. With `.34` nine gave only the folder, which is a mention | **Test with the release**: `test_the_real_tool_declares_a_file_beside_a_folder_of_the_same_rule` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), in the [inventory run](https://github.com/acaprino/daodan/actions/runs/52921745609). Repeat with `gh workflow run stack-analyzer.yml --ref develop -f inventory=true` |
+| Report a folder without such a file beside it | Unchanged: one sign on the folder | **Package test**: `matchAllFiles.test.ts`, in the [package run](https://github.com/acaprino/daodan/actions/runs/52921277884) with Node `22.22.0` |
+
 The scanner still emits the existing ecosystems, names, versions and declaration paths. Step 9 consumes
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
 IDs, credential types, advisory sources, licences or coverage mappings changed.

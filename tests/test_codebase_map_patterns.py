@@ -19,6 +19,7 @@ FORMATS_ALLOWED = {
     "catalog.py": 1, "detection.py": 2, "register.py": 1, "rules/header.py": 2, "rules/sql_rowtype.py": 1,
 }
 ALLOWED = {
+    "address_sites.py": 2,  # an address and its port inside the text of a string: no grammar has them
     "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
     "comment_rewriter.py": 39, "container.py": 7, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 1, "dynamic/dotnet.py": 6,
