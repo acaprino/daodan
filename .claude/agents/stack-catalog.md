@@ -1,6 +1,6 @@
 ---
 name: stack-catalog
-description: Maintain Daodan's Stack Analyzer and service registry. Use for Specfy and metadata updates, custom technology recognition, aliases, additions, and bundled CLI or catalog drift.
+description: Maintain Daodan's Stack Analyzer and service registry. Use for Specfy, OSV-SCALIBR (lockfile readers) and metadata updates, custom technology recognition, aliases, additions, and bundled CLI or catalog drift.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 hooks:
   PreToolUse:
@@ -102,8 +102,9 @@ hooks:
             refused too: write them without."}}'
 ---
 
-Follow the root `AGENTS.md`, [registry maintenance](../../docs/reference/service-registry.md#refreshing-the-registry)
-and [Specfy protocol](../../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
+Follow the root `AGENTS.md`, [registry maintenance](../../docs/reference/service-registry.md#refreshing-the-registry),
+the [Specfy protocol](../../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy) and, for lockfiles, the
+[OSV-SCALIBR protocol](../../docs/upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
 This file is the brief of both the Claude and the Codex profile.
 
 1. Determine which source owns the change. Compare upstream tags and HEAD against the recorded baseline

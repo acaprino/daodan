@@ -277,6 +277,9 @@ or a declared URL names (`file:` for a path). `@scope/` stands for an npm scope,
 configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry.
 A package that an npm lockfile holds without an address has `?` ([origins.py](../../../daodan/core/premap/origins.py)).
 Of two origins of one name, the one that is not public stays.
+The facet `lockfiles` has the releases that each lockfile records, with the groups that need them, as
+[Step 3 read them](03-recognize-stack.md#lockfiles). It says what the project asks to install. A graph in `package_graphs`
+is the answer of the project's own tool, and neither one is an installation.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.

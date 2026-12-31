@@ -49,13 +49,13 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 | Build units and workspaces | Readers that read manifests on the host and run nothing; model sources, the build tool's own command, run only in the container (`go list`, `cargo metadata`, `npm query`, a Gradle init script, `mvn help:effective-pom`, the CMake file API and the others of [step 4](../architecture/steps/04-find-modules.md)). Without a container a model source is `model_not_run`, never a run on the host | `daodan/core/premap/`, `daodan/core/build_units.py`, `daodan/core/container_runner.py` |
 | Configuration for the indexers | `tsc --showConfig`, in the container | `daodan/core/premap/tsc.py` |
 | Toolchain versions | Renovate's local extraction reads what the files declare; mise installs it in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/mise.py` |
-| Dependencies | Step 4 keeps the original requirements and each available native graph. Step 5 resolves the build inputs and records references to external packages. | `daodan/core/premap/`, `daodan/core/preparation/`, `daodan/core/code_graph.py` |
+| Dependencies | Step 3 reads the releases of the lockfiles with OSV-SCALIBR's readers ([ADR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)). Step 4 keeps the original requirements and each available native graph. Step 5 resolves the build inputs and records references to external packages. | `stack-analyzer/scalibr/`, `daodan/core/premap/`, `daodan/core/preparation/`, `daodan/core/code_graph.py` |
 | Frameworks and services | Daodan's internal stack recognizer in step 3 ([ADR](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)) | `stack-analyzer/`, `daodan/core/stack_analyser.py` |
 | Git submodules | `.gitmodules`, read as a file; a submodule whose folder is missing or empty is a `submodule_absent` gap | `daodan/core/premap/gitmodules.py` |
 
 Of the tools surveyed in section 2, Daodan uses Renovate, mise, the native model commands, `tsc --showConfig`,
-Linguist's data and stack-analyser. It does not use Trivy, Syft, component-detection, ORT, a BSP server, go-enry,
-OSV-SCALIBR, deptry or dependency-cruiser.
+Linguist's data, stack-analyser and, since 31 December 2026, the lockfile readers of OSV-SCALIBR. It does not use Trivy,
+Syft, component-detection, ORT, a BSP server, go-enry, deptry or dependency-cruiser.
 
 ### 1.2 Versions declared by the project: what Daodan honours
 

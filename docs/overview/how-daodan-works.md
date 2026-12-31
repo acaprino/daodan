@@ -229,14 +229,14 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
   nothing of the project.
 - **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`stack-analyzer/`](../../stack-analyzer/README.md),
   `daodan/data/service-registry.json`).
-- **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), and `tools`, the build
-  tools.
+- **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), `tools`, the build
+  tools, and `lockfiles`, the exact releases that the lockfiles record.
 - **On failure:** records the gap `checker_failed` and goes on; steps 4 and 6 then run every source.
 
 | Substep | What it does |
 |---|---|
 | **3.1 · Check freshness** | Reuses a verified `stack.json` for the same inventory, registry, recognizer version and archive hash. |
-| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. |
+| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. It reads the lockfiles too, with [OSV-SCALIBR's readers](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md): each release, and whether production or only development needs it. |
 | **3.3 · Scan service hosts** | Looks in the syntax trees, and in JSON and YAML values, for the hosts of known external services and records them as `mentioned`, never `declared`. |
 | **3.4 · Name and save** | Maps each id through the service registry (name, category, type, site, mark; the ids of category `tool` are the `tools`) and writes `stack.json`. |
 
@@ -244,6 +244,7 @@ In `shop/`:
 - Declared: `pnpm`, `nodejs`, `typescript`, `nextjs`, `react`, `uv`, `python`, `fastapi`, `sqlalchemy`, `pytest`,
   `docker`.
 - Declared service: `postgresql`, from `docker-compose.yml`.
+- Releases: those of `pnpm-lock.yaml` and `api/uv.lock`, before anything is installed.
 
 ---
 
@@ -449,7 +450,7 @@ In `shop/`:
 
 ## Step 9 of 9 · `check_dependencies` · dependency security
 
-Daodan checks the releases selected in the build model, npm lockfiles and installed packages recorded by Kiri
+Daodan checks the releases selected in the build model, the lockfiles and installed packages recorded by Kiri
 or the Python indexer. The check also uses external packages identified at indexed reference sites.
 A test run is optional. For example, if Kiri recorded `lib-ciao@20.1.7` and `latest`
 now points to `20.1.8`, the report still checks the installed `20.1.7`. A declaration such as `^20.1.0` alone

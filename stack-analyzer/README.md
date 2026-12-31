@@ -17,10 +17,12 @@ with Daodan's own Node.js runtime in a temporary working directory outside the a
 
 The recognizer reports what each manifest **declares**. For example, `^3.2.0` is a request that several releases
 can satisfy. Daodan records the release a resolver selected and the release observed in an installation separately.
+The exact releases of the [lockfiles](#lockfiles) come from [OSV-SCALIBR](https://github.com/google/osv-scalibr)'s readers.
 The shared [version engine](../daodan/core/versions.py) interprets constraints and compares releases by ecosystem.
 
 For changes, see [Contributing](./CONTRIBUTING.md) and
-[Updating the stack recognizer from Specfy](../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
+[Updating the stack recognizer from Specfy](../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy) or
+[the lockfile readers from OSV-SCALIBR](../docs/upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
 
 ## Python UI toolkits, frameworks and component libraries
 
@@ -97,7 +99,7 @@ own declaration and its line from the TOML grammar. An inherited package is name
 table (the one `package.workspace` names, or the nearest ancestor); where that table is out of reach it keeps its key
 as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
 `composer-*-api`) are not declared, as Composer installs none of them. Flattening keeps the original manifest paths.
-Lockfile pins stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
+The lockfile pins that this module's own readers know stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools
 
@@ -141,6 +143,25 @@ Optional root `hostHints` contains only `{tech, host, path, line, basis}`. A sim
 interpolation can suggest a single catalogue pair through the fixed DNS suffix (`domain`) or the existing
 environment rules (`variable`). The identifier and the rest of the URL stay local. The host is a possible
 completion only. It never enters `mentions`, technologies or evidence.
+
+### Lockfiles
+
+`--evidence-only` also writes `lockfiles` on the root, one row for each lockfile the scan meets:
+
+```json
+{ "path": "pnpm-lock.yaml", "type": "npm", "packages": [["express", "4.21.2", "prod"], ["vitest", "3.2.4", "dev"]], "ignored": 1 }
+```
+
+Each package has its name, its version and the groups that need it, when the format says them. `type` is the one of a
+[package URL](https://github.com/package-url/purl-spec). `ignored` counts the entries that are no release of a public
+registry: a Git repository, a folder, an address or a private registry. A file that cannot be read whole has a `reason`:
+`invalid`, `unreadable`, `too-large` (over 4 MiB, or after the first 100,000 packages of a scan) or `parser`.
+
+The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0), compiled to WebAssembly from
+[`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go
+modules in them are in `scalibr/LICENSES.txt` of the package. The lockfiles of npm 7 and later have no row: Daodan reads
+them where it needs the place of each package too. See the
+[formats and limits](../docs/upstream-gaps.md#lockfile-readers).
 
 ### Choosing which folders are skipped
 

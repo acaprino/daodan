@@ -235,8 +235,8 @@ needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **30 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.34`](../stack-analyzer/package.json)
+Checked in this repository on **31 December 2026**. Daodan maintains
+[`stack-analyzer-daodan` version `1.27.6-daodan.36`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
@@ -273,6 +273,55 @@ The scanner still emits the existing ecosystems, names, versions and declaration
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
 IDs, credential types, advisory sources, licences or coverage mappings changed.
 
+### Lockfile readers
+
+**Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
+the dependency check compares it with the advisories of PyPI. The map still says that nothing was installed.
+
+**Read the releases of a lockfile · 31 December 2026 · release `1.27.6-daodan.36`, Node `22.23.4`, OSV-SCALIBR
+[`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
+gives the name and the version of each package that comes from a registry, with the groups the file writes. A test holds
+one written sample of each file. The release of the package manager that wrote a project's file is **unverified**, and so
+is a format version that the table does not name.
+
+| Lockfile | Format in the sample | Groups it gives | Known limits |
+| --- | --- | --- | --- |
+| `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | [Daodan's own reader](../daodan/core/premap/npm_lock.py) reads formats 2 and 3 |
+| `pnpm-lock.yaml` | 9.0 | `prod`, `dev` | An optional package comes out as `prod` |
+| `yarn.lock` | 1 and 8 (Yarn 4) | None | The registry of a package is not said |
+| `bun.lock` | 1 | None | `bun.lockb` is not read |
+| `uv.lock` | 1 | None | The project is a package of the file. The check knows it for a local one |
+| `poetry.lock` | With `groups`, as Poetry 2 writes it | `prod`, `optional`, or the name of the group | A file of Poetry 1 says only `optional` |
+| `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
+| `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | |
+| `pylock.toml`, `pylock.*.toml` | 1.0 | None | |
+| `Cargo.lock` | With `source` | None | |
+| `Gemfile.lock`, `gems.locked` | Bundler's text | None | A gem of a local folder is listed too |
+| `composer.lock` | `packages` and `packages-dev` | `prod`, `dev` | |
+| `pubspec.lock` | `packages` | `dev`, for the direct ones | A package of the SDK or of a folder is listed too |
+| `mix.lock`, `rebar.lock` | Elixir's map, Rebar's `1.2.0` | None | |
+| `Package.resolved` | 3 | None | Format 1 gives nothing. The names are addresses, while `Package.swift` gives identities |
+| `Podfile.lock` | `PODS` | None | A pod of a local folder is listed too |
+| `packages.config`, `packages.lock.json`, `paket.lock` | `packages.lock.json` 1 | None | |
+| `gradle.lockfile`, `buildscript-gradle.lockfile` | Gradle's text | None | The file names the configurations, SCALIBR does not pass them on |
+| `cabal.project.freeze`, `stack.yaml.lock` | Text, YAML | None | |
+| `renv.lock` | `Packages` | None | Only the packages of CRAN |
+| `Manifest.toml` | 2.0 | None | |
+| `conan.lock` | 0.5 | `requires`, `build-requires`, `python-requires` | |
+
+**Evidence.** **Reader test**: `reads $name as $type` in
+[`lockfiles.test.ts`](../stack-analyzer/src/lockfiles.test.ts) has a sample for each file name, and
+[`test_real_lockfiles_answer_the_requests_and_say_what_needs_each_release`](../tests/test_stack_package_declarations.py)
+follows npm, uv and Cargo from the shipped release to the dependency check. Repeat the first with
+`gh workflow run stack-analyzer.yml --ref develop` ([run](https://github.com/acaprino/daodan/actions/runs/52939934788)),
+the second in a cloud session with `DAODAN_STACK_ANALYSER`. Next check: with the [monthly review](#updating-the-lockfile-readers-from-osv-scalibr).
+
+**Time and size.** A file over 4 MiB is a gap (`too-large`). SCALIBR looks for the line of each package from the top of
+the file for npm format 1, Bun and Composer, so the time grows with the square of the packages: 2.07 MiB of npm format 1
+took 7 s and 1.75 MiB of `bun.lock` 12 s. The same runs gave 1.3 s for 4 MiB of `Cargo.lock` and 0.05 s for the 300
+packages of this repository's own viewer. The memory of the module stayed between 31 and 108 MiB. A file nested 100,000
+deep ends the module in less than 7 s. Its gap says `parser`, and the next lockfile gets a new module.
+
 ## Register of forks and gaps
 
 One row for each difference between the official tool and what Daodan runs. Every row is checked again at each release
@@ -288,6 +337,13 @@ of the tool and at least once a month; whoever checks updates the date.
 | Specfy stack-analyser 1.27.6 | The CLI has no host projection with source locations | The [host reader](../stack-analyzer/src/rules/spec/hosts/) reports parsed HTTP(S) sites, isolated dynamic candidates with unique catalogue matches and bounded reasons. Daodan verifies the catalogue pair, inventory and line. See the [replay](../benchmarks/service-hosts/README.md) | [Specfy CLI](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/cli.ts) | 13 December 2026 | Upstream provides equivalent structured offline sites without exposing URLs |
 | Specfy stack-analyser 1.27.6 | The Browserbase and Firecrawl rules declare their npm SDKs (`@browserbasehq/sdk`, `@mendable/firecrawl-js`) as Composer packages. A `package.json` that names them recognizes neither product, and a Composer name has no `@` scope ([schema](https://getcomposer.org/doc/04-schema.md#name)) | The fork declares both as npm packages ([Browserbase](../stack-analyzer/src/rules/automation/browerbase.ts), [Firecrawl](../stack-analyzer/src/rules/automation/firecrawl.ts)), with [identity cases](../stack-analyzer/src/rules/packageIdentities.test.ts) and a [quality test](../stack-analyzer/src/rules/quality.test.ts) that refuses a scoped name under php. The shipped CLI 1.27.6-daodan.18 keeps the php entries until the next archive, its version and its pins (steps 2 to 4 below). The identity, quality and snapshot tests, whose snapshots were edited by hand, await the Stack Analyzer workflow's first Vitest run, whose link goes here; its packed CLI comparison fails until that archive | No issue or PR of ours; `main` holds the same entries ([Browserbase](https://github.com/specfy/stack-analyser/blob/main/src/rules/automation/browerbase.ts)) | 18 December 2026 | An upstream release declares both SDKs as npm packages |
 | Specfy stack-analyser 1.27.6 | Three Composer entries name no Composer package: `qdrant-ruby` is Qdrant's Ruby gem ([RubyGems](https://rubygems.org/gems/qdrant-ruby)), `DataDomeServiceProvider` the Laravel class that `datadome/fraud-sdk-laravel`, declared beside it, ships ([README](https://github.com/DataDome/fraud-sdk-laravel-package#readme)), and `prestashop_plausible` no package. A Gemfile that names `qdrant-ruby` recognizes no Qdrant; Composer warns on a name in `require` without a vendor and a slash ([`hasPackageNamingError`](https://github.com/composer/composer/blob/2.11.4/src/Composer/Package/Loader/ValidatingArrayLoader.php)), and Packagist holds none of the three | The fork declares `qdrant-ruby` as a gem and drops the other two ([Qdrant](../stack-analyzer/src/rules/db/qdrant.ts), [DataDome](../stack-analyzer/src/rules/security/datadome.ts), [Plausible](../stack-analyzer/src/rules/analytics/plausible.ts)), with an [identity case and a wrong sign](../stack-analyzer/src/rules/packageIdentities.test.ts) and a [quality test](../stack-analyzer/src/rules/quality.test.ts) that refuses a php name that is neither vendor/package nor a platform package, by Composer's own patterns. The shipped CLI 1.27.6-daodan.18 keeps the three entries until the next archive (steps 2 to 4 below). These tests and the php and Ruby snapshots, edited by hand, await the Stack Analyzer workflow's first Vitest run, whose link goes here | No issue or PR of ours; `main` holds the same entries ([Qdrant](https://github.com/specfy/stack-analyser/blob/main/src/rules/db/qdrant.ts)) | 18 December 2026 | An upstream release declares `qdrant-ruby` as a gem and drops the other two |
+| OSV-SCALIBR v0.5.4 | The reader of `pnpm-lock.yaml` 9 does not say which packages only development needs: format 9 has no `dev` field, and the walk over its graph is only on `main` | Daodan builds commit [`51620443f66a`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go) ([`go.mod`](../stack-analyzer/scalibr/go.mod)) | `collectDevOnlyPackages` in that file | 31 December 2026: v0.5.4 is the latest release | A release contains `collectDevOnlyPackages`: `go.mod` moves to it |
+| OSV-SCALIBR `51620443f66a` | A package of `pdm.lock` that production and development share is given as a development one, and any group but `default` and `dev` as `optional` | [`main.go`](../stack-analyzer/scalibr/main.go) reads the groups beside it: `prod` for `default`, `dev`, and nothing for the others | [`pdmlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/pdmlock/pdmlock.go), an issue to open with the owner's go-ahead | 31 December 2026 | The reader keeps `default` beside `dev` and the name of the other groups |
+| OSV-SCALIBR `51620443f66a` | The extras of the last package of `uv.lock` are given as groups of the project | `main.go` drops the groups of `uv.lock`. The direct ones come from `pyproject.toml` | [`uvlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/uvlock/uvlock.go) | 31 December 2026 | The groups come from the project's own package |
+| OSV-SCALIBR `51620443f66a` | The registry of a `Cargo.lock` package is not passed on, so a private crate looks like one of crates.io | `main.go` reads `source` beside it and counts the package as no public release | [`cargolock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/rust/cargolock/cargolock.go) | 31 December 2026 | The package carries its registry |
+| OSV-SCALIBR `51620443f66a` | The place of a package is not passed on: pnpm's tarballs of an address and Yarn 1's `file:` packages, the gems, pods and Dart packages of a local folder look like releases of the registry | The npm and Python origins that the [manifests declare](../daodan/core/premap/stack_packages.py) correct theirs. The others are in ecosystems without advisories, where they raise no false alert | The readers of each format | 31 December 2026 | The packages carry their source |
+| OSV-SCALIBR `51620443f66a` | Yarn, Bun, uv, Cargo, Bundler, NuGet, Gradle and others get no group, and an optional package of pnpm looks like one of production | A direct package takes its section from the manifest. A transitive one keeps no `scope`, or `unknown` beside the others, until a graph of the container relates it | The readers of each format | 31 December 2026 | The readers walk the graph that these files hold, as pnpm's does |
+| OSV-SCALIBR `51620443f66a` | Built for a browser or Node (`GOOS=js`), `github.com/diskfs/go-diskfs`, which every reader brings in, does not compile | [`build.sh`](../stack-analyzer/scalibr/build.sh) builds for WASI (`GOOS=wasip1`), which Node runs with `node:wasi` | The readers' shared packages | 31 December 2026 | Not needed while WASI works |
 | [scip-clang v0.4.1](#scip-clang) | Symbols declared in an `extern "C"` block | Declared gap (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544); PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) by a third party, open, with a comment of ours | 9 December 2026: not merged, absent from v0.4.3 | A release contains #548 |
 | Valgrind 3.22.0 | Callgrind skips the linkage stubs of the section `.plt` alone (`--skip-plt`). Those of `.plt.sec`, where GCC puts them on Ubuntu, are for it functions with no object and an address for a name, so a call to a shared library's function is written as two | The reader gives the call to the function the stub jumps to (`_through` in `daodan/core/dynamic/callgrind_sites.py`, [rule](../benchmarks/recording-time/README.md#calls-through-a-linkage-table)). It needs the name of the dynamic linker's resolver, from Ubuntu's `libc6-dbg` (`LOADER` in `daodan/core/dynamic/callgrind.py`). Declared limit: where a package of the project's CI brings another C library without its symbols, the calls bound as the program runs have no function, and the gap `recorder_messages` counts them | A [patch of 2021](https://sourceforge.net/p/valgrind/mailman/message/37257615/) on the developers' list, not merged. No report found in [KDE's tracker](https://bugs.kde.org/buglist.cgi?product=valgrind&quicksearch=plt.sec) | 26 December 2026: `coregrind/m_debuginfo/readelf.c` of the development branch names no `.plt.sec` | A release skips the stubs of `.plt.sec` as those of `.plt` |
 | scip-clang v0.4.1 | The kind of a symbol: `SymbolInformation.kind` is always 0 | Worked around: the kind is read from the suffix of the SCIP descriptor (`code_graph.node_kind`), and a type defined only in C files is a value (`classify` in `daodan/core/indexers/clang.py`). A C++ `typedef` used in a cast stays callable | No issue and no PR found (searches "kind SymbolInformation", "symbol kind", "UnspecifiedKind"); no issue of ours opened | 9 December 2026: on `main` neither `indexer/Indexer.cc` nor `SymbolFormatter.cc` writes the `kind`; the latest release is v0.4.3 | A release writes the `kind`: Daodan reads that |
@@ -418,6 +474,36 @@ The separate repository and its releases were removed on 15 December 2026.
 [Daodan v0.0.1](https://github.com/acaprino/daodan/blob/v0.0.1/daodan/core/stack_analyser.py) and
 [v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py) can no longer download
 the recognizer on first use. For a fresh installation, use a Daodan build that includes `daodan/data/stack-analyzer.tgz`.
+
+## Updating the lockfile readers from OSV-SCALIBR
+
+[OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0) is the second source of Stack Analyzer. Daodan compiles
+26 of its readers without changing them: the [Go module](../stack-analyzer/scalibr/go.mod) pins the revision, and
+[`main.go`](../stack-analyzer/scalibr/main.go) names the readers and corrects the cases of the register above.
+
+**Last upstream review, 31 December 2026.** The latest release was
+[v0.5.4](https://github.com/google/osv-scalibr/releases/tag/v0.5.4) (`249c1139e7460666f74ef942ced01eb9d522f382`). Daodan
+is on `main` at `51620443f66a4a5d7fba18d97c7e513e10586fec`, for the pnpm reader. It moves to the first release that has
+`collectDevOnlyPackages`, and from then on follows releases only.
+
+1. **Compare the releases and `main`** at each [new release](https://github.com/google/osv-scalibr/releases) and at least
+   monthly, from the last reviewed commit. In `extractor/filesystem/language/` look for new lockfile readers, new groups
+   and the cases of the register above. Record the date, the tag, the commit of `main` and what was taken or skipped here.
+
+   ```sh
+   git log --oneline <last reviewed commit>..FETCH_HEAD -- extractor/filesystem/language
+   ```
+2. **Take the revision.** Change it in `go.mod` and `go.sum` (`go get github.com/google/osv-scalibr@<tag>`, then
+   `go mod tidy`). For a new reader add its constructor to `main.go`, its file name to
+   [`lockfiles.ts`](../stack-analyzer/src/lockfiles.ts) and a sample to its test, which fails for a name without one. A new
+   type of package needs its namespace in [`ecosystems.py`](../daodan/core/ecosystems.py) and its row in the
+   [coverage plan](plans/copertura-dipendenze.md). Drop a correction from `main.go` when its test passes without it.
+3. **Check the licences.** [`build.sh`](../stack-analyzer/scalibr/build.sh) fails for a linked Go module without a licence
+   and writes all of them in `LICENSES.txt`, which the archive ships. Read the ones that are new: only permissive licences
+   enter.
+4. **Build, ship and verify** with steps 3 to 5 of the [protocol above](#updating-the-stack-recognizer-from-specfy): the
+   workflow compiles the readers before the tests and compares the shipped `scalibr/` folder with the one it built. Then
+   update the [table of the readers](#lockfile-readers).
 
 ## Maintaining the Daodan secret catalog
 

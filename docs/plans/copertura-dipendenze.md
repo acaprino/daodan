@@ -1,6 +1,6 @@
 # Roadmap della copertura delle dipendenze
 
-Stato del codice al **27 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
+Stato del codice al **31 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
 
 Questa pagina raccoglie le lacune note per le famiglie considerate. Un gestore assente dalla tabella resta
 da valutare. La copertura effettiva di un progetto si legge nel suo rapporto e dipende anche da piattaforma,
@@ -32,15 +32,15 @@ correzioni corrisponda il port prima di associare un avviso.
 | Ambito | Lettura e modello | Preparazione e build | Indice | Dinamico | Avvisi | Lacuna da chiudere |
 |---|---|---|---|---|---|---|
 | Node.js · npm | Manifesti, lock, workspaces, installato | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione |
-| pnpm · Yarn · Bun | Alcuni dati passano per il modello npm | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play |
-| Python · pip, uv, Poetry, tox, Poe the Poet, Hatch, PDM, Taskipy, Pipenv | Requisiti, grafi e ambienti secondo lo strumento; task e script Poe (`[tool.poe.tasks]`, `poe_tasks.*`), Hatch (`[tool.hatch.envs.*.scripts]`, `hatch.toml`), PDM (`[tool.pdm.scripts]`), Taskipy (`[tool.taskipy.tasks]`) e Pipenv (`Pipfile` `[scripts]`) letti staticamente ed espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, risoluzione nativa di `pdm.lock`/`Pipfile.lock`, ambienti non ripristinati e sorgenti private |
-| Rust · Cargo, cargo-nextest | Metadati e grafo Cargo; profili di `.config/nextest.toml` e suite `cargo nextest run` della CI | Cargo; nextest non si installa | Rust | Callgrind su `cargo test`, anche per le suite di nextest | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
-| Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione e confronto Maven |
+| pnpm · Yarn · Bun | Versioni [dal lockfile](#versioni-lette-dai-lockfile), senza container. Alcuni dati passano per il modello npm | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play. Gruppo delle transitive di Yarn e Bun |
+| Python · pip, uv, Poetry, tox, Poe the Poet, Hatch, PDM, Taskipy, Pipenv | Requisiti, grafi e ambienti secondo lo strumento; versioni [dal lockfile](#versioni-lette-dai-lockfile) di uv, Poetry, PDM, Pipenv e `pylock`; task e script Poe (`[tool.poe.tasks]`, `poe_tasks.*`), Hatch (`[tool.hatch.envs.*.scripts]`, `hatch.toml`), PDM (`[tool.pdm.scripts]`), Taskipy (`[tool.taskipy.tasks]`) e Pipenv (`Pipfile` `[scripts]`) letti staticamente ed espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, ripristino di PDM e Pipenv in Kiri, ambienti non ripristinati e sorgenti private |
+| Rust · Cargo, cargo-nextest | Metadati e grafo Cargo; versioni [da `Cargo.lock`](#versioni-lette-dai-lockfile); profili di `.config/nextest.toml` e suite `cargo nextest run` della CI | Cargo; nextest non si installa | Rust | Callgrind su `cargo test`, anche per le suite di nextest | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
+| Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate; versioni [da `gradle.lockfile`](#versioni-lette-dai-lockfile) | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione e confronto Maven |
 | JVM · Ant e sbt | Modello e comandi | Ant senza ripristino generale, sbt con ripristino | Nessun indice dedicato ai due strumenti | Test JVM compatibili | No | Scala senza osservatore dedicato, classpath e indice incompleti |
 | Clojure CLI · Zig | Modello nativo | Sì | No per questi linguaggi | Avvii/build, senza registratore dedicato | No | Indice, registratore e identità delle dipendenze |
 | Go Modules | Moduli, workspace e sostituzioni | Go | Go | `go test` | No | Grafo selezionato con `replace`, versioni del runtime e avvisi Go |
-| .NET · NuGet | MSBuild: riferimenti anche centralizzati e framework condivisi (`FrameworkReference`, senza versione) | SDK .NET | C# | `dotnet test` per C# | No | Risoluzione per framework e piattaforma, versione dei framework condivisi (quella del runtime scelto da `TargetFramework`), confronto NuGet, copertura F# e VB |
-| C/C++ · CMake, Conan, vcpkg | Grafo Conan o installato vcpkg tramite CMake | Ripristino nel percorso CMake | Clang | CTest e Callgrind | No | Provenienza, revisione e patch di ciascun artefatto, profili e target |
+| .NET · NuGet | MSBuild: riferimenti anche centralizzati e framework condivisi (`FrameworkReference`, senza versione); versioni [dal lockfile](#versioni-lette-dai-lockfile) di NuGet e Paket | SDK .NET | C# | `dotnet test` per C# | No | Risoluzione per framework e piattaforma, versione dei framework condivisi (quella del runtime scelto da `TargetFramework`), confronto NuGet, copertura F# e VB |
+| C/C++ · CMake, Conan, vcpkg | Grafo Conan o installato vcpkg tramite CMake; versioni [da `conan.lock`](#versioni-lette-dai-lockfile) | Ripristino nel percorso CMake | Clang | CTest e Callgrind | No | Provenienza, revisione e patch di ciascun artefatto, profili e target |
 | C/C++ · Meson, Make, Autotools, Bazel | Modelli e comandi di compilazione secondo il tool | Sì, secondo il progetto | Clang, parziale per Bazel | Percorsi supportati da Callgrind | No | Identità delle librerie collegate, vendorizzate o compilate da sorgente |
 
 TypeScript, Angular CLI, Nx, Turborepo e Lerna usano il percorso Node. Vite e Webpack possono passare
@@ -53,11 +53,11 @@ L'esecuzione di un comando da sola non fornisce un indice o una registrazione de
 Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 
 - Per **Python** Daodan legge dipendenze dichiarate, nodi comando statici ed espansione CI degli script per Pipenv
-  (`Pipfile`, con `Pipfile.lock` riconosciuto nello stack), PDM (`[tool.pdm.*]`, rilevando `pdm.lock` nello stack) e
-  Hatch (`[tool.hatch.*]`, `hatch.toml`, incluse le dipendenze `[envs.*.{dependencies,extra-dependencies}]`), oltre a
-  Taskipy (`[tool.taskipy.*]`). Restano da verificare la risoluzione nativa dei lockfile `pdm.lock` e `Pipfile.lock`, il
-  ripristino nativo in Kiri e la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un
-  percorso dedicato per canale, build e piattaforma.
+  (`Pipfile`), PDM (`[tool.pdm.*]`) e Hatch (`[tool.hatch.*]`, `hatch.toml`, incluse le dipendenze
+  `[envs.*.{dependencies,extra-dependencies}]`), oltre a Taskipy (`[tool.taskipy.*]`). Le versioni di `pdm.lock` e
+  `Pipfile.lock` arrivano [dal file](#versioni-lette-dai-lockfile). Restano da verificare il ripristino nativo in Kiri e
+  la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un percorso dedicato per canale,
+  build e piattaforma.
 - **cargo-nextest** è di solito un programma della CI, che lo installa con `taiki-e/install-action`, `cargo binstall` o
   `cargo install`: nessun manifesto lo dichiara. Il file `.config/nextest.toml` lo fa riconoscere nello stack e non dà
   una versione installata, quindi non entra nell'inventario e non riceve avvisi. Un crate `cargo-nextest` scritto in un
@@ -71,6 +71,30 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
   avesse uno.
 - Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
 - **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
+
+### Versioni lette dai lockfile
+
+Dal 31 dicembre 2026 il passo 3 legge dai lockfile la versione esatta di ogni pacchetto, senza container, con i lettori di
+[OSV-SCALIBR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md). File, formati e limiti sono nel
+[registro](../upstream-gaps.md#lockfile-readers).
+
+**Esempio.** Il negozio ha un `Gemfile.lock` con `rack 3.2.3`. L'inventario mostra `rack 3.2.3` con il file da cui viene,
+nello stato «ecosistema senza avvisi», perché nessun archivio di RubyGems è abilitato. Prima mostrava solo la richiesta
+`~> 3.2` del `Gemfile`.
+
+| Criterio | Copertura |
+|---|---|
+| Dipendenze identificabili | Le versioni bloccate, anche transitive, di npm (pnpm, Yarn, Bun, npm 6), PyPI, crates.io, RubyGems, Packagist, Pub, Hex, SwiftPM, CocoaPods, NuGet, Maven (Gradle), Hackage, CRAN, Julia e Conan |
+| Campi e prova | Nome, versione, `scope` e file del lockfile, con lo stato `locked`. Una prova di installazione resta separata |
+| Identità | Già in [`ecosystems.py`](../../daodan/core/ecosystems.py). Aggiunto `cocoapods` |
+| Versioni | [`versions.py`](../../daodan/core/versions.py) confronta npm, PyPI e crates.io. Le altre restano testo |
+| Avvisi | OSV per npm, PyPI e crates.io, come prima. Gli altri ecosistemi sono `unsupported_ecosystem` |
+| Registro e catalogo | Nessun nuovo adattatore. Gli archivi da abilitare sono nell'[ordine di lavoro](#ordine-di-lavoro-proposto) |
+| Test, App e documentazione | [Inventario](../../tests/test_security.py), [dichiarazioni](../../tests/test_stack_package_declarations.py), [App](../../viewer/test/app-security.test.ts), [che cosa copre l'inventario](../architecture/services/security.md#what-the-inventory-covers) |
+
+Lavoro che resta: dare un gruppo alle transitive di Yarn, Bun, uv, Cargo e Bundler dal grafo che i loro lockfile
+contengono, distinguere i pacchetti locali di Bundler, CocoaPods e Pub, e collegare i nomi di `Package.swift` agli
+indirizzi di `Package.resolved`.
 
 ### Identità aggiunte nei [lotti 3–8 di W2](../../benchmarks/stack-coverage/recurring-rest.md)
 
@@ -93,17 +117,17 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 
 | Ambito | Quanto arriva oggi | Prossima prova utile |
 |---|---|---|
-| Ruby · Bundler, RubyGems | `Gemfile`, `*.gemspec`, dichiarazioni | Confrontare `Gemfile.lock` con le gem effettive per gruppo e piattaforma |
-| PHP · Composer | `composer.json`, dichiarazioni e script utente (`composer-scripts`: suite PHPUnit/Pest, avvii `dev`/`serve`/`start` con porta e legame ai passi/servizi CI, separati dagli hook di installazione; passo 7 emette `runner_not_observed` / `start_runner_not_supported`) | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
-| Dart/Flutter · Pub, Melos | `pubspec.yaml`, `melos.yaml`, workspace e SDK dichiarati | Distinguere Pub, SDK, path e Git in un workspace |
-| Swift · SwiftPM e Xcode | `Package.swift` parziale. Il file `project.pbxproj` identifica il progetto Xcode | Correlare `Package.resolved`, repository, revisione e prodotto. Un progetto Xcode da solo non identifica un pacchetto |
-| Apple · CocoaPods, Carthage | [Il passo 1 conserva Podfile e Podfile.lock](../../benchmarks/stack-coverage/recurring-2.md) senza eseguire Ruby. L’inventario dei file non assegna ai singoli pod identità o versioni. Carthage resta senza percorso dedicato | Verificare lock e framework per piattaforma. Prima del confronto degli avvisi per i pod servono identità e PURL, versioni risolte, regole di confronto, fonte con licenza verificata e relativo adattatore |
-| Elixir/Erlang · Mix, Hex | `mix.exs` parziale | Risolvere `mix.lock` e un progetto umbrella. Valutare Rebar3 a parte |
+| Ruby · Bundler, RubyGems | `Gemfile`, `*.gemspec`, dichiarazioni, versioni di `Gemfile.lock` | Confrontare `Gemfile.lock` con le gem effettive per gruppo e piattaforma |
+| PHP · Composer | `composer.json`, dichiarazioni, versioni di `composer.lock` divise tra produzione e sviluppo, e script utente (`composer-scripts`: suite PHPUnit/Pest, avvii `dev`/`serve`/`start` con porta e legame ai passi/servizi CI, separati dagli hook di installazione; passo 7 emette `runner_not_observed` / `start_runner_not_supported`) | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
+| Dart/Flutter · Pub, Melos | `pubspec.yaml`, `melos.yaml`, workspace e SDK dichiarati, versioni di `pubspec.lock` | Distinguere Pub, SDK, path e Git in un workspace |
+| Swift · SwiftPM e Xcode | `Package.swift` parziale, versioni di `Package.resolved` con l'indirizzo del repository come nome. Il file `project.pbxproj` identifica il progetto Xcode | Correlare i nomi di `Package.swift` con gli indirizzi, la revisione e il prodotto. Un progetto Xcode da solo non identifica un pacchetto |
+| Apple · CocoaPods, Carthage | [Il passo 1 conserva Podfile e Podfile.lock](../../benchmarks/stack-coverage/recurring-2.md) senza eseguire Ruby. Ogni pod di `Podfile.lock` ha identità e versione (ecosistema `cocoapods`, `unsupported_ecosystem`). Carthage resta senza percorso dedicato | Verificare lock e framework per piattaforma. Prima del confronto degli avvisi per i pod servono regole di confronto, fonte con licenza verificata e relativo adattatore |
+| Elixir/Erlang · Mix, Hex | `mix.exs` parziale, versioni di `mix.lock` e `rebar.lock` | Confrontare le versioni con quelle installate, anche in un progetto umbrella |
 | Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza JSR, npm o URL |
-| Haskell · Cabal, Stack, Hackage | Rilevamento `*.cabal` e workspace `stack.yaml` | Acquisire il piano effettivo con flag e componenti |
-| Julia · Pkg | `Project.toml`, nomi dichiarati | Legare UUID e release di `Manifest.toml` all'ambiente effettivo |
+| Haskell · Cabal, Stack, Hackage | Rilevamento `*.cabal` e workspace `stack.yaml`, versioni di `cabal.project.freeze` e `stack.yaml.lock` | Acquisire il piano effettivo con flag e componenti |
+| Julia · Pkg | `Project.toml`, nomi dichiarati, versioni di `Manifest.toml` | Legare UUID e release di `Manifest.toml` all'ambiente effettivo |
 | OCaml · Dune, opam | Rilevamento `dune-project`, nessun risolutore opam | Identificare lo switch e i pacchetti risolti |
-| R · CRAN, renv | Nessun percorso dedicato | Collegare `DESCRIPTION`, `renv.lock`, repository e libreria installata |
+| R · CRAN, renv | Versioni dei pacchetti CRAN di `renv.lock` | Collegare `DESCRIPTION`, `renv.lock`, repository e libreria installata |
 | C++ · MSBuild Windows | `*.vcxproj`, `*.vcproj` | Provare una build nativa e il collegamento ai pacchetti per configurazione |
 | GitHub Actions, GitLab CI e SourceHut Builds | Riferimenti, alcuni strumenti e prerequisiti dei job (inclusi `.build.yml` e `.builds/*.yml` su immagini Ubuntu 24.04) | Risolvere tag e revisioni, distinguere azioni e immagini dai pacchetti che installano; su SourceHut con immagini non Ubuntu (`archlinux`, `alpine/*`, `*bsd`) i `packages` non usano APT e restano una lacuna esplicita |
 | Forgejo Actions e Gitea Actions | Le azioni di `uses:`, i servizi, i pacchetti APT e le versioni degli strumenti dei workflow in `.forgejo/workflows/` e `.gitea/workflows/`, come per GitHub Actions. Renovate legge già queste cartelle. Un'azione su un altro host (`https://code.forgejo.org/actions/checkout@v6`) entra nell'inventario con l'host nel nome, una con l'indirizzo di `github.com` con il suo nome breve | L'ecosistema `github-actions` resta `unsupported_ecosystem`. OSV ha la fonte `GitHub Actions` (GHSA, CC-BY-4.0), non abilitata nel catalogo; per le azioni di altri host non è stata trovata una fonte. `versions.py` non conosce lo schema dei tag. Per abilitarla servono il campo `osv` in `ecosystems.py`, il confronto dei tag, l'adattatore del catalogo e l'host nell'identità (PRB-61, T-82). `actions/checkout@v4` in un workflow Forgejo viene da `data.forgejo.org`, e Renovate lo attribuisce a `github.com`. Un host che Renovate non riconosce resta senza versione (`unsupported-url`). Serve l'host di origine nell'identità prima di confrontare le versioni |
@@ -136,7 +160,7 @@ identifica la versione del server.
 
 | Ordine | Lavoro aperto | Criterio di completamento |
 |---|---|---|
-| 1 | Estendere gli avvisi dove esiste già una risoluzione utilizzabile. Partire da Maven, NuGet e Go. In parallelo acquisire lock di RubyGems e Composer | Per ogni ecosistema, verificare identità, confronti col gestore nativo, sorgente degli avvisi, termini di riuso e confini tra release affette e corrette |
+| 1 | Estendere gli avvisi dove esiste già una risoluzione utilizzabile. Partire da Maven, NuGet e Go. RubyGems, Composer, Pub e Hex hanno già le versioni dei lockfile | Per ogni ecosistema, verificare identità, confronti col gestore nativo, sorgente degli avvisi, termini di riuso e confini tra release affette e corrette |
 | 2 | Collegare Conan, vcpkg e pacchetti Ubuntu alle versioni effettive, comprese le dipendenze esterne | Dimostrare con casi reali una correzione della distribuzione a parità di versione originale e distinguere una libreria incorporata da una installata |
 | 3 | Completare i gestori fermi alla lettura. Partire da Bundler e Composer, poi Pub, Mix e SwiftPM | Provare separatamente il ripristino isolato in Kiri, la build, l'indice e una chiamata registrata da un test. Registrare ogni limite residuo |
 | 4 | Estendere immagini e SBOM agli altri sistemi e gestori | Unire solo componenti con identità dimostrabile, mostrare divergenze e componenti esclusi, verificare i casi senza catalogo |

@@ -24,6 +24,7 @@ and to prepare dependencies when the project only supplies pip requirements.
 | --- | --- | --- | --- |
 | 2 `read_code` | Host | An interpreter of the Python the project states, with no packages, to parse a file in a syntax newer than Daodan's interpreter | The file's syntax tree |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `uv` source is enabled |
+| 3 `recognize_stack` | Host | Reads the releases of `uv.lock`. The file does not say which group needs them | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
 | 4 `find_modules` | Host | Reads from `uv.lock` where each package comes from, extras and groups included | `package_origins` |
 | 4 `find_modules` | Container | Exports the lock and prints its tree, offline and without locking again | `units` (`python-project`) with `depends_on` and `registries`, `workspace` (`tool: "uv"`) |
 | 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
@@ -104,8 +105,8 @@ lists the changes before, in a form uv calls experimental, and never how many ar
 
 ## Limits and known gaps
 
-- Step 4 states the local packages, their edges and the registries of the lock. It states no list of third-party
-  packages and no `package_graphs` for a `uv.lock`.
+- Step 4 states the local packages, their edges and the registries of the lock. The third-party releases come from
+  Step 3, without the package that asks for each one: there is no `package_graphs` for a `uv.lock`.
 - The edges between units come from `uv tree` alone: when it fails and the export succeeds, the units have no
   `depends_on`, and the folder carries a `model_failed` gap.
 - A lock that does not match its `pyproject.toml` fails `uv sync --locked`: `restore_failed`.

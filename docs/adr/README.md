@@ -140,6 +140,7 @@ reasons live here.
 | 2026-12-26 | [Record version support by operation](2026-12-26-record-version-support-by-operation.md) | Accepted |
 | 2026-12-30 | [Collect files from one register its consumers declare](2026-12-30-collect-files-from-one-register-its-consumers-declare.md) | Accepted |
 | 2026-12-30 | [Keep folder matches as stack mentions](2026-12-30-keep-folder-matches-as-stack-mentions.md) | Accepted |
+| 2026-12-31 | [Read lockfiles with OSV-SCALIBR's readers inside Stack Analyzer](2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) | Accepted |
 
 ### Build tools
 

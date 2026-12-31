@@ -415,6 +415,7 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     assert list(first) == ["recognize_stack", "find_modules", "find_entry_points", "check_dependencies"]
     assert "security" not in first["find_modules"]
     assert first["check_dependencies"]["findings"] == 1
+    assert first["check_dependencies"]["alerts"][0]["scope"] == ["runtime"]
     path = manifest.with_name("security.json")
     data = json.loads(path.read_text())
     [finding] = data["findings"]

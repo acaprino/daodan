@@ -193,6 +193,36 @@ is separate from a package with the same name. Sites can include a manifest, lin
 and direct or transitive relationship. Displayable versions retain distributor epochs and port revisions.
 An arbitrary version string containing a private URL or local path is withheld.
 
+A lockfile gives releases without a container, in a site of kind `locked`. A request takes its release from the closest
+of these that has one: the environment of its folder, the choice of the project's tool, the graph of its module, and the
+lockfile of its folder or of its workspace, when a single release there satisfies it. The request is then one more site
+of that release, with its `requirement`. A request that nothing answers stays a component of its own.
+
+**Example.** `package.json` asks for `express` `^4.0.0`, and `pnpm-lock.yaml` holds `4.21.2`. The inventory has one row,
+`express 4.21.2`, with two sites: the lockfile, and the line of `package.json` with its request `^4.0.0`. If the lockfile
+held `4.17.0` and `4.21.2`, nobody could tell from the files which one answers. The two releases are checked, and the
+request stays in a row of its own, `uncertain`.
+
+`scope` lists what the sites prove that a component is needed for.
+
+| Value | What proves it |
+|---|---|
+| `runtime` | The dependencies of a manifest, or the group `prod` of a lockfile |
+| `dev` | The development dependencies of a manifest, or a development group |
+| `build` | What the build asks for, such as `[build-dependencies]` or `[build-system]` |
+| `optional` | An extra or an optional dependency |
+| `unknown` | Beside the others: something selects the release without saying who needs it, so production can need it too |
+
+A component has no `scope` when no site says what it is for. Neither the verdict nor the buckets depend on it: an advisory
+on a development package is reported as the others are, with its `scope`.
+
+**Example.** `pdm.lock` puts `requests` in `default` and in `dev`. Its scope is `runtime` and `dev`: a flaw there is a
+flaw in production. `pytest`, only in `dev`, never reaches the customers of the shop.
+
+**Example.** `Cargo.toml` asks for `tempfile` among the `[dev-dependencies]`, and `Cargo.lock` marks no package. The scope
+is `dev` and `unknown`: another crate, one that production uses, can ask for `tempfile` too, and the lockfile does not say
+so. A crate that no `Cargo.toml` names has no `scope`.
+
 The four disjoint buckets in `coverage` sum to `total`.
 
 | Bucket | Meaning |
@@ -330,7 +360,7 @@ release is affected, not that somebody can attack the shop.
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
+| `locked` | The releases of a lockfile, with the group that needs each one. For npm 7 and later, the packages table in npm-shrinkwrap.json or package-lock.json, in that order. For the [other lockfiles](../steps/03-recognize-stack.md#lockfiles), what Step 3 read. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
 **Example.** The `releases` row. The project asks for Node 18.20.4, whose support has ended. The report lists it among

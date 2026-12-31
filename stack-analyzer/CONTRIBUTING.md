@@ -12,6 +12,9 @@ the exact commit that changed the recognizer. Use its `stack-analyzer` artifact 
 `daodan/data/stack-analyzer.tgz` as described in the update guide. The module ships with Daodan and has no
 separate npm release.
 
+The workflow also compiles [`scalibr/`](./scalibr/main.go), a Go program, into `scalibr/readers.wasm.gz`. Git ignores that
+file. Without it the tests of the lockfiles fail with the reason `parser`: take it from the archive of a run's artifact.
+
 ## Add a rule
 
 1. Pick a category in [`src/rules/`](./src/rules) and add a unique ID to
@@ -69,6 +72,10 @@ only when the evidence distinguishes it from the open-source package. The
 IDs supplied indirectly by another rule or reader.
 
 ## Add a manifest or lockfile reader
+
+The exact releases of a lockfile come from [OSV-SCALIBR's readers](../docs/upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
+Add one of them before writing a reader here. The steps below are for what SCALIBR does not read: requests, components
+and services.
 
 1. Check the existing readers in [`src/rules/spec/`](./src/rules/spec) and Daodan's
    [pre-map](../daodan/core/premap). Reuse declarations Daodan already provides through

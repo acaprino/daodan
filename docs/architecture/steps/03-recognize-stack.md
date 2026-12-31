@@ -25,7 +25,7 @@ The [support guide](../../technology-support.md) explains what Daodan can do onc
 |---|---|
 | **Step ID** | `recognize_stack` (`RecognizeStack` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`: the listed files with their `raw_hash` and `language`, the `root`, the header's `excluded` |
-| **Writes** | `stack.json` (`daodan/stack/v3`) beside the snapshot: `found` (technologies with their signs), `tools` (the recognized build tools; `null` when the scanner did not run), `ran` (the sources that ran), `checkers`, `gaps`, `inputs_digest`, `inventory_digest` |
+| **Writes** | `stack.json` (`daodan/stack/v3`) beside the snapshot: `found` (technologies with their signs), `tools` (the recognized build tools; `null` when the scanner did not run), `packages` (the requests of the manifests), `lockfiles` (the releases of the [lockfiles](#lockfiles)), `ran` (the sources that ran), `checkers`, `gaps`, `inputs_digest`, `inventory_digest` |
 | **Executes project code** | Never (`EXECUTES = "no"`): the scanner reads files, on Daodan's pinned Node, outside the project |
 | **Failure policy** | Non-fatal (`WITHOUT`): the analysis goes on without technologies. A scanner failure is a `checker_failed` gap in the record. Only a snapshot store that cannot be read stops the run here |
 | **Freshness** | `stack_recognition.state`: the record's `inputs_digest` covers the inventory digest, the root, the header's `excluded`, the registry, the record's schema and `stack_analyser.VERSION` and `SHA256`. A fresh record needs a matching receipt. Missing contracts, malformed evidence, transient file and parser gaps and checker failures trigger a retry on the next analysis. A failed install waits for a new process |
@@ -64,6 +64,7 @@ The scanner sends declarations with their file and optional line through `--evid
 [shared version engine](../../../daodan/core/versions.py) normalizes library requests and matches them to
 resolver and installation evidence by ecosystem, package, conditions and owning manifest. A declaration
 such as `^3` alone never proves that a release is installed. A conflicting lock entry stays separate.
+The [lockfiles](#lockfiles) give the exact releases.
 
 The [build tool comparison](../../../benchmarks/stack-coverage/build-tools.md) separates four
 new tool identities from the package facts already read. An Xcode project bundle, an MSBuild XML
@@ -107,6 +108,24 @@ without a name, produces a `dependency_unresolved` gap. A lock entry remains ind
 the registry name for the existing npm PURL and OSV lookup and keeps `pretty` as the alias in the
 evidence. The shared [version engine](../../../daodan/core/versions.py) compares the range.
 
+#### Lockfiles
+
+Stack Analyzer reads the releases of 29 lockfile names and of `pylock.*.toml` with
+[OSV-SCALIBR's own readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly.
+For each file `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each `[name, version, group, …]`. `ignored`
+counts the entries that are no release of a public registry: a Git repository, a folder, an address, a private registry.
+
+The groups say who needs a package: `prod`, `dev`, `optional`, or the name the format writes. A package has none where the
+format marks nothing, as `yarn.lock` and `Cargo.lock`. The lockfiles of npm 7 and later stay with Step 4's
+[npm reader](../../../daodan/core/premap/npm_lock.py). The [table of the readers](../../upstream-gaps.md#lockfile-readers)
+has the formats, the groups and the limits of each one.
+
+**Example.** The shop's `poetry.lock` holds `requests 2.32.5` in the groups `main` and `dev`, `pytest 8.4.2` in `dev` and
+`widget` from a Git repository. Daodan writes `requests` with `prod` and `pytest` with `dev`, and counts one entry it left
+out. Nothing was installed, and the map does not say that it was.
+
+#### How a scan runs
+
 1. **Install.** `stack_analyser.cli` verifies the SHA-256 of `daodan/data/stack-analyzer.tgz` and unpacks it
    once into `engines/stack-analyser/<VERSION>-<digest prefix>/` in the shared folder. `stack_analyser.node` installs Daodan's
    pinned Node (`runtime.NODE_VERSION`, checked against `runtime.NODE_SHA256`; nothing is downloaded with less than
@@ -145,6 +164,10 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 4. **Run.** `package/dist/cli.mjs` runs on the pinned Node in a temporary working folder outside every project, with
    the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s). V8 old space has a 1,024 MiB limit.
    The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.
+
+   The readers of the lockfiles run in the same process. Their module gets the name and the text of one file, and no
+   argument, variable, folder or connection. A lockfile over 4 MiB is not read, nor are the ones after the first 100,000
+   releases of a project.
 5. **Signs.** `_signs` keeps each evidence item once and places it on an inventoried file. An `extension` item is
    bound to the first inventoried file with that suffix, in the folder or file the item cites, whose language is the
    suffix's own
@@ -198,6 +221,7 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
+| `lockfile_unreadable` | One lockfile and a reason: `invalid` when SCALIBR refuses it, `parser` when it ends the module, `too-large`, `unreadable`. The releases it gave stay, and the other lockfiles are read |
 
 [Gap kinds](../../reference/gap-kinds.md#recognize_stack) has the example of a scanner that fails after an earlier
 scan worked.
@@ -214,6 +238,8 @@ scan runs the scanner again.
 - [04 · `find_modules`](04-find-modules.md) runs the pre-map sources that `daodan/data/build-tools.json` names only
   for the tools declared (`stack_recognition.named`), then `technologies.ensure` writes `technologies.json`: it merges the
   signs (`technologies.merge`) and gives each module the technologies its files declare.
+- The source `stack-analyser` of Step 4 ([`stack_packages.py`](../../../daodan/core/premap/stack_packages.py)) takes
+  `packages` and `lockfiles` into the pre-map, where [Step 9](09-check-dependencies.md) finds them.
 - [06 · `find_entry_points`](06-find-entry-points.md) chooses the framework readers from `found_ids`
   (`registry_build.READERS`).
 - [07 · `run_and_observe`](07-run-and-observe.md): the `commands` delegated task reads the imports of the
