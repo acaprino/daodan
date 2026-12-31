@@ -1,0 +1,41 @@
+name: SCALIBR probe
+# Temporary: removed before the pull request. It answers one question: do SCALIBR's readers work as WebAssembly?
+on:
+  push:
+    branches: [claude/project-thread-8cy3ji]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: stack-analyzer/scalibr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: stack-analyzer
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: stack-analyzer/scalibr/go.mod
+          cache-dependency-path: stack-analyzer/scalibr/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: stack-analyzer/.nvmrc
+      - run: go version && go mod verify
+      - run: GOOS=js GOARCH=wasm go vet .
+      - name: Build
+        run: |
+          time GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -buildid=" -o /tmp/scalibr.wasm .
+          time CGO_ENABLED=0 go build -trimpath -o /tmp/native .
+          gzip -9nk /tmp/scalibr.wasm
+          ls -l /tmp/scalibr.wasm /tmp/scalibr.wasm.gz
+          sha256sum /tmp/scalibr.wasm
+      - name: What is linked
+        run: GOOS=js GOARCH=wasm go list -deps -f '{{with .Module}}{{.Path}} {{.Version}}{{end}}' . | sort -u
+      - name: Compare
+        run: |
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" /tmp/wasm_exec.cjs
+          node --require /tmp/wasm_exec.cjs probe.mjs /tmp/scalibr.wasm /tmp/native "$(go list -m -f '{{.Dir}}' github.com/google/osv-scalibr)"
