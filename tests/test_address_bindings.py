@@ -194,6 +194,27 @@ def test_hidden_argument_never_survives_the_file_check(tmp_path, monkeypatch):
     assert row["host"] is None and "refund.example" not in json.dumps(row)
 
 
+def test_hidden_variable_cannot_fall_back_to_literal_inference(tmp_path, monkeypatch):
+    from daodan.core import secret_mask
+    from test_address_sites import discover
+    from test_codebase_map_container_runner import manifest_of
+
+    _, manifest = manifest_of(tmp_path, {"shop.py": """name = "canary.example"
+def billed():
+    return f"https://{name}/pay"
+"""})
+    protect = secret_mask.mask_prompt
+
+    def mask(text, name=None):
+        return text.replace("canary.example", "hidden") if name == "shop.py" else protect(text, name)
+
+    monkeypatch.setattr(secret_mask, "mask_prompt", mask)
+    premap.write(manifest)
+    discover(manifest)
+    row, = flows.cached_links(manifest, [])["addresses"]
+    assert row["host"] is None and "canary" not in json.dumps(row)
+
+
 def test_profile_filter_survives_a_saved_flow(tmp_path):
     from contextlib import closing
     from daodan.core import app_view, project_file, project_rows
