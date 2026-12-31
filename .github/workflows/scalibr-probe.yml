@@ -25,17 +25,16 @@ jobs:
         with:
           node-version-file: stack-analyzer/.nvmrc
       - run: go version && go mod verify
-      - run: GOOS=js GOARCH=wasm go vet .
+      - run: GOOS=wasip1 GOARCH=wasm go vet .
       - name: Build
         run: |
-          time GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -buildid=" -o /tmp/scalibr.wasm .
+          time GOOS=wasip1 GOARCH=wasm CGO_ENABLED=0 go build -buildmode=c-shared -trimpath -ldflags="-s -w -buildid=" -o /tmp/scalibr.wasm .
           time CGO_ENABLED=0 go build -trimpath -o /tmp/native .
           gzip -9nk /tmp/scalibr.wasm
           ls -l /tmp/scalibr.wasm /tmp/scalibr.wasm.gz
           sha256sum /tmp/scalibr.wasm
       - name: What is linked
-        run: GOOS=js GOARCH=wasm go list -deps -f '{{with .Module}}{{.Path}} {{.Version}}{{end}}' . | sort -u
+        run: GOOS=wasip1 GOARCH=wasm go list -deps -f '{{with .Module}}{{.Path}} {{.Version}}{{end}}' . | sort -u
       - name: Compare
         run: |
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" /tmp/wasm_exec.cjs
-          node --require /tmp/wasm_exec.cjs probe.mjs /tmp/scalibr.wasm /tmp/native "$(go list -m -f '{{.Dir}}' github.com/google/osv-scalibr)"
+          node probe.mjs /tmp/scalibr.wasm /tmp/native "$(go list -m -f '{{.Dir}}' github.com/google/osv-scalibr)"

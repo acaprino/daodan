@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { WASI } from 'node:wasi';
 
 const [wasm, native, scalibr] = process.argv.slice(2);
 const names = {
@@ -23,13 +24,25 @@ const ms = (since) => Math.round(performance.now() - since);
 console.log('wasm bytes', statSync(wasm).size, 'rss before', rss(), 'MiB');
 let at = performance.now();
 const bytes = readFileSync(wasm);
-const go = new globalThis.Go();
 const module = await WebAssembly.compile(bytes);
 console.log('compile', ms(at), 'ms'); at = performance.now();
-const instance = await WebAssembly.instantiate(module, go.importObject);
-void go.run(instance);
+console.log('imports', WebAssembly.Module.imports(module).map((i) => i.name).join(' '));
+const start = async () => {
+  const wasi = new WASI({ version: 'preview1', args: [], env: {} });
+  const instance = await WebAssembly.instantiate(module, wasi.getImportObject());
+  wasi.initialize(instance);
+  return instance.exports;
+};
+let scalibr_ = await start();
+const read = (files) => {
+  const { memory, ask, read, answer } = scalibr_;
+  const question = Buffer.from(JSON.stringify(files));
+  new Uint8Array(memory.buffer, ask(question.length), question.length).set(question);
+  const size = read();
+  return Buffer.from(memory.buffer, answer(), size).toString();
+};
 console.log('start', ms(at), 'ms, rss', rss(), 'MiB'); at = performance.now();
-const answers = files.map(([name, text]) => JSON.parse(globalThis.scalibr(name, text)));
+const answers = files.map(([name, text]) => JSON.parse(read({ [name]: text })));
 console.log('read', files.length, 'fixtures in', ms(at), 'ms, rss', rss(), 'MiB');
 const expected = JSON.parse(execFileSync(native, { input: JSON.stringify(files.map(([name, text]) => [name, text])), maxBuffer: 1 << 28 }));
 const sorted = (rows) => JSON.stringify(rows.map((r) => ({ ...r, packages: r.packages.map((p) => JSON.stringify({ ...p, groups: p.groups?.toSorted() })).toSorted() })));
@@ -52,13 +65,13 @@ const large = { name: 'x', lockfileVersion: 3, packages: { '': { name: 'x' } } }
 for (let i = 0; i < 5000; i += 1) large.packages[`node_modules/p${i}`] = { version: `1.0.${i}`, resolved: `https://registry.npmjs.org/p${i}/-/p${i}-1.0.${i}.tgz`, integrity: 'sha512-x', ...(i % 2 ? { dev: true } : {}) };
 const text = JSON.stringify(large, undefined, 2);
 at = performance.now();
-const [big] = JSON.parse(globalThis.scalibr('package-lock.json', text));
+const [big] = JSON.parse(read({ 'package-lock.json': text }));
 console.log('large', text.length, 'bytes', big.packages.length, 'packages', ms(at), 'ms, rss', rss(), 'MiB');
 // Hostile input must fail alone and leave the module alive.
 for (const [name, hostile] of [['package-lock.json', '{"a":'.repeat(200000)], ['pnpm-lock.yaml', '['.repeat(200000)], ['uv.lock', 'a = ' + '['.repeat(200000)], ['Package.resolved', '['.repeat(1000000)], ['bun.lock', '{"packages":{"a":' + '['.repeat(200000)], ['renv.lock', '\u0000'.repeat(1000)]]) {
   at = performance.now();
-  let answer; try { answer = globalThis.scalibr(name, hostile); } catch (error) { answer = `THROWN ${error.message}`; }
+  let answer; try { answer = read({ [name]: hostile }); } catch (error) { answer = `THROWN ${String(error.message ?? error.toString())}`; scalibr_ = await start(); }
   console.log('hostile', name, String(answer).slice(0, 120), ms(at), 'ms');
 }
-console.log('alive', globalThis.scalibr('Cargo.lock', '[[package]]\nname = "a"\nversion = "1.0.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n'));
+console.log('alive', read({ 'Cargo.lock': '[[package]]\nname = "a"\nversion = "1.0.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n' }));
 if (different) process.exit(1);

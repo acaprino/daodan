@@ -1,4 +1,4 @@
-//go:build !js
+//go:build !wasip1
 
 package main
 
