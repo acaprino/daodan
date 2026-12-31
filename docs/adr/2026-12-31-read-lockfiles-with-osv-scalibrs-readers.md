@@ -32,12 +32,14 @@ Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compi
   of every Go module linked into it. The revision of SCALIBR is pinned in
   [`go.mod`](../../stack-analyzer/scalibr/go.mod) and [reviewed as Specfy's is](../upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
 - **Where a package comes from.** A private package must never pass for the public one with the same name. The packages of
-  `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml` are listed with their origin: the scheme and the
-  host of an address, or `file:` for a folder. The whole address can hold a credential and stays in the scanner. Step 4
-  joins these origins to the ones it reads itself, in the manifests and in the lockfiles of npm, pnpm, Bun, uv and Poetry.
-  The dependency check compares no package of another origin with the advisories. In the other ecosystems SCALIBR tells
-  only some of the entries that no registry gives. Those are counted, not listed. The rest, such as a gem of a private
-  server, are listed without an origin: no advisory is compared with them.
+  `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are listed with their origin: the
+  scheme and the host of an address, or `file:` for a folder. The whole address can hold a credential and stays in the
+  scanner. Step 4 joins these origins to the ones it reads itself, in the manifests and in the lockfiles of npm, pnpm, Bun,
+  uv and Poetry. A package without an address has the registry of the settings, whatever another lockfile of the folder
+  says of its own. The dependency check compares no package of another origin with the advisories. In the other ecosystems
+  SCALIBR marks some of the entries that no registry gives, and those are counted, not listed. It passes over others, such
+  as the packages of `renv.lock` outside CRAN, and nothing counts them. The rest, such as a gem of a private server, are
+  listed without an origin: no advisory is compared with them.
 - **The project's own packages.** `uv.lock`, `poetry.lock` and `bun.lock` hold them beside the others. They are neither
   listed nor counted.
 - **A damaged file.** A file that its reader cannot read whole keeps the packages it gave and is a `lockfile_unreadable`
@@ -49,17 +51,21 @@ Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compi
   group and Daodan does not guess one. A package that production and development share keeps both groups in
   `poetry.lock`, `pdm.lock` and `Pipfile.lock`.
 - **A lockfile marked as generated.** `linguist-generated` in `.gitattributes` folds a file in a diff. A package manager
-  writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder marked as a whole it stays out.
+  writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder of generated files it stays out with
+  them.
 - **The way to the check.** `lockfiles` goes from `stack.json` to the fact of the same name
   ([`stack_packages.py`](../../daodan/core/premap/stack_packages.py)) and to the
   [inventory](../../daodan/security/inventory.py). The lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and
-  Pipenv answer the requests of the manifest beside them and of the members of its workspace, when exactly one of their
-  releases satisfies the request. `pylock.toml` can be an export of one of them, and answers only when it is alone. An
-  installed release answers before a locked one. Only pnpm gives a member a lockfile of its own.
+  Pipenv answer the requests of the manifest beside them and of the members of its workspace, when together they give one
+  release alone that satisfies the request. Two that disagree leave it open: one of them was left behind, and nothing says
+  which. `pylock.toml` can be an export of one of them, and answers only where Daodan read none of them. An installed
+  release answers before a locked one, but not a request with a marker or a platform. Only pnpm gives a member a lockfile
+  of its own.
 - **What needs a component.** A component's `scope` is the list of what its evidence proves that it is needed for:
   `runtime`, `dev`, `build`, `optional`, and `unknown` when something can also need it that no file names. A direct
   package that production and development both ask for carries both. So does a transitive one, where its lockfile keeps
-  both groups.
+  both groups. A lockfile speaks for its own project alone: a release that another project installs too, without a lockfile
+  that holds it, has `unknown` as well.
 - **npm.** [`npm_lock.py`](../../daodan/core/premap/npm_lock.py) goes on reading the lockfiles of npm 7 and later. They
   also say where each package is installed, and SCALIBR does not pass that on.
 
@@ -88,8 +94,8 @@ packages keep their own evidence.
 - The archive grows from 8.2 to 12.4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
   usual file.
 - A lockfile over 4 MiB is a gap, and so is one that would bring a project over 100,000 releases or 8 MiB of answer: it is
-  left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to about 45 seconds, and
-  the slowest are the formats where SCALIBR looks for the line of each package from the top: `bun.lock`, npm 6 and Composer.
+  left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to about 45 seconds. The
+  slowest are those where SCALIBR looks for the line of each package from the top: `bun.lock` and npm 6, then `pubspec.lock`.
   `Pipfile.lock` would take two minutes, so its limit is 1 MiB.
 - A reader that takes more than 512 MiB stops, and so does one of a file nested deeply enough. The gap has the reason
   `parser`, and the next lockfile gets a new module.
@@ -106,7 +112,7 @@ packages keep their own evidence.
 
 ## Evidence
 
-- [Build, tests on a sample of each lockfile and packed CLI](https://github.com/acaprino/daodan/actions/runs/@@MODULE_RUN@@),
+- [Build, tests on a sample of each lockfile and packed CLI](https://github.com/acaprino/daodan/actions/runs/52985930802),
   with [the tests](../../stack-analyzer/src/lockfiles.test.ts).
 - [The lockfiles of the 254 pinned projects](../../benchmarks/stack-coverage/README.md#releases-of-the-lockfiles).
 - [Version support of the lockfile readers](../upstream-gaps.md#lockfile-readers) and the SCALIBR rows of the

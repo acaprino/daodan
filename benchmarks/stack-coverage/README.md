@@ -78,14 +78,14 @@ The same command counts what Stack Analyzer reads from the
 `names` gives for each name of a file how many there are, their releases, those with a group and the entries left out.
 `unread` names the files that were not read whole, with the reason, and `empty` those that gave nothing.
 
-[31 December 2026](https://github.com/acaprino/daodan/actions/runs/52976192090), Daodan `907994d6e`, Stack Analyzer
+[31 December 2026](https://github.com/acaprino/daodan/actions/runs/52985939914), Daodan `bf072c0c7`, Stack Analyzer
 `1.27.6-daodan.36` on Node `22.23.4`, all 254 cases.
 
 | Lockfile | Projects | Files | Releases | With a group | Entries left out |
 |---|---:|---:|---:|---:|---:|
-| `pnpm-lock.yaml` | 36 | 49 | 46,639 | 46,639 | 14 |
+| `pnpm-lock.yaml` | 36 | 49 | 46,671 | 46,671 | 14 |
 | `Cargo.lock` | 38 | 52 | 22,318 | 0 | 0 |
-| `yarn.lock` | 21 | 27 | 22,141 | 0 | 0 |
+| `yarn.lock` | 21 | 27 | 22,139 | 0 | 0 |
 | `uv.lock` | 28 | 34 | 3,690 | 0 | 0 |
 | `bun.lock` | 8 | 11 | 3,190 | 0 | 0 |
 | `Gemfile.lock` | 9 | 11 | 1,475 | 0 | 1 |
@@ -102,7 +102,7 @@ The same command counts what Stack Analyzer reads from the
 | `pylock.toml` | 1 | 1 | 10 | 0 | 0 |
 | `stack.yaml.lock` | 1 | 1 | 10 | 0 | 0 |
 | `packages.config` | 1 | 1 | 5 | 0 | 0 |
-| Total | 141 | 249 | 104,904 | 49,084 | 87 |
+| Total | 141 | 249 | 104,934 | 49,116 | 87 |
 
 - **Not read whole:** the `pnpm-lock.yaml` of `sveltekit-realworld`, which has the key `devalue@5.8.1` twice (`invalid`).
 - **Gave nothing:** the `pnpm-lock.yaml` at the root of `polar`, where only pnpm 11 itself is locked, its

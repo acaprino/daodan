@@ -161,9 +161,11 @@ completion only. It never enters `mentions`, technologies or evidence.
 - `packages` has the name, the version and the groups that need each package, when the format says them.
 - `origins` has the packages of each place: the scheme and the host of an address, `file:` for a folder, and an empty
   name for those whose place the file does not say. The rest of an address can hold a credential, so it is never written.
-  Only `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml` have it. Daodan reads the others by itself.
-- `ignored` counts the entries that are not in `packages`, such as one without an exact version. The project's own
-  packages are neither listed nor counted.
+  An address that is only a variable, such as `$PIP_INDEX_URL`, is `file:` too: the file does not say its host. Only
+  `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` have `origins`. Daodan reads
+  those of npm, pnpm, Bun, uv and Poetry by itself.
+- `ignored` counts the entries that the reader gives and that are not in `packages`, such as one without an exact version.
+  The project's own packages are neither listed nor counted, and nothing counts what the reader passes over.
 - `reason` says why packages are missing. `invalid` is a file that its reader refuses, or with the marks of an unfinished
   merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one over 4 MiB (1 MiB
   for `Pipfile.lock`), or one that would bring the scan over 100,000 packages or 8 MiB of output. It is left out whole,

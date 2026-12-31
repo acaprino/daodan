@@ -315,7 +315,7 @@ packages and the test and start commands. Step 4 asks the build tools for them
 In `shop/`:
 - Module `web`: kind `npm-package`, start command `pnpm run dev` on the surface `web`, stack Next.js, React,
   TypeScript.
-- Module `api`: kind `python-package`, the package graph of `uv.lock`, test command `pytest`, stack FastAPI,
+- Module `api`: kind `python-package`, the registries of `uv.lock`, test command `pytest`, stack FastAPI,
   SQLAlchemy.
 
 ---
