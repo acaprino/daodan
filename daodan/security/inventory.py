@@ -11,11 +11,13 @@ from daodan.security import catalog
 OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
 STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
 CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
-# The manifest whose requests each lockfile answers.
+# The manifest whose requests each lockfile answers. pylock.toml can be an export of one of the others, which come first.
 ANSWERS = {"package-lock.json": "package.json", "npm-shrinkwrap.json": "package.json", "pnpm-lock.yaml": "package.json",
            "yarn.lock": "package.json", "bun.lock": "package.json", "Cargo.lock": "Cargo.toml",
            "uv.lock": "pyproject.toml", "poetry.lock": "pyproject.toml", "pdm.lock": "pyproject.toml",
-           "Pipfile.lock": "Pipfile"}
+           "Pipfile.lock": "Pipfile", "pylock.toml": "pyproject.toml"}
+# The requests that no lockfile holds: the build and Hatch install them in environments of their own.
+APART = ("build-system.requires", "tool.hatch.envs.")
 # What the project needs a package for, by the section of the manifest or the group of the lockfile that asks for it.
 # After a final dot, the project's own name for it.
 SCOPES = {
@@ -70,19 +72,24 @@ def _place(site):
 def _lock_answers(facts):
     """By ecosystem and manifest, the releases of each package in its lockfile, which is its folder's or its workspace's."""
     held = {}
-    for lock in facts.get("lockfiles", ()):
-        path = PurePosixPath(lock["path"])
-        if lock.get("packages") and path.name in ANSWERS:
-            eco = lock["ecosystem"]
-            releases = held.setdefault((eco, path.with_name(ANSWERS[path.name]).as_posix()), defaultdict(set))
-            for name, version, *_ in lock["packages"]:
-                releases[ecosystems.key(eco, name)].add(version)
+    locks = [(PurePosixPath(lock["path"]), lock) for lock in facts.get("lockfiles", ()) if lock.get("packages")]
+    for path, lock in sorted(locks, key=lambda item: item[0].name == "pylock.toml"):
+        if path.name not in ANSWERS:
+            continue
+        eco, manifest = lock["ecosystem"], path.with_name(ANSWERS[path.name]).as_posix()
+        if path.name == "pylock.toml" and (eco, manifest) in held:
+            continue
+        releases = held.setdefault((eco, manifest), defaultdict(set))
+        for name, version, *_ in lock["packages"]:
+            releases[ecosystems.key(eco, name)].add(version)
     for space in facts.get("workspace", ()):
         eco = ecosystems.canonical(space["tool"])
         for manifest in dict.fromkeys(ANSWERS.values()):
             if releases := held.get((eco, (PurePosixPath(space["root"]) / manifest).as_posix())):
                 for member in space.get("members", ()):
-                    held.setdefault((eco, (PurePosixPath(member) / manifest).as_posix()), releases)
+                    place = eco, (PurePosixPath(member) / manifest).as_posix()
+                    # Only pnpm can give a member a lockfile of its own. The other tools read the workspace's alone.
+                    held[place] = held.get(place, releases) if space["tool"] == "pnpm" else releases
     return held
 
 
@@ -139,13 +146,12 @@ def inventory(stack, facts, environment, gaps, references=()):
             continue
         yield eco, name, row["version"], {"kind": "referenced", "manager": manager, **{
             k: row[k] for k in ("path", "source", "language")}}
-    selected = defaultdict(list)
-    locks = set()
-    for unit in facts.get("node_declarations", ()):
-        for row in unit.get("locked", ()):
-            if slot := versions.npm_lock_slot(row):
-                selected[slot].append(row)
-            locks.add((row["path"], row["location"], row["name"], row.get("version")))
+    from daodan.core import service_registry
+    # Step 3 reads the lockfiles before step 4 knows the submodules, whose requests are left out too.
+    submodules = tuple(row["path"] for row in facts.get("excluded", ()) if row.get("why") == "submodule")
+    units, lockfiles = ([row for row in facts.get(facet, ()) if not service_registry._is_excluded(row.get(place), submodules)]
+                        for facet, place in (("node_declarations", "root"), ("lockfiles", "path")))
+    selected = defaultdict(list)  # the installed release first: a lockfile can be older, or of another tool
     for tree in facts.get("node_installations", ()):
         if tree.get("partial"):
             gaps["incomplete_node_installation"] += 1
@@ -156,6 +162,12 @@ def inventory(stack, facts, environment, gaps, references=()):
             yield "npm", row["name"], row["version"], {
                 "kind": "installed", "root": tree["root"], "observed_at": tree["observed_at"],
                 **{k: row[k] for k in ("direct", "location", "alias", "tag") if k in row}}
+    locks = set()
+    for unit in units:
+        for row in unit.get("locked", ()):
+            if slot := versions.npm_lock_slot(row):
+                selected[slot].append(row)
+            locks.add((row["path"], row["location"], row["name"], row.get("version")))
     python = (environment or {}).get("packages", {})
     environments = {}
     if python and facts.get("units"):
@@ -165,6 +177,9 @@ def inventory(stack, facts, environment, gaps, references=()):
                      for root, packages in python.items() for name, release in packages.items()}
 
     held = _lock_answers(facts)
+    # npm puts at the root what a member of the workspace has not in its own folder.
+    above = {(PurePosixPath(member) / "package.json").as_posix(): (PurePosixPath(space["root"]) / "package.json").as_posix()
+             for space in facts.get("workspace", ()) if space["tool"] == "npm" for member in space.get("members", ())}
 
     def answers(row, path, resolved):
         """The releases that answer a request, from the closest knowledge of what the project installs."""
@@ -174,8 +189,10 @@ def inventory(stack, facts, environment, gaps, references=()):
                 root = environments.get(path) or row.get("environment_root") or Path(path).parent.as_posix()
                 yield {"version": distributions.get((root, catalog.key(eco, name)))}
             elif eco == "npm":
-                yield from selected.get((path, name), ())
+                yield from selected.get((path, name)) or selected.get((above.get(path), name), ())
         yield from resolved
+        if (row.get("group") or "").startswith(APART) or eco in ("npm", "crates") and not row.get("version"):
+            return  # without a version it asks for a repository, an address or a folder, which no release answers
         # A lockfile holds the releases for every marker and target, those of transitive requests too: one alone answers.
         name = versions.npm_alias_target(row) or name
         locked = [choice for release in held.get((eco, path), {}).get(ecosystems.key(eco, name), ())
@@ -218,7 +235,7 @@ def inventory(stack, facts, environment, gaps, references=()):
         if tool.get("tool"):
             yield "toolchain", tool["tool"], tool.get("version"), {
                 "kind": "toolchain", **{k: tool[k] for k in ("declared_in", "root", "sources") if k in tool}}
-    for declaration in facts.get("node_declarations", ()):
+    for declaration in units:
         for row in declaration.get("locked", ()):
             local = row["location"].rsplit("node_modules/", 1)[-1]
             for group in row.get("groups") or (None,):
@@ -226,7 +243,7 @@ def inventory(stack, facts, environment, gaps, references=()):
                     "kind": "locked", "path": row["path"], "location": row["location"], **_site(row),
                     **({"group": group} if group else {}), **({"alias": local} if local != row["name"] else {})}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
-    for lock in facts.get("lockfiles", ()):
+    for lock in lockfiles:
         for name, version, *groups in lock.get("packages", ()):
             for group in groups or (None,):
                 yield lock["ecosystem"], name, version, {
@@ -443,11 +460,11 @@ def components(stack, facts, environment, gaps, references=()):
             site.setdefault("manager", manager)
         origin = sources.of(eco, name, site)
         key = eco, name, requested, identity, origin
-        if key not in grouped:
-            if "requirement" in site:
-                continue  # its folder takes the package from another registry than the one that gave the release
-            grouped[key] = Component(eco, name, value, requested, comparable, origin)
-        component = grouped[key]
+        if key not in grouped and "requirement" in site:
+            # Its folder takes the package from another place than the release: it is still a request, and has no answer.
+            value, requested, comparable = site.pop("requirement"), True, False
+            key = eco, name, requested, value, origin
+        component = grouped.setdefault(key, Component(eco, name, value, requested, comparable, origin))
         if site["kind"] == "installed":
             component.value = value
         component.evidence.append(site)

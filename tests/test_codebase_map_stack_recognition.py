@@ -448,24 +448,44 @@ def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_pat
 
 
 def test_a_lockfile_keeps_its_valid_releases_and_says_what_is_missing():
-    lock = {"path": "web/yarn.lock", "type": "npm", "packages": [["vue", "3.5.0"], ["vitest", "3.2.4", "dev"]], "ignored": 2}
+    lock = {"path": "web/yarn.lock", "type": "npm", "packages": [["vue", "3.5.0"], ["vitest", "3.2.4", "dev"]], "ignored": 2,
+            "origins": {"": ["vitest"], "file:": ["local"], "https://npm.example.org": ["vue", "https://example.org/a.tgz", 1],
+                        "git+https://user:example-only@npm.example.org/forked.git": ["forked"]}}
+    origins = {"": ["vitest"], "file:": ["local"], "https://npm.example.org": ["vue", "forked"]}
     bad = [None, {}, {**lock, "path": "../yarn.lock"}, {**lock, "path": 1}, {**lock, "packages": {}},
            {**lock, "type": "unknown"}, {**lock, "type": None}, {**lock, "ignored": 0}, {**lock, "ignored": True},
-           {**lock, "reason": "/home/user/project"}]
+           {**lock, "reason": "/home/user/project"}, {**lock, "origins": ["vue"]}, {**lock, "origins": {"file:": "vue"}},
+           {**lock, "origins": {"ssh://\ud800.example.org": ["vue"]}}]
     rows = [["serde", "1.0.228"], ["alone"], ["number", 1], ["blank", " "], "text",
             ["private", "https://user:example-only@example.org/a.tgz"]]
     payload = {**component(), "lockfiles": [
         lock, {"path": "api/Cargo.lock", "type": "cargo", "packages": rows, "reason": "invalid"},
-        {"path": "uv.lock", "packages": [], "reason": "parser"}, {"path": "Gemfile.lock", "packages": [], "ignored": 3},
+        {"path": "uv.lock", "packages": [], "reason": "parser", "origins": {"file:": ["own"]}},
+        {"path": "Gemfile.lock", "packages": [], "ignored": 3},
         {**lock, "path": "vendor/yarn.lock"}, *bad]}
     files, lockfiles = {"web/yarn.lock", "api/Cargo.lock", "uv.lock", "Gemfile.lock", "vendor/yarn.lock"}, []
     _, gaps = stack_recognition.found(payload, REGISTRY, files, ("vendor",), lockfiles=lockfiles)
     assert lockfiles == [
-        {"path": "web/yarn.lock", "ecosystem": "npm", "packages": lock["packages"], "ignored": 2},
+        {"path": "web/yarn.lock", "ecosystem": "npm", "packages": lock["packages"], "origins": origins, "ignored": 2},
         {"path": "api/Cargo.lock", "ecosystem": "crates", "packages": rows[:1]}, {"path": "Gemfile.lock", "ignored": 3}]
     assert gaps == [{"kind": "lockfile_unreadable", "path": "api/Cargo.lock", "reason": "invalid"},
                     {"kind": "lockfile_unreadable", "path": "uv.lock", "reason": "parser"},
                     {"kind": "evidence_malformed", "count": len(bad) + len(rows) - 1}]
+
+
+def test_a_lockfile_marked_as_generated_is_still_evidence():
+    """`*.lock linguist-generated` folds it in a diff. A folder that is generated as a whole stays out."""
+    left_out = stack_recognition._left_out({"excluded": [{"path": path, "why": "generated"} for path in (
+        "web/yarn.lock", "api/pylock.dev.toml", "api/client.py", "gen/")]})
+    assert left_out == ("api/client.py", "gen/")
+
+
+def test_the_lockfiles_are_those_the_scanner_reads(real_stack, tmp_path):
+    """Its inventory names them in the reader of no rule, beside patterns and folders."""
+    written = tmp_path / "inventory.json"
+    subprocess.run([stack_analyser.node(tmp_path), stack_analyser.cli(), "--inventory", written], check=True)
+    [reads] = [reader["reads"] for reader in json.loads(written.read_text(encoding="utf-8"))["readers"] if "tech" not in reader]
+    assert stack_recognition.LOCKFILES == {name for name in reads if isinstance(name, str) and not set(name) & {"*", "/"}}
 
 
 def test_an_untrusted_host_cannot_be_smuggled_in_as_a_declaration():

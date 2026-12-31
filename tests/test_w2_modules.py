@@ -454,7 +454,8 @@ def test_workspace_skips_missing_member_with_partial_gap_and_upgrades_pnpm_root_
 
 @pytest.mark.parametrize("marks,groups", [
     ({}, ["prod"]), ({"peer": True}, ["prod"]), ({"dev": True}, ["dev"]), ({"optional": True}, ["optional"]),
-    ({"dev": True, "optional": True}, ["dev", "optional"]), ({"devOptional": True}, ["dev", "optional"])])
+    ({"dev": True, "optional": True}, ["dev"]),  # an optional dependency of one for development
+    ({"devOptional": True}, ["dev", "optional"])])
 def test_npm_marks_every_locked_package_that_production_does_not_need(marks, groups):
     [row] = premap.npm_lock.locked({"node_modules/demo": {"version": "1.0.0", **marks}}, "package-lock.json")["locked"]
     assert row["groups"] == groups

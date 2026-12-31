@@ -27,6 +27,7 @@ from daodan.core import ecosystems
 from daodan.core import service_registry
 from daodan.core import stack_analyser
 from daodan.core import versions
+from daodan.core.premap import origins
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
 from daodan.formats import register as file_formats
@@ -47,17 +48,31 @@ PROJECT_FILES = {language: tuple(f"*{suffix}" for suffix, of in file_formats.STA
 # The folders a rule of Stack Analyzer matches by their name, whatever they hold.
 STACK_FOLDERS = frozenset(criterion[:-1] for criterion, consumers in file_formats.CRITERIA.items()
                           if criterion.endswith("/") and file_formats.SCANNER in consumers)
+# The lockfiles Stack Analyzer reads (`names` of its `src/lockfiles.ts`), but for `pylock.<name>.toml`.
+LOCKFILES = frozenset((
+    "Cargo.lock", "Gemfile.lock", "Manifest.toml", "Package.resolved", "Pipfile.lock", "Podfile.lock",
+    "buildscript-gradle.lockfile", "bun.lock", "cabal.project.freeze", "composer.lock", "conan.lock", "gems.locked",
+    "gradle.lockfile", "mix.lock", "npm-shrinkwrap.json", "package-lock.json", "packages.config", "packages.lock.json",
+    "paket.lock", "pdm.lock", "pnpm-lock.yaml", "poetry.lock", "pubspec.lock", "pylock.toml", "rebar.lock", "renv.lock",
+    "stack.yaml.lock", "uv.lock", "yarn.lock"))
+
+
+def _is_lockfile(rel: str) -> bool:
+    path = PurePosixPath(rel)
+    return path.name in LOCKFILES or path.match("pylock.*.toml")
 
 
 def _left_out(facts) -> tuple[str, ...]:
-    """Apply the same exclusions to stack and security. Vendored files still provide evidence.
+    """Apply the same exclusions to stack and security. Vendored files still provide evidence, and so does a lockfile
+    marked as generated: a package manager writes every one, and the mark only folds it in a diff.
 
     The inventory alone supplies candidate files. A vendored label affects language statistics
     and cannot add an ignored path or a pruned directory to that inventory.
     """
     return tuple(item["path"] for item in facts.get("excluded") or ()
                  if isinstance(item, dict) and item.get("why") != "vendored"
-                 and isinstance(item.get("path"), str) and item["path"])
+                 and isinstance(item.get("path"), str) and item["path"]
+                 and not (item.get("why") == "generated" and _is_lockfile(item["path"])))
 
 
 def _refused(option: str, entry: str) -> bool:
@@ -105,15 +120,17 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
     return tuple(sorted(skip)), tuple(sorted(n for n in ignore if not _refused("ignore", n))), gaps
 
 
-def _identifier(value: object) -> bool:
+def _storable(text: str) -> bool:
     """JSON admits lone UTF-16 surrogates. They cannot be stored in a UTF-8 snapshot."""
-    if not isinstance(value, str) or "://" in value:
-        return False
     try:
-        value.encode("utf-8")
+        text.encode("utf-8")
     except UnicodeEncodeError:
         return False
     return True
+
+
+def _identifier(value: object) -> bool:
+    return isinstance(value, str) and "://" not in value and _storable(value)
 
 
 def _item(item) -> tuple | None:
@@ -220,21 +237,30 @@ def _mention(item: object, known: dict, files: set[str]) -> tuple | None:
 
 
 def _lockfile(item: object, files: set[str]) -> dict | None:
-    """A lockfile of the inventory with its releases, each `[name, version, *groups]`, and the count of its entries that
-    are none. None for a site or a type that Stack Analyzer cannot have read there."""
+    """A lockfile of the inventory with its releases, each `[name, version, *groups]`, the names that each origin gives,
+    and the count of its entries left out. None for a site, a type or an origin that Stack Analyzer cannot have read
+    there: without its origin, a private package would pass for the public one of the same name."""
     if not isinstance(item, dict):
         return None
-    path, kind, rows, ignored = (item.get(key) for key in ("path", "type", "packages", "ignored"))
+    path, kind, rows, ignored, said = (item.get(key) for key in ("path", "type", "packages", "ignored", "origins"))
     if (not isinstance(path, str) or path not in files or not isinstance(rows, list)
             or ignored is not None and (type(ignored) is not int or ignored < 1)
-            or item.get("reason") not in (None, *HOST_REASONS)):
+            or item.get("reason") not in (None, *HOST_REASONS)
+            or said is not None and not isinstance(said, dict)):
         return None
     packages = [row for row in rows if isinstance(row, list) and len(row) > 1
                 and all(_identifier(text) and text.strip() for text in row)]
-    if packages and (not isinstance(kind, str) or ecosystems.canonical(kind) not in ecosystems.REGISTRY):
+    given: dict[str, list[str]] = {}
+    for address, names in (said or {}).items():
+        url = origins.source(address) or ""
+        if not isinstance(names, list) or not _storable(url):
+            return None
+        given.setdefault(url, []).extend(filter(_identifier, names))
+    ecosystem = ecosystems.canonical(kind) if isinstance(kind, str) else None
+    if (packages or kind is not None) and ecosystem not in ecosystems.REGISTRY:
         return None
-    return {"path": path, **({"ecosystem": ecosystems.canonical(kind), "packages": packages} if packages else {}),
-            **({"ignored": ignored} if ignored else {})}
+    found = {key: value for key, value in (("packages", packages), ("origins", ecosystem and given)) if value}
+    return {"path": path, **({"ecosystem": ecosystem, **found} if found else {}), **({"ignored": ignored} if ignored else {})}
 
 
 def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...],

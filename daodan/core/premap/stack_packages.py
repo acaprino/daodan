@@ -1,7 +1,11 @@
 """Re-use the inventory's stack scan. Only Stack Analyzer's explicit, sited declarations are manifest facts, and the
-releases that OSV-SCALIBR's readers find in the lockfiles are what these files say, never an installation."""
+releases that its readers find in the lockfiles are what these files say, never an installation."""
+from collections import defaultdict
+import posixpath
 
+from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
+from daodan.core.premap import origins
 NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v1", "scanner"
 
 
@@ -24,9 +28,20 @@ def stack_inputs(stack: dict) -> list:
     return [stack.get("package_source"), declarations(stack), lockfiles(stack)]
 
 
+def _origins(locks: list) -> list:
+    """Where the packages of each folder's lockfiles come from, by ecosystem."""
+    pairs = defaultdict(list)
+    for lock in locks:
+        eco, given = lock.get("ecosystem"), lock.get("origins") or {}
+        pairs[eco, posixpath.dirname(lock["path"]) or "."] += origins.whole(
+            eco, [(ecosystems.key(eco, name), url) for url, names in given.items() for name in names])
+    return [row for (eco, folder), named in pairs.items() for row in origins.stated(eco, folder, named)]
+
+
 def run(context: FactContext) -> FactResult | None:
     # Stack Analyzer declares no Composer platform package
-    facts = {key: rows for key, rows in (("packages", declarations(context.stack)),
-                                         ("lockfiles", lockfiles(context.stack))) if rows}
-    if facts:
+    locks = lockfiles(context.stack)
+    facts = {"packages": declarations(context.stack), "package_origins": _origins(locks),
+             "lockfiles": [{key: value for key, value in lock.items() if key != "origins"} for lock in locks]}
+    if facts := {key: rows for key, rows in facts.items() if rows}:
         return {"version": context.stack["package_source"], "facts": facts}

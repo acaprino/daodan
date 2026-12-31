@@ -955,7 +955,6 @@ def test_a_second_lockfile_that_marks_nothing_leaves_the_other_uses_of_a_release
     ("web/package.json", [_lockfile("yarn.lock", "2.1.0")], False),  # another project's, as far as is known
     ("web/package.json", [_lockfile("web/uv.lock", "2.1.0", ecosystem="pypi")], False),
     ("api/package.json", [_lockfile("yarn.lock", "2.1.0")], True),  # its workspace's
-    ("api/package.json", [_lockfile("yarn.lock", "2.1.0"), _lockfile("api/yarn.lock", "1.9.0")], False),
 ])
 def test_a_lockfile_answers_the_requests_of_its_folder_and_of_its_workspace(local, manifest, lockfiles, answered):
     facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": manifest}],
@@ -965,6 +964,96 @@ def test_a_lockfile_answers_the_requests_of_its_folder_and_of_its_workspace(loca
     assert [row["requirement"] for row in report["unresolved"]] == ([] if answered else ["^2"])
     assert {(row["version"], len(row["evidence"])) for row in report["components"] if "version" in row} == {
         (release, 1 + (answered and release == "2.1.0")) for lock in lockfiles for _, release in lock["packages"]}
+
+
+@pytest.mark.parametrize("tool,ecosystem,lockfile,manifest,answer", [
+    ("pnpm", "npm", "pnpm-lock.yaml", "package.json", "1.9.0"), ("yarn", "npm", "yarn.lock", "package.json", "2.1.0"),
+    ("uv", "pypi", "uv.lock", "pyproject.toml", "2.1.0"), ("cargo", "crates", "Cargo.lock", "Cargo.toml", "2.1.0")])
+def test_only_pnpm_gives_a_member_of_a_workspace_a_lockfile_of_its_own(local, tool, ecosystem, lockfile, manifest, answer):
+    """The other tools read the workspace's alone. The one in the member's folder was left behind."""
+    facts = {"packages": [{"ecosystem": ecosystem, "name": "demo", "version": ">=1", "declared_in": f"api/{manifest}"}],
+             "lockfiles": [_lockfile(path, release, ecosystem=ecosystem, name="demo")
+                           for path, release in ((lockfile, "2.1.0"), (f"api/{lockfile}", "1.9.0"))],
+             "workspace": [{"root": ".", "tool": tool, "members": ["api"]}]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert [row["version"] for row in report["components"] if len(row["evidence"]) == 2] == [answer]
+    assert len(report["components"]) == 2
+
+
+@pytest.mark.parametrize("ecosystem,lockfile,manifest,group,version,answered", [
+    ("npm", "yarn.lock", "package.json", "dependencies", "*", True),
+    ("npm", "yarn.lock", "package.json", "dependencies", None, False),  # a repository, an address or a folder
+    ("crates", "Cargo.lock", "Cargo.toml", "dependencies", None, False),
+    ("pypi", "uv.lock", "pyproject.toml", "project.dependencies", None, True),  # any version
+    ("pypi", "uv.lock", "pyproject.toml", "build-system.requires", ">=1", False),  # the build installs its own
+    ("pypi", "uv.lock", "pyproject.toml", "tool.hatch.envs.docs", ">=1", False),  # so does Hatch
+    ("pypi", "pylock.toml", "pyproject.toml", "project.dependencies", ">=1", True)])
+def test_a_lockfile_answers_only_the_requests_it_holds(local, ecosystem, lockfile, manifest, group, version, answered):
+    request = {"ecosystem": ecosystem, "name": "demo", "group": group, "declared_in": manifest,
+               **({"version": version} if version else {})}
+    lock = _lockfile(lockfile, "2.1.0", ecosystem=ecosystem, name="demo")
+    report = scan.report(local, {"modules": []}, {"packages": [request], "lockfiles": [lock]})
+    assert [len(row["evidence"]) for row in report["components"]] == ([2] if answered else [1, 1])
+    assert len(report["unresolved"]) == (not answered)
+
+
+def test_an_export_answers_nothing_beside_the_lockfile_it_comes_from(local):
+    """`uv export` writes pylock.toml from uv.lock, and nobody made it again after the update."""
+    facts = {"packages": [{"ecosystem": "pypi", "name": "our-lib", "version": ">=1", "declared_in": "pyproject.toml"}],
+             "lockfiles": [_lockfile(path, release, ecosystem="pypi", name="our-lib")
+                           for path, release in (("pylock.toml", "1.9"), ("uv.lock", "1.10"))]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert {row["version"]: len(row["evidence"]) for row in report["components"]} == {"1.9": 1, "1.10": 2}
+
+
+@pytest.mark.parametrize("installed,answer", [(True, "2.1.0"), (False, "2.0.0")])
+def test_the_installed_release_answers_before_the_one_of_a_lockfile_left_behind(local, installed, answer):
+    release = {"name": "@scope/example", "location": "node_modules/@scope/example"}
+    facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": "package.json"}],
+             "node_declarations": [{"root": ".", "locked": [{**release, "version": "2.0.0", "path": "package-lock.json"}]}],
+             "node_installations": [{"root": ".", "observed_at": 123, "installed": [
+                 {**release, "version": "2.1.0", "direct": True}]}] if installed else []}
+    report = scan.report(local, {"modules": []}, facts)
+    assert [row["version"] for row in report["components"] if "declared" in {site["kind"] for site in row["evidence"]}] == [
+        answer]
+
+
+@pytest.mark.parametrize("location,answered", [
+    ("node_modules/@scope/example", True), ("node_modules/other/node_modules/@scope/example", False)])
+def test_a_member_of_an_npm_workspace_takes_the_release_at_the_root(local, location, answered):
+    """npm puts there what the member has not in a folder of its own. A release under another package is that one's."""
+    facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": "web/package.json"}],
+             "node_declarations": [{"root": ".", "locked": [
+                 {"name": "@scope/example", "version": "2.1.0", "path": "package-lock.json", "location": location}]}],
+             "workspace": [{"root": ".", "tool": "npm", "members": ["web"]}]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ([] if answered else ["^2"])
+
+
+@pytest.mark.parametrize("why,found", [("submodule", 0), ("generated", 2)])
+def test_the_lockfiles_of_a_submodule_are_of_another_project(local, why, found):
+    """One that `.gitattributes` marks as generated is still what the project locks."""
+    pin = {"name": "@scope/example", "version": "2.1.0", "path": "vendor/theme/app/package-lock.json",
+           "location": "node_modules/@scope/example"}
+    facts = {"excluded": [{"path": "vendor/theme/", "why": why}],
+             "node_declarations": [{"root": "vendor/theme/app", "locked": [pin], "ignored_lock_entries": 1}],
+             "lockfiles": [{**_lockfile("vendor/theme/yarn.lock", "2.1.0"), "ignored": 2}]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert sum(len(row["evidence"]) for row in report["components"]) == found
+    assert report["gaps"].get("ignored_lock_entries", 0) == (3 if found else 0)
+
+
+def test_a_request_for_another_source_than_the_locked_release_stays(local):
+    """The lockfile of the workspace holds the public release, and the member asks for a private one."""
+    facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": "web/package.json"}],
+             "lockfiles": [_lockfile("pnpm-lock.yaml", "2.1.0")],
+             "workspace": [{"root": ".", "tool": "pnpm", "members": ["web"]}],
+             "package_origins": _origins("npm", {"web": {"@scope/example": PRIVATE}})}
+    report = scan.report(local, {"modules": []}, facts)
+    assert [(row.get("version"), row.get("requirement"), row["state"], row.get("origin"), [site["path"] for site in row["evidence"]])
+            for row in report["components"]] == [
+        ("2.1.0", None, "checked", None, ["pnpm-lock.yaml"]),
+        (None, "^2", "unsupported_source", PRIVATE, ["web/package.json"])]
 
 
 def test_a_python_lockfile_answers_for_every_marker_and_never_for_a_requirements_file(local):

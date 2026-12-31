@@ -1,6 +1,7 @@
 """The stack step supplies package facts, including declarations outside its technology catalogue."""
 import json
 from collections import Counter
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -165,12 +166,18 @@ def test_real_lockfiles_answer_the_requests_and_say_what_needs_each_release(real
     from daodan.security import inventory
 
     manifest = snapshot_of(tmp_path, {
-        "web/package.json": '{"name":"web","dependencies":{"vue":"^3.5.0"},"devDependencies":{"vitest":"^3.2.0"}}',
+        "web/package.json": '{"name":"web","dependencies":{"acme-ui":"^1.0.0","vue":"^3.5.0"},'
+                            '"devDependencies":{"vitest":"^3.2.0"}}',
         "web/yarn.lock": """# yarn lockfile v1
 
 
+acme-ui@^1.0.0:
+  version "1.2.0"
+  resolved "https://user:example-only@npm.example.org/acme-ui/-/acme-ui-1.2.0.tgz#0123"
+
 picocolors@^1.0.0:
   version "1.1.1"
+  resolved "https://registry.yarnpkg.com/picocolors/-/picocolors-1.1.1.tgz#0123"
 
 vitest@^3.2.0:
   version "3.2.4"
@@ -178,6 +185,18 @@ vitest@^3.2.0:
 vue@^3.5.0:
   version "3.5.22"
 """,
+        "jobs/Pipfile": """[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+[packages]
+acme-lib = {version = "*", index = "acme"}
+rich = "*"
+""",
+        "jobs/Pipfile.lock": json.dumps({
+            "_meta": {"sources": [{"name": "pypi", "url": "https://pypi.org/simple"},
+                                  {"name": "acme", "url": "https://pypi.example.org/simple"}]},
+            "default": {"acme-lib": {"version": "==1.0.0", "index": "acme"}, "rich": {"version": "==14.2.0", "index": "pypi"}},
+            "develop": {"rich": {"version": "==14.2.0", "index": "pypi"}}}),
         "old/package.json": '{"name":"old","dependencies":{"express":"^4.0.0"},"devDependencies":{"mocha":"^11.0.0"}}',
         "old/package-lock.json": json.dumps({"lockfileVersion": 1, "dependencies": {
             "express": {"version": "4.21.2"}, "mocha": {"version": "11.7.4", "dev": True}}}),
@@ -208,16 +227,38 @@ source = { registry = "https://pypi.org/simple" }
     assert [gap for gap in stack["gaps"] if gap["kind"] == "lockfile_unreadable"] == [
         {"kind": "lockfile_unreadable", "path": "broken/uv.lock", "reason": "invalid"}]
     facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
-    assert sorted(row["path"] for row in facts["lockfiles"]) == ["api/uv.lock", "old/package-lock.json", "web/yarn.lock"]
+    assert sorted(row["path"] for row in facts["lockfiles"]) == [
+        "api/uv.lock", "jobs/Pipfile.lock", "old/package-lock.json", "web/yarn.lock"]
     assert not [gap for gap in facts["gaps"] if gap["kind"] == "lock_format_unsupported"]
     rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
     assert {(row["name"], row.get("version") or row.get("requirement"), row.get("origin")): row.get("scope") for row in rows} == {
-        ("api", "0.1.0", "file:"): None,  # the project itself, and no package of PyPI
+        # Two private packages, which the public registries can have under the same names. The project itself is not one.
+        ("acme-ui", "1.2.0", "https://npm.example.org"): ["runtime"],
+        ("acme-lib", "1.0.0", "https://pypi.example.org"): ["runtime"],
+        ("rich", "14.2.0", None): ["runtime", "dev"],  # Pipenv writes it once for each use
         ("express", "4.21.2", None): ["runtime"], ("mocha", "11.7.4", None): ["dev"],
         ("picocolors", "1.1.1", None): None, ("vue", "3.5.22", None): ["runtime"],
         ("vitest", "3.2.4", None): ["dev", "unknown"],  # Yarn does not write whether production needs it too
         ("requests", "2.32.5", None): ["runtime"],
         ("pytest", "8.4.2", None): None, ("pytest", ">=9", None): ["dev"]}  # the lockfile is older than the request
+
+
+def test_the_lockfiles_of_a_folder_say_together_where_its_packages_come_from():
+    """A package of the public registry needs no name, and what the lockfile does not say is left to the settings."""
+    rows = [{"path": "api/Pipfile.lock", "ecosystem": "pypi", "packages": [["requests", "2.32.5"]],
+             "origins": {"https://pypi.org": ["requests"], "https://pypi.example.org": ["Acme_Lib"]}},
+            {"path": "api/pylock.toml", "ecosystem": "pypi", "packages": [["requests", "2.32.5"]],
+             "origins": {"https://pypi.org": ["requests"], "file:": ["shared"], "": ["rich"]}},
+            {"path": "yarn.lock", "ecosystem": "npm", "packages": [["vue", "3.5.0"]], "ignored": 1,
+             "origins": {"": ["vue"], "https://github.com": ["forked"]}},
+            {"path": "Gemfile.lock", "ignored": 3}]
+    stack = {"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "lockfiles": rows}
+    facts = premap.stack_packages.run(SimpleNamespace(stack=stack))["facts"]
+    assert facts["package_origins"] == [
+        {"ecosystem": "pypi", "path": "api", "origins": {
+            "==": "https://pypi.org", "acme-lib": "https://pypi.example.org", "rich": "?", "shared": "file:"}},
+        {"ecosystem": "npm", "path": ".", "origins": {"forked": "https://github.com"}}]
+    assert facts["lockfiles"] == [{key: row[key] for key in row if key != "origins"} for row in rows]
 
 
 @pytest.mark.parametrize("target,release,matched", [

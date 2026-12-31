@@ -256,8 +256,10 @@ def locked(packages, path, *, public_only=False):
             gaps[reason] = gaps.get(reason, 0) + 1
             continue
         row = {"name": name, "version": version, "path": path, "location": location}
-        # npm marks what only development or only an optional dependency needs, and `devOptional` when both do.
-        marks = [group for group in ("dev", "optional") if entry.get(group) or entry.get("devOptional")]
+        # npm marks what only development or only an optional dependency needs, and `devOptional` when both do. With `dev`,
+        # `optional` is of a package that only development asks for.
+        marks = ["dev"] if entry.get("dev") else [group for group in ("dev", "optional")
+                                                  if entry.get("devOptional") or entry.get(group)]
         row["groups"] = marks or ["prod"]
         # Only the exact workspace's own slot and declaration establish its request.
         # A hoisted or transitive package needs the manager's graph to identify its consumers.
