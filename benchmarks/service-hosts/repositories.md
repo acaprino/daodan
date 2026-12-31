@@ -83,3 +83,12 @@ The scorer consults the expected labels only after assembly.
 `COVER` reports the inventory digest and site counts. `WHOLE` is the result for that case.
 A green job can still have an incomplete answer. Missing evidence is a measured gap.
 An incorrect attribution fails the job. A missing prerequisite leaves the project unmeasured.
+
+### Separate diagnostic for partial indices
+
+The original prerequisite blocked Step 8 in case 8. The engine can still publish a
+usable partial index. For a blocked case only, explicitly select a single
+`benchmarks/service-hosts/repositories.py::test_partial_index[8]` (substitute its number).
+Require a published index, permit `partial` and record gap kinds. Reuse the frozen labels,
+reader, checkout, scoring and trace checks. `DIAGNOSTIC` results never contribute to
+`WHOLE`, even if a subsequent restore succeeds. Keep the original result in the denominator.

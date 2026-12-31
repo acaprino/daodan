@@ -19,7 +19,7 @@ def static_analysis(monkeypatch):
         yield
 
 
-def index_snapshot(manifest, number, *, required=()):
+def index_snapshot(manifest, number, *, required=(), diagnostic=False):
     # Kiri still asks. The analysis answers once for public downloads only and records each answer.
     events = []
     result = pipeline.run(manifest, [events.append], start="link_calls", stop="link_calls",
@@ -31,8 +31,12 @@ def index_snapshot(manifest, number, *, required=()):
     view = edge_view.load_edge_view(manifest)
     states = {language: row["state"] for language, row in report.get("languages", {}).items()}
     print("INDEX", number, states, view["coverage"]["status"], flush=True)
+    if diagnostic:
+        gaps = {gap["kind"] for engine in report.get("engines", {}).values() for gap in engine.get("gaps", ())}
+        print("INDEX GAPS", number, sorted(gaps), flush=True)
+    usable = {"fresh", "partial"} if diagnostic else {"fresh"}
     if not states or not view["profile"]["engine_available"] or any(
-            states.get(language) != "fresh" for language in required or states):
+            states.get(language) not in usable for language in required or states):
         pytest.fail("no usable index for the comparison", pytrace=False)
 
 
