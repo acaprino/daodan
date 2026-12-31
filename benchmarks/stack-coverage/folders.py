@@ -48,9 +48,9 @@ def compare(record: dict, named: set[str]) -> dict:
     return matches
 
 
-def locked(record: dict) -> dict:
+def locked(record: dict, staged: dict) -> dict:
     """By name of lockfile: the files, their releases, those with a group and the entries that are no release. Then the
-    files that were not read whole."""
+    files that were not read whole, and those that gave nothing: without packages, or in a format their reader ignores."""
     names = {}
     for lock in record.get("lockfiles", ()):
         releases = lock.get("packages", ())
@@ -58,7 +58,9 @@ def locked(record: dict) -> dict:
         name = Path(lock["path"]).name
         names[name] = [*map(sum, zip(names.get(name, (0,) * 4), counts))]
     return {"names": names, "unread": [[gap["path"], gap["reason"]] for gap in record["gaps"]
-                                       if gap["kind"] == "lockfile_unreadable"]}
+                                       if gap["kind"] == "lockfile_unreadable"],
+            "empty": [lock["path"] for lock in staged.get("lockfiles", ())
+                      if not (lock["packages"] or lock.get("ignored") or lock.get("reason"))]}
 
 
 def handoff(project: Path, manifest: Path, staged: dict) -> dict:
@@ -97,7 +99,7 @@ def measure(case: Path) -> dict:
         if not record["ran"]:
             return {"blocked": [gap["kind"] for gap in record["gaps"]]}
         return {"commit": source["commit"], "seconds": seconds, "matches": compare(record, references(case)),
-                "lockfiles": locked(record), "handoff": handoff(project, manifest, staged)}
+                "lockfiles": locked(record, staged), "handoff": handoff(project, manifest, staged)}
 
 
 def main(cases: str, part: str, count: str) -> int:
@@ -111,8 +113,12 @@ def main(cases: str, part: str, count: str) -> int:
     assert locked({"lockfiles": [
         {"path": "a/yarn.lock", "packages": [["vue", "3.5.0"], ["vitest", "3.2.4", "dev"]], "ignored": 2},
         {"path": "yarn.lock", "packages": [["vue", "3.5.0"]]}, {"path": "Gemfile.lock", "ignored": 1},
-    ], "gaps": [{"kind": "lockfile_unreadable", "path": "uv.lock", "reason": "invalid"}, {"kind": "checker_failed"}]}) == {
-        "names": {"yarn.lock": [2, 3, 1, 2], "Gemfile.lock": [1, 0, 0, 1]}, "unread": [["uv.lock", "invalid"]]}
+    ], "gaps": [{"kind": "lockfile_unreadable", "path": "uv.lock", "reason": "invalid"}, {"kind": "checker_failed"}]},
+        {"lockfiles": [{"path": "yarn.lock", "packages": [["vue", "3.5.0"]]}, {"path": "Package.resolved", "packages": []},
+                       {"path": "Gemfile.lock", "packages": [], "ignored": 1},
+                       {"path": "uv.lock", "packages": [], "reason": "invalid"}]}) == {
+        "names": {"yarn.lock": [2, 3, 1, 2], "Gemfile.lock": [1, 0, 0, 1]}, "unread": [["uv.lock", "invalid"]],
+        "empty": ["Package.resolved"]}
     names = baseline.selected(None if cases == "all" else cases, f"{int(part) + 1}/{count}")
     failed = []
     for name in names:
