@@ -60,8 +60,9 @@ Mercury takes the releases of a lockfile that it has no reader for from SCALIBR'
   them.
 - **The way to the check.** `lockfiles` and Mercury's `node_lockfiles` go from `stack.json` to the facts of the same names
   ([`stack_packages.py`](../../daodan/core/premap/stack_packages.py)) and to the
-  [inventory](../../daodan/security/inventory.py). The graph of pnpm 9 and the folders of npm say which release answers a
-  request. For the others, the lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and
+  [inventory](../../daodan/security/inventory.py). The graph of pnpm 9, the folders of npm and Yarn's exact descriptors
+  identify the release for each direct request. A missing Yarn descriptor leaves that request open.
+  For the others, the lockfiles of npm, pnpm, Bun, Cargo, uv, Poetry, PDM and
   Pipenv answer the requests of the manifest beside them and of the members of its workspace, when together they give one
   release alone that satisfies the request. Two that disagree leave it open: one of them was left behind, and nothing says
   which. `pylock.toml` can be an export of one of them, and answers only where Daodan read none of them. An installed
@@ -110,9 +111,9 @@ packages keep their own evidence.
   [coverage plan](../plans/copertura-dipendenze.md) says what each one lacks. Their requests keep a row of their own.
 - When a lockfile does not identify a target uniquely, its edge cannot prove a group. An incomplete graph
   cannot establish exclusive development use. Direct requests keep their own evidence.
-- The members of an npm, Yarn, Bun, Cargo or uv workspace are known only once the container ran. Before that a request of
-  a member stays unresolved, while the releases of its lockfile are listed and checked. pnpm's members come from
-  `pnpm-workspace.yaml`.
+- Native workspace membership for npm, Yarn, Bun, Cargo or uv needs the container. A Berry lockfile can already
+  identify a member’s manifest and select a release for its descriptor without confirming the installed workspace.
+  pnpm's members come from `pnpm-workspace.yaml`.
 - Origins go by the name of a package. A name that one lockfile takes both from a repository and from the public registry
   is listed, and neither of its releases is compared with the advisories.
 

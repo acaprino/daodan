@@ -166,8 +166,10 @@ def inventory(stack, facts, environment, gaps, references=()):
         if ecosystems.canonical(space["tool"]) == "npm":
             members.update(dict.fromkeys(manifests, space["tool"]))
     installed, slots = defaultdict(list), defaultdict(list)
+    selections = defaultdict(set)
     for lock in graphs:
         direct = defaultdict(list)
+        manifest = PurePosixPath(lock["path"]).with_name("package.json").as_posix()
         for edge in lock["roots"]:
             if edge.get("declared_in"):
                 direct[edge["to"]].append(edge)
@@ -175,6 +177,11 @@ def inventory(stack, facts, environment, gaps, references=()):
         whole = lock["manager"] == "pnpm" and not lock["skipped"]
         for node in lock["nodes"]:
             edges, dev = direct[node["key"]], node.get("dev_only")
+            if lock["manager"] == "yarn" and manifest not in members:
+                # The descriptor selects a release for this manifest, local name and section.
+                # A transitive use of the same release can contribute a different group.
+                for edge in edges:
+                    selections[edge["declared_in"], edge["name"], edge["group"]].add((node["name"], node["version"]))
             if "groups" in node:
                 edges = [{"group": group} for group in node["groups"]] or [{}]
             elif not edges or not dev and all(edge["group"] == "devDependencies" for edge in edges):
@@ -214,7 +221,9 @@ def inventory(stack, facts, environment, gaps, references=()):
     distributions = {(root, catalog.key("pypi", name)): release
                      for root, packages in python.items() for name, release in packages.items()}
 
-    held = _lock_answers(facts, members)
+    # Yarn resolves exact descriptors. A compatible transitive cannot replace a missing descriptor.
+    held = _lock_answers({**facts, "lockfiles": lockfiles,
+                          "node_lockfiles": [lock for lock in graphs if lock["manager"] != "yarn"]}, members)
 
     def answers(row, path, resolved):
         """The releases that answer a request, from the closest knowledge of what the project installs: a lockfile can be
@@ -234,6 +243,8 @@ def inventory(stack, facts, environment, gaps, references=()):
         # npm's and pnpm's lockfiles say the release at the place of the request, whatever it asks for.
         locked = {(slot["name"], slot.get("version")) for slot in placed(slots)}
         exact = {slot["path"] for slot in placed(slots)}
+        if eco == "npm" and row.get("version"):
+            locked.update(selections.get((path, name, row.get("group")), ()))
         # Without a version it asks for a repository, an address or a folder, which no release answers.
         if not (row.get("group") or "").startswith(APART) and (
                 eco not in ("npm", "crates") or row.get("version") or row.get("inherited")):
