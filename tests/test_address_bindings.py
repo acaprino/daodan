@@ -213,3 +213,23 @@ def test_profile_filter_survives_a_saved_flow(tmp_path):
     flow, = restored["flows"]
     detail = app_view.flow(restored, flow["ref"], profile="live")
     assert [row["host"] for row in detail["addresses"]] == ["live.example"]
+
+
+def test_visual_exposes_profiles_even_when_only_the_setting_changes(tmp_path, links, monkeypatch):
+    from daodan.core import visual
+    symbol = f"{FILE}::checkout"
+    links["entries"] = [{"symbol": symbol, "site": f"{FILE}:5", "kind": "rotta"}]
+    monkeypatch.setattr(flows, "cached_links", lambda *_: links)
+    rows, _ = visual._flows(tmp_path / "manifest.sqlite", {}, {}, {}, [], lambda *args, **kwargs: None)
+    flow, = rows
+    assert {v["profile"] for v in flow["variants"]} == {"test", "live"}
+    assert {row["host"] for row in flow["addresses"]} == {"api.telegram.org", "sandbox.example"}
+    assert all(len(v["steps"]) == len(flow["steps"]) for v in flow["variants"])
+
+
+def test_an_exclusive_call_cannot_pick_another_profiles_address(links):
+    for edge in links["edges"]:
+        if edge["from"] == f"{FILE}::checkout" and edge["to"] == f"{FILE}::endpoint":
+            edge["profile"] = "live"
+    assert [row["host"] for row in reached(links, "checkout")] == ["api.telegram.org"]
+    assert reached(links, "checkout", "test") == []
