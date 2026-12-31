@@ -48,6 +48,15 @@ the formats below. Project toolchains, runtime versions and untested syntax rema
 
 Repeat with `sites=unit:test_address_readers` and `sites=test_replacement_coverage` in Stack Analyzer.
 
+**Static deployment and caller bindings · 31 December 2026.** The Python fixture supplies
+SCIP symbols for Python stdlib 3.12 `os.getenv` and Requests 2.32.3 `get`. The TypeScript fixture
+supplies method and parameter symbols. Both use the snapshot's Tree-sitter readers above.
+The [configuration and wrapper checks](https://github.com/acaprino/daodan/actions/runs/52932208942)
+at `7c776370c` use the Compose reader's image starts and profile facts from fixture data.
+The [method check](https://github.com/acaprino/daodan/actions/runs/52932937118) at `3e028294d`
+requires an indexed receiver. Run `sites=unit:test_address_bindings` to repeat these reader tests.
+Execution of Compose, the indexers and the application is unverified by these fixtures.
+
 ### Next.js
 
 **Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that
