@@ -47,6 +47,70 @@ def test_lock_selections_reach_report(real_stack, tmp_path, database, project, e
         assert site["dev_only"] is True
 
 
+@pytest.mark.parametrize("fmt", ["5.3", "5.4", "6.0"])
+def test_pnpm_importer_selects_one_of_two_compatible_releases(real_stack, tmp_path, database, fmt):
+    old = fmt.startswith("5.")
+    spec = "specifiers:\n  '@scope/example': ^2\n" if old else ""
+    version = "2.1.0_react@18.1.0" if old else "2.1.0(react@18.1.0)"
+    entry = version if old else "{specifier: ^2, version: " + version + "}"
+    prefix = "/@scope/example/" if old else "/@scope/example@"
+    files = {"package.json": {"dependencies": {"@scope/example": "^2"}},
+             "pnpm-lock.yaml": f"""lockfileVersion: '{fmt}'
+{spec}dependencies:
+  '@scope/example': {entry}
+packages:
+  {prefix}{version}: {{resolution: {{integrity: sha512-A==}}, dev: false}}
+  {prefix}2.3.0: {{resolution: {{integrity: sha512-B==}}, dev: true}}
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    direct = rows["@scope/example", "2.1.0"]
+    assert [site.get("requirement") for site in direct["evidence"] if site["kind"] == "declared"] == ["^2"]
+    other = rows["@scope/example", "2.3.0"]
+    assert other["scope"] == ["dev"] and all(e["kind"] == "locked" for e in other["evidence"])
+    assert any(hit["version"] == "2.1.0" and hit["evidence"] == direct["evidence"] for hit in findings)
+
+
+def test_pnpm_importers_keep_their_own_alias_and_private_origin(real_stack, tmp_path, database):
+    files = {"web/a/package.json": {"dependencies": {"paint": "^1"}},
+             "web/b/package.json": {"devDependencies": {"ink": "npm:paint@^1"}},
+             "web/pnpm-lock.yaml": """lockfileVersion: '6.0'
+importers:
+  a:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+  b:
+    devDependencies:
+      ink: {specifier: 'npm:paint@^1', version: /paint@1.3.0}
+packages:
+  /paint@1.1.0: {resolution: {integrity: sha512-A==}, dev: false}
+  /paint@1.3.0: {resolution: {tarball: 'https://reader:canary@repo.example/pkg?x=secret'}, dev: true}
+"""}
+    stack, facts = recognize(tmp_path, files)
+    assert "canary" not in json.dumps([stack, facts])
+    report = scan.report(database, {"modules": []}, facts)
+    for version, path, alias in (("1.1.0", "web/a/package.json", None), ("1.3.0", "web/b/package.json", "ink")):
+        row, = [r for r in report["components"] if r.get("version") == version and r["name"] == "paint"]
+        [site] = [e for e in row["evidence"] if e["kind"] == "declared"]
+        assert (site["path"], site.get("alias")) == (path, alias)
+        assert row["state"] == "unsupported_source"
+
+
+@pytest.mark.parametrize("entry", ["{specifier: ~1.1, version: 1.1.0}", "{specifier: ^1, version: 1.1.0(react@18)}",
+                                   "{specifier: ^1, version: 'link:lib'}", "{}"])
+def test_pnpm_incomplete_importer_cannot_borrow_a_transitive_release(real_stack, tmp_path, database, entry):
+    files = {"package.json": {"dependencies": {"paint": "^1"}},
+             "pnpm-lock.yaml": f"""lockfileVersion: '6.0'
+dependencies:
+  paint: {entry}
+packages:
+  /paint@1.1.0: {{resolution: {{integrity: sha512-A==}}, dev: false}}
+"""}
+    _, facts = recognize(tmp_path, files)
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+    assert any(row.get("version") == "1.1.0" for row in report["components"])
+
+
 def test_private_alias_stays_private(real_stack, tmp_path, database):
     stack, facts = recognize(tmp_path, {"package.json": {"dependencies": {"alias": "npm:real@^1.0.0"}},
         "pnpm-lock.yaml": """lockfileVersion: '9.0'
