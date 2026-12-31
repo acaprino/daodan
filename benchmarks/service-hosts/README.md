@@ -460,6 +460,14 @@ Replay only [case 6](blind30.md#results-by-project) from the previous measuremen
 The key and its location must match with the host still open. Keep that result
 separate from any first measurement on new projects.
 
+The [first replay](https://github.com/acaprino/daodan/actions/runs/53030873825) missed
+the key. The [actual index](https://github.com/acaprino/daodan/actions/runs/53032209386)
+identified a different receiver descriptor than the fixture. With that descriptor
+in the standard library table, the [targeted replay](https://github.com/acaprino/daodan/actions/runs/53032648585)
+at `5e506dc2b` reported `complete grade key` with the host unresolved. The separate
+`benchmarks/service-hosts/indexed.py::test_mapping_index` checked direct and aliased
+reads and two negative controls. The original thirty-project score is unchanged.
+
 The [complete repository benchmark](repositories.md) checks service assignments,
 imported configuration and calls between files. Each reviewed link has to survive
 analysis of the entire checkout.
