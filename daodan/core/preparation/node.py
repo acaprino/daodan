@@ -512,7 +512,7 @@ def locked_direct(name: str, data: dict, lock_name: str, importer: str = ".") ->
         entry = table.get(name) if isinstance(table, dict) else None
         entry = entry.get("version") if isinstance(entry, dict) else entry
         if isinstance(entry, str):
-            return entry.split("(")[0].split("_")[0]  # the peers of the choice, `(react@…)` or, up to lockfile 5, `_react@…`
+            return versioning.pnpm_release(entry)
     return ""
 
 
