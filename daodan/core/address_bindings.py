@@ -25,30 +25,40 @@ def _deployments(manifest, facts):
         model = premap.load_record(manifest)
     except premap.Unavailable:
         return
-    starts = defaultdict(dict)
+    profiles = defaultdict(list)
+    for row in model.get("profiles", ()):
+        if row.get("tool") == "compose" and row.get("profile"):
+            profiles[row["declared_in"]].append(row)
+    starts = defaultdict(list)
     for start in model.get("starts", ()):
         image = start.get("image") or {}
         file, unit, root = (image.get(k) for k in ("compose_file", "compose_service", "context"))
-        if file and unit and root and start.get("root") == root:
-            starts[file][unit] = image
-    inventory = None
-    for profile in model.get("profiles", ()):
-        file = profile.get("declared_in")
-        if profile.get("tool") != "compose" or file not in starts:
-            continue
-        env = profile.get("config", {}).get("env", {})
-        wanted = {}
-        for unit, image in starts[file].items():
-            for key, value in env.get(unit, {}).items():
-                if isinstance(value, str) and value == image.get("env", {}).get(key) and key not in image.get("dotenv", {}):
-                    wanted[unit, key] = value
+        if (file and unit and root and start.get("root") == root
+                and start.get("declared_in") == f"{file}#services.{unit}"):
+            starts[file].append(image)
+    if not starts:
+        return
+    inventory = _Inventory(facts.store)
+    for file, images in starts.items():
+        wanted = {(image["compose_service"], key): value for image in images
+                  for key, value in image.get("env", {}).items()
+                  if isinstance(value, str) and key not in image.get("dotenv", {})}
         if not wanted:
             continue
-        if inventory is None:
-            inventory = _Inventory(facts.store)
-        for (unit, key), line in address_settings.environment_lines(inventory, file, wanted).items():
-            source = {"profile": profile["profile"], "file": file, "unit": unit, "line": line}
-            yield key, starts[file][unit]["context"], wanted[unit, key], source
+        lines = address_settings.environment_lines(inventory, file, wanted)
+        for profile in profiles[file] or [None]:
+            for image in images:
+                unit = image["compose_service"]
+                if profile and unit not in profile.get("units", ()):
+                    continue
+                source = {"file": file, "unit": unit}
+                env = image.get("env", {})
+                if profile:
+                    source["profile"] = profile["profile"]
+                    env = profile["config"].get("env", {}).get(unit, {})
+                declarations = {key: (value, {**source, "line": lines[unit, key]}) for key, value in env.items()
+                                if (unit, key) in lines and wanted[unit, key] == value}
+                yield source.get("profile", ""), image["context"], declarations
 
 
 class Bindings:
@@ -56,13 +66,24 @@ class Bindings:
         self.manifest, self.facts, self.registry = manifest, facts, registry
         self.snapshot = http_wrappers._Snapshot(facts)
         self.references = references
+        self._hidden_lines = {}
 
     @cached_property
     def deployments(self):
-        by_key = defaultdict(list)
-        for key, root, value, source in _deployments(self.manifest, self.facts):
-            by_key[key].append((root, value, source))
-        return by_key
+        return list(_deployments(self.manifest, self.facts))
+
+    def _public(self, tree, value):
+        if tree.file not in self._hidden_lines:
+            text = tree.source.decode("utf-8")
+            try:
+                masked = secret_mask.mask_prompt(text, tree.file)
+            except ValueError:
+                self._hidden_lines[tree.file] = None
+            else:
+                self._hidden_lines[tree.file] = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")))
+                                                 if a != b} if text.count("\n") == masked.count("\n") else None
+        hidden = self._hidden_lines[tree.file]
+        return hidden is not None and not any(i in hidden for i in range(value.start_point[0], value.end_point[0] + 1))
 
     def _answer(self, host):
         return {"host": host, "grade": "inferred", "services": sorted(self.registry.get(host, ()))}
@@ -70,12 +91,12 @@ class Bindings:
     def _configured(self, setting, template):
         result = {"configuration": setting}
         candidates = defaultdict(list)
-        for root, value, source in self.deployments.get(setting["key"], ()):
-            if root == "." or setting["file"].startswith(root + "/"):
-                candidates[source["profile"]].append((value, source))
+        for profile, root, declarations in self.deployments:
+            if flows._under(setting["file"], root):
+                candidates[profile].append(declarations.get(setting["key"]))
         choices = []
         for profile in sorted(candidates):
-            if len(candidates[profile]) != 1:
+            if len(candidates[profile]) != 1 or not candidates[profile][0]:
                 continue
             (value, source), = candidates[profile]
             if host := _destination(value, template):
@@ -84,11 +105,15 @@ class Bindings:
             result["profiles"] = choices
         return result
 
-    def _expression(self, tree, value):
+    def _expression(self, tree, value, declarations):
         """Follow uniquely bound names only. Never use Facts.literal's environment or default fallback."""
         visited = set()
         value = flows._unwrapped(value)
-        while value is not None and value.type in flows.NAMES:
+        while value is not None:
+            if not self._public(tree, value):
+                return None, None
+            if value.type not in flows.NAMES:
+                break
             name = entries._text(tree.source, value)
             at = (tree.file, *entries._at(value))
             reads = self.facts.reads.get(at, ())
@@ -103,6 +128,7 @@ class Bindings:
                     or target["id"] in visited or len(visited) >= 16):
                 return None, None
             visited.add(target["id"])
+            declarations.append({"file": target["file"], "line": target["line"], "name": name})
             tree = self.facts.tree(target["file"])
             if not isinstance(tree, flows.Tree):
                 return None, None
@@ -142,26 +168,35 @@ class Bindings:
                 continue
             if any(arg is None or arg.type in ("spread_element", "list_splat") for arg in call["args"][:index + 1]):
                 continue
-            home, arg = self._expression(call["tree"], call["args"][index])
+            declarations = []
+            home, arg = self._expression(call["tree"], call["args"][index], declarations)
             if arg is None:
                 continue
             if setting := address_links._setting(self.facts, home, arg):
                 proof = self._configured(setting, template)
-            else:
+            elif template:
                 literal = entries._string(arg, home.source, home.grammar, exact=True)
                 host = _destination(literal, template)
                 if not host:
                     continue
                 proof = self._answer(host)
+            else:
+                continue  # a whole literal already has its own Step 6 location
+            if declarations:
+                proof["declarations"] = declarations
+            proof["parameter"] = {"file": tree.file, "line": declared[0]["line"], "name": text}
             yield {"caller": {"function": caller, "file": ref["file"], "line": ref["span"][0],
                               "column": ref["span"][1]}, **proof}
 
-    def authority(self, tree, name, scheme, authority):
-        template = f"{scheme}://{authority}"
-        home, node = self._expression(tree, name)
+    def evidence(self, tree, name, template=None):
+        declarations = []
+        home, node = self._expression(tree, name, declarations)
         if node is not None and (setting := address_links._setting(self.facts, home, node)):
-            return self._configured(setting, template)
-        if name.type in flows.NAMES and (arguments := list(self._arguments(tree, name, template))):
+            proof = self._configured(setting, template)
+            if declarations:
+                proof["declarations"] = declarations
+            return proof
+        if name.type in flows.NAMES and self._public(tree, name) and (arguments := list(self._arguments(tree, name, template))):
             return {"arguments": arguments}
         return None
 
@@ -177,27 +212,28 @@ class Bindings:
             value = flows._argument(call, spec["url"], self.facts)
             if value is None or value is flows.ABSENT:
                 continue
-            tree, node = self._expression(call["tree"], value)
-            if node is not None and (setting := address_links._setting(self.facts, tree, node)):
+            if proof := self.evidence(call["tree"], value):
                 yield {"file": ref["file"], "line": ref["span"][0], "column": ref["span"][1], "function": function,
-                       "host": None, "grade": "unresolved", "services": [], **self._configured(setting, None)}
+                       "host": None, "grade": "unresolved", "services": [], **proof}
 
 
 def reached(rows, seen, followed, profile):
     """A helper has no universal argument. Select only the calls the trace actually followed."""
-    calls = {(edge["from"], edge["to"], edge["site"]) for edge in followed
-             if edge["type"] == "chiama" and edge.get("origin") == "diretto" and not edge_view.uncertainty(edge)}
+    calls = None
     for row in rows:
         if row["function"] not in seen:
             continue
         base = dict(row)
         arguments = []
         for argument in base.pop("arguments", ()):
+            if calls is None:
+                calls = {(edge["from"], edge["to"], edge.get("site")) for edge in followed
+                         if edge["type"] == "chiama" and edge.get("origin") == "diretto" and not edge_view.uncertainty(edge)}
             caller = argument["caller"]
             if (caller["function"], row["function"], f"{caller['file']}:{caller['line']}") in calls:
                 arguments.append(argument)
         for argument in arguments or [{}]:
             item = {**base, **argument}
-            sources = [s for s in item.pop("profiles", ()) if profile is None or s["source"]["profile"] == profile]
+            sources = [s for s in item.pop("profiles", ()) if profile is None or s["source"].get("profile") in (None, profile)]
             for source in sources or [{}]:
                 yield {**item, **source}

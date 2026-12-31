@@ -873,8 +873,9 @@ def flow(
         for div in (found.get("divergences") or ())
     ]
     # A selected profile can exclude a whole branch, including its static address evidence.
-    addresses = [row for row in found.get("addresses", ()) if "symbol:" + row["function"] == found["entry"]
-                 or "symbol:" + row["function"] in reached]
+    addresses = [row for row in found.get("addresses", ())
+                 if (profile is None or row.get("source", {}).get("profile") in (None, profile))
+                 and ("symbol:" + row["function"] == found["entry"] or "symbol:" + row["function"] in reached)]
     return {"flow": ref, "entry": seen(found["entry"]), "complete": complete, "steps": steps,
             **({"addresses": addresses} if addresses else {}),
             "evidence_summary": flow_evidence.summary(raw_steps, flow_gaps),

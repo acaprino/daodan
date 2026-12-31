@@ -54,7 +54,7 @@ def _inference(facts, tree, pattern, holes, bindings):
             return None, []
         name = children[0]
         if count == 1:
-            proof = bindings.authority(tree, name, url.scheme, authority)
+            proof = bindings.evidence(tree, name, f"{url.scheme}://{authority}")
             if proof:
                 return None, proof
         if name.type not in flows.NAMES:
