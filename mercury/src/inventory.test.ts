@@ -207,10 +207,9 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
   expect(JSON.stringify(inventory)).not.toContain('token');
 });
 
-test('Yarn connects a workspace and two ranges of the same package by descriptor', () => {
-  const lock = readLock(
-    'web/yarn.lock',
-    `__metadata:
+test('yarn connects a workspace and two ranges of the same package by descriptor', () => {
+  const lock = readLock('web/yarn.lock', {
+    text: `__metadata:
   version: 8
 "shop@workspace:app":
   resolution: "shop@workspace:app"
@@ -227,8 +226,9 @@ test('Yarn connects a workspace and two ranges of the same package by descriptor
   resolution: "paint@npm:2.0.0"
   version: 2.0.0
 `,
-    new Map([['web/app/package.json', { devDependencies: { runner: '^2' } }]])
-  );
+    manifests: new Map([['web/app/package.json', { devDependencies: { runner: '^2' } }]]),
+  });
+
   expect(lock.roots).toStrictEqual([
     { from: 'app', group: 'devDependencies', name: 'runner', to: 'runner@2.1.0' },
   ]);
@@ -237,7 +237,7 @@ test('Yarn connects a workspace and two ranges of the same package by descriptor
   ]);
 });
 
-test('Bun selects the nearest slot including scoped packages', () => {
+test('bun selects the nearest slot including scoped packages', () => {
   const lock = readLock(
     'bun.lock',
     JSON.stringify({
@@ -250,6 +250,7 @@ test('Bun selects the nearest slot including scoped packages', () => {
       },
     })
   );
+
   expect(lock.roots[0].to).toBe('@shop/ui');
   expect(lock.edges[0].to).toBe('@shop/ui/paint');
 });

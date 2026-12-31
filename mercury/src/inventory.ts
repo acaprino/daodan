@@ -37,6 +37,12 @@ const aliases: Record<string, string> = {
 };
 
 export class Inventory {
+  managerFiles: { path: string; managers: string[] }[] = [];
+  nodeLocks: Lock[] = [];
+  npmLocks: ReturnType<typeof npmSelections>[] = [];
+  toolchains: { path: string; tool: string; version: string }[] = [];
+  readerGaps: { path: string; reason: string }[] = [];
+
   // A Yarn workspace can appear after its lock in the inventory. Neither raw input is exported.
   #manifests = new Map<string, unknown>();
   #yarn = new Map<string, string>();
@@ -44,7 +50,7 @@ export class Inventory {
   finish(): void {
     for (const [path, text] of this.#yarn) {
       try {
-        const lock = readLock(path, text, this.#manifests);
+        const lock = readLock(path, { text, manifests: this.#manifests });
         this.nodeLocks.push(lock);
         if (lock.skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
       } catch {
@@ -54,12 +60,6 @@ export class Inventory {
     this.#yarn.clear();
     this.#manifests.clear();
   }
-
-  managerFiles: { path: string; managers: string[] }[] = [];
-  nodeLocks: Lock[] = [];
-  npmLocks: ReturnType<typeof npmSelections>[] = [];
-  toolchains: { path: string; tool: string; version: string }[] = [];
-  readerGaps: { path: string; reason: string }[] = [];
 
   async read(file: ProviderFile, provider: BaseProvider): Promise<void> {
     const path = projectPath(provider.basePath, file.fp);

@@ -128,9 +128,11 @@ function declaredGems(source: string, gemspec: boolean): Map<string, string> {
 // only the four-space specs. @snyk/gemfile rewrites duplicate keys, losing platform identity.
 function lockedDirectGems(source: string, graph?: Omit<Lockfile, 'path'>): Map<string, string> {
   const positions = new Map<string, number>();
-  graph?.packages.forEach(([name], index) => {
-    positions.set(name, positions.has(name) ? -1 : index);
-  });
+  if (graph) {
+    for (const [index, [name]] of graph.packages.entries()) {
+      positions.set(name, positions.has(name) ? -1 : index);
+    }
+  }
   let owner = -1;
   const direct = new Map<string, string>(),
     versions = new Map<string, string>();
@@ -203,7 +205,7 @@ export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
       const scopes = await gemGroups(source);
       for (const [name, version] of declared) {
         const groups = scopes.get(name);
-        for (const group of groups?.length ? groups : [undefined]) {
+        for (const group of groups && groups.length > 0 ? groups : [undefined]) {
           pl.declare({
             type: 'ruby',
             name,

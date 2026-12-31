@@ -149,7 +149,12 @@ function pnpm(path: string, text: string): Lock {
 
 function connectPackages(
   lock: Lock,
-  { from, item, root, resolve }: {
+  {
+    from,
+    item,
+    root,
+    resolve,
+  }: {
     from: string;
     item: Fields;
     root: boolean;
@@ -170,15 +175,21 @@ function connectPackages(
     ? ['dependencies', 'devDependencies', 'optionalDependencies']
     : ['dependencies', 'optionalDependencies']) {
     for (const [name, request] of entries(item[group])) {
-      const to = typeof request === 'string' && identifier(name) ? resolve(name, request) : undefined;
+      const to =
+        typeof request === 'string' && identifier(name) ? resolve(name, request) : undefined;
       if (to === '') continue; // a workspace supplies its own roots
-      if (!to) lock.skipped++;
-      else (root ? lock.roots : lock.edges).push({ from, group, name, to });
+      if (to) (root ? lock.roots : lock.edges).push({ from, group, name, to });
+      else lock.skipped++;
     }
   }
 }
 
-function yarn(path: string, text: string, manifests: Map<string, unknown>): Lock {
+interface YarnInput {
+  text: string;
+  manifests: Map<string, unknown>;
+}
+
+function yarn(path: string, { text, manifests }: YarnInput): Lock {
   const result: Lock = { manager: 'yarn', path, nodes: [], edges: [], roots: [], skipped: 0 };
   const packages: unknown = parseSyml(text);
   if (!isRecord(packages)) throw new Error('invalid lock');
@@ -239,12 +250,12 @@ function yarn(path: string, text: string, manifests: Map<string, unknown>): Lock
   for (const [from, item] of items) {
     connectPackages(result, { from, item, root: false, resolve });
   }
-  if (!folders.size) folders.add('.');
+  if (folders.size === 0) folders.add('.');
   for (const from of folders) {
     const file = directory + (from === '.' ? '' : from + '/') + 'package.json';
     const item = manifests.get(file);
     if (isRecord(item)) connectPackages(result, { from, item, root: true, resolve });
-    else if (manifests.size) result.skipped++;
+    else if (manifests.size > 0) result.skipped++;
   }
   return result;
 }
@@ -287,7 +298,7 @@ function bun(path: string, text: string): Lock {
       if (items.has(key)) return key;
       if (local.has(key)) return '';
       const cut = at.lastIndexOf('/');
-      if (cut < 0) break;
+      if (cut === -1) break;
       const prefix = at.slice(0, cut);
       at = prefix.slice(prefix.lastIndexOf('/') + 1).startsWith('@')
         ? prefix.slice(0, Math.max(0, prefix.lastIndexOf('/')))
@@ -311,10 +322,12 @@ function bun(path: string, text: string): Lock {
   return result;
 }
 
-export function readLock(path: string, text: string, manifests = new Map<string, unknown>()): Lock {
+export function readLock(path: string, input: string | YarnInput): Lock {
+  if (typeof input !== 'string') return yarn(path, input);
+  const text = input;
   const file = path.split('/').at(-1);
   if (file === 'pnpm-lock.yaml') return pnpm(path, text);
-  if (file === 'yarn.lock') return yarn(path, text, manifests);
+  if (file === 'yarn.lock') return yarn(path, { text, manifests: new Map() });
   if (file === 'bun.lock') return bun(path, text);
   throw new Error('unsupported lockfile');
 }

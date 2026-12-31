@@ -29,7 +29,7 @@ function groups(call: Node): string[] {
     }
     const parent: Node | null = current.parent;
     if (parent?.type === 'program') {
-      if (!values.length) return ['prod'];
+      if (values.length === 0) return ['prod'];
       const scopes = new Set<string>();
       for (const group of values) {
         if (group === 'development' || group === 'test') scopes.add('dev');
