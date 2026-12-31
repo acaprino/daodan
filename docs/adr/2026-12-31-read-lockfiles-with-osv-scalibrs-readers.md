@@ -53,8 +53,11 @@ Mercury takes the releases of a lockfile that it has no reader for from SCALIBR'
   and `poetry.lock` from Poetry 1.5 to 1.8, which marks the optional ones. A package that production and development
   share keeps both groups in `poetry.lock`, `pdm.lock` and `Pipfile.lock`.
 - **Groups from paths.** For Yarn, Bun, uv, Cargo and Bundler, Mercury joins lockfile edges to known roots.
-  [Step 4](../architecture/steps/04-find-modules.md) follows the graph once per group. It keeps both uses of a
+  [Step 4](../architecture/steps/04-find-modules.md) follows the graph by group. It keeps both uses of a
   shared release, and leaves an unreachable release without a group. The dependency check consumes this evidence.
+  In `uv.lock`, an explicit extra has a separate vertex reached from the request that names it. A marker
+  makes the path conditional. [The inventory](../architecture/services/security.md) keeps the release even
+  when the file alone cannot prove its group.
 - **A lockfile marked as generated.** `linguist-generated` in `.gitattributes` folds a file in a diff. A package manager
   writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder of generated files it stays out with
   them.

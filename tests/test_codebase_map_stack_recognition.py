@@ -951,6 +951,23 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     left_out = {"docs/Dockerfile.dev": "FROM nginx:1\n", ".other/Dockerfile.dev": "FROM nginx:1\n"}
     managed = {"app/.node-version": "22.1.0", "ops/Chart.yaml": "name: example",
                "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}",
+               "api/uv.lock": """version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "api", extra = ["export"] }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+export = [{ name = "writer" }]
+[[package]]
+name = "writer"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+""",
                "shop/package.json": '{"devDependencies":{"runner":"1"}}',
                "shop/yarn.lock": ('# yarn lockfile v1\n\n"runner@1":\n  version "1.0.0"\n'
                                   '  resolved "https://registry.yarnpkg.com/runner/-/runner-1.0.0.tgz"\n'
@@ -976,6 +993,9 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
         assert "app/Chart.yaml.old" not in candidates
         assert {"path": "app/.node-version", "tool": "node", "version": "22.1.0"} in source["toolchains"]
         assert any(lock["path"] == "app/pnpm-lock.yaml" for lock in source["nodeLocks"])
+        [uv] = [lock for lock in source["lockfiles"] if lock["path"] == "api/uv.lock"]
+        assert uv["extraComplete"] == [True] and uv["roots"] == [[0, "prod"], [2, "prod"]]
+        assert uv["edges"] == [[2, 1]]
         [yarn] = [lock for lock in source["nodeLocks"] if lock["path"] == "shop/yarn.lock"]
         assert yarn["roots"] == [{"from": ".", "group": "devDependencies", "name": "runner", "to": "runner@1.0.0"}]
         assert yarn["edges"] == [{"from": "runner@1.0.0", "group": "dependencies", "name": "helper", "to": "helper@2.0.0"}]

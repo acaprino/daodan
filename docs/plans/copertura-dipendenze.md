@@ -101,9 +101,14 @@ Per Yarn Classic e Berry e per i formati 5 e 6 di pnpm il [controllo](../archite
 collega ogni richiesta del singolo `package.json` alla versione scelta, anche fra più versioni compatibili.
 Se manca la voce corrispondente, la richiesta resta aperta.
 
+**Esempio.** Il negozio usa `api`, i test richiedono `api[debug]`. Le librerie che servono soltanto a
+`debug` risultano di sviluppo anche negli avvisi. Il passo 4 segue gli extra chiesti esplicitamente in
+`uv.lock`, inclusi quelli di un altro membro del workspace. Un extra solo disponibile non assegna alcun gruppo.
+
 Lavoro che resta:
 
-- estendere le [prove dei gruppi](../../tests/test_mercury.py) a condizioni di piattaforma ed extra attivati;
+- valutare le condizioni di piattaforma per l’ambiente effettivo e riconoscere gli extra attivati solo
+  da un comando, separando gli ambienti di produzione e di test;
 - fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
   pacchetti di una cartella, di un repository o di un server privato. Serve prima di abilitare i loro avvisi;
 - collegare i nomi di `Package.swift` agli indirizzi di `Package.resolved`, e quelli di `mix.lock` ai nomi di Hex.

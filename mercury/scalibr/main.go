@@ -67,11 +67,13 @@ const (
 
 // Lockfile is what one lockfile gave.
 type Lockfile struct {
-	Edges    [][2]int   `json:"edges,omitempty"`
-	Roots    [][2]any   `json:"roots,omitempty"`
-	Partial  bool       `json:"partial,omitempty"`
-	Type     string     `json:"type,omitempty"` // the type of its packages in a package URL
-	Packages [][]string `json:"packages"`       // the name, the version, then the groups the file gives the package
+	Edges         [][2]int   `json:"edges,omitempty"`
+	Roots         [][2]any   `json:"roots,omitempty"`
+	Conditional   [][2]int   `json:"conditional,omitempty"`
+	ExtraComplete []bool     `json:"extraComplete,omitempty"` // uv extra vertices follow Packages, in graph order
+	Partial       bool       `json:"partial,omitempty"`
+	Type          string     `json:"type,omitempty"` // the type of its packages in a package URL
+	Packages      [][]string `json:"packages"`       // the name, the version, then the groups the file gives the package
 	// A package and the address or the path it comes from, in the lockfiles that beside reads. An address can hold a
 	// credential: src/lockfiles.ts keeps its host alone.
 	Sources [][2]string `json:"sources,omitempty"`
@@ -151,6 +153,7 @@ type place struct{ URL, Path string }
 type entry struct {
 	Dependencies   any
 	Dev            map[string][]map[string]any `toml:"dev-dependencies"`
+	Extras         map[string][]map[string]any `toml:"optional-dependencies"`
 	Name, Version  string
 	Groups         []string
 	Category       string // the group, before Poetry 1.5

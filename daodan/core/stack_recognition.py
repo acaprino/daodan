@@ -264,10 +264,12 @@ def _lockfile(item: object, files: set[str]) -> dict | None:
     if (packages or kind is not None) and ecosystem not in ecosystems.REGISTRY:
         return None
     found = {key: value for key, value in (("packages", packages), ("origins", ecosystem and given)) if value}
-    if any(key in item for key in ("edges", "roots", "partial")):
+    if any(key in item for key in mercury.GRAPH_FIELDS):
         if len(packages) != len(rows) or not mercury.valid_graph(item, ecosystem):
             return None  # An index into the unfiltered package list cannot be applied after dropping a row.
-        found.update({key: item[key] for key in ("edges", "roots", "partial") if item.get(key)})
+        found.update({key: item[key] for key in mercury.GRAPH_FIELDS if item.get(key)})
+        if mercury.incomplete_extra(item):
+            found["partial"] = True
     return {"path": path, **({"ecosystem": ecosystem, **found} if found else {}), **({"ignored": ignored} if ignored else {})}
 
 

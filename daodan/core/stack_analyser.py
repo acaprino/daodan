@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.analysis_services import Gap
 
-VERSION = "1.27.6-daodan.39"
+VERSION = "1.27.6-daodan.40"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"
-SHA256 = "9ece16cc2297986b9d8b66b62094f93e27813e5d783fd9fdcfbb6ae20d716533"  # of the `.tgz` above
+SHA256 = "2377f6c4d054c91da106408d30fc61db2ee96f1357b072850ce37454f9c51c5c"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -221,7 +221,8 @@ def _check_size(answer: dict) -> None:
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
         for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "lockfiles", "childs",
-                      "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry"):
+                      "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry",
+                      "extraComplete", "conditional"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)
