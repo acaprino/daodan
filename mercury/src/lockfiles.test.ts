@@ -899,3 +899,52 @@ test('is part of an analysis that asks for it, and of no other', async () => {
 
   expect(found.map((lockfile) => lockfile.path)).toStrictEqual(['renv.lock']);
 });
+
+test('links uv and Cargo entries by index after sorting releases and excluding local packages', async () => {
+  const cargo = `version = 4
+[[package]]
+name = "shop"
+version = "1.0.0"
+dependencies = ["web 1.0.0"]
+[[package]]
+name = "web"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = ["leaf"]
+[[package]]
+name = "leaf"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`;
+  const uv = `version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "web" }]
+[package.dev-dependencies]
+test = [{ name = "leaf" }]
+[[package]]
+name = "web"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "leaf" }]
+[[package]]
+name = "leaf"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+`;
+
+  expect(await read(fixture({ 'Cargo.lock': cargo }))).toMatchObject([
+    { edges: [[1, 0]], roots: [[1, 'cargo:shop']] },
+  ]);
+  expect(await read(fixture({ 'uv.lock': uv }))).toMatchObject([
+    {
+      edges: [[1, 0]],
+      roots: [
+        [0, 'dev'],
+        [1, 'prod'],
+      ],
+    },
+  ]);
+});
