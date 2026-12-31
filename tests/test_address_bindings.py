@@ -263,3 +263,24 @@ def test_lexically_bound_parameter_requires_no_index(tmp_path, file, source):
         assert row["host"] == f"{region}.shop.example"
         assert row["parameter"]["name"] == "region"
     assert flows.trace(links, f"{file}::make", "from")["addresses"][0]["host"] is None
+
+
+def test_method_arguments_can_prove_the_start_of_a_dynamic_path(tmp_path):
+    from test_address_sites import discover
+    from test_codebase_map_container_runner import manifest_of
+
+    _, manifest = manifest_of(tmp_path, {"client.ts": """class Shop {
+    build(method: string, region: string, path: string) {
+        return `https://${region}.shop.example${path}`;
+    }
+    orders(id: string) { return this.build('GET', 'west', `/orders/${id}`); }
+    refunds() { return this.build('POST', 'east', '/refunds'); }
+    unsafe(path: string) { return this.build('GET', 'other', path); }
+}"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    for method, expected in (("orders", "west.shop.example"), ("refunds", "east.shop.example"), ("unsafe", None)):
+        trace = flows.trace(links, f"client.ts::Shop.{method}", "from")
+        row, = trace["addresses"]
+        assert row["host"] == expected
