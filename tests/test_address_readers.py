@@ -9,12 +9,8 @@ from test_address_sites import discover
 from test_codebase_map_container_runner import manifest_of
 
 
-@pytest.mark.parametrize("ext,grammar", [
-    ("dart", "dart"), ("ex", "elixir"), ("php", "php"), ("rb", "ruby"), ("swift", "swift"), ("vue", "vue"),
-])
-def test_additional_address_literals(tmp_path, ext, grammar):
-    from daodan.core.languages import _treesitter
-
+@pytest.mark.parametrize("ext", ["dart", "ex", "php", "rb", "swift", "vue"])
+def test_additional_address_literals(tmp_path, ext):
     file = f"client.{ext}"
     source = json.loads(Path(__file__).with_name("fixtures").joinpath("host-literals.json").read_bytes())[file]
     _, manifest = manifest_of(tmp_path, {file: source})
@@ -22,12 +18,6 @@ def test_additional_address_literals(tmp_path, ext, grammar):
     record = discover(manifest)
     lines = [2, 3] if ext == "vue" else [2]
     found = sorted(record["sites"], key=lambda site: site["line"])
-    if [site["line"] for site in found] != lines:
-        # Report grammar node types on this public fixture only, never snippets from a project.
-        import tree_sitter_language_pack as pack
-        if not _treesitter._ensure_grammars(pack):
-            root = pack.get_parser(grammar).parse(source.encode()).root_node
-            pytest.fail(f"{grammar} {root} {record['gaps']}", pytrace=False)
     assert [site["line"] for site in found] == lines and not record["gaps"]
     assert all(site["pattern"].startswith("https://api.telegram.org/") for site in found)
     if ext != "vue":
@@ -101,4 +91,4 @@ def test_address_settings_keep_an_unknown_host_variable_unresolved(tmp_path, mon
     record = discover(manifest)
     assert len(record["sites"]) == 2 and "canary" not in json.dumps(record)
     rows = flows.cached_links(manifest, [])["addresses"]
-    assert all(row["host"] is None and row["grade"] == "unresolved" for row in rows)
+    assert len(rows) == 2 and all(row["host"] is None and row["grade"] == "unresolved" for row in rows)

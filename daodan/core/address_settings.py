@@ -18,7 +18,7 @@ LOCKS = {"package-lock.json", "npm-shrinkwrap.json", "packages.lock.json", "pnpm
 def format_of(file):
     kind = secrets.classify(file)
     if kind.env:
-        return "example" if kind.example else None
+        return "example" if kind.example else "private"
     path = PurePosixPath(file)
     if path.name.lower() not in LOCKS:
         return {".json": "json", ".yml": "yaml", ".yaml": "yaml"}.get(path.suffix.lower())
@@ -49,7 +49,7 @@ def _documents(text, kind):
     # (as the scanner does with its YAML parser), without constructing any tagged objects.
     if kind == "json":
         json.loads(text, parse_constant=_invalid_constant)
-    lines = text.split("\n")
+    lines = text.splitlines()
     try:
         for doc in yaml.compose_all(text, Loader=yaml.SafeLoader):
             pending, seen = [(doc, "")], set()
@@ -59,11 +59,17 @@ def _documents(text, kind):
                     continue
                 seen.add(node)  # aliases, including cycles, never expand or multiply a site
                 if isinstance(node, yaml.MappingNode):
-                    pending.extend((value, name.value) for name, value in reversed(node.value)
-                                   if isinstance(name, yaml.ScalarNode) and not secret_mask.named_credential(name.value, "x"))
+                    # Traverse withheld subtrees in source order too. A later alias must never
+                    # turn a key or a password into a public URL.
+                    for name, value in reversed(node.value):
+                        field = None
+                        if key is not None and isinstance(name, yaml.ScalarNode) and not secret_mask.named_credential(name.value, "x"):
+                            field = name.value
+                        pending.append((value, field))
+                        pending.append((name, None))
                 elif isinstance(node, yaml.SequenceNode):
                     pending.extend((value, key) for value in reversed(node.value))
-                elif isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str" and "://" in node.value:
+                elif key is not None and isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str" and "://" in node.value:
                     start = node.start_mark
                     column = len(lines[start.line][:start.column].encode("utf-8"))
                     yield key, node.value, start.line + 1, column, node.end_mark.line + 1
@@ -71,20 +77,22 @@ def _documents(text, kind):
         raise ValueError("invalid configuration") from None
 
 
-def _origin(value):
+def _origin(url, file, protected):
     """Keep only a public, complete literal authority. User info, paths, query and fragment never leave here."""
-    if "\\" in value or any(char.isspace() for char in value):
-        return None
     try:
-        url = urlsplit(value)
-        if not url.scheme or not url.hostname or url.port == 0 or any(c in url.netloc for c in "$%{}"):
+        if not url.hostname or url.port == 0 or url.netloc.count("@") > 1 or any(c in url.netloc for c in "$%{}"):
+            return None
+        # Basic-auth detection masks the whole URL. Only a parsed user:password pair can be
+        # removed unambiguously here. Recheck the origin on its own under the original filename.
+        if protected and not (url.username and url.password and url.scheme in {"http", "https"}):
             return None
         _, host, valid = egress_proxy._parse_host_entry(url.hostname)
-        if not valid or len(host) > 253 or secret_mask.mask_prompt(host) != host:
+        if not valid or len(host) > 253 or host.startswith(".") or ".." in host:
             return None
-        return f"{url.scheme}://{host}" + (f":{url.port}" if url.port else "")
+        origin = f"{url.scheme}://{host}" + (f":{url.port}" if url.port else "")
     except ValueError:
         return None
+    return origin if secret_mask.mask_prompt(origin, file) == origin and secret_mask.mask_prompt(host) == host else None
 
 
 def read(inventory, file, kind, sites):
@@ -92,7 +100,8 @@ def read(inventory, file, kind, sites):
         return "configuration exceeds the source size limit"
     example = kind == "example"
     if example:
-        text = secret_mask.example_text(inventory.root, file, inventory.hash(file))
+        digest = inventory.hash(file)
+        text = secret_mask.example_text(inventory.root, file, digest) if digest else None
         if text is None:
             return "the environment example is unavailable, changed or withheld"
     else:
@@ -105,15 +114,25 @@ def read(inventory, file, kind, sites):
     found = []
     try:
         masked = secret_mask.mask_prompt(text, file)
-        hidden = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")), 1) if a != b}
+        hidden = {i for i, (a, b) in enumerate(zip(text.splitlines(), masked.splitlines()), 1) if a != b}
         values = _examples(text) if example else _documents(text, kind)
         for key, value, line, column, end in values:
-            if "://" not in value or secret_mask.named_credential(key, "x") or any(i in hidden for i in range(line, end + 1)):
+            if "://" not in value or secret_mask.named_credential(key, "x"):
                 continue
-            if not (pattern := _origin(value)):
+            if "\\" in value or any(char.isspace() or ord(char) < 32 for char in value):
+                continue
+            try:
+                url = urlsplit(value)
+            except ValueError:
+                continue
+            if not url.scheme or not url.netloc:
+                continue
+            protected = any(i in hidden for i in range(line, end + 1))
+            pattern = _origin(url, file, protected)
+            if pattern is None and (protected or "$" not in url.netloc or "@" in url.netloc):
                 continue
             setting = {"file": file, "line": line}
-            if key.isascii() and key.isidentifier() and len(key) <= 128 and secret_mask.mask_prompt(key) == key:
+            if not protected and key.isascii() and key.isidentifier() and len(key) <= 128 and secret_mask.mask_prompt(key) == key:
                 setting["key"] = key
             if example:
                 setting["example"] = True

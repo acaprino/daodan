@@ -62,10 +62,11 @@ def _strings(query, root, source: bytes):
     for kind in ("text", "fragment", "hole"):
         for node in captures.get(kind, ()):
             pieces[node.parent].add(node)
-    holes = set(captures.get("hole", ()))
+    holes = set(captures.get("hole", ())) - set(captures.get("fragment", ()))
     # Dart has delimiter tokens and substitutions but no content nodes. Only text between those
     # tokens can contribute the scheme. Adjacent literals are distinct pairs of delimiters.
-    for string in captures.get("delimited", ()):
+    delimited = set(captures.get("delimited", ()))
+    for string in sorted(delimited, key=lambda n: n.start_byte):
         children = string.children
         if len(children) < 2 or any(not child.is_named for child in children[1:-1]):
             continue
@@ -81,7 +82,7 @@ def _strings(query, root, source: bytes):
             yield string, HOLE.join(chunk.decode("utf-8") for chunk in chunks), missing
     segmented = set(captures.get("segmented", ()))
     for string in sorted(pieces, key=lambda n: n.start_byte):
-        if string in captures.get("delimited", ()):
+        if string in delimited:
             continue
         parts = sorted(pieces[string], key=lambda n: n.start_byte)
         if not any(b"://" in source[n.start_byte:n.end_byte] for n in parts if n not in holes):
@@ -147,6 +148,8 @@ def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Fac
 
 def _read_file(inventory: _Inventory, facts: flows.Facts, file: str, header: dict, sites: list) -> str | None:
     if kind := address_settings.format_of(file):
+        if kind == "private":
+            return "no address reader for this file format"
         return address_settings.read(inventory, file, kind, sites)
     language = header.get("language")
     grammar = (header.get("parser_profile") or {}).get("grammar") or entries.QUERIES["grammars"].get(language)
