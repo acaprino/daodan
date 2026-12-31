@@ -381,16 +381,6 @@ function refund() { return url("north"); }
 
 
 def test_node_property_needs_the_index_and_a_public_static_key(tmp_path, monkeypatch):
-    from daodan.core import address_links, entries
-    reader = address_links._node_key
-    def diagnostic(facts, tree, value):
-        answer = reader(facts, tree, value)
-        if entries._at(value)[0] == 2:
-            print("NODE", value, answer, [pair for pair in facts.occurrences.items() if pair[0][1] == 2],
-                  [pair for pair in facts.reads.items() if pair[0][1] == 2])
-            print("KEY", value.child_by_field_name("index"), flows._key_name(value.child_by_field_name("index"), tree))
-        return answer
-    monkeypatch.setattr(address_links, "_node_key", diagnostic)
     from test_codebase_map_memory_stores import TS_PREFIX
     monkeypatch.setenv("STORE_HOST", "local-canary.example")
     source = """function buy() { return `https://${process.env.STORE_HOST}/pay`; }
@@ -399,15 +389,20 @@ function unknown(name) { return `https://${process.env[name]}/pay`; }
 function shadow(process) { return `https://${process.env.FAKE_HOST}/pay`; }
 function hidden() { return `https://${process.env.API_TOKEN}/pay`; }
 function absent() { return `https://${process.env.NO_INDEX}/pay`; }
+function typed(process) { return `https://${process.env.LOCAL_HOST}/pay`; }
+function other() { return `https://${process.env.UNRELATED}/pay`; }
 """
     node = "scip-typescript npm @types/node 22.19.8 `process.d.ts`/global/"
     occurrences = [(line, "env", 1, node + "NodeJS/Process#env.", READ) for line in (1, 2, 3, 5)]
     occurrences.extend((line, "process", 1, node + "process.", READ) for line in (1, 2, 3, 5))
     occurrences.append((4, "env", 1, "scip-typescript npm other 1.0.0 Process#env.", READ))
+    occurrences.extend([(7, "process", 2, "local 1", READ),
+                        (7, "env", 1, node + "NodeJS/Process#env.", READ),
+                        (8, "process", 1, "scip-typescript npm other 1.0.0 global/process.", READ)])
     manifest = _write_indexed_project(tmp_path, "typescript", {"shop.ts": source}, {"shop.ts": occurrences}, TS_PREFIX)
     address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
     rows = flows.cached_links(manifest, [])["addresses"]
-    print("SITES", rows)
+    assert {r["line"] for r in rows} == set(range(1, 9))
     assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
         1: "STORE_HOST", 2: "STOCK_HOST"}
     assert all(row["host"] is None for row in rows)

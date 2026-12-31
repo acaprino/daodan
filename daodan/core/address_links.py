@@ -24,14 +24,15 @@ def _host(value):
 
 
 def _node_key(facts, tree, value):
-    """Node's process.env keys have an index signature. SCIP identifies the global, not the key."""
+    """Node's process.env keys have an index signature. Require SCIP's Node global at the root."""
     from daodan.core import protocol_stores
 
     if tree.grammar not in ("javascript", "typescript", "tsx") or value.type not in (
             "member_expression", "subscript_expression"):
         return None
     env = value.child_by_field_name("object")
-    if env is None or env.type != "member_expression" or flows._key_name(env.child_by_field_name("property"), tree) != "env":
+    if (env is None or env.type != "member_expression"
+            or flows._key_name(env.child_by_field_name("property"), tree) != "env"):
         return None
     root = env.child_by_field_name("object")
     if root is None or root.type != "identifier" or entries._text(tree.source, root) != "process":
@@ -39,6 +40,9 @@ def _node_key(facts, tree, value):
     at = (tree.file, *entries._at(root))
     symbols = set(facts.occurrences.get(at, ()))
     for read in facts.reads.get(at, ()):
+        # A longer member read starts at the same column and names its final property.
+        if read["parts"] != ["process"]:
+            continue
         if read.get("binding_id") or read.get("target_id"):
             return None
         symbols.update(read.get("external_symbols") or ())
