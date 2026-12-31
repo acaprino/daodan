@@ -1,9 +1,10 @@
 """From a project's own files to the security report: a package is compared with the public advisories only where the
-files say, or nothing denies, that it comes from the public registry (D09.2). Synthetic projects, no network, no tool:
-what a tool answers in Daodan's container is replayed."""
+files say, or nothing denies, that it comes from the public registry (D09.2). Synthetic projects, no network.
+Cargo runs are replayed. Mercury reads the fixture from its verified archive."""
 import copy
 import gzip
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -549,10 +550,23 @@ CRATES = "registry+https://github.com/rust-lang/crates.io-index"
 MODEL = Path(__file__).parent / "fixtures/benchmarks/project-model"
 
 
+@pytest.fixture(scope="module")
+def cargo_scanner(tmp_path_factory):
+    """Verify runs security sources with --noconftest. Use the shipped CLI and the runner's Node offline."""
+    from daodan.core import engine_tools
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Mercury requires Node on PATH")
+    folder = tmp_path_factory.mktemp("cargo-mercury")
+    engine_tools.unpack(stack_analyser.verified_archive(), folder)
+    return folder / stack_analyser.PROGRAM, Path(node)
+
+
 @pytest.mark.parametrize("crate,index,origin", [
     ("widget", CRATES, None), ("widget", f"registry+https://user:token@{CORP.partition('//')[2]}/index", CORP),
     ("corp-widget", f"registry+{CORP}/index", CORP), ("other", CRATES, None)])
-def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(database, tmp_path, crate, index, origin, real_stack):
+def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(
+        database, tmp_path, crate, index, origin, cargo_scanner, monkeypatch):
     """The recorded answer of Cargo and the actual manifest, with one dependency of the workspace, `widget = { package = … }`, from
     another registry. `Cargo.toml` at the root declares it and has no unit."""
     with gzip.open(MODEL / "results/premap-runs/sys-rust-workspace.json.gz") as stream:
@@ -583,7 +597,10 @@ def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(da
                                                      f'widget = {{ package = "{crate}", version = "1.9" }}')
     files = {path: text.replace("itoa = { workspace", "widget = { workspace") for path, text in files.items()}
     manifest, _ = record(tmp_path, files, ())
-    stack_recognition.ensure(manifest)
+    cli, node = cargo_scanner
+    monkeypatch.setattr(stack_analyser, "cli", lambda: cli)
+    monkeypatch.setattr(stack_analyser, "node", lambda project: node)
+    assert stack_packages.NAME in stack_recognition.ensure(manifest)["ran"]
     facts = premap.write(manifest, sources=(cargo, stack_packages), runner=replay)
     assert "token" not in json.dumps(facts)
     stack = technologies.ensure(manifest, facts=facts)
