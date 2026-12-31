@@ -47,7 +47,7 @@ export interface Lockfile {
   edges?: [number, number][];
   roots?: [number, string][];
   /** uv links use a root group or a vertex as source. An empty marker stays unresolved. */
-  conditional?: [source: number | 'prod' | 'dev', target: number, marker: number][];
+  conditional?: [source: 'dev' | 'prod' | number, target: number, marker: number][];
   markers?: string[];
   /** Whether each extra's dependencies could be linked. Unselected extras do not affect completeness. */
   extraComplete?: boolean[];

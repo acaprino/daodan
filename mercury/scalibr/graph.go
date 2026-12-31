@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // SCALIBR exports releases, not the edges. Reuse beside's decoded TOML. Cargo's lockfile
@@ -82,7 +83,8 @@ func (lock *Lockfile) graph(file string, said extra) {
 	markers := make(map[string]int)
 	marker := func(raw any) int {
 		text, _ := raw.(string)
-		if len(text) > 1024 || !named(text) || strings.ContainsAny(text, ":/@\r\n") {
+		if len(text) > 1024 || !named(text) || strings.ContainsAny(text, ":/@") ||
+			strings.IndexFunc(text, func(r rune) bool { return !unicode.IsPrint(r) }) >= 0 {
 			text = ""
 		}
 		if pos, ok := markers[text]; ok {
