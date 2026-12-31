@@ -99,6 +99,15 @@
                "setters": ["setText", "setTitle", "setWindowTitle", "config", "configure"]}
   },
   "strings": {
+    "dart": {"query": ["(string_literal) @delimited", "(string_literal (template_substitution) @hole)"]},
+    "ruby": {"query": ["(string (string_content) @fragment)", "(string (interpolation) @hole)"]},
+    "elixir": {"query": ["(string (quoted_content) @fragment)", "(string (interpolation) @hole)"]},
+    "php": {"query": ["(string (string_content) @fragment)", "(encapsed_string (string_content) @fragment)",
+                      "(encapsed_string (variable_name) @hole)"]},
+    "swift": {"query": ["(line_string_literal) @segmented", "(line_string_literal (line_str_text) @fragment)",
+                        "(line_string_literal (interpolated_expression) @hole)"]},
+    "vue": {"query": ["(attribute (quoted_attribute_value (attribute_value) @text))",
+                      "(attribute (attribute_value) @text)"]},
     "python": {"query": ["(string . (string_start) . (string_content) @text . (string_end) .)",
                          "(string (interpolation) @hole)",
                          "(string (string_content) @fragment)"]},
