@@ -433,6 +433,17 @@ def test_uv_markers_on_an_extra_follow_only_reachable_paths():
     assert conditional["packages"] == [["web", "1", "prod"], ["maybe", "1"], ["leaf", "1"]]
 
 
+def test_uv_marked_ancestor_keeps_ordinary_groups_without_enabling_an_extra():
+    lock = {"path": "uv.lock", "ecosystem": "pypi", "packages": [["web", "1"], ["api", "1"], ["log", "1"]],
+            "roots": [[0, "conditional:prod"], [2, "dev"]], "edges": [[0, 1], [1, 3], [3, 2]],
+            "extraComplete": [True]}
+    [row] = mercury.grouped_locks([lock], [])
+    assert row["packages"] == [["web", "1", "prod"], ["api", "1", "prod"], ["log", "1"]]
+    lock.update(roots=[[0, "dev"]], edges=[[1, 3], [3, 2]], conditional=[[0, 1]])
+    [row] = mercury.grouped_locks([lock], [])
+    assert row["packages"] == [["web", "1", "dev"], ["api", "1", "dev"], ["log", "1"]]
+
+
 def test_two_cargo_aliases_in_one_crate_reach_only_the_requested_release():
     lock = {"path": "Cargo.lock", "packages": [["api", "1.0.0"], ["api", "2.0.0"], ["mock", "3.0.0"]],
             "ecosystem": "crates", "roots": [[0, "cargo:shop"], [1, "cargo:shop"]], "edges": [[1, 2]]}
@@ -538,12 +549,22 @@ source = { registry = "https://pypi.org/simple" }
 [package.optional-dependencies]
 export = [{ name = "writer" }, { name = "common" }]
 trace = [{ name = "logger" }, { name = "common" }, { name = "api", extra = ["debug"] }]
+[[package]]
+name = "logger"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "our-lib" }]
+[[package]]
+name = "our-lib"
+version = "1.9"
+source = { registry = "https://pypi.org/simple" }
 """ + "".join(f'[[package]]\nname = "{name}"\nversion = "1"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
-              for name in ("base", "writer", "logger", "common", "unused"))
-    rows, _ = locked_report(tmp_path, {"uv.lock": lock}, database)
+              for name in ("base", "writer", "common", "unused"))
+    rows, findings = locked_report(tmp_path, {"uv.lock": lock}, database)
     assert {name: row.get("scope") for (name, _), row in rows.items()} == {
         "api": ["runtime", "dev"], "storage": ["runtime", "dev"], "base": ["runtime", "dev"],
-        "common": ["runtime", "dev"], "writer": ["runtime"], "logger": ["dev"], "unused": None}
+        "common": ["runtime", "dev"], "writer": ["runtime"], "logger": ["dev"], "our-lib": ["dev"], "unused": None}
+    assert findings and all(hit["scope"] == ["dev"] for hit in findings)
 
 
 def test_uv_local_extra_needs_an_explicit_unconditional_path(real_stack, tmp_path, database):
@@ -572,6 +593,32 @@ unused = [{ name = "render", version = "1" }]
     assert "scope" not in rows["render", "1"]
     assert "scope" not in rows["platform", "1"]
     assert len(rows) == 3
+
+
+@pytest.mark.parametrize("requested", [False, True])
+def test_uv_ambiguous_optional_fork_cannot_supply_a_group(real_stack, tmp_path, requested):
+    option = ', extra = ["export"]' if requested else ""
+    lock = f"""version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = {{ virtual = "." }}
+dependencies = [{{ name = "api"{option} }}]
+[package.dev-dependencies]
+test = [{{ name = "writer", version = "1" }}]
+[[package]]
+name = "api"
+version = "1"
+source = {{ registry = "https://pypi.org/simple" }}
+[package.optional-dependencies]
+export = [{{ name = "writer" }}]
+""" + "".join(f'[[package]]\nname = "writer"\nversion = "{v}"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for v in ("1", "2"))
+    stack, facts = recognize(tmp_path, {"uv.lock": lock})
+    assert any(g["kind"] == "model_partial" for g in stack["gaps"]) is requested
+    [result] = facts["lockfiles"]
+    assert result["packages"] == [["api", "1", "prod"], ["writer", "1", *([] if requested else ["dev"])],
+                                  ["writer", "2"]]
 
 
 def test_cargo_local_owners_do_not_mix_releases(real_stack, tmp_path, database):

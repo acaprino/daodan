@@ -86,11 +86,12 @@ func (lock *Lockfile) graph(file string, said extra) {
 			missing(from)
 			return
 		}
+		if group != "" && ref["marker"] != nil {
+			// Retain the lock's original group even when the target platform is unknown.
+			group = "conditional:" + group
+		}
 		link := func(target int) {
 			if group != "" {
-				if ref["marker"] != nil {
-					group = "unknown"
-				}
 				lock.Roots = append(lock.Roots, [2]any{target, group})
 			} else if ref["marker"] != nil {
 				lock.Conditional = append(lock.Conditional, [2]int{from, target})

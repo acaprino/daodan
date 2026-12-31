@@ -956,7 +956,7 @@ test('uv extras have separate targets, even when only development requests the e
 name = "shop"
 version = "1"
 source = { virtual = "." }
-dependencies = [{ name = "api" }]
+dependencies = [{ name = "api" }, { name = "win", marker = "sys_platform == 'win32'" }]
 [package.dev-dependencies]
 test = [{ name = "api", extra = ["trace"] }]
 [[package]]
@@ -981,6 +981,7 @@ source = { registry = "https://pypi.org/simple" }
   expect(lock.roots).toStrictEqual([
     [0, 'dev'],
     [0, 'prod'],
+    [2, 'conditional:prod'],
     [3, 'dev'],
   ]);
   expect(lock.extraComplete).toStrictEqual([true, false]);
