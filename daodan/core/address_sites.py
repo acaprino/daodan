@@ -14,6 +14,8 @@ from daodan.formats import STACK_SOURCES
 
 SCHEMA = "daodan/address-sites/v1"
 HOLE = "${}"
+# Both readers consume the same registered sources without symbol extraction.
+PROJECT_FILES = stack_recognition.PROJECT_FILES
 
 
 def path(manifest: Path) -> Path:

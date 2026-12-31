@@ -10,6 +10,8 @@ from daodan import secrets
 from daodan.core import egress_proxy, secret_mask, source_files
 
 VERSION = "settings-v1"
+DOCUMENTS = {".json": "json", ".yml": "yaml", ".yaml": "yaml"}
+PROJECT_FILES = {None: (*secrets.ENV_PATTERNS, *(f"*{suffix}" for suffix in DOCUMENTS))}
 
 # As in the scanner, dependency download locations belong to the package inventory.
 LOCKS = {"package-lock.json", "npm-shrinkwrap.json", "packages.lock.json", "pnpm-lock.yaml"}
@@ -21,7 +23,7 @@ def format_of(file):
         return "example" if kind.example else "private"
     path = PurePosixPath(file)
     if path.name.lower() not in LOCKS:
-        return {".json": "json", ".yml": "yaml", ".yaml": "yaml"}.get(path.suffix.lower())
+        return DOCUMENTS.get(path.suffix.lower())
     return None
 
 
