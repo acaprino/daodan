@@ -33,6 +33,13 @@ jobs:
           gzip -9nk /tmp/scalibr.wasm
           ls -l /tmp/scalibr.wasm /tmp/scalibr.wasm.gz
           sha256sum /tmp/scalibr.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scalibr-wasm
+          path: |
+            /tmp/scalibr.wasm
+            /tmp/native
+          if-no-files-found: error
       - name: What is linked
         run: GOOS=wasip1 GOARCH=wasm go list -deps -f '{{with .Module}}{{.Path}} {{.Version}}{{end}}' . | sort -u
       - name: Compare

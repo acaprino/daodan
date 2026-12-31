@@ -37,7 +37,8 @@ let scalibr_ = await start();
 const read = (files) => {
   const { memory, ask, read, answer } = scalibr_;
   const question = Buffer.from(JSON.stringify(files));
-  new Uint8Array(memory.buffer, ask(question.length), question.length).set(question);
+  const at = ask(question.length); // it can grow the memory, which replaces the buffer
+  new Uint8Array(memory.buffer, at, question.length).set(question);
   const size = read();
   return Buffer.from(memory.buffer, answer(), size).toString();
 };
