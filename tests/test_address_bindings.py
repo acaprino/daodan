@@ -896,15 +896,81 @@ def test_multihop_caller_forwarding_verifies_full_chain_and_handles_cycles(tmp_p
     assert all(r["host"] is None for r in flows.trace(links, "client.py::unbound", "from").get("addresses", []))
 
 
+def test_nested_compose_build_contexts_require_unique_nearest_and_no_ancestor_conflict(tmp_path):
+    files = {
+        "frontend/app.py": (
+            'import os\n'
+            'def endpoints():\n'
+            '    return (\n'
+            '        f"http://{os.getenv(\'BACKEND_HOST\')}:8080",\n'
+            '        f"http://{os.getenv(\'ROOT_ONLY_HOST\')}:8080",\n'
+            '        f"http://{os.getenv(\'SHARED_HOST\')}:8080",\n'
+            '    )\n'
+        ),
+        "docker-compose.yml": (
+            'services:\n'
+            '  backend:\n'
+            '    build: .\n'
+            '    environment:\n'
+            '      - ROOT_ONLY_HOST=root.example\n'
+            '      - SHARED_HOST=root-shared.example\n'
+            '  ui:\n'
+            '    build: ./frontend\n'
+            '    environment:\n'
+            '      - BACKEND_HOST=backend.example\n'
+            '      - SHARED_HOST=ui-shared.example\n'
+        ),
+    }
+    occ = {
+        "frontend/app.py": [
+            (2, "endpoints", 1, "`frontend.app`/endpoints().", DEFINITION),
+            (4, "getenv", 1, protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV, READ),
+            (5, "getenv", 1, protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV, READ),
+            (6, "getenv", 1, protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV, READ),
+        ],
+    }
+    manifest = _write_indexed_project(tmp_path, "python", files, occ, PY_PREFIX)
+    services = {
+        "backend": {"build": {"context": "."}, "environment": {
+            "ROOT_ONLY_HOST": "root.example", "SHARED_HOST": "root-shared.example"}},
+        "ui": {"build": {"context": "frontend"}, "environment": {
+            "BACKEND_HOST": "backend.example", "SHARED_HOST": "ui-shared.example"}},
+    }
+    record = premap.load_record(manifest)
+    record["starts"] = [
+        compose._build_start("docker-compose.yml", "", "backend", services["backend"], services, ""),
+        compose._build_start("docker-compose.yml", "", "ui", services["ui"], services, ""),
+    ]
+    record["profiles"] = []
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    address_sites.write(manifest, record["binding"]["inventory_digest"])
+
+    rows = {r["line"]: r for r in flows.cached_links(manifest, [])["addresses"] if r["file"] == "frontend/app.py"}
+    # Child context `./frontend` resolves BACKEND_HOST cleanly while parent `.` does not declare it.
+    assert rows[4]["profiles"][0]["host"] == "backend.example"
+    assert rows[4]["profiles"][0]["source"] == {"file": "docker-compose.yml", "unit": "ui", "line": 10}
+    # Parent-only ROOT_ONLY_HOST must NOT leak into child context `./frontend`.
+    assert "profiles" not in rows[5] and rows[5]["host"] is None
+    # Key declared in BOTH parent `.` and child `./frontend` is ambiguous and must abstain.
+    assert "profiles" not in rows[6] and rows[6]["host"] is None
+
+    # Adding a second service sharing `./frontend` makes the nearest context ambiguous too.
+    services["ui_alt"] = {"build": {"context": "frontend"}, "environment": {"BACKEND_HOST": "backend.example"}}
+    record["starts"].append(compose._build_start("docker-compose.yml", "", "ui_alt", services["ui_alt"], services, ""))
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    rows2 = {r["line"]: r for r in flows.cached_links(manifest, [])["addresses"] if r["file"] == "frontend/app.py"}
+    assert "profiles" not in rows2[4] and rows2[4]["host"] is None
+
+
 def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settings(monkeypatch):
     from pathlib import Path
     from daodan.core import address_settings
     from daodan.core.indexers import runtime
 
+    withheld_gap = {"kind": "output_withheld", "detail": "out/index.scip holds the value of .env:POSTGRES_USER"}
     out = runtime.outcome("scip-python", "0.6.8", [{
         "prefix": "", "index": None, "returncode": 0, "seconds": 0.1, "stderr_tail": "",
-        "gaps": [{"kind": "output_withheld", "detail": "out/index.scip holds the value of .env:POSTGRES_USER"}],
-    }])
+    }], gaps=[withheld_gap])
     assert out["state"] == "failed"
     assert out["reason"].startswith("scip-python output withheld:")
     assert ".env:POSTGRES_USER" in out["reason"]

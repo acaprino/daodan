@@ -49,6 +49,10 @@ _OBJECT_MUTATORS = frozenset({
 _DYNAMIC_ATTR_MUTATORS = frozenset({"setattr", "delattr"})
 
 
+def _root_depth(root: str) -> int:
+    return 0 if root in ("", ".") else len(PurePosixPath(root).parts)
+
+
 def _destination(value, template):
     """A complete client URL, or one authority substitution. A path cannot supply a host."""
     if not value or any(c.isspace() or c in "@\\${}" for c in value):
@@ -588,21 +592,25 @@ class Bindings:
 
     def _configured(self, setting: dict, template: str | None, *, use_file: str | None = None) -> dict:
         result = {"configuration": setting}
-        candidates = defaultdict(list)
+        matched = defaultdict(list)
         covered = False
         for profile, root, declarations in self.deployments:
             if flows._under(setting["file"], root):
                 covered = True
-                candidates[profile].append(declarations.get(setting["key"]))
+                matched[profile].append((_root_depth(root), declarations.get(setting["key"])))
         if not covered and use_file and use_file != setting["file"]:
             for profile, root, declarations in self.deployments:
                 if flows._under(use_file, root):
-                    candidates[profile].append(declarations.get(setting["key"]))
+                    matched[profile].append((_root_depth(root), declarations.get(setting["key"])))
         choices = []
-        for profile in sorted(candidates):
-            if len(candidates[profile]) != 1 or not candidates[profile][0]:
+        for profile in sorted(matched):
+            entries_p = matched[profile]
+            deepest = max(depth for depth, _ in entries_p)
+            nearest = [decl for depth, decl in entries_p if depth == deepest]
+            broader = [decl for depth, decl in entries_p if depth < deepest and decl is not None]
+            if len(nearest) != 1 or not nearest[0] or broader:
                 continue
-            (value, source), = candidates[profile]
+            (value, source), = nearest
             if host := _destination(value, template):
                 choices.append({"source": source, **self._answer(host)})
         if choices:

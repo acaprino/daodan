@@ -604,7 +604,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     rust = next((item["version"] for item in toolchains if item.get("tool") == "rust"),
                 preparation.NEEDS["rust"]["version"])
     # Named by its pinned release, like every indexer; `build` is what the binary states; `configs` is for `tasks`.
-    return {**runtime.outcome("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runs), "build": boxed["build"],
+    return {**runtime.outcome("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runs, gaps=boxed["gaps"]), "build": boxed["build"],
             "toolchain": rust, "config": BOXED, "image": IMAGE,
             "configs": {"roots": sorted(roots), "failed": {run["prefix"]: f"exit code {run['returncode']}"
                                                            for run in runs if not run["index"]}},
