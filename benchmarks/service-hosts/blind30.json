@@ -1,0 +1,242 @@
+[
+  {
+    "number": 1, "repo": "AbdulRehman-18/m.o.n.d.a.y", "repo_id": 1425108210, "owner_id": 91274590, "size_kib": 1447,
+    "path": "web.py", "commit": "6de643aa067e6c73494e6f690a1d58ea246dbcdb",
+    "blob": "e7539ea912e54ad5dba3a0779be1e4d19b7081bd", "language": "Python",
+    "query": "https weather forecast", "rank": 68, "category": "literal",
+    "label": {"line":168,"host":"wttr.in"},
+    "why": "The place is interpolated after the slash."
+  },
+  {
+    "number": 2, "repo": "prosenjitkm/CSC510_M8", "repo_id": 1169115786, "owner_id": 11560320, "size_kib": 159,
+    "path": "geocoding.py", "commit": "de2976cda1fb8f3804864b43ab1534f6022ad1b6",
+    "blob": "ae56c40c9b40cf58ab53b8b685245e523c7e3f17", "language": "Python",
+    "query": "https geocoding city", "rank": 16, "category": "literal",
+    "label": {"line":19,"host":"nominatim.openstreetmap.org"},
+    "why": "The module assigns the full search URL."
+  },
+  {
+    "number": 3, "repo": "kai648846760/xiaomiwallet", "repo_id": 1041287435, "owner_id": 53172671, "size_kib": 121,
+    "path": "main.py", "commit": "bdaa61b443a0743fc031e8875e6f26a1c4a9a5e1",
+    "blob": "82715f5f1dcd7d0b372924219598c19ea5866eb5", "language": "Python",
+    "query": "https API_HOST", "rank": 20, "category": "constant",
+    "label": {"line":168,"host":"m.jr.airstarfinance.net","declaration":31},
+    "why": "The method reads the module's API_HOST."
+  },
+  {
+    "number": 4, "repo": "rririanto/shopee-inventory-bot", "repo_id": 255924585, "owner_id": 935878, "size_kib": 299,
+    "path": "start_bot.py", "commit": "a62c3c0abb23ac2eeb6409d43de2e03a0153f927",
+    "blob": "6f607a7ec174f3f527eec7d4a5bf50c7eca30e1e", "language": "Python",
+    "query": "https API_HOST", "rank": 23, "category": "constant",
+    "label": {"line":31,"host":"shopee.com.my","declaration":30},
+    "why": "A module initializer reads hostname."
+  },
+  {
+    "number": 5, "repo": "scaleapi/llm-engine", "repo_id": 666119207, "owner_id": 21693938, "size_kib": 8443,
+    "path": "model-engine/model_engine_server/common/io.py", "commit": "4254789b68af39b8d15aacf34641323cffbcc38e",
+    "blob": "c9d9458ff1ded57ed9f3af4c2c48db3d441b06cc", "language": "Python",
+    "query": "\"https://{os.getenv\"", "rank": 3, "category": "environment",
+    "label": {"line":24,"host":null,"setting":"ABS_ACCOUNT_NAME"},
+    "why": "An Azure client reads the account name with os.getenv."
+  },
+  {
+    "number": 6, "repo": "nebari-dev/nebari", "repo_id": 252841745, "owner_id": 98419235, "size_kib": 17416,
+    "path": "src/_nebari/provider/oauth/auth0.py", "commit": "1179c82c16f4e24983eeab349da4833d4fc6c181",
+    "blob": "dd714ec48c7a76b75f69892a14bba0218229aa37", "language": "Python",
+    "query": "\"https://{os.environ\"", "rank": 3, "category": "environment",
+    "label": {"line":21,"host":null,"setting":"AUTH0_DOMAIN"},
+    "why": "The Auth0 audience uses a subscript on os.environ."
+  },
+  {
+    "number": 7, "repo": "SpaceAbyss888/WISe", "repo_id": 1003632860, "owner_id": 216134763, "size_kib": 17,
+    "path": "WISe.py", "commit": "ea2e49025c4db2a8af409c2857d5146885b1af67",
+    "blob": "c609d166676713f0bf09aef04160a591da6a798b", "language": "Python",
+    "query": "https wikipedia lang", "rank": 34, "category": "caller",
+    "label": {"line":35,"host":null,"caller_lines":{"79":"en.wikipedia.org"}},
+    "why": "The call omits lang, whose default is en at 33."
+  },
+  {
+    "number": 8, "repo": "Crown-Commercial-Service/digitalmarketplace-utils", "repo_id": 34396268, "owner_id": 20661562, "size_kib": 2050,
+    "path": "dmutils/env_helpers.py", "commit": "0f38aca87f652a0d45adc9bf91da51d28a293a97",
+    "blob": "83e8c34fc7d984cc034117efce920c2d565df63c", "language": "Python",
+    "query": "\"https://{app}\"", "rank": 3, "category": "caller",
+    "label": {"line":21,"host":null,"caller_lines":{"45":"assets.digitalmarketplace.service.gov.uk"}},
+    "why": "The production branch uses the explicit app argument, regardless of the other branches."
+  },
+  {
+    "number": 9, "repo": "kiuyha/cloud-keep-alive", "repo_id": 1132457890, "owner_id": 169820240, "size_kib": 40,
+    "path": "hf.py", "commit": "9e365b8303ed5d5e167bda3fc657bf5111a2138d",
+    "blob": "99adea1ed4696fdf52e282216eb90f5b21bc7987", "language": "Python",
+    "query": "https subdomain", "rank": 83, "category": "open",
+    "label": {"line":10,"host":null,"caller_lines":{"21":null}},
+    "why": "The prefix is computed from a space identifier supplied by a listing at 20."
+  },
+  {
+    "number": 10, "repo": "nabil-ak/mcfit-utilization-bot", "repo_id": 517209688, "owner_id": 79709528, "size_kib": 55,
+    "path": "bot.py", "commit": "c02cc662c7e13f21d9ce3923e96e5aa17b28b21d",
+    "blob": "439f29b85d4ff1157e66efb539915fb4f811942a", "language": "Python",
+    "query": "https API_HOST", "rank": 59, "category": "open",
+    "label": {"line":110,"host":null},
+    "why": "A tenant chosen from the environment selects one of two hosts at 21 or 24."
+  },
+  {
+    "number": 11, "repo": "bokub/linky", "repo_id": 155589798, "owner_id": 17952318, "size_kib": 879,
+    "path": "lib/index.ts", "commit": "9d6bdbe817e717cbb0ebace0dec7f5df1321833a",
+    "blob": "090c9ddb30d80d9c49bba9079d50312f52247241", "language": "TypeScript",
+    "query": "https API_HOST", "rank": 4, "category": "literal",
+    "label": {"line":4,"host":"conso.boris.sh"},
+    "why": "API_HOST contains the complete service origin."
+  },
+  {
+    "number": 12, "repo": "cixzhang/hush", "repo_id": 1318695969, "owner_id": 2781099, "size_kib": 135,
+    "path": "src/tools.ts", "commit": "de71e0311f12b7dcd8b1e8db1b10e7953dfc86dd",
+    "blob": "f32011e2b4f8b7e5aa52b7b132030bab7363fddb", "language": "TypeScript",
+    "query": "https weather forecast", "rank": 54, "category": "literal",
+    "label": {"line":169,"host":"geocoding-api.open-meteo.com"},
+    "why": "The encoded location only changes the query."
+  },
+  {
+    "number": 13, "repo": "getmatterapp/obsidian-matter", "repo_id": 430737324, "owner_id": 78635393, "size_kib": 124,
+    "path": "src/api.ts", "commit": "0636ae2166d9e77ac214fb8535980536db517b75",
+    "blob": "4d5633899473681657a1a8bad6dfafc0e3b420b1", "language": "TypeScript",
+    "query": "https API_HOST", "rank": 9, "category": "constant",
+    "label": {"line":4,"host":"api.getmatter.app","declaration":3},
+    "why": "Only the declared domain contributes to the authority."
+  },
+  {
+    "number": 14, "repo": "andrewlwn77/google-trends-mcp", "repo_id": 1019184714, "owner_id": 80562380, "size_kib": 56,
+    "path": "src/index.ts", "commit": "fc8d2000cab478e5fdc0ddb2682d5c1454f2c567",
+    "blob": "85acc28eae00426d9484e17502720e6b34ec4ab6", "language": "TypeScript",
+    "query": "https API_HOST", "rank": 42, "category": "constant",
+    "label": {"line":152,"host":"google-trends-scraper1.p.rapidapi.com","declaration":31},
+    "why": "The method reads API_HOST and appends the endpoint as a path."
+  },
+  {
+    "number": 15, "repo": "izwi-ai/izwi", "repo_id": 1140713799, "owner_id": 267741509, "size_kib": 58610,
+    "path": "vercel.ts", "commit": "2196584edd8d4d3d46f1c36fffe46da33cfa1f56",
+    "blob": "c64cecfe68328ccf54334aeef158b86492c06801", "language": "TypeScript",
+    "query": "https subdomain", "rank": 4, "category": "environment",
+    "label": {"line":6,"host":null,"setting":"MINTLIFY_SUBDOMAIN"},
+    "why": "A conditional fallback reads the subdomain at the expression."
+  },
+  {
+    "number": 16, "repo": "contentstack/compass-starter-app", "repo_id": 835085729, "owner_id": 24450751, "size_kib": 78551,
+    "path": "middleware.ts", "commit": "fed10d91d6b06e2fd221052bf9c5e09a0bb364c9",
+    "blob": "f0fe936d40a0d10604c1e075b752e3bfb21327a0", "language": "TypeScript",
+    "query": "https API_HOST", "rank": 78, "category": "environment",
+    "label": {"line":9,"host":null,"setting":"CONTENTSTACK_API_HOST"},
+    "why": "The locale request reads a public host key."
+  },
+  {
+    "number": 17, "repo": "nanobrowser/nanobrowser", "repo_id": 910418754, "owner_id": 180927616, "size_kib": 2435,
+    "path": "src/llm/providers.ts", "commit": "9d0e02435cc1d309b4b94f126704d4693eff8af0",
+    "blob": "76cb353e18763333ee0ed334f4378117d66ab5cd", "language": "TypeScript",
+    "query": "\"https://${service}\" api", "rank": 9, "category": "caller",
+    "label": {"line":64,"host":null,"caller_lines":{"196":"bedrock-runtime.us-east-1.amazonaws.com","208":null}},
+    "why": "One call supplies both components. The other computes the region from the incoming base URL."
+  },
+  {
+    "number": 18, "repo": "metorial/metorial", "repo_id": 965998145, "owner_id": 120314019, "size_kib": 87366,
+    "path": "integrations/workato/src/lib/urls.ts", "commit": "a2795f7a8bb553dc0df2cf46e43479af1c4751c9",
+    "blob": "90ce2c8017eb30038d11303b3c00368636803901", "language": "TypeScript",
+    "query": "\"https://${service}\" api", "rank": 14, "category": "caller",
+    "label": {"line":31,"host":null,"caller_lines":{"35":"data-tables.workato.com","37":"event-streams.workato.com"}},
+    "why": "Two exported functions pass different names to the US branch. Deployment choice is unknown."
+  },
+  {
+    "number": 19, "repo": "justjavac/openai-proxy", "repo_id": 617346039, "owner_id": 359395, "size_kib": 32,
+    "path": "cloudflare.ts", "commit": "5c94e8ad661381ad235550bd620d84cc5779f5db",
+    "blob": "cf6b799c8e9106037937c5697ffda000e05f1c4e", "language": "TypeScript",
+    "query": "https API_HOST", "rank": 11, "category": "open",
+    "label": {"line":9,"host":null},
+    "why": "The response echoes the incoming request hostname. The upstream constant at 5 is unrelated."
+  },
+  {
+    "number": 20, "repo": "NewOrbit/targetprocess-rest-api", "repo_id": 147544007, "owner_id": 3148329, "size_kib": 37,
+    "path": "index.ts", "commit": "37b1ee3824eed0244487d220392384c1a8321327",
+    "blob": "7c95894db31897e22f9bf80a8e237457be7f2e6f", "language": "TypeScript",
+    "query": "https subdomain", "rank": 13, "category": "open",
+    "label": {"line":150,"host":null},
+    "why": "A constructor takes the instance subdomain from an argument at 25."
+  },
+  {
+    "number": 21, "repo": "bigcommerce/stencil-cli", "repo_id": 33625217, "owner_id": 186342, "size_kib": 30561,
+    "path": "constants.js", "commit": "517f5c22a7c1382486afa61182787a4f1b78118c",
+    "blob": "305713aa4554c080350026c48aa028baab75158b", "language": "JavaScript",
+    "query": "https API_HOST", "rank": 4, "category": "literal",
+    "label": {"line":11,"host":"api.bigcommerce.com"},
+    "why": "The module declares the complete API origin."
+  },
+  {
+    "number": 22, "repo": "kenzic/mcp-ui-weather-widget", "repo_id": 1077079422, "owner_id": 606898, "size_kib": 14,
+    "path": "utils.js", "commit": "b698a6898baabc72c57b900d092476a1483efcae",
+    "blob": "e09723dce542af1387b351b0d4cf69f0edb606ba", "language": "JavaScript",
+    "query": "https geocoding city", "rank": 11, "category": "literal",
+    "label": {"line":3,"host":"geocoding-api.open-meteo.com"},
+    "why": "The city is a query parameter."
+  },
+  {
+    "number": 23, "repo": "avaturn/avaturn-threejs-example", "repo_id": 621304235, "owner_id": 79194108, "size_kib": 2228,
+    "path": "main.js", "commit": "07f646391a200be497d6bd453763b3ca07b32848",
+    "blob": "4148372d5a5f0e7fd95248c9eca54ea562241e5c", "language": "JavaScript",
+    "query": "https subdomain", "rank": 12, "category": "constant",
+    "label": {"line":174,"host":"demo.avaturn.dev","declaration":173},
+    "why": "A local constant sets the subdomain."
+  },
+  {
+    "number": 24, "repo": "tencentyun/wafer-client-demo", "repo_id": 71493378, "owner_id": 12334581, "size_kib": 62,
+    "path": "config.js", "commit": "6b8207970ec8b124437d591e5ce3d9e2a00bf1ad",
+    "blob": "12f2ce128b262fd2f1b1ae3ac5eb42e42eba70d2", "language": "JavaScript",
+    "query": "\"https://${host}\"", "rank": 2, "category": "constant",
+    "label": {"line":15,"host":"59431301.qcloud.la","declaration":6},
+    "why": "The login URL uses a module variable with one assignment."
+  },
+  {
+    "number": 25, "repo": "8bitkick/BBCMicroBot", "repo_id": 272244746, "owner_id": 26802703, "size_kib": 1484,
+    "path": "hashtag.js", "commit": "a74a25010f55aac98a87504d7fc1fb2bc0b3f818",
+    "blob": "12a44a93c089bba6b1379fb521ce7637a9dd098b", "language": "JavaScript",
+    "query": "https API_HOST", "rank": 11, "category": "environment",
+    "label": {"line":12,"host":null,"setting":"API_HOST"},
+    "why": "The client configuration reads a host property from process.env."
+  },
+  {
+    "number": 26, "repo": "goca-se/Zendesk-Form-Integration", "repo_id": 962752856, "owner_id": 125469784, "size_kib": 30,
+    "path": "app.js", "commit": "f527dfd3bebbe459b5635436848373d613c186a3",
+    "blob": "903735f672908420a905e84ef1f6154886a924bf", "language": "JavaScript",
+    "query": "https subdomain", "rank": 61, "category": "environment",
+    "label": {"line":134,"host":null,"setting":"ZENDESK_SUBDOMAIN","read":19},
+    "why": "The upload request uses a variable bound to an earlier environment read."
+  },
+  {
+    "number": 27, "repo": "Kymie131/openportsgames", "repo_id": 1377710904, "owner_id": 209520957, "size_kib": 49530,
+    "path": "scripts/import/enrich-games-pass2.cjs", "commit": "e1cf9b6c08bc96de96c1dde49d5ce2c9b18d2f48",
+    "blob": "1c02c3917320e1928dbec8a6ffbc9e4ef4b70b66", "language": "JavaScript",
+    "query": "\"https://${lang}\" en", "rank": 12, "category": "caller",
+    "label": {"line":128,"host":null,"caller_lines":{"190":"en.wikipedia.org","191":"es.wikipedia.org","200":"en.wikipedia.org","209":"es.wikipedia.org"}},
+    "why": "Four direct calls supply explicit language tags to wikiSummary."
+  },
+  {
+    "number": 28, "repo": "tribgames/mixdog", "repo_id": 1279879943, "owner_id": 271840475, "size_kib": 507333,
+    "path": "apps/desktop/src/shared/core-src/runtime/shared/connector-catalog.mjs", "commit": "2c5c37df48f1f13374839c52021732ec97599d27",
+    "blob": "5e7fb4c0c1fede449a924c599a37d53378bb62c2", "language": "JavaScript",
+    "query": "\"https://${service}\" api", "rank": 18, "category": "caller",
+    "label": {"line":17,"host":null,"caller_lines":{"33":"gmail.mixdog.invalid","41":"calendar.mixdog.invalid","46":"drive.mixdog.invalid"}},
+    "why": "Three module calls construct reserved placeholder addresses. None implies a live service."
+  },
+  {
+    "number": 29, "repo": "xsolla/buy-button-widget", "repo_id": 48485923, "owner_id": 2396294, "size_kib": 52931,
+    "path": "src/api.js", "commit": "c61175698db70afb66ae83f702a0210b4db6bbdd",
+    "blob": "7bce69332cb73a4d22d2e466e10b454c33d889e4", "language": "JavaScript",
+    "query": "https API_HOST", "rank": 26, "category": "open",
+    "label": {"line":10,"host":null},
+    "why": "Client options supply the host through the instance configuration at 5."
+  },
+  {
+    "number": 30, "repo": "tuanna-hsp/hexo-tag-wikipedia", "repo_id": 228178388, "owner_id": 14136939, "size_kib": 5,
+    "path": "index.js", "commit": "08ce44eb36d7b13c87a54d99fd8aa526d6fd1546",
+    "blob": "ffb4f618839a4833bf35b00c41d8d69182422998", "language": "JavaScript",
+    "query": "https wikipedia lang", "rank": 40, "category": "open",
+    "label": {"line":17,"host":null},
+    "why": "The tag argument can override the default language at 16."
+  }
+]

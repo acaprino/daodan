@@ -438,6 +438,14 @@ All five indexes were fresh with lower-bound coverage. Assembly stayed partial w
 `model_not_run` and `not-observed`. Case 8 also reported `routes-not-joined`.
 The other seven files were outside this replay. No project ran.
 
+### Thirty new projects
+
+The [separate Step 8 protocol](blind30.md) gives equal weight to each new project and
+reports direct caller pairs separately. Its [labels](blind30.json) are independent of
+the earlier twelve files. The [first measurement](blind30.md#results-on-31-december-2026)
+matched all criteria in 29 of 30 projects. A Python `os.environ` subscript lost its
+key. All 12 positive caller pairs matched. This sample is now reserved for regression tests.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
