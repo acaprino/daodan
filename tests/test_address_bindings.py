@@ -48,7 +48,7 @@ OCCURRENCES = [
 ]
 
 
-def project(tmp_path, source=SOURCE):
+def project(tmp_path, source=SOURCE, occurrences=OCCURRENCES):
     files = {FILE: source, ".env.example": "PAY_URL=https://sample.example",
              ".env": "PAY_HOST=private-canary.example"}
     starts, profiles = [], []
@@ -69,7 +69,7 @@ def project(tmp_path, source=SOURCE):
                     "unrelated": {"environment": {"PAY_HOST": "wrong.example"}}}
         profiles.append(compose._profile_fact(path, profile, services))
         starts.append(compose._build_start(path, "", "front", services["front"], services, ""))
-    manifest = _write_indexed_project(tmp_path, "python", files, {FILE: OCCURRENCES}, PY_PREFIX)
+    manifest = _write_indexed_project(tmp_path, "python", files, {FILE: occurrences}, PY_PREFIX)
     record = premap.load_record(manifest)
     record.update(starts=starts, profiles=profiles)
     premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
@@ -137,6 +137,34 @@ def test_reassigned_parameter_has_no_caller_evidence(tmp_path):
     manifest = project(tmp_path, SOURCE.replace("    return f", "    host = transform(host); return f"))
     row, = reached(flows.cached_links(manifest, []), "refund")
     assert "caller" not in row and row["host"] is None
+
+
+def test_whole_url_passed_to_a_client_wrapper_keeps_the_variable_chain(tmp_path):
+    source = SOURCE + """def fetch(url):
+    return requests.get(url)
+def report():
+    base = os.getenv("PAY_URL")
+    destination = base
+    return fetch(destination)
+"""
+    occurrences = OCCURRENCES + [
+        (15, "fetch", 1, "`shop.web`/fetch().", DEFINITION),
+        (15, "url", 1, "`shop.web`/fetch().(url)", DEFINITION),
+        (16, "get", 1, protocols.LexicalConfigAndEnvConstantUrlTests.REQ_GET, READ),
+        (16, "url", 1, "`shop.web`/fetch().(url)", READ),
+        (17, "report", 1, "`shop.web`/report().", DEFINITION),
+        (18, "getenv", 1, protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV, READ),
+        (18, "base", 1, "`shop.web`/report().base.", DEFINITION),
+        (19, "destination", 1, "`shop.web`/report().destination.", DEFINITION),
+        (19, "base", 1, "`shop.web`/report().base.", READ),
+        (20, "fetch", 1, "`shop.web`/fetch().", READ),
+        (20, "destination", 1, "`shop.web`/report().destination.", READ)]
+    links = flows.cached_links(project(tmp_path, source, occurrences), [])
+    row, = reached(links, "report", "live")
+    assert row["host"] == "api.telegram.org" and row["configuration"]["line"] == 18
+    assert row["caller"]["line"] == 20 and row["parameter"] == {"file": FILE, "name": "url", "line": 15}
+    assert [(d["name"], d["line"]) for d in row["declarations"]] == [("destination", 19), ("base", 18)]
+    assert "secret-path" not in json.dumps(row)
 
 
 def test_plain_compose_and_ambiguous_build_contexts(tmp_path):
