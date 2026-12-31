@@ -408,8 +408,8 @@ class RecognizeTests(unittest.TestCase):
         self.assertEqual(self.units["web"]["paths"], ["web"])
         self.assertEqual(self.units["web"]["technologies"], ["javascript", "nodejs", "react", "stripe"])
         self.assertEqual(self.units["resend"]["technologies"], ["nodejs"])
-        self.assertTrue({"docker", "fastapi", "stripe"} <= set(self.units["root"]["technologies"]))
-        self.assertNotIn("react", self.units["root"]["technologies"])
+        self.assertTrue({"docker", "fastapi", "stripe"} <= set(self.units["api"]["technologies"]))
+        self.assertEqual(self.units["root"]["technologies"], ["nodejs"])
 
     def test_the_record_is_read_while_fresh_and_derived_again_when_the_premap_excludes_a_file(self):
         from daodan.core import technologies

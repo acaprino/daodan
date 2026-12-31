@@ -22,6 +22,10 @@ descendant. Use the first such file in lexical order as the site. Keep the direc
 project-relative path in `value` so two ancestors of the same file remain distinct.
 The sign has kind `folder` and strength `mentioned`.
 
+A mention never takes the place of a declaration. A rule can name a folder and a file, as Terraform's does with
+`.terraform/` and `main.tf`. Stack Analyzer gives one of them for each directory it lists, and it gives the folder only
+when the rule matches no file and no extension beside it (since `1.27.6-daodan.35`, 31 December 2026).
+
 ## Alternatives considered
 
 - Dropping the sign loses evidence that the verified copy contains the directory.
@@ -36,7 +40,9 @@ credential rule or advisory lookup. Other evidence can still declare the same te
 ## Evidence
 
 [Directory comparison](../../benchmarks/stack-coverage/README.md#directory-evidence)
-and [placement tests](../../tests/test_codebase_map_stack_recognition.py).
+and [placement tests](../../tests/test_codebase_map_stack_recognition.py). For a folder beside a file,
+`test_the_real_tool_declares_a_file_beside_a_folder_of_the_same_rule` runs the release on every rule whose file and
+folder can stand side by side.
 
 ## Related
 

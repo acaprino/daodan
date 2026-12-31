@@ -152,15 +152,21 @@ la fase che ne dipende entra, cambia o resta una lacuna.
 - [x] Un candidato è una stringa fuori dai commenti il cui testo fisso contiene `://` (la
   [regola A](../../benchmarks/service-hosts/candidates.md), tenuta dalla misura). Nessuna regola nomina un servizio,
   una libreria, una funzione o un identificatore.
-- [x] Ogni sito conserva la posizione e la funzione quando disponibile. Lo schema pubblico del sorgente ha un segnaposto per parte variabile,
-  con i nomi e le dichiarazioni dimostrate dallo snapshot. Se la riga contiene segreti lo schema resta nascosto.
+- [x] Un sito è un indirizzo, senza il testo che lo circonda nella stringa. Una stringa con più indirizzi, anche
+  separati solo da una virgola, dà più siti alla stessa posizione, in ordine (`nth`).
+- [x] Ogni sito conserva la posizione e la funzione quando disponibile. Lo schema pubblico del sorgente ha un
+  segnaposto per parte variabile, con i nomi e le dichiarazioni dimostrate dallo snapshot. I nomi comprendono le
+  proprietà: per `process.env.API_HOST` sono `process`, `env` e `API_HOST`. Se la riga contiene segreti, o l'indirizzo
+  può contenere un pezzo di password, lo schema resta nascosto. Se la stringa unita subito dopo comincia con `@`, ciò
+  che la precede è un nome utente con la sua password, e resta solo il protocollo (`https://`).
 - [x] `pipeline.FindEntryPoints` pubblica accanto allo snapshot un record verificabile legato al digest
-  dell'inventario, allo snapshot e al lettore. Conta una volta i letterali identici sulla stessa riga nella stessa
+  dell'inventario, allo snapshot e al lettore. Conta una volta lo stesso indirizzo sulla stessa riga nella stessa
   funzione. Se il record supera il limite segnala la lacuna e conserva le rotte.
 - [x] [`address_settings.py`](../../daodan/core/address_settings.py) registra l'origine degli URL nei valori
   JSON, YAML e negli esempi dotenv pubblici. Un esempio resta separato dalla configurazione in uso.
   Le variabili restano irrisolte. I file dotenv privati restano esclusi.
 - [x] Il lettore segnala i percorsi illeggibili, le grammatiche senza query `strings` e i file senza lettore.
+  Ogni causa dà una sola lacuna, con il numero dei file. Vale anche per i file che l'inventario ha lasciato fuori.
 
 **Criterio di accettazione.** Sui 20 progetti di [`cases.json`](../../benchmarks/service-hosts/cases.json) ogni riga
 etichettata è un sito, casi 8, 14 e 15 compresi. I 23 siti sintetici e i digest dei progetti reali del benchmark
@@ -176,6 +182,15 @@ riporta conteggi, limiti e prove delle correzioni, compresa la conservazione del
 [23 riferimenti sintetici su 23](https://github.com/acaprino/daodan/actions/runs/52924716807), senza aggiunte.
 Sui [20 file reali](https://github.com/acaprino/daodan/actions/runs/52924839722) trova tutte le righe e il grafo
 identifica 16 destinazioni esatte senza SCIP. Restano irrisolte 7, 8, 9 e 13. I tre digest dello scanner coincidono.
+
+**Correzioni del 31 dicembre 2026.** Il testo prima di un indirizzo ne nascondeva l'host, di
+`process.env.API_HOST` restava solo `process`, una password divisa in due stringhe restava nel record e ogni file
+senza lettore dava una lacuna sua. Una seconda lettura ha trovato altri casi: due indirizzi separati da una virgola
+contavano come uno, un `<token>` dentro l'indirizzo ne nascondeva l'host, e una password con `?` o `#`, o quella di un
+secondo indirizzo, restava nel record. Ognuno di questi casi ha un test in
+[`test_address_sites.py`](../../tests/test_address_sites.py). Sui 20 file etichettati candidati, host e gradi
+[sono gli stessi di prima](../../benchmarks/service-hosts/README.md#results-on-30-december-2026). Le forme che ancora
+sfuggono sono tra i [buchi dichiarati](../architecture/services/secrets-and-masking.md#known-secret-holes).
 
 ## I2 · Far giudicare ogni sito al modello
 

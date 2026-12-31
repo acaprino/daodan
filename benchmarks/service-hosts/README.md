@@ -57,6 +57,10 @@ location coverage in one pinned file per project. It gives no precision or netwo
 | 11–15 | 2, 3, 4, 2, 1 |
 | 16–20 | 2, 2, 3, 1, 22 |
 
+On 31 December 2026 the reader changed: one site for each address of a string, without the text around it.
+`test_candidate` and `test_flow_addresses` ran again on the 20 files in a cloud session, on the code before and after.
+Candidates, gaps, evidence and graph grades are the same.
+
 The [scanner before integration](https://github.com/acaprino/daodan/actions/runs/52847286875)
 (`ab98e96ce`, 1.27.6-daodan.32) and [the scanner on the updated inventory](https://github.com/acaprino/daodan/actions/runs/52847533725)
 (`66f7990a7`, 1.27.6-daodan.33) returned the same sorted rows. Both matched all 23 synthetic

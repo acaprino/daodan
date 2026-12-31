@@ -86,13 +86,15 @@ def collect(manifest, facts, references):
                 current, nodes = file, {}
                 tree = facts.tree(file)
                 if isinstance(tree, flows.Tree) and (query := entries._query(tree.grammar, "strings")):
-                    nodes = {entries._at(node): (raw, holes) for node, raw, holes in
-                             address_sites._strings(query, tree.root, tree.source)}
-            found = nodes.get((site["line"], site["column"]))
+                    nodes = {(*entries._at(node), nth): (address, inside)
+                             for node, raw, holes, after in address_sites._strings(query, tree.root, tree.source)
+                             for nth, (address, inside, _) in enumerate(address_sites.addresses(raw + after, holes))}
+            found = nodes.get((site["line"], site["column"], site.get("nth", 0)))
             if found and (proof := _inference(bindings, tree, *found)):
                 row.update(proof)
                 if host := proof.get("host"):
                     grade = "inferred"
         rows.append({**row, "host": host, "grade": grade, "services": sorted(registry.get(host, ()))})
     rows.extend(bindings.clients())
-    return rows
+    # A text that names several pages of one host gives the same row for each.
+    return list({repr(row): row for row in rows}.values())
