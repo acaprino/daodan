@@ -151,13 +151,17 @@ la fase che ne dipende entra, cambia o resta una lacuna.
 - [x] Un candidato è una stringa fuori dai commenti il cui testo fisso contiene `://` (la
   [regola A](../../benchmarks/service-hosts/candidates.md), tenuta dalla misura). Nessuna regola nomina un servizio,
   una libreria, una funzione o un identificatore.
+- [x] Un sito è un indirizzo, senza il testo che lo circonda nella stringa. Una stringa con più indirizzi dà
+  più siti alla stessa posizione, in ordine (`nth`).
 - [x] Ogni sito conserva posizione e funzione. Lo schema pubblico ha un segnaposto per parte variabile,
-  con i nomi e le dichiarazioni dimostrate dallo snapshot. Se la riga contiene segreti lo schema resta nascosto.
+  con i nomi e le dichiarazioni dimostrate dallo snapshot. I nomi comprendono le proprietà: per
+  `process.env.API_HOST` sono `process`, `env` e `API_HOST`. Se la riga contiene segreti, o la stringa finisce
+  dentro una password, lo schema resta nascosto.
 - [x] `pipeline.FindEntryPoints` pubblica accanto allo snapshot un record verificabile legato al digest
-  dell'inventario, allo snapshot e al lettore. Conta una volta i letterali identici sulla stessa riga nella stessa
+  dell'inventario, allo snapshot e al lettore. Conta una volta lo stesso indirizzo sulla stessa riga nella stessa
   funzione. Se il record supera il limite segnala la lacuna e conserva le rotte.
 - [x] Il lettore segnala i percorsi illeggibili, le grammatiche senza query `strings` e i file senza lettore
-  dedicato, inclusi JSON, YAML e dotenv.
+  dedicato, inclusi JSON, YAML e dotenv. Ogni causa dà una sola lacuna, con il numero dei file.
 
 **Criterio di accettazione.** Sui 20 progetti di [`cases.json`](../../benchmarks/service-hosts/cases.json) ogni riga
 etichettata è un sito, casi 8, 14 e 15 compresi. I 23 siti sintetici e i digest dei progetti reali del benchmark
@@ -168,6 +172,12 @@ restano. La scansione dei siti legge solo lo snapshot e non esegue nulla del pro
 trova 20 righe su 20, incluse 8, 14 e 15, senza lacune. In `66f7990a7` lo [scanner](https://github.com/acaprino/daodan/actions/runs/52847533725)
 conserva i 23 siti sintetici e tutti e tre i digest reali. Il [benchmark](../../benchmarks/service-hosts/README.md#i1-candidate-sites)
 riporta conteggi, limiti e prove delle correzioni, compresa la conservazione delle rotte.
+
+**Correzioni del 31 dicembre 2026.** Il testo prima di un indirizzo ne nascondeva l'host, di
+`process.env.API_HOST` restava solo `process`, una password divisa in due stringhe restava nel record e ogni file
+senza lettore dava una lacuna sua. Ognuno di questi casi ha un test in
+[`test_address_sites.py`](../../tests/test_address_sites.py). Sui 20 file etichettati candidati, host e gradi
+[sono gli stessi di prima](../../benchmarks/service-hosts/README.md#results-on-30-december-2026).
 
 ## I2 · Far giudicare ogni sito al modello
 

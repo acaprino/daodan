@@ -20,20 +20,39 @@ With a Python desktop graph it also reads the syntax candidates before observati
 string even if the registry has no matching service. The local record gives the function, file, line and the
 pattern `https://${}.example.org/orders`. A candidate alone proves no connection.
 
-**Example.** The shop also sets its payment address in `.env` and `settings.yaml`. The candidate reader reports
-the files it cannot read without copying their values. If a folder cannot be listed, the gap names the folder.
+**Example.** The shop also sets its payment address in `.env` and in 40 YAML files. The candidate reader has no
+query for these formats, and the person sees one gap for all of them: 41 files, the first five paths and the most
+frequent formats. No value is copied. If a folder cannot be listed, a gap of its own names the folder.
 Step 3 still reports the mentions its own reader finds.
 
 [`address_sites.py`](../../../daodan/core/address_sites.py) reads only files of the snapshot, verifying the
 bytes against the inventory. It uses the `strings` queries of [the entry readers](../../../daodan/data/entry-queries.json).
 Fixed string text must contain `://`. Each interpolation gets one placeholder, with the names in the expression
-and declaration locations where the snapshot supplies them. The reader never evaluates an expression.
-Identical literals on the same line of one function count once. The same text at another site remains evidence.
+and declaration locations where the snapshot supplies them. The names include the properties, so
+`${process.env.API_HOST}` gives `process`, `env` and `API_HOST`. The reader never evaluates an expression.
+
+**Example.** An error message of the shop says `Read https://docs.example.org/start. Or ask @shop #orders`. The
+record keeps `https://docs.example.org/start`, without the words around it. A content policy that allows three
+hosts in one string gives three sites.
+
+An address inside a text ends at a blank, a double quote or an angle bracket
+([RFC 3986, appendix C](https://www.rfc-editor.org/rfc/rfc3986#appendix-C)), and the punctuation of the sentence after
+it is left out. A string with several addresses gives one site for each, at the position of the string, with their order
+in `nth` from the second on. The same address on the same line of one function counts once. At another site it
+remains evidence.
 
 **Example.** A payment URL includes a user name, password and a query. The reader omits these parts and the
 fragment. If the secret check flags the line, the record keeps the location and withholds the pattern.
 If the user name is computed, the public pattern stays available but
 [graph assembly](08-assemble-graph.md#static-addresses) leaves the destination unresolved.
+
+**Example.** The shop writes its database URL as two strings, and the first ends inside the password:
+`"postgresql://admin:canary" + "@db.example.org"`. The record keeps the location and withholds the pattern.
+
+A password cut from its host sits where a port would be. A port has at most five digits or a value filled in later
+(`${}`, `{port}`, `%d`, `*`), and the reader withholds an address with anything else there. It withholds an `@` in
+the path too, unless the name of a host comes first, as in `https://cdn.example.org/npm/cart@2.1/cart.js`. A password
+that looks like a port, or a user name alone, still [gets through](../services/secrets-and-masking.md#known-secret-holes).
 
 **Example.** The shop has a `POST /pay` route and more address data than the record can hold. The route and
 its handler remain available. The address record reports `address_record_too_large` and contains no partial
@@ -46,7 +65,8 @@ The local record is `address-sites.json` beside the manifest. Its receipt, inven
 and reader digest must still match on reuse. The reader digest covers the grammar mapping, string queries,
 resolver version, secret mask schema and record size limit (64 MiB).
 The `address_sites` product exposes only the candidate and gap counts.
-Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points).
+Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points),
+one gap for each cause.
 The [benchmark](../../../benchmarks/service-hosts/README.md#i1-candidate-sites) checks the new sites and the
 existing scanner separately.
 

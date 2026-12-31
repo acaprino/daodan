@@ -39,6 +39,9 @@ the order is unknown. The address adds no call step.
 library reader and the key is a public literal, the flow can show the key and its source line. The address
 remains unresolved even if the analysis machine defines that variable.
 
+**Example.** The shop's help text says `Read https://docs.example.org/start. Or ask @shop`. The flow shows the host
+`docs.example.org`. A string with two addresses gives two rows at the same position, each with its own host and grade.
+
 [`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
 [Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
 `flow-links.json` v5 keeps a separate `addresses` list. A row holds the site, the unique enclosing function
