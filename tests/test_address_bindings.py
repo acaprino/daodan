@@ -266,21 +266,30 @@ def test_lexically_bound_parameter_requires_no_index(tmp_path, file, source):
 
 
 def test_method_arguments_can_prove_the_start_of_a_dynamic_path(tmp_path):
-    from test_address_sites import discover
-    from test_codebase_map_container_runner import manifest_of
+    from test_codebase_map_memory_stores import TS_PREFIX
 
-    _, manifest = manifest_of(tmp_path, {"client.ts": """class Shop {
+    source = """class Shop {
     build(method: string, region: string, path: string) {
         return `https://${region}.shop.example${path}`;
     }
     orders(id: string) { return this.build('GET', 'west', `/orders/${id}`); }
     refunds() { return this.build('POST', 'east', '/refunds'); }
     unsafe(path: string) { return this.build('GET', 'other', path); }
-}"""})
-    premap.write(manifest)
-    discover(manifest)
+}"""
+    # A TypeScript method needs a resolved receiver. The lexical graph alone has no this.build edge.
+    method = "`client.ts`/Shop#build()."
+    occurrences = [(1, "Shop", 1, "`client.ts`/Shop#", DEFINITION), (2, "build", 1, method, DEFINITION)]
+    for field in ("region", "path"):
+        occurrences.extend([(2, field, 1, f"{method}({field})", DEFINITION),
+                            (3, field, 1, f"{method}({field})", READ)])
+    for line, name in enumerate(("orders", "refunds", "unsafe"), 5):
+        occurrences.extend([(line, name, 1, f"`client.ts`/Shop#{name}().", DEFINITION),
+                            (line, "build", 1, method, READ)])
+    manifest = _write_indexed_project(tmp_path, "typescript", {"client.ts": source}, {"client.ts": occurrences}, TS_PREFIX)
+    address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
     links = flows.cached_links(manifest, [])
     for method, expected in (("orders", "west.shop.example"), ("refunds", "east.shop.example"), ("unsafe", None)):
         trace = flows.trace(links, f"client.ts::Shop.{method}", "from")
+        assert "client.ts::Shop.build" in trace["nodes"], trace["nodes"]
         row, = trace["addresses"]
         assert row["host"] == expected

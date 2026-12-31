@@ -139,23 +139,35 @@ class Bindings:
     def callers(self):
         return http_wrappers._calls({"references": self.references})
 
-    def _arguments(self, tree, name, template):
-        """Reuse the HTTP wrapper proof of a position, including shadowing, rest and receiver checks."""
-        owner = self.facts.enclosing(tree.file, entries._at(name)[0], column=entries._at(name)[1])
-        if not owner or not self.facts.own_node(owner["id"]):
-            return
+    def _parameter(self, tree, name, owner):
+        """Require the exact lexical parameter binding or its indexed read in this scope."""
         text = entries._text(tree.source, name)
         reads = self.facts.reads.get((tree.file, *entries._at(name)), ())
-        if (len(reads) != 1 or reads[0].get("caller") != owner["id"] or reads[0].get("detail") != "parameter"
+        if (len(reads) != 1 or reads[0].get("caller") != owner["id"] or reads[0]["parts"] != [text]
                 or edge_view.uncertainty(reads[0]) or secret_mask.named_credential(text, "x")):
-            return
+            return None
         declared = self.snapshot.declared(owner, text)
-        if ([d["kind"] for d in declared] != ["parameter"] or self.snapshot.unresolved(owner)
+        if [d["kind"] for d in declared] != ["parameter"]:
+            return None
+        binding = reads[0].get("binding_id")
+        if binding != declared[0]["id"] and (binding or reads[0].get("detail") != "parameter"):
+            return None
+        index, _ = http_wrappers._place(owner, tree, declared[0], text)
+        if index is not None:
+            return index, {"file": tree.file, "line": declared[0]["line"], "name": text}
+        return None
+
+    def _arguments(self, tree, name, template):
+        """Reuse the HTTP wrapper proof of a position, including shadowing, rest and receiver checks."""
+        line, column = entries._at(name)
+        owner = self.facts.enclosing(tree.file, line, column=column)
+        if (not owner or not self.facts.own_node(owner["id"]) or self.snapshot.unresolved(owner)
                 or self.snapshot.unread(owner) or self.snapshot.reads_arguments(owner)):
             return
-        index, _ = http_wrappers._place(owner, tree, declared[0], text)
-        if index is None:
+        parameter = self._parameter(tree, name, owner)
+        if not parameter:
             return
+        index, declaration = parameter
         for ref in self.callers.get(owner["id"], ()):
             if edge_view.undecided(ref) or ref.get("confidence") == edge_view.OBSERVED:
                 continue
@@ -181,7 +193,7 @@ class Bindings:
                 continue  # a whole literal already has its own Step 6 location
             if declarations:
                 proof["declarations"] = declarations
-            proof["parameter"] = {"file": tree.file, "line": declared[0]["line"], "name": text}
+            proof["parameter"] = declaration
             yield {"caller": {"function": caller, "file": ref["file"], "line": ref["span"][0],
                               "column": ref["span"][1]}, **proof}
 
