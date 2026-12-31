@@ -57,6 +57,18 @@ The [method check](https://github.com/acaprino/daodan/actions/runs/52932937118) 
 requires an indexed receiver. Run `sites=unit:test_address_bindings` to repeat these reader tests.
 Execution of Compose, the indexers and the application is unverified by these fixtures.
 
+**Static arguments · 31 December 2026.** The [targeted Step 8 regression](https://github.com/acaprino/daodan/actions/runs/53007611992)
+at `0497b98b1` used Kiri 0.3.2, `scip-python@0.6.8` and `scip-typescript@0.6.2`
+with `@types/node@26.6.12` on pinned files. All 17 previously missing caller pairs matched.
+The [reader suite](https://github.com/acaprino/daodan/actions/runs/53008901941) at `44af66186`
+uses Python 3.13's `inspect.Signature.bind` for Python argument matching. The project runtime
+versions and actual traffic remain unverified. See the [limits and replay selectors](../benchmarks/service-hosts/README.md#general-binding-rules).
+
+**Node environment keys · 31 December 2026.** The [JavaScript replay](https://github.com/acaprino/daodan/actions/runs/53008897426)
+at `44af66186` used `scip-typescript@0.6.2` with `@types/node@26.6.12`. The index establishes
+the merged global and the reader identifies the key. Node 22.19.8 type declarations are
+represented by synthetic symbols only. No Node runtime value or deployment was verified.
+
 ### Next.js
 
 **Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that
