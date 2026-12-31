@@ -57,11 +57,6 @@ def shadow(os): return f"https://{os.environ['FAKE_HOST']}/"
         snapshot.read_project(project, manifest)
         premap.write(manifest)
         index_snapshot(manifest, "mapping")
-        view = edge_view.load_edge_view(manifest)
-        for item in view["occurrences"]:
-            print("ENV occurrence", item["l0"], item["c0"], item["symbol"])
-        for item in view["reads"]:
-            print("ENV read", item.get("span"), item.get("resolution"), item.get("external_symbols"))
         pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
         rows = flows.cached_links(manifest, [])["addresses"]
         assert {r["line"] for r in rows} == set(range(3, 9))

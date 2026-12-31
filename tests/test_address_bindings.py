@@ -406,7 +406,7 @@ function refund() { return url("north"); }
 def test_python_mapping_key_reaches_only_the_matching_deployment(tmp_path, monkeypatch, lookup):
     monkeypatch.setenv("PAY_HOST", "runner-canary.example")
     source = SOURCE.replace('os.getenv("PAY_HOST")', lookup)
-    env = "scip-python python python-stdlib 3.12 os/environ."
+    env = "scip-python python python-stdlib 3.11 os/environ.environ."
     occurrences = [item for item in OCCURRENCES if item[:2] != (6, "getenv")]
     occurrences.append((6, "environ", 1, env, READ))
     graph = flows.cached_links(project(tmp_path, source, occurrences), [])
@@ -437,11 +437,11 @@ def changed(): return f"https://{os.environ.pop('POP_HOST')}/pay"
 def binary(): return f"https://{os.environ[b'BIN_HOST']}/pay"
 def formatted(key): return f"https://{os.environ[f'PART_{key}']}/pay"
 """
-    env = "scip-python python python-stdlib 3.12 os/environ."
+    env = "scip-python python python-stdlib 3.11 os/environ.environ."
     occurrences = [(line, "environ", 1, env, READ) for line in (3, 5, 9, 10, 11, 13, 14, 15)]
     occurrences.extend([(4, "settings", 1, env, READ), (12, "settings", 1, env, READ),
                         (6, "environ", 1, "local 1", READ),
-                        (7, "environ", 1, "scip-python python other 1.0 os/environ.", READ)])
+                        (7, "environ", 1, "scip-python python other 1.0 os/environ.environ.", READ)])
     manifest = _write_indexed_project(tmp_path, "python", {FILE: source}, {FILE: occurrences}, PY_PREFIX)
     address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
     rows = flows.cached_links(manifest, [])["addresses"]
