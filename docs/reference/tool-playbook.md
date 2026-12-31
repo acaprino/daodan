@@ -188,8 +188,9 @@ with `sites=unit:test_address_readers` when changing the parser or secret handli
 the first names a site called `canary`.
 
 Inside a text, a part of a password or a second address can read as a host. Before changing the pattern of an address in
-`address_sites.py`, add to its tests a password cut in each place and a list without blanks. Then count the hosts that
-real projects gain and lose, and repeat `sites=unit:test_address_sites` and `sites=test_flow_addresses,test_replacement_coverage`.
+`address_sites.py`, add to its tests a password cut in each place and a list without blanks. Read the same invented
+addresses with the old code and the new one: what the old one withheld stays withheld. Then count the hosts that real
+projects gain and lose, and repeat `sites=unit:test_address_sites` and `sites=test_flow_addresses,test_replacement_coverage`.
 
 **Example.** Two functions pass different hosts to one payment helper. A trace that starts at
 the helper cannot choose a caller. A selected profile can also remove one of those calls.

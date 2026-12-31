@@ -51,7 +51,8 @@ at the position of the string, with their order in `nth` from the second on. An 
 on the same line of one function. At another site it remains evidence.
 
 **Example.** The guide of the shop writes `https://s3.<region>.example.org/bills`. The address goes on after `<region>`,
-which is a part to fill in, so the record keeps it whole. In `https://shop.example.org<br>` the address ends before `<br>`.
+which is a part to fill in, so the record keeps it whole and its host stays unresolved. The same holds for
+`https://api.<your-domain>`. In `https://shop.example.org<br>` the address ends before `<br>`.
 
 **Example.** The shop sets an image URL in a Vue template and a different URL in its script. Both
 locations appear. The attribute has no enclosing function. Dart, Elixir, PHP, Ruby and Swift files
@@ -62,20 +63,21 @@ fragment. If the secret check flags the line, the record keeps the location and 
 If the user name is computed, the public pattern stays available but
 [graph assembly](08-assemble-graph.md#static-addresses) leaves the destination unresolved.
 
-**Example.** The shop writes its database URL as two strings, `"postgresql://admin:canary" + "@db.example.org"`. The
-second begins with `@`, so what comes before it is a user name and a password. The record keeps the location and
-`postgresql://` alone.
+**Example.** The shop writes its database URL in pieces, `"postgresql://admin:" + os.environ["KEY"] + "@db.example.org"`.
+The last string begins with `@`, so what comes before it is a user name and a password. The record keeps the location
+and `postgresql://` alone.
 
-The reader sees that `@` where the strings stand side by side or an operator joins them (`+`, `.`, `<>`), with or
-without a computed value between them. In any string it also keeps the location and withholds the pattern of an address
-that can hold a part of a password or a token:
+The reader looks for that `@` in the strings joined after the address, side by side or by an operator (`+`, `.`, `<>`),
+inside parentheses too. It stops at the first `/`, `?` or `#`, where an address inside a text ends, and after 20
+strings. In any string it also keeps the location and withholds the pattern of an address that can hold a part of a
+password or a token:
 
-| The address holds | Example |
+| The address | Example |
 |---|---|
-| After the colon of its host, something other than a port. A port has at most five digits or a value filled in later (`${}`, `{port}`, `%d`, `*`) | `postgresql://admin:canary` |
-| An `@` after a `/`, a `?` or a `#`, unless a host with a dot and no port comes first, as in `https://cdn.example.org/npm/cart@2.1/cart.js` | `redis://admin:7?canary@db.example.org` |
-| In its path, a second address with a user of its own | `https://proxy.example.org/redis://:canary@db.example.org` |
-| The value of a setting that names a credential | `WEBHOOK_SECRET=https://hooks.example.org/canary` |
+| Has something other than a port after the colon of its host. A port has at most five digits or a value filled in later (`${}`, `{port}`, `%d`, `*`) | `postgresql://admin:canary` |
+| Has an `@` after a `/`, a `?` or a `#`, unless a host with a dot and no port comes first, as in `https://cdn.example.org/npm/cart@2.1/cart.js` | `redis://admin:7?canary@db.example.org` |
+| Has in its path a second address with a user of its own | `https://proxy.example.org/redis://:canary@db.example.org` |
+| Comes after the name of a credential and `=` on the same line of the string, or has them in its path. A list is withheld whole | `WEBHOOK_SECRET=https://hooks.example.org/canary,https://pay.example.org` |
 
 Some forms still [get through](../services/secrets-and-masking.md#known-secret-holes), a user name alone among them.
 

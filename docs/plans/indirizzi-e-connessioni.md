@@ -157,8 +157,9 @@ la fase che ne dipende entra, cambia o resta una lacuna.
 - [x] Ogni sito conserva la posizione e la funzione quando disponibile. Lo schema pubblico del sorgente ha un
   segnaposto per parte variabile, con i nomi e le dichiarazioni dimostrate dallo snapshot. I nomi comprendono le
   proprietà: per `process.env.API_HOST` sono `process`, `env` e `API_HOST`. Se la riga contiene segreti, o l'indirizzo
-  può contenere un pezzo di password, lo schema resta nascosto. Se la stringa unita subito dopo comincia con `@`, ciò
-  che la precede è un nome utente con la sua password, e resta solo il protocollo (`https://`).
+  può contenere un pezzo di password o viene dopo il nome di una credenziale e `=`, lo schema resta nascosto. Se nelle
+  stringhe unite dopo l'indirizzo la `@` arriva prima di `/`, `?` e `#`, ciò che la precede è un nome utente con la sua
+  password, e resta solo il protocollo (`https://`).
 - [x] `pipeline.FindEntryPoints` pubblica accanto allo snapshot un record verificabile legato al digest
   dell'inventario, allo snapshot e al lettore. Conta una volta lo stesso indirizzo sulla stessa riga nella stessa
   funzione. Se il record supera il limite segnala la lacuna e conserva le rotte.
