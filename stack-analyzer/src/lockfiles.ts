@@ -199,18 +199,24 @@ function readYarn(text: string): Found {
 /** The key of a package in pnpm-lock.yaml 6 that says the packages it was resolved with: `/next@13.4.1(react@18.2.0)`. */
 const peersKey = /^ {2}(?:\? )?\/[^(\n]*\(.*$/gm;
 
-/** SCALIBR drops a package with a `/` among them, as in `(@babel/core@7.21.8)`. pnpm 7 wrote a `+` there. */
-function withoutSlashes(key: string): string {
+/** SCALIBR cuts the key at a `/` or a `@` among them, as in `(@babel/core@7.21.8)`, and drops the package. */
+function withPlainPeers(key: string): string {
   const peers = key.indexOf('(');
-  return key.slice(0, peers) + key.slice(peers).replaceAll('/', '+');
+  return key.slice(0, peers) + key.slice(peers).replaceAll(/[/@]/g, '+');
 }
+
+/** Where a package of pnpm-lock.yaml comes from. The YAML parser of SCALIBR refuses a file with a `?` in the address. */
+const queriedSource = /^ {4}resolution: \{.*\?.*$/gm;
 
 /**
  * The document of pnpm-lock.yaml that is about the project. pnpm 11 puts itself and the packages of its configuration in
  * one before it. The rules are pnpm's: `extractMainDocument` and `envOnlyDocument` of `@pnpm/lockfile.fs`.
  */
 function projectDocument(text: string): string {
-  const lock = text.replaceAll('\r\n', '\n').replaceAll(peersKey, withoutSlashes);
+  const lock = text
+    .replaceAll('\r\n', '\n')
+    .replaceAll(peersKey, withPlainPeers)
+    .replaceAll(queriedSource, (line) => line.replaceAll('?', '+'));
   if (!lock.startsWith('---\n')) return lock;
   const end = lock.indexOf('\n---\n', 4);
   if (end > 0) return lock.slice(end + 5);

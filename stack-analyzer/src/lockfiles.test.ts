@@ -137,6 +137,30 @@ snapshots:
     packages: [['vitest', '3.2.4', 'dev']],
   },
   {
+    name: 'pnpm-lock.yaml', // The address of a package can have a query.
+    text: `lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    dependencies:
+      ms:
+        specifier: ^2.1.0
+        version: 2.1.3
+
+packages:
+
+  ms@2.1.3:
+    resolution: {integrity: sha512-A==, tarball: https://npm.example.org/ms/-/ms-2.1.3.tgz?id=1}
+
+snapshots:
+
+  ms@2.1.3: {}
+`,
+    type: 'npm',
+    packages: [['ms', '2.1.3', 'prod']],
+  },
+  {
     name: 'pnpm-lock.yaml', // pnpm 8 writes after a package those it was resolved with. YAML breaks a long key off.
     text: `lockfileVersion: '6.0'
 
@@ -158,6 +182,10 @@ packages:
     resolution: {integrity: sha512-A==}
     dev: false
 
+  /jest@29.7.0(@types/node@20.1.0)(ts-node@10.9.1(@types/node@20.1.0)):
+    resolution: {integrity: sha512-A==}
+    dev: true
+
   /next@13.4.1(@babel/core@7.21.8)(react@18.2.0):
     resolution: {integrity: sha512-A==}
     dev: false
@@ -170,6 +198,7 @@ packages:
     packages: [
       ['@babel/core', '7.21.8', 'dev'],
       ['@tanstack/react-query-devtools', '4.29.0', 'prod'],
+      ['jest', '29.7.0', 'dev'],
       ['next', '13.4.1', 'prod'],
       ['ts-node', '10.9.1', 'dev'],
     ],
