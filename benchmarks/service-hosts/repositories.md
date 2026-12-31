@@ -92,3 +92,40 @@ usable partial index. For a blocked case only, explicitly select a single
 Require a published index, permit `partial` and record gap kinds. Reuse the frozen labels,
 reader, checkout, scoring and trace checks. `DIAGNOSTIC` results never contribute to
 `WHOLE`, even if a subsequent restore succeeds. Keep the original result in the denominator.
+
+## First measurement · 31 December 2026
+
+The six Windows runs at [`5e506dc2b`](https://github.com/acaprino/daodan/commit/5e506dc2b)
+checked 879 tracked files across nine commits. The file count is the size of the input.
+Daodan still applies its own inventory criteria and reports uncovered formats. The
+[scorer checks](https://github.com/acaprino/daodan/actions/runs/53032209386) passed
+before the first run. That job also found a bug in the Python reader on a separate fixture,
+corrected before this measurement. All assembled graphs have gaps. No project was started,
+no model supplied evidence and no traffic was observed.
+
+| # | Run | First result | Evidence at the reviewed site |
+|---|---|---|---|
+| 1 | [FSDS](https://github.com/acaprino/daodan/actions/runs/53033196506) | Unmeasured | Python index missing from the store despite the indexer's success message and exit code 0. |
+| 2 | [Prova-DevOps](https://github.com/acaprino/daodan/actions/runs/53033196506) | Complete | Key read and one exact assignment including the unit, host and line. |
+| 3 | [Task-App](https://github.com/acaprino/daodan/actions/runs/53033185115) | Unmeasured | Partial TypeScript index. |
+| 4 | [esp32_rc_cars](https://github.com/acaprino/daodan/actions/runs/53033201870) | Incomplete | Host open. No key or declaration from the other module. |
+| 5 | [ticktick-obsidian](https://github.com/acaprino/daodan/actions/runs/53033207209) | Incomplete | Neither imported declaration nor domain recovered. |
+| 6 | [astro-vanilla-ts](https://github.com/acaprino/daodan/actions/runs/53033207209) | Incomplete | Named export and domain missing. |
+| 7 | [wikigame](https://github.com/acaprino/daodan/actions/runs/53033201870) | Complete | All four direct edges, traces and conditional hosts matched. The helper has no fixed host. |
+| 8 | [eventbridge-lens](https://github.com/acaprino/daodan/actions/runs/53033213055) | Unmeasured | Partial TypeScript index. |
+| 9 | [services](https://github.com/acaprino/daodan/actions/runs/53033190816) | Unmeasured | Partial JavaScript index. |
+
+**Two of nine complete, three incomplete, four unmeasured.** All five measured sites
+had an address row. None had a wrong host or provenance at the reviewed locations.
+The three imported settings were all missed, including the public environment key.
+The only measured caller project supplied four calls to the same helper. Those calls
+are correlated. These counts cannot estimate the success rate on arbitrary repositories.
+
+### Additional evidence
+
+No reader, labels, pins or scoring rules changed in these checks. The diagnostic
+selector was added at `2f1d2d44b` after the first run of case 8 stopped before assembly.
+
+- [8 · eventbridge-lens](https://github.com/acaprino/daodan/actions/runs/53034251782)
+  retained an incomplete index with toolchain and dependency check gaps. The one direct edge
+  and trace were present. The host correctly remained open for a runtime ARN.
