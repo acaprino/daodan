@@ -135,7 +135,22 @@ selector was added at `2f1d2d44b` after the first run of case 8 stopped before a
 - [1 · FSDS, individual retry](https://github.com/acaprino/daodan/actions/runs/53034633341)
   at the original `5e506dc2b` again ended with `missing_store`. The indexer reported a
   successful write and exit code 0. No usable Python index reached Step 8. The log also
-  reports missing wheels. A causal connection is unproven.
+  reports missing wheels. A causal connection is unproven. In the
+  [separate unindexed control](https://github.com/acaprino/daodan/actions/runs/53035548596)
+  at `ab76f00ac`, the published graph retained the address. It supplied no key, deployment
+  or fixed destination.
+- [3 · Task-App](https://github.com/acaprino/daodan/actions/runs/53034709073) reported
+  restore and dependency check gaps. The address survived, without a key or deployment.
 - [8 · eventbridge-lens](https://github.com/acaprino/daodan/actions/runs/53034251782)
   retained an incomplete index with toolchain and dependency check gaps. The one direct edge
   and trace were present. The host correctly remained open for a runtime ARN.
+- [9 · services](https://github.com/acaprino/daodan/actions/runs/53035122005) reported a
+  restore gap. The trace followed the direct call while the environment-dependent prefix
+  left the host unresolved.
+
+Across the five original measurements and four separate controls, each reviewed
+address appeared in a published graph. This establishes string coverage at nine sites.
+It does not establish that the address was used or that all addresses in a tree were
+read. The next independent check should target imported bindings, especially aliasing,
+re-exports, multiple possible declarations and shadowing. Keep these nine cases for
+regression checks only.
