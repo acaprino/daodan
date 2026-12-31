@@ -392,6 +392,21 @@ repository. There were no wrong or extra attributions. All four unknown pairs ha
 and no caller evidence, so the test cannot establish that the graph understood the ambiguity.
 The sample is now a regression set. No project ran and no deployment or network use was verified.
 
+#### General binding rules
+
+**Example.** A shop uses a default region for checkout. Refund passes a different region by
+name. A module also calls the helper with a third region. Each trace should show only its
+own argument. Starting at the helper gives no single region.
+
+Before changing the reader, require the following from `mercury.yml` with
+`sites=unit:test_address_bindings`. Keep the direct edges unchanged. Check omitted literal
+defaults, explicit overrides, Python keyword binding, module calls and indexed Node environment
+reads. Reject ambiguous unpacking, conflicting arguments, computed defaults, hidden values,
+shadowed objects and dynamic keys. Preserve the deployment and saved-profile checks.
+Reject a new wrong host or provenance even if the total improves. Report missing evidence
+separately. Compare the gaps in cases 2, 3, 4, 5 and 8 against the frozen labels. Any replay
+is a regression check on known files.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

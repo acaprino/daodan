@@ -272,18 +272,135 @@ def eu():
 """),
 ])
 def test_lexically_bound_parameter_requires_no_index(tmp_path, file, source):
+    links = lexical_links(tmp_path, file, source)
+    for region in ("eu", "us"):
+        row, = flows.trace(links, f"{file}::{region}", "from")["addresses"]
+        assert row["host"] == f"{region}.shop.example"
+        assert row["parameter"]["name"] == "region"
+    assert flows.trace(links, f"{file}::make", "from")["addresses"][0]["host"] is None
+
+
+def lexical_links(tmp_path, file, source):
     from test_address_sites import discover
     from test_codebase_map_container_runner import manifest_of
 
     _, manifest = manifest_of(tmp_path, {file: source})
     premap.write(manifest)
     discover(manifest)
-    links = flows.cached_links(manifest, [])
-    for region in ("eu", "us"):
-        row, = flows.trace(links, f"{file}::{region}", "from")["addresses"]
-        assert row["host"] == f"{region}.shop.example"
-        assert row["parameter"]["name"] == "region"
-    assert flows.trace(links, f"{file}::make", "from")["addresses"][0]["host"] is None
+    return flows.cached_links(manifest, [])
+
+
+def test_python_binds_keywords_and_literal_defaults_per_call(tmp_path):
+    links = lexical_links(tmp_path, FILE, """def url(zone, domain="shop.example", *, path="pay"):
+    return f"https://{zone}.{domain}/{path}"
+def orders():
+    return url(path="orders", zone="uk")
+def returns():
+    return url(domain="other.example", zone="it")
+def unknown(zone):
+    return url(zone)
+def invalid():
+    return url("ca", zone="au")
+def spread(options):
+    return url("fr", **options)
+""")
+    orders, = reached(links, "orders")
+    assert orders["host"] == "uk.shop.example"
+    assert orders["parameters"][1]["default_line"] == 1
+    other, = reached(links, "returns")
+    assert other["host"] == "it.other.example"
+    assert "default_line" not in other["parameters"][1]
+    for name in ("url", "unknown", "invalid", "spread"):
+        assert reached(links, name)[0]["host"] is None
+
+
+def test_keyword_only_parameters_and_positional_only_separator(tmp_path):
+    links = lexical_links(tmp_path, FILE, """def url(path, /, *, host="store.example"):
+    return f"https://{host}/{path}"
+def named():
+    return url("checkout", host="pay.example")
+def omitted():
+    return url("stock")
+def invalid():
+    return url(path="stock")
+""")
+    assert reached(links, "named")[0]["host"] == "pay.example"
+    assert reached(links, "omitted")[0]["host"] == "store.example"
+    assert reached(links, "invalid")[0]["host"] is None
+
+
+@pytest.mark.parametrize("file,parameter", [
+    ("store.ts", 'region: string = "east"'), ("store.js", 'region = "east"'),
+])
+def test_omission_is_distinct_from_an_unknown_argument(tmp_path, file, parameter):
+    source = """function build(path, PARAM) {
+    return `https://${region}.shop.example/${path}`;
+}
+function checkout() { return build("pay"); }
+function refund() { return build("pay", "west"); }
+function unknown(arg) { return build("pay", arg); }
+function spread(args) { return build(...args); }
+function empty() { return build("pay", null); }
+""".replace("PARAM", parameter)
+    links = lexical_links(tmp_path, file, source)
+    for name, region in (("checkout", "east"), ("refund", "west"), ("unknown", None),
+                         ("spread", None), ("empty", None), ("build", None)):
+        row, = flows.trace(links, f"{file}::{name}", "from")["addresses"]
+        assert row["host"] == (f"{region}.shop.example" if region else None)
+
+
+def test_only_literal_public_defaults_are_eligible(tmp_path, monkeypatch):
+    from daodan.core import secret_mask
+    mask = secret_mask.mask_prompt
+    monkeypatch.setattr(secret_mask, "mask_prompt", lambda text, name=None:
+                        text.replace("hidden.example", "***") if name == FILE else mask(text, name))
+    links = lexical_links(tmp_path, FILE, """def first(host="hidden.example"):
+    return f"https://{host}/pay"
+def second(host=lookup()):
+    return f"https://{host}/pay"
+def run():
+    return first(), second()
+""")
+    assert [row["host"] for row in reached(links, "run")] == [None, None]
+    assert "hidden.example" not in json.dumps(links["addresses"])
+
+
+def test_only_module_calls_reached_by_the_trace_supply_arguments(tmp_path):
+    links = lexical_links(tmp_path, "orders.ts", """const url = (region: string) => `https://${region}.example/pay`;
+export const prepay = url("west");
+export const postpay = url("east");
+function refund() { return url("north"); }
+""")
+    module = "orders.ts::<module>"
+    trace = flows.trace(links, module, "from")
+    assert {(a["caller"]["line"], a["host"]) for a in trace["addresses"]} == {
+        (2, "west.example"), (3, "east.example")}
+    assert flows.trace(links, module, "from", max_edges=0).get("addresses", []) == []
+    assert [a["host"] for a in flows.trace(links, "orders.ts::refund", "from")["addresses"]] == ["north.example"]
+    assert flows.trace(links, "orders.ts::url", "from")["addresses"][0]["host"] is None
+
+
+def test_node_property_needs_the_index_and_a_public_static_key(tmp_path, monkeypatch):
+    from test_codebase_map_memory_stores import TS_PREFIX
+    monkeypatch.setenv("STORE_HOST", "local-canary.example")
+    source = """function buy() { return `https://${process.env.STORE_HOST}/pay`; }
+function stock() { return `https://${process.env['STOCK_HOST']}/store`; }
+function unknown(name) { return `https://${process.env[name]}/pay`; }
+function shadow(process) { return `https://${process.env.FAKE_HOST}/pay`; }
+function hidden() { return `https://${process.env.API_TOKEN}/pay`; }
+function absent() { return `https://${process.env.NO_INDEX}/pay`; }
+"""
+    node = "scip-typescript npm @types/node 22.19.8 `process.d.ts`/global/"
+    occurrences = [(line, "env", 1, node + "NodeJS/Process#env.", READ) for line in (1, 2, 3, 5)]
+    occurrences.extend((line, "process", 1, node + "process.", READ) for line in (1, 2, 3, 5))
+    occurrences.append((4, "env", 1, "scip-typescript npm other 1.0.0 Process#env.", READ))
+    manifest = _write_indexed_project(tmp_path, "typescript", {"shop.ts": source}, {"shop.ts": occurrences}, TS_PREFIX)
+    address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
+    rows = flows.cached_links(manifest, [])["addresses"]
+    assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
+        1: "STORE_HOST", 2: "STOCK_HOST"}
+    assert all(row["host"] is None for row in rows)
+    assert "local-canary" not in json.dumps(rows)
 
 
 def test_method_arguments_can_prove_the_start_of_a_dynamic_path(tmp_path):
