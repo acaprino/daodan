@@ -1,0 +1,439 @@
+{
+  "scanner": "v2.8.1",
+  "fixtures": [
+    {
+      "case": "js-npm-single",
+      "locked_daodan": [
+        "lodash@4.17.21",
+        "ms@2.1.3"
+      ],
+      "locked_osv_external": [
+        "lodash@4.17.21",
+        "ms@2.1.3"
+      ],
+      "osv_workspace_purls": [],
+      "osv_dev": [
+        "ms"
+      ],
+      "declared_daodan": [],
+      "renovate_locked": [
+        "lodash@4.17.21",
+        "ms@2.1.3"
+      ],
+      "additional": [],
+      "without_renovate_hint": []
+    },
+    {
+      "case": "js-npm-workspaces",
+      "locked_daodan": [
+        "kleur@4.1.5",
+        "lodash@4.17.21",
+        "ms@2.1.3"
+      ],
+      "locked_osv_external": [
+        "kleur@4.1.5",
+        "lodash@4.17.21",
+        "ms@2.1.3"
+      ],
+      "osv_workspace_purls": [
+        "pkg:npm/%40acme/cli@1.0.0?source=LOCAL",
+        "pkg:npm/%40acme/core@1.2.0?source=LOCAL"
+      ],
+      "osv_dev": [
+        "ms"
+      ],
+      "declared_daodan": [
+        "@acme/core",
+        "kleur",
+        "lodash"
+      ],
+      "renovate_locked": [
+        "ms@2.1.3"
+      ],
+      "additional": [],
+      "without_renovate_hint": []
+    },
+    {
+      "case": "js-pnpm-workspace",
+      "locked_daodan": [],
+      "locked_osv_external": [
+        "clsx@2.1.1",
+        "ms@2.1.3",
+        "typescript@5.6.3"
+      ],
+      "osv_workspace_purls": [],
+      "osv_dev": [
+        "typescript"
+      ],
+      "declared_daodan": [
+        "clsx",
+        "ms",
+        "typescript"
+      ],
+      "renovate_locked": [
+        "clsx@2.1.1",
+        "ms@2.1.3",
+        "typescript@5.6.3"
+      ],
+      "additional": [
+        "clsx@2.1.1",
+        "ms@2.1.3",
+        "typescript@5.6.3"
+      ],
+      "without_renovate_hint": []
+    },
+    {
+      "case": "js-yarn-berry",
+      "locked_daodan": [],
+      "locked_osv_external": [
+        "clsx@2.1.1",
+        "ms@2.1.3"
+      ],
+      "osv_workspace_purls": [
+        "pkg:npm/%40acme/app@0.0.0-use.local",
+        "pkg:npm/%40acme/lib@0.0.0-use.local"
+      ],
+      "osv_dev": [],
+      "declared_daodan": [
+        "clsx",
+        "ms"
+      ],
+      "renovate_locked": [
+        "clsx@2.1.1",
+        "ms@2.1.3"
+      ],
+      "additional": [
+        "clsx@2.1.1",
+        "ms@2.1.3"
+      ],
+      "without_renovate_hint": []
+    },
+    {
+      "case": "js-bun",
+      "locked_daodan": [],
+      "locked_osv_external": [
+        "typescript@5.6.3",
+        "zod@3.23.8"
+      ],
+      "osv_workspace_purls": [],
+      "osv_dev": [],
+      "declared_daodan": [
+        "typescript",
+        "zod"
+      ],
+      "renovate_locked": [],
+      "additional": [
+        "typescript@5.6.3",
+        "zod@3.23.8"
+      ],
+      "without_renovate_hint": [
+        "typescript@5.6.3",
+        "zod@3.23.8"
+      ]
+    }
+  ],
+  "recordings": {
+    "hoppscotch": {
+      "sites": 551,
+      "locked": 542
+    },
+    "memos": {
+      "sites": 54,
+      "locked": 54
+    },
+    "full-stack-fastapi": {
+      "sites": 54,
+      "locked": 0
+    }
+  },
+  "matching": [
+    {
+      "ecosystem": "npm",
+      "case": "range",
+      "version": "0.9.9",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "npm",
+      "case": "range",
+      "version": "1.0.0",
+      "daodan": [
+        "GHSA-range"
+      ],
+      "osv": [
+        "GHSA-range"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "case": "range",
+      "version": "1.1.9",
+      "daodan": [
+        "GHSA-range"
+      ],
+      "osv": [
+        "GHSA-range"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "case": "range",
+      "version": "1.2.0",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "npm",
+      "case": "inclusive",
+      "version": "1.0.0",
+      "daodan": [
+        "GHSA-inclusive"
+      ],
+      "osv": [
+        "GHSA-inclusive"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "case": "inclusive",
+      "version": "1.0.1",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "npm",
+      "case": "listed",
+      "version": "2.0.0",
+      "daodan": [
+        "GHSA-listed"
+      ],
+      "osv": [
+        "GHSA-listed"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "case": "listed",
+      "version": "2.0.1",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "npm",
+      "case": "upper",
+      "version": "2.0.0",
+      "daodan": [],
+      "osv": [
+        "GHSA-upper"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "range",
+      "version": "0.9.9",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "range",
+      "version": "1.0.0",
+      "daodan": [
+        "GHSA-range"
+      ],
+      "osv": [
+        "GHSA-range"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "range",
+      "version": "1.1.9",
+      "daodan": [
+        "GHSA-range"
+      ],
+      "osv": [
+        "GHSA-range"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "range",
+      "version": "1.2.0",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "inclusive",
+      "version": "1.0.0",
+      "daodan": [
+        "GHSA-inclusive"
+      ],
+      "osv": [
+        "GHSA-inclusive"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "inclusive",
+      "version": "1.0.1",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "listed",
+      "version": "2.0.0",
+      "daodan": [
+        "GHSA-listed"
+      ],
+      "osv": [
+        "GHSA-listed"
+      ]
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "listed",
+      "version": "2.0.1",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "pypi",
+      "case": "zero",
+      "version": "1.9.0",
+      "daodan": [
+        "GHSA-zero"
+      ],
+      "osv": []
+    },
+    {
+      "ecosystem": "crates",
+      "case": "range",
+      "version": "0.9.9",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "crates",
+      "case": "range",
+      "version": "1.0.0",
+      "daodan": [
+        "GHSA-range"
+      ],
+      "osv": [
+        "GHSA-range"
+      ]
+    },
+    {
+      "ecosystem": "crates",
+      "case": "range",
+      "version": "1.1.9",
+      "daodan": [
+        "GHSA-range"
+      ],
+      "osv": [
+        "GHSA-range"
+      ]
+    },
+    {
+      "ecosystem": "crates",
+      "case": "range",
+      "version": "1.2.0",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "crates",
+      "case": "inclusive",
+      "version": "1.0.0",
+      "daodan": [
+        "GHSA-inclusive"
+      ],
+      "osv": [
+        "GHSA-inclusive"
+      ]
+    },
+    {
+      "ecosystem": "crates",
+      "case": "inclusive",
+      "version": "1.0.1",
+      "daodan": [],
+      "osv": []
+    },
+    {
+      "ecosystem": "crates",
+      "case": "listed",
+      "version": "2.0.0",
+      "daodan": [
+        "GHSA-listed"
+      ],
+      "osv": [
+        "GHSA-listed"
+      ]
+    },
+    {
+      "ecosystem": "crates",
+      "case": "listed",
+      "version": "2.0.1",
+      "daodan": [],
+      "osv": []
+    }
+  ],
+  "samples": [
+    {
+      "case": "memos",
+      "sha256": "ec74b4ac7ad9e7553f25db26a6da637707ce64c2b816c12a931c59457d8e9536",
+      "manifest_sites": 54,
+      "pinned_sites": 54,
+      "distinct_pins": 54,
+      "pins_in_osv": 54,
+      "osv_total": 314,
+      "osv_npm_pairs": 314,
+      "osv_workspace_versions": [],
+      "osv_dev": 139,
+      "osv_dev_outside_pins": 127,
+      "direct_helper_pairs": 54,
+      "direct_helper_in_osv": 54,
+      "osv_npm_outside_helper": 260,
+      "static_declared": 54,
+      "static_checked": 0,
+      "osv_outside_pins": 260,
+      "static_direct_in_osv": 54
+    },
+    {
+      "case": "hoppscotch",
+      "sha256": "284269e698bf574c6b04021d91c089b8c35931778cb4f855f3b8aaaa70b715a9",
+      "manifest_sites": 541,
+      "pinned_sites": 532,
+      "distinct_pins": 289,
+      "pins_in_osv": 289,
+      "osv_total": 2680,
+      "osv_npm_pairs": 2678,
+      "osv_workspace_versions": [],
+      "osv_dev": 1196,
+      "osv_dev_outside_pins": 1096,
+      "direct_helper_pairs": 289,
+      "direct_helper_in_osv": 289,
+      "osv_npm_outside_helper": 2389
+    },
+    {
+      "case": "full-stack-fastapi",
+      "sha256": "43a457e83fbee11d28f6da4c68d128aec6bd0ba2d17ca1e468209491d55d3d10",
+      "manifest_sites": 54,
+      "pinned_sites": 0,
+      "distinct_pins": 0,
+      "pins_in_osv": 0,
+      "osv_total": 592,
+      "osv_npm_pairs": 592,
+      "osv_workspace_versions": [
+        "workspace:frontend",
+        "workspace:packages/react-email"
+      ],
+      "osv_dev": 0,
+      "osv_dev_outside_pins": 0
+    }
+  ]
+}

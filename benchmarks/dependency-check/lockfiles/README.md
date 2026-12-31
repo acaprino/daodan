@@ -1,0 +1,107 @@
+# What the Node lockfiles add before installation
+
+Compare Daodan's static Node reader with OSV-Scanner v2.8.1 on the same five
+project-model fixtures. Keep the two npm files as controls. Count distinct
+external name and version pairs per fixture. Report local workspace entries
+separately. A useful addition must recover an exact selection still missing in
+Daodan without presenting a workspace as a registry release. Check the recorded
+Renovate answers before proposing another reader.
+
+**Example.** A workspace asks for TypeScript through a shared pnpm catalog.
+The catalog declares `^5.6.2`, and the lock selects `5.6.3`. Both facts can be
+true even when the project has never been installed.
+
+Independently, give both matchers the same exact coordinates and synthetic
+OSV records for npm, PyPI and crates.io. Compare advisory IDs per coordinate
+before alias grouping. Separate ordinary version boundaries from edge cases.
+An absent package or a failed read is not a negative result. Do not query
+public advisory services, restore dependencies or run any project code.
+
+## Results on Daodan 271432078
+
+[Raw results](results.json) · [Reader](../../../daodan/core/premap/npm_lock.py) ·
+[Direct lookup](../../../daodan/core/preparation/node.py) ·
+[OSV-Scalibr pnpm reader](https://github.com/google/osv-scalibr/blob/49ec7913b240/extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go#L260-L338)
+
+The static measurement passes the `npm-files` reader's facts to `scan.report`.
+It excludes installation, indexers and container commands. Renovate columns use the
+repository's [previously recorded answers](../../../tests/fixtures/benchmarks/project-model/results/premap-runs).
+The reader can identify a name and a requested range without verifying a release.
+The counts below refer to exact external selections. A pair counts again in another project.
+
+| Fixture | Static Daodan | OSV-Scanner | Extra pairs already in Renovate |
+| --- | ---: | ---: | ---: |
+| npm single | 2 | 2 | 0 |
+| npm workspaces | 3 | 3 | 0 |
+| pnpm workspace | 0 | 3 | 3 |
+| Yarn Berry | 0 | 2 | 2 |
+| Bun | 0 | 2 | 0 |
+
+Four OSV rows had the names of the fixtures' local workspaces. The two npm entries
+carried `source=LOCAL`, while the two Yarn entries had version `0.0.0-use.local`.
+Exclude these known members when counting external pairs. Name alone is insufficient
+for deciding origin in a general repository.
+
+### Larger examples
+
+| Input | Direct sites with a Renovate lock value | Distinct direct pairs from Daodan's `locked_direct` | OSV inventory |
+| --- | ---: | ---: | ---: |
+| Memos web | 54/54 | 54 | 314 npm pairs |
+| Hoppscotch root lock | 532/541 | 289 | 2,678 npm pairs and 2 Git entries |
+| FastAPI template Bun | 0/54 | Outside this helper's scope | 592 pairs including 2 workspace references |
+
+The benchmark called `locked_direct` separately with manifest sites in the recordings.
+All the pairs it returned also appear in OSV. Hoppscotch has two more locks in nested
+projects. The table excludes their ten sites. Counts of sites include repeated use of
+one version. A missing Renovate value does not establish a missing package.
+
+On Memos the static reader reported all 54 direct names, with zero checked releases.
+OSV returned 260 pairs beyond the 54 direct ones, 127 of those marked development-only.
+For example, the [manifest](https://github.com/usememos/memos/blob/509e41bd1a1b2882404ad804ce2f2954cfad236a/web/package.json#L27)
+requests React Query. Its [snapshot](https://github.com/usememos/memos/blob/509e41bd1a1b2882404ad804ce2f2954cfad236a/web/pnpm-lock.yaml#L2226-L2229)
+brings in Query Core. A lock entry can also be optional, platform-specific or unused.
+No count here measures packages installed in production or vulnerabilities.
+
+**Example.** In Hoppscotch, the [agent](https://github.com/hoppscotch/hoppscotch/blob/55908a76a1d0555c9bbb5d74244c14173df95b06/packages/hoppscotch-agent/package.json#L24)
+requests Axios 1.19.0. A [root override](https://github.com/hoppscotch/hoppscotch/blob/55908a76a1d0555c9bbb5d74244c14173df95b06/package.json#L45)
+raises that version to the 1.20.0 recorded in the [lockfile](https://github.com/hoppscotch/hoppscotch/blob/55908a76a1d0555c9bbb5d74244c14173df95b06/pnpm-lock.yaml#L129-L131).
+
+For pnpm lockfile format 9, Scalibr lists `packages` and follows `snapshots` from the
+`importers` development and production roots separately to classify dev-only
+packages. It accounts for peer variants before merging the results. Daodan can
+reuse its existing direct lookup first. For transitive evidence, evaluate
+[pnpm list --lockfile-only](https://pnpm.io/10.x/cli/list#--lockfile-only)
+where supported, retaining each importer, source, group and link. This command
+was not part of this run. Keep workspace and private origins separate when
+using another extractor. Record lock selections separately from installed versions.
+
+### Same catalog, same coordinates
+
+Both tools agreed on 24 ordinary cases across npm, PyPI and crates.io,
+including the introduction, first fixed release, last affected release and explicit
+version lists. Two additional cases diverged. With `introduced: 0` and `limit: 2.0.0`
+OSV-Scanner reported npm 2.0.0 and Daodan excluded it. With only `1.9` listed,
+Daodan matched PyPI 1.9.0 and OSV-Scanner did not. These hand-picked cases do
+not estimate accuracy or the frequency of differences in public advisories.
+
+## Repeat
+
+Use the [Linux amd64 release](https://github.com/google/osv-scanner/releases/tag/v2.8.1),
+Python 3.12 with the project's core requirements, pytest and keyring, and the
+cached parsing grammars. The script checks the binary's digest and uses only
+an isolated synthetic OSV cache. Run from the repository root in an approved
+test environment.
+
+```sh
+PYTHONPATH=.:tests python -B benchmarks/dependency-check/lockfiles/compare.py /path/to/osv-scanner /path/to/samples
+```
+
+Omit the last argument to reproduce the five fixtures and the matching comparison
+alone. To reproduce the larger examples, place only these unmodified files in
+the indicated subdirectories. The script verifies their digests.
+
+| Directory | Files |
+| --- | --- |
+| `memos` | [package.json](https://github.com/usememos/memos/blob/509e41bd1a1b2882404ad804ce2f2954cfad236a/web/package.json) and [pnpm-lock.yaml](https://github.com/usememos/memos/blob/509e41bd1a1b2882404ad804ce2f2954cfad236a/web/pnpm-lock.yaml) |
+| `hoppscotch` | [pnpm-lock.yaml](https://github.com/hoppscotch/hoppscotch/blob/55908a76a1d0555c9bbb5d74244c14173df95b06/pnpm-lock.yaml) |
+| `full-stack-fastapi` | [bun.lock](https://github.com/fastapi/full-stack-fastapi-template/blob/aabb90126964a164e02aff39e7c385bb0598236d/bun.lock) |
