@@ -1,0 +1,127 @@
+"""Static addresses in public settings. Never expand a variable or read the process environment."""
+from __future__ import annotations
+
+import io
+import json
+from pathlib import PurePosixPath
+from urllib.parse import urlsplit
+
+from daodan import secrets
+from daodan.core import egress_proxy, secret_mask, source_files
+
+VERSION = "settings-v1"
+
+# As in the scanner, dependency download locations belong to the package inventory.
+LOCKS = {"package-lock.json", "npm-shrinkwrap.json", "packages.lock.json", "pnpm-lock.yaml"}
+
+
+def format_of(file):
+    kind = secrets.classify(file)
+    if kind.env:
+        return "example" if kind.example else None
+    path = PurePosixPath(file)
+    if path.name.lower() not in LOCKS:
+        return {".json": "json", ".yml": "yaml", ".yaml": "yaml"}.get(path.suffix.lower())
+    return None
+
+
+def _examples(text):
+    from dotenv.parser import parse_stream
+
+    for binding in parse_stream(io.StringIO(text)):
+        if binding.error:
+            raise ValueError("invalid environment example")
+        if binding.key and binding.value:
+            # The parser includes leading blank lines in the assignment's original text.
+            raw = binding.original.string
+            line = binding.original.line + raw[:len(raw) - len(raw.lstrip())].count("\n")
+            yield binding.key, binding.value, line, 0, line + binding.value.count("\n")
+
+
+def _invalid_constant(_):
+    raise ValueError("non-JSON constant")
+
+
+def _documents(text, kind):
+    import yaml
+
+    # JSON's parser rejects comments and YAML-only syntax. PyYAML supplies the value positions
+    # (as the scanner does with its YAML parser), without constructing any tagged objects.
+    if kind == "json":
+        json.loads(text, parse_constant=_invalid_constant)
+    lines = text.split("\n")
+    try:
+        for doc in yaml.compose_all(text, Loader=yaml.SafeLoader):
+            pending, seen = [(doc, "")], set()
+            while pending:
+                node, key = pending.pop()
+                if node in seen:
+                    continue
+                seen.add(node)  # aliases, including cycles, never expand or multiply a site
+                if isinstance(node, yaml.MappingNode):
+                    pending.extend((value, name.value) for name, value in reversed(node.value)
+                                   if isinstance(name, yaml.ScalarNode) and not secret_mask.named_credential(name.value, "x"))
+                elif isinstance(node, yaml.SequenceNode):
+                    pending.extend((value, key) for value in reversed(node.value))
+                elif isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str" and "://" in node.value:
+                    start = node.start_mark
+                    column = len(lines[start.line][:start.column].encode("utf-8"))
+                    yield key, node.value, start.line + 1, column, node.end_mark.line + 1
+    except yaml.YAMLError:
+        raise ValueError("invalid configuration") from None
+
+
+def _origin(value):
+    """Keep only a public, complete literal authority. User info, paths, query and fragment never leave here."""
+    if "\\" in value or any(char.isspace() for char in value):
+        return None
+    try:
+        url = urlsplit(value)
+        if not url.scheme or not url.hostname or url.port == 0 or any(c in url.netloc for c in "$%{}"):
+            return None
+        _, host, valid = egress_proxy._parse_host_entry(url.hostname)
+        if not valid or len(host) > 253 or secret_mask.mask_prompt(host) != host:
+            return None
+        return f"{url.scheme}://{host}" + (f":{url.port}" if url.port else "")
+    except ValueError:
+        return None
+
+
+def read(inventory, file, kind, sites):
+    if inventory.headers[file]["size"] > source_files.MAX_PARSE_BYTES:
+        return "configuration exceeds the source size limit"
+    example = kind == "example"
+    if example:
+        text = secret_mask.example_text(inventory.root, file, inventory.hash(file))
+        if text is None:
+            return "the environment example is unavailable, changed or withheld"
+    else:
+        try:
+            text = inventory.text(file, cache=False)
+        except ValueError:
+            return "source missing or different from the snapshot"
+    if "://" not in text:
+        return None
+    found = []
+    try:
+        masked = secret_mask.mask_prompt(text, file)
+        hidden = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")), 1) if a != b}
+        values = _examples(text) if example else _documents(text, kind)
+        for key, value, line, column, end in values:
+            if "://" not in value or secret_mask.named_credential(key, "x") or any(i in hidden for i in range(line, end + 1)):
+                continue
+            if not (pattern := _origin(value)):
+                continue
+            setting = {"file": file, "line": line}
+            if key.isascii() and key.isidentifier() and len(key) <= 128 and secret_mask.mask_prompt(key) == key:
+                setting["key"] = key
+            if example:
+                setting["example"] = True
+            found.append({"file": file, "line": line, "column": column, "end_line": end,
+                          "function": None, "pattern": pattern, "parts": [], "configuration": setting})
+    except ImportError:
+        return f"the {kind} address reader is unavailable"
+    except (ValueError, RecursionError, OverflowError):
+        return "invalid configuration or failed secret check"
+    sites.extend(found)
+    return None

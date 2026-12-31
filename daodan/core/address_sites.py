@@ -6,7 +6,7 @@ from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-from daodan.core import container, entries, flows, premap, secret_mask, semantic_store, service_registry, stack_recognition
+from daodan.core import address_settings, container, entries, flows, premap, secret_mask, semantic_store, service_registry, stack_recognition
 from daodan.core.languages import _treesitter, get_adapter
 from daodan.core.module_inventory import _Inventory, _digest
 from daodan.core.snapshot_store import _unpack, open_snapshot
@@ -23,7 +23,7 @@ def path(manifest: Path) -> Path:
 def _reader_digest() -> str:
     # A cached gap can become obsolete even when no file in the snapshot changed.
     return _digest(["authority-v3", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
-                    secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES])
+                    secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES, address_settings.VERSION, STACK_SOURCES])
 
 
 def for_inventory(manifest: Path, digest: str) -> dict:
@@ -146,6 +146,8 @@ def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Fac
 
 
 def _read_file(inventory: _Inventory, facts: flows.Facts, file: str, header: dict, sites: list) -> str | None:
+    if kind := address_settings.format_of(file):
+        return address_settings.read(inventory, file, kind, sites)
     language = header.get("language")
     grammar = (header.get("parser_profile") or {}).get("grammar") or entries.QUERIES["grammars"].get(language)
     if not language:

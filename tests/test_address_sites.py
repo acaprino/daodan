@@ -200,9 +200,9 @@ def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
 
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
     project, manifest = manifest_of(tmp_path, {
-        "values.yaml": "url: https://canary.example.org",
+        "values.toml": 'url = "https://canary.example.org"',
         ".env": "URL=https://canary.example.org",
-        "config.json": '{"url": "https://canary.example.org"}',
+        "config.ini": "url=https://canary.example.org",
         "style.css": "a { color: red }",
         "api.py": "url = 'https://example.org'",
     })
@@ -211,7 +211,7 @@ def test_missing_reader_and_changed_source_are_visible_without_exposing_values(t
     events = []
     record = discover(manifest, events)
     assert not record["sites"] and "canary" not in json.dumps(record)
-    assert {g["path"] for g in record["gaps"]} == {"values.yaml", ".env", "config.json", "style.css", "api.py"}
+    assert {g["path"] for g in record["gaps"]} == {"values.toml", ".env", "config.ini", "style.css", "api.py"}
     emitted = [e["data"]["gap"] for e in events if e["kind"] == "gap"]
     assert all(g["detail"] and g in emitted for g in record["gaps"])
 
