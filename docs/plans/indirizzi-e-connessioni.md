@@ -1,6 +1,6 @@
 # Piano di implementazione di indirizzi e connessioni
 
-**Stato al 30 dicembre 2026** · I1 ha trovato tutte le 20 righe etichettate. Il grafo statico recupera
+**Stato al 31 dicembre 2026** · I1 ha trovato tutte le 20 righe etichettate. Il grafo statico recupera
 16 insiemi di host esatti senza indice. Applicando SCIP ai quattro casi rimasti si arriva a 17
 ([caso 13](https://github.com/acaprino/daodan/actions/runs/52856615070), `8b89afacc`).
 Restano aperte le misure di I0, la revisione IA e la correlazione a runtime.
@@ -12,8 +12,9 @@ resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts
 
 **Cosa si può usare oggi.** Oltre agli host e agli indizi del riconoscitore letti da `stack_recognition._signs`,
 `find_entry_points` registra le stringhe candidate in `address-sites.json`. Al passo 8, `flows` usa le
-dichiarazioni dimostrate, compreso l'eventuale indice del passo 5. Il passo 3 resta attivo perché il nuovo
-lettore copre [12 riferimenti sintetici su 23](../../benchmarks/service-hosts/README.md#does-the-flow-graph-retain-the-evidence).
+dichiarazioni dimostrate, compreso l'eventuale indice del passo 5. Il lettore ora copre
+[23 riferimenti sintetici su 23](../../benchmarks/service-hosts/README.md#extending-step-6-to-the-remaining-formats).
+Il passo 3 resta attivo. Manca ancora il confronto di memoria per sostituire lo scanner.
 
 **Esempio.** Nel negozio, `paga` prepara un indirizzo e lo restituisce. Il flusso mostra la destinazione
 e la dichiarazione che la determina. Nessun arco afferma che `paga` si sia connessa a quel servizio.
@@ -146,18 +147,20 @@ la fase che ne dipende entra, cambia o resta una lacuna.
 ## I1 · Trovare i siti candidati dall'albero sintattico
 
 - [x] [`address_sites.py`](../../daodan/core/address_sites.py) seleziona i nodi stringa con le query `strings` di
-  [`entry-queries.json`](../../daodan/data/entry-queries.json) (`entries._query`), le undici grammatiche che ci sono
-  già, e visita l'albero con `nodes_of_types` di `languages/_treesitter.py`. Nessuna espressione regolare sul sorgente.
+  [`entry-queries.json`](../../daodan/data/entry-queries.json) (`entries._query`) per le undici grammatiche
+  iniziali e per Dart, Elixir, PHP, Ruby, Swift e attributi Vue. Nessuna espressione regolare sul sorgente.
 - [x] Un candidato è una stringa fuori dai commenti il cui testo fisso contiene `://` (la
   [regola A](../../benchmarks/service-hosts/candidates.md), tenuta dalla misura). Nessuna regola nomina un servizio,
   una libreria, una funzione o un identificatore.
-- [x] Ogni sito conserva posizione e funzione. Lo schema pubblico ha un segnaposto per parte variabile,
+- [x] Ogni sito conserva la posizione e la funzione quando disponibile. Lo schema pubblico del sorgente ha un segnaposto per parte variabile,
   con i nomi e le dichiarazioni dimostrate dallo snapshot. Se la riga contiene segreti lo schema resta nascosto.
 - [x] `pipeline.FindEntryPoints` pubblica accanto allo snapshot un record verificabile legato al digest
   dell'inventario, allo snapshot e al lettore. Conta una volta i letterali identici sulla stessa riga nella stessa
   funzione. Se il record supera il limite segnala la lacuna e conserva le rotte.
-- [x] Il lettore segnala i percorsi illeggibili, le grammatiche senza query `strings` e i file senza lettore
-  dedicato, inclusi JSON, YAML e dotenv.
+- [x] [`address_settings.py`](../../daodan/core/address_settings.py) registra l'origine degli URL nei valori
+  JSON, YAML e negli esempi dotenv pubblici. Un esempio resta separato dalla configurazione in uso.
+  Le variabili restano irrisolte. I file dotenv privati restano esclusi.
+- [x] Il lettore segnala i percorsi illeggibili, le grammatiche senza query `strings` e i file senza lettore.
 
 **Criterio di accettazione.** Sui 20 progetti di [`cases.json`](../../benchmarks/service-hosts/cases.json) ogni riga
 etichettata è un sito, casi 8, 14 e 15 compresi. I 23 siti sintetici e i digest dei progetti reali del benchmark
@@ -168,6 +171,11 @@ restano. La scansione dei siti legge solo lo snapshot e non esegue nulla del pro
 trova 20 righe su 20, incluse 8, 14 e 15, senza lacune. In `66f7990a7` lo [scanner](https://github.com/acaprino/daodan/actions/runs/52847533725)
 conserva i 23 siti sintetici e tutti e tre i digest reali. Il [benchmark](../../benchmarks/service-hosts/README.md#i1-candidate-sites)
 riporta conteggi, limiti e prove delle correzioni, compresa la conservazione delle rotte.
+
+**Verifica del 31 dicembre 2026.** In `884b0db42` il nuovo lettore trova
+[23 riferimenti sintetici su 23](https://github.com/acaprino/daodan/actions/runs/52924716807), senza aggiunte.
+Sui [20 file reali](https://github.com/acaprino/daodan/actions/runs/52924839722) trova tutte le righe e il grafo
+identifica 16 destinazioni esatte senza SCIP. Restano irrisolte 7, 8, 9 e 13. I tre digest dello scanner coincidono.
 
 ## I2 · Far giudicare ogni sito al modello
 

@@ -149,7 +149,7 @@ def test_replacement_coverage(tmp_path):
               if row["grade"] == "mentioned" and "telegram" in row["services"]}
     print("PARITY", len(actual & EXPECTED), "of", len(EXPECTED),
           "missing", sorted(EXPECTED - actual), "extra", sorted(actual - EXPECTED))
-    assert actual and not actual - EXPECTED
+    assert actual == EXPECTED
 
 
 @pytest.mark.parametrize("name", ["literals", *BASELINE])
