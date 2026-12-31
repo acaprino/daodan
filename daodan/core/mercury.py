@@ -1,8 +1,9 @@
 """Mercury inventory boundary. File matches are candidates. A lock records selections, never an install."""
+from collections import defaultdict
 from pathlib import PurePosixPath
 import re
 
-from daodan.core import graph_algorithms
+from daodan.core import graph_algorithms, versions
 
 LOCKS = {"pnpm-lock.yaml": "pnpm", "bun.lock": "bun", "yarn.lock": "yarn"}
 GROUPS = {"dependencies", "devDependencies", "optionalDependencies"}
@@ -135,17 +136,64 @@ def facts(payload, files, gaps, source):
     return result
 
 
+def valid_crate(value):
+    return _token(TOOL, value)
+
+
+def valid_graph(row, ecosystem):
+    """Only indices in this file, with root kinds specific to the reader."""
+    file = PurePosixPath(row["path"]).name
+    expected = {"uv.lock": "pypi", "Cargo.lock": "crates", "Gemfile.lock": "rubygems", "gems.locked": "rubygems"}
+    if file not in expected or ecosystem != expected[file] or type(row.get("partial", False)) is not bool:
+        return False
+
+    def index(value):
+        return type(value) is int and 0 <= value < len(row["packages"])
+
+    def root(value):
+        if file == "uv.lock":
+            return value in ("prod", "dev")
+        if file == "Cargo.lock":
+            return isinstance(value, str) and value.startswith("cargo:") and valid_crate(value[6:])
+        return value == "gem"
+
+    for key, check in (("edges", index), ("roots", root)):
+        items = row.get(key, [])
+        if not isinstance(items, list) or not all(isinstance(pair, list) and len(pair) == 2 and
+                                                  index(pair[0]) and check(pair[1]) for pair in items):
+            return False
+    return True
+
+
+def _uses(edges, roots):
+    """Breadth-first reachability per group, per lock. Cycles end and shared dependencies keep both proofs."""
+    links, starts = defaultdict(list), defaultdict(set)
+    for source, target in edges:
+        links[source].append(target)
+    for target, group in roots:
+        starts[group].add(target)
+    return {group: graph_algorithms.reachable(seeds, lambda key: links.get(key, ()))
+            for group, seeds in starts.items()}
+
+
+def _groups(uses, key, partial):
+    # A missing production path must never turn a shared dependency into a development-only one.
+    if key not in uses.get("prod", ()) and (partial or key in uses.get("unknown", ())):
+        return []
+    return [group for group in ("prod", "dev", "optional", "build-dependencies") if key in uses.get(group, ())]
+
+
 def selection_graph(lock):
-    """Two reachability sets, as in Scalibr's pnpm v9 reader. Keep peer keys until both visits finish."""
-    if lock["manager"] != "pnpm":
-        return lock
-    links = {}
-    for edge in lock["edges"]:
-        links.setdefault(edge["from"], []).append(edge["to"])
-    def visit(dev):
-        starts = {edge["to"] for edge in lock["roots"] if (edge["group"] == "devDependencies") == dev}
-        return graph_algorithms.reachable(starts, lambda key: links.get(key, ()))
-    ordinary, development = visit(False), visit(True)
+    """Keep Node slots and peer keys distinct until reachability is known."""
+    pnpm = lock["manager"] == "pnpm"
+    groups = {"dependencies": "prod", "devDependencies": "dev", "optionalDependencies": "prod" if pnpm else "optional"}
+    uses = _uses(((edge["from"], edge["to"]) for edge in lock["edges"]),
+                 ((edge["to"], groups[edge["group"]]) for edge in lock["roots"]))
+    if not pnpm:
+        nodes = [{**node, "groups": _groups(uses, node["key"], lock["skipped"])} for node in lock["nodes"]]
+        return {**lock, "nodes": nodes}
+    ordinary, development = uses.get("prod", set()), uses.get("dev", set())
+
     def package(row):
         return row["name"], row["version"], row.get("origin")
     runtime = {package(node) for node in lock["nodes"] if node["key"] in ordinary}
@@ -155,6 +203,60 @@ def selection_graph(lock):
             node = {**node, "dev_only": True}
         nodes.append(node)
     return {**lock, "nodes": nodes}
+
+
+def grouped_locks(locks, declarations):
+    """Join local Cargo packages and Bundler's direct gems to their own manifests. uv records its roots itself."""
+    by_site = defaultdict(list)
+    cargo = {PurePosixPath(lock["path"]).parent for lock in locks if PurePosixPath(lock["path"]).name == "Cargo.lock"}
+    for row in declarations:
+        path = PurePosixPath(row["declared_in"].partition("#")[0])
+        if row["ecosystem"] == "crates" and row.get("crate"):
+            root = next((parent for parent in path.parents if parent in cargo), None)
+            by_site[root, row["crate"], row["name"]].append((path, row))
+        elif row["ecosystem"] == "rubygems":
+            by_site[path, row["name"]].append((path, row))
+
+    def seeds(lock):
+        path = PurePosixPath(lock["path"])
+        for index, owner in lock["roots"]:
+            name, version = lock["packages"][index][:2]
+            if owner in ("prod", "dev"):
+                yield index, owner
+                continue
+            if owner == "gem":
+                file = path.with_name("Gemfile" if path.name == "Gemfile.lock" else "gems.rb")
+                matches = by_site[file, name]
+            else:
+                matches = by_site[path.parent, owner[6:], name]
+            if len({file for file, _ in matches}) != 1:
+                yield index, "unknown"
+                continue
+            groups = set()
+            for _, row in matches:
+                group = row.get("group")
+                if owner != "gem":
+                    # Separate aliases of a crate can request different releases from the same manifest.
+                    matched = versions.library_match(row, {"version": version})
+                    if matched is False:
+                        continue
+                    group = {"dependencies": "prod", "dev-dependencies": "dev",
+                             "build-dependencies": "build-dependencies"}.get(group)
+                    if row.get("target") or matched is None:
+                        group = None
+                groups.add(group if group in ("prod", "dev", "build-dependencies") else "unknown")
+            for group in groups or {"unknown"}:
+                yield index, group
+
+    result = []
+    for lock in locks:
+        row = {key: value for key, value in lock.items() if key not in ("origins", "edges", "roots", "partial")}
+        if lock.get("roots"):
+            uses = _uses(lock.get("edges", ()), seeds(lock))
+            row["packages"] = [[*pkg, *_groups(uses, index, lock.get("partial"))]
+                               for index, pkg in enumerate(lock["packages"])]
+        result.append(row)
+    return result
 
 
 def releases(facts):

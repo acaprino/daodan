@@ -125,7 +125,11 @@ include both directions of the difference. Counts do not measure vulnerabilities
 
 Direct edges count importer links, including links through Git vertices. A link can have a manifest site
 only if the sample includes the corresponding manifest. Peer variants stay separate for reachability.
-Development-only classification currently applies to pnpm v9. The Bun and Yarn readers report selections.
+For Yarn and Bun the comparison counts locked pairs whose only reported scope is development.
+In Full Stack FastAPI the 54 Bun roots lead to 238 development-only pairs. In the Bun fixture
+TypeScript is a development dependency. OSV-Scanner labels neither sample for development,
+so this comparison measures additional classifications. It cannot verify them independently.
+The [scope tests](../../../tests/test_mercury.py) check known paths, shared releases and cycles.
 
 Use the same binary and files as in [Repeat](#repeat), plus Daodan's pinned Node release and bundled archive.
 

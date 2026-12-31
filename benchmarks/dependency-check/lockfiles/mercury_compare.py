@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 from compare import DIGEST, LOCKS, MODEL, SAMPLES, catalog_and_inputs, git_catalog, osv, verify
-from daodan.core import premap, stack_analyser, stack_recognition
+from daodan.core import mercury, premap, stack_analyser, stack_recognition
 from daodan.core.premap import npm_lock, stack_packages
 from daodan.security import scan
 from test_security_sources import record
@@ -30,13 +30,16 @@ def compare(binary, tmp, db, case, root, lock, *, sample):
     rows = osv(binary, tmp, tmp / case / "project" / lock)
     other = {(p["name"], p["version"]): r for r in rows if (p := r["package"])["ecosystem"] == "npm"}
     dev = {key for key, r in other.items() if "dev" in r.get("dependency_groups", [])}
-    own_dev = {key for key, r in ours.items() if any(e.get("dev_only") for e in r["evidence"])}
+    if lock == "pnpm-lock.yaml":
+        own_dev = {key for key, r in ours.items() if any(e.get("dev_only") for e in r["evidence"])}
+    else:
+        own_dev = {key for key, row in ours.items() if row.get("scope") == ["dev"]}
     return {"case": case, "locked": len(ours), "osv_npm": len(other), "osv_non_npm": len(rows) - len(other),
             "only_osv_npm": sorted(other.keys() - ours), "only_mercury": sorted(ours.keys() - other),
             "checked_locked": sum(r["state"] == "checked" for r in ours.values()),
             "reader_gaps": [g["kind"] for g in stack["gaps"] if g["kind"] in {"model_partial", "evidence_malformed"}],
             **({"direct_edges": len(facts["node_lockfiles"][0]["roots"]), "dev_only": len(own_dev),
-                "osv_dev": len(dev), "dev_symmetric_difference": len(dev ^ own_dev)} if lock == "pnpm-lock.yaml" else {})}
+                "osv_dev": len(dev), "dev_symmetric_difference": len(dev ^ own_dev)} if lock in mercury.LOCKS else {})}
 
 
 def main():

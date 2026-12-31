@@ -87,16 +87,20 @@ nello stato «Ecosistema non coperto», perché nessun archivio di RubyGems è a
 | Criterio | Copertura |
 |---|---|
 | Dipendenze identificabili | Le versioni bloccate, anche transitive, di npm (pnpm, Yarn, Bun, npm 6), PyPI, crates.io, RubyGems, Packagist, Pub, Hex, SwiftPM, CocoaPods, NuGet, Maven (Gradle), Hackage, CRAN, Julia e Conan |
-| Campi e prova | Nome, versione, file del lockfile, `scope` dove il lockfile lo dice e, per npm, PyPI e crates.io, da dove viene il pacchetto. La prova è di tipo `locked`. Quella di un'installazione resta separata |
+| Campi e prova | Nome, versione, file del lockfile, `scope` dai gruppi espliciti o dai percorsi verificati e, per npm, PyPI e crates.io, da dove viene il pacchetto. La prova è di tipo `locked`. Quella di un'installazione resta separata |
 | Identità | Già in [`ecosystems.py`](../../daodan/core/ecosystems.py). Aggiunto `cocoapods` |
 | Versioni | [`versions.py`](../../daodan/core/versions.py) confronta npm, PyPI e crates.io. Le altre restano testo |
 | Avvisi | OSV per npm, PyPI e crates.io, come prima. Gli altri ecosistemi sono `unsupported_ecosystem` |
 | Registro e catalogo | Nessun nuovo adattatore. Gli archivi da abilitare sono nell'[ordine di lavoro](#ordine-di-lavoro-proposto) |
 | Test, App e documentazione | [Inventario](../../tests/test_security.py), [dichiarazioni](../../tests/test_stack_package_declarations.py), [App](../../viewer/test/app-security.test.ts), [che cosa copre l'inventario](../architecture/services/security.md#what-the-inventory-covers) |
 
+**Esempio.** Una libreria serve sia al servizio del negozio sia ai suoi test. Se i due percorsi portano alla stessa
+versione, l’inventario e gli avvisi mostrano «Per la produzione e lo sviluppo». Una versione senza percorso resta
+senza gruppo. Il [passo 4](../architecture/steps/04-find-modules.md) segue i grafi di Yarn, Bun, uv, Cargo e Bundler.
+
 Lavoro che resta:
 
-- dare un gruppo alle transitive di Yarn, Bun, uv, Cargo e Bundler dal grafo che i loro lockfile contengono;
+- estendere le [prove dei gruppi](../../tests/test_mercury.py) a condizioni di piattaforma ed extra attivati;
 - leggere in `yarn.lock` e in `pnpm-lock.yaml` prima del formato 9 quale versione risponde a ogni richiesta, quando più di
   una può farlo;
 - fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
