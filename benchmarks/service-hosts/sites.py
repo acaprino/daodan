@@ -21,7 +21,7 @@ def flow_literal(manifest, site):
         tree = facts.tree(site["file"])
         if isinstance(tree, flows.Tree):
             query = entries._query(tree.grammar, "strings")
-            for node, _, holes, _ in address_sites._strings(query, tree.root, tree.source):
+            for node, _, holes, _ in address_sites._strings(tree.grammar, query, tree.root, tree.source):
                 if entries._at(node) == (site["line"], site["column"]):
                     if holes:
                         print("I1 reads", read_outcomes(facts, tree.file, holes))
@@ -78,21 +78,31 @@ def test_evidence_scoring():
                     None) == ("exact", "unanswered", True, True, True)
 
 
-def candidate(tmp_path, number):
+def site_snapshot(tmp_path, number, case):
     from daodan.core import address_sites
 
-    case = CASES[number - 1]
     project = tmp_path / "input"
     source = project / case["path"]
     source.parent.mkdir(parents=True)
-    source.write_text(read_source(number, case), encoding="utf-8", newline="")
+    data = read_source(number, case).encode("utf-8")
+    if "blob" in case:
+        # Compare the exact Git object supplied by GitHub, before any line-ending conversion.
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data, usedforsecurity=False).hexdigest()
+        if blob != case["blob"]:
+            pytest.fail(f"unexpected source revision at site {number}", pytrace=False)
+    source.write_bytes(data)
 
     manifest = tmp_path / "out/manifest.sqlite"
     snapshot.read_project(project, manifest)
     digest = premap.write(manifest)["binding"]["inventory_digest"]
     result = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
     assert "failed" not in result["find_entry_points"]
-    record = address_sites.for_inventory(manifest, digest)
+    return manifest, address_sites.for_inventory(manifest, digest)
+
+
+def candidate(tmp_path, number):
+    case = CASES[number - 1]
+    manifest, record = site_snapshot(tmp_path, number, case)
     matches = [site for site in record["sites"]
                if site["file"] == case["path"] and site["line"] <= case["line"] <= site["end_line"]]
     hit = bool(matches)
@@ -127,29 +137,70 @@ def test_flow_addresses(tmp_path, number):
     grade = "unanswered" if not row["host"] else "exact" if {row["host"]} == set(expected) else "wrong"
     print("GRAPH", number, row["grade"], grade, "services", len(row["services"]))
     assert grade != "wrong"
-    compare_callers(number, links, row, expected)
+    compare_callers(number, links, row)
     if evidence(case, matches, flow_literal(manifest, site))[1] == "exact":
         assert grade == "exact"
     if case["basis"] == "literal":
         assert grade == "exact" and row["grade"] == "mentioned"
 
 
-def compare_callers(number, links, row, expected):
-    """Measure conditional answers separately from the site's unconditional host."""
+def caller_scores(case, found):
+    """Score one reviewed call per line in a single-file snapshot, including absent evidence."""
+    expected = {(case["path"], int(line)): host for line, host in case["caller_lines"].items()}
+    actual = {}
+    for file, line, host in found:
+        actual.setdefault((file, line), set()).add(host)
+    missing = sorted(line for _, line in expected.keys() - actual.keys())
+    wrong = sorted(site[1] for site in expected.keys() & actual.keys() if actual[site] != {expected[site]})
+    return len(expected) - len(missing) - len(wrong), missing, wrong, len(actual.keys() - expected.keys())
+
+
+def test_caller_scoring():
+    case = {"path": "shop.py", "caller_lines": {"10": "a.example", "20": "b.example", "30": "b.example"}}
+    calls = [("shop.py", 10, "a.example"), ("shop.py", 20, "b.example"), ("shop.py", 30, "b.example")]
+    assert caller_scores(case, calls) == (3, [], [], 0)
+    assert caller_scores(case, calls[:2]) == (2, [30], [], 0)
+    assert caller_scores(case, []) == (0, [10, 20, 30], [], 0)
+    swapped = [("shop.py", 10, "b.example"), ("shop.py", 20, "a.example"), calls[2]]
+    assert caller_scores(case, swapped) == (1, [], [10, 20], 0)
+    assert caller_scores(case, calls + [swapped[0], ("other.py", 10, "a.example")]) == (2, [], [10], 1)
+
+
+def traced_callers(links, row):
+    """Keep predictions separate from labels and require the trace to preserve each call."""
     from daodan.core import flows
+
+    def answers(items, caller):
+        return {(item["caller"]["file"], item["caller"]["line"], item["host"]) for item in items
+                if item.get("host") and item.get("caller", {}).get("function") == caller}
 
     callers = {arg["caller"]["function"] for arg in row.get("arguments", ())}
     found = set()
     for caller in sorted(callers):
         trace = flows.trace(links, caller, "from")
-        hosts = {item["host"] for item in trace.get("addresses", ()) if item["host"]
-                 and item.get("caller", {}).get("function") == caller
-                 and all(item[k] == row[k] for k in ("file", "line", "column"))}
-        assert hosts == {arg["host"] for arg in row["arguments"]
-                         if arg["caller"]["function"] == caller and arg.get("host")}
-        found.update(hosts)
-    print("CALLERS", number, len(callers), "hosts", len(found), "exact", found == set(expected))
-    assert found <= set(expected)
+        reached = answers((item for item in trace.get("addresses", ())
+                           if all(item[k] == row[k] for k in ("file", "line", "column"))), caller)
+        if reached != answers(row["arguments"], caller):
+            pytest.fail("trace disagrees with caller evidence", pytrace=False)
+        found.update(reached)
+    return callers, found
+
+
+def compare_callers(number, links, row):
+    """Measure conditional answers separately from the site's unconditional host."""
+    case = CASES[number - 1]
+    callers, found = traced_callers(links, row)
+    hosts = {host for _, _, host in found}
+    if "caller_lines" in case:
+        exact, missing, wrong, extra = caller_scores(case, found)
+        print("CALLERS", number, len(callers), "hosts", len(hosts), "exact lines", exact,
+              "unanswered", missing, "wrong", wrong, "extra", extra)
+        assert not wrong and not extra
+    else:
+        expected = set(case.get("proof_hosts") or [case["host"]])
+        print("CALLERS", number, len(callers), "hosts", len(hosts), "exact set", hosts == expected)
+        if not hosts <= expected:
+            pytest.fail("unexpected caller host", pytrace=False)
 
 
 def test_replacement_coverage(tmp_path):

@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+from functools import reduce
 from pathlib import Path
 
 from daodan.core import file_inventory, pipeline, premap, snapshot
@@ -89,11 +90,17 @@ const base = "custom://";
 
 
 def test_short_credentials_are_withheld_even_when_a_driver_writes_them_in_the_path(tmp_path):
-    _, manifest = manifest_of(tmp_path, {"shop.js": 'const db = "jdbc:sqlserver://db;password=q7;";'})
+    from daodan.core import flows
+
+    _, manifest = manifest_of(tmp_path, {"shop.js": """
+const db = "jdbc:sqlserver://db;password=q7;";
+const computed = "jdbc:hive2://db.example.org:10000/shop;user=ann;password=" + key;
+"""})
     premap.write(manifest)
     record = discover(manifest)
     assert "password=q7" not in json.dumps(record)
-    assert record["sites"][0]["pattern"] is None
+    assert [s["pattern"] for s in record["sites"]] == [None, "hive2://db.example.org:10000/shop;user=ann;password="]
+    assert [row["host"] for row in flows.cached_links(manifest, [])["addresses"]] == [None, "db.example.org"]
 
 
 def test_the_text_around_an_address_does_not_hide_its_host(tmp_path):
@@ -118,6 +125,13 @@ PAGE = "Read https://seven.example.org<br>Or ask me@example.org"
 DEEP = "Open my_shop://callback"
 PRINTED = "%s://%s/orders"
 LINK = "[https://eight.example.org](https://nine.example.org)"
+GUIDE = "https://api.<your-domain>, https://shop-<hash>-<team>.example.app/x or https://ten.example.org.<BR> Then"
+SLANTED = "_https://shop.example.org_"
+CUT = "https://shop-" + region + ".example.org"
+TAGS = "<li>https://one.example.org<li>https://two.example.org/a<td>ann@mail.example.net https://three.example.org<b> or"
+ENDS = "Read https://three.example.org.<b>Note</b>"
+LINES = "Base https://four.example.org<br>/orders, https://five.example.org.<p> or https://six.example.org.<LI>"
+MAIL = "Web: https://shop.example.org<br>" + "ann@example.org<br>"
 """})
     premap.write(manifest)
     sites = discover(manifest)["sites"]
@@ -136,14 +150,21 @@ LINK = "[https://eight.example.org](https://nine.example.org)"
         (13, "https://five.example.org"), (13, "https://six.example.org/x"),
         (14, "https://git.example.org/shop.git"), (15, "https://s3.<region>.example.org/bills"),
         (16, "https://seven.example.org"), (17, "my_shop://callback"), (18, "%s://%s/orders"),
-        (19, "https://eight.example.org"), (19, "https://nine.example.org")]
+        (19, "https://eight.example.org"), (19, "https://nine.example.org"),
+        (20, "https://api.<your-domain>"), (20, "https://shop-<hash>-<team>.example.app/x"), (20, "https://ten.example.org"),
+        (21, "https://shop.example.org_"), (22, "https://shop-"),
+        (23, "https://one.example.org"), (23, "https://two.example.org/a"), (23, "https://three.example.org"),
+        (24, "https://three.example.org"), (25, "https://four.example.org"), (25, "https://five.example.org"),
+        (25, "https://six.example.org"), (26, "https://shop.example.org")]
     rows = flows.cached_links(manifest, [])["addresses"]
     assert [row["host"] for row in rows] == [
         "docs.example.org", "cdn.example.org", "notes.example.org", "quote.example.org", "pay.example.org",
         "img.example.org", None, "pay.example.org", "log.example.org", "db.example.org", None, "shop.example.org",
         "one.example.org", "two.example.org", "three.example.org", "four.example.org", "five.example.org",
         "six.example.org", "git.example.org", None, "seven.example.org", None, None, "eight.example.org",
-        "nine.example.org"]
+        "nine.example.org", None, "ten.example.org", None, None,
+        "one.example.org", "two.example.org", "three.example.org", "three.example.org", "four.example.org",
+        "five.example.org", "six.example.org", "shop.example.org"]
     assert [row["grade"] for row in rows if row["line"] == 7] == ["mentioned", "unresolved", "inferred"]
 
 
@@ -157,10 +178,11 @@ RECEIVES = {
 
 def test_an_escape_after_an_address_does_not_hide_its_host_in_any_grammar(tmp_path):
     text = r'"GET https://shop.example.org\n"'
-    _, manifest = manifest_of(tmp_path, {f"shop.{ext}": source.format(text) for ext, source in RECEIVES.items()})
+    files = {f"shop.{ext}": source.format(text) for ext, source in RECEIVES.items()}
+    files["terminal.js"] = r'const link = "\u001b]8;;https://shop.example.org\u0007";'
+    _, manifest = manifest_of(tmp_path, files)
     premap.write(manifest)
-    found = {s["file"]: s["pattern"] for s in discover(manifest)["sites"]}
-    assert found == {f"shop.{ext}": "https://shop.example.org" for ext in RECEIVES}
+    assert {s["file"]: s["pattern"] for s in discover(manifest)["sites"]} == dict.fromkeys(files, "https://shop.example.org")
 
 
 def test_the_time_to_read_grows_with_the_length_of_a_text_and_of_a_list():
@@ -170,9 +192,13 @@ def test_the_time_to_read_grows_with_the_length_of_a_text_and_of_a_list():
     start = time.monotonic()
     found = list(addresses(HOLE + " http://shop.example/${}" * 40_000, [*range(40_001)]))
     assert len(found) == 40_000 and found[-1][:2] == ("http://shop.example/${}", [40_000])
-    source = b"const scopes = [" + b'"https://shop.example.org", "@shop/cart", ' * 8_000 + b"];"
-    root = entries._parse(source, "javascript")
-    assert len(list(_strings(entries._query("javascript", "strings"), root, source))) == 8_000
+    assert len(list(addresses("a" * 80_000 + " https://shop.example.org", []))) == 1
+    for grammar, source, count in (
+            ("javascript", b"const scopes = [" + b'"https://shop.example.org", "@shop/cart", ' * 8_000 + b"];", 8_000),
+            ("elixir", b'url = "https://shop"' + b' <> key("a")' * 3_000, 1),
+            ("javascript", b'const page = "https://shop' + b".<b>" * 24 + rb'.\n" + "@shop";', 1)):
+        root = entries._parse(source, grammar)
+        assert len(list(_strings(grammar, entries._query(grammar, "strings"), root, source))) == count
     assert time.monotonic() - start < 10  # under a second here, and minutes when each one looks at all the others
 
 
@@ -233,46 +259,74 @@ val spring = "http://localhost:\\${server.port:8080}/pay"
         "http://localhost:$${}/pay", "http://localhost:${${}}/pay", r"http://localhost:\${server.port:8080}/pay"]
 
 
-def test_a_string_that_begins_with_an_at_sign_marks_the_one_before_as_private(tmp_path):
+def test_an_at_sign_in_the_strings_joined_after_an_address_marks_it_as_private(tmp_path):
     from daodan.core import flows
 
     joins = [("py", "{} + {}"), ("py", "{} {}"), ("py", "({}  # the host\n {})"), ("js", "{} + // the host\n {}"),
              ("ts", "{} + {}"), ("tsx", "{} + {}"), ("java", "{} + {}"), ("cs", "{} + {}"), ("go", "{} + {}"),
              ("kt", "{} + {}"), ("rs", "{}.to_string() + {}"), ("c", "{} {}"), ("cpp", "{} {}"), ("dart", "{} + {}"),
-             ("rb", "{} + {}"), ("rb", "{} {}"), ("ex", "{} <> {}"), ("php", "{} . {}"), ("swift", "{} + {}")]
+             ("rb", "{} + {}"), ("rb", "{} {}"), ("ex", "{} <> {}"), ("php", "{} . {}"), ("swift", "{} + {}"),
+             # A string between the two belongs to the address, unless a call or an index receives it.
+             ("py", '{} + ":" + {}'), ("py", '{} + os.environ["KEY/a"] + {}'), ("py", '{} + (key or "a/b") + ({} + path)'),
+             ("js", '{} + process.env["KEY/a"] + ({})'), ("ts", '{} + key("KEY/a") + `${{path}}` + {}'),
+             ("tsx", '{} + key("KEY/a") + {}'), ("java", '{} + System.getenv("KEY/a") + ({})'),
+             ("cs", '{} + keys["KEY/a"] + ({})'), ("go", '{} + os.Getenv("KEY/a") + ({})'),
+             ("kt", '{} + System.getenv("KEY/a")!! + ({})'), ("rs", '{}.to_owned() + &key("KEY/a") + {}'),
+             ("c", "{} KEY {}"), ("cpp", 'std::string({}) + key("KEY/a") + {}'), ("dart", '{} + keys["KEY/a"]! + ({})'),
+             ("rb", '{} + ENV.fetch("KEY/a") + ({})'), ("ex", '{} <> (key("KEY/a") <> {})'),
+             ("php", '{} . getenv("KEY/a") . ({})'), ("swift", '{} + keys["KEY/a"]! + ({})')]
     # Each of these reads as a host by itself.
     cut = ["postgresql://admin:12345", "https://canary", "jdbc:mysql://admin:P@canary", "redis://admin:7/canary"]
     files = {f"{i}-{j}.{ext}": RECEIVES[ext].format(form.format(f'"{address}"', '"@db.example.org/shop"'))
              for i, (ext, form) in enumerate(joins) for j, address in enumerate(cut)}
-    # A value computed between the two leaves the user name alone in the first.
-    files |= {"token.py": 'url = "https://canary:" + token + "@git.example.org/shop.git"',
-              "token.ex": 'url = "https://canary:" <> token <> "@git.example.org" <> path',
-              "token.dart": "var url = 'https://canary:' + token + '@git.example.org';",
-              "token.c": 'char *url = "https://canary:" TOKEN "@git.example.org";',
-              "token.js": 'const url = `https://canary:${keys["git"]}` + "@git.example.org";'}
-    # Two strings that the source does not join, a path and a package's version.
-    files["apart.py"] = """
+    # The user name goes on in the next string, or a password is computed in one of the two.
+    files |= {"token.py": 'url = "https://canary" + ":x-oauth-basic@git.example.org/shop.git"',
+              "key.py": """url = "https://canary:" + f"{keys['git/a']}@git.example.org" """,
+              "token.js": 'const url = `https://canary:${keys["git"]}` + "@git.example.org";',
+              "part.py": 'url = "https://canary:<token>" + "@git.example.org"',
+              "many.py": 'url = "https://canary"' + r' + key("\\")' * 19 + ' + "@git.example.org"'}
+    # An `@` that no user name comes before: in a list, a path, a query, a comparison, a call and another text.
+    kept = """
 scopes = ["https://registry.example.org", "@shop/cart"]
 package = "https://cdn.example.org/npm/cart" + "@2.1/cart.js"
 image = "https://cdn.example.org/npm/" + name + "@2x.png"
 base = "https://api.example.org"
 mail = name + "@example.org"
-page = "https://docs.example.org" + "/start"
+page = "https://docs.example.org" + "/start@2"
+find = "https://find.example.org" + "?mail=ann@example.org"
+part = "https://part.example.org" + "#ann@example.org"
+text = "https://text.example.org" + " @shop" + "https://line.example.org" + "\\n@shop"
+marks = '"https://quote.example.org' + '"@shop' + "<https://angle.example.org" + ">@shop" + "`https://tick.example.org" + "`@shop"
+call = "https://call.example.org" + path("@shop") + "/a"
+send("https://send.example.org", "@shop")
 """
-    files["apart.js"] = 'const known = url === "https://shop.example.org" || name === "@shop";'
+    files |= {"kept.py": kept, "kept.js": 'const known = url === "https://shop.example.org" || name === "@shop";'}
     _, manifest = manifest_of(tmp_path, files)
     premap.write(manifest)
     record = discover(manifest)
-    assert len(record["sites"]) == len(files) + 4
+    assert {s["file"] for s in record["sites"]} == set(files)
     assert not {"canary", "admin", "12345"} & set(re.findall(r"\w+", json.dumps(record["sites"])))
     # The pattern is the text of its own string, without the `@` of the next.
-    assert [s["pattern"] for s in record["sites"] if s["file"] == "apart.py"] == [
+    assert [s["pattern"] for s in record["sites"] if s["file"] == "kept.py"] == [
         "https://registry.example.org", "https://cdn.example.org/npm/cart", "https://cdn.example.org/npm/",
-        "https://api.example.org", "https://docs.example.org"]
+        "https://api.example.org", "https://docs.example.org", "https://find.example.org", "https://part.example.org",
+        "https://text.example.org", "https://line.example.org", "https://quote.example.org", "https://angle.example.org",
+        "https://tick.example.org", "https://call.example.org", "https://send.example.org"]
     rows = flows.cached_links(manifest, [])["addresses"]
     assert [row["host"] for row in rows if row["host"]] == [
-        "shop.example.org", "registry.example.org", "cdn.example.org", "cdn.example.org", "api.example.org",
-        "docs.example.org"]
+        "shop.example.org", "registry.example.org", "cdn.example.org", "cdn.example.org",
+        *(f"{name}.example.org" for name in "api docs find part text line quote angle tick call send".split())]
+
+
+def test_a_line_of_its_own_after_an_address_does_not_hide_its_host_in_any_grammar(tmp_path):
+    joins = {**dict.fromkeys(RECEIVES, "{} + {}"), "ex": "{} <> {}", "php": "{} . {}", "c": "{} {}", "cpp": "{} {}"}
+    lines = [(r'"SHOP_URL=https://shop.example.org\n"', '"SHOP_MAIL=ann@example.org"'),
+             ('"https://shop.example.org"', r'"\nann@example.org"'), ('"https://shop.example.org"', r'"\n"', '"ann@example.org"')]
+    files = {f"{i}.{ext}": RECEIVES[ext].format(reduce(join.format, strings))
+             for ext, join in joins.items() for i, strings in enumerate(lines)}
+    _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
+    assert {s["file"]: s["pattern"] for s in discover(manifest)["sites"]} == dict.fromkeys(files, "https://shop.example.org")
 
 
 def test_a_password_after_another_address_stays_private(tmp_path):
@@ -294,17 +348,68 @@ package = "https://cdn.example.org/npm:cart@2.1/cart.js"
         "cache.example.org", "backup.example.org", "shop.example.org", "queue.example.org", None, "cdn.example.org"]
 
 
-def test_an_address_that_a_credential_setting_holds_is_withheld(tmp_path):
-    _, manifest = manifest_of(tmp_path, {"shop.py": """
-hook = "WEBHOOK_SECRET=https://hooks.example.org/services/canary"
-flag = "run --token=https://hooks.example.org/services/canary"
-spaced = "webhook.secret = 'https://hooks.example.org/services/canary'"
-public = "key=1 SHOP_URL=https://shop.example.org/orders"
+def test_an_address_after_the_name_of_a_credential_is_withheld(tmp_path):
+    secret = "https://hooks.example.org/canary"
+    _, manifest = manifest_of(tmp_path, {
+        "secret.py": "\n".join(f"text = {text!r}" for text in (
+            f"WEBHOOK_SECRET={secret}", f"run --token={secret}", f"webhook.secret = '{secret}'", f"hooks[secret]={secret}",
+            f"WEBHOOK_SECRET=[slack:{secret}]", f"STORAGE_KEY=BlobEndpoint={secret}", f"SHOP_DSN=jdbc:{secret}",
+            f"WEBHOOK_SECRET={secret},{secret}?a=1&b=2;{secret}", f"SHOP_URL=https://shop.example.org/a;API_TOKEN = {secret}",
+            f"webhook_secret =\n    {secret}", f"SHOP_URL=x\r\nWEBHOOK_SECRET=\r\n\t'{secret}'",
+            f"webhook_secret\n  = {secret}")) + f"""
+page = '''
+const webhookSecret =
+  "{secret}";
+'''
+quoted = "webhook_secret =\\n  \\"{secret}\\""
+""",
+        "shown.py": r"""
+port = "port=1 SHOP_URL=https://shop.example.org/orders"
+lines = "API_KEY=x\nSHOP_URL=https://shop.example.org/orders"
+page = '''API_KEY=x
+SHOP_URL=https://shop.example.org/orders'''
+below = "API_KEY=x\nhttps://shop.example.org/orders"
+empty = "API_KEY=\nSHOP_URL=https://shop.example.org/orders"
+note = "API_KEY=\n# https://shop.example.org/orders"
+letter = "API_KEY=n\nhttps://shop.example.org/orders"
+listed = "https://shop.example.org/orders?token=\nhttps://shop.example.org/orders"
+query = "https://shop.example.org/orders?token=canary"
 """})
     premap.write(manifest)
     record = discover(manifest)
     assert "canary" not in json.dumps(record)
-    assert [s["pattern"] for s in record["sites"]] == [None, None, None, "https://shop.example.org/orders"]
+    assert [s["pattern"] for s in record["sites"] if s["file"] == "secret.py"] == [None] * 9 + [
+        "https://shop.example.org/a;API_TOKEN", *[None] * 6]
+    assert [s["pattern"] for s in record["sites"] if s["file"] == "shown.py"] == ["https://shop.example.org/orders"] * 10
+
+
+def test_a_secret_in_these_forms_of_an_address_is_a_known_gap(tmp_path):
+    """The forms of the row in `docs/architecture/services/secrets-and-masking.md`: one that is withheld leaves both."""
+    first, at = '"https://canary"', '"@git.example.org"'
+    files = {f"{i}.{ext}": source for i, (ext, source) in enumerate((
+        # Another way to join the strings, or a call that holds the second.
+        ("py", f'url = "".join([{first}, {at}])'), ("py", f"url = {first} + ({at} if on else path)"),
+        ("py", f"url = {first} + str({at})"), ("py", f'url = "https://canary%s" % {at}'),
+        ("rs", f"fn a() {{ let url = concat!({first}, {at}); }}"), ("js", f"let url = {first}; url += {at};"),
+        ("cpp", f"void a() {{ out << {first} << {at}; }}"),
+        # The `@` is a character, an escape or in a string of another form.
+        ("java", f"class A {{ String url = {first} + '@' + host; }}"), ("py", rf'url = {first} + "\x40git.example.org"'),
+        ("rb", f"url = {first} + <<~HOST\n  @git.example.org\nHOST\n"), ("cs", f"class A {{ string url = {first} + @{at}; }}"),
+        # Something else comes before it.
+        *(("py", f"url = {first} + '{before}@git.example.org'") for before in (*'/?# "`<', r"\n")),
+        ("py", f"url = {first} + '\\\"@git.example.org'"), ("py", f"url = {first}" + ' + key("a")' * 20 + f" + {at}"),
+        ("py", f'url = "redis://canary:12345" + str({at})'),
+        # It reads as a part of the path, or nothing marks the value.
+        ("py", 'url = "oracle://shop.admin/canary@db.example.org"'),
+        ("py", 'url = "https://proxy.example.org/admin:canary@db.example.org"'),
+        ("py", """text = "url = 'https://canary' + '@git.example.org'" """),
+        ("py", 'text = "BlobEndpoint=https://shop.blob.core.windows.net/;SharedAccessSignature=canary"'),
+        ("py", 'text = "token: https://hooks.example.org/canary"'),
+        ("py", "text = 'webhook_secret = [\\n  https://hooks.example.org/canary'"),
+        ("py", "text = 'WEBHOOK_SECRET=https://hooks.example.org/a,\\n  https://hooks.example.org/canary'")))}
+    _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
+    assert {s["file"] for s in discover(manifest)["sites"] if "canary" in (s["pattern"] or "")} == {*files}
 
 
 def test_a_failed_secret_check_is_a_gap_without_the_text(tmp_path, monkeypatch):
@@ -406,7 +511,7 @@ def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch)
     assert not record["sites"] and "resolver" in record["gaps"][0]["detail"]
 
 
-def test_a_cached_address_requires_the_same_resolver(tmp_path, monkeypatch):
+def test_a_cached_address_requires_the_same_resolver_and_reader(tmp_path, monkeypatch):
     from daodan.core import address_sites, semantic_store
 
     _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org'"})
@@ -419,6 +524,8 @@ def test_a_cached_address_requires_the_same_resolver(tmp_path, monkeypatch):
         stale = discover(manifest)
         assert not stale["sites"] and stale["gaps"][0]["kind"] == "address_snapshot_missing"
     assert discover(manifest) == first
+    monkeypatch.setattr(address_sites, "__file__", semantic_store.__file__)  # the code of another reader
+    assert not address_sites.for_inventory(manifest, first["inventory_digest"])
 
 
 def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
