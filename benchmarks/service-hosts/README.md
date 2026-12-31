@@ -305,6 +305,56 @@ at `1997f0960` retained all 20 locations, five written and eleven inferred exact
 wrong ones and four unresolved (7, 8, 9 and 13). No additional caller-specific host was proved
 on these snapshots. The positive deployment and method results above apply to fixtures only.
 
+### Independent Step 8 sample
+
+**Example.** A shop passes a region to a helper that builds both a testing URL and a production
+URL. One call gives two address and call pairs. Each needs its own host. If the region comes
+from an unknown input, the graph should leave both hosts open.
+
+Freeze Daodan at `09320f88a` and [the expected answers](holdout.json) before the first run.
+This is a purposive sample of 12 public, non-fork repositories, one pinned file per project.
+GitHub code search targeted interpolated authorities in Python, TypeScript and JavaScript
+using terms such as `subdomain`, `lang`, `host`, `API_HOST` and standard environment reads.
+Review direct callers from the source including defaults and unresolved arguments. Include
+literal and constant controls. Exclude repositories already named in Daodan's versioned
+benchmark, example or test data, forks, copied sources and files already in Git by blob ID.
+No guarantee covers unrecorded experiments. The old 20 projects remain regression cases.
+
+| Case in file order | What the pinned source establishes |
+|---|---|
+| 1 | Lines 312 and 314 pass different languages to the same helper. |
+| 2 | Four method calls omit the subdomain and use the default on line 70. |
+| 3 | Two Python calls pass the domain and subdomain by keyword. |
+| 4 | Three module-level calls each supply a prefix for three URL expressions. No deployment choice is implied. |
+| 5 | Two calls use the default on line 277. The lookup on line 315 depends on the locale. |
+| 6 | A literal and a loop over three languages on line 73. |
+| 7 | A host derived from the input URL on line 96 and two fixed hosts with dynamic paths. |
+| 8–9 | A public environment key is visible at the URL. No deployment value is supplied. |
+| 10–11 | Three URLs use constants declared at lines 37 and 6 in their respective files. |
+| 12 | A forwarded parameter and an instance property supply no fixed subdomain. |
+
+#### Decision rule before measurement
+
+1. Verify the pinned Git blob and use only that file in a fresh snapshot. No project commands,
+   model, deployment inputs or Step 7. Require a fresh index in Kiri and use the cache written
+   by `assemble_graph` with enrichment off. Record the assembly state and index coverage.
+   A download or index failure is unmeasured. Replay only the affected project.
+2. Score all 19 address lines independently of discovery. Require one readable candidate and
+   one graph row at the same file, line and column. Missing or ambiguous evidence cannot earn
+   credit, even for an expected abstention. Report the three literals, three constants with
+   their declaration coordinates, 13 sites with no single host and two configuration keys
+   with their read coordinates separately. Keys overlap with two of the 13 sites.
+3. For each labelled expression and direct call, compare the traced host at the caller's file
+   and line. Require agreement with the graph's argument evidence. There are 23 pairs on
+   17 distinct call lines. Of these, 19 have a specific host and four require no fixed answer
+   (`null`). An empty answer to a positive is missing. Distinguish an abstention from a
+   recovered binding. Reject a conflicting host, a host for an unknown value, an unexpected
+   call attribution or a wrong source. Log coordinates and grades only.
+4. Report each repository separately. A green safety check permits omissions. Full coverage
+   requires every positive, no missing evidence and no mistakes. Do not tune the reader or
+   replace a case after seeing results. Retire this sample into regression testing after
+   disclosure. These single files cannot establish population accuracy or network activity.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
