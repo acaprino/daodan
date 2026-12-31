@@ -763,14 +763,14 @@ test('stops a reader that takes too much memory, and reads the next lockfile', a
   const found = await read(
     fixture({
       'pdm.lock': `${'a.'.repeat(20_000)}a = 1`, // Without a limit, 4 GiB and most of a minute.
-      'mix.lock': samples.find(({ name }) => name === 'mix.lock')!.text,
+      'renv.lock': samples.find(({ name }) => name === 'renv.lock')!.text,
     })
   );
 
   expect(performance.now() - start).toBeLessThan(10_000);
   expect(found).toStrictEqual([
     { path: 'pdm.lock', packages: [], reason: 'parser' },
-    { path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']], ignored: 1 },
+    { path: 'renv.lock', type: 'cran', packages: [['dplyr', '1.1.4']] },
   ]);
 }, 60_000);
 
