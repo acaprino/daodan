@@ -16,7 +16,7 @@ def _host(value):
         if not url.scheme or not url.hostname or url.port == 0:
             return None
         _, host, valid = egress_proxy._parse_host_entry(url.hostname)
-        if valid and len(host) <= 253 and ".." not in host and not host.startswith("."):
+        if valid and len(host) <= 253 and ".." not in host and not host.startswith(".") and not host.endswith(("-", "_")):
             return host if secret_mask.mask_prompt(host) == host else None
     except ValueError:
         pass
@@ -87,7 +87,7 @@ def collect(manifest, facts, references):
                 tree = facts.tree(file)
                 if isinstance(tree, flows.Tree) and (query := entries._query(tree.grammar, "strings")):
                     nodes = {(*entries._at(node), nth): (address, inside)
-                             for node, raw, holes, after in address_sites._strings(query, tree.root, tree.source)
+                             for node, raw, holes, after in address_sites._strings(tree.grammar, query, tree.root, tree.source)
                              for nth, (address, inside, _) in enumerate(address_sites.addresses(raw + after, holes))}
             found = nodes.get((site["line"], site["column"], site.get("nth", 0)))
             if found and (proof := _inference(bindings, tree, *found)):

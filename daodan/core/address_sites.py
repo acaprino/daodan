@@ -5,6 +5,7 @@ import re
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from contextlib import ExitStack
+from itertools import pairwise
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
@@ -20,17 +21,19 @@ HOLE = "${}"
 PROJECT_FILES = stack_recognition.PROJECT_FILES
 # A placeholder can fill a scheme, and an app's own can hold `_`, which RFC 3986 leaves out.
 SCHEME = r"(?:\$\{\}|[A-Za-z])(?:\$\{\}|[A-Za-z0-9+._-])*"
+# A tag that starts a new line of a page (HTML Living Standard, section 4) is never a part of the address before it.
+NEW_LINE = r"<(?i:br|hr|p|li|div|pre|table|[ou]l|d[dlt]|t[dhr]|h[1-6])>"
 # An address inside the text of a string, which has no grammar. RFC 3986 spells its scheme and, in appendix C, closes it
 # at a blank, a double quote or an angle bracket. Evaluated: the `uri` of tree-sitter-comment reads `http` and `https`
 # alone and breaks at a placeholder.
 ADDRESS = re.compile(rf"""
-    (?:(?<![\w.-]) (?P<setting>[\w.-]+) \s*=\s* \\?['"]?   # the setting it is the value of: `SHOP_SECRET=https://…`
-       | (?<=\\.) | (?<![A-Za-z0-9+._\\-]) (?<!\$\{{\}}))   # after an escape, or where a word of letters and holes starts
+    (?:(?<=\\.) | (?<![A-Za-z0-9+._\\-]) (?<!\$\{{\}}))   # after an escape, or where a word of letters and holes starts
     [0-9+._-]*                                            # a scheme starts with a letter: `(+https://shop.example)`
     (?P<address>(?:{SCHEME} | %[sv])?
-     ://(?:(?![\]),;|'(]{{1,3}} {SCHEME} ://)               # a list without blanks: `https://a.example,https://b.example`
+     ://(?:(?![\]),;|'(]{{1,3}} {SCHEME} :// | {NEW_LINE})  # a list without blanks: `https://a.example,https://b.example`
            (?:[^\s"<>`\\]
-              | (?<!:)<[\w .-]+>(?=[.:/]) | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<br>` and `:<port>` close
+              | (?<!:)<[\w .-]+>(?=[.:/]) | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<b>` and `:<port>` close
+              | (?<=[.-])<[\w .-]+>(?![\w.:/@])               # `https://api.<your-domain>`: a part can be the last
               | \\(?![nrt"'`])))*                         # any other escape stays: `address_links._host` refuses it
      (?<![.,;:!?')]))                                     # the punctuation of the sentence is not the address's
 """, re.VERBOSE)
@@ -41,6 +44,8 @@ AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:[\\$]*\{(?:\$\{\}|[\w
 SIDE_BY_SIDE = {"chained_string", "concatenated_string"}
 OPERATIONS = {"additive_expression", "binary", "binary_expression", "binary_operator"}
 JOINS = {"+", ".", "<>", "additive_operator"}
+# What can stand between the `=` of a setting and its value. A `\` continues the line.
+BLANKS = " \t\r\n\"'`\\"
 NO_READER = "no address reader for the format"
 LEFT_OUT = {"file_unreadable": "could not be read", "file_too_large": "too large to read",
             "file_name_not_utf8": "not named in UTF-8"}
@@ -52,9 +57,10 @@ def path(manifest: Path) -> Path:
 
 
 def _reader_digest() -> str:
-    # A cached gap can become obsolete even when no file in the snapshot changed.
-    return _digest(["authority-v5", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
-                    secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES, address_settings.VERSION, STACK_SOURCES])
+    # A cached gap can become obsolete even when no file in the snapshot changed. This file stands for its own version.
+    return _digest([Path(__file__).read_text(encoding="utf-8"), entries.QUERIES["grammars"], entries.QUERIES["strings"],
+                    semantic_store.RESOLVER_VERSION, secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES,
+                    address_settings.VERSION, STACK_SOURCES])
 
 
 def for_inventory(manifest: Path, digest: str) -> dict:
@@ -88,37 +94,64 @@ def _names(hole, grammar: str, source: bytes, facts: flows.Facts, file: str) -> 
     return names
 
 
-def _strings(query, root, source: bytes):
-    """Every string with a `://`, its text, its holes and the `@` that the string joined to it begins with.
+def _joins(node) -> bool:
+    """Whether a node writes the strings in it one after the other. A parenthesis around one operand does too."""
+    return (node.type in SIDE_BY_SIDE or node.type in OPERATIONS and any(child.type in JOINS for child in node.children)
+            or node.named_child_count == 1 and node.child(0).type == "(")
+
+
+def _strings(grammar: str, query, root, source: bytes):
+    """Every string with a `://`, its text, its holes and the `@` that follows it in the strings joined to it.
 
     Captures are grouped by their immediate string. A nested literal belongs only to itself.
     """
     from tree_sitter import QueryCursor
 
+    if b"://" not in source:  # most files: nothing to look for in their tree
+        return
     captures = QueryCursor(query).captures(root)
     pieces = defaultdict(set)
     for kind in ("text", "fragment", "hole"):
         for node in captures.get(kind, ()):
             pieces[node.parent].add(node)
-    holes = set(captures.get("hole", ())) - set(captures.get("fragment", ()))
+    fragments = set(captures.get("fragment", ()))
+    holes = set(captures.get("hole", ())) - fragments
+    # Most queries leave the escapes out, and one can close an address.
+    for node in _treesitter.nodes_of_types(grammar, root, ("escape_sequence",)):
+        if node.parent not in fragments:
+            pieces[node.parent].add(node)
     # Dart has delimiter tokens and substitutions but no content nodes. Only text between those
     # tokens can contribute the scheme. Adjacent literals are distinct pairs of delimiters.
     delimited = set(captures.get("delimited", ()))
     literals = sorted({*pieces, *delimited}, key=lambda n: n.start_byte)
 
+    def text(string) -> bytes:
+        """What the source writes in a string, without its holes."""
+        if string in delimited:
+            return b"".join(source[a.end_byte:b.start_byte]
+                            for a, b in pairwise(n for n in string.children if n.type != "escape_sequence"))
+        return b"".join(source[n.start_byte:n.end_byte] for n in sorted(pieces[string] - holes, key=lambda n: n.start_byte))
+
     def joined(string) -> str:
-        """The `@` of `"postgresql://admin:…" + "@db.example.org"`: what comes before it is a user name or a password."""
-        nth = bisect_left(literals, string.end_byte, key=lambda n: n.start_byte)
-        if nth == len(literals):
+        """The `@` of `"postgresql://admin:" + os.environ["KEY"] + "@db.example.org"`: it closes a user name or a password."""
+        # The address can end in its own string: `"https://shop.example.org\n"`.
+        if not ADDRESS.fullmatch(f"a://{text(string).decode('utf-8').rpartition('://')[2]}@a"):
             return ""
-        after = literals[nth]
-        begins = after.children[0].end_byte if after in delimited else min(n.start_byte for n in pieces[after])
-        node = after.parent if source.startswith(b"@", begins) else None
-        while node and (node.type in SIDE_BY_SIDE
-                        or node.type in OPERATIONS and JOINS.intersection(child.type for child in node.children)):
-            if node.start_byte <= string.start_byte:
-                return "@"
-            node = node.parent
+        first = bisect_left(literals, string.end_byte, key=lambda n: n.start_byte)
+        # shortcut: 20 strings after it at most, or a chain of thousands takes minutes. More for a password cut in more
+        for literal in literals[first:first + 20]:
+            node, operand = literal.parent, True
+            while node and node.start_byte > string.start_byte:
+                node, operand = node.parent, operand and _joins(node)
+            # Swift's grammar reads `"https://a" + key("KEY")` as a call of `"https://a" + key`.
+            if not (node and (_joins(node) or node.type == "call_expression" and _joins(node.child(0)))):
+                break
+            if operand:  # the text of `"KEY"` is not the address's
+                user, at, _ = text(literal).decode("utf-8").partition("@")
+                if {*"/?#"} & {*user} or not ADDRESS.fullmatch(f"a://a{user}a"):  # the host or the address ends before
+                    return ""
+                if at:
+                    return at
         return ""
 
     for string in sorted(delimited, key=lambda n: n.start_byte):
@@ -139,7 +172,7 @@ def _strings(query, root, source: bytes):
     for string in sorted(pieces, key=lambda n: n.start_byte):
         if string in delimited:
             continue
-        parts = sorted(pieces[string], key=lambda n: n.start_byte)
+        parts = sorted((n for n in pieces[string] if n.type != "escape_sequence"), key=lambda n: n.start_byte)
         if not any(b"://" in source[n.start_byte:n.end_byte] for n in parts if n not in holes):
             continue
         if string in segmented:
@@ -159,19 +192,36 @@ def _strings(query, root, source: bytes):
         yield string, b"".join(chunks).decode("utf-8"), missing, joined(string)
 
 
+def _names_credential(text: str) -> bool:
+    """Whether the name of a credential stands before a `=`: `a=1;SHOP_SECRET=…`, `hooks[secret] = …`."""
+    return any(secret_mask.named_credential(name, "x") for name in text.split("=")[:-1])
+
+
 def addresses(raw: str, holes: list):
-    """Every address a string writes, without the text around it, the holes it has and the setting it is the value of."""
+    """Every address a string writes, without the text around it, its holes and whether a credential's name is before it.
+
+    A value can hold several: in `WEBHOOK_SECRET=https://a.example,https://b.example` no address of the line is public.
+    """
     # A `${}` the source writes beside its holes leaves unknown which is whose.
     known = holes and raw.count(HOLE) == len(holes)
-    first = at = 0
+    first = at = end = 0
+    credential = False
     for found in ADDRESS.finditer(raw):
         address, start = found["address"], found.start("address")
+        text = raw[at:start].replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t")
+        name, equals, value = text.rpartition("=")
+        # A setting can break its line at its `=`: `webhook_secret =\n  https://…`. The query of the address before cannot.
+        if "=" in raw[end:start] and not value.strip(BLANKS):
+            text = name.rstrip() + equals
+        *lines, before = text.split("\n")
         if known:
-            first, at = first + raw.count(HOLE, at, start), start
-        yield address, holes[first:first + address.count(HOLE)] if known else [], found["setting"] or ""
+            first += raw.count(HOLE, at, start)
+        at, end = start, found.end("address")
+        credential = credential and not lines or _names_credential(before)
+        yield address, holes[first:first + address.count(HOLE)] if known else [], credential
 
 
-def _public_pattern(address: str, holes: list, setting: str = "") -> tuple[str | None, list, bool]:
+def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
     """Keep placeholders and their locations together when cutting private components."""
     scheme, _, rest = address.partition("://")
     try:
@@ -185,8 +235,8 @@ def _public_pattern(address: str, holes: list, setting: str = "") -> tuple[str |
     late = "@" in rest[len(url.netloc):] and (":" in url.netloc or "." not in url.netloc)
     # An address in the path can have a user part of its own.
     nested = any("@" in part.partition("/")[0] for part in url.path.split("://")[1:])
-    # A string can end inside a password, which then reads as a port.
-    if late or nested or not AUTHORITY.fullmatch(authority) or secret_mask.named_credential(setting, pattern):
+    # A string can end inside a password, which then reads as a port, or before the value of `;password=`.
+    if late or nested or not AUTHORITY.fullmatch(authority) or _names_credential(pattern.rstrip("=")):
         return None, [], False
     before = scheme.count(HOLE)
     after = before + user.count(HOLE)
@@ -197,7 +247,7 @@ def _public_pattern(address: str, holes: list, setting: str = "") -> tuple[str |
 def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Facts):
     seen = set()
     protected = None
-    for node, raw, holes, after in _strings(query, root, source):
+    for node, raw, holes, after in _strings(grammar, query, root, source):
         line, column = entries._at(node)
         end = node.end_point[0] + 1
         holder = facts.enclosing(file, line, column=column)
@@ -208,13 +258,14 @@ def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Fac
             masked = secret_mask.mask_prompt(text, file)
             protected = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")), 1) if a != b}
         hidden = any(i in protected for i in range(line, end + 1))
-        for nth, (address, inside, setting) in enumerate(addresses(raw + after, holes)):
+        for nth, (address, inside, credential) in enumerate(addresses(raw + after, holes)):
             if not inside:
                 key = line, function, address
                 if key in seen:
                     continue
                 seen.add(key)
-            pattern, public, computed_user = (None, [], False) if hidden else _public_pattern(address, inside, setting)
+            pattern, public, computed_user = (
+                (None, [], False) if hidden or credential else _public_pattern(address, inside))
             yield {"file": file, "line": line, "column": column, "end_line": end, "function": function,
                    **({"nth": nth} if nth else {}), **({"computed_user": True} if computed_user else {}),
                    "pattern": pattern and pattern.removesuffix(after),
