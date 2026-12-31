@@ -127,6 +127,19 @@ def test_flow_addresses(tmp_path, number):
     grade = "unanswered" if not row["host"] else "exact" if {row["host"]} == set(expected) else "wrong"
     print("GRAPH", number, row["grade"], grade, "services", len(row["services"]))
     assert grade != "wrong"
+    callers = {arg["caller"]["function"] for arg in row.get("arguments", ())}
+    if callers:
+        found = set()
+        for caller in sorted(callers):
+            trace = flows.trace(links, caller, "from")
+            hosts = {item["host"] for item in trace.get("addresses", ()) if item["host"]
+                     and item.get("caller", {}).get("function") == caller
+                     and (item["file"], item["line"], item["column"]) == (site["file"], site["line"], site["column"])}
+            assert hosts == {arg["host"] for arg in row["arguments"]
+                             if arg["caller"]["function"] == caller and arg.get("host")}
+            found.update(hosts)
+        print("CALLERS", number, len(callers), "hosts", len(found), "exact", found == set(expected))
+        assert found <= set(expected)
     if evidence(case, matches, flow_literal(manifest, site))[1] == "exact":
         assert grade == "exact"
     if case["basis"] == "literal":

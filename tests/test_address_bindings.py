@@ -233,3 +233,33 @@ def test_an_exclusive_call_cannot_pick_another_profiles_address(links):
             edge["profile"] = "live"
     assert [row["host"] for row in reached(links, "checkout")] == ["api.telegram.org"]
     assert reached(links, "checkout", "test") == []
+
+
+@pytest.mark.parametrize("file,source", [
+    ("client.ts", """function make(path: string, region: string) {
+    return `https://${region}.shop.example/${path}`;
+}
+function us() { return make("orders", "us"); }
+function eu() { return make("orders", "eu"); }
+"""),
+    ("client.py", """def make(path, region):
+    return f"https://{region}.shop.example/{path}"
+def us():
+    return make("orders", "us")
+def eu():
+    return make("orders", "eu")
+"""),
+])
+def test_lexically_bound_parameter_requires_no_index(tmp_path, file, source):
+    from test_address_sites import discover
+    from test_codebase_map_container_runner import manifest_of
+
+    _, manifest = manifest_of(tmp_path, {file: source})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    for region in ("eu", "us"):
+        row, = flows.trace(links, f"{file}::{region}", "from")["addresses"]
+        assert row["host"] == f"{region}.shop.example"
+        assert row["parameter"]["name"] == "region"
+    assert flows.trace(links, f"{file}::make", "from")["addresses"][0]["host"] is None

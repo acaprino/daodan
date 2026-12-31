@@ -237,6 +237,9 @@ caller to keep its own argument and the corresponding profile, service and key. 
 URL passed to an indexed HTTP client. Reject an unrelated service, same-name example, private
 environment, reassigned parameter and untraversed calls. Keep the existing edges unchanged.
 Repeat `sites=test_flow_addresses,test_replacement_coverage` for the 20 real and 23 synthetic sites.
+For each real site with caller arguments, compare the union of hosts obtained by tracing its
+actual callers with the complete labelled set. A subset stays incomplete. Reject any extra
+host and require each caller to retain its own evidence. Report the unconditional score separately.
 
 ## Dynamic candidates
 
