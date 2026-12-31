@@ -192,6 +192,11 @@ Inside a text, a part of a password or a second address can read as a host. Befo
 addresses with the old code and the new one: what the old one withheld stays withheld. Then count the hosts that real
 projects gain and lose, and repeat `sites=unit:test_address_sites` and `sites=test_flow_addresses,test_replacement_coverage`.
 
+Time the pattern too. Where it can read one part in two ways, each part doubles the time, and a line with a few dozen
+tags (`https://shop.<b>.<b>.<b>…`) never ends. `test_the_time_to_read_grows_with_the_length_of_a_text_and_of_a_list`
+holds such a line. After any change to `address_sites.py`, the addresses of a project already analysed are read again,
+because the reader digest covers the file.
+
 **Example.** Two functions pass different hosts to one payment helper. A trace that starts at
 the helper cannot choose a caller. A selected profile can also remove one of those calls.
 

@@ -30,13 +30,11 @@ ADDRESS = re.compile(rf"""
     (?P<address>(?:{SCHEME} | %[sv])?
      ://(?:(?![\]),;|'(]{{1,3}} {SCHEME} ://)               # a list without blanks: `https://a.example,https://b.example`
            (?:[^\s"<>`\\]
-              | (?<!:)<(?!(?i:br)>)[\w .-]+> | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<br>` and `:<port>` close
+              | (?<!:)<[\w .-]+>(?=[.:/]) | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<li>` and `:<port>` close
+              | (?<=[.-])<(?!(?i:br)>)[\w .-]+>(?![\w.:/@])   # `https://api.<your-domain>`: a part can be the last
               | \\(?![nrt"'`])))*                         # any other escape stays: `address_links._host` refuses it
      (?<![.,;:!?')]))                                     # the punctuation of the sentence is not the address's
 """, re.VERBOSE)
-# The name of a setting in a text (`SHOP_SECRET=…`, `hooks[secret] = …`), and the end of a line, which can be an escape.
-SETTING = re.compile(r"(?<![^\s;,&=])([^\s;,&=]+)\s*=")
-LINE_END = re.compile(r"[\r\n]|\\[rn]")
 # A host and its port: up to five digits, or a value filled in later (`${}`, `{port}`, `${server.port}`, `%d`, `*`). A
 # driver lists more after a comma: `db1.example.org:27017,db2.example.org:27017`.
 AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:[\\$]*\{(?:\$\{\}|[\w.:-]*)\}|%[a-z]|\*)*(?:,[^:,]*:\d{1,5})*)?")
@@ -44,8 +42,8 @@ AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:[\\$]*\{(?:\$\{\}|[\w
 SIDE_BY_SIDE = {"chained_string", "concatenated_string"}
 OPERATIONS = {"additive_expression", "binary", "binary_expression", "binary_operator"}
 JOINS = {"+", ".", "<>", "additive_operator"}
-# Where a user name and a password end, in the strings joined after them: at their `@`, or where `ADDRESS` or a host closes.
-USER_END = re.compile(rb"""[@/?#\s"<>`]|\\[nrt"'`]""")
+# What can stand between the `=` of a setting and its value. The letters are those of a written `\n`, `\r` or `\t`.
+BLANKS = " \t\r\n\"'`\\nrt"
 NO_READER = "no address reader for the format"
 LEFT_OUT = {"file_unreadable": "could not be read", "file_too_large": "too large to read",
             "file_name_not_utf8": "not named in UTF-8"}
@@ -57,9 +55,10 @@ def path(manifest: Path) -> Path:
 
 
 def _reader_digest() -> str:
-    # A cached gap can become obsolete even when no file in the snapshot changed.
-    return _digest(["authority-v5", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
-                    secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES, address_settings.VERSION, STACK_SOURCES])
+    # A cached gap can become obsolete even when no file in the snapshot changed. This file stands for its own version.
+    return _digest([Path(__file__).read_text(encoding="utf-8"), entries.QUERIES["grammars"], entries.QUERIES["strings"],
+                    semantic_store.RESOLVER_VERSION, secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES,
+                    address_settings.VERSION, STACK_SOURCES])
 
 
 def for_inventory(manifest: Path, digest: str) -> dict:
@@ -99,19 +98,26 @@ def _joins(node) -> bool:
             or node.named_child_count == 1 and node.child(0).type == "(")
 
 
-def _strings(query, root, source: bytes):
+def _strings(grammar: str, query, root, source: bytes):
     """Every string with a `://`, its text, its holes and the `@` that follows it in the strings joined to it.
 
     Captures are grouped by their immediate string. A nested literal belongs only to itself.
     """
     from tree_sitter import QueryCursor
 
+    if b"://" not in source:  # most files: nothing to look for in their tree
+        return
     captures = QueryCursor(query).captures(root)
     pieces = defaultdict(set)
     for kind in ("text", "fragment", "hole"):
         for node in captures.get(kind, ()):
             pieces[node.parent].add(node)
-    holes = set(captures.get("hole", ())) - set(captures.get("fragment", ()))
+    fragments = set(captures.get("fragment", ()))
+    holes = set(captures.get("hole", ())) - fragments
+    # Most queries leave the escapes out, and one can close an address.
+    for node in _treesitter.nodes_of_types(grammar, root, ("escape_sequence",)):
+        if node.parent not in fragments:
+            pieces[node.parent].add(node)
     # Dart has delimiter tokens and substitutions but no content nodes. Only text between those
     # tokens can contribute the scheme. Adjacent literals are distinct pairs of delimiters.
     delimited = set(captures.get("delimited", ()))
@@ -120,11 +126,15 @@ def _strings(query, root, source: bytes):
     def text(string) -> bytes:
         """What the source writes in a string, without its holes."""
         if string in delimited:
-            return b"".join(source[a.end_byte:b.start_byte] for a, b in pairwise(string.children))
+            return b"".join(source[a.end_byte:b.start_byte]
+                            for a, b in pairwise(n for n in string.children if n.type != "escape_sequence"))
         return b"".join(source[n.start_byte:n.end_byte] for n in sorted(pieces[string] - holes, key=lambda n: n.start_byte))
 
     def joined(string) -> str:
         """The `@` of `"postgresql://admin:" + os.environ["KEY"] + "@db.example.org"`: it closes a user name or a password."""
+        # The address can end in its own string: `"https://shop.example.org\n"`.
+        if not ADDRESS.fullmatch(f"a://{text(string).decode('utf-8').rpartition('://')[2]}@a"):
+            return ""
         first = bisect_left(literals, string.end_byte, key=lambda n: n.start_byte)
         # shortcut: 20 strings after it at most, or a chain of thousands takes minutes. More for a password cut in more
         for literal in literals[first:first + 20]:
@@ -134,8 +144,12 @@ def _strings(query, root, source: bytes):
             # Swift's grammar reads `"https://a" + key("KEY")` as a call of `"https://a" + key`.
             if not (node and (_joins(node) or node.type == "call_expression" and _joins(node.child(0)))):
                 break
-            if operand and (end := USER_END.search(text(literal))):  # the text of `"KEY"` is not the address's
-                return "@" if end[0] == b"@" else ""
+            if operand:  # the text of `"KEY"` is not the address's
+                user, at, _ = text(literal).decode("utf-8").partition("@")
+                if {*"/?#"} & {*user} or not ADDRESS.fullmatch(f"a://a{user}a"):  # the host or the address ends before
+                    return ""
+                if at:
+                    return at
         return ""
 
     for string in sorted(delimited, key=lambda n: n.start_byte):
@@ -156,7 +170,7 @@ def _strings(query, root, source: bytes):
     for string in sorted(pieces, key=lambda n: n.start_byte):
         if string in delimited:
             continue
-        parts = sorted(pieces[string], key=lambda n: n.start_byte)
+        parts = sorted((n for n in pieces[string] if n.type != "escape_sequence"), key=lambda n: n.start_byte)
         if not any(b"://" in source[n.start_byte:n.end_byte] for n in parts if n not in holes):
             continue
         if string in segmented:
@@ -177,7 +191,8 @@ def _strings(query, root, source: bytes):
 
 
 def _names_credential(text: str) -> bool:
-    return any(secret_mask.named_credential(name, "x") for name in SETTING.findall(text))
+    """Whether the name of a credential stands before a `=`: `a=1;SHOP_SECRET=…`, `hooks[secret] = …`."""
+    return any(secret_mask.named_credential(name, "x") for name in text.split("=")[:-1])
 
 
 def addresses(raw: str, holes: list):
@@ -191,7 +206,10 @@ def addresses(raw: str, holes: list):
     credential = False
     for found in ADDRESS.finditer(raw):
         address, start = found["address"], found.start("address")
-        *lines, before = LINE_END.split(raw[at:start])
+        text = raw[at:start].replace("\\n", "\n")
+        name, equals, value = text.rpartition("=")
+        # The value of a setting can start on the line below its name: `webhook_secret =\n  https://…`.
+        *lines, before = (text if value.strip(BLANKS) else name + equals).split("\n")
         if known:
             first += raw.count(HOLE, at, start)
         at = start
@@ -213,8 +231,8 @@ def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
     late = "@" in rest[len(url.netloc):] and (":" in url.netloc or "." not in url.netloc)
     # An address in the path can have a user part of its own.
     nested = any("@" in part.partition("/")[0] for part in url.path.split("://")[1:])
-    # A string can end inside a password, which then reads as a port.
-    if late or nested or not AUTHORITY.fullmatch(authority) or _names_credential(pattern):
+    # A string can end inside a password, which then reads as a port, or before the value of `;password=`.
+    if late or nested or not AUTHORITY.fullmatch(authority) or _names_credential(pattern.rstrip("=")):
         return None, [], False
     before = scheme.count(HOLE)
     after = before + user.count(HOLE)
@@ -225,7 +243,7 @@ def _public_pattern(address: str, holes: list) -> tuple[str | None, list, bool]:
 def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Facts):
     seen = set()
     protected = None
-    for node, raw, holes, after in _strings(query, root, source):
+    for node, raw, holes, after in _strings(grammar, query, root, source):
         line, column = entries._at(node)
         end = node.end_point[0] + 1
         holder = facts.enclosing(file, line, column=column)

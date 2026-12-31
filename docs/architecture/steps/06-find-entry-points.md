@@ -52,7 +52,8 @@ on the same line of one function. At another site it remains evidence.
 
 **Example.** The guide of the shop writes `https://s3.<region>.example.org/bills`. The address goes on after `<region>`,
 which is a part to fill in, so the record keeps it whole and its host stays unresolved. The same holds for
-`https://api.<your-domain>`. In `https://shop.example.org<br>` the address ends before `<br>`.
+`https://api.<your-domain>`. In `https://shop.example.org<br>` the address ends before the tag, and so it does
+before `<li>`.
 
 **Example.** The shop sets an image URL in a Vue template and a different URL in its script. Both
 locations appear. The attribute has no enclosing function. Dart, Elixir, PHP, Ruby and Swift files
@@ -67,9 +68,15 @@ If the user name is computed, the public pattern stays available but
 The last string begins with `@`, so what comes before it is a user name and a password. The record keeps the location
 and `postgresql://` alone.
 
-The reader looks for that `@` in the strings joined after the address, side by side or by an operator (`+`, `.`, `<>`),
-inside parentheses too. It stops at the first `/`, `?` or `#`, where an address inside a text ends, and after 20
-strings. In any string it also keeps the location and withholds the pattern of an address that can hold a part of a
+The reader looks for that `@` in the first 20 strings joined after the address, side by side or by an operator (`+`,
+`.`, `<>`), inside parentheses too. It stops where an address inside a text ends, and at the first `/`, `?` or `#`. It
+does not look for an `@` after that.
+
+**Example.** The shop prints `"SHOP_URL=https://shop.example.org\n" + "SHOP_MAIL=ann@example.org"`. The address ends
+with its line, so the record keeps it. With a comma in place of `\n`, nothing says that the address has ended. The
+reader takes `shop.example.org` for a user name and the record keeps `https://` alone.
+
+In any string the reader also keeps the location and withholds the pattern of an address that can hold a part of a
 password or a token:
 
 | The address | Example |
@@ -77,7 +84,8 @@ password or a token:
 | Has something other than a port after the colon of its host. A port has at most five digits or a value filled in later (`${}`, `{port}`, `%d`, `*`) | `postgresql://admin:canary` |
 | Has an `@` after a `/`, a `?` or a `#`, unless a host with a dot and no port comes first, as in `https://cdn.example.org/npm/cart@2.1/cart.js` | `redis://admin:7?canary@db.example.org` |
 | Has in its path a second address with a user of its own | `https://proxy.example.org/redis://:canary@db.example.org` |
-| Comes after the name of a credential and `=` on the same line of the string, or has them in its path. A list is withheld whole | `WEBHOOK_SECRET=https://hooks.example.org/canary,https://pay.example.org` |
+| Comes after the name of a credential and `=` on the same line of the string. A list on that line is withheld whole. The value can also start on the line below | `WEBHOOK_SECRET=https://hooks.example.org/canary,https://pay.example.org` |
+| Has before its query the name of a credential, `=` and a value | `https://hooks.example.org/token=canary` |
 
 Some forms still [get through](../services/secrets-and-masking.md#known-secret-holes), a user name alone among them.
 
@@ -86,11 +94,12 @@ its handler remain available. The address record reports `address_record_too_lar
 list. If the limit increases, Daodan reads the candidates again.
 
 **Example.** After a Daodan update, the resolver that linked a variable to its declaration has changed.
-Daodan asks for a fresh snapshot before reusing those links. Routes remain available.
+Daodan asks for a fresh snapshot before reusing those links. Routes remain available. If the update changed the
+address reader alone, Daodan reads the same files again and replaces the old record.
 
 The local record is `address-sites.json` beside the manifest. Its receipt, inventory digest, snapshot stamp
-and reader digest must still match on reuse. The reader digest covers the grammar mapping, string queries,
-settings reader version, resolver version, secret mask schema and record size limit (64 MiB).
+and reader digest must still match on reuse. The reader digest covers the reader's own code, the grammar mapping,
+string queries, settings reader version, resolver version, secret mask schema and record size limit (64 MiB).
 The `address_sites` product exposes only the candidate and gap counts.
 Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points),
 one gap for each cause.

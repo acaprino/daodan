@@ -87,7 +87,7 @@ def collect(manifest, facts, references):
                 tree = facts.tree(file)
                 if isinstance(tree, flows.Tree) and (query := entries._query(tree.grammar, "strings")):
                     nodes = {(*entries._at(node), nth): (address, inside)
-                             for node, raw, holes, after in address_sites._strings(query, tree.root, tree.source)
+                             for node, raw, holes, after in address_sites._strings(tree.grammar, query, tree.root, tree.source)
                              for nth, (address, inside, _) in enumerate(address_sites.addresses(raw + after, holes))}
             found = nodes.get((site["line"], site["column"], site.get("nth", 0)))
             if found and (proof := _inference(bindings, tree, *found)):
