@@ -226,6 +226,18 @@ gaps. Without SCIP the graph returned five literal and eleven inferred exact des
 and four unresolved cases (7, 8, 9 and 13). Scanner `1.27.6-daodan.34` matched all 23 sites and all three
 digests (Atuin 9, Healthchecks 19, Caprine 0). This run measured neither network activity nor peak memory.
 
+### Configuration and callers in Step 8
+
+**Example.** Checkout and refund pass different hosts to one helper. Checkout's trace must never
+show the refund host. A deployment profile can declare the checkout host for the service that
+builds the checkout code. The graph must keep the declaration separate from a connection.
+
+Run `sites=unit:test_address_bindings` with recorded index and deployment facts. Require each
+caller to keep its own argument and the corresponding profile, service and key. Include a whole
+URL passed to an indexed HTTP client. Reject an unrelated service, same-name example, private
+environment, reassigned parameter and untraversed calls. Keep the existing edges unchanged.
+Repeat `sites=test_flow_addresses,test_replacement_coverage` for the 20 real and 23 synthetic sites.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

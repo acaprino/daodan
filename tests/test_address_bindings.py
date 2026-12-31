@@ -1,0 +1,139 @@
+"""Step 8 uses the indexed read, the declaration and only the arguments of reached calls."""
+import json
+
+import pytest
+
+from daodan.core import address_sites, flows, premap
+from daodan.core.premap import compose
+from test_codebase_map_memory_stores import DEFINITION, READ, PY_PREFIX, _write_indexed_project
+from test_codebase_map_protocol_stores import LexicalConfigAndEnvConstantUrlTests as HTTP
+
+
+SOURCE = """import os
+import requests
+def endpoint(host):
+    return f"https://{host}/orders"
+def checkout():
+    name = os.getenv("PAY_HOST")
+    return endpoint(name)
+def refund():
+    return endpoint("refund.example")
+def status():
+    url = os.getenv("PAY_URL")
+    return requests.get(url)
+def unknown(value):
+    return endpoint(value)
+"""
+FILE = "shop/web.py"
+OCCURRENCES = [
+    (3, "endpoint", 1, "`shop.web`/endpoint().", DEFINITION),
+    (3, "host", 1, "`shop.web`/endpoint().(host)", DEFINITION),
+    (4, "host", 1, "`shop.web`/endpoint().(host)", READ),
+    (5, "checkout", 1, "`shop.web`/checkout().", DEFINITION),
+    (6, "name", 1, "`shop.web`/checkout().name.", DEFINITION),
+    (6, "getenv", 1, HTTP.OS_GETENV, READ),
+    (7, "endpoint", 1, "`shop.web`/endpoint().", READ),
+    (7, "name", 1, "`shop.web`/checkout().name.", READ),
+    (8, "refund", 1, "`shop.web`/refund().", DEFINITION),
+    (9, "endpoint", 1, "`shop.web`/endpoint().", READ),
+    (10, "status", 1, "`shop.web`/status().", DEFINITION),
+    (11, "url", 1, "`shop.web`/status().url.", DEFINITION),
+    (11, "getenv", 1, HTTP.OS_GETENV, READ),
+    (12, "get", 1, HTTP.REQ_GET, READ),
+    (12, "url", 1, "`shop.web`/status().url.", READ),
+    (13, "unknown", 1, "`shop.web`/unknown().", DEFINITION),
+    (13, "value", 1, "`shop.web`/unknown().(value)", DEFINITION),
+    (14, "endpoint", 1, "`shop.web`/endpoint().", READ),
+    (14, "value", 1, "`shop.web`/unknown().(value)", READ),
+]
+
+
+def project(tmp_path, source=SOURCE):
+    files = {FILE: source, ".env.example": "PAY_URL=https://sample.example",
+             ".env": "PAY_HOST=private-canary.example"}
+    starts, profiles = [], []
+    for profile, host in (("live", "api.telegram.org"), ("test", "sandbox.example")):
+        path = f"compose.{profile}.yaml"
+        env = {"PAY_HOST": host, "PAY_URL": f"https://{host}/secret-path?private"}
+        files[path] = f"""services:
+  front:
+    build: ./shop
+    environment:
+      PAY_HOST: {host}
+      PAY_URL: {env['PAY_URL']}
+  unrelated:
+    environment:
+      PAY_HOST: wrong.example
+"""
+        services = {"front": {"build": {"context": "shop"}, "environment": env},
+                    "unrelated": {"environment": {"PAY_HOST": "wrong.example"}}}
+        profiles.append(compose._profile_fact(path, profile, services))
+        starts.append(compose._build_start(path, "", "front", services["front"], services, ""))
+    manifest = _write_indexed_project(tmp_path, "python", files, {FILE: OCCURRENCES}, PY_PREFIX)
+    record = premap.load_record(manifest)
+    record.update(starts=starts, profiles=profiles)
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    address_sites.write(manifest, record["binding"]["inventory_digest"])
+    return manifest
+
+
+@pytest.fixture
+def links(tmp_path, monkeypatch):
+    monkeypatch.setenv("PAY_HOST", "process-canary.example")
+    return flows.cached_links(project(tmp_path), [])
+
+
+def reached(links, function, profile=None, **options):
+    return flows.trace(links, f"{FILE}::{function}", "from", profile=profile, **options).get("addresses", [])
+
+
+def test_profile_and_argument_follow_only_the_selected_caller(links):
+    checkout, = reached(links, "checkout", "live")
+    assert checkout["function"] == f"{FILE}::endpoint" and checkout["line"] == 4
+    assert (checkout["host"], checkout["grade"], checkout["services"]) == ("api.telegram.org", "inferred", ["telegram"])
+    assert checkout["caller"] == {"function": f"{FILE}::checkout", "file": FILE, "line": 7, "column": 11}
+    assert checkout["configuration"] == {"key": "PAY_HOST", "file": FILE, "line": 6}
+    assert checkout["source"] == {"profile": "live", "unit": "front", "file": "compose.live.yaml", "line": 5}
+    assert reached(links, "checkout", "test")[0]["host"] == "sandbox.example"
+    assert reached(links, "checkout", "absent")[0]["host"] is None
+    both = reached(links, "checkout")
+    assert {row["source"]["profile"] for row in both} == {"test", "live"}
+    assert "refund.example" not in json.dumps(both)
+    assert reached(links, "checkout", max_edges=0) == []
+
+
+def test_the_helper_alone_and_other_callers_never_inherit_checkout(links):
+    refund, = reached(links, "refund")
+    assert refund["host"] == "refund.example" and "configuration" not in refund
+    for name in ("endpoint", "unknown"):
+        row, = reached(links, name)
+        assert row["host"] is None and row["grade"] == "unresolved" and "configuration" not in row
+    assert "canary" not in json.dumps(links["addresses"])
+    assert "secret-path" not in json.dumps(links["addresses"])
+
+
+def test_an_indexed_client_receives_a_whole_url_without_a_source_literal(links):
+    row, = reached(links, "status", "live")
+    assert (row["function"], row["line"], row["host"]) == (f"{FILE}::status", 12, "api.telegram.org")
+    assert row["configuration"] == {"key": "PAY_URL", "file": FILE, "line": 11}
+    assert row["source"] == {"profile": "live", "unit": "front", "file": "compose.live.yaml", "line": 6}
+    assert "sample.example" not in json.dumps(row)
+
+
+def test_removing_the_build_binding_invalidates_cached_sources(tmp_path):
+    manifest = project(tmp_path)
+    before = flows.cached_links(manifest, [])
+    assert reached(before, "status", "test")[0]["host"] == "sandbox.example"
+    record = premap.load_record(manifest)
+    record["starts"] = []
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    after = flows.cached_links(manifest, [])
+    assert after["edges"] == before["edges"]
+    row, = reached(after, "status", "test")
+    assert row["host"] is None and row["configuration"]["key"] == "PAY_URL"
+
+
+def test_reassigned_parameter_has_no_caller_evidence(tmp_path):
+    manifest = project(tmp_path, SOURCE.replace("    return f", "    host = transform(host); return f"))
+    row, = reached(flows.cached_links(manifest, []), "refund")
+    assert "caller" not in row and row["host"] is None
