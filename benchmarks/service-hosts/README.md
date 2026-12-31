@@ -442,7 +442,9 @@ The other seven files were outside this replay. No project ran.
 
 The [separate Step 8 protocol](blind30.md) gives equal weight to each new project and
 reports direct caller pairs separately. Its [labels](blind30.json) are independent of
-the earlier twelve files.
+the earlier twelve files. The [first measurement](blind30.md#results-on-31-december-2026)
+matched all criteria in 29 of 30 projects. A Python `os.environ` subscript lost its
+key. All 12 positive caller pairs matched. This sample is now reserved for regression tests.
 
 ## Dynamic candidates
 
