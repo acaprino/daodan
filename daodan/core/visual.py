@@ -734,6 +734,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         else:
             steps = [step_row(edge) for edge in flow["edges"]]
             flow_nodes = sorted({ref(node) for node in flow["nodes"]})
+        visible = set(flow_nodes)
+        addresses = [row for row in flow.get("addresses", ()) if "symbol:" + row["function"] in visible]
         divs = profile_flows.divergences(steps) if variants else []
         # A rule classifies the entry. Each step retains its own independent evidence and generators.
         source = entry.get("source")
@@ -762,6 +764,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     **card_meta,
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
+                    **({"addresses": addresses} if addresses else {}),
                     **({"variants": variants} if variants else {}),
                     **({"divergences": divs} if divs else {}),
                     "gaps": flow_evidence.trace_gaps(flow)})

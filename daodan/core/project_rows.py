@@ -31,7 +31,7 @@ DESCRIPTIVE = ("gaps", "languages", "technologies", "libraries", "resolved_libra
                "surface", "ui_kind", "technology", "root")
 SOURCES = ("generators",)  # kept with the attributes; `field_provenance` is the row's `sources` (`_field_sources`)
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
-FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", *SOURCES)
+FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", "addresses", *SOURCES)
 PROOFS = ("grades", "observed", "handler_confidence")
 STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition", *PROOFS)
 RELATION_ATTRS = (*PROOFS, "counts", "link_type", "key", "origin", *SOURCES, "conflict", "profile_site", "condition",
@@ -974,7 +974,7 @@ def to_envelope(db) -> dict:
             **({"succession": succession} if succession else {}),
             "gaps": flow_gaps.get(oid, []),
         }
-        for extra in ("site", "column", "event", "shape"):
+        for extra in ("site", "column", "event", "shape", "addresses"):
             if extra in attrs:
                 flow_dict[extra] = attrs[extra]
         flow_dict.update(_sources(row))

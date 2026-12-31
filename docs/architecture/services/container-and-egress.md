@@ -436,11 +436,21 @@ stops at that line. Nothing reached the proxy: the App asks nothing, and no gap 
 
 #### Wire protocol
 
+**Example.** A proxy opens two transports to the same host and declines another request. The container
+result keeps two contacts. An approval alone supplies none. A separate image build identifies the phase
+as `build`, while a proxy shared across phases leaves it unknown.
+
+The proxy writes a contact only after opening the upstream socket. The container applies private output
+filtering and keeps only host, numeric port and phase in `contacts`. It keeps coverage issues separately
+in `contact_gaps`. These records do not identify a source line or prove an application request succeeded.
+
 | Channel | Format | Helper |
 |---|---|---|
 | Startup, on stdout | `ready <dns> <http> <tls> <tunnel>`, the four ports it took | |
 | Refusal | `@@daodan-refused {"host": "...", "port": "..."}`, both empty where the client named no host and port number: what it wrote in their place can be a credential | `parse_events(log, MARK_REFUSED)`, which drops a row without a host |
 | Unreachable open host | `@@daodan-unreached {"host": "...", "port": "..."}` | `parse_events(log, MARK_UNREACHED)` |
+| Established transport | `@@daodan-allowed {"host": "...", "port": "..."}` for each connection | `parse_events(log, MARK_ALLOWED)` preserves repetitions |
+| Contact budget exhausted | `@@daodan-contact-limit` once | `egress.contacts` reports a gap independently of decisions |
 | Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
 | Client left while held | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
 | Connection limit reached | `@@daodan-full` | `count_full(log)` |

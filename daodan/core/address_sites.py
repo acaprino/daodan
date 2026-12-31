@@ -21,7 +21,7 @@ def path(manifest: Path) -> Path:
 
 def _reader_digest() -> str:
     # A cached gap can become obsolete even when no file in the snapshot changed.
-    return _digest([entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
+    return _digest(["authority-v3", entries.QUERIES["grammars"], entries.QUERIES["strings"], semantic_store.RESOLVER_VERSION,
                     secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES])
 
 
@@ -76,20 +76,21 @@ def _strings(query, root, source: bytes):
         yield string, b"".join(chunks).decode("utf-8"), missing
 
 
-def _public_pattern(pattern: str, holes: list) -> tuple[str | None, list]:
+def _public_pattern(pattern: str, holes: list) -> tuple[str | None, list, bool]:
     """Keep placeholders and their locations together when cutting private components."""
     try:
         url = urlsplit(pattern)
     except ValueError:
-        return None, []
+        return None, [], False
     user, _, authority = url.netloc.rpartition("@")
     if any(c in pattern for c in "@?#"):
         if "@" in url.path or holes and pattern.count(HOLE) != len(holes):
-            return None, []
+            return None, [], False
         pattern = url._replace(netloc=authority, query="", fragment="").geturl()
         start = user.count(HOLE)
         holes = holes[start:start + pattern.count(HOLE)]
-    return (None, []) if secret_mask.named_credential("", pattern) else (pattern, holes)
+    # A placeholder removed before @ could supply an authority delimiter. Keep only that fact.
+    return (None, [], False) if secret_mask.named_credential("", pattern) else (pattern, holes, HOLE in user)
 
 
 def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Facts):
@@ -111,8 +112,9 @@ def _sites(file: str, grammar: str, source: bytes, root, query, facts: flows.Fac
             masked = secret_mask.mask_prompt(text, file)
             protected = {i for i, (a, b) in enumerate(zip(text.split("\n"), masked.split("\n")), 1) if a != b}
         hidden = any(i in protected for i in range(line, end + 1))
-        pattern, public = (None, []) if hidden else _public_pattern(raw, holes)
+        pattern, public, computed_user = (None, [], False) if hidden else _public_pattern(raw, holes)
         yield {"file": file, "line": line, "column": column, "end_line": end, "function": function,
+               **({"computed_user": True} if computed_user else {}),
                "pattern": pattern, "parts": [_names(h, grammar, source, facts, file) for h in public]}
 
 

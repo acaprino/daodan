@@ -61,6 +61,8 @@ ANSWER_DIR = "/tmp/daodan-answers"
 ASK_ENV = "DAODAN_ASK"
 
 MARK_REFUSED = "@@daodan-refused "
+MARK_ALLOWED = "@@daodan-allowed "
+MARK_CONTACT_LIMIT = "@@daodan-contact-limit"
 MARK_UNREACHED = "@@daodan-unreached "
 MARK_ASKED = "@@daodan-asked "
 MARK_GONE = "@@daodan-gone "
@@ -399,7 +401,7 @@ def write_answer_tar(
 
 
 def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
-    """Extract deduplicated `{host, port}` events prefixed by `mark` (`MARK_REFUSED`, `MARK_UNREACHED`, `MARK_ASKED`, `MARK_GONE`)."""
+    """Keep every established contact. Policy decisions remain deduplicated."""
     found: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for line in log.splitlines():
@@ -411,7 +413,7 @@ def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
         except (ValueError, KeyError, TypeError):
             continue
         if isinstance(host, str) and isinstance(port, str) and host:
-            if (host.lower(), port) not in seen:
+            if mark == MARK_ALLOWED or (host.lower(), port) not in seen:
                 seen.add((host.lower(), port))
                 found.append({"host": host.lower(), "port": port})
     return found
@@ -594,6 +596,7 @@ class EgressProxy:
         self._held = 0  # the connections that wait for a person's answer
         self._said: set[tuple[str, str, str]] = set()  # the events written, each once
         self._closed = 0  # the connections closed for want of room, as written
+        self._contacts = 0
         self._listeners: tuple[socket.socket, ...] | None = None
         self._stopping = threading.Event()
         self._thread: threading.Thread | None = None
@@ -613,6 +616,16 @@ class EgressProxy:
                 return
             self._said.add(event)
         self._emit(mark + json.dumps({"host": event[1], "port": event[2]}))
+
+    def _connected(self, host: str, port: int) -> None:
+        # A separate budget means even a busy service cannot suppress an approval request.
+        with self._state_lock:
+            self._contacts += 1
+            number = self._contacts
+        if number <= EVENTS:
+            self._emit(MARK_ALLOWED + json.dumps({"host": host, "port": str(port)}))
+        elif number == EVENTS + 1:
+            self._emit(MARK_CONTACT_LIMIT)
 
     def _emit_full(self) -> None:
         with self._state_lock:
@@ -791,6 +804,7 @@ class EgressProxy:
             self.refuse(client, host, str(HTTP_PORT))
             return
         try:
+            self._connected(host, HTTP_PORT)
             upstream.settimeout(300)
             upstream.sendall(request)
             while True:
@@ -830,6 +844,7 @@ class EgressProxy:
             self.refuse(client, host, str(port), answers.refused)
             return
         try:
+            self._connected(canonical, port)
             client.settimeout(None)
             if answers.opened:
                 client.sendall(answers.opened)

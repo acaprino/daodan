@@ -147,6 +147,60 @@ and [profile configuration](../../daodan/core/profile_flows.py). The [seven conf
 cases](#what-does-the-configuration-value-add) used hand-selected keys and profiles. They do
 not measure whether the graph can select the right setting for a caller automatically.
 
+### Can step 5 resolve the four remaining sites?
+
+On request use `gh workflow run windows-containers.yml --ref develop -f tests=benchmarks/service-hosts/indexed.py`.
+For one failure append `::test_indexed[9]` with the affected number. Use the same single
+public file, snapshot, candidate and scorer before and after the real Kiri indexer.
+Indexing runs in isolation without a project launch or an AI task. Compare 7, 8, 9 and 13
+only. Require a fresh index and a usable edge view, otherwise report that case as
+unmeasured. Count an exact host set as a gain and reject any new wrong answer, including
+a single answer for a two-host reference. Count abstentions separately. An indexed
+binding alone cannot demonstrate contact or enumerate all arguments at call sites.
+For each gain, verify the previously unresolved graph row with the same index. Require
+the exact host and the annotated declaration at its original file and line.
+
+**Results on 30 December 2026.** The [first run](https://github.com/acaprino/daodan/actions/runs/52855025395)
+at `b5cc90dd4` produced fresh JavaScript and TypeScript indexes for 7 and 8. Both remained
+unanswered. Python preparation needed permission to fetch the interpreter. The
+[Python cases only](https://github.com/acaprino/daodan/actions/runs/52855928699) at `be3210633`
+used the analysis-scoped answer for each requested public host. Both indexes were fresh.
+Case 9 remained unanswered. Case 13 gained the exact host through the binding at line 60
+used at line 308. All four edge views reported lower-bound coverage. Each input is one file.
+No evidence about the execution of the project follows from the downloads or the index.
+The [graph check on the gain](https://github.com/acaprino/daodan/actions/runs/52856615070)
+at `8b89afacc` confirmed an inferred host and the exact declaration for case 13. Together
+with the 16 unindexed matches this gives 17 exact sets using the index only on the four
+unresolved cases. A full indexed pass over the 20 projects was not part of this comparison.
+
+### Does the flow graph retain the evidence?
+
+Measure `sites=test_flow_addresses` on all 20 pinned files with no index. Use the exact
+file, line and column of the unique I1 candidate. Reject every wrong host or lost literal,
+report unanswered cases separately and compare against the isolated reader's 16 exact
+sets. For `sites=test_replacement_coverage` compare literal Telegram mentions by file and
+line with all 23 synthetic references. Keep the existing scanner unless all 23 are present
+without extras, the real digests hold and the memory comparison is complete.
+
+**Results on 30 December 2026.** The [first graph reading](https://github.com/acaprino/daodan/actions/runs/52855842599)
+at `0716f611a` retained all 20 coordinates. It recovered nine exact sets, with seven known
+bindings blocked by unrelated path variables. The [first synthetic comparison](https://github.com/acaprino/daodan/actions/runs/52855846277)
+mistook a computed user name for a literal address after redaction. The
+[targeted replay](https://github.com/acaprino/daodan/actions/runs/52856210699) at `7bb7003d3`
+covered only the seven misses (4, 5, 10, 11, 12, 14 and 15) and the synthetic comparison.
+Multiple affected selectors can share one run, e.g. `-f 'sites=test_flow_addresses[4],test_flow_addresses[5]'`.
+
+| Static graph evidence across the two runs | Cases | Exact sets |
+|---|---|---:|
+| Literal | 16–20 | 5 |
+| Inferred from declarations | 1–6, 10–12, 14–15 | 11 |
+| Unresolved | 7, 8, 9, 13 | 0 |
+
+No wrong answers. The candidate reader alone matched 12 of 23 synthetic references
+without extras. Missing are five configuration sites (JSON, YAML and dotenv) and six
+source sites (Dart, Elixir, PHP, Ruby, Swift and Vue). Keep Step 3 and the historical
+[scanner baselines](#results-on-30-december-2026). This comparison did not measure Node memory.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

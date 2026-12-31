@@ -27,7 +27,7 @@ caller (command line, MCP server, App)
      4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json,
 │                                                      runnable-box.json, compose-services-box.json
      5 link_calls          container                 engine-edges.sqlite
-     6 find_entry_points   container                 entry-points.json
+     6 find_entry_points   container                 entry-points.json, address-sites.json
      7 run_and_observe     container, unless off     commands-box.json, observed edges
      8 assemble_graph      host                      module edges, static links, gaps, graph.ready
      9 check_dependencies  host                      security.json
@@ -53,12 +53,12 @@ Which sources and analyzers run inside a step is decided by the routers and the 
 |---|---|---|---|---|
 | 1 | `list_files` | [01 · File inventory](steps/01-list-files.md) | The list of files | No |
 | 2 | `read_code` | [02 · Code reader](steps/02-read-code.md) | The content of each file | No |
-| 3 | `recognize_stack` | [03 · Stack recognition](steps/03-recognize-stack.md) | The stack | No |
+| 3 | `recognize_stack` | [03 · Stack recognition](steps/03-recognize-stack.md) | The stack, including the scanner's known service mentions | No |
 | 4 | `find_modules` | [04 · Module discovery](steps/04-find-modules.md) | The build model | In the container |
 | 5 | `link_calls` | [05 · Call resolution](steps/05-link-calls.md) | Where each call lands | In the container |
-| 6 | `find_entry_points` | [06 · Entry points](steps/06-find-entry-points.md) | Where a user or a request enters | In the container |
+| 6 | `find_entry_points` | [06 · Entry points](steps/06-find-entry-points.md) | Entry points and candidate addresses, including unknown services | In the container for framework tools only |
 | 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container unless disabled before the run |
-| 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | The union, and what is missing | No |
+| 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | Static links, address evidence by function and coverage gaps | No |
 | 9 | `check_dependencies` | [09 · Dependency security](steps/09-check-dependencies.md) | The dependency report and its coverage | No |
 
 The last column is the step's `EXECUTES` (`no` or `container`). No step runs anything of the project on the host.

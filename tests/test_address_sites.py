@@ -234,3 +234,126 @@ def test_unread_snapshot_and_edited_record_are_not_evidence(tmp_path):
     address_sites.path(manifest).write_text("{}", encoding="utf-8")
     assert not address_sites.for_inventory(manifest, record["inventory_digest"])
     assert discover(manifest) == record
+
+
+def test_address_links_keep_mentions_inferences_and_unknowns_apart(tmp_path):
+    from daodan.core import flows, mcp_service
+
+    _, manifest = manifest_of(tmp_path, {"pay.py": """
+host = "api.telegram.org"
+def pay():
+    return f"https://{host}/bill?private=canary"
+def cancel():
+    return "https://other.example/cancel"
+def user_input(host):
+    return f"https://{host}/orders"
+"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    paid, cancelled, unresolved = links["addresses"]
+    assert (paid["function"], paid["host"], paid["grade"], paid["services"]) == (
+        "pay.py::pay", "api.telegram.org", "inferred", ["telegram"])
+    assert (cancelled["host"], cancelled["grade"], cancelled["services"]) == ("other.example", "mentioned", [])
+    assert unresolved["host"] is None and unresolved["grade"] == "unresolved"
+    assert not unresolved["services"] and "canary" not in json.dumps(links["addresses"])
+    assert not any(e.get("observed") or e.get("type") == "usa" for e in links["edges"])
+    trace = flows.trace(links, "pay.py::pay", "from")
+    assert trace["addresses"] == [paid]
+    page = mcp_service.MapService._flow_page(trace, "from", "codice", 1, manifest)
+    assert page["addresses"] == [paid] and page["address_count"] == 1
+
+
+def test_address_links_reject_an_edited_receipt_or_untrusted_authority(tmp_path):
+    from daodan.core import address_sites, flows
+
+    _, manifest = manifest_of(tmp_path, {"api.py": """
+def redirect(settings):
+    return f"https://{settings.host}/x"
+def malformed():
+    return "https://a.example:bad/"
+def private():
+    return "jdbc:sqlserver://db;password=q7;"
+"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    assert len(links["addresses"]) == 3
+    assert all(row["host"] is None for row in links["addresses"])
+    assert "password" not in json.dumps(links["addresses"])
+    address_sites.path(manifest).write_text("{}", encoding="utf-8")
+    assert not flows.read_cached_links(manifest, [])
+    assert not flows.cached_links(manifest, []).get("addresses")
+
+
+def test_flow_addresses_reopen_in_the_app_without_creating_a_step(tmp_path):
+    from contextlib import closing
+    from daodan.core import app_view, project_file, project_rows
+    from test_codebase_map_project_rows import envelope
+
+    data = envelope()
+    rows = [{"function": "src/a.py::run", "file": "src/a.py", "line": 2, "column": 7,
+             "host": "other.example", "grade": "mentioned", "services": []}]
+    data["flows"][0]["addresses"] = rows
+    target = tmp_path / "saved.daodan"
+    project_file.create(target, name="shop", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(data), {}))
+    with closing(project_file.open_project(target)) as db:
+        restored = project_rows.to_envelope(db)
+    flow, = restored["flows"]
+    assert flow["addresses"] == rows
+    detail = app_view.flow(restored, flow["ref"])
+    assert detail["addresses"] == rows and len(detail["steps"]) == 2
+
+
+def test_only_the_authority_requires_proof(tmp_path):
+    from daodan.core import flows
+
+    _, manifest = manifest_of(tmp_path, {"shop.py": """
+host = "example.org"
+def view(item):
+    return f"https://{host}/{item.id}"
+def hidden(user):
+    return f"https://{user}@example.org/a"
+def altered(suffix):
+    return f"https://example.org{suffix}/a"
+def double():
+    return 'https://first.example'
+def double():
+    return 'https://second.example'
+"""})
+    premap.write(manifest)
+    discover(manifest)
+    links = flows.cached_links(manifest, [])
+    direct, private, suffix, first, second = links["addresses"]
+    assert direct["grade"] == "inferred" and direct["host"] == "example.org"
+    assert direct["declarations"] == [{"file": "shop.py", "line": 2}]
+    assert private["host"] is None and suffix["host"] is None
+    assert first["function"] is None and second["function"] is None
+
+
+def test_static_addresses_follow_only_the_function_of_the_bound_route(tmp_path):
+    from daodan.core import entry_points, flows, visual
+    from test_codebase_map_manifest_entries import noir_route
+
+    _, manifest = manifest_of(tmp_path, {"api.py": """def pay():
+    return 'https://cash.example/orders'
+def refund():
+    return 'https://bank.example/credits'
+"""})
+    premap.write(manifest)
+    # Keep the same source set as find_entry_points. A Noir-only run has a different cache key.
+    endpoints = [noir_route("/pay", "POST", "api.py", "pay", 1)]
+    entry_points.write(manifest, runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": endpoints}), "stderr": ""}
+        for _ in commands])
+    before = flows.cached_links(manifest, [])
+    assert before["entries"] and "addresses" not in before
+    discover(manifest)
+    after = flows.cached_links(manifest, [])
+    assert before["edges"] == after["edges"] and before["routes"] == after["routes"]
+    rows, _ = visual._flows(manifest, {}, {}, {}, [], lambda *args, **kwargs: None)
+    pay, = [item for item in rows if item["entry"] == "symbol:api.py::pay"]
+    assert [item["host"] for item in pay["addresses"]] == ["cash.example"]
+    assert not pay["steps"]

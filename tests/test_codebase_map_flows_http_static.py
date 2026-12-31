@@ -50,6 +50,22 @@ def arcs(links, caller):
     return [(edge["to"], edge["route"]) for edge in links["edges"] if edge.get("route") and edge["from"] == caller]
 
 
+def test_indexed_setting_preserves_only_the_configuration_key(tmp_path, monkeypatch):
+    from daodan.core import address_sites, premap
+    from test_codebase_map_memory_stores import PY_PREFIX, _write_indexed_project
+    from test_codebase_map_protocol_stores import LexicalConfigAndEnvConstantUrlTests as fixture
+
+    monkeypatch.setenv("BALANCES_ADDR", "private-canary.example")
+    manifest = _write_indexed_project(tmp_path, "python", fixture.SOURCES, fixture.OCCURRENCES, PY_PREFIX)
+    record = premap.load_record(manifest)
+    address_sites.write(manifest, record["binding"]["inventory_digest"])
+    links = flows.link_facts(manifest, [])
+    site, = links["addresses"]
+    assert site["grade"] == "unresolved" and site["host"] is None and not site["services"]
+    assert site["configuration"] == {"key": "BALANCES_ADDR", "file": "app/web.py", "line": 9}
+    assert "private-canary" not in json.dumps(links["addresses"])
+
+
 def gaps(links, symbol):
     return [gap for gap in links["gaps"] if gap["symbol"] == symbol]
 

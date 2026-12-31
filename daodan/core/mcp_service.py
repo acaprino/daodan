@@ -1064,6 +1064,9 @@ class MapService:
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
         flow["edges"] = flow["edges"][:limit]
+        if flow.get("addresses"):
+            flow["address_count"] = len(flow["addresses"])
+            flow["addresses"] = flow["addresses"][:limit]
         return flow
 
     def trace(self, run_id, start, direction="from", level="codice", limit=100, uncertain=False):

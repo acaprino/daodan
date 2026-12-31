@@ -36,7 +36,7 @@ on:
         type: boolean
         default: false
       sites:
-        description: I1 only (unit, unit:<pytest -k filter>, registry, all, or a case such as test_candidate[8]).
+        description: Static addresses (unit, unit:<pytest -k filter>, registry, all, or comma-separated pytest cases).
         required: false
         type: string
 
@@ -85,6 +85,9 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -q pytest pytest-cov "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      - name: Install the MCP dependency for the gateway policy test
+        if: inputs.sites == 'unit' || startsWith(inputs.sites, 'unit:') || inputs.sites == 'all'
+        run: python -m pip install -q "mcp>=2.0.0,<3"
       - name: Test inventory and scanner together
         if: inputs.inventory
         env:
@@ -121,12 +124,15 @@ jobs:
             docs/pipeline
             docs/reference/stack-catalog.md
           if-no-files-found: error
-      - name: Check the static reader and its pipeline contract
+      - name: Check address evidence, the pipeline contract and the gateway
         if: inputs.sites == 'unit' || startsWith(inputs.sites, 'unit:') || inputs.sites == 'all'
         run: |
           filter=()
           if [[ "$CASE" == unit:* ]]; then filter=(-k "${CASE#unit:}"); fi
           python -B -m pytest -q --tb=short tests/test_address_sites.py tests/test_analysis_contracts.py \
+            tests/test_egress_proxy.py tests/test_codebase_map_egress.py \
+            tests/test_codebase_map_flows_http_static.py tests/test_codebase_map_flows_http_wrapper.py \
+            tests/test_codebase_map_protocol_stores.py \
             tests/test_codebase_map_mcp.py::MapServiceTests::test_the_stack_and_address_records_cannot_be_links \
             tests/test_codebase_map_pipeline.py::test_the_pipeline_declares_its_steps_in_one_place \
             tests/test_codebase_map_entry_sources.py::test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary \
@@ -145,7 +151,12 @@ jobs:
             python -B -m pytest -q --tb=short tests/test_registry_hosts.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py
             CASE=''
           fi
-          python -B -m pytest -q -s --tb=short "benchmarks/service-hosts/sites.py${CASE:+::$CASE}"
+          targets=()
+          IFS=, read -ra selectors <<< "$CASE"
+          for selector in "${selectors[@]}"; do
+            targets+=("benchmarks/service-hosts/sites.py::$selector")
+          done
+          python -B -m pytest -q -s --tb=short "${targets[@]:-benchmarks/service-hosts/sites.py}"
 
   package:
     if: '!inputs.inventory && !inputs.sites && !inputs.folders'

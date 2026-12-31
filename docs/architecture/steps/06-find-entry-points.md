@@ -32,6 +32,8 @@ Identical literals on the same line of one function count once. The same text at
 
 **Example.** A payment URL includes a user name, password and a query. The reader omits these parts and the
 fragment. If the secret check flags the line, the record keeps the location and withholds the pattern.
+If the user name is computed, the public pattern stays available but
+[graph assembly](08-assemble-graph.md#static-addresses) leaves the destination unresolved.
 
 **Example.** The shop has a `POST /pay` route and more address data than the record can hold. The route and
 its handler remain available. The address record reports `address_record_too_large` and contains no partial
