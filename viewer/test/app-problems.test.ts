@@ -20,6 +20,10 @@ test('the problems of the review and of the dependencies are one list, the worst
   assert.equal(new Set(problems.map(item => item.key)).size, 3);
 });
 
+test('a problem of a package says what needs it', () => {
+  assert.deepEqual(problemsOf(null, report([advisory('A', { scope: ['dev'] })])).map(item => item.about), ['npm · 1 avviso · Per lo sviluppo']);
+});
+
 test('a malicious package is critical, and what a finding does not say is said to be missing', () => {
   assert.deepEqual(problemsOf(null, report([advisory('M', { malware: true, sources: {} })])).map(item => [item.level, item.title]), [['critical', 'zod 1.0.0: pacchetto malevolo']]);
   const [bare] = problemsOf({ gaps: [], findings: [{ severity: 'constructor', line: -1, request: 2 }] }, null);

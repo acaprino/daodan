@@ -212,7 +212,7 @@ def run(manifest: Path) -> dict:
             "oldest_check": min((f["checked"] for f in result.get("feeds", {}).values() if f.get("checked")), default=None),
             "registry": sum(len(tag["findings"]) for tag in result["tags"]),
             "findings": len(result["findings"]), "releases": len(result["releases"]),
-            "alerts": [{key: finding[key] for key in ("ecosystem", "name", "version", "id", "malware")}
+            "alerts": [{key: finding[key] for key in ("ecosystem", "name", "version", "id", "malware", "scope") if key in finding}
                        for finding in result["findings"][:5]],
             "possible": sum(bool(item["candidates"]) for item in result["unresolved"]), "path": str(target)}
 

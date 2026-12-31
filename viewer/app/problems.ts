@@ -2,6 +2,7 @@
 // severity. Pure: what the lists and the details say, in the words the page says them.
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
 import { plural } from '../src/words.ts';
+import { neededFor } from './security.ts';
 import type { SecurityReport } from './security.ts';
 
 export type Level = 'critical' | 'high' | 'medium' | 'low' | 'unknown';
@@ -62,7 +63,7 @@ function ofDependencies(report: SecurityReport): Problem[] {
       key: `dependency:${key}`, origin: 'dependencies', file, line: 0,
       level: malware ? 'critical' : worst(found.flatMap(item => Object.values(item.sources).map(source => levelOf(source.severity)))),
       title: `${first.name} ${first.version}${malware ? ': pacchetto malevolo' : ''}`,
-      about: [first.ecosystem, plural(found.length, 'avviso', 'avvisi')].join(' · '),
+      about: [first.ecosystem, plural(found.length, 'avviso', 'avvisi'), neededFor(first.scope)].filter(Boolean).join(' · '),
       texts: [
         { title: 'Avvisi', text: found.map(item => item.id).join('\n') },
         { title: 'Rimedio', text: malware ? 'Togli il pacchetto e verifica da dove arriva.' : fixed.length ? `Versioni corrette: ${fixed.join(', ')}` : '' },

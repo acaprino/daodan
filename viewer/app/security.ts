@@ -1,5 +1,5 @@
 // Saved receipts belong to the plan. A recheck reads the current catalog and never changes that receipt.
-type Alert = { ecosystem: string; name: string; version: string; id: string; malware: boolean };
+type Alert = { ecosystem: string; name: string; version: string; id: string; malware: boolean; scope?: string[] };
 type Coverage = {
   total: number; checked: number; uncertain: number; unsupported: number; incomplete: number; affected: number; malware: number;
 };
@@ -22,7 +22,7 @@ type Candidate = { id: string; malware: boolean; version?: string; introduced?: 
 export type SecurityReport = State & {
   components?: {
     ecosystem: string; name: string; category: string; state: string; version?: string; requirement?: string; origin?: string;
-    affected?: boolean; malware?: boolean; evidence: Site[];
+    affected?: boolean; malware?: boolean; scope?: string[]; evidence: Site[];
   }[];
   run_id: string; findings: Finding[]; coverage_gaps?: Site[];
   feeds?: Record<string, { state: string; checked?: number }>;
@@ -43,7 +43,7 @@ const labels: Record<string, string> = {
   no_resolved_packages: 'Nessuna versione risolta', node_installation_unavailable: 'Installazione Node non disponibile',
   installed_evidence_unavailable: 'Indice incompleto o non aggiornato', uncomparable_advisories: 'Avvisi non confrontabili',
   compose_not_read: 'Configurazione Compose illeggibile',
-  dependency_unresolved: 'Dipendenza non risolta', manifest_unreadable: 'Manifesto illeggibile', restore_failed: 'Ripristino fallito', model_failed: 'Lettura del modello fallita',
+  dependency_unresolved: 'Dipendenza non risolta', manifest_unreadable: 'Manifesto illeggibile', lockfile_unreadable: 'Lockfile illeggibile', restore_failed: 'Ripristino fallito', model_failed: 'Lettura del modello fallita',
   malicious_dependency_refused: 'Ripristino bloccato per pacchetto malevolo', dependency_check_unavailable: 'Controllo preliminare non disponibile',
   model_partial: 'Modello incompleto', model_not_run: 'Modello non eseguito', source_failed: 'Lettura fallita',
   source_unavailable: 'Lettore non disponibile', toolchain_unavailable: 'Ambiente non disponibile', host_denied: 'Host negato',
@@ -51,8 +51,15 @@ const labels: Record<string, string> = {
 };
 export const words = (value: string) => labels[value] ?? value;
 export const date = (seconds?: number | null) => seconds ? new Date(seconds * 1000).toLocaleString('it-IT') : 'Data non disponibile';
-export const coordinate = (item: Alert) => `${item.ecosystem} · ${item.name}@${item.version} · ${item.id}`;
 const join = (...parts: unknown[]) => parts.filter(Boolean).join(' · ');
+const NEEDS: Record<string, string> = { runtime: 'la produzione', dev: 'lo sviluppo', build: 'la compilazione', optional: 'una parte opzionale' };
+const every = new Intl.ListFormat('it');
+// What the project needs a package for, as its evidence proves: more than one when it is shared. `unknown`: its lockfile marks nothing.
+export const neededFor = (scope: string[] = []) => {
+  const known = every.format(scope.flatMap(need => NEEDS[need] ?? []));
+  return known && `Per ${known}${scope.includes('unknown') ? ', forse anche per altro' : ''}`;
+};
+export const coordinate = (item: Alert) => join(item.ecosystem, `${item.name}@${item.version}`, item.id, neededFor(item.scope));
 const site = (s: Site) => join(words(s.kind), s.ecosystem, s.name, s.module, s.path || s.file || s.declared_in || s.root,
   s.line && `riga ${s.line}`, s.path && s.declared_in !== s.path && s.declared_in,
   s.marker, s.group, s.target, s.alias, s.location,
@@ -84,7 +91,7 @@ export function securityRows(report: SecurityReport) {
     ...report.releases.map(r => ({ group: 'Rilasci', label: join(r.purl, r.version, r.eol && 'Supporto terminato', r.latest),
       lines: [...r.evidence.map(site), join(r.end && 'Fine supporto ' + r.end, r.url)] })),
     ...(report.components ?? []).map(c => ({ group: 'Inventario · ' + c.ecosystem,
-      label: join(c.name, c.version ?? c.requirement, words(c.state)),
+      label: join(c.name, c.version ?? c.requirement, words(c.state), neededFor(c.scope)),
       lines: [join(c.ecosystem, words(c.category), c.origin && 'Da ' + (c.origin === 'file:' ? 'una cartella locale' : c.origin), c.malware ? 'Segnalato come malevolo' : c.affected && 'Con avvisi'), ...c.evidence.map(site)] })),
     ...(report.coverage_gaps ?? []).filter(g => !report.components || !['unsupported_ecosystem', 'unsupported_source', 'missing_feed'].includes(g.kind)).map(g => ({ group: 'Lacune', label: join(words(g.kind), g.name || g.path || g.source), lines: [site(g)] })),
     ...Object.entries(report.feeds ?? {}).map(([name, f]) => ({ group: 'Fonti', label: join(name, words(f.state)), lines: [date(f.checked)] })),
