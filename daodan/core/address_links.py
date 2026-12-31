@@ -71,6 +71,17 @@ def _node_key(facts, tree, value):
     return flows._key_name(value.child_by_field_name("property") or value.child_by_field_name("index"), tree)
 
 
+def _literal_key(tree, key):
+    if tree.grammar == "python":
+        # A query for text alone could return just the fixed prefix of a formatted key.
+        if not key or key.type != "string" or key.has_error or [n.type for n in key.named_children] != [
+                "string_start", "string_content", "string_end"]:
+            return None
+        if "b" in entries._text(tree.source, key.named_children[0]).lower():
+            return None
+    return entries._string(key, tree.source, tree.grammar, exact=True)
+
+
 def _python_key(facts, tree, value):
     """SCIP identifies os.environ even under an alias. A generic mapping.get alone cannot."""
     from daodan.core import edge_view, protocol_stores
@@ -107,7 +118,7 @@ def _python_key(facts, tree, value):
     identity = protocol_stores._descriptor_key("python", "python-stdlib", "os/environ.")
     if not symbols or any(protocol_stores._symbol_key(s) != identity for s in symbols):
         return None
-    return entries._string(key, tree.source, tree.grammar, exact=True)
+    return _literal_key(tree, key)
 
 
 def _setting(facts, tree, value):
@@ -115,7 +126,7 @@ def _setting(facts, tree, value):
         return None
     read = facts.env_read(value, tree)
     if read:
-        key = entries._string(read[0], tree.source, tree.grammar, exact=True)
+        key = _literal_key(tree, read[0])
     elif tree.grammar == "python":
         key = _python_key(facts, tree, value)
     else:
