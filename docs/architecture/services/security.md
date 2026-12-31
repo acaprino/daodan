@@ -274,6 +274,17 @@ flaw in production. `pytest`, only in `dev`, never reaches the customers of the 
 Both use the same release of `common`. Its advisory shows both production and development.
 Only the test version uses `mock`, so that release shows development.
 
+**Example.** The shop uses `api` and its tests ask for `api[debug]`. The debug extra requests
+`storage[trace]`, which needs a logger. Both the logger and its dependencies show development in
+the inventory and on advisories. An extra that no dependency requests contributes no group.
+
+In `uv.lock`, Mercury links an explicit `extra` to the corresponding `optional-dependencies` of the selected
+package. Each extra has a separate vertex so a use of the base package cannot activate it. Local workspace
+members can supply extras without becoming public packages. Ordinary dependencies keep the groups
+declared across platforms. Activating an extra requires a path without unresolved markers. A possible
+production path through an extra prevents a development-only claim. A broken optional branch
+affects completeness only when a root reaches it. Extras chosen solely by a command line remain unverified.
+
 **Example.** The shop's Gemfile gets the group of a tool from an environment variable. Daodan leaves
 its transitive dependencies without a scope unless another path establishes their use. RubyGems
 releases still show as `unsupported_ecosystem` in the inventory.

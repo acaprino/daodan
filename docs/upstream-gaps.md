@@ -339,7 +339,7 @@ IDs, credential types, advisory sources, licences or coverage mappings changed.
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
 the dependency check compares it with the advisories of PyPI. The map still says that nothing was installed.
 
-**Read the releases of a lockfile · 31 December 2026 · Mercury `1.27.6-daodan.39`, Node `22.23.4`, OSV-SCALIBR
+**Read the releases of a lockfile · 31 December 2026 · Mercury `1.27.6-daodan.40`, Node `22.23.4`, OSV-SCALIBR
 [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
 gives the name and the version of each package, the groups that the file writes, and where the package comes from.
 [Mercury's own readers](#mercury) come first: npm 2 and 3, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
@@ -352,7 +352,7 @@ a project's file is **unverified**, and so is a format version that the table do
 | `pnpm-lock.yaml` | 5.0–5.4, 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.0 directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
 | `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
 | `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
-| `uv.lock` | 1 | `prod`, `dev` | Local project and workspace dependencies and development groups. No inference from extras or ambiguous forks |
+| `uv.lock` | 1 | `prod`, `dev` | Explicit extras on unmarked paths, including workspace and nested requests. Ambiguous forks, marker evaluation and extras selected only at invocation remain unverified |
 | `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
 | `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | The packages of the project's own categories are neither listed nor counted. Of a package of a repository or a folder only the origin is kept. An address that the file writes with a variable, such as `$PIP_INDEX_URL`, has the origin `file:` too |
@@ -397,6 +397,16 @@ package key. [Written fixtures](../tests/test_mercury.py) cover format 5.0 throu
 stale requests and independent member locks. Repeat with the packaged CLI in `DAODAN_STACK_ANALYSER`
 and `python -B -m pytest -q tests/test_mercury.py -k pnpm`. Links and patches supply no direct registry
 selection. Older formats and the producing pnpm binaries are unverified. No package manager ran.
+
+**Explicit uv extras · 31 December 2026 · Daodan `037bfb027`, Mercury `1.27.6-daodan.40`, Node `22.23.4`.**
+[uv's lockfile format](https://github.com/astral-sh/uv/blob/26bb5c78b06c26b55bf29f766eeb5ab703ad0f1d/crates/uv-lock/src/lock/mod.rs#L9881)
+records the requested extras on each dependency. SCALIBR `51620443f66a` supplies the releases.
+[Mercury](../mercury/scalibr/graph.go) joins the request to its selected package's optional table in
+the same decoded TOML. [The group tests](../tests/test_mercury.py) cover shared and cyclic paths, local
+members, version forks, markers and an advisory. Run `python -B -m pytest -q tests/test_mercury.py -k uv`
+with the [packaged CLI](https://github.com/acaprino/daodan/actions/runs/53045351875) in `DAODAN_STACK_ANALYSER`.
+The change preserves the existing PyPI identifiers, registry origins and advisory feed. No uv command ran.
+Roll back the graph reader, Python bridge, archive, pins and generated data together.
 
 **Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
 compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says
