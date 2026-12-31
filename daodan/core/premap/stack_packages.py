@@ -31,15 +31,19 @@ def stack_inputs(stack: dict) -> list:
 
 def _origins(locks: list) -> list:
     """Where the packages of each folder's lockfiles come from, by ecosystem."""
-    pairs = defaultdict(list)
+    pairs, said, unsaid = defaultdict(list), defaultdict(set), defaultdict(set)
     for lock in locks:
         eco, given = lock.get("ecosystem"), lock.get("origins") or {}
         folder, file = posixpath.split(lock["path"])
-        named = [(ecosystems.key(eco, name), url) for url, names in given.items() for name in names]
-        pairs[eco, folder or "."] += origins.whole(eco, named)
-        if file in SILENT:  # another lockfile of the folder must not say it for them
-            held = {ecosystems.key(eco, name) for name, *_ in lock.get("packages", ())}
-            pairs[eco, folder or "."] += [(name, origins.UNSAID) for name in held - {name for name, url in named if url}]
+        place, silent = (eco, folder or "."), file in SILENT
+        named = [(ecosystems.key(eco, name), url) for url, names in given.items() if url or not silent for name in names]
+        held = {ecosystems.key(eco, name) for name, *_ in lock.get("packages", ())}
+        without = held - {name for name, _ in named} if silent else set()
+        pairs[place] += origins.whole(eco, named)
+        unsaid[place] |= without
+        said[place] |= held - without
+    for place, names in unsaid.items():  # another lockfile of the folder does not say it for them, unless it holds them too
+        pairs[place] += [(name, origins.UNSAID) for name in names - said[place]]
     return [row for (eco, folder), named in pairs.items() for row in origins.stated(eco, folder, named)]
 
 

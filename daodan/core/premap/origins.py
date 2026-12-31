@@ -12,7 +12,7 @@ from daodan.core import ecosystems, python_manifests
 EVERY = "*"  # in `package_origins`, every package that no other key names: a registry a configuration sets
 LOCKED = "=="  # in `package_origins`, every package that no other key names: a lockfile takes it from the public registry
 # In `package_origins`, a package that a lockfile holds without its registry, beside some of the public one or where the
-# settings always say it: no other lockfile of the folder answers for it.
+# settings always say it. Another lockfile of the folder answers for it only when it holds the package too.
 UNSAID = "?"
 PYPI = "https://pypi.org"
 LOCAL = "file:"  # in `package_origins`, a package taken from a path: no registry gives it

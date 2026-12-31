@@ -70,14 +70,18 @@ def _place(site):
     return site.get("path"), None if site.get("catalog") else site.get("declared_in"), site.get("alias")
 
 
-def _lock_answers(facts):
-    """By ecosystem and manifest, the releases of each package in its lockfile, which is its folder's or its workspace's."""
+def _lock_answers(facts, members):
+    """By ecosystem and manifest, the releases of each package in its lockfile, which is its folder's or its workspace's.
+    `members` has the package.json of the members of the npm workspaces, each with the tool of its workspace."""
     held = {}
     locks = [(PurePosixPath(lock["path"]), lock) for lock in facts.get("lockfiles", ()) if lock.get("packages")]
     for path, lock in sorted(locks, key=lambda item: item[0].name == "pylock.toml"):
         eco = lock["ecosystem"]
         places = [(eco, path.with_name(manifest).as_posix()) for manifest in ANSWERS.get(path.name, ())]
         if not places or path.name == "pylock.toml" and places[0] in held:
+            continue
+        # Only pnpm can give a member a lockfile of its own. The other tools read the workspace's alone.
+        if (tool := members.get(places[0][1])) and (tool, path.name) != ("pnpm", "pnpm-lock.yaml"):
             continue
         releases = held.setdefault(places[0], defaultdict(set))
         held.update(dict.fromkeys(places, releases))
@@ -89,7 +93,6 @@ def _lock_answers(facts):
             if releases := held.get((eco, (PurePosixPath(space["root"]) / manifest).as_posix())):
                 for member in space.get("members", ()):
                     place = eco, (PurePosixPath(member) / manifest).as_posix()
-                    # Only pnpm can give a member a lockfile of its own. The other tools read the workspace's alone.
                     held[place] = held.get(place, releases) if space["tool"] == "pnpm" else releases
     return held
 
@@ -152,15 +155,14 @@ def inventory(stack, facts, environment, gaps, references=()):
     submodules = tuple(row["path"] for row in facts.get("excluded", ()) if row.get("why") == "submodule")
     units, lockfiles = ([row for row in facts.get(facet, ()) if not service_registry._is_excluded(row.get(place), submodules)]
                         for facet, place in (("node_declarations", "root"), ("lockfiles", "path")))
-    # npm puts at the root what a member of the workspace has not in its own folder. No package manager reads npm's
-    # lockfile in the folder of a member.
-    above, members = {}, set()
+    # npm puts at the root what a member of the workspace has not in its own folder.
+    above, members = {}, {}
     for space in facts.get("workspace", ()):
         manifests = {(PurePosixPath(member) / "package.json").as_posix() for member in space.get("members", ())}
         if space["tool"] == "npm":
             above.update(dict.fromkeys(manifests, (PurePosixPath(space["root"]) / "package.json").as_posix()))
         if ecosystems.canonical(space["tool"]) == "npm":
-            members |= manifests
+            members.update(dict.fromkeys(manifests, space["tool"]))
     installed, slots = defaultdict(list), defaultdict(list)
     for tree in facts.get("node_installations", ()):
         if tree.get("partial"):
@@ -187,7 +189,7 @@ def inventory(stack, facts, environment, gaps, references=()):
     distributions = {(root, catalog.key("pypi", name)): release
                      for root, packages in python.items() for name, release in packages.items()}
 
-    held = _lock_answers(facts)
+    held = _lock_answers(facts, members)
 
     def answers(row, path, resolved):
         """The releases that answer a request, from the closest knowledge of what the project installs: a lockfile can be
@@ -318,8 +320,12 @@ class Origins:
             if site["kind"] == "locked":
                 folder = PurePosixPath(site["path"]).parent.as_posix()
                 self.projects[ecosystems.canonical(manager)][folder] = folder
+        # An environment can hold also what a manifest without a lockfile asks for. Then no lockfile speaks for all of it.
+        locking = set(self.projects["pypi"])
+        shared = {root for path, root in environments.items() if locking.isdisjoint(_places(path))}
         self.projects["pypi"].update({root: root for root in python} | {
-            PurePosixPath(path).parent.as_posix(): root for path, root in environments.items()})
+            folder: root for folder, root in ((PurePosixPath(path).parent.as_posix(), root) for path, root in environments.items())
+            if folder not in locking or root not in shared})
         self.projects["npm"].update(self.trees)
         if not self.stated:
             return
@@ -356,8 +362,9 @@ class Origins:
         """(origin, does a lockfile say it is the public registry?). The nearest place that names the package, or whose
         lockfile holds it, decides, unless a nearer one sets a registry that is not public for its scope or for all.
         Above the root of an npm project only the settings hold, and not for one that npm or Bun locked: Yarn reads them
-        there, and pnpm in the folder of its workspace."""
-        scope = every = None
+        there, and pnpm in the folder of its workspace. Nor does the npm lockfile of a folder above speak for a package
+        that a nearer one holds without its registry."""
+        scope = every = unsaid = None
         for path in [path for path in paths if path] or ["."]:
             root, own = self._root(path) if eco == "npm" else None, True
             for place in _places(path):
@@ -365,7 +372,8 @@ class Origins:
                 url = own and (said.get(name) or said.get(alias))
                 if url and url != origins.UNSAID:
                     return url, False
-                if own and origins.LOCKED in said and not url:
+                unsaid = url or eco == "npm" and unsaid
+                if own and origins.LOCKED in said and not unsaid:
                     return said[origins.LOCKED], True
                 scope, every = scope or said.get(name.partition("/")[0] + "/"), every or said.get(origins.EVERY)
                 if (url := scope or every) and not origins.public(eco, url):

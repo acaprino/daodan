@@ -182,14 +182,16 @@ def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[
             if isinstance(table, dict)]
 
 
-def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
+def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside) -> list[tuple[str, str | None]]:
     """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
-    give for it."""
+    give for it. Another lockfile holds the packages of `beside` and can leave out where they come from: npm's says it
+    for those that it holds too."""
     packages = _table(lock.get("packages"))
-    npm = whole("npm", [(None if entry.get("inBundle") or "node_modules/" not in location
-                         else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
-                        for location, entry in ((location, _table(entry)) for location, entry in packages.items())]
-                or list(_first_format(lock.get("dependencies"))))
+    npm = [(None if entry.get("inBundle") or "node_modules/" not in location
+            else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
+           for location, entry in ((location, _table(entry)) for location, entry in packages.items())
+           ] or list(_first_format(lock.get("dependencies")))
+    npm = [*whole("npm", npm), *((name, url) for name, url in npm if isinstance(name, str) and name in beside)]
     urls = []
     pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, pnpm_lock)
     if pnpm:
@@ -317,7 +319,10 @@ def run(context: FactContext) -> FactResult | None:
     stack = getattr(context, "stack", {})
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
-    scanned = {row["path"] for row in stack_packages.lockfiles(stack) if row.get("packages")}
+    scanned = {row["path"]: {name for name, *_ in row["packages"]}
+               for row in stack_packages.lockfiles(stack) if row.get("packages")}
+    # By folder, the packages of the lockfiles that can leave out where they come from.
+    beside = {root: set().union(*(scanned.get(_join(root, name), ()) for name in stack_packages.SILENT)) for root in locks}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
 
@@ -364,7 +369,7 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _origins(inventory, root, lock, gaps)
+        origins = _origins(inventory, root, lock, gaps, beside.get(root, ()))
         declaration = {}
         _described(declaration, manifest)
         declaration.update(locked(packages, lock_path))
@@ -405,7 +410,7 @@ def run(context: FactContext) -> FactResult | None:
             declarations.append({"root": root, **declaration})
     for root in sorted(alone - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
-        statements += stated("npm", root, _origins(inventory, root, lock, gaps))
+        statements += stated("npm", root, _origins(inventory, root, lock, gaps, beside.get(root, ())))
         if pins := locked(_table(lock.get("packages")), locks.get(root)):
             declarations.append({"root": root, **pins})
     if pending:

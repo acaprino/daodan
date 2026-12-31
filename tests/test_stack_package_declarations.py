@@ -297,6 +297,30 @@ def test_a_lockfile_left_behind_does_not_say_where_the_packages_of_the_other_com
         {"@acme/ui": "https://npm.acme.example", "vue": None}, {"acme-lib": "https://pypi.acme.example", "requests": None})
 
 
+@pytest.mark.parametrize("files", [
+    {**NPM_LEFT, "pnpm-workspace.yaml": "registries:\n  default: https://npm.acme.example\n", "pnpm-lock.yaml": """lockfileVersion: '9.0'
+
+packages:
+
+  vue@3.5.0:
+    resolution: {integrity: sha512-aa}
+"""},
+    {**PDM_LEFT, "pyproject.toml": '[[tool.pdm.source]]\nname = "acme"\nurl = "https://pypi.acme.example/simple"\n',
+     "pdm.lock": '[[package]]\nname = "requests"\nversion = "2.32.5"\ngroups = ["default"]\n'}], ids=["npm", "pdm"])
+def test_of_two_lockfiles_that_hold_a_package_the_one_that_writes_its_address_says_where_it_comes_from(
+        real_stack, tmp_path, files):
+    """The settings give a private registry to every package, and one of the lockfiles names the public one. With the
+    settings' word nobody would look for the advisories of its release."""
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {"package.json": "{}", **files})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert sorted((row["name"], row["version"], row.get("origin")) for row in rows) in (
+        [("vue", "3.5.0", None), ("vue", "3.5.10", None)], [("requests", "2.31.0", None), ("requests", "2.32.5", None)])
+
+
 def test_a_public_package_beside_a_private_index_stays_public(real_stack, tmp_path):
     """uv.lock writes both, and step 4 reads them there: the settings do not decide."""
     from daodan.security import inventory
