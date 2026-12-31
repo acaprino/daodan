@@ -70,6 +70,8 @@ type Source = [name: string, address: string];
 
 type Answer = { failed?: true; sources?: Source[] } & Omit<Found, 'origins' | 'reason'>;
 
+type Call = (...given: unknown[]) => unknown;
+
 // The typings of Node do not declare it.
 declare const WebAssembly: {
   compile: (bytes: Uint8Array) => Promise<object>;
@@ -89,16 +91,17 @@ async function start(): Promise<Reader> {
   );
   const { WASI } = await import('node:wasi');
   const wasi = new WASI({ version: 'preview1', args: [], env: {} });
-  const time = wasi.wasiImport.clock_time_get as (...given: unknown[]) => unknown;
-  // Go asks for the time at each step of its garbage collection: the one place from which to stop a reader.
-  const clock = (...given: unknown[]): unknown => {
-    const { memory } = instance.exports;
-    if (memory.buffer.byteLength > MAX_MEMORY_BYTES) throw new RangeError('Too much memory');
-    return time(...given);
-  };
-  const instance = await WebAssembly.instantiate(await compiled, {
-    wasi_snapshot_preview1: { ...wasi.wasiImport, clock_time_get: clock },
-  });
+  // Functions of ours, because Node 22 can crash in its own when a module calls them (benchmarks/node-wasi-crash.mjs).
+  // And Go makes a call at each step of its garbage collection: the one place from which to stop a reader.
+  const calls: Record<string, Call> = {};
+  for (const [name, call] of Object.entries(wasi.wasiImport as Record<string, Call>)) {
+    calls[name] = (...given) => {
+      const { memory } = instance.exports;
+      if (memory.buffer.byteLength > MAX_MEMORY_BYTES) throw new RangeError('Too much memory');
+      return call(...given);
+    };
+  }
+  const instance = await WebAssembly.instantiate(await compiled, { wasi_snapshot_preview1: calls });
   wasi.initialize(instance);
   return instance.exports;
 }
@@ -167,6 +170,8 @@ function readYarn(text: string): Found {
   const sources: Source[] = [];
   const others = new Set<YarnEntry>(); // In Yarn 1, an entry comes once for each of its ranges.
   for (const [request, entry] of Object.entries(entries)) {
+    // Yarn 1 without its first comment, from which the parser knows its form. Each entry is then a text.
+    if (typeof entry === 'string') throw new TypeError('Not an entry');
     // A soft link is a package of the project. A patched package has an entry without its patch too.
     if (!entry || entry.linkType === 'soft' || entry.resolution?.includes('@patch:')) continue;
     const { version = '' } = entry;
@@ -176,6 +181,7 @@ function readYarn(text: string): Found {
     const [name] = source;
     const named = /^(?:@[^/:]+\/)?[^/:]+$/.test(name); // Yarn 1 can write an address in the place of a name.
     if (named) sources.push(source);
+    if (!berry && source[1].startsWith('link:')) continue; // Yarn 1's form of a soft link.
     if (named && /^[^/:@]+$/.test(version)) {
       packages.set(`${name}@${version}`, [name, version]);
     } else {
@@ -190,12 +196,21 @@ function readYarn(text: string): Found {
   };
 }
 
+/** The key of a package in pnpm-lock.yaml 6 that says the packages it was resolved with: `/next@13.4.1(react@18.2.0)`. */
+const peersKey = /^ {2}(?:\? )?\/[^(\n]*\(.*$/gm;
+
+/** SCALIBR drops a package with a `/` among them, as in `(@babel/core@7.21.8)`. pnpm 7 wrote a `+` there. */
+function withoutSlashes(key: string): string {
+  const peers = key.indexOf('(');
+  return key.slice(0, peers) + key.slice(peers).replaceAll('/', '+');
+}
+
 /**
  * The document of pnpm-lock.yaml that is about the project. pnpm 11 puts itself and the packages of its configuration in
  * one before it. The rules are pnpm's: `extractMainDocument` and `envOnlyDocument` of `@pnpm/lockfile.fs`.
  */
 function projectDocument(text: string): string {
-  const lock = text.replaceAll('\r\n', '\n');
+  const lock = text.replaceAll('\r\n', '\n').replaceAll(peersKey, withoutSlashes);
   if (!lock.startsWith('---\n')) return lock;
   const end = lock.indexOf('\n---\n', 4);
   if (end > 0) return lock.slice(end + 5);
@@ -223,6 +238,8 @@ async function extract(file: string, text: string): Promise<Found> {
     const size = read(name.length);
     const json = Buffer.from(memory.buffer, answer(), size).toString();
     const { failed, sources = [], ...rest } = JSON.parse(json) as Answer;
+    // The memory of a module never shrinks. What a large lockfile took must not count for the next one.
+    if (memory.buffer.byteLength > MAX_MEMORY_BYTES / 8) running = undefined;
     const found = { ...rest, ...byOrigin(sources) };
     return failed ? { ...found, reason: 'invalid' } : found;
   } catch {

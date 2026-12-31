@@ -12,6 +12,11 @@ import { FSProvider } from './provider/fs.js';
 import type { BaseProvider } from './provider/base.js';
 import type { Lockfile } from './types/index.js';
 
+// The typings of Node do not declare it.
+declare const WebAssembly: {
+  instantiate: (code: object, imports: Record<string, Record<string, () => void>>) => object;
+};
+
 const commit = '0123456789abcdef0123456789abcdef01234567';
 const repository = 'https://user:canary@example.org/forked.git';
 
@@ -132,6 +137,44 @@ snapshots:
     packages: [['vitest', '3.2.4', 'dev']],
   },
   {
+    name: 'pnpm-lock.yaml', // pnpm 8 writes after a package those it was resolved with. YAML breaks a long key off.
+    text: `lockfileVersion: '6.0'
+
+dependencies:
+  '@tanstack/react-query-devtools':
+    specifier: ^4.29.0
+    version: 4.29.0(@tanstack/react-query@4.29.0)(react@18.2.0)
+  next:
+    specifier: ^13.4.1
+    version: 13.4.1(@babel/core@7.21.8)(react@18.2.0)
+
+packages:
+
+  /@babel/core@7.21.8:
+    resolution: {integrity: sha512-A==}
+    dev: true
+
+  /@tanstack/react-query-devtools@4.29.0(@tanstack/react-query@4.29.0)(react@18.2.0):
+    resolution: {integrity: sha512-A==}
+    dev: false
+
+  /next@13.4.1(@babel/core@7.21.8)(react@18.2.0):
+    resolution: {integrity: sha512-A==}
+    dev: false
+
+  ? /ts-node@10.9.1(@types/node@20.1.0)(${Array.from({ length: 100 }, (_, index) => `@swc/core@1.3.${index}`).join(')(')})
+  : resolution: {integrity: sha512-A==}
+    dev: true
+`,
+    type: 'npm',
+    packages: [
+      ['@babel/core', '7.21.8', 'dev'],
+      ['@tanstack/react-query-devtools', '4.29.0', 'prod'],
+      ['next', '13.4.1', 'prod'],
+      ['ts-node', '10.9.1', 'dev'],
+    ],
+  },
+  {
     // An address can stand in the place of a name, and an offline mirror writes a file in the place of an address.
     name: 'yarn.lock',
     text: `# yarn lockfile v1
@@ -144,6 +187,9 @@ snapshots:
 "forked@git+${repository}":
   version "1.0.0"
   resolved "git+${repository}#${commit}"
+
+"linked@link:../linked":
+  version "0.0.0"
 
 "git+${repository}":
   version "1.0.0"
@@ -174,7 +220,7 @@ mirrored@latest:
     ],
     origins: {
       '': ['mirrored'],
-      'file:': ['local'],
+      'file:': ['linked', 'local'],
       'https://example.org': ['forked'],
       'https://npm.example.org': ['lodash'],
       'https://registry.yarnpkg.com': ['@babel/core'],
@@ -332,6 +378,27 @@ groups = ["main", "dev"]
     ],
   },
   {
+    name: 'poetry.lock', // A folder on one system and the release of a registry on the others.
+    text: `[[package]]
+name = "shared"
+version = "1.2.0"
+optional = false
+groups = ["main"]
+markers = "sys_platform == 'linux'"
+[package.source]
+type = "directory"
+url = "../shared"
+[[package]]
+name = "shared"
+version = "1.2.0"
+optional = false
+groups = ["main"]
+markers = "sys_platform != 'linux'"
+`,
+    type: 'pypi',
+    packages: [['shared', '1.2.0', 'prod']],
+  },
+  {
     name: 'poetry.lock', // Before Poetry 1.5.
     text: `[[package]]
 name = "pytest"
@@ -425,6 +492,32 @@ groups = ["lint"]
       'https://pypi.example.org': ['private'],
       'https://pypi.org': ['pytest', 'requests'],
     },
+  },
+  {
+    name: 'Pipfile.lock', // Without a release, it still says where its packages come from.
+    text: JSON.stringify({ default: { forked: { git: repository, ref: commit } }, develop: {} }),
+    type: 'pypi',
+    packages: [],
+    origins: { 'https://example.org': ['forked'] },
+  },
+  {
+    name: 'pylock.toml',
+    text: `lock-version = "1.0"
+[[packages]]
+name = "forked"
+vcs = { type = "git", url = "${repository}", commit-id = "${commit}" }
+`,
+    type: 'pypi',
+    packages: [],
+    origins: { 'https://example.org': ['forked'] },
+    ignored: 1,
+  },
+  {
+    name: 'Cargo.lock',
+    text: '[[package]]\nname = "app"\nversion = "0.1.0"\n',
+    type: 'cargo',
+    packages: [],
+    origins: { 'file:': ['app'] },
   },
   ...['pylock.toml', 'pylock.dev.toml'].map((name) => ({
     name,
@@ -773,6 +866,44 @@ test('stops a reader that takes too much memory, and reads the next lockfile', a
     { path: 'renv.lock', type: 'cran', packages: [['dplyr', '1.1.4']] },
   ]);
 }, 60_000);
+
+test('gives each module functions of ours, and a large lockfile a module of its own', async () => {
+  const large = fixture({ 'pdm.lock': `${'a.'.repeat(3000)}a = 1` }); // About 200 MiB.
+  const small = fixture({ 'renv.lock': samples.find(({ name }) => name === 'renv.lock')!.text });
+  await read(large);
+  const instantiate = vi.spyOn(WebAssembly, 'instantiate');
+  try {
+    await read(small);
+    await read(large);
+    await read(small);
+    await read(small);
+
+    // One for the first two, and one for the last two.
+    expect(instantiate).toHaveBeenCalledTimes(2);
+
+    // Node 22 can crash when a module calls one of Node's own: benchmarks/node-wasi-crash.mjs.
+    for (const [, imports] of instantiate.mock.calls) {
+      const calls = Object.values(imports.wasi_snapshot_preview1);
+
+      expect(calls).not.toHaveLength(0);
+      expect(calls.filter((call) => call.toString().includes('[native code]'))).toStrictEqual([]);
+    }
+  } finally {
+    instantiate.mockRestore();
+  }
+}, 60_000);
+
+test('does not take a Yarn 1 lockfile without its first comment for an empty one', async () => {
+  // Yarn's parser goes by that comment: without it, this file is a text for each entry.
+  const text = `vue@^3.5.0:
+  version "3.5.22"
+  resolved "https://registry.yarnpkg.com/vue/-/vue-3.5.22.tgz#0123"
+`;
+
+  expect(await read(fixture({ 'yarn.lock': text }))).toStrictEqual([
+    { path: 'yarn.lock', packages: [], reason: 'invalid' },
+  ]);
+});
 
 test('does not read a lockfile whose merge is not finished', async () => {
   // SCALIBR's reader of this format would list both sides.

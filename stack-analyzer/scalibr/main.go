@@ -99,9 +99,15 @@ func Read(name string, text []byte) (lock Lockfile) {
 			FS: folder, Path: name, Info: info, Reader: bytes.NewReader(text),
 		})
 		var said extra
-		if err == nil && len(found.Packages) > 0 {
+		if err == nil {
 			if said, err = beside(name, text); err != nil {
 				return lock // without its origin, a private package would pass for the public one of the same name
+			}
+		}
+		if len(said.sources) > 0 { // SCALIBR can have given none of their packages
+			lock.Type = purl.TypePyPi
+			if name == "Cargo.lock" {
+				lock.Type = purl.TypeCargo
 			}
 		}
 		for _, pkg := range found.Packages {
@@ -185,7 +191,8 @@ func beside(name string, text []byte) (said extra, err error) {
 	said = extra{own: map[release]bool{}, needs: map[release][]string{}}
 	for _, pkg := range slices.Concat(lock.Package, lock.Packages) {
 		at := release{pkg.Name, pkg.Version}
-		said.own[at] = said.own[at] || pkg.own()
+		own, met := said.own[at]
+		said.own[at] = pkg.own() && (own || !met) // a registry can give the same release
 		said.needs[at] = append(said.needs[at], pkg.needs(name)...)
 		switch {
 		case name == "poetry.lock", name == "uv.lock", !named(pkg.Name): // Daodan reads the sources of these two by itself
