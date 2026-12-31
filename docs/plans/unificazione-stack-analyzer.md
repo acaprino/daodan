@@ -1,7 +1,8 @@
 # Unificare in Mercury la lettura delle dipendenze
 
-**Stato al 31 dicembre 2026.** Il pacchetto interno si chiama **Mercury**, versione
-`1.27.6-daodan.37`. L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
+**Stato al 31 dicembre 2026.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
+`1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è successiva.
+L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
 La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
 
 ## Esito della migrazione
@@ -17,6 +18,13 @@ sceglie il lock della radice e collega origini, gruppi e cataloghi. Il controllo
 del ripristino continua a leggere il lock effettivo. Il [ponte](../../daodan/core/premap/stack_packages.py)
 collega le dipendenze condivise di Cargo ai membri. Restano da verificare la parità sull’intero corpus
 in Kiri, le varianti non coperte dai campioni e i costi sullo stesso runner delle misure storiche.
+
+**[Confronto intermedio in Kiri](../../benchmarks/mercury-kiri/README.md).** Su 38 dei 254 progetti,
+i passi 1–4 passano da 2 h 32 min 8 s a 1 h 49 min 19 s (−28,1%). Coincidono 415 moduli.
+La parità delle dichiarazioni manca. Fra le perdite verificate ci sono 686 dipendenze indirette Go,
+contate per progetto. Due `overrides` npm mancano in tre righe delle librerie risolte anche se
+i lock conservano le versioni. La prova confronta `.35` e `.37`. Ripetere i casi interessati sulla
+versione successiva prima di attribuirle lo stesso esito.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
 Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare
