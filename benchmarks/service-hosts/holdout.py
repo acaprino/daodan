@@ -7,7 +7,7 @@ import pytest
 
 from indexed import index_snapshot, static_analysis
 from sites import caller_scores, site_snapshot, traced_callers
-from daodan.core import flows, pipeline
+from daodan.core import edge_view, flows, pipeline, protocol_stores
 
 
 PROJECTS = json.loads(Path(__file__).with_name("holdout.json").read_bytes())
@@ -49,6 +49,24 @@ def score_calls(path, labels, found):
     exact, absent, wrong, extra = caller_scores({"path": path, "caller_lines": labels}, found)
     missing = [line for line in absent if labels[str(line)] is not None]
     return exact, missing, len(absent) - len(missing), wrong, extra
+
+
+def report_key_evidence(manifest, path, line):
+    """Distinguish a missing index from a reader gap without printing project names or values."""
+    view = edge_view.load_edge_view(manifest)
+    def grade(symbol):
+        key = protocol_stores._symbol_key(symbol)
+        if not key or key[:2] != ("npm", "@types/node"):
+            return "other"
+        public = {"process", "env", "global", "NodeJS", "Process", "ProcessEnv", "process.d.ts", "globals.d.ts"}
+        return [(name if name in public else "?", kind) for name, kind in key[2]]
+    for edge in view["occurrences"]:
+        if edge["file"] == path and edge["l0"] == line:
+            print("KEY occurrence", line, edge["c0"], grade(edge["symbol"]))
+    for read in view["reads"]:
+        if read["file"] == path and read["span"][0] == line:
+            print("KEY read", line, read["span"][1], len(read["parts"]),
+                  [grade(s) for s in read.get("external_symbols", ())])
 
 
 def test_scoring():
@@ -93,6 +111,8 @@ def test_holdout(tmp_path, monkeypatch, number):
                 continue
             row, = rows
             grade = site_grade(path, label, row)
+            if grade == "missing-key":
+                report_key_evidence(manifest, path, line)
             callers, found = traced_callers(links, row)
             exact, missing, abstained, wrong, extra = score_calls(path, label.get("caller_lines", {}), found)
             print("HOLDOUT", number, line, grade, "callers", len(callers), "exact", exact,
