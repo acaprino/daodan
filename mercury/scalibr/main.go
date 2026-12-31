@@ -67,9 +67,9 @@ const (
 
 // Lockfile is what one lockfile gave.
 type Lockfile struct {
-	Edges   [][2]int `json:"edges,omitempty"`
-	Roots   [][2]any `json:"roots,omitempty"`
-	Partial bool     `json:"partial,omitempty"`
+	Edges    [][2]int   `json:"edges,omitempty"`
+	Roots    [][2]any   `json:"roots,omitempty"`
+	Partial  bool       `json:"partial,omitempty"`
 	Type     string     `json:"type,omitempty"` // the type of its packages in a package URL
 	Packages [][]string `json:"packages"`       // the name, the version, then the groups the file gives the package
 	// A package and the address or the path it comes from, in the lockfiles that beside reads. An address can hold a
@@ -149,8 +149,8 @@ type place struct{ URL, Path string }
 
 // entry is a package of Cargo.lock, pdm.lock, Pipfile.lock, poetry.lock, pylock.toml or uv.lock.
 type entry struct {
-	Dependencies any
-	Dev          map[string][]map[string]any `toml:"dev-dependencies"`
+	Dependencies   any
+	Dev            map[string][]map[string]any `toml:"dev-dependencies"`
 	Name, Version  string
 	Groups         []string
 	Category       string // the group, before Poetry 1.5
@@ -189,7 +189,7 @@ func (pkg entry) address() string {
 func beside(name string, text []byte) (said extra, err error) {
 	var lock struct {
 		Package, Packages []entry
-		Manifest struct{ Members []string }
+		Manifest          struct{ Members []string }
 	}
 	switch name {
 	case "Cargo.lock", "pdm.lock", "poetry.lock", "uv.lock":

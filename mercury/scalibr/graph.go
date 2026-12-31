@@ -27,19 +27,35 @@ func (lock *Lockfile) graph(file string, said extra) {
 		counts[release{pkg.Name, pkg.Version}]++
 		names[pkg.Name]++
 	}
-	byName := make(map[string]int)
+	// Local members are roots in their own right. An edge between two members is
+	// neither a missing registry package nor evidence of an external release.
+	members := make(map[string]bool)
+	for _, name := range said.members {
+		members[name] = true
+	}
+	local := make(map[release]bool)
+	byName := make(map[string]release)
 	for _, pkg := range said.entries {
 		if names[pkg.Name] == 1 {
-			byName[pkg.Name] = index(pkg)
+			byName[pkg.Name] = release{pkg.Name, pkg.Version}
+		}
+		if file == "Cargo.lock" && pkg.Source == nil {
+			local[release{pkg.Name, pkg.Version}] = true
+		} else if file == "uv.lock" && pkg.own() {
+			src, _ := pkg.Source.(map[string]any)
+			local[release{pkg.Name, pkg.Version}] = src["editable"] == "." || src["virtual"] == "." || members[pkg.Name]
 		}
 	}
 	connect := func(from int, group, name, version string) {
-		to, ok := byName[name]
+		id := byName[name]
 		if version != "" {
-			to, ok = positions[release{name, version}]
-			ok = ok && counts[release{name, version}] == 1
+			id = release{name, version}
 		}
-		if !ok || to < 0 {
+		if local[id] && counts[id] == 1 {
+			return
+		}
+		to, ok := positions[id]
+		if !ok || counts[id] != 1 {
 			lock.Partial = true
 		} else if group != "" {
 			lock.Roots = append(lock.Roots, [2]any{to, group})
@@ -57,8 +73,7 @@ func (lock *Lockfile) graph(file string, said extra) {
 			}
 			group = "cargo:" + pkg.Name
 		} else if file == "uv.lock" && pkg.own() {
-			src, _ := pkg.Source.(map[string]any)
-			if src["editable"] != "." && src["virtual"] != "." && !slices.Contains(said.members, pkg.Name) {
+			if !local[release{pkg.Name, pkg.Version}] {
 				continue
 			}
 			group = production

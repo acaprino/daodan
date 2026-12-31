@@ -158,6 +158,7 @@ function lockedDirectGems(source: string, graph?: Omit<Lockfile, 'path'>): Map<s
       // Only direct registry entries. Bang-suffixed entries use PATH/GIT sources.
       const dep = /^ {2}([\w.-]+)(?: \(([^()]+)\))?$/.exec(row);
       if (dep) direct.set(dep[1], dep[2] || 'latest');
+      else if (graph && row.trim()) graph.partial = true;
     }
   }
   if (graph) {

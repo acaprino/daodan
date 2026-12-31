@@ -254,3 +254,22 @@ test('bun selects the nearest slot including scoped packages', () => {
   expect(lock.roots[0].to).toBe('@shop/ui');
   expect(lock.edges[0].to).toBe('@shop/ui/paint');
 });
+
+test('a conflicting Yarn descriptor cannot establish which release production needs', () => {
+  const lock = readLock('yarn.lock', {
+    text: `__metadata:
+  version: 8
+"paint@npm:^1, paint@npm:1":
+  resolution: "paint@npm:1.0.0"
+  version: 1.0.0
+"paint@npm:^1":
+  resolution: "paint@npm:1.2.0"
+  version: 1.2.0
+`,
+    manifests: new Map([['package.json', { dependencies: { paint: '^1' } }]]),
+  });
+
+  expect(lock.nodes).toHaveLength(2);
+  expect(lock.roots).toHaveLength(0);
+  expect(lock.skipped).toBeGreaterThan(0);
+});

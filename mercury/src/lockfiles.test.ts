@@ -948,3 +948,46 @@ source = { registry = "https://pypi.org/simple" }
     },
   ]);
 });
+
+test('a dependency between local members leaves the external graph complete', async () => {
+  const cargo = `version = 4
+[[package]]
+name = "shop"
+version = "1.0.0"
+dependencies = ["local"]
+[[package]]
+name = "local"
+version = "1.0.0"
+dependencies = ["runner"]
+[[package]]
+name = "runner"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`;
+  const uv = `version = 1
+[manifest]
+members = ["shop", "local"]
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "local" }]
+[[package]]
+name = "local"
+version = "1"
+source = { editable = "local" }
+[package.dev-dependencies]
+test = [{ name = "runner" }]
+[[package]]
+name = "runner"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+`;
+
+  const [crates] = await read(fixture({ 'Cargo.lock': cargo }));
+  const [python] = await read(fixture({ 'uv.lock': uv }));
+  expect(crates.roots).toStrictEqual([[0, 'cargo:local']]);
+  expect(python.roots).toStrictEqual([[0, 'dev']]);
+  expect(crates.partial).toBeUndefined();
+  expect(python.partial).toBeUndefined();
+});

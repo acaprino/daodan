@@ -194,7 +194,15 @@ function yarn(path: string, { text, manifests }: YarnInput): Lock {
   const packages: unknown = parseSyml(text);
   if (!isRecord(packages)) throw new Error('invalid lock');
   // Yarn Project.generateLockfile coalesces descriptors with ", ". Resolve exactly, never by name.
-  const choices = new Map<string, string>();
+  const choices = new Map<string, string | undefined>();
+  function register(descriptor: string, key: string): void {
+    for (const selector of descriptor.split(', ')) {
+      if (choices.has(selector)) {
+        choices.set(selector, undefined);
+        result.skipped++;
+      } else choices.set(selector, key);
+    }
+  }
   const items = new Map<string, Fields>();
   const folders = new Set<string>();
   const directory = path.slice(0, -'yarn.lock'.length);
@@ -207,7 +215,7 @@ function yarn(path: string, { text, manifests }: YarnInput): Lock {
     const range = spec.slice(separator + 1);
     if (range.startsWith('workspace:')) {
       folders.add(range.slice('workspace:'.length));
-      for (const selector of descriptor.split(', ')) choices.set(selector, '');
+      register(descriptor, '');
       continue;
     }
     if (
@@ -239,18 +247,20 @@ function yarn(path: string, { text, manifests }: YarnInput): Lock {
     const key = items.has(id) ? id + '@' + items.size : id;
     result.nodes.push({ key, name, version, ...(origin && { origin }) });
     items.set(key, table(raw));
-    for (const selector of descriptor.split(', ')) {
-      if (choices.has(selector)) result.skipped++;
-      choices.set(selector, key);
-    }
+    register(descriptor, key);
   }
   function resolve(name: string, request: string): string | undefined {
-    return choices.get(name + '@' + request) ?? choices.get(name + '@npm:' + request);
+    const descriptor = name + '@' + request;
+    return choices.get(choices.has(descriptor) ? descriptor : name + '@npm:' + request);
   }
   for (const [from, item] of items) {
     connectPackages(result, { from, item, root: false, resolve });
   }
-  if (folders.size === 0) folders.add('.');
+  if (folders.size === 0) {
+    folders.add('.');
+    // Classic omits workspace members, so root development use cannot prove exclusive use.
+    if (table(manifests.get(directory + 'package.json')).workspaces) result.skipped++;
+  }
   for (const from of folders) {
     const file = directory + (from === '.' ? '' : from + '/') + 'package.json';
     const item = manifests.get(file);
