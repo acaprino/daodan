@@ -46,17 +46,17 @@ def _inference(facts, tree, pattern, holes, bindings):
     count = authority.count(address_sites.HOLE)
     if not url.scheme or not count or len(holes) != pattern.count(address_sites.HOLE) or "@" in authority:
         return None, []
-    declarations = []
     # A variable in the path has no bearing on the host. Do not evaluate it, even when it is a constant.
+    names = []
     for hole in holes[:count]:
         children = [child for child in hole.named_children if not child.is_extra]
         if len(children) != 1:
             return None, []
-        name = children[0]
-        if count == 1:
-            proof = bindings.evidence(tree, name, f"{url.scheme}://{authority}")
-            if proof:
-                return None, proof
+        names.append(children[0])
+    if proof := bindings.evidence(tree, names, f"{url.scheme}://{authority}"):
+        return None, proof
+    declarations = []
+    for name in names:
         if name.type not in flows.NAMES:
             return None, []
         text = entries._text(tree.source, name)

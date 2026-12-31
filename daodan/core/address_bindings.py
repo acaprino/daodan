@@ -157,56 +157,83 @@ class Bindings:
             return index, {"file": tree.file, "line": declared[0]["line"], "name": text}
         return None
 
-    def _arguments(self, tree, name, template):
+    def _arguments(self, tree, names, template):
         """Reuse the HTTP wrapper proof of a position, including shadowing, rest and receiver checks."""
-        line, column = entries._at(name)
+        line, column = entries._at(names[0])
         owner = self.facts.enclosing(tree.file, line, column=column)
         if (not owner or not self.facts.own_node(owner["id"]) or self.snapshot.unresolved(owner)
                 or self.snapshot.unread(owner) or self.snapshot.reads_arguments(owner)):
             return
-        parameter = self._parameter(tree, name, owner)
-        if not parameter:
+        parameters = [self._parameter(tree, name, owner) for name in names]
+        if not all(parameters):
             return
-        index, declaration = parameter
+        last = max(index for index, _ in parameters)
         for ref in self.callers.get(owner["id"], ()):
             if edge_view.undecided(ref) or ref.get("confidence") == edge_view.OBSERVED:
                 continue
             caller = self.facts.own_node(ref.get("caller"))
             call = flows._read_call(self.facts, ref, ref["parts"])
-            if not caller or isinstance(call, str) or index >= len(call["args"]):
+            if not caller or isinstance(call, str) or last >= len(call["args"]):
                 continue
-            if any(arg is None or arg.type in ("spread_element", "list_splat") for arg in call["args"][:index + 1]):
+            if any(arg is None or arg.type in ("spread_element", "list_splat") for arg in call["args"][:last + 1]):
                 continue
-            declarations = []
-            home, arg = self._expression(call["tree"], call["args"][index], declarations)
-            if arg is None:
+            if not (proof := self._substitute(call, parameters, template)):
                 continue
-            if setting := address_links._setting(self.facts, home, arg):
-                proof = self._configured(setting, template)
-            elif template:
-                literal = entries._string(arg, home.source, home.grammar, exact=True)
-                host = _destination(literal, template)
-                if not host:
-                    continue
-                proof = self._answer(host)
-            else:
-                continue  # a whole literal already has its own Step 6 location
-            if declarations:
-                proof["declarations"] = declarations
-            proof["parameter"] = declaration
             yield {"caller": {"function": caller, "file": ref["file"], "line": ref["span"][0],
                               "column": ref["span"][1]}, **proof}
 
-    def evidence(self, tree, name, template=None):
+    def _substitute(self, call, parameters, template):
+        """Only combine arguments from this call. A leading literal slash ends the authority."""
+        declarations, used = [], []
+        pieces = template.split(address_sites.HOLE) if template else []
+        authority = pieces[0] if pieces else ""
+        setting = None
+        for i, (index, declaration) in enumerate(parameters):
+            home, arg = self._expression(call["tree"], call["args"][index], declarations)
+            if arg is None:
+                return None
+            used.append(declaration)
+            if key := address_links._setting(self.facts, home, arg):
+                if setting:
+                    return None
+                setting = key
+                literal = address_sites.HOLE
+            elif template:
+                literal = entries._string(arg, home.source, home.grammar, exact=True)
+                if literal and literal.startswith("/"):
+                    break
+                if not literal or any(c in literal for c in "/?#@\\${}"):
+                    return None
+            else:
+                return None  # a whole literal already has its own Step 6 location
+            if template:
+                authority += literal + pieces[i + 1]
+        if setting:
+            proof = self._configured(setting, authority or None)
+        elif host := _destination(authority, None):
+            proof = self._answer(host)
+        else:
+            return None
+        if declarations:
+            proof["declarations"] = declarations
+        if len(used) == 1:
+            proof["parameter"] = used[0]
+        else:
+            proof["parameters"] = used
+        return proof
+
+    def evidence(self, tree, names, template=None):
         declarations = []
-        home, node = self._expression(tree, name, declarations)
-        if node is not None and (setting := address_links._setting(self.facts, home, node)):
-            proof = self._configured(setting, template)
-            if declarations:
-                proof["declarations"] = declarations
-            return proof
-        if name.type in flows.NAMES and self._public(tree, name) and (arguments := list(self._arguments(tree, name, template))):
-            return {"arguments": arguments}
+        if len(names) == 1:
+            home, node = self._expression(tree, names[0], declarations)
+            if node is not None and (setting := address_links._setting(self.facts, home, node)):
+                proof = self._configured(setting, template)
+                if declarations:
+                    proof["declarations"] = declarations
+                return proof
+        if all(name.type in flows.NAMES and self._public(tree, name) for name in names):
+            if arguments := list(self._arguments(tree, names, template)):
+                return {"arguments": arguments}
         return None
 
     def clients(self):
@@ -221,7 +248,7 @@ class Bindings:
             value = flows._argument(call, spec["url"], self.facts)
             if value is None or value is flows.ABSENT:
                 continue
-            if proof := self.evidence(call["tree"], value):
+            if proof := self.evidence(call["tree"], [value]):
                 yield {"file": ref["file"], "line": ref["span"][0], "column": ref["span"][1], "function": function,
                        "host": None, "grade": "unresolved", "services": [], **proof}
 
