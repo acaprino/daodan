@@ -25,7 +25,7 @@ CASES = ("anything-llm", "apache-answer", "atuin", "bank-of-anthos", "beszel", "
 def measured(case: str) -> dict:
     from daodan.core import container_runner, premap, snapshot
     from daodan.core.dynamic import deployment
-    from daodan.core.premap import compose, dockerfile, profiles, renovate
+    from daodan.core.premap import compose, dockerfile, mercury_ci, mercury_ci_files, mercury_yarn, profiles, mercury_manifests
     from real_build_tools import checkout_source
 
     examples = HERE.parents[1] / "examples" / case
@@ -37,7 +37,8 @@ def measured(case: str) -> dict:
         checkout_source(project, pin)
         snapshot.read_project(project, manifest)
         record = premap.write(manifest, runner=container_runner.runner(manifest),
-                              sources=(profiles.FILES_READER, renovate, compose, profiles, dockerfile))
+                              sources=(profiles.FILES_READER, mercury_ci_files, mercury_ci, mercury_yarn,
+                                       mercury_manifests, compose, profiles, dockerfile))
     starts, linked = [], []
     for start in record.get("starts") or ():
         held = deployment.containers(record, start)

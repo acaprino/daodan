@@ -554,8 +554,8 @@ stima) · Dipende da: T-38, T-37 · Scheda
   Bun 1.2 e per le forme di Yarn (stabilità del JSON di Yarn e formato «JSONC» di Bun: non accertati, da leggere nelle
   fonti ufficiali quando la riga entra); test del segno e della memoria; Yarn Plug'n'Play dichiarato come lacuna
   dell'installato.
-- Stato al 31 dicembre 2026: le selezioni esatte entrano come `locked` dal passo 3 con i lettori di OSV-SCALIBR e, per
-  `yarn.lock`, con quello di Yarn, senza container ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)),
+- Stato al 31 dicembre 2026: le selezioni esatte entrano come `locked` dal passo 3 con i lettori di Mercury e, per
+  pnpm prima del formato 9, di OSV-SCALIBR, senza container ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)),
   con l'origine di ogni pacchetto. Restano il gruppo delle transitive di Yarn e Bun e la lacuna di Plug'n'Play.
 
 **T-43 · Controllo preventivo per pnpm, Yarn, Bun, PyPI e crates.io** · Area: Kiri · Chiude: PRB-24 (LAC-28) · P1 ·

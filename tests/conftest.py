@@ -95,6 +95,15 @@ def _no_release(request, monkeypatch):
         monkeypatch.setitem(module._failed, "cli", Gap("no stack-analyser release in this test", "take `real_stack`"))
 
 
+@pytest.fixture(scope="session")
+def mercury_package(tmp_path_factory):
+    """The exact verified package supplied to Kiri, including its offline parser dependencies."""
+    from daodan.core import engine_tools, stack_analyser
+    folder = tmp_path_factory.mktemp("mercury")
+    engine_tools.unpack(stack_analyser.verified_archive(), folder)
+    return folder / "package"
+
+
 @pytest.fixture(scope="module")
 def real_stack():
     """The real stack-analyser release for the tests of a module that assert what a project shows: `stack_analyser.cli`

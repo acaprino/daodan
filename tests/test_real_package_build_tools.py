@@ -536,7 +536,7 @@ def test_real_tsc_uses_local_binary_and_emits_command_nodes(tmp_path):
 
 def test_real_bun_stack_routing_and_pinned_app_start(tmp_path):
     """explore-fixtures/bun-dev: `bunsh` stack routing activates npm readers, `.bun-version` pins Bun 1.4.4 via
-    Renovate, and Step 7 (`app.observe`) restores `bun.lock` and starts the Bun server to `ready`."""
+    Mercury, and Step 7 (`app.observe`) restores `bun.lock` and starts the Bun server to `ready`."""
     import shutil
 
     routed = {source.NAME for source in premap._chosen(None, ["bunsh"])}
@@ -546,7 +546,7 @@ def test_real_bun_stack_routing_and_pinned_app_start(tmp_path):
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     run = container_runner.runner(manifest)
-    record = premap.write(manifest, sources=(premap.npm_start, premap.renovate), runner=run)
+    record = premap.write(manifest, sources=(premap.npm_start, premap.mercury_manifests), runner=run)
     bun_starts = [s for s in record.get("starts") or () if s.get("runner") == "bun"]
     bun_tc = [t for t in record.get("toolchains") or () if t.get("tool") == "bun"]
     assert bun_starts and bun_tc, (record.get("starts"), record.get("toolchains"), record.get("gaps"))

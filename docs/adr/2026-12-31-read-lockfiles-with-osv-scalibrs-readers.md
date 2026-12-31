@@ -1,4 +1,4 @@
-# Read lockfiles with OSV-SCALIBR's readers inside Stack Analyzer
+# Read lockfiles with OSV-SCALIBR's readers inside Mercury
 
 - **Status:** Accepted
 - **Date:** 2026-12-31
@@ -13,29 +13,32 @@ section of a manifest says it for the direct dependencies only.
 
 [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0) is the library Google's own OSV scanner is built on.
 It reads the lockfiles of more than twenty tools without running anything, and passes on most of the groups that they
-write. It is written in Go and has no package for Node. The owner asked for it among the sources of Stack Analyzer.
+write. It is written in Go and has no package for Node. The owner asked for it among the sources of the stack
+recognizer, which became [Mercury](2026-12-31-maintain-mercury-manager-and-reader-sources.md) on the same day.
 
 ## Decision
 
-Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compiled to WebAssembly, and those of
-`yarn.lock` from Yarn's own parser.
+Mercury takes the releases of a lockfile that it has no reader for from SCALIBR's own reader, compiled to WebAssembly.
 
-- **The readers.** [`scalibr/main.go`](../../stack-analyzer/scalibr/main.go) names 25 readers of SCALIBR and answers one
+- **Who reads which file.** [Mercury's own readers](../../mercury/src/rules/spec/nodejs/lockfiles.ts) come first: npm 7 and
+  later, pnpm 9, Yarn and Bun. They keep where npm puts each package and the graph of pnpm, which SCALIBR does not pass on.
+  SCALIBR's readers take every other format, and what those refuse, such as the files of npm 6 and pnpm 8. The releases of
+  a file come from one of the two, never from both.
+- **The readers.** [`scalibr/main.go`](../../mercury/scalibr/main.go) names 25 readers of SCALIBR and answers one
   question: the name and the text of a file, and back its packages, each with its version, its groups and where it comes
-  from. [`src/lockfiles.ts`](../../stack-analyzer/src/lockfiles.ts) loads the module at the first lockfile and gives it
+  from. [`src/lockfiles.ts`](../../mercury/src/lockfiles.ts) loads the module at the first lockfile and gives it
   no argument, variable, folder, connection or process. SCALIBR's messages quote the file, so none comes out.
-- **`yarn.lock`.** [`@yarnpkg/parsers`](https://github.com/yarnpkg/berry/tree/master/packages/yarnpkg-parsers)
-  (BSD-2-Clause) reads it. SCALIBR's reader of this file drops where each package comes from, takes a tag for a name and
-  loses an entry whose key is longer than 1,024 characters.
-- **The build.** The [workflow](../../.github/workflows/stack-analyzer.yml) compiles the module with
-  [`build.sh`](../../stack-analyzer/scalibr/build.sh). The archive Daodan ships holds `readers.wasm.gz` and the licences
+- **`yarn.lock`.** It never goes to SCALIBR, whose reader of this file drops where each package comes from, takes a tag for a
+  name and loses an entry whose key is longer than 1,024 characters. Mercury reads it with Yarn's own parser.
+- **The build.** The [workflow](../../.github/workflows/mercury.yml) compiles the module with
+  [`build.sh`](../../mercury/scalibr/build.sh). The archive Daodan ships holds `readers.wasm.gz` and the licences
   of every Go module linked into it. The revision of SCALIBR is pinned in
-  [`go.mod`](../../stack-analyzer/scalibr/go.mod) and [reviewed as Specfy's is](../upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
+  [`go.mod`](../../mercury/scalibr/go.mod) and [reviewed as Specfy's is](../upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
 - **Where a package comes from.** A private package must never pass for the public one with the same name. The packages of
-  `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are listed with their origin: the
+  `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are listed with their origin: the
   scheme and the host of an address, or `file:` for a folder. The whole address can hold a credential and stays in the
-  scanner. Step 4 joins these origins to the ones it reads itself, in the manifests and in the lockfiles of npm, pnpm, Bun,
-  uv and Poetry. A package without an address has the registry of the settings, unless another lockfile of the folder
+  scanner. Step 4 joins these origins to those that Mercury's own readers give and to the ones it reads itself, in the
+  manifests and in the lockfiles of npm, pnpm, Bun, uv and Poetry. A package without an address has the registry of the settings, unless another lockfile of the folder
   holds it too and writes its address. The dependency check compares no package of another origin with the advisories. In
   the other ecosystems SCALIBR marks some of the entries that no registry gives, and those are counted, not listed. It
   passes over others, such as the packages of `renv.lock` outside CRAN, and nothing counts them. The rest, such as a gem
@@ -53,9 +56,10 @@ Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compi
 - **A lockfile marked as generated.** `linguist-generated` in `.gitattributes` folds a file in a diff. A package manager
   writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder of generated files it stays out with
   them.
-- **The way to the check.** `lockfiles` goes from `stack.json` to the fact of the same name
+- **The way to the check.** `lockfiles` and Mercury's `node_lockfiles` go from `stack.json` to the facts of the same names
   ([`stack_packages.py`](../../daodan/core/premap/stack_packages.py)) and to the
-  [inventory](../../daodan/security/inventory.py). The lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and
+  [inventory](../../daodan/security/inventory.py). The graph of pnpm 9 and the folders of npm say which release answers a
+  request. For the others, the lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and
   Pipenv answer the requests of the manifest beside them and of the members of its workspace, when together they give one
   release alone that satisfies the request. Two that disagree leave it open: one of them was left behind, and nothing says
   which. `pylock.toml` can be an export of one of them, and answers only where Daodan read none of them. An installed
@@ -66,8 +70,8 @@ Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compi
   package that production and development both ask for carries both. So does a transitive one, where its lockfile keeps
   both groups. A lockfile speaks for its own project alone: a release that another project installs too, without a lockfile
   that holds it, has `unknown` as well.
-- **npm.** [`npm_lock.py`](../../daodan/core/premap/npm_lock.py) goes on reading the lockfiles of npm 7 and later. They
-  also say where each package is installed, and SCALIBR does not pass that on.
+- **npm.** Mercury gives the releases of npm 7 and later with the folder of each one.
+  [`npm_lock.py`](../../daodan/core/premap/npm_lock.py) adds the groups.
 
 A lockfile says what a project asks to install. It never proves an installation: resolved, installed and observed
 packages keep their own evidence.
@@ -91,7 +95,7 @@ packages keep their own evidence.
 
 ## Consequences
 
-- The archive grows from 8.2 to 12.4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
+- The archive grows by about 4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
   usual file.
 - A lockfile over 4 MiB is a gap, and so is one that would bring a project over 100,000 releases or 8 MiB of answer: it is
   left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to about 45 seconds. The
@@ -113,7 +117,7 @@ packages keep their own evidence.
 ## Evidence
 
 - [Build, tests on a sample of each lockfile and packed CLI](https://github.com/acaprino/daodan/actions/runs/52995660856),
-  with [the tests](../../stack-analyzer/src/lockfiles.test.ts).
+  with [the tests](../../mercury/src/lockfiles.test.ts). This run and the next one are from before Mercury.
 - [The lockfiles of the 254 pinned projects](../../benchmarks/stack-coverage/README.md#releases-of-the-lockfiles).
 - [Version support of the lockfile readers](../upstream-gaps.md#lockfile-readers) and the SCALIBR rows of the
   [register of gaps](../upstream-gaps.md#register-of-forks-and-gaps).

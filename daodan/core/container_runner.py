@@ -10,7 +10,7 @@ analyzers use): those whose `phase` is `prepare` in the preparation, the others 
 the proxy that opens only the package registries (`container.REGISTRIES`), the hosts a tool names in `TOOLS` (Bazel's)
 and the hosts the user approved (`egress`). Before them, one setup command unpacks into `STATE/tools` the files the tool needs (`TOOLS`): each is
 downloaded once on the host into Daodan's shared directory and checked by sha256, then carried into the container;
-a setup that installs a package from a registry (TypeScript, Renovate) runs in the preparation. A tool
+a setup that installs a package from a registry (TypeScript) runs in the preparation. A tool
 that reads what the project's packages hold (`restores`: tsc, whose tsconfigs extend installed and generated
 files; next, whose command is one of them) has them restored by the setup, the project's own way
 (`preparation.node_prepare`); a restore or a generation that fails, and a package folder no restore installs, is a
@@ -18,8 +18,7 @@ gap on the first answer, and the commands run. A configure of CMake or Meson tha
 the project's menu, runs again with the system packages its tool did not find (`configures`). The hosts the project
 declares for its build (the repositories of Gradle's settings, where a `pluginManagement` plugin comes from) open only
 once the user approved them (`egress`): a command that fails reaching one has the `approval_required` gap of the run. The hosts an answer names that its run did
-not reach (`TOOLS`' `named`: the repositories a Gradle build declares, `gradle.retry`; a preset the project's Renovate
-config extends, `renovate.asked`) are requests with a gap on the answer, its result standing, until the user decides
+not reach (`TOOLS`' `named`: the repositories a Gradle build declares, `gradle.retry`) are requests with a gap on the answer, its result standing, until the user decides
 (`reach`); an approved one the proxy opens in the run itself. A host of the tool
 that nobody decided stops the run before it starts (`egress.preflight`): the source is not run, with that gap; in the
 app the run waits for the answer instead, as each of its connections does (`container.Asked`). A run
@@ -37,10 +36,10 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 
 from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, quoted
 from daodan.core import preparation  # noqa: E402
-from daodan.core import node_preparation  # noqa: E402
+from daodan.core import node_preparation, stack_analyser  # noqa: E402
 from daodan.core.preparation import configure_packages, go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, clojure, cmake, compose, gradle, meson, nx, profiles, renovate, tsc  # noqa: E402
+from daodan.core.premap import ant, clojure, cmake, compose, gradle, mercury_readers, meson, nx, profiles, tsc  # noqa: E402
 
 OWN_FILES = (SCRIPTS, BUILD_SCRIPTS, SCRIPT_DIR / "preparation", preparation.libraries.DATA)  # where those files are
 
@@ -168,9 +167,9 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                                         f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/astro_templates.mjs \"$@\"' > {T}/bin/daodan-astro"
                                         f" && chmod 755 {T}/bin/daodan-astro"],
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
-    # `named`: the hosts an answer names that its run did not reach (`reach`): a preset the project's config extends
-    "renovate": {"files": [NODE], "setup": [UNPACK["node"], _npm("renovate@44.239.1")], "registries": True,
-                 "named": renovate.asked},
+    "mercury": {"files": [NODE, (stack_analyser.verified_archive, None, "mercury.tgz")],
+                "setup": [UNPACK["node"], f"mkdir -p {mercury_readers.HOME} && tar --no-same-owner -xzf "
+                                          f"{IN}/mercury.tgz -C {mercury_readers.HOME} --strip-components=1"]},
     "compose": {"files": [(*compose.DOWNLOAD, "docker-compose")],  # Compose's own binary: it reads, no engine runs
                 "setup": [f"cp {IN}/docker-compose {T}/bin/docker-compose && chmod 755 {T}/bin/docker-compose"]},
     "profiles": {"files": [(*profiles.KUSTOMIZE, "kustomize.tar.gz"), (*profiles.SKAFFOLD, "skaffold"),
@@ -259,8 +258,6 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
     files = [*([] if replaced else spec["files"]), *((JDK,) if bundled_jdk else ()), *chains["files"], *needs["files"]]
-    if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
-        files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
     return (first, files,
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"], *registries), chains["gaps"], tools)
 

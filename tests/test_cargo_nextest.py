@@ -27,7 +27,7 @@ import pytest
 
 from daodan.core import commands, dynamic, pipeline, premap, snapshot, test_runners
 from daodan.core.dynamic import module_runtime, rust
-from daodan.core.premap import compose, nextest, renovate, shell
+from daodan.core.premap import compose, nextest, mercury_ci, shell
 from daodan.security.coverage import coverage_gaps
 
 CONFIG = ".config/nextest.toml"
@@ -53,7 +53,7 @@ def workflow(**jobs) -> dict:
 def read_ci(*documents: tuple[str, dict], files: dict | None = None, tests=()) -> tuple[dict, list[dict]]:
     """The facts and gaps of the CI reader for `documents`, in a checkout that holds `files`."""
     stdout = "".join(f"{rel}\n{json.dumps(document)}\n" for rel, document in documents)
-    return renovate._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, (files or {}).get, list(tests))
+    return mercury_ci._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, (files or {}).get, list(tests))
 
 
 def suites(facts: dict) -> list[list[str]]:
@@ -72,7 +72,7 @@ def pre_map(tmp_path, files: dict, *documents, members=()) -> dict:
     stdout = "".join(f"{rel}\n{json.dumps(document)}\n" for rel, document in documents)
 
     def ci(context):
-        facts, gaps = renovate._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, compose.Reader(context), [])
+        facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, compose.Reader(context), [])
         return {"facts": facts, "gaps": gaps}
 
     units = [{"kind": "cargo-crate", "root": crate, "name": crate, "manifest": f"{crate}/Cargo.toml"}
@@ -80,7 +80,7 @@ def pre_map(tmp_path, files: dict, *documents, members=()) -> dict:
     model = {"units": units, "workspace": [{"tool": "cargo", "root": ".", "manifest": "Cargo.toml",
                                             "members": list(members)}] if members else []}
     return premap.write(manifest, sources=(
-        SimpleNamespace(NAME=renovate.NAME, VERSION="1", RANK="reader", run=ci),
+        SimpleNamespace(NAME=mercury_ci.NAME, VERSION="1", RANK="reader", run=ci),
         SimpleNamespace(NAME="cargo", VERSION="1", RANK="model", run=lambda context: {"facts": model}), nextest))
 
 
@@ -671,7 +671,7 @@ def test_a_sourcehut_task_gives_the_suite_its_packages():
     ("cargo nextest list > a-${{ matrix.os }}\nmake b", ": > a-${{ matrix.os }}\nmake b"),
 ])
 def test_only_what_prepares_nextest_leaves_a_step(line, left):
-    assert renovate._without_nextest(line) == (line if left is None else left)
+    assert mercury_ci._without_nextest(line) == (line if left is None else left)
 
 
 @pytest.mark.parametrize("text, answer", [
@@ -712,9 +712,9 @@ def test_the_sites_of_a_job_point_into_the_text_the_project_wrote():
 def test_only_the_shell_text_of_a_pipeline_loses_the_commands_of_nextest():
     name = "cargo nextest list"
     document = workflow(run=job({"name": name, "run": name}, env={"SAID": name}))
-    [step] = renovate._without_nextest(document, False)["jobs"]["run"]["steps"]
+    [step] = mercury_ci._without_nextest(document, False)["jobs"]["run"]["steps"]
     assert (step["name"], step["run"]) == (name, ":")
-    assert renovate._without_nextest(document, False)["jobs"]["run"]["env"] == {"SAID": name}
+    assert mercury_ci._without_nextest(document, False)["jobs"]["run"]["env"] == {"SAID": name}
     assert document["jobs"]["run"]["steps"][0]["run"] == name
 
 

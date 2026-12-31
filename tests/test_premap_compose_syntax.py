@@ -1,6 +1,6 @@
 """CI diagnostics use the Bash and Make syntax trees. Only the Compose model resolves services."""
 from daodan.core.languages import _treesitter
-from daodan.core.premap import compose, renovate
+from daodan.core.premap import compose, mercury_ci
 
 
 def test_shell_words_and_shebang_select_commands():
@@ -47,7 +47,7 @@ def test_missing_syntax_support_has_a_remedy(monkeypatch):
 
 def test_gitlab_compose_diagnostic_ignores_shell_comments_and_arguments():
     pipeline = {"test": {"script": ["# docker compose up", "echo 'docker-compose up'", ["docker 'compose' up db"]]}}
-    _, gaps = renovate._gitlab(renovate.GITLAB, pipeline)
+    _, gaps = mercury_ci._gitlab(mercury_ci.GITLAB, pipeline)
     [gap] = gaps
     assert gap["kind"] == "compose_not_read" and "'compose' up db" in gap["detail"]
 

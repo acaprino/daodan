@@ -9,7 +9,7 @@ import pytest
 
 from daodan.core import premap, snapshot
 from daodan.core.delegated_tasks import module_graph
-from daodan.core.premap import command_nodes, compose, npm_lock, npm_start, npm_tests, npm_wrappers, renovate
+from daodan.core.premap import command_nodes, compose, npm_lock, npm_start, npm_tests, npm_wrappers, mercury_ci
 
 
 def _premapped(tmp_path: Path, files: dict[str, str], sources=(npm_lock, npm_tests, npm_start)) -> dict:
@@ -472,7 +472,7 @@ def test_ci_workflow_matches_wireit_and_npm_run_all_test_scripts(tmp_path: Path)
     stdout = f".github/workflows/ci.yml\n{json.dumps(workflow)}\n"
 
     # Both lightweight test readers (`read(rel)` fallback) and `compose.Reader` (`read.wireit`) resolve Wireit in CI.
-    facts_fallback, gaps_fallback = renovate._workflows(
+    facts_fallback, gaps_fallback = mercury_ci._workflows(
         {"returncode": 0, "stdout": stdout, "stderr": ""},
         _make_reader({"package.json": pkg}),
         [suite],
@@ -493,7 +493,7 @@ def test_ci_workflow_matches_wireit_and_npm_run_all_test_scripts(tmp_path: Path)
     )
     reader = compose.Reader(SimpleNamespace(root=project, inventory=inv))
     assert reader.wireit("package.json") == wireit
-    facts_reader, gaps_reader = renovate._workflows(
+    facts_reader, gaps_reader = mercury_ci._workflows(
         {"returncode": 0, "stdout": stdout, "stderr": ""},
         reader,
         [suite],

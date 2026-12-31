@@ -1,0 +1,16 @@
+{
+  "renovate": {
+    "repo": "renovatebot/renovate",
+    "version": "44.239.1",
+    "license": "AGPL-3.0-only",
+    "url": "https://registry.npmjs.org/renovate/-/renovate-44.239.1.tgz",
+    "sha256": "89960f69e39457f132c5991968c8cb493d0a324bcb9b65f12bcc7d7e1c9a4244"
+  },
+  "scalibr": {
+    "repo": "google/osv-scalibr",
+    "version": "49ec7913b240c7073c2eda87acf298d6050991bb",
+    "license": "Apache-2.0",
+    "url": "https://codeload.github.com/google/osv-scalibr/tar.gz/49ec7913b240c7073c2eda87acf298d6050991bb",
+    "sha256": "0a8e17cfa32ee1dc401630650cb1c2dcceb6f320ab187af40c166dac12d1b7c7"
+  }
+}

@@ -82,7 +82,7 @@ def declared() -> dict:
     read = [{"id": language, "extensions": [e for e, l in file_formats.SOURCES.items() if l == language], "reader_module": readers[language]}
             for language in languages.SUPPORTED_LANGUAGES if language in readers]
     mise = next((part for part in preparation.MISE[0].split("/") if part.startswith("v") and _is_release(part)), None)
-    versions.update({"stack-analyser": stack_analyser.VERSION, "buchi di Python": "Pyright " + scip_python.PYRIGHT,
+    versions.update({"Mercury": stack_analyser.VERSION, "buchi di Python": "Pyright " + scip_python.PYRIGHT,
                      "componenti": "Volar " + components.PIN.rsplit("@", 1)[1], "esplorazione": "Playwright " + dynamic_app.PLAYWRIGHT,
                      "mascheratura dei segreti": secret_mask.VERSION, "ambienti Python": engine_tools.UV_VERSION,
                      "Node di Daodan": runtime.NODE_VERSION, "motore di container": "Kiri " + container.KIRI_VERSION,
@@ -109,7 +109,7 @@ def tree(decl: dict) -> dict:
     n_exts = sum(len(item["extensions"]) for item in decl["languages"])
     row("s1", "p1", "perimetro", "tree_scope.py", "regola", "host", "Git: git ls-files --others --ignored", "Decide dove non entrare: ciò che Git ignora, cartelle con il punto, dipendenze e build, link.", all=True)
     row("s1", "p1", "Registro di raccolta", "formats/data/file-criteria.json", "regola", "host", "Registro di daodan.formats, scritto da daodan formats criteria",
-        "Dice quali file elencare e chi ne ha bisogno: ogni criterio una volta sola, chiesto dai moduli di Daodan e da Stack Analyzer.", all=True)
+        "Dice quali file elencare e chi ne ha bisogno: ogni criterio una volta sola, chiesto dai moduli di Daodan e da Mercury.", all=True)
     row("s1", "p1", "Daodan Formats", "formats/data/file-formats.json + formats/data/linguist-catalog.json",
         "strumento", "host", "Registro e regole di daodan.formats",
         f"Riconosce il formato e il linguaggio dei file ({n_langs} linguaggi, {n_exts} estensioni). "
@@ -144,7 +144,7 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro modulo, con il Node di Daodan", "Riconosce le tecnologie e le dipendenze dichiarate senza eseguire il progetto. Legge le versioni esatte dai lockfile con i lettori di OSV-SCALIBR. Un URL è solo una menzione del servizio.", all=True)
+    row("s3", "p3", "Mercury", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Mercury con il Node di Daodan", "Riconosce le tecnologie e distingue le dipendenze dichiarate dalle versioni selezionate nei lockfile, anche con i lettori di OSV-SCALIBR. Non esegue il progetto.", all=True)
 
     # 4 moduli (find_modules)
     row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce alle altre fonti le dichiarazioni e le versioni dei lockfile già raccolte, con file, vincoli, gruppi e condizioni.", all=True, declared="stack-analyser")
@@ -199,7 +199,10 @@ def tree(decl: dict) -> dict:
     row("s4", "p4", "composer-scripts", "premap/composer_scripts.py", "lettore", "host", "composer.json, con la grammatica JSON e di Bash", "Gli script utente, i test PHPUnit/Pest e gli avvii PHP, separati dagli hook di installazione.", all=True, declared="composer-scripts")
     row("s4", "p4", "procfile", "premap/procfile.py", "lettore", "host", "Procfile e Procfile.dev, con la grammatica di Bash", "L'avvio web e i processi dichiarati per Foreman, Honcho e Overmind.", all=True, declared="procfile")
     row("s4", "p4", "devcontainer", "premap/devcontainer.py", "lettore", "host", "devcontainer.json (JSON con commenti), con le grammatiche JavaScript e Bash", "I comandi del ciclo di vita di Dev Containers. Solo quelli che servono l'applicazione sono avvii.", all=True, declared="devcontainer")
-    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
+    row("s4", "p4", "mercury-ci-files", "premap/mercury_ci_files.py", "lettore", "host", "Mercury", "Segnala le pipeline non lette e gli avvii di Compose negli script di test.", all=True, declared="mercury-ci-files")
+    row("s4", "p4", "mercury-ci", "premap/mercury_ci.py", "comando", "container", "Mercury, YAML ed espressioni Actions", "Legge workflow, servizi, strumenti e passaggi di test.", all=True, declared="mercury-ci")
+    row("s4", "p4", "mercury-yarn", "premap/mercury_yarn.py", "comando", "container", "Mercury, parser Yarn", "Controlla le origini e i percorsi locali dei pacchetti in yarn.lock.", all=True, declared="mercury-yarn")
+    row("s4", "p4", "mercury-manifests", "premap/mercury_manifests.py", "lettore", "host", "Mercury", "Legge vincoli degli strumenti, immagini e dichiarazioni dai file inventariati.", all=True, declared="mercury-manifests")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
 
     # 5 chiamate (link_calls)
@@ -282,7 +285,7 @@ def tree(decl: dict) -> dict:
          ("comandi del progetto", "commands.py", "Tabella commands e command_choice nel file .daodan", "Conserva comandi di test, avvio e build confermati dalla persona o proposti dall'assistente, e le scelte di esecuzione."),
          ("toolchain del progetto", "preparation/", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
          ("ambienti Python", "preparation/, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
-         ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare stack-analyser, scip-python e i motori dei fogli di stile sull'host."),
+         ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare Mercury, scip-python e i motori dei fogli di stile sull'host."),
          ("JDK", "preparation/", "Temurin 17, più quello che la build chiede", "Per Gradle, Maven, sbt e scip-java."),
          ("SDK Android", "preparation/", "sdkmanager di Google", "I pacchetti dell'SDK che una build Android dichiara."),
          ("dipendenze native", "preparation/", "vcpkg e Conan", "Ripristina le librerie C e C++ che una radice CMake dichiara."),
@@ -318,13 +321,16 @@ def tree(decl: dict) -> dict:
             "composer-scripts": "se c'è composer.json",
             "procfile": "se c'è Procfile o Procfile.dev",
             "devcontainer": "se c'è un devcontainer.json in uno dei percorsi della specifica",
-            "renovate": "sempre, se c'è il container", "next": "se un package.json dichiara next",
+            "mercury-ci-files": "sui file inventariati e sugli script di test",
+            "mercury-ci": "se trova workflow Actions, GitLab CI o SourceHut",
+            "mercury-yarn": "se trova yarn.lock vicino a package.json",
+            "mercury-manifests": "se ci sono manifesti, immagini o versioni degli strumenti", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",
             "lettori degli ingressi": "per ogni file letto",
-            "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS,
-            "dipendenze dello stack": "se il passo 3 ha trovato dipendenze in questo inventario",
+            "legatore": "per ogni rotta o evento trovato", "Mercury": ALWAYS,
+            "dipendenze dello stack": "se Mercury trova dichiarazioni, strumenti o lockfile",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",
             "dialetti CSS": "se ci sono fogli Sass, Less, Stylus o Tailwind", "lettore dell'indice": "per ogni indice prodotto",

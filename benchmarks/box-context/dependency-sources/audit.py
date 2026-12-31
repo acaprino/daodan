@@ -45,7 +45,7 @@ def key(p):
 
 
 def fork_overlap(packages, rows):
-    """Compare Stack Analyzer's sited declarations by name and version, independent of file."""
+    """Compare Mercury's sited declarations by name and version, independent of file."""
     triples = {(p["ecosystem"], package_key(p["ecosystem"], p["name"]), p.get("version") or "")
                for p in packages}
     names = {t[:2] for t in triples}
@@ -72,16 +72,16 @@ def compare(context, record, parts, stack):
         return index
 
     labels = {p["source"] for p in parts if p["facts"].get("packages")}
-    ren = {s for s in labels if s.startswith("renovate@")}
+    manifests = {premap.label(premap.mercury_manifests)} & labels
     readers = {premap.label(s) for s in READERS} & labels
     whole = subset(labels)
     if len(whole) != len(baseline) or whole != {key(p): p for p in baseline}:
         raise ValueError("ambiguous baseline or changed join")
-    available = subset(ren)
+    available = subset(manifests)
     fork = {s for s in labels if s.startswith("stack-analyser@")}
-    native = labels - ren - readers - fork
+    native = labels - manifests - readers - fork
     result = {}
-    groups = [("readers", readers), ("renovate", ren), ("native", native), ("stack-analyser", fork)]
+    groups = [("readers", readers), ("mercury-manifests", manifests), ("native", native), ("stack-analyser", fork)]
     for name, group in [*groups, *((s.split("@")[0], {s}) for s in sorted(readers | native))]:
         own, left = subset(group), subset(labels - group)
         lost = sorted(whole.keys() - left.keys())
@@ -131,21 +131,12 @@ def npm_output(read, record, locked):
                 equal=sum((p["name"], p.get("version")) in data.get(premap._file(p["declared_in"]), ()) for p in rows))
 
 
-def trace(manifest, record, read):
-    """Distinguish the raw Renovate report from Daodan's adaptation, then inspect the user-facing projection."""
+def trace(manifest, record):
+    """Inspect the user-facing projection of the merged inventory."""
     data = technologies.ensure(manifest, facts=record)
     rows = [r for unit in data["units"] for r in app_view._dependencies(unit)]
     out = dict(states=dict(Counter(r["state"] for r in rows)),
                packaging=[r for r in rows if r["name"] == "packaging"])
-    if read.called and (answer := read.call_args.args[2][0])["returncode"] == 0:
-        files = json.loads(answer["stdout"])["repositories"]["local"].get("packageFiles") or {}
-        out["managers"] = {}
-        for manager, manifests in files.items():
-            deps = [dep for file in manifests for dep in file.get("deps", [])]
-            out["managers"][manager] = dict(count=len(deps), fields=sorted({f for dep in deps for f in dep}))
-            for dep in deps:
-                if dep.get("depName") == "packaging":
-                    out.setdefault("raw", []).append({f: dep[f] for f in ("depName", "currentValue", "marker") if f in dep})
     return out
 
 
@@ -164,15 +155,15 @@ def measure(name, work, sources, mode):
             parts.append(answer[1])
         return answer
 
-    static = mode in ("static", "stack")
+    static = mode in ("static", "stack", "live")
     with egress.analysis(str(folder), allow_all_hosts=not static and mode != "integrated"), open_snapshot(manifest) as store:
-        source = premap.npm if mode == "npm" else premap.renovate
+        source = premap.npm
         with patch.object(premap, "_run", capture), patch.object(source, "read", wraps=source.read) as read:
             runner = container_runner.runner(manifest) if not static else None
             record = premap.derive(manifest, store, sources=sources, runner=runner)
         metrics = compare(premap.Context(manifest, store), record, parts, stack)
         if mode in ("combined", "integrated"):
-            metrics["trace"] = trace(manifest, record, read)
+            metrics["trace"] = trace(manifest, record)
         if mode == "npm":
             metrics["query"] = npm_output(read, record, False)
             metrics["lock"] = npm_output(read, record, True)
@@ -194,9 +185,9 @@ def main():
     parser.add_argument("projects", nargs="*")
     args = parser.parse_args()
     out = args.out
-    sources = READERS + {"static": (), "stack": (premap.stack_packages,), "live": (premap.renovate,), "native": NATIVE,
-                         "integrated": (premap.renovate, *NATIVE, premap.stack_packages),
-                         "combined": (premap.renovate, *NATIVE), "npm": (premap.npm,)}[args.mode]
+    sources = READERS + {"static": (), "stack": (premap.stack_packages,), "live": (premap.mercury_manifests,), "native": NATIVE,
+                         "integrated": (premap.mercury_manifests, *NATIVE, premap.stack_packages),
+                         "combined": (premap.mercury_manifests, *NATIVE), "npm": (premap.npm,)}[args.mode]
     data = dict(mode=args.mode, stack=stack_analyser.VERSION, sources=[premap.label(s) for s in sources], projects={})
     with tempfile.TemporaryDirectory() as work:
         for name in args.projects or PROJECTS:

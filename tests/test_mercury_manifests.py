@@ -1,0 +1,69 @@
+"""Read the declarations of the verified snapshot without a report, registry or project execution."""
+import json
+
+from daodan.core import mercury, premap
+from daodan.core.premap import mercury_manifests, npm_lock
+from test_security_sources import record
+
+
+def test_only_constraint_fields_count_even_when_another_value_matches(tmp_path):
+    _, facts = record(tmp_path, {
+        "package.json": {"description": ">=7", "engines": {"node": ">=18"}},
+        "web/package.json": {"description": ">=18"},
+        "pyproject.toml": '# python = "^3.10"\n',
+        "pubspec.yaml": "description: '>=3'\nenvironment:\n  sdk: '>=3'\n",
+        "app/Pipfile": '[requires]\npython_full_version = "3.13.4"\n',
+        "rust-toolchain.toml": '[toolchain]\nchannel = "1.90.0"\n',
+        ".tool-versions": "nodejs 22 # release\npython 3.13 3.12\n",
+        ".prototools": 'bun = "1.3.2"\n',
+        "mise.toml": '[tools]\ngo = {version = "1.23.1"}\n',
+    }, (mercury_manifests,))
+    assert {(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]} == {
+        ("node", ">=18", "package.json"), ("dart", ">=3", "pubspec.yaml"),
+        ("python", "3.13.4", "app/Pipfile"), ("rust", "1.90.0", "rust-toolchain.toml"),
+        ("node", "22", ".tool-versions"), ("python", "3.13", ".tool-versions"),
+        ("python", "3.12", ".tool-versions"), ("bun", "1.3.2", ".prototools"), ("go", "1.23.1", "mise.toml")}
+
+
+def test_parse_failures_are_local_and_redacted(tmp_path):
+    _, facts = record(tmp_path, {"package.json": "{", "pyproject.toml": "[bad secret", ".nvmrc": "22"},
+                      (npm_lock, mercury_manifests))
+    assert [(t["tool"], t["version"]) for t in facts["toolchains"]] == [("node", "22")]
+    assert {g["path"] for g in facts["gaps"] if g["kind"] == "manifest_unreadable"} == {
+        "package.json", "pyproject.toml"}
+    assert "bad secret" not in json.dumps(facts)
+
+
+def test_deno_jsr_is_not_npm_and_python_recipes_are_never_loaded(tmp_path):
+    marker = tmp_path / "ran"
+    _, facts = record(tmp_path, {
+        "deno.jsonc": '{"imports":{"one":"npm:@scope/one@^1.0/sub","two":"jsr:@scope/two@2","no":"./x.ts"}}',
+        "conanfile.py": f'open({str(marker)!r}, "w")\nclass Demo(ConanFile):\n'
+                        '    requires = "fmt/10.2.1"\n    def requirements(self):\n        self.requires("zlib/1.3")\n',
+        "renovate.json": {"extends": ["github>org/preset"]},
+    }, (mercury_manifests,), lambda *_: (_ for _ in ()).throw(AssertionError("unexpected command")))
+    assert not marker.exists()
+    assert {(p["ecosystem"], p["name"], p["version"]) for p in facts["packages"]} == {
+        ("npm", "@scope/one", "^1.0"), ("jsr", "@scope/two", "2"),
+        ("conan", "fmt", "10.2.1"), ("conan", "zlib", "1.3")}
+
+
+def test_image_digest_is_not_the_runtime_version_and_aliases_are_local(tmp_path):
+    digest = "sha256:" + "a" * 64
+    _, facts = record(tmp_path, {
+        "Dockerfile": f"FROM node:22-alpine@{digest} AS build\nFROM build\n",
+        "Dockerfile.dockerignore": "FROM python:3.13\n",
+        "{{cookiecutter.name}}/compose.yml": "services:\n  app:\n    image: python:3.13\n",
+    }, (mercury_manifests,))
+    [image] = facts["packages"]
+    assert (image["name"], image["version"], image["digest"]) == ("node", "22-alpine", digest)
+    assert [t["version"] for t in facts["toolchains"]] == ["22"]
+
+
+def test_unsafe_locations_are_not_trusted_even_with_a_valid_lock_path():
+    path = "package-lock.json"
+    for location in ("../node_modules/pkg", "node_modules/../pkg", "node_modules/pkg/other", "/node_modules/pkg"):
+        gaps = []
+        row = {"path": path, "nodes": [{"location": location, "name": "pkg", "version": "1"}], "skipped": 0}
+        assert not mercury.facts({"npmLocks": [row]}, {path}, gaps, premap.stack_packages.NAME)
+        assert [g["kind"] for g in gaps] == ["evidence_malformed"]

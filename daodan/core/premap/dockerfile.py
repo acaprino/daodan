@@ -10,7 +10,7 @@ file for the services it adds), Compose itself (`docker-compose --profile '*' co
 --no-env-resolution`, the static binary `compose` pins, which the helper runs, every profile's services in it and no
 service's env_file read) resolves each service's `build`, its context, Dockerfile and arguments, and the helper reads
 that Dockerfile with them; a service only a profile starts is no start, as in `compose`.
-A `docker` command a CI step runs (`ci_builds`, `renovate`: a `build-push-action` step as the `docker buildx build` it
+A `docker` command a CI step runs (`ci_builds`, `mercury_ci`: a `build-push-action` step as the `docker buildx build` it
 runs) is read by Buildx's own `build` command at `BUILDX` (`--cli`: the words it is called by, its flags), in the
 folder the step runs in, and its Dockerfile as BuildKit reads it with the step's arguments; one that names a stage
 (`--target`) is a `tests` entry, runner `buildkit`, its `image` the build, which the dynamic step runs

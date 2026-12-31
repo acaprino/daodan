@@ -47,5 +47,5 @@ A lockfile is not `generated` unless `.gitattributes` says so.
 ## Related
 
 - [Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)
-- [Read lockfiles with OSV-SCALIBR's readers inside Stack Analyzer](2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)
+- [Read lockfiles with OSV-SCALIBR's readers inside Mercury](2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)
 - [Keep Git and host programs from running code the checkout names](2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)

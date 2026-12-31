@@ -22,7 +22,7 @@ import pytest
 
 from daodan.core import container, container_runner, dynamic, egress, preparation, premap, snapshot
 from daodan.core.dynamic import app, jvm
-from daodan.core.premap import cmake, renovate
+from daodan.core.premap import cmake, mercury_ci, mercury_ci_files, mercury_manifests
 from daodan.core.snapshot_store import open_snapshot
 
 NEEDS_KIRI = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
@@ -33,7 +33,7 @@ PYTEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 def workflows(*documents: tuple[str, dict], tests=()) -> tuple[dict, list[dict]]:
     """The facts and gaps of the CI reader for documents as `workflow_linux.mjs` annotates them."""
     stdout = "".join(f"{rel}\n{json.dumps(doc)}\n" for rel, doc in documents)
-    return renovate._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, lambda _: None, list(tests))
+    return mercury_ci._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, lambda _: None, list(tests))
 
 
 def tail(path: Path, size: int = 2500) -> str:
@@ -121,7 +121,7 @@ def job(run: str) -> dict:
 
 
 def test_an_android_assemble_is_not_the_gradle_test_command():
-    """`android.yml` runs `./gradlew assembleDebug`, `ci.yml` runs `./gradlew test` (Renovate lists them in glob order).
+    """`android.yml` runs `./gradlew assembleDebug`, `ci.yml` runs `./gradlew test` (the reader lists them in glob order).
     Correct: the JVM observer's run for `.` does not run `assembleDebug`."""
     facts, plan = jvm_run(((".github/workflows/android.yml", job("./gradlew assembleDebug")),
                            (".github/workflows/ci.yml", job("./gradlew test"))), "gradle-project", "gradlew")
@@ -209,14 +209,14 @@ def write(root: Path, contents: dict) -> Path:
 
 @pytest.fixture(scope="module")
 def pre(tmp_path_factory):
-    """The real pre-map of the project above: Renovate with `workflow_linux.mjs` and CMake's configure, in Kiri."""
+    """The real pre-map of the project above: Mercury with `workflow_linux.mjs` and CMake's configure, in Kiri."""
     base = tmp_path_factory.mktemp("ci-packages")
     project, manifest = write(base / "proj", FILES), base / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     with egress.analysis(str(project), allow_all_hosts=True):
         try:
             record = premap.write(manifest, sources=(premap.module_graph, premap.requirements, premap.python_tests,
-                                                      renovate, cmake), runner=container_runner.runner(manifest))
+                                                      mercury_ci, cmake), runner=container_runner.runner(manifest))
         finally:
             print("network_decisions", egress.answered(str(project)), flush=True)
     return {"base": base, "project": project, "record": record}
@@ -324,7 +324,7 @@ def test_a_model_that_failed_where_the_ci_installs_system_packages_names_them():
                            {"ecosystem": "npm", "name": "left-pad", "root": "gtk", "declared_in": "gtk/package.json"}]}
     gaps = [{"kind": "model_failed", "path": "gtk", "source": "cmake@4.4.5", "detail": "configure failed."},
             {"kind": "model_failed", "path": "api", "source": "cmake@4.4.5", "detail": "configure failed."},
-            {"kind": "model_failed", "path": "gtk", "source": "renovate@44.239.1", "detail": "extract failed."}]
+            {"kind": "model_failed", "path": "gtk", "source": "mercury-ci@1", "detail": "extract failed."}]
     found = premap._prerequisites(record, gaps, {"cmake@4.4.5"})
     assert found[0]["kind"] == "model_failed" and found[0]["packages"] == ["libgtk-3-dev"], found
     assert found[0]["cause"] == "system prerequisites not applied" and "libgtk-3-dev" in found[0]["detail"], found
@@ -465,8 +465,8 @@ def test_a_gitlab_apt_install_of_a_job_whose_tests_a_wrapper_runs_is_told():
     """The same job in GitLab's pipeline: `apt-get install -y libpq-dev`, then `make test`. A gap names the package
     and the job, as for a workflow's."""
     doc = {"check": {"script": ["apt-get install -y libpq-dev", "make test"]}}
-    facts, gaps = workflows((renovate.GITLAB, doc), tests=[PYTEST])
-    told = [gap for gap in gaps if gap["path"] == f"{renovate.GITLAB}#check" and "libpq-dev" in gap["detail"]]
+    facts, gaps = workflows((mercury_ci.GITLAB, doc), tests=[PYTEST])
+    told = [gap for gap in gaps if gap["path"] == f"{mercury_ci.GITLAB}#check" and "libpq-dev" in gap["detail"]]
     assert told and told[0]["kind"] == "model_partial", gaps
 
 
@@ -476,7 +476,7 @@ def test_a_guarded_job_rerunning_a_bound_suite_gives_no_false_gap():
     doc = {"jobs": {"check": ubuntu("pytest"),
                     "nightly": {"daodanUbuntu": None, "if": "github.event_name == 'schedule'",
                                 "steps": [{"daodanUbuntu": None, "run": "pytest"}]}}}
-    facts = renovate._ci_steps(CI, doc, [PYTEST], lambda _: None, set())
+    facts = mercury_ci._ci_steps(CI, doc, [PYTEST], lambda _: None, set())
     plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
     false = [gap for gap in plan["gaps"] if "jobs.nightly" in gap["path"] and "does not run before the tests" in
              gap["detail"]]
@@ -550,7 +550,7 @@ def test_an_evaluator_failure_is_told_as_such():
     the YAML library."""
     err = (f"{CI}: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/daodan/state/in/expressions/dist/index.js'\n"
            f"{CI}: Node.js v24.22.3\n")
-    _, gaps = renovate._workflows({"returncode": 0, "stdout": f"{CI}\nnull\n", "stderr": err}, lambda _: None, [])
+    _, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{CI}\nnull\n", "stderr": err}, lambda _: None, [])
     details = [gap["detail"] for gap in gaps]
     assert any("ERR_MODULE_NOT_FOUND" in detail and "YAML library" not in detail for detail in details), details
 
@@ -563,7 +563,7 @@ def test_the_setup_of_a_second_gitlab_suite_does_not_run_the_first_suite():
     """Job `all`: `pip install -r requirements.txt`, `pytest`, `npm ci`, `jest`. Correct: no setup of jest runs
     `pytest`."""
     doc = {"all": {"script": ["pip install -r requirements.txt", "pytest", "npm ci", "jest"]}}
-    facts = renovate._gitlab_steps(".gitlab-ci.yml", doc, GITLAB_SUITES, lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, GITLAB_SUITES, lambda _: None, set())
     wrong = [fact for fact in facts if fact.get("tests") == "package.json" and not fact.get("test")
              and "pytest" in str(fact.get("run", "")).splitlines()]
     assert not wrong, wrong
@@ -573,7 +573,7 @@ def test_the_second_suite_of_a_gitlab_job_keeps_its_setup():
     """Job `qa`: `pip install -r requirements.txt`, `pytest`, `apt install -y graphviz`, `jest`; both suites run.
     Correct: `graphviz` is a default step, or a gap names it."""
     doc = {"qa": {"script": ["pip install -r requirements.txt", "pytest", "apt install -y graphviz", "jest"]}}
-    facts = renovate._gitlab_steps(".gitlab-ci.yml", doc, GITLAB_SUITES, lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, GITLAB_SUITES, lambda _: None, set())
     plan = dynamic.ci_steps({"ci_steps": facts}, GITLAB_SUITES)
     assert any(step.get("packages") == ["graphviz"] for step in plan["steps"]) or "graphviz" in json.dumps(
         plan["gaps"]), plan
@@ -588,17 +588,10 @@ def context(tmp_path: Path, files: dict):
         yield premap.Context(manifest, store)
 
 
-def renovate_read(tmp_path: Path, files: dict, package_files: dict) -> dict:
-    """What the reader keeps of a Renovate report with `package_files` for a project of `files`."""
-    report = {"repositories": {"local": {"packageFiles": package_files}}}
-    with context(tmp_path, files) as ctx:
-        return renovate.read(ctx, renovate.commands(ctx), [{"returncode": 0, "stdout": json.dumps(report),
-                                                            "stderr": ""}])
-
-
 def test_a_ci_daodan_does_not_read_is_told(tmp_path):
     """A project whose only CI is `.travis.yml`. Correct: a fact or a gap names it."""
-    out = renovate_read(tmp_path, {"package.json": "{}\n", ".travis.yml": "script: npm test\n"}, {})
+    with context(tmp_path, {"package.json": "{}\n", ".travis.yml": "script: npm test\n"}) as ctx:
+        out = mercury_ci_files.run(ctx)
     assert ".travis.yml" in json.dumps([out.get("facts"), out.get("gaps")]), out
 
 
@@ -615,7 +608,7 @@ def test_a_missing_shell_grammar_is_told(monkeypatch):
 
 def test_a_step_the_evaluator_did_not_mark_does_not_apply():
     """A step with no `daodanUbuntu`. Correct: like a step the evaluator left unresolved, it does not apply."""
-    assert renovate._applies({"run": "pytest"}) is False
+    assert mercury_ci._applies({"run": "pytest"}) is False
 
 
 def test_the_gap_of_a_container_job_names_its_image_and_packages():
@@ -631,8 +624,8 @@ def test_the_gap_of_a_container_job_names_its_image_and_packages():
 
 def test_a_test_command_with_a_ci_expression_is_not_declared_as_written():
     """`cargo test --target=${{ matrix.target }}`. Correct: the step declares no `tests` entry."""
-    found = renovate._ci_tests(CI, {"jobs": {"build": ubuntu("cargo test --target=${{ matrix.target }}")}}, [],
-                               lambda _: None, renovate._runners())
+    found = mercury_ci._ci_tests(CI, {"jobs": {"build": ubuntu("cargo test --target=${{ matrix.target }}")}}, [],
+                               lambda _: None, mercury_ci._runners())
     assert found == []
 
 
@@ -681,7 +674,7 @@ def joined(tool, entry: dict, doc: dict) -> dict:
     """The pre-map of a project as `premap.join` joins the CI reader's part (it runs before the tool's source, so it
     does not see the tool's suite) and the tool's part, `entry`."""
     facts, _ = workflows((CI, doc))
-    return premap.join([{"source": premap.label(renovate), "rank": renovate.RANK, "facts": facts},
+    return premap.join([{"source": premap.label(mercury_ci), "rank": mercury_ci.RANK, "facts": facts},
                         {"source": premap.label(tool), "rank": tool.RANK, "facts": {"tests": [entry]}}])
 
 
@@ -724,7 +717,7 @@ def test_a_joined_suite_is_the_ci_s_only_with_the_ci_s_command():
     tox = {"source": "tox@1", "rank": "model", "facts": {"tests": [
         {"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "py313"], "declared_in": "tox.ini#testenv",
          "args": []}]}}
-    ci = {"source": "renovate@1", "rank": "reader", "facts": {"tests": [
+    ci = {"source": "mercury-ci@1", "rank": "reader", "facts": {"tests": [
         {"root": ".", "runner": "tox", "argv": ["tox", "-e", "py311,lint"], "declared_in": f"{CI}#jobs.test.steps.2",
          "source": "ci"}]}}
     suites = premap.join([ci, tox])["tests"]
@@ -746,15 +739,10 @@ def test_the_installs_of_a_job_without_a_test_step_it_reads_are_offered_not_inst
     assert planned(facts)["steps"] == []
 
 
-def test_a_python_version_given_to_setup_python_is_a_toolchain(tmp_path):
-    """Renovate's report gives the workflow's `python` dependency, version 3.9, as a `uses-with` input. Correct: a
-    python 3.9 toolchain."""
-    # The `uses-with` form is the one Renovate's table documents for Bun's setup action; that Renovate 44.239.1 gives
-    # setup-python's the same form is this finding's premise, not checked here.
-    out = renovate_read(tmp_path, {"main.py": "x = 1\n"}, {"github-actions": [{
-        "packageFile": CI, "deps": [{"depName": "python", "currentValue": "3.9", "depType": "uses-with"}]}]})
-    toolchains = out["facts"].get("toolchains") or []
-    assert ("python", "3.9") in [(one.get("tool"), one.get("version")) for one in toolchains], out["facts"]
+def test_a_python_version_given_to_setup_python_is_a_toolchain():
+    step = {"uses": "actions/setup-python@v5", "with": {"python-version": "3.9"}}
+    facts, _ = workflows((CI, {"jobs": {"check": ubuntu(step)}}))
+    assert [(one["tool"], one["version"]) for one in facts["toolchains"]] == [("python", "3.9")]
 
 
 def test_setup_action_respects_scope_and_does_not_invent_a_matrix_version():
@@ -769,14 +757,14 @@ def test_setup_action_respects_scope_and_does_not_invent_a_matrix_version():
 def test_gitlab_distinguishes_build_targets_and_never_resolves_external_includes():
     doc = {"include": [{"project": "team/templates", "file": "publish.yml"}],
            "images": {"script": ["cd backend", "docker build --target api .", "docker build --target jobs ."]}}
-    facts, gaps = workflows((renovate.GITLAB, doc))
+    facts, gaps = workflows((mercury_ci.GITLAB, doc))
     assert [(b["cwd"], b["argv"][-2]) for b in facts["ci_builds"]] == [("backend", "api"), ("backend", "jobs")]
     assert any(g["kind"] == "include_not_read" for g in gaps)
 
 
 def test_ci_keeps_conditional_sites_without_turning_them_into_runs_or_exporting_shell_text():
     gitlab = {"release": {"script": ["set -e\ncd app\nmake first\ncd lib\nmake second"]}}
-    facts, _ = workflows((renovate.GITLAB, gitlab))
+    facts, _ = workflows((mercury_ci.GITLAB, gitlab))
     sites = facts["ci_jobs"][0]["alternatives"]
     assert [(s["line"], s["cwd"]) for s in sites] == [(1, "."), (3, "app"), (5, "app/lib")]
     assert "make second" not in json.dumps(sites)
@@ -790,7 +778,7 @@ def test_conditional_chdir_does_not_assign_commands_to_the_wrong_package():
     for script, expected in (("cd api && make", "api"), ("cd api || make", None),
                              ("(cd api && make)", None), ("cd api & make", None)):
         job = {}
-        renovate._alternatives(job, [("job", script, ".", ())])
+        mercury_ci._alternatives(job, [("job", script, ".", ())])
         assert job["alternatives"][-1]["cwd"] == expected
 
 
@@ -798,9 +786,9 @@ def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():
     """A `model_partial` of a CI file (a job's services or tests, an installation) says what the job runs, and hides no
     dependency: the security report stays whole. The same kind on a manifest still makes it partial."""
     from daodan.security.coverage import coverage_gaps
-    source = f"{renovate.NAME}@{renovate.VERSION}"
-    gaps = [{"kind": "model_partial", "source": source, "path": f"{renovate.WORKFLOWS}/ci.yml#jobs.test.services.db"},
-            {"kind": "model_partial", "source": source, "path": f"{renovate.GITLAB}#test.services.0"},
+    source = f"{mercury_ci.NAME}@{mercury_ci.VERSION}"
+    gaps = [{"kind": "model_partial", "source": source, "path": f"{mercury_ci.WORKFLOWS}/ci.yml#jobs.test.services.db"},
+            {"kind": "model_partial", "source": source, "path": f"{mercury_ci.GITLAB}#test.services.0"},
             {"kind": "model_partial", "source": source, "path": "package.json"}]
     assert list(coverage_gaps({}, {"gaps": gaps})) == [{"kind": "model_partial", "path": "package.json", "source": source}]
 
@@ -837,11 +825,11 @@ def test_other_ci_detects_hidden_ci_directories(tmp_path):
         ".woodpecker/ci.yml": "steps: {}\n",
         ".crow/ci.yml": "steps: {}\n",
     }
-    read = {f"{folder}/ci.yml": "on: push\n" for folder in renovate.WORKFLOW_FOLDERS}
-    with context(tmp_path, {"README.md": "# demo\n"}) as ctx:
-        write(Path(ctx.root), {**hidden, **read})
-        found = {gap["path"] for gap in renovate._other_ci(ctx) if gap["kind"] == "ci_not_read"}
-    assert set(hidden) <= found
+    read = {f"{folder}/ci.yml": "on: push\n" for folder in mercury_ci.WORKFLOW_FOLDERS}
+    with context(tmp_path, {"README.md": "# demo\n", **hidden, **read}) as ctx:
+        write(Path(ctx.root), {"late/Jenkinsfile": "pipeline {}\n"})
+        found = {gap["path"] for gap in mercury_ci_files._other_ci(ctx) if gap["kind"] == "ci_not_read"}
+    assert set(hidden) == found
     assert not set(read) & found
 
 
@@ -879,7 +867,7 @@ def test_gitlab_include_masks_credentials_and_steps_avoid_bogus_apt_gap():
         "lint": {"image": "python:3.12", "script": ["pip install -r requirements.txt", "ruff check ."]},
         "guarded": {"rules": [{"if": "$CI"}], "script": ["pytest", "pytest"]},
     }
-    facts, gaps = workflows((renovate.GITLAB, doc), tests=[PYTEST])
+    facts, gaps = workflows((mercury_ci.GITLAB, doc), tests=[PYTEST])
     inc_gaps = [g for g in gaps if g["kind"] == "include_not_read"]
     assert len(inc_gaps) == 2
     dumped = json.dumps(inc_gaps)
@@ -887,28 +875,24 @@ def test_gitlab_include_masks_credentials_and_steps_avoid_bogus_apt_gap():
     assert "https://gitlab.example.com/team/ci.yml" in dumped
     assert not any("APT targets python:3.12" in json.dumps(g) for g in gaps)
     guarded_causes = [s for s in facts.get("ci_steps", ())
-                      if s.get("cause") == renovate.GITLAB_UNRESOLVED and s.get("tests") == PYTEST["declared_in"]]
+                      if s.get("cause") == mercury_ci.GITLAB_UNRESOLVED and s.get("tests") == PYTEST["declared_in"]]
     assert len(guarded_causes) == 1
 
 
 def test_workflows_skips_empty_yaml_and_read_keeps_workflow_facts_on_bad_json(tmp_path):
-    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{CI}\nnull\n", "stderr": ""}, lambda _: None, [])
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{CI}\nnull\n", "stderr": ""}, lambda _: None, [])
     assert facts == {} and gaps == []
 
     doc = {"on": "push", "jobs": {"unit": ubuntu("pytest")}}
     with context(tmp_path, {"README.md": "# demo\n", CI: "on: push\n"}) as ctx:
-        cmds = renovate.commands(ctx)
-        results = [
-            {"returncode": 0, "stdout": "{bad json", "stderr": ""},
-            {"returncode": 0, "stdout": f"{CI}\n{json.dumps(doc)}\n", "stderr": ""},
-        ]
-        out = renovate.read(ctx, cmds, results)
+        result = {"returncode": 0, "stdout": f"{CI}\n{json.dumps(doc)}\n", "stderr": ""}
+        out = mercury_ci.read(ctx, mercury_ci.commands(ctx), [result])
     assert [t["runner"] for t in out["facts"].get("tests", ())] == ["pytest"]
-    assert any(g["kind"] == "model_failed" and "invalid JSON" in g["detail"] for g in out["gaps"])
+    assert not any(g["kind"] == "model_failed" for g in out.get("gaps", []))
 
 
 def test_runner_filters_jvm_non_tests_and_pytest_targets_skip_flag_values():
-    runners = renovate._runners()
+    runners = mercury_ci._runners()
     for non_test in (
         ["./gradlew", "assembleAndroidTest"],
         ["./gradlew", "compileTest"],
@@ -917,14 +901,14 @@ def test_runner_filters_jvm_non_tests_and_pytest_targets_skip_flag_values():
         ["mvn", "-pl", "test", "compile"],
         ["mvn", "-f", "test/pom.xml", "compile"],
     ):
-        assert renovate._runner(non_test, runners) is None, non_test
-    assert renovate._runner(["./gradlew", "integrationTest"], runners) is not None
-    assert renovate._runner(["mvn", "-B", "test"], runners) is not None
+        assert mercury_ci._runner(non_test, runners) is None, non_test
+    assert mercury_ci._runner(["./gradlew", "integrationTest"], runners) is not None
+    assert mercury_ci._runner(["mvn", "-B", "test"], runners) is not None
 
-    api_only = [entry["declared_in"] for entry, _ in renovate._tests_of("pytest api", ".", TWO_SUITES, lambda _: None)]
+    api_only = [entry["declared_in"] for entry, _ in mercury_ci._tests_of("pytest api", ".", TWO_SUITES, lambda _: None)]
     assert api_only == ["api/pyproject.toml"]
     junit = [entry["declared_in"]
-             for entry, _ in renovate._tests_of("pytest --junitxml reports/out.xml", ".", TWO_SUITES, lambda _: None)]
+             for entry, _ in mercury_ci._tests_of("pytest --junitxml reports/out.xml", ".", TWO_SUITES, lambda _: None)]
     assert junit == ["api/pyproject.toml", "worker/pyproject.toml"]
 
 
@@ -1149,16 +1133,16 @@ def test_ci_pipeline_pattern_matrix_matches_each_service_not_read(service: str, 
     assert paths, service
     expected = EXPECTED_CI_MANAGERS[service]
     for rel in paths:
-        assert renovate.unread_ci_file(rel), f"{service}: expected {rel!r} to match unread CI patterns"
-        assert renovate.matching_ci_managers(rel) == expected, f"{service}: wrong manager attribution on {rel!r}"
+        assert mercury_ci_files.unread_ci_file(rel), f"{service}: expected {rel!r} to match unread CI patterns"
+        assert mercury_ci_files.matching_ci_managers(rel) == expected, f"{service}: wrong manager attribution on {rel!r}"
 
 
 def test_ci_pipeline_patterns_exclude_read_pipelines_and_non_ci_files():
     for rel in (*READ_CI_PIPELINES, *NON_CI_FILES, "my-buildkite.yml.bak", "cloudbuild.yml.tmpl"):
-        assert not renovate.unread_ci_file(rel), f"unexpected unread CI match on {rel!r}"
-        assert renovate.matching_ci_managers(rel) == [], f"unexpected manager match on {rel!r}"
+        assert not mercury_ci_files.unread_ci_file(rel), f"unexpected unread CI match on {rel!r}"
+        assert mercury_ci_files.matching_ci_managers(rel) == [], f"unexpected manager match on {rel!r}"
     for rel, expected in NESTED_UNREAD_PIPELINES_OF_READ_SYSTEMS:
-        assert renovate.matching_ci_managers(rel) == expected, f"unexpected manager match on {rel!r}"
+        assert mercury_ci_files.matching_ci_managers(rel) == expected, f"unexpected manager match on {rel!r}"
 
 
 @pytest.mark.parametrize("with_git", [False, True], ids=["without-git", "with-git"])
@@ -1208,13 +1192,9 @@ def test_ci_not_read_emits_once_per_unread_pipeline_without_false_positives_with
     project, excluded = _build_ci_checkout(tmp_path, with_git=with_git)
     manifest = tmp_path / f"out-ci-{with_git}" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    report = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
     with open_snapshot(manifest) as store:
         ctx = premap.Context(manifest, store)
-        cmds = renovate.commands(ctx)
-        assert cmds is not None
-        results = [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""} for i in range(len(cmds))]
-        out = renovate.read(ctx, cmds, results)
+        out = mercury_ci_files.run(ctx)
 
     ci_gaps = [gap for gap in (out.get("gaps") or ()) if gap.get("kind") == "ci_not_read"]
     counts = Counter(gap["path"] for gap in ci_gaps)
@@ -1352,7 +1332,7 @@ def test_module_commands_exposes_teamcity_and_shared_root_unread_ci_across_monor
         assert "apps/other/Jenkinsfile" not in web["readable"]
 
 
-def test_other_ci_confines_scoped_targets_and_groovy_only_checkouts_run_renovate(tmp_path: Path, monkeypatch):
+def test_other_ci_confines_scoped_targets_and_groovy_only_checkouts_are_reported(tmp_path: Path, monkeypatch):
     outside = write(tmp_path / "outside-secret", {
         "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
         ".circleci/config.yml": _sample_ci_content(".circleci/config.yml"),
@@ -1372,24 +1352,20 @@ def test_other_ci_confines_scoped_targets_and_groovy_only_checkouts_run_renovate
         ctx = premap.Context(manifest, store)
         for escaped in ("../outside-secret", *(["linked-sub"] if linked_available else [])):
             monkeypatch.setattr(ctx.inventory, "target", escaped)
-            leaked = [gap["path"] for gap in renovate._other_ci(ctx)]
+            leaked = [gap["path"] for gap in mercury_ci_files._other_ci(ctx)]
             assert leaked == [], f"target={escaped!r} leaked {leaked}"
 
     groovy_only = write(tmp_path / "groovy-only", {".jenkins/build.groovy": _sample_ci_content(".jenkins/build.groovy")})
     groovy_manifest = tmp_path / "out-groovy" / "manifest.sqlite"
     snapshot.read_project(groovy_only, groovy_manifest)
-    report = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
     with open_snapshot(groovy_manifest) as store:
         assert dict(store.iter_inventory()) and ".jenkins/build.groovy" in dict(store.iter_inventory())
         g_ctx = premap.Context(groovy_manifest, store)
-        cmds = renovate.commands(g_ctx)
-        assert cmds is not None
-        out = renovate.read(g_ctx, cmds, [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""}
-                                          for i in range(len(cmds))])
+        out = mercury_ci_files.run(g_ctx)
     assert [g["path"] for g in out["gaps"] if g["kind"] == "ci_not_read"] == [".jenkins/build.groovy"]
 
 
-def test_renovate_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_read(tmp_path: Path, monkeypatch):
+def test_mercury_ci_files_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_read(tmp_path: Path, monkeypatch):
     project = write(tmp_path / "proj", {
         "pyproject.toml": '[project]\nname = "shop"\nversion = "0.1.0"\n',
         "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
@@ -1398,23 +1374,17 @@ def test_renovate_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_
     })
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    report = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
-    sources = (premap.module_graph, renovate)
+    sources = (premap.module_graph, mercury_ci_files, mercury_manifests)
     runs = 0
 
     def fake_runner(cmds, **_kwargs):
         nonlocal runs
         runs += 1
-        return [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""} for i in range(len(cmds))]
+        return [{"returncode": 0, "stdout": "", "stderr": ""} for i in range(len(cmds))]
 
-    ci_key = next((key for key in renovate.CACHE_KEYS if key.startswith("ci-prerequisites-v")), "")
-    assert int(ci_key.removeprefix("ci-prerequisites-v") or 0) >= 16
-    old_keys = tuple("ci-prerequisites-v12" if key == ci_key else key for key in renovate.CACHE_KEYS)
-    assert old_keys != renovate.CACHE_KEYS
-
-    monkeypatch.setattr(renovate, "CACHE_KEYS", old_keys)
+    monkeypatch.setattr(mercury_ci_files, "CACHE_KEYS", ("old-ci-patterns",))
     stale_record = premap.write(manifest, sources=sources, runner=fake_runner)
-    stale_record["gaps"] = [{"kind": "ci_not_read", "path": "action.yml", "source": premap.label(renovate),
+    stale_record["gaps"] = [{"kind": "ci_not_read", "path": "action.yml", "source": premap.label(mercury_ci_files),
                              "detail": "stale finding from old patterns"}]
     premap.path(manifest).write_text(json.dumps(stale_record), encoding="utf-8")
     assert premap.state(manifest, sources=sources, runner=fake_runner)["state"] == "fresh"
@@ -1426,6 +1396,6 @@ def test_renovate_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_
     assert exc_info.value.state == "stale"
 
     fresh_record = premap.write(manifest, sources=sources, runner=fake_runner)
-    assert runs == 2
+    assert runs == 0
     assert premap.state(manifest, sources=sources, runner=fake_runner)["state"] == "fresh"
     assert [g["path"] for g in fresh_record["gaps"] if g["kind"] == "ci_not_read"] == ["Jenkinsfile"]

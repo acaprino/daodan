@@ -87,14 +87,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Awaitable, BinaryIO, Callable, Collection, NamedTuple, Sequence
 from urllib.parse import urlsplit
 
-class Gap(Exception):
-    """No engine can run here: what is missing and what makes it possible."""
-
-    def __init__(self, cause: str, remedy: str, gaps: list[dict] = ()):
-        super().__init__(cause)
-        self.cause, self.remedy, self.gaps = cause, remedy, list(gaps)  # `gaps`: the declared gaps that say it
-
-
+from daodan.core.analysis_services import Gap
 from daodan import secrets  # noqa: E402
 from daodan.core import compose_env, confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
@@ -2383,7 +2376,7 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
     has `RUNNER_OS` too, as the Ubuntu runner whose conditions the pre-map evaluated (`workflow_linux.mjs`), whatever
     its `env` says: GitHub lets no workflow set it. A GitLab line gets none of them."""
     from daodan.core import preparation
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci_files
     mark = f"@@daodan-step-{token}"
     files = f"/tmp/daodan-github-{token}"
     lines = ['( "$@" ) || exit $?', f"mkdir -p {files}",
@@ -2404,7 +2397,7 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
         # The command files a workflow's step has. Forgejo's runner and Gitea's give them under their own name too
         # (`FORGEJO_ENV`, `GITEA_ENV`: `act/runner`). A GitLab line has none, as GitLab's runner gives it none.
         workflow = step["declared_in"].partition("#")[0]
-        github = renovate.is_workflow(workflow)
+        github = mercury_ci_files.is_workflow(workflow)
         forges = dict.fromkeys(("GITHUB", workflow.partition("/")[0].removeprefix(".").upper()))
         written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES) if github else ""
         exports += "export RUNNER_OS=Linux; " + "".join(

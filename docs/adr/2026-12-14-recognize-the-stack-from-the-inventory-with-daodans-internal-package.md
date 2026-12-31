@@ -20,15 +20,15 @@ repository required two coordinated changes and a separate release whenever the 
 
 ### One recognizer, owned by Daodan
 
-Keep the TypeScript sources, tests, benchmarks, Git history and [Specfy MIT license](../../stack-analyzer/LICENSE)
-in [`stack-analyzer/`](../../stack-analyzer/README.md). Add missing recognition rules there. The Python
+Keep the TypeScript sources, tests, benchmarks, Git history and [Specfy MIT license](../../mercury/LICENSE)
+in [`mercury/`](../../mercury/README.md). Add missing recognition rules there. The Python
 registry supplies names, categories, types, sites, marks and known hosts. It validates host pairs against the
 catalogue. Only the Node module recognizes technologies.
 
-The [dedicated GitHub Actions workflow](../../.github/workflows/stack-analyzer.yml) builds and tests the package,
-exercises the packed CLI outside the checkout and uploads `stack-analyzer.tgz` as the `stack-analyzer` artifact.
+The [dedicated GitHub Actions workflow](../../.github/workflows/mercury.yml) builds and tests the package,
+exercises the packed CLI outside the checkout and uploads `mercury.tgz` as the `mercury` artifact.
 It compares the rebuilt CLI, runtime dependencies and package version with the archive Daodan ships.
-The [wheel](../../pyproject.toml) includes `daodan/data/stack-analyzer.tgz`.
+The [wheel](../../pyproject.toml) includes `daodan/data/mercury.tgz`.
 
 On first installation, [`stack_analyser.cli`](../../daodan/core/stack_analyser.py) verifies the bundled
 `ARCHIVE` against `SHA256`, unpacks it in Daodan's shared tool directory and checks for `package/dist/cli.mjs`.

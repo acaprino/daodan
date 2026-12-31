@@ -2149,7 +2149,7 @@ class FakeEngineTest(unittest.TestCase):
 
     def test_a_blind_command_s_streams_reach_its_reader_as_printed_and_its_log_is_checked(self):
         """A run with no private value brings its commands' streams back as printed: they are what Daodan's readers
-        parse. `premap.renovate` reads each CI workflow as a line of compact JSON, and a job's `DATABASE_URL` is what
+        parse. `premap.mercury_ci` reads each CI workflow as a line of compact JSON, and a job's `DATABASE_URL` is what
         its tests then get beside the CI's own database: the password in the URL stays as the project wrote it there,
         and the JSON whole. What the run itself says is checked all the same (`RunOutput`), and a reader's gaps where
         the pre-map keeps them (`premap._run`)."""
@@ -2175,7 +2175,7 @@ class FakeEngineTest(unittest.TestCase):
 
         with mock.patch.object(container, "attached", print_token), \
                 mock.patch.object(container, "free_memory", return_value=64 * 2**30):
-            result = container.run_commands(self.project, [{"tool": "renovate", "argv": ["sh", "-c", "true"]}],
+            result = container.run_commands(self.project, [{"tool": "mercury", "argv": ["sh", "-c", "true"]}],
                                             image="fake/runtime:1", out_dir=self.out, engine=self.engine)
         self.assertEqual(result["state"], "done", result)
         self.assertEqual(result["results"], [{"returncode": 0, "stdout": stdout, "stderr": stderr}])

@@ -181,9 +181,11 @@ picocolors@^1.0.0:
 
 vitest@^3.2.0:
   version "3.2.4"
+  resolved "https://registry.yarnpkg.com/vitest/-/vitest-3.2.4.tgz#0123"
 
 vue@^3.5.0:
   version "3.5.22"
+  resolved "https://registry.yarnpkg.com/vue/-/vue-3.5.22.tgz#0123"
 """,
         "jobs/Pipfile": """[[source]]
 name = "pypi"
@@ -227,8 +229,9 @@ source = { registry = "https://pypi.org/simple" }
     assert [gap for gap in stack["gaps"] if gap["kind"] == "lockfile_unreadable"] == [
         {"kind": "lockfile_unreadable", "path": "broken/uv.lock", "reason": "invalid"}]
     facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
-    assert sorted(row["path"] for row in facts["lockfiles"]) == [
-        "api/uv.lock", "jobs/Pipfile.lock", "old/package-lock.json", "web/yarn.lock"]
+    # Mercury reads Yarn's by itself, and SCALIBR's readers the others, npm 6 included.
+    assert sorted(row["path"] for row in facts["lockfiles"]) == ["api/uv.lock", "jobs/Pipfile.lock", "old/package-lock.json"]
+    assert [row["path"] for row in facts["node_lockfiles"]] == ["web/yarn.lock"]
     assert not [gap for gap in facts["gaps"] if gap["kind"] == "lock_format_unsupported"]
     rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
     assert {(row["name"], row.get("version") or row.get("requirement"), row.get("origin")): row.get("scope") for row in rows} == {
@@ -391,18 +394,11 @@ def test_catalog_alias_keeps_the_request_and_the_member_that_runs_the_cli(real_s
     from daodan.core.snapshot_store import open_snapshot
 
     member = "web/package.json"
-    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}'})
+    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}',
+                                      catalog: "catalog:\n  cli: 'npm:@react-router/dev@^7'\n",
+                                      "package.json": json.dumps({"packageManager": manager + "@1.0.0"})})
     stack_recognition.ensure(manifest)
-    report = {"repositories": {"local": {"packageFiles": {"npm": [
-        {"packageFile": catalog, "deps": [{"depName": "cli", "currentValue": "^7",
-            "currentRawValue": "npm:@react-router/dev@^7", "depType": f"{manager}.catalog.default"}]},
-        {"packageFile": member, "deps": [{"depName": "cli", "currentValue": "catalog:"}]},
-    ]}}}}
-
-    def replay(commands):
-        return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""} for _ in commands]
-
-    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages, premap.renovate), runner=replay)
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages))
     [request] = facts["packages"]
     assert (request["name"], request["package_name"], request["version"]) == ("cli", "@react-router/dev", "^7")
     assert request["declared_in"] == catalog and request["used_in"] == [member + "#L1"]

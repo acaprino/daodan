@@ -16,8 +16,19 @@ which build-tool sources and framework readers to run
 that shows it. The README says that the shop may move to MySQL one day, and MySQL is not listed. A plan written in a
 sentence is not a technology in use.
 
-Look up a technology in the [Stack Analyzer catalog](../../reference/stack-catalog.md).
+Look up a technology in the [Mercury catalog](../../reference/stack-catalog.md).
 The [support guide](../../technology-support.md) explains what Daodan can do once it recognizes that stack.
+
+## Mercury inventory
+
+**Example.** A workspace contains `package.json`, `.node-version` and `pnpm-lock.yaml`.
+Mercury records the requested packages, the Node constraint and the selected lock versions independently.
+The graph can identify development-only selections without starting the workspace.
+
+Alongside the technology records, optional `manager_files` lists candidates. `packages`, `toolchains`
+and `node_lockfiles` carry the declarations and selections. An unsupported or partial lock adds a gap.
+The [adapter](../../../daodan/core/premap/stack_packages.py) requires a successful run and the current
+package version. See [the decision](../../adr/2026-12-31-maintain-mercury-manager-and-reader-sources.md).
 
 ## Contract
 
@@ -57,7 +68,7 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
 ### The scanner
 
-Daodan's [Stack Analyzer module](../../../stack-analyzer/) recognizes technologies. The registry supplies
+Daodan's [Mercury module](../../../mercury/) recognizes technologies. The registry supplies
 metadata and validates service and host pairs. See the [Specfy sources and update procedure](../../upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
 
 The scanner sends declarations with their file and optional line through `--evidence-only`. The
@@ -96,7 +107,7 @@ identifies an iOS target. No Apple toolchain runs here.
 imports it as `pretty`. Daodan keeps both names: `pretty` to find the imports, `widget` to look for the technology and
 for security notices. Notices about `pretty` would speak of another package.
 
-For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
+For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../mercury/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the
 requested package and a compatible release. The [manifest reader](../../../daodan/core/premap/npm_lock.py)
@@ -110,15 +121,17 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 
 #### Lockfiles
 
-Stack Analyzer reads the releases of 29 lockfile names and of `pylock.*.toml`: `yarn.lock` with Yarn's own parser, the
-others with [OSV-SCALIBR's readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to
-WebAssembly. For each file `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each
-`[name, version, group, …]`. `origins` says which packages come from each place, in `yarn.lock`, `Cargo.lock`,
-`Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml`: Step 4 joins it to the origins that it reads itself.
-`ignored` counts the entries that the reader gives and Daodan does not list, such as one without an exact version.
+Mercury's own readers give `npm_selections`, from the lockfiles of npm 7 and later, and `node_lockfiles`, from
+`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`.
+[OSV-SCALIBR's readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly, read
+24 other lockfile names, `pylock.*.toml` and what those refuse, such as a `pnpm-lock.yaml` of pnpm 8. For each file they
+read, `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each `[name, version, group, …]`. `origins` says
+which packages come from each place, in `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml`:
+Step 4 joins it to the origins that it reads itself. `ignored` counts the entries that the reader gives and Daodan does
+not list, such as one without an exact version.
 
 The groups say who needs a package: `prod`, `dev`, `optional`, or the name the format writes. A package has none where the
-format marks nothing, as `yarn.lock` and `Cargo.lock`. The lockfiles of npm 7 and later stay with Step 4's
+format marks nothing, as `yarn.lock` and `Cargo.lock`. Those of npm 7 and later come from Step 4's
 [npm reader](../../../daodan/core/premap/npm_lock.py). The [table of the readers](../../upstream-gaps.md#lockfile-readers)
 has the formats, the groups and the limits of each one.
 
@@ -132,7 +145,7 @@ package of the same name on npm.
 
 #### How a scan runs
 
-1. **Install.** `stack_analyser.cli` verifies the SHA-256 of `daodan/data/stack-analyzer.tgz` and unpacks it
+1. **Install.** `stack_analyser.cli` verifies the SHA-256 of `daodan/data/mercury.tgz` and unpacks it
    once into `engines/stack-analyser/<VERSION>-<digest prefix>/` in the shared folder. `stack_analyser.node` installs Daodan's
    pinned Node (`runtime.NODE_VERSION`, checked against `runtime.NODE_SHA256`; nothing is downloaded with less than
    1 GiB free, `runtime.MIN_DISK`).
@@ -150,7 +163,7 @@ package of the same name on npm.
    [collects every file a rule matches or a reader opens](01-list-files.md#mechanics): the release prints them with
    `--inventory`, and they are criteria of the
    [one register](../../../daodan/formats/data/file-criteria.json), under the consumer `stack-analyzer`. The
-   [Stack Analyzer workflow](../../../.github/workflows/stack-analyzer.yml) compares the register with the CLI it builds,
+   [Mercury workflow](../../../.github/workflows/mercury.yml) compares the register with the CLI it builds,
    and `tests/test_codebase_map_stack_recognition.py` runs the release on one file per criterion
    ([ADR](../../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
 
@@ -159,12 +172,12 @@ package of the same name on npm.
    Haskell is in the stack, placed on `src/Orders.hs`. Before 30 December 2026 the file had no row and the stack
    named no language at all.
 
-   **Example.** The shop has `.circleci/config.yml`. Stack Analyzer receives that file and reports `.circleci`.
+   **Example.** The shop has `.circleci/config.yml`. Mercury receives that file and reports `.circleci`.
    Step 3 lists CircleCI as a mention on that file. A folder name alone gives the shop no CI service
    node. A file under `.circleci-old/` cannot support the mention.
 
    **Example.** The shop keeps `main.tf` beside the `.terraform/` folder that Terraform writes, and Git does not exclude
-   the folder. Stack Analyzer reports `main.tf`, and Step 3 declares Terraform on it. The folder is reported only
+   the folder. Mercury reports `main.tf`, and Step 3 declares Terraform on it. The folder is reported only
    when the rule matches no file beside it.
 
    A name such as `Dockerfile.dev` selects a file for reading. The scanner decides which technologies its contents

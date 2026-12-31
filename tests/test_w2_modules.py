@@ -160,7 +160,7 @@ def test_mixed_stack_routes_include_manifest_signals_and_explain_omissions():
     assert reasons["npm-files"]["via"] == "declaration"
     assert reasons["go"]["via"] == "tool"
     assert reasons["cargo"]["via"] == "skipped"
-    assert reasons["renovate"]["via"] == "universal"
+    assert reasons["mercury-manifests"]["via"] == "universal"
     assert set(reasons) == {s.NAME for s in premap.SOURCES}
     assert premap.routes(None, None, {})[0] == premap.SOURCES
     assert premap.routes(None, [], {})[0] == premap.SOURCES
@@ -476,15 +476,20 @@ def test_workspace_skips_missing_member_with_partial_gap_and_upgrades_pnpm_root_
     ({}, ["prod"]), ({"peer": True}, ["prod"]), ({"dev": True}, ["dev"]), ({"optional": True}, ["optional"]),
     ({"dev": True, "optional": True}, ["dev"]),  # an optional dependency of one for development
     ({"devOptional": True}, ["dev", "optional"])])
-def test_npm_marks_every_locked_package_that_production_does_not_need(marks, groups):
-    [row] = premap.npm_lock.locked({"node_modules/demo": {"version": "1.0.0", **marks}}, "package-lock.json")["locked"]
-    assert row["groups"] == groups
+def test_npm_marks_every_locked_package_that_production_does_not_need(marks, groups, tmp_path):
+    manifest = project(tmp_path, {"package.json": '{"name":"shop"}\n', "package-lock.json": json.dumps(
+        {"lockfileVersion": 3, "packages": {"node_modules/demo": {"version": "1.0.0", **marks}}})})
+    [shop] = premap.write(manifest, sources=(premap.npm_lock,))["node_declarations"]
+    assert [row["groups"] for row in shop["locked"]] == [groups]
 
 
 def test_npm_lock_v1_emits_lock_format_unsupported_and_tracks_stack_inputs(tmp_path):
-    from daodan.core.premap import npm_lock, stack_packages
+    from daodan.core import stack_analyser
+    from daodan.core.premap import npm_lock
 
-    assert npm_lock.stack_inputs is stack_packages.stack_inputs
+    stack = {"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"]}
+    read = {"path": "package-lock.json", "ecosystem": "npm", "packages": [["lodash", "4.17.21"]]}
+    assert npm_lock.stack_inputs(stack) != npm_lock.stack_inputs({**stack, "lockfiles": [read]})
     manifest = project(tmp_path, {
         "package.json": '{"name":"legacy","dependencies":{"lodash":"^4.17.21"}}\n',
         "package-lock.json": json.dumps({"name": "legacy", "lockfileVersion": 1,
@@ -507,7 +512,7 @@ def test_tox_env_rank_uses_shared_python_version_policy():
 def test_used_preserves_non_group_site_metadata():
     central = {"ecosystem": "npm", "name": "react", "declared_in": "pnpm-workspace.yaml",
                "catalog": "catalog:default", "version": "^19.0.0", "used_in": ["web/package.json"],
-               "sources": ["renovate@1"]}
+               "sources": ["mercury-manifests@1"]}
     use = {"ecosystem": "npm", "name": "react", "declared_in": "web/package.json#L4",
            "catalog": "catalog:default", "package_name": "preact-compat", "optional": True,
            "sources": ["npm-files@1"]}

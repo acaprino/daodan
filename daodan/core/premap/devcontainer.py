@@ -43,7 +43,7 @@ from daodan.core.build_units import jsonc, parse_error
 from daodan.core.paths import in_dev_container, inside, is_dev_container_config, is_template_path
 from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappers, procfile, shell
 
-NAME, VERSION, RANK = "devcontainer", "daodan/premap/v1", "reader"
+NAME, VERSION, RANK = "devcontainer", "daodan/premap/v2", "reader"
 FILE, HIDDEN = "devcontainer.json", ".devcontainer.json"
 # The three places of `is_dev_container_config`.
 PROJECT_FILES = {"devcontainers": (HIDDEN, f".devcontainer/{FILE}",
@@ -534,7 +534,8 @@ def run(context: FactContext) -> FactResult | None:
                      if is_dev_container_config(rel) and not is_template_path(rel) and not procfile._is_vendored(rel, context))
     if not configs:
         return None
-    starts, packages, gaps = [], [], []
+    from daodan.core.premap.mercury_manifests import image_toolchain
+    starts, packages, tools, gaps = [], [], [], []
 
     def partial(rel: str, line: int, cause: str, remedy: str = REMEDY) -> None:
         gaps.append({"kind": "manifest_partial", "path": rel, "cause": cause, "detail": f"{rel}:{line}: {cause}.",
@@ -550,6 +551,8 @@ def run(context: FactContext) -> FactResult | None:
                          "remedy": "Correct the syntax of devcontainer.json and scan again."})
             continue
         packages += _packages(rel, data, lines)
+        if runtime := image_toolchain(data.get("image"), rel):
+            tools.append(runtime)
         found, errors = tasks(data, lines)
         for line, cause in errors:
             partial(rel, line, cause)
@@ -583,5 +586,5 @@ def run(context: FactContext) -> FactResult | None:
             free[0]["port"] = _only_port(data)
         starts += own.values()
     starts.sort(key=lambda item: (item["root"], item["declared_in"]))
-    facts = {key: value for key, value in (("starts", starts), ("packages", packages)) if value}
+    facts = {key: value for key, value in (("starts", starts), ("packages", packages), ("toolchains", tools)) if value}
     return {"facts": facts, **({"gaps": gaps} if gaps else {})}

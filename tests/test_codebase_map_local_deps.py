@@ -18,7 +18,7 @@ import tomllib
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container_runner, preparation  # noqa: E402
-from daodan.core.premap import npm, renovate, requirements  # noqa: E402
+from daodan.core.premap import mercury_yarn, npm, requirements  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 CASE = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))["local_deps"]
@@ -79,8 +79,11 @@ def test_npm_query_link_and_uv_export_state_the_paths_of_their_lockfiles():
     answers = json.loads(_answer("node", ".", *npm.MODEL[1:])["stdout"])
     linked = {node["name"]: node["location"] for node in json.loads(answers["npm"]["links"]["stdout"])}
     assert linked == {"in": "packages/in", "sib": "../shared/sib", "out": "../../outside/out", "abs": "../../srv/abs/npm"}
-    for folder in ("pnpm", "yarn1", "berry"):  # no package-lock.json: npm reads nothing there
-        assert answers[folder]["links"]["returncode"] != 0
+    # The npm batch excludes roots handled by their own workspace managers.
+    native = {command["cwd"]: command["env"]["DAODAN_WORKSPACE"] for run in RUNS
+              if "DAODAN_WORKSPACE" in (command := run["command"])["env"]}
+    assert native == {"pnpm": "pnpm", "yarn1": "yarn", "berry": "yarn"}
+    assert native.keys().isdisjoint(answers)
     exported = tomllib.loads(_answer("uv", "py-uv", "export")["stdout"])
     assert {p["name"]: p["directory"] for p in exported["packages"]} == {
         "absolute": {"path": "/srv/abs/pkg", "editable": False}, "inside": {"path": "inside", "editable": True},
@@ -192,7 +195,7 @@ BERRY = ["abs@link:/srv/abs/berry::locator=berry-app%40workspace%3A.",
 
 
 def _yarn() -> dict:
-    return next(run["result"] for run in RUNS if run["command"]["argv"][3:4] == [renovate.YARN_NAME])
+    return next(run["result"] for run in RUNS if run["command"]["argv"][3:4] == [mercury_yarn.YARN_NAME])
 
 
 def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():
@@ -208,12 +211,12 @@ def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():
 def test_a_yarn_lock_entry_outside_the_copy_is_refused():
     """The same rule as the manifests': `./in` stays, an outside or absolute path is `local_dependency_refused`
     naming the lockfile and the descriptor; a failed read is the source's `model_failed`."""
-    gaps = renovate._yarn_refused(_yarn())
+    gaps = mercury_yarn._yarn_refused(_yarn())
     assert {(gap["kind"], gap["path"], gap["file"], gap["entry"]) for gap in gaps} == {
         ("local_dependency_refused", "yarn1", "yarn1/yarn.lock", YARN1[1]),
         ("local_dependency_refused", "berry", "berry/yarn.lock", BERRY[0]),
         ("local_dependency_refused", "berry", "berry/yarn.lock", BERRY[2])}
-    assert [gap["kind"] for gap in renovate._yarn_refused({"returncode": 2, "stdout": "", "stderr": "bad"})] == [
+    assert [gap["kind"] for gap in mercury_yarn._yarn_refused({"returncode": 2, "stdout": "", "stderr": "bad"})] == [
         "model_failed"]
 
 
@@ -224,10 +227,10 @@ def test_a_local_dependency_only_yarn_lock_states_keeps_its_restore_from_running
              "app/yarn.lock": '# yarn lockfile v1\n\n\nx@1.0.0:\n  version "1.0.0"\n\n'
                               '"y@file:../../outside/y":\n  version "1.0.0"\n'}
     assert preparation.node_prepare(sorted(files), files.get)["restores"] == {"yarn": ["app"]}
-    stated = renovate._yarn_refused({"returncode": 0, "stderr": "",
+    stated = mercury_yarn._yarn_refused({"returncode": 0, "stderr": "",
                                      "stdout": json.dumps({"app/yarn.lock": {"descriptors": ["y@file:../../outside/y"],
                                                                            "origins": []}})})
-    record = {"gaps": [{**gap, "source": "renovate@44.239.1"} for gap in stated]}
+    record = {"gaps": [{**gap, "source": "mercury-yarn@1"} for gap in stated]}
     planned = preparation.node_prepare(sorted(files), files.get, preparation.refusals(record))
     assert planned["restores"] == {} and planned["lines"] == []
     assert not [gap for gap in planned["gaps"] if gap["kind"] == "restore_failed"]

@@ -173,7 +173,7 @@ def test_each_project_that_names_a_test_framework_runs_dotnet_test_as_its_global
 
 
 def test_the_command_a_ci_step_declares_in_a_test_project_s_folder_runs_in_place_of_the_convention():
-    """`dotnet test -c Release` of a CI step in the project's folder (`renovate._ci_tests`, from `RUNNER`): its words
+    """`dotnet test -c Release` of a CI step in the project's folder (`mercury_ci._ci_tests`, from `RUNNER`): its words
     fill the project's slot, the CI's preselected; the preparation builds them as written, listing the tests
     instead of running them, and the execution runs them with `--no-build`, before the runner's own `--` (T3.B.27)."""
     ci = {"root": "tests/Shop.Tests", "runner": "dotnet test", "source": "ci",

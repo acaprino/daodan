@@ -543,7 +543,7 @@ def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json", decla
                     return str(entry.get("version") or "")
             return ""
         # Yarn 1's lockfile is no YAML. Evaluated: Yarn's own reader, `@yarnpkg/parsers`, which the pre-map runs in its
-        # container (`premap/renovate.py`); this plan is made on the host, where no container answers.
+        # container (`premap/mercury_yarn.py`); this plan is made on the host, where no container answers.
         # shortcut: the entries' keys and `version` lines, not Yarn's grammar; take the version from the pre-map when
         # it carries one.
         in_lerna = False

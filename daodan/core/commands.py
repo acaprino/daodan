@@ -84,12 +84,12 @@ def _root(project: str | None, root) -> str:
 
 def _runner(argv: list[str]) -> str:
     """The test runner a command starts: the longest an observer declares that its words begin with (the CI's rule,
-    `premap.renovate._runners`), else its first word. A suite of cargo-nextest is `cargo test`'s, which runs it
+    `premap.mercury_ci._runners`), else its first word. A suite of cargo-nextest is `cargo test`'s, which runs it
     (`dynamic.slot`)."""
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci
     if test_runners.starts_nextest(argv):
         return test_runners.RUST_RUNNER
-    return next((name for name in renovate._runners() if argv[:len(name.split())] == name.split()), argv[0])
+    return next((name for name in mercury_ci._runners() if argv[:len(name.split())] == name.split()), argv[0])
 
 
 def _words(argv) -> bool:

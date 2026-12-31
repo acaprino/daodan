@@ -78,9 +78,9 @@ def test_saved_packages_ci_service_images_and_docker_builds_share_exact_match_se
     leaf = "gcr.io/distroless/nodejs24-debian13"  # otel-demo, src/frontend/Dockerfile
     facts = {
         "packages": [{"ecosystem": "docker", "name": "index.docker.io/library/postgres", "declared_in": "compose.yaml#L8",
-                      "sources": ["renovate@1"]},
+                      "sources": ["mercury-manifests@1"]},
                      {"ecosystem": "docker", "name": "registry-1.docker.io/bitnami/postgresql", "declared_in": "job.yaml",
-                      "sources": ["renovate@1"]}],
+                      "sources": ["mercury-manifests@1"]}],
         "services": [{"name": "db", "declared_in": "compose.yaml.services.db", "image": "postgres:16", "sources": ["compose@1"]},
                      {"name": "fake", "declared_in": "job.yaml.services.fake", "image": "private.test/bitnami/postgresql:16",
                       "sources": ["compose@1"]},

@@ -3,7 +3,7 @@
 nextest reads the file at the root of the Cargo workspace (nexte.st/docs/configuration), or the one its `--config-file`
 names. Each profile is a `test_profiles` fact with the line that declares it, the settings of `SETTINGS` it writes and
 the version of nextest the file asks for (`requires`). `default` is one in every file, written or not. A profile is no
-suite: what runs `cargo nextest run` is a CI step or a task (`renovate`), and `bind` says on that suite which profile it
+suite: what runs `cargo nextest run` is a CI step or a task (`mercury_ci`), and `bind` says on that suite which profile it
 runs with (`nextest_profile`) and the file that holds it (`nextest_config`). `observed` is the command that step 7
 runs in the suite's place.
 

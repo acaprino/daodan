@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from daodan.core import ecosystems
-from daodan.core.premap import command_nodes, python_scripts, python_tests, renovate
+from daodan.core.premap import command_nodes, python_scripts, python_tests, mercury_ci
 from daodan.core.preparation import python as python_prep, task as task_prep
 
 
@@ -32,7 +32,7 @@ def _make_reader(files: dict[str, str]):
 
 def _workflows(files: dict[str, str], *documents: tuple[str, dict], tests=()) -> tuple[dict, list[dict]]:
     stdout = "".join(f"{rel}\n{json.dumps(doc)}\n" for rel, doc in documents)
-    return renovate._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, _make_reader(files), list(tests))
+    return mercury_ci._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, _make_reader(files), list(tests))
 
 
 # ---------------------------------------------------------------------------
@@ -385,7 +385,7 @@ def test_taskipy_reads_variables_settings_hooks_and_never_interferes_with_go_tas
 
 
 # ---------------------------------------------------------------------------
-# Pipenv (`Pipfile` `[scripts]`) + `python_tests` + `renovate`
+# Pipenv (`Pipfile` `[scripts]`) + `python_tests` + `mercury_manifests`
 # ---------------------------------------------------------------------------
 
 PIPFILE = """\
@@ -635,7 +635,7 @@ check = "python -m unittest {args}"
     assert list(sec_coverage.coverage_gaps({}, {"gaps": tagged_gaps})) == []
 
 
-def test_renovate_suppresses_outer_wrapper_when_pdm_script_named_pytest_changes_cwd_or_runs_linter() -> None:
+def test_mercury_suppresses_outer_wrapper_when_pdm_script_named_pytest_changes_cwd_or_runs_linter() -> None:
     monorepo_files = {
         "pyproject.toml": (
             '[project]\nname = "root"\n[tool.pdm.scripts]\n'

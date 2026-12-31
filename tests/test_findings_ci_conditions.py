@@ -1,25 +1,21 @@
-"""Which GitHub jobs and steps the workflow evaluator (`premap/workflow_linux.mjs`) resolves as running on Daodan's
+"""Which GitHub jobs and steps the workflow evaluator (`mercury/workflow_linux.mjs`) resolves as running on Daodan's
 Ubuntu, and what the CI reader keeps of the others. A test marked `xfail` asserts the correct behaviour of a defect
 still open (its reason says which); once the defect is fixed it passes, the strict marker fails the run, and the marker
 goes. A test whose name says `documents` pins today's behaviour where the correct one waits for an owner's decision,
 named beside it.
 
-The evaluator runs for real: Node (Modal's image) runs `workflow_linux.mjs` over the `@actions/expressions` tarball
-that `renovate.EXPRESSIONS` pins, unpacked as `renovate.EACH` unpacks it. Downloading that tarball is the only network
-these tests use; without Node, tar or the download they are skipped, with the cause."""
+Node runs the offline evaluator with the same expressions library as Kiri."""
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import subprocess
-import urllib.request
 from pathlib import Path
 
 import pytest
 
 from daodan.core import dynamic
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci
 
 WORKFLOW = ".github/workflows/tests.yml"
 PYTEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
@@ -28,28 +24,13 @@ OS_MATRIX = {"strategy": {"matrix": {"os": ["windows-latest", "ubuntu-latest"]}}
 
 
 @pytest.fixture(scope="module")
-def evaluate(tmp_path_factory):
+def evaluate(mercury_package):
     """`evaluate(doc)`: the workflow `doc` as `workflow_linux.mjs` annotates it, `daodanUbuntu` on each job and
     step."""
     node = shutil.which("node") or "/usr/local/bin/node"
-    if not Path(node).exists() or shutil.which("tar") is None:
-        pytest.skip("the workflow evaluator needs node and tar")
-    url, digest, name = renovate.EXPRESSIONS
-    home = tmp_path_factory.mktemp("daodan-workflow")
-    try:
-        with urllib.request.urlopen(url, timeout=120) as response:
-            data = response.read()
-    except Exception as error:  # noqa: BLE001 - any network failure skips the evaluator's tests, with its cause
-        pytest.skip(f"download of {url} failed: {type(error).__name__}: {error}")
-    if hashlib.sha256(data).hexdigest() != digest:
-        pytest.skip(f"the tarball at {url} is not the pinned one ({digest})")
-    (home / name).write_bytes(data)
-    (home / "expressions").mkdir()
-    done = subprocess.run(["tar", "--no-same-owner", "-xzf", str(home / name), "-C", str(home / "expressions"),
-                           "--strip-components=1"], capture_output=True, text=True, check=False)
-    if done.returncode != 0:
-        pytest.skip(f"tar did not unpack the tarball: {done.stderr[-300:]}")
-    shutil.copyfile(Path(renovate.__file__).with_name("workflow_linux.mjs"), home / "workflow_linux.mjs")
+    if not Path(node).exists():
+        pytest.skip("the workflow evaluator needs Node")
+    home = mercury_package
 
     def run(doc: dict) -> dict:
         ran = subprocess.run([node, str(home / "workflow_linux.mjs")], input=json.dumps(doc), capture_output=True,
@@ -68,7 +49,7 @@ def marks(evaluate, job: dict) -> tuple:
 
 
 def read(doc: dict, tests=()) -> tuple[dict, list[dict]]:
-    return renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+    return mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                lambda _: None, list(tests))
 
 
@@ -126,7 +107,7 @@ def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monk
     samples = records("ci-matrix.jsonl")
     assert len(samples) == 19 and len({s["case"] for s in samples}) == 14
     found = {(s["case"], " ".join(labels[s["case"], s["commit"]][index]["argv"])) for s in samples
-             for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
+             for index in matches(s, labels[s["case"], s["commit"]], evaluate, mercury_ci)}
     # The recorded results name a command by its position on the day of the run. A review of a reference moves it.
     recorded = {
         ("dokploy", "pnpm test"): 0,

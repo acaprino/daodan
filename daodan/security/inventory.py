@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from string import ascii_letters, digits
 
-from daodan.core import ecosystems, versions
+from daodan.core import ecosystems, mercury, versions
 from daodan.core.premap import node_workspaces, origins
 from daodan.security import catalog
 
@@ -71,10 +71,11 @@ def _place(site):
 
 
 def _lock_answers(facts, members):
-    """By ecosystem and manifest, the releases of each package in its lockfile, which is its folder's or its workspace's.
+    """By ecosystem and manifest, the releases of each package in its lockfile, which is its folder's or its workspace's,
+    each after the path of that file.
     `members` has the package.json of the members of the npm workspaces, each with the tool of its workspace."""
     held = {}
-    locks = [(PurePosixPath(lock["path"]), lock) for lock in facts.get("lockfiles", ()) if lock.get("packages")]
+    locks = [(PurePosixPath(lock["path"]), lock) for lock in mercury.releases(facts) if lock.get("packages")]
     for path, lock in sorted(locks, key=lambda item: item[0].name == "pylock.toml"):
         eco = lock["ecosystem"]
         places = [(eco, path.with_name(manifest).as_posix()) for manifest in ANSWERS.get(path.name, ())]
@@ -86,7 +87,7 @@ def _lock_answers(facts, members):
         releases = held.setdefault(places[0], defaultdict(set))
         held.update(dict.fromkeys(places, releases))
         for name, version, *_ in lock["packages"]:
-            releases[ecosystems.key(eco, name)].add(version)
+            releases[ecosystems.key(eco, name)].add((lock["path"], version))
     for space in facts.get("workspace", ()):
         eco = ecosystems.canonical(space["tool"])
         for manifest in {name for names in ANSWERS.values() for name in names}:
@@ -153,8 +154,9 @@ def inventory(stack, facts, environment, gaps, references=()):
     from daodan.core import service_registry
     # Step 3 reads the lockfiles before step 4 knows the submodules, whose requests are left out too.
     submodules = tuple(row["path"] for row in facts.get("excluded", ()) if row.get("why") == "submodule")
-    units, lockfiles = ([row for row in facts.get(facet, ()) if not service_registry._is_excluded(row.get(place), submodules)]
-                        for facet, place in (("node_declarations", "root"), ("lockfiles", "path")))
+    units, lockfiles, graphs = (
+        [row for row in facts.get(facet, ()) if not service_registry._is_excluded(row.get(place), submodules)]
+        for facet, place in (("node_declarations", "root"), ("lockfiles", "path"), ("node_lockfiles", "path")))
     # npm puts at the root what a member of the workspace has not in its own folder.
     above, members = {}, {}
     for space in facts.get("workspace", ()):
@@ -164,6 +166,27 @@ def inventory(stack, facts, environment, gaps, references=()):
         if ecosystems.canonical(space["tool"]) == "npm":
             members.update(dict.fromkeys(manifests, space["tool"]))
     installed, slots = defaultdict(list), defaultdict(list)
+    for lock in graphs:
+        direct = defaultdict(list)
+        for edge in lock["roots"]:
+            if edge.get("declared_in"):
+                direct[edge["to"]].append(edge)
+        # Only pnpm's graph says what needs a package that no manifest asks for, and only when no entry is missing.
+        whole = lock["manager"] == "pnpm" and not lock["skipped"]
+        for node in lock["nodes"]:
+            edges, dev = direct[node["key"]], node.get("dev_only")
+            if not edges or not dev and all(edge["group"] == "devDependencies" for edge in edges):
+                edges = [*edges, {"group": "dev" if dev else "prod"} if whole else {}]
+            for edge in edges:
+                owner = edge.get("declared_in")
+                if owner:
+                    slots[owner, edge["name"]].append({**node, "path": lock["path"]})
+                yield "npm", node["name"], node["version"], {
+                    "kind": "locked", "path": lock["path"], "manager": lock["manager"], "key": node["key"],
+                    **{key: edge[key] for key in ("declared_in", "group") if key in edge},
+                    **({"alias": edge["name"]} if owner and edge["name"] != node["name"] else {}),
+                    **({"origin": node["origin"]} if "origin" in node else {}),
+                    **({"dev_only": True} if dev else {})}
     for tree in facts.get("node_installations", ()):
         if tree.get("partial"):
             gaps["incomplete_node_installation"] += 1
@@ -206,12 +229,14 @@ def inventory(stack, facts, environment, gaps, references=()):
             yield from placed(installed)
         yield from resolved
         target = versions.npm_alias_target(row) or name
-        # npm's lockfile says the release at the place of the request, whatever it asks for.
+        # npm's and pnpm's lockfiles say the release at the place of the request, whatever it asks for.
         locked = {(slot["name"], slot.get("version")) for slot in placed(slots)}
+        exact = {slot["path"] for slot in placed(slots)}
         # Without a version it asks for a repository, an address or a folder, which no release answers.
         if not (row.get("group") or "").startswith(APART) and (
                 eco not in ("npm", "crates") or row.get("version") or row.get("inherited")):
-            locked.update((target, release) for release in held.get((eco, path), {}).get(ecosystems.key(eco, target), ()))
+            locked.update((target, release) for lock, release in held.get((eco, path), {}).get(ecosystems.key(eco, target), ())
+                          if lock not in exact)
         # A lockfile holds the releases for every marker and target, those of transitive requests too: one alone answers.
         choices = [choice for found, release in locked
                    if versions.library_match(row, choice := {"name": found, "version": release}) is True]
@@ -384,6 +409,14 @@ class Origins:
         return None, False
 
     def of(self, eco, name, site):
+        if site["kind"] == "locked" and site.get("origin"):
+            host = site["origin"]
+            url = "https://" + host
+            try:
+                if not origins.public(eco, url):
+                    return url if host not in ("unknown", "patch") else host
+            except ValueError:
+                return "unknown"
         if not self.stated:
             return None
         if site["kind"] not in OBSERVED:

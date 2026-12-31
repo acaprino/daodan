@@ -159,7 +159,7 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
         if entry.get("type") not in flows.NODE_TYPES:
             problems.append(f"{ident}: type is one of {', '.join(flows.NODE_TYPES)}")
         if "signs" in entry:
-            problems.append(f"{ident}: no signs, the rules are Stack Analyzer's")
+            problems.append(f"{ident}: no signs, the rules are Mercury's")
         if "support" in entry and entry.get("from") and entry["support"] != support(entry):
             problems.append(f"{ident}: support is {support(entry)}, what its rule, its category and READERS give")
         if entry.get("card") != planned.get(ident):
@@ -179,7 +179,7 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: mark and mark_source are two cases, an entry has one")
         if package is not None and not _package_ok(package):
             problems.append(f"{ident}: mark_source is {', '.join(PACKAGE_KEYS)}: https URLs, the sha256 and a safe member")
-    problems += [f"additions: {record.get('id')} has {field}, the rules are Stack Analyzer's"
+    problems += [f"additions: {record.get('id')} has {field}, the rules are Mercury's"
                  for record in additions or () for field in ("signs", "wrong_signs") if field in record]
     problems += [f"additions: {record.get('id')}: {field} is the slug of a brand, or false for none"
                  for record in additions or () for field in ("rune", "simple_icon") if field in record

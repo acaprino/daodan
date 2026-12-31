@@ -2,7 +2,7 @@
 
 The package manager owns package units, resolved links and membership. JSON gives the declarations independently, including
 the script warning and the URLs a lockfile writes. npm's bundled npm-package-arg resolves hosted Git shorthand
-in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (premap.renovate).
+in the container (premap.npm). Mercury supplies the parser of yarn.lock (premap.mercury_readers).
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v18", "reader"
-stack_inputs = stack_packages.stack_inputs
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v19", "reader"
+
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -31,6 +31,19 @@ GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bi
              "gist": "https://gist.github.com"}
 
 
+def stack_inputs(stack: dict) -> list:
+    """The Mercury scan supplies registry aliases, npm slots and the packages of the lockfiles for this exact snapshot."""
+    return [stack.get("package_source"), stack_packages.declarations(stack), _selections(stack), stack_packages.lockfiles(stack)]
+
+
+def _selections(stack):
+    from daodan.core import stack_analyser
+    if stack.get("package_source") != stack_analyser.VERSION or stack_packages.NAME not in stack.get("ran", ()):
+        return {}
+    return {row["path"]: {key: value for key, value in row.items() if key != "path"}
+            for row in stack.get("npm_selections", ())}
+
+
 def _fallback(setting: str) -> str:
     """A setting of Yarn with no variable set: `${NAME}` is empty, `${NAME-this}` and `${NAME:-this}` are `this`
     (`miscUtils.replaceEnvVariables`). A name has no dash."""
@@ -41,11 +54,19 @@ def _fallback(setting: str) -> str:
 def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
     if path not in inventory.headers:
         return {}
+    # Registries, catalogs and overrides share one settings document per inventory.
+    if parse is _yaml:
+        if not hasattr(inventory, "_node_settings"):
+            inventory._node_settings = {}
+        if path in inventory._node_settings:
+            return inventory._node_settings[path]
     text = inventory.text(path)
     try:
         data = parse(text)
         if not isinstance(data, dict):
             raise ValueError("not an object")
+        if parse is _yaml:
+            inventory._node_settings[path] = data
         return data
     except (ValueError, RecursionError):
         # Parser errors can include the source line and its credentials.
@@ -80,6 +101,8 @@ def manifests(context) -> dict[str, dict]:
 def dependencies(manifest: dict):
     for field in DECLARED:
         for name, spec in _table(manifest.get(field)).items():
+            if field == "dependencies" and name in _table(manifest.get("optionalDependencies")):
+                continue  # npm gives the optional request precedence in this slot.
             if name and isinstance(spec, str):
                 yield field, name, spec.strip()
 
@@ -235,6 +258,14 @@ def effective_locks(files):
     return locks
 
 
+def _groups(entry) -> list[str]:
+    """What needs a package of npm's lockfile. npm marks what only development or only an optional dependency needs, and
+    `devOptional` when both do. With `dev`, `optional` is of a package that only development asks for."""
+    marks = ["dev"] if entry.get("dev") else [group for group in ("dev", "optional")
+                                              if entry.get("devOptional") or entry.get(group)]
+    return marks or ["prod"]
+
+
 def locked(packages, path, *, public_only=False):
     """Reuse the packages table already read for script warnings. npm query only describes
     workspaces here. A lock entry is evidence of selection, never an installed package.
@@ -260,11 +291,6 @@ def locked(packages, path, *, public_only=False):
             gaps[reason] = gaps.get(reason, 0) + 1
             continue
         row = {"name": name, "version": version, "path": path, "location": location}
-        # npm marks what only development or only an optional dependency needs, and `devOptional` when both do. With `dev`,
-        # `optional` is of a package that only development asks for.
-        marks = ["dev"] if entry.get("dev") else [group for group in ("dev", "optional")
-                                                  if entry.get("devOptional") or entry.get(group)]
-        row["groups"] = marks or ["prod"]
         # Only the exact workspace's own slot and declaration establish its request.
         # A hoisted or transitive package needs the manager's graph to identify its consumers.
         folder, separator, local = location.rpartition("/node_modules/")
@@ -317,6 +343,7 @@ def run(context: FactContext) -> FactResult | None:
         return None
     locks = effective_locks(inventory.files)
     stack = getattr(context, "stack", {})
+    selections = _selections(stack)
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
     scanned = {row["path"]: {name for name, *_ in row["packages"]}
@@ -327,6 +354,13 @@ def run(context: FactContext) -> FactResult | None:
     declarations, signs, statements, gaps = [], [], [], list(unread)
 
     managers = npm_start.named(documents)
+
+    def pins(path: str, packages: dict) -> dict:
+        """The releases of npm's lockfile, with what needs each. No cached selection is consulted by
+        preparation.node.npm_refusal."""
+        found = selections[path] if path in selections else locked(packages, path)
+        rows = [{**row, "groups": _groups(_table(packages.get(row["location"])))} for row in found.get("locked", ())]
+        return {**found, "locked": rows} if rows else found
 
     @cache
     def held(folder: str, manager: str) -> list[tuple[str, str, dict]]:
@@ -372,7 +406,8 @@ def run(context: FactContext) -> FactResult | None:
         origins = _origins(inventory, root, lock, gaps, beside.get(root, ()))
         declaration = {}
         _described(declaration, manifest)
-        declaration.update(locked(packages, lock_path))
+        if lock_path:
+            declaration.update(pins(lock_path, packages))
         if manager := npm_start.locked_manager(root, inventory):  # the folder with a lockfile is a project of its own
             declaration["manager"] = manager
         try:
@@ -385,7 +420,7 @@ def run(context: FactContext) -> FactResult | None:
             if spec.startswith("workspace:"):
                 declaration.setdefault("workspace_dependencies", []).append({"name": name, "group": field})
                 continue
-            if spec.startswith(("file:", "link:")):
+            if spec.startswith(("file:", "link:", "portal:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
             shared = {}
@@ -411,11 +446,52 @@ def run(context: FactContext) -> FactResult | None:
     for root in sorted(alone - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
         statements += stated("npm", root, _origins(inventory, root, lock, gaps, beside.get(root, ())))
-        if pins := locked(_table(lock.get("packages")), locks.get(root)):
-            declarations.append({"root": root, **pins})
+        if root in locks and (found := pins(locks[root], _table(lock.get("packages")))):
+            declarations.append({"root": root, **found})
+    # Include unused entries for the inventory. Only explicit consumers count as requests.
+    entries = []
+    for root in sorted(alone | documents.keys()):
+        for path, title, table in held(root, "npm"):
+            if PurePosixPath(path).name == "package.json":
+                continue  # Bun shares the manifest site. Keep version_from on each requesting group.
+            overrides = (_table(_document(inventory, path, [], _yaml).get("overrides"))
+                         if path.endswith("pnpm-workspace.yaml") else {})
+            for name, spec in table.items():
+                if not isinstance(spec, str) or not name:
+                    continue
+                spec = _fallback(spec.strip())
+                catalog = f"catalog:{title}"
+                entry = {"ecosystem": "npm", "name": name, "declared_in": path, "catalog": catalog}
+                if overrides.get(name) in (catalog, "catalog:" if title == "default" else catalog):
+                    entry["used_in"] = [path]
+                if is_alias(spec):
+                    pending.setdefault((name, spec), []).append(entry)
+                    continue
+                if spec and ":" not in spec and "/" not in spec:
+                    entry["version"] = spec
+                entries.append(entry)
     if pending:
         read_aliases(pending, signs, gaps)
-    return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations),
+    # The same lookup that established the origin owns the site. No second choice of workspace or registry.
+    tools = {}
+    members = []
+    central = {}
+    for sign in [*entries, *signs]:
+        site = sign.get("version_from")
+        if "catalog" in sign and not site:
+            central[sign["declared_in"], sign["catalog"], sign["name"]] = sign
+        else:
+            members.append(sign)
+        if sign["name"] == "typescript" and "package_name" not in sign and sign.get("version"):
+            path = site or sign["declared_in"].partition("#")[0]
+            tools[path, sign["version"]] = {"tool": "typescript", "declared_in": path, "version": sign["version"]}
+    for sign in members:
+        if site := sign.get("version_from"):
+            if entry := central.get((site, sign["catalog"], sign["name"])):
+                entry.setdefault("used_in", []).append(sign["declared_in"])
+    signs = [*central.values(), *members]
+    return {"facts": {key: items for key, items in (("packages", signs), ("toolchains", list(tools.values())),
+                                                    ("node_declarations", declarations),
                                                     ("package_origins", statements)) if items},
             "gaps": gaps}
 
@@ -425,7 +501,7 @@ def attach(record: dict) -> None:
     by_root = {row["root"]: row for row in record.get("node_declarations", ())}
     local = {(_join(root, "package.json"), dep["name"], group)
              for root, row in by_root.items() for dep in row.get("workspace_dependencies", ())
-             for group in (None, dep["group"])}  # Renovate also reports the name without its group.
+             for group in (None, dep["group"])}  # The scanner omits an unambiguous group.
     if local and "packages" in record:
         record["packages"] = [p for p in record["packages"] if p.get("ecosystem") != "npm" or
                               (p["declared_in"].partition("#")[0], p["name"], p.get("group")) not in local]

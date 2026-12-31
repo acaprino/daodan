@@ -11,7 +11,7 @@ import shutil
 import subprocess
 
 from daodan.core import container, container_runner
-from daodan.core.premap import tsc
+from daodan.core.premap import mercury_readers, tsc
 
 HERE = Path(__file__).resolve().parent
 WORK = Path("/work")
@@ -38,7 +38,23 @@ def answers(name: str, *, checked: bool = True) -> dict:
     said = stored["versions"].get("tsc")
     assert not (checked and said) or said.startswith(f"Version {tsc.VERSION}:"), \
         f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/outputs/record.py tsc {name}"
-    return {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
+    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
+    # Keep the original capture and its version. The offline parity test checks both legacy wire formats.
+    for run in stored["runs"]:
+        command = run["command"]
+        argv = command["argv"]
+        if command["tool"] != "renovate" or argv[:2] != ["sh", "-c"]:
+            continue
+        if argv[3:4] == [mercury_readers.YARN_NAME]:
+            script = mercury_readers.YARN_LOCKS
+        elif argv[2].startswith("cat > /tmp/daodan-reference.mjs "):
+            script = mercury_readers.EACH
+        else:
+            continue
+        current = {**command, "tool": "mercury", "argv": ["sh", "-c", script, *argv[3:]],
+                   "env": mercury_readers.ENV}
+        table.setdefault(json.dumps(current, sort_keys=True), run["result"])
+    return table
 
 
 def unpack(files: list, carried: dict, tools: dict | None) -> str:

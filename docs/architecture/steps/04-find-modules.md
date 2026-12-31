@@ -115,7 +115,7 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    units, scripts and declared toolchains from the manifests.
 4. **Model sources.** A source with `commands(context)` returns command specifications as data; the runner executes
    them in the container and `read` turns the output into facts. The split is on `commands`, not on `RANK`
-   (`renovate` has `RANK = "reader"` and runs commands). They run in `SOURCES`' order; each sees the join of what the
+   (`mercury-yarn` has `RANK = "reader"` and runs commands). They run in `SOURCES`' order; each sees the join of what the
    earlier ones stated (`Context.stated`), and the toolchains stated so far go to the runner. A command the memory
    limit of its run killed (exit 137 outside `timeout`, or no exit status) is also a `model_failed` gap of its
    source, on its folder, whose cause names that limit in GB; where the kill ended the run's shell, only the first
@@ -129,19 +129,21 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    `npm query`, `tsc --showConfig`, `cargo metadata`, `go`, a Gradle init script, `mvn help:effective-pom`, `sbt`,
    `dotnet msbuild`, the CMake file API, `meson introspect`, `bazel query`, `make -pnk`, `zig build --list-steps`,
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend
-   (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
+   (`dockerfile.VERSION`). The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
-   Renovate's YAML library reads the workflows of GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut's
-   manifests in the container.
+   The `mercury-ci-files` reader reports recognized pipelines outside the supported set from the snapshot.
+   In the container, `mercury-ci` reads GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut
+   manifests. It retains each external action ref and associates literal setup versions with their steps.
+   A separate `mercury-yarn` command reads registry origins and checks local paths before any restore.
+   Both use Mercury's verified archive. Project bot settings cannot disable extraction or request outbound access.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
    expression records a reason to skip replay. Its commands before the statement with the expression are still read for
    the tests they run. GitLab variable substitution supports a single pass over
    `$NAME`, `${NAME}` and `$$`. Other forms and unknown variables remain marked as computed. A service image that
    names an unknown variable gives a `model_partial` gap and no service.
-   For constraints inferred by Renovate, the JSON, TOML or YAML parser must confirm the same value in a
-   toolchain declaration field. Mentions in comments and descriptions supply no version. An unsupported
-   format or unreadable file produces a `toolchain_undeclared` gap.
+   Mercury takes constraints from explicit declaration fields. Comments, descriptions and
+   lockfile format numbers supply no runtime version. Malformed files have a gap at the affected path.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `test_profiles`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
    `workflow_triggers`, `compose`, `ci_builds`, `ci_jobs`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,

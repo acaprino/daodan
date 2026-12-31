@@ -318,7 +318,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
     declares it; files shared by those units keep their first physical owner."""
     from daodan.core import modules
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci_files
     names = _units(graph)
     manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
 
@@ -332,7 +332,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     languages = {language for _unit, language in gui}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if include_source or header.get("language") is None or renovate.unread_ci_file(rel)
+             if include_source or header.get("language") is None or mercury_ci_files.unread_ci_file(rel)
              or (header["language"] in languages and (owner(rel), header["language"]) in gui)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes},
              **{rel: _mark_outside(inventory.root, rel, size) for rel, size in outside.items()}}
@@ -482,7 +482,7 @@ def header(given: dict, name: str) -> str:
     imports = gui_signs(given.get("gui_imports") or {}, (given.get("evidence") or {}).get(name, ()))
     hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in imports[:HEAD_ITEMS]]
     if hints:
-        lines.append("Stack Analyser found Python desktop toolkit imports here. Use the source and other evidence "
+        lines.append("Mercury found Python desktop toolkit imports here. Use the source and other evidence "
                      "to identify the actual launcher. If no start is supported, report a gap.")
         lines.extend(hints)
     return "\n".join(lines)

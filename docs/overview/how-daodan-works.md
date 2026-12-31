@@ -236,7 +236,7 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
 | Substep | What it does |
 |---|---|
 | **3.1 · Check freshness** | Reuses a verified `stack.json` for the same inventory, registry, recognizer version and archive hash. |
-| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. It reads the lockfiles too, with [OSV-SCALIBR's readers](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md): each release and, where the lockfile says it, whether production or only development needs it. |
+| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. It reads the lockfiles too, with its own readers and [OSV-SCALIBR's](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md): each release and, where the lockfile says it, whether production or only development needs it. |
 | **3.3 · Scan service hosts** | Looks in the syntax trees, and in JSON and YAML values, for the hosts of known external services and records them as `mentioned`, never `declared`. |
 | **3.4 · Name and save** | Maps each id through the service registry (name, category, type, site, mark; the ids of category `tool` are the `tools`) and writes `stack.json`. |
 

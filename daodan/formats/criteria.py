@@ -4,7 +4,7 @@ Two sources, each refreshed without the other:
 
 - a module of Daodan that chooses project files declares them in its own `PROJECT_FILES`, a dict from a technology of
   `service-registry.json` (or `None`, for no single one) to its criteria. `daodan.core.file_criteria` gathers them.
-- Stack Analyzer prints what its rules match and its readers open (`cli.mjs --inventory FILE`).
+- Mercury prints what its rules match and its readers open (`cli.mjs --inventory FILE`).
 
     daodan formats criteria                     # what the modules declare now; the scanner's part stays
     daodan formats criteria --catalogue FILE    # the scanner's part too, from the file a release wrote
@@ -30,7 +30,7 @@ def scanner_needs(inventory: object) -> tuple[str, dict[str | None, set[str]]]:
     """The version of a release and what its rules and readers ask for. The rules alone are refused: written without the
     readers, the register would lose their files."""
     if not isinstance(inventory, dict) or not all(inventory.get(key) for key in ("version", "rules", "readers")):
-        raise ValueError("not the file Stack Analyzer writes with --inventory: version, rules and readers are needed")
+        raise ValueError("not the file Mercury writes with --inventory: version, rules and readers are needed")
     needs: dict[str | None, set[str]] = {}
     for rule in inventory["rules"]:
         files = rule.get("files") or []

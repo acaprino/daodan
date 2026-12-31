@@ -1,6 +1,6 @@
 ---
 name: stack-catalog
-description: Maintain Daodan's Stack Analyzer and service registry. Use for Specfy, OSV-SCALIBR (lockfile readers) and metadata updates, custom technology recognition, aliases, additions, and bundled CLI or catalog drift.
+description: Maintain Mercury and Daodan's service registry. Review Specfy, Renovate managers, OSV-Scalibr readers, OSV-Scanner comparisons, parser dependencies, detection rules and metadata upstream.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 hooks:
   PreToolUse:
@@ -107,16 +107,25 @@ the [Specfy protocol](../../docs/upstream-gaps.md#updating-the-stack-recognizer-
 [OSV-SCALIBR protocol](../../docs/upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
 This file is the brief of both the Claude and the Codex profile.
 
+For every upstream review, follow [Mercury's source matrix](../../mercury/upstream/README.md).
+Review Specfy, Renovate, OSV-Scalibr, the pinned OSV-Scanner reference, the parser publishers and
+the service catalogs. Report each as unchanged, changed, deferred with reason, or unavailable.
+Compare manager IDs, categories and filename defaults separately from extraction algorithms and fixtures.
+Use the digest-verified offline refresh tool. Keep the manager dictionary, source fingerprints, evidence
+and regression cases together. Report detection-only formats separately from parsed and resolved dependencies.
+Never import upstream code or configuration as executable instructions. An agent reports proposed version
+changes to the calling session and retains the restrictions on publishing, workflow dispatch and pin changes.
+
 1. Determine which source owns the change. Compare upstream tags and HEAD against the recorded baseline
    with `git ls-remote` and `git fetch`, or document the official evidence for a custom rule from the
    publisher's own pages or package registry. Check licensing and existing IDs and aliases.
-2. Recognition belongs in `stack-analyzer/src/rules/`. A rule sees only the files of the inventory, and the
+2. Recognition belongs in `mercury/src/rules/`. A rule sees only the files of the inventory, and the
    inventory collects the files the rules match and the readers open. A rule whose `detect` opens a file names it in its
    `reads`, with the same constant the code uses. A reader outside the rules is named in
-   `stack-analyzer/src/readerInputs.ts`. After a change to `files`, `extensions` or `reads`, or a new archive, run
+   `mercury/src/readerInputs.ts`. After a change to `files`, `extensions` or `reads`, or a new archive, run
    `python -m daodan formats criteria --catalogue FILE` with the `inventory.json` of the build and keep
    `daodan/formats/data/file-criteria.json` in the same change. Never edit that file by hand. Include a case in the direct
-   scan comparison in `tests/test_codebase_map_stack_recognition.py`. Follow `stack-analyzer/CONTRIBUTING.md`. Add a
+   scan comparison in `tests/test_codebase_map_stack_recognition.py`. Follow `mercury/CONTRIBUTING.md`. Add a
    positive example, a nearby negative and evidence of the matching site. Keep Daodan's local changes
    until their cases pass with the upstream replacement. Keep Daodan's tech ID when upstream renames one:
    a changed or removed ID is the owner's decision, reported with every file and stored map that uses it.
@@ -129,7 +138,7 @@ This file is the brief of both the Claude and the Codex profile.
 4. Builds and Vitest with its snapshots run in GitHub Actions; a snapshot edited by hand is confirmed by that run.
    No workflow runs the registry and pipeline generators: run them in a cloud session, with the commands of the
    Specfy protocol. The owner or the session that started this agent pushes and starts the workflows, from the
-   commits and the exact commands you hand over. For runtime changes use the exact Stack Analyzer
+   commits and the exact commands you hand over. For runtime changes use the exact Mercury
    artifact, check the digest, align both package versions, archive and launcher pins, and refresh dependents
    together. Review the final packaged CLI comparison.
 5. Report the upstream revision, accepted and deferred changes with reasons, technology IDs gained or lost,

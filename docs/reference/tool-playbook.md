@@ -43,6 +43,28 @@ pin, and whenever a project fails in a way that looks familiar. If a new problem
 
 ---
 
+## Mercury dependency inventory
+
+**Example.** A Git-hosted package links to a library that is also a development dependency.
+Dropping the Git vertex makes the shared library look like a test-only package. Keep the vertex
+opaque, walk both paths and report the unsupported Git identity separately.
+
+- Review [all sources](../../mercury/upstream/README.md) with `stack-catalog` and rerun the
+  [offline comparison](../../benchmarks/dependency-check/lockfiles/README.md#mercury-inventory-on-31-december-2026).
+  Check pair sets and development groups. A patch can retain a version and still disallow public matching.
+- Read pnpm peer suffixes with the pinned pnpm parser. Preserve patch keys. An unsupported graph edge
+  prevents an exclusive development claim. Use `tests/test_mercury.py` and `mercury/src/inventory.test.ts`.
+- Treat YAML diagnostics as potential project data. Parser warnings about an unrecognized tag can print a
+  URL from the file. The CLI test with a tagged pubspec URL checks the combined logs and result.
+- Stage the checked Mercury archive for the CI and Yarn helpers. Verify `tests/test_findings_ci_conditions.py`
+  and `tests/test_forgejo_gitea_actions.py` before changing YAML or expressions. Mercury supplies the
+  [manifest facts](../../daodan/core/premap/mercury_manifests.py) directly. Check that a disabled bot
+  or a private preset cannot suppress extraction, invoke npm or open a host.
+- With npm locks, check the selected root, link exclusions and member paths in `tests/test_mercury.py`.
+  The independent check in `preparation/node.py` reads the effective lock again before restoration.
+  A catalog entry can have many consumers with different scopes. Exercise the security report with
+  `tests/test_security_sources.py` and keep the origin of each consumer.
+
 ## How a tool is composed in Daodan
 
 A fully supported tool (level `5/5`) is not a single monolith. It is assembled from up to seven small, separated parts
@@ -52,7 +74,7 @@ isolated container engine, where project tools and code run.
 ```mermaid
 flowchart LR
     subgraph Host["Host (read-only data, never runs project code)"]
-        S1["1-2 · File inventory & AST"] --> S3["3 · Stack Analyzer"]
+        S1["1-2 · File inventory & AST"] --> S3["3 · Mercury"]
         S3 --> S4H["4a · Static manifest readers"]
     end
     subgraph Kiri["Kiri container (isolated copy + transparent gateway)"]
@@ -76,7 +98,7 @@ repository again.
 
 | Part | Where it lives | What it owns |
 | --- | --- | --- |
-| 1 · Recognition (step 3) | `stack-analyzer/` + [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Identifies technologies from the file inventory on the host. Where a tool has a gate in `build-tools.json`, only a recognized name enables its step 4 sources; ungated sources look for their trigger files in every project. |
+| 1 · Recognition (step 3) | `mercury/` + [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Identifies technologies from the file inventory on the host. Where a tool has a gate in `build-tools.json`, only a recognized name enables its step 4 sources; ungated sources look for their trigger files in every project. |
 | 2 · Static readers (step 4 host) | `daodan/core/build_units.py`, `premap/*_lock.py`, `*_tests.py`, `*_start.py`, `command_nodes.py` | Fast scan on the host: parses manifests, lockfiles and shell scripts with tree-sitter or stdlib parsers, records `package_origins` for step 9, and never executes project code. |
 | 3 · Native model (step 4 container) | `daodan/core/premap/<tool>.py` + `container_runner.py` (`TOOLS`) | Runs the official tool in Kiri (`npm query`, `cargo metadata`, `gradle help`, `cmake` File API, `make -pnk`) and writes `premap.json`. **Only step 4 may write `premap.json`** (#137). |
 | 4 · Preparation specialist | `daodan/core/preparation/<tech>.py` (`TECHNOLOGIES`, 20 modules) | Knows how to pick and install toolchains (`mise`, Corepack, wrappers), restore dependencies (`RESTORES`), cap CPU/memory (`WORKERS`, `WORKER_OVERRIDES`, `VERSION_RULES`), and supply planner guidance (`PLANNING`). |
@@ -396,8 +418,8 @@ Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 r
 an isolated `COREPACK_HOME` and the lockfile stays untouched.
 
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
-`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
-`44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
+`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn, check `@yarnpkg/parsers` (`3.1.0` in Mercury
+`1.27.6-daodan.36`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
 in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
 `tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
 test runner, run it with the new Node first on the `PATH`.
@@ -456,7 +478,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 | [Python](build-tools/families/python.md#which-interpreter) | `.python-version`, `requires-python`, `uv.lock` range, tox `base_python` | an interpreter from `mise` or `uv` | Explicit version file, else intersection of all folder ranges (including `uv.lock`). Suites with distinct versions get separate containers (#166) |
 | [uv](build-tools/uv.md#commands-daodan-runs) | `uv.lock` beside `pyproject.toml` | `uv export` and `uv tree` on the frozen lock; a locked `uv sync` of every workspace package, without installing the project | Must unset `UV_FROZEN` so `--locked` succeeds (W3 C6). Preserves local edges without locked version (#142). VCS retry drops failing Git packages (`vcs_not_installed`) |
 | [pip](build-tools/pip.md#commands-daodan-runs) | `*requirements*.{txt,in}`, `requirements/*`, `pyproject.toml`, `setup.py` | Daodan's pinned `uv`: `uv pip compile` with index annotations (step 4) and `uv pip install` (step 7) | Installs non-standard filenames (`requirements/base.txt`, `requirements-dev.txt`); if combined install fails, retries root alone (`DAODAN-ALONE`) with a gap (#166). VCS retry via `--overrides without-vcs.txt` |
-| [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. `_requires_python` in `renovate.py` works around Renovate `44.239.1` dropping PEP 621 `requires-python` on Poetry 2 (#49). No VCS retry |
+| [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. Mercury reads PEP 621 `requires-python` alongside the Poetry constraint (#49). No VCS retry |
 | [tox](build-tools/tox.md#commands-daodan-runs) | `tox.toml` > `tox.ini` > `[tool.tox]` > `[tox:tox]` | `tox list` and `tox config` of every environment; environments created without running tests in the preparation; a run that skips the package install and passes the worker caps through `TOX_OVERRIDE` | Prefers direct `pytest`/`unittest` unless tox substitutions/factors or explicit user selection. Env `< 3.12` -> `python_too_old`. Custom `pass_env` or `tox.toml` can drop worker caps |
 | [pytest, unittest, Django](build-tools/families/python.md#tests-and-apps-step-7) | config, CI step, test files | the project's own command under `python_record.py`. For unittest and Django it names [the reader that counts the tests](languages.md#progress-of-the-tools-without-a-card) | Exit 5 or exit 0 with only skipped/deselected summaries (pure pytest log) -> `no_tests` (#39). Wrapper failing before tests -> `tests_not_started` ([ADR 22/12](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)) |
 
@@ -859,8 +881,16 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 
 ### CI evaluation & APT prerequisites
 
-- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`renovate.WORKFLOW_FOLDERS`), GitLab CI files
-  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py`
+**Example.** A repository extends a preset on an unavailable host. Its workflow still supplies the test command
+and a Yarn lock can still block a restore outside the project. Verify both operations independently when updating Mercury.
+
+- **Preparation.** The `mercury` tool unpacks pinned Node and the verified Mercury archive in Kiri.
+  Run `tests/test_mercury_readers.py` for the offline parser comparison and isolated failure cases.
+  The `mercury-ci-files` reader uses the snapshot for unsupported pipeline names and collects Compose calls
+  from npm test scripts. Rebuild the file criteria when changing those paths.
+
+- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`mercury_ci_files.WORKFLOW_FOLDERS`), GitLab CI files
+  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/mercury_ci.py`
   (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
   images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
   `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
@@ -878,9 +908,9 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   - The context `github` is also `gitea` on Gitea, `forgejo` and `forge` on Forgejo: the evaluator gets all the names.
   - An `include` entry that shares no key with the matrix is a job of its own on Forgejo, and joins every row on Gitea
     and GitHub. Daodan follows GitHub's rule.
-  - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `renovate._action` reads its path.
+  - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `mercury_ci._action` reads its path.
 - **Matrix in the interpreter's name:** `php${{ matrix.php }} vendor/bin/phpunit` is one suite when every row runs the
-  same one (`renovate._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
+  same one (`mercury_ci._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
   that run different suites declare only what stands before the expression (`shell.before_expression`), and no row's value reaches the plan: a variable that changes with the row is
   `computed`. A job that runs the same suite with no expression in its command prepares it first (`_literal_suites`).
 - **Poe the Poet task unwrapping (`premap/poe.py`):** CI commands invoking `poe`, `poethepoet`, `uv run poe`,
@@ -898,10 +928,10 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   `coverage run` commands (including inside `uv run`, `poetry run`, `pdm run` and `pipenv run`). Unresolved CI matrix
   expressions (such as `${{ matrix.env }}` on `locust`) keep `model_partial` and `computed` alternatives instead of
   fabricating an unconditional test binding.
-- **cargo-nextest (`premap/renovate.py`, `premap/nextest.py`):** `cargo nextest run` in a job is a suite with the words
+- **cargo-nextest (`premap/mercury_ci.py`, `premap/nextest.py`):** `cargo nextest run` in a job is a suite with the words
   the project wrote, so what the job installs before it, its services and its variables bind to it. `archive`, `list`,
   `show-config`, `self` and `run --no-run` run no test and are no suite. Those commands and the installation of nextest
-  are left out of every step (`renovate._without_nextest` writes `:` in their place): Daodan does not start nextest, and
+  are left out of every step (`mercury_ci._without_nextest` writes `:` in their place): Daodan does not start nextest, and
   `cargo install cargo-nextest` compiles it for minutes. A step with nothing else is no step.
 - **What stands before an APT install (Neovide).** `cargo --version` before the install held its packages back, as any
   other command does. A program asked for its version alone changes nothing (`system_packages.idle`).
@@ -959,12 +989,12 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 - **A job on another release or APT image (26 December 2026):** `runs-on: ubuntu-22.04`, `ubuntu-26.04`, a GitLab
   `image: debian:12` or a SourceHut `image: ubuntu/22.04` installs on Daodan's Ubuntu 24.04 image like any other job,
   and the step keeps its other commands.
-  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`renovate._apt_target`,
+  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`mercury_ci._apt_target`,
   `_install_step`), so a name the image lacks fails beside the job's image. The sentence «APT targets `<image>`»
   (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
   suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
-  - Daodan runs no action. One whose name says `setup` and a tool that Daodan prepares (`renovate.PREPARED`:
+  - Daodan runs no action. One whose name says `setup` and a tool that Daodan prepares (`mercury_ci.PREPARED`:
     `actions/setup-node`, `pnpm/action-setup`) gives no gap. Any other but the checkout gives `ci_step_not_run`. Until
     27 December 2026 the word `setup` was enough. Neovide's job installs Neovim with `rhysd/action-setup-vim`: three of
     its tests failed for the missing `nvim`, and no gap named that step
@@ -982,7 +1012,7 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
     old name, and `dpkg-query` alone called it missing. dpkg's dependency check accepts the provider. `libasound2` has
     two providers there, so APT refuses the old name and the step fails.
   - One name without a candidate makes APT install none of the step's names. The gap lists them all.
-  - A change to what the reader derives needs a new `CACHE_KEYS` entry in `renovate.py`. Without it a project already
+  - A change to what the reader derives needs a new `CACHE_KEYS` entry in `mercury_ci.py`. Without it a project already
     analysed keeps its old CI steps.
   - A name both releases have installs Ubuntu 24.04's version, not the job's: nothing compares the versions.
   - `alacritty` lost a Linux-passing suite declared only inside a Windows/macOS job (kept on purpose).
@@ -1133,7 +1163,7 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
-| Stack Analyzer (`1.27.6-daodan.36`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds; a rule's folder (`.terraform/`) hid the file beside it (`main.tf`), and Terraform became a mention; OSV-SCALIBR loses who needs a package of `pdm.lock` and the registry of `Cargo.lock`, and a file nested 100,000 deep ends its WebAssembly module; Node `22.23.4` crashed in its own WASI functions when a module called them | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; sees only inventoried files, and the register of step 1 takes the files of its rules and readers from `--inventory` (`daodan formats criteria`, rule 16); reads lockfiles with [OSV-SCALIBR](../upstream-gaps.md#lockfile-readers) built for WASI and `yarn.lock` with Yarn's own parser, `scalibr/main.go` and `src/lockfiles.ts` correct the readings that the register lists, and a module that ended is started again for the next file; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py`, `tests/test_stack_package_declarations.py`, `stack-analyzer/src/lockfiles.test.ts` (on Actions) |
+| Mercury (`1.27.6-daodan.38`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds; a rule's folder (`.terraform/`) hid the file beside it (`main.tf`), and Terraform became a mention; OSV-SCALIBR loses who needs a package of `pdm.lock` and the registry of `Cargo.lock`, and a file nested 100,000 deep ends its WebAssembly module; Node `22.23.4` crashed in its own WASI functions when a module called them | Internal MIT package (`daodan/data/mercury.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; sees only inventoried files, and the register of step 1 takes the files of its rules and readers from `--inventory` (`daodan formats criteria`, rule 16); reads lockfiles with [OSV-SCALIBR](../upstream-gaps.md#lockfile-readers) built for WASI where it has no reader of its own, `scalibr/main.go` and `src/lockfiles.ts` correct the readings that the register lists, and a module that ended is started again for the next file; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py`, `tests/test_stack_package_declarations.py`, `mercury/src/lockfiles.test.ts` (on Actions) |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |

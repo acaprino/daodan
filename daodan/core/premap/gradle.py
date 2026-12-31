@@ -24,7 +24,7 @@ workspace with its projects' folders as members; each target is a `java` toolcha
 file with the field (Gradle's model says which project a value applies to, not which script set it), the Android
 values the toolchains `android-sdk` and `android-build-tools` (`ANDROID`), one the model gives none of (an add-on's
 target) a `toolchain_undeclared` gap naming its package. Each platform is a `maven` package of the project's build
-file with `role` `bom`, as a Maven BOM import is (`renovate.ROLES`): Renovate states the line and version, Gradle's
+file with `role` `bom`, as a Maven BOM import is (`jvm_files._pom`): the static reader states the line and version, Gradle's
 model that it is a platform. A project's registries are the origins of the
 repositories it and its buildscript resolve from and of those its build's settings declare (plugin management,
 dependency resolution management). A build whose

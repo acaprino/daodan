@@ -3,8 +3,7 @@
 Each `dependencies` entry (a port's name, or an object with its `name`) is a `packages` fact of ecosystem `vcpkg`
 at the manifest, with `version` the one the manifest writes for it: its `overrides` entry, else its `version>=`
 (vcpkg's versioning: learn.microsoft.com/vcpkg/reference/vcpkg-json). The versions vcpkg resolves from the baseline
-are its own: `premap.cmake` reads them from the installed tree after `vcpkg install` (`package_graphs`). Renovate,
-the extraction of the other manifests (`premap.renovate`), has no vcpkg manager. A manifest that is no JSON is a
+are its own: `premap.cmake` reads them from the installed tree after `vcpkg install` (`package_graphs`). A manifest that is no JSON is a
 `model_failed` gap.
 """
 from __future__ import annotations

@@ -137,7 +137,7 @@ def evidence(manifest):
 def from_premap(report, store):
     """Consume only step 4 facts and the snapshot. Never launch or copy a command here."""
     from daodan.core.entry_points import FRAMEWORK_SOURCES
-    from daodan.core.premap import module_graph, python_build, renovate
+    from daodan.core.premap import mercury_ci, mercury_ci_files, module_graph, python_build
     gaps = []
     for source in FRAMEWORK_SOURCES:  # what a source tells from the pre-map alone, with no command (`react_router.stated_gaps`)
         gaps += source.stated_gaps(report) if hasattr(source, "stated_gaps") else []
@@ -156,11 +156,8 @@ def from_premap(report, store):
             gaps.append(gap)
         elif source == module_graph.NAME and kind in unavailable | {"compose_not_read"}:
             gaps.append(gap)
-        elif source == renovate.NAME:
-            # Its dependency scan runs even without workflows. Only the second command reads CI YAML.
-            workflow = renovate.in_workflows(path)
-            yaml_not_run = kind in unavailable and sources.get(gap["source"], {}).get("commands", 2) > 1
-            if (kind == "model_failed" and workflow) or yaml_not_run:
+        elif source == mercury_ci.NAME:
+            if (kind == "model_failed" and mercury_ci_files.in_workflows(path)) or kind in unavailable:
                 gaps.append(gap)
     if any(s.startswith("python-build@") and s != f"python-build@{python_build.VERSION}" for s in sources):
         detail = "the saved Python reader did not verify package-directory mappings"

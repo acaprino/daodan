@@ -2,9 +2,9 @@
 
 from daodan.core.ecosystems import REGISTRY
 from daodan.core.paths import inside
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci, mercury_ci_files, mercury_manifests, mercury_yarn
 
-PACKAGE_READERS = {"modules.py", "renovate", "stack-analyser"} | {
+PACKAGE_READERS = {"modules.py", mercury_ci.NAME, mercury_yarn.NAME, mercury_manifests.NAME, "stack-analyser"} | {
     reader for spec in REGISTRY.values() for reader in spec.readers
 }
 FAILURES = {"source_failed", "source_unavailable", "model_not_run", "model_failed", "model_partial",
@@ -15,10 +15,10 @@ DECLARE_NONE = {"nextest"}  # readers of files that can declare no dependency
 
 
 def _ci_partial(reader: str, kind: str, path: str) -> bool:
-    """A part of a CI file Renovate's reader leaves unread (`model_partial`: a job's services, its tests, an
+    """A part of a CI file the workflow reader leaves unread (`model_partial`: a job's services, its tests, an
     installation): what the jobs run, never a dependency it hides."""
     file = path.partition("#")[0]
-    return reader == renovate.NAME and kind == "model_partial" and renovate.ci_file(file)
+    return reader == mercury_ci.NAME and kind == "model_partial" and mercury_ci_files.ci_file(file)
 
 
 def coverage_gaps(stack, facts):

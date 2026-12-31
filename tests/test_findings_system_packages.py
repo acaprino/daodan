@@ -17,7 +17,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import dynamic  # noqa: E402
-from daodan.core.premap import renovate  # noqa: E402
+from daodan.core.premap import mercury_ci  # noqa: E402
 from daodan.core.preparation import system_packages  # noqa: E402
 
 WORKFLOW = ".github/workflows/tests.yml"
@@ -28,7 +28,7 @@ PPA = "sudo add-apt-repository -y ppa:deadsnakes/ppa\nsudo apt-get update\nsudo 
 
 def read(rel: str, doc: dict, tests=()) -> tuple[dict, list[dict]]:
     """The facts and gaps of the CI reader for one document as `workflow_linux.mjs` annotates it."""
-    return renovate._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
+    return mercury_ci._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
                                lambda _: None, list(tests))
 
 
@@ -184,7 +184,7 @@ def test_a_debian_job_installs_on_the_image_and_keeps_the_rest_of_its_setup():
     where dpkg checks it, the setup's other line stays, and the step's name says the job's image."""
     doc = {"unit": {"image": "debian:bullseye", "before_script": ["apt-get install -y python3-distutils",
                                                                   "pip install coverage"], "script": ["pytest"]}}
-    facts = renovate._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
     plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
     [step] = plan["steps"]
     assert step["packages"] == ["python3-distutils"] and step["run"] == ":\npip install coverage"
@@ -194,7 +194,7 @@ def test_a_debian_job_installs_on_the_image_and_keeps_the_rest_of_its_setup():
 def test_an_inherited_image_keeps_its_private_reference_out_of_the_diagnostic():
     doc = {"default": {"image": {"name": "registry.internal/group/${IMAGE}"}},
            "unit": {"before_script": ["apt install libssl-dev"], "script": ["pytest"]}}
-    facts = renovate._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
     plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
     [step] = plan["steps"]
     assert step["packages"] == ["libssl-dev"] and "unresolved image" in step["name"]

@@ -10,6 +10,7 @@ file disponibili, comandi selezionati e autorizzazioni della singola analisi.
 
 | Domanda | Dove guardare |
 |---|---|
+| Come legge le dipendenze Mercury dopo la rimozione del processo Renovate? | [Piano di unificazione](unificazione-stack-analyzer.md), con i risultati del confronto sui lockfile e le estensioni studiate in OSV-Scalibr. |
 | Quali versioni funzionano per una singola operazione? | [Registro delle prove](../upstream-gaps.md#version-support) e [piano per le combinazioni mancanti](compatibilita-versioni.md). La copertura degli avvisi si valuta a parte. |
 | Kiri sa installare e compilare, ma mancano gli avvisi? | [Java e Kotlin, Go, .NET e C/C++](#ecosistemi-con-un-percorso-di-esecuzione). Il catalogo confronta oggi solo npm, PyPI e crates.io. |
 | Daodan legge il manifesto, ma manca il percorso dinamico? | [Ruby, PHP, Dart, Swift e altri gestori](#manifesti-parziali-o-gestori-senza-percorso-dedicato). La tabella indica anche i gestori senza lettore dedicato. |
@@ -74,9 +75,10 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 
 ### Versioni lette dai lockfile
 
-Dal 31 dicembre 2026 il passo 3 legge dai lockfile la versione esatta di ogni pacchetto, senza container, con i lettori di
-[OSV-SCALIBR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) e, per `yarn.lock`, con quello di Yarn. File,
-formati e limiti sono nel [registro](../upstream-gaps.md#lockfile-readers).
+Dal 31 dicembre 2026 il passo 3 legge dai lockfile la versione esatta di ogni pacchetto, senza container. Mercury legge
+da sé quelli di npm 7 e successivi, pnpm 9, Yarn e Bun, e con i lettori di
+[OSV-SCALIBR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) tutti gli altri. File, formati e limiti sono
+nel [registro](../upstream-gaps.md#lockfile-readers).
 
 **Esempio.** Il negozio ha un `Gemfile.lock` con `rack 3.2.3`. L'inventario mostra `rack 3.2.3` con il file da cui viene,
 nello stato «Ecosistema non coperto», perché nessun archivio di RubyGems è abilitato. Prima mostrava solo la richiesta
@@ -95,7 +97,8 @@ nello stato «Ecosistema non coperto», perché nessun archivio di RubyGems è a
 Lavoro che resta:
 
 - dare un gruppo alle transitive di Yarn, Bun, uv, Cargo e Bundler dal grafo che i loro lockfile contengono;
-- leggere in `pnpm-lock.yaml` e in `yarn.lock` quale versione risponde a ogni richiesta, quando più di una può farlo;
+- leggere in `yarn.lock` e in `pnpm-lock.yaml` prima del formato 9 quale versione risponde a ogni richiesta, quando più di
+  una può farlo;
 - fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
   pacchetti di una cartella, di un repository o di un server privato. Serve prima di abilitare i loro avvisi;
 - collegare i nomi di `Package.swift` agli indirizzi di `Package.resolved`, e quelli di `mix.lock` ai nomi di Hex.
@@ -127,7 +130,8 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Swift · SwiftPM e Xcode | `Package.swift` parziale, versioni di `Package.resolved` con l'indirizzo del repository come nome. Il file `project.pbxproj` identifica il progetto Xcode | Correlare i nomi di `Package.swift` con gli indirizzi, la revisione e il prodotto. Un progetto Xcode da solo non identifica un pacchetto |
 | Apple · CocoaPods, Carthage | [Il passo 1 conserva Podfile e Podfile.lock](../../benchmarks/stack-coverage/recurring-2.md) senza eseguire Ruby. Ogni pod di `Podfile.lock` ha identità e versione (ecosistema `cocoapods`, `unsupported_ecosystem`). Carthage resta senza percorso dedicato | Verificare lock e framework per piattaforma. Prima del confronto degli avvisi per i pod servono regole di confronto, fonte con licenza verificata e relativo adattatore |
 | Elixir/Erlang · Mix, Hex | `mix.exs` parziale, versioni di `mix.lock` e `rebar.lock` | Confrontare le versioni con quelle installate, anche in un progetto umbrella |
-| Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza JSR, npm o URL |
+| Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza npm o URL |
+| Deno · JSR | Mercury distingue gli import e gli operandi letterali `jsr:` da `npm:`. Conserva ecosistema `jsr`, nome, richiesta e file. Il controllo segnala `unsupported_ecosystem` | Verificare le selezioni in `deno.lock`, la forma PURL e le regole di versione. Prima di abilitare il confronto servono una fonte di avvisi con licenza verificata, il suo adattatore e prove del rapporto e dell’App |
 | Haskell · Cabal, Stack, Hackage | Rilevamento `*.cabal` e workspace `stack.yaml`, versioni di `cabal.project.freeze` e `stack.yaml.lock` | Acquisire il piano effettivo con flag e componenti |
 | Julia · Pkg | `Project.toml`, nomi dichiarati, versioni di `Manifest.toml` | Legare UUID e release di `Manifest.toml` all'ambiente effettivo |
 | OCaml · Dune, opam | Rilevamento `dune-project`, nessun risolutore opam | Identificare lo switch e i pacchetti risolti |

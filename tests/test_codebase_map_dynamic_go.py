@@ -261,7 +261,7 @@ def test_the_root_module_the_pre_map_names_by_the_empty_path_is_planned_once():
 
 
 def test_the_command_a_ci_step_declares_for_a_module_comes_before_the_convention():
-    """`go test -tags e2e ./...` of a CI step (`renovate._ci_tests`) runs in its module in place of `ARGV`, with
+    """`go test -tags e2e ./...` of a CI step (`mercury_ci._ci_tests`) runs in its module in place of `ARGV`, with
     the step as `declared_in` (its steps before it are the module's `ci_steps`); a user's command comes first."""
     files = ["go.mod", "a.go", "a_test.go", "tools/go.mod", "tools/t.go", "tools/t_test.go"]
     ci = {"root": ".", "runner": "go test", "argv": ["go", "test", "-tags", "e2e", "./..."], "source": "ci",

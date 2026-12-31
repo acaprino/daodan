@@ -73,7 +73,11 @@ one that says how a project runs.
 **Example.** The shop's `web/yarn.lock` holds `vue` `3.5.22`. Here it counts as one file of `yarn.lock` with one release
 and no group. The shop's `package-lock.json` was written by npm 11. It is not counted, because Step 4 reads it.
 
-The same command counts what Stack Analyzer reads from the
+The table was measured before Mercury. Since `1.27.6-daodan.38` Mercury's own readers take `yarn.lock`, `bun.lock` and
+`pnpm-lock.yaml` 9, so a new run counts only the other files. Those readers have their own
+[comparison](../dependency-check/lockfiles/README.md).
+
+The same command counts what OSV-SCALIBR's readers give for the
 [lockfiles](../../docs/architecture/steps/03-recognize-stack.md#lockfiles). In the `lockfiles` of each `FOLDER_RESULT`,
 `names` gives for each name of a file how many there are, their releases, those with a group and the entries left out.
 `unread` names the files that were not read whole, with the reason, and `empty` those that gave nothing.
@@ -109,7 +113,7 @@ The same command counts what Stack Analyzer reads from the
   `dev/cli/uv.lock`, the `cabal.project.freeze` of `postgrest` and one of the two `yarn.lock` of `bootzooka`.
 - **Not in these projects:** `Manifest.toml`, `Pipfile.lock`, `conan.lock`, `gems.locked`, `gradle.lockfile`,
   `npm-shrinkwrap.json` of npm 6, `paket.lock`, `rebar.lock`, `renv.lock` and `pylock.<name>.toml`. Only the sample of the
-  [reader test](../../stack-analyzer/src/lockfiles.test.ts) proves these readers.
+  [reader test](../../mercury/src/lockfiles.test.ts) proves these readers.
 
 The table says how much the readers find. It does not prove that each release is the right one: the samples of the test
 do that, one for each file name.

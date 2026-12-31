@@ -393,9 +393,9 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     # npm supplies the package roots the runtime needs to restore the project's own lockfile.
-    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate, premap.npm)
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.mercury_manifests, premap.npm)
     if name == "spring-petclinic":
-        sources = (premap.jvm_files, premap.renovate, premap.maven)
+        sources = (premap.jvm_files, premap.mercury_manifests, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
     # The smoke test expects a web service. Its limited source list has no UI discovery.
     ui = {"state": "ran", "targets": [{"root": ".", "surface": "web"}]}

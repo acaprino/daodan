@@ -26,8 +26,7 @@ The problems met with these tools, the rule that holds today and the tests to ru
 
 Step 3 also reads, on the host, the releases of `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` and the lockfiles of npm 6
 ([`lockfiles`](../../../architecture/steps/03-recognize-stack.md#lockfiles)). pnpm's and npm's say who needs each package,
-Yarn's and Bun's do not. Yarn's also gives where each one comes from. The lockfiles of npm 7 and later are read by
-`npm-files`.
+Yarn's and Bun's do not. For npm 7 and later Mercury gives the releases, and `npm-files` who needs them.
 
 A source this file names runs only when the stack found one of its tools. A source it does not name is offered on
 every project: `angular-workspace` (which asks for a command only where a workspace file is), `renovate` and the

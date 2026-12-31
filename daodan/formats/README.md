@@ -25,7 +25,7 @@ as pinned static data ([ADR](../../docs/adr/2026-11-27-use-github-linguist-only-
   Outside an expression small letters match either case, and capitals only themselves: `makefile` is also `Makefile`, while
   Bazel's `BUILD` is not a script called `build`.
 - **What the register is written from** (`criteria.py`). `build(current, modules, inventory)` puts together what the modules
-  declare and what Stack Analyzer exports. `check(value, modules, inventory, technologies)` says where the register and a
+  declare and what Mercury exports. `check(value, modules, inventory, technologies)` says where the register and a
   consumer differ, one line each ([ADR](../../docs/adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
 - **What a file is** (`register.py`, `data/file-formats.json`, schema `daodan/file-formats/v2`). `SOURCES` (extension to
   language, read with symbols), `LINGUIST_NAMES`, `PRESENTATION` and `STACK_SOURCES` (recorded without symbols) and
@@ -67,7 +67,7 @@ C++ grammars from installed `tree_sitter_c` and `tree_sitter_cpp` packages.
 
 | File | Holds |
 | --- | --- |
-| `data/file-criteria.json` | Schema `daodan/file-criteria/v1`, written by `criteria` and never by hand: `scanner` (the release of Stack Analyzer) and `criteria`, one line each, with its consumers and their technologies. |
+| `data/file-criteria.json` | Schema `daodan/file-criteria/v1`, written by `criteria` and never by hand: `scanner` (the release of Mercury) and `criteria`, one line each, with its consumers and their technologies. |
 | `data/file-formats.json` | Kept by hand: `languages` (each with `extensions` and `linguist` names), `presentation`, `stack_sources`, `build_files`. |
 | `data/linguist-catalog.json` | Schema `daodan/linguist-catalog/v2`, written by `build`: `source` (package, version, URL, SHA-256, file), `extensions` and `filenames` (Linguist's names for each), `types`, and the path expressions `vendor` and `documentation`. |
 | `data/language-rules.toml` | Literal content rules (`ts.xml-document`, `sql.oracle-words`): `id`, `extensions`, `language`, `test` (`starts-with` or `contains`), `texts`, optional `ignore-case`, `why`, `source`, and the samples `yes` and `no`. |
@@ -87,8 +87,8 @@ secret file: that is [`daodan.secrets`](../secrets/README.md).
    **Example.** Suppose Daodan gains a reader of Tilt. Its module says `PROJECT_FILES = {"tilt": "Tiltfile"}` and the
    command adds the line `"Tiltfile": {"core/premap/tilt.py": ["tilt"]}`. Without the command the tests fail and say that
    `core/premap/tilt.py` asks for `Tiltfile`.
-2. A file a rule or reader of Stack Analyzer needs: `files`, `extensions` or `reads` of the rule in
-   `stack-analyzer/src/rules/`. The change that ships the new archive runs `daodan formats criteria --catalogue FILE`.
+2. A file a rule or reader of Mercury needs: `files`, `extensions` or `reads` of the rule in
+   `mercury/src/rules/`. The change that ships the new archive runs `daodan formats criteria --catalogue FILE`.
 3. The language of an extension: edit `data/file-formats.json`, then `daodan formats criteria` and `daodan formats check`.
 4. A content rule: add a `[[rule]]` card to `data/language-rules.toml`, or a class registered in `rules/__init__.py`,
    with `yes` and `no` samples; then `daodan formats check`. A card outside the schema does not load and the error

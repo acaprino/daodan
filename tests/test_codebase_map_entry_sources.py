@@ -6,7 +6,7 @@ import pytest
 
 from test_codebase_map_container_runner import manifest_of, entry_points, premap
 from daodan.core import flows
-from daodan.core.premap import cargo, python_build, renovate
+from daodan.core.premap import cargo, mercury_ci, python_build
 from daodan.core.entry_points import nextjs, noir, react_router
 from daodan.core.entry_points.flow_entries import evidence
 
@@ -57,10 +57,9 @@ def test_failed_cargo_and_yaml_return_the_original_gaps_without_rerunning(tmp_pa
                                          "src/main.rs": "fn main() {}\n", workflow: "on: [\n"})
     def run(commands):
         return [{"root": "/work", **({"returncode": 1, "stdout": "", "stderr": "invalid Cargo manifest"}
-                if cmd["tool"] == "cargo" else {"returncode": 0, "stdout": "{}", "stderr": ""}
-                if cmd["argv"][0] == "renovate" else {"returncode": 0, "stdout": f"{workflow}\nnull\n",
+                if cmd["tool"] == "cargo" else {"returncode": 0, "stdout": f"{workflow}\nnull\n",
                  "stderr": f"{workflow}: YAMLParseError: expected a closing bracket"})} for cmd in commands]
-    record = premap.write(manifest, sources=(cargo, renovate), runner=run)
+    record = premap.write(manifest, sources=(cargo, mercury_ci), runner=run)
     failed = [g for g in record["gaps"] if g["kind"] == "model_failed"]
     assert {g["path"] for g in failed} == {".", workflow}
     for _ in range(2):
