@@ -21,6 +21,8 @@ HOLE = "${}"
 PROJECT_FILES = stack_recognition.PROJECT_FILES
 # A placeholder can fill a scheme, and an app's own can hold `_`, which RFC 3986 leaves out.
 SCHEME = r"(?:\$\{\}|[A-Za-z])(?:\$\{\}|[A-Za-z0-9+._-])*"
+# A tag that starts a new line of a page (HTML Living Standard, section 4) is never a part of the address before it.
+NEW_LINE = r"<(?i:br|hr|p|li|div|pre|table|[ou]l|d[dlt]|t[dhr]|h[1-6])>"
 # An address inside the text of a string, which has no grammar. RFC 3986 spells its scheme and, in appendix C, closes it
 # at a blank, a double quote or an angle bracket. Evaluated: the `uri` of tree-sitter-comment reads `http` and `https`
 # alone and breaks at a placeholder.
@@ -28,10 +30,10 @@ ADDRESS = re.compile(rf"""
     (?:(?<=\\.) | (?<![A-Za-z0-9+._\\-]) (?<!\$\{{\}}))   # after an escape, or where a word of letters and holes starts
     [0-9+._-]*                                            # a scheme starts with a letter: `(+https://shop.example)`
     (?P<address>(?:{SCHEME} | %[sv])?
-     ://(?:(?![\]),;|'(]{{1,3}} {SCHEME} ://)               # a list without blanks: `https://a.example,https://b.example`
+     ://(?:(?![\]),;|'(]{{1,3}} {SCHEME} :// | {NEW_LINE})  # a list without blanks: `https://a.example,https://b.example`
            (?:[^\s"<>`\\]
-              | (?<!:)<[\w .-]+>(?=[.:/]) | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<li>` and `:<port>` close
-              | (?<=[.-])<(?!(?i:br)>)[\w .-]+>(?![\w.:/@])   # `https://api.<your-domain>`: a part can be the last
+              | (?<!:)<[\w .-]+>(?=[.:/]) | <[\w .-]+>(?=@)  # `<token>` is a part to fill in, `<b>` and `:<port>` close
+              | (?<=[.-])<[\w .-]+>(?![\w.:/@])               # `https://api.<your-domain>`: a part can be the last
               | \\(?![nrt"'`])))*                         # any other escape stays: `address_links._host` refuses it
      (?<![.,;:!?')]))                                     # the punctuation of the sentence is not the address's
 """, re.VERBOSE)
@@ -42,8 +44,8 @@ AUTHORITY = re.compile(r"(?:\[[^\]]*\]|[^:]*)(?::\d{0,5}(?:[\\$]*\{(?:\$\{\}|[\w
 SIDE_BY_SIDE = {"chained_string", "concatenated_string"}
 OPERATIONS = {"additive_expression", "binary", "binary_expression", "binary_operator"}
 JOINS = {"+", ".", "<>", "additive_operator"}
-# What can stand between the `=` of a setting and its value. The letters are those of a written `\n`, `\r` or `\t`.
-BLANKS = " \t\r\n\"'`\\nrt"
+# What can stand between the `=` of a setting and its value. A `\` continues the line.
+BLANKS = " \t\r\n\"'`\\"
 NO_READER = "no address reader for the format"
 LEFT_OUT = {"file_unreadable": "could not be read", "file_too_large": "too large to read",
             "file_name_not_utf8": "not named in UTF-8"}
@@ -202,17 +204,19 @@ def addresses(raw: str, holes: list):
     """
     # A `${}` the source writes beside its holes leaves unknown which is whose.
     known = holes and raw.count(HOLE) == len(holes)
-    first = at = 0
+    first = at = end = 0
     credential = False
     for found in ADDRESS.finditer(raw):
         address, start = found["address"], found.start("address")
-        text = raw[at:start].replace("\\n", "\n")
+        text = raw[at:start].replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t")
         name, equals, value = text.rpartition("=")
-        # The value of a setting can start on the line below its name: `webhook_secret =\n  https://…`.
-        *lines, before = (text if value.strip(BLANKS) else name + equals).split("\n")
+        # A setting can break its line at its `=`: `webhook_secret =\n  https://…`. The query of the address before cannot.
+        if "=" in raw[end:start] and not value.strip(BLANKS):
+            text = name.rstrip() + equals
+        *lines, before = text.split("\n")
         if known:
             first += raw.count(HOLE, at, start)
-        at = start
+        at, end = start, found.end("address")
         credential = credential and not lines or _names_credential(before)
         yield address, holes[first:first + address.count(HOLE)] if known else [], credential
 

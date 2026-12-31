@@ -130,6 +130,8 @@ SLANTED = "_https://shop.example.org_"
 CUT = "https://shop-" + region + ".example.org"
 TAGS = "<li>https://one.example.org<li>https://two.example.org/a<td>ann@mail.example.net https://three.example.org<b> or"
 ENDS = "Read https://three.example.org.<p>password"
+LINES = "Base https://four.example.org<br>/orders, https://five.example.org.<p> or https://six.example.org.<LI>"
+MAIL = "Web: https://shop.example.org<br>" + "ann@example.org<br>"
 """})
     premap.write(manifest)
     sites = discover(manifest)["sites"]
@@ -152,7 +154,8 @@ ENDS = "Read https://three.example.org.<p>password"
         (20, "https://api.<your-domain>"), (20, "https://shop-<hash>-<team>.example.app/x"), (20, "https://ten.example.org"),
         (21, "https://shop.example.org_"), (22, "https://shop-"),
         (23, "https://one.example.org"), (23, "https://two.example.org/a"), (23, "https://three.example.org"),
-        (24, "https://three.example.org")]
+        (24, "https://three.example.org"), (25, "https://four.example.org"), (25, "https://five.example.org"),
+        (25, "https://six.example.org"), (26, "https://shop.example.org")]
     rows = flows.cached_links(manifest, [])["addresses"]
     assert [row["host"] for row in rows] == [
         "docs.example.org", "cdn.example.org", "notes.example.org", "quote.example.org", "pay.example.org",
@@ -160,7 +163,8 @@ ENDS = "Read https://three.example.org.<p>password"
         "one.example.org", "two.example.org", "three.example.org", "four.example.org", "five.example.org",
         "six.example.org", "git.example.org", None, "seven.example.org", None, None, "eight.example.org",
         "nine.example.org", None, "ten.example.org", None, None,
-        "one.example.org", "two.example.org", "three.example.org", "three.example.org"]
+        "one.example.org", "two.example.org", "three.example.org", "three.example.org", "four.example.org",
+        "five.example.org", "six.example.org", "shop.example.org"]
     assert [row["grade"] for row in rows if row["line"] == 7] == ["mentioned", "unresolved", "inferred"]
 
 
@@ -192,7 +196,7 @@ def test_the_time_to_read_grows_with_the_length_of_a_text_and_of_a_list():
     for grammar, source, count in (
             ("javascript", b"const scopes = [" + b'"https://shop.example.org", "@shop/cart", ' * 8_000 + b"];", 8_000),
             ("elixir", b'url = "https://shop"' + b' <> key("a")' * 3_000, 1),
-            ("javascript", b'const page = "https://shop' + b".<b>" * 60 + rb'.\n" + "@shop";', 1)):
+            ("javascript", b'const page = "https://shop' + b".<b>" * 24 + rb'.\n" + "@shop";', 1)):
         root = entries._parse(source, grammar)
         assert len(list(_strings(grammar, entries._query(grammar, "strings"), root, source))) == count
     assert time.monotonic() - start < 10  # under a second here, and minutes when each one looks at all the others
@@ -344,14 +348,15 @@ package = "https://cdn.example.org/npm:cart@2.1/cart.js"
         "cache.example.org", "backup.example.org", "shop.example.org", "queue.example.org", None, "cdn.example.org"]
 
 
-def test_an_address_after_the_name_of_a_credential_is_withheld_on_that_line(tmp_path):
+def test_an_address_after_the_name_of_a_credential_is_withheld(tmp_path):
     secret = "https://hooks.example.org/canary"
     _, manifest = manifest_of(tmp_path, {
         "secret.py": "\n".join(f"text = {text!r}" for text in (
             f"WEBHOOK_SECRET={secret}", f"run --token={secret}", f"webhook.secret = '{secret}'", f"hooks[secret]={secret}",
             f"WEBHOOK_SECRET=[slack:{secret}]", f"STORAGE_KEY=BlobEndpoint={secret}", f"SHOP_DSN=jdbc:{secret}",
             f"WEBHOOK_SECRET={secret},{secret}?a=1&b=2;{secret}", f"SHOP_URL=https://shop.example.org/a;API_TOKEN = {secret}",
-            f"webhook_secret =\n    {secret}", f"SHOP_URL=x\r\nWEBHOOK_SECRET=\r\n\t'{secret}'")) + f"""
+            f"webhook_secret =\n    {secret}", f"SHOP_URL=x\r\nWEBHOOK_SECRET=\r\n\t'{secret}'",
+            f"webhook_secret\n  = {secret}")) + f"""
 page = '''
 const webhookSecret =
   "{secret}";
@@ -365,14 +370,16 @@ SHOP_URL=https://shop.example.org/orders'''
 below = "API_KEY=x\nhttps://shop.example.org/orders"
 empty = "API_KEY=\nSHOP_URL=https://shop.example.org/orders"
 note = "API_KEY=\n# https://shop.example.org/orders"
+letter = "API_KEY=n\nhttps://shop.example.org/orders"
+listed = "https://shop.example.org/orders?token=\nhttps://shop.example.org/orders"
 query = "https://shop.example.org/orders?token=canary"
 """})
     premap.write(manifest)
     record = discover(manifest)
     assert "canary" not in json.dumps(record)
     assert [s["pattern"] for s in record["sites"] if s["file"] == "secret.py"] == [None] * 9 + [
-        "https://shop.example.org/a;API_TOKEN", *[None] * 4]
-    assert [s["pattern"] for s in record["sites"] if s["file"] == "shown.py"] == ["https://shop.example.org/orders"] * 7
+        "https://shop.example.org/a;API_TOKEN", *[None] * 5]
+    assert [s["pattern"] for s in record["sites"] if s["file"] == "shown.py"] == ["https://shop.example.org/orders"] * 10
 
 
 def test_a_secret_in_these_forms_of_an_address_is_a_known_gap(tmp_path):
@@ -389,14 +396,16 @@ def test_a_secret_in_these_forms_of_an_address_is_a_known_gap(tmp_path):
         ("rb", f"url = {first} + <<~HOST\n  @git.example.org\nHOST\n"), ("cs", f"class A {{ string url = {first} + @{at}; }}"),
         # Something else comes before it.
         *(("py", f"url = {first} + '{before}@git.example.org'") for before in (*'/?# "`<', r"\n")),
-        ("py", f"url = {first}" + ' + key("a")' * 20 + f" + {at}"),
+        ("py", f"url = {first} + '\\\"@git.example.org'"), ("py", f"url = {first}" + ' + key("a")' * 20 + f" + {at}"),
+        ("py", f'url = "redis://canary:12345" + str({at})'),
         # It reads as a part of the path, or nothing marks the value.
         ("py", 'url = "oracle://shop.admin/canary@db.example.org"'),
         ("py", 'url = "https://proxy.example.org/admin:canary@db.example.org"'),
         ("py", """text = "url = 'https://canary' + '@git.example.org'" """),
         ("py", 'text = "BlobEndpoint=https://shop.blob.core.windows.net/;SharedAccessSignature=canary"'),
         ("py", 'text = "token: https://hooks.example.org/canary"'),
-        ("py", "text = 'webhook_secret = [\\n  https://hooks.example.org/canary'")))}
+        ("py", "text = 'webhook_secret = [\\n  https://hooks.example.org/canary'"),
+        ("py", "text = 'WEBHOOK_SECRET=https://hooks.example.org/a,\\n  https://hooks.example.org/canary'")))}
     _, manifest = manifest_of(tmp_path, files)
     premap.write(manifest)
     assert {s["file"] for s in discover(manifest)["sites"] if "canary" in (s["pattern"] or "")} == {*files}

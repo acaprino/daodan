@@ -68,8 +68,8 @@ The deployment remains conditional. Nothing here proves that a profile ran.
 Two pages of the same site in one string give one row, because a row holds the host and not the page.
 
 **Example.** The shop writes `"https://shop-" + region + ".example.org"`. The first string holds `shop-`, the beginning of
-a host whose rest is computed. The flow leaves the host unresolved. Daodan does not put the strings together, so
-`"https://api." + domain` still shows the host `api`.
+a host whose rest is computed. The flow leaves the host unresolved. Daodan does not put the strings together. For
+`"https://api." + domain` it shows `api`, which is only the beginning of the host.
 
 [`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
 [Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
