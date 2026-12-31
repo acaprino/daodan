@@ -194,27 +194,56 @@ and direct or transitive relationship. Displayable versions retain distributor e
 An arbitrary version string containing a private URL or local path is withheld.
 
 A lockfile gives releases without a container, in a site of kind `locked`. A request takes its release from the closest
-of these that has one: the environment of its folder, the choice of the project's tool, the graph of its module, and the
-lockfile of its folder or of its workspace, when a single release there satisfies it. The request is then one more site
-of that release, with its `requirement`. A request that nothing answers stays a component of its own.
+of these that has one: the packages installed for its folder, the choice of the project's tool, the graph of its module,
+and the lockfile of its folder or of its workspace, when a single release there satisfies it. The request is then one
+more site of that release, with its `requirement`. A request that nothing answers stays a component of its own.
 
 **Example.** `package.json` asks for `express` `^4.0.0`, and `pnpm-lock.yaml` holds `4.21.2`. The inventory has one row,
 `express 4.21.2`, with two sites: the lockfile, and the line of `package.json` with its request `^4.0.0`. If the lockfile
-held `4.17.0` and `4.21.2`, nobody could tell from the files which one answers. The two releases are checked, and the
-request stays in a row of its own, `uncertain`.
+held `4.17.0` and `4.21.2`, Daodan would not know which one answers: the file says it, and Daodan does not read it. The
+two releases are checked, and the request stays in a row of its own, `uncertain`.
+
+**Example.** The shop moved from npm to pnpm and left behind a `package-lock.json` that holds `express 4.17.0`. Kiri
+installs `4.21.2` with pnpm, so the request takes that release. `4.17.0` stays in a row of its own, and it is checked too.
+
+The lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and Pipenv answer requests. `pylock.toml` answers only
+where no other lockfile of the same `pyproject.toml` stands beside it. In the other ecosystems the releases are listed,
+and each request keeps a row of its own.
+
+**Example.** `uv export` wrote the shop's `pylock.toml` in spring, with `requests 2.31.0`. Today `uv.lock` holds `2.32.5`,
+and it is the one that answers `pyproject.toml`. The old release stays in the inventory, as the file says.
+
+The members of a workspace share the lockfile at its root. Only pnpm can give each member one of its own.
+
+**Example.** `web` is a member of the shop's Yarn workspace, and an old `web/yarn.lock` was never deleted. Yarn does not
+read it, so the request of `web/package.json` takes its release from the `yarn.lock` at the root. In an npm workspace the
+package that `web` has not in its own folder is the one that npm installs at the root.
+
+A lockfile does not answer a request for something that it does not hold:
+
+- what builds the package (`[build-system] requires`) and the packages of a Hatch environment, which are installed apart;
+- a request of npm or Cargo without a version, because it asks for a repository, an address or a folder;
+- a request that takes the package from another source than the lockfile's.
+
+**Example.** `pyproject.toml` asks for `hatchling>=1.25` under `[build-system]`, and a tool of the shop brings
+`hatchling 1.27.0` into `uv.lock`. The build does not use that copy. The request keeps a row of its own.
+
+The lockfiles of a Git submodule belong to another project. Their releases are left out, as its requests are.
 
 `scope` lists what the sites prove that a component is needed for.
 
 | Value | What proves it |
 |---|---|
 | `runtime` | The dependencies of a manifest, or the group `prod` of a lockfile |
-| `dev` | The development dependencies of a manifest, or a development group |
+| `dev` | The development dependencies of a manifest, the group `dev` of a lockfile, or any group of `[dependency-groups]` or of Poetry but `main` |
 | `build` | What the build asks for, such as `[build-dependencies]` or `[build-system]` |
 | `optional` | An extra or an optional dependency |
 | `unknown` | Beside the others: something selects the release without saying who needs it, so production can need it too |
 
 A component has no `scope` when no site says what it is for. Neither the verdict nor the buckets depend on it: an advisory
-on a development package is reported as the others are, with its `scope`.
+on a development package is reported as the others are, with its `scope`. The sections are read in the manifests of npm,
+Python and Cargo. A dependency marked as optional inside `[dependencies]`, `[tool.poetry.dependencies]` or
+`peerDependencies` counts as `runtime`.
 
 **Example.** `pdm.lock` puts `requests` in `default` and in `dev`. Its scope is `runtime` and `dev`: a flaw there is a
 flaw in production. `pytest`, only in `dev`, never reaches the customers of the shop.
@@ -321,7 +350,7 @@ A source that nothing records leaves its packages public. These are not recorded
   environment variable, and one that a Dockerfile, a script or a pipeline gives on the command line;
 - the registries of `.npmrc` when the container does not run, because npm reads them there, and a change inside
   `.npmrc` alone, until another file of the snapshot changes or a new analysis starts;
-- the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;
+- the registries of `uv.toml`, `Pipfile`, `.yarnrc` and `bunfig.toml` where no text lockfile writes them;
 - the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
   gives under another key, without an npm lockfile, or that a catalog asks only as `owner/repository`;
 - the entry that a catalog takes from another one with YAML's merge key (`<<`);
@@ -360,7 +389,7 @@ release is affected, not that somebody can attack the shop.
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | The releases of a lockfile, with the group that needs each one. For npm 7 and later, the packages table in npm-shrinkwrap.json or package-lock.json, in that order. For the [other lockfiles](../steps/03-recognize-stack.md#lockfiles), what Step 3 read. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
+| `locked` | The releases of a lockfile, with the group that needs each one where the file says it. For npm 7 and later, the packages table in npm-shrinkwrap.json or package-lock.json, in that order. For the [other lockfiles](../steps/03-recognize-stack.md#lockfiles), what Step 3 read. A release of [another source](#packages-from-another-source) stays in the inventory with its origin. The project's own packages are skipped. An entry without an exact version, such as one of a Git repository, is counted in `ignored_lock_entries`. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
 **Example.** The `releases` row. The project asks for Node 18.20.4, whose support has ended. The report lists it among

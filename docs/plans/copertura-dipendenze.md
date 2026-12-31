@@ -75,26 +75,30 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 ### Versioni lette dai lockfile
 
 Dal 31 dicembre 2026 il passo 3 legge dai lockfile la versione esatta di ogni pacchetto, senza container, con i lettori di
-[OSV-SCALIBR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md). File, formati e limiti sono nel
-[registro](../upstream-gaps.md#lockfile-readers).
+[OSV-SCALIBR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) e, per `yarn.lock`, con quello di Yarn. File,
+formati e limiti sono nel [registro](../upstream-gaps.md#lockfile-readers).
 
 **Esempio.** Il negozio ha un `Gemfile.lock` con `rack 3.2.3`. L'inventario mostra `rack 3.2.3` con il file da cui viene,
-nello stato «ecosistema senza avvisi», perché nessun archivio di RubyGems è abilitato. Prima mostrava solo la richiesta
-`~> 3.2` del `Gemfile`.
+nello stato «Ecosistema non coperto», perché nessun archivio di RubyGems è abilitato. Prima mostrava solo la richiesta
+`~> 3.2` del `Gemfile`, che resta in una riga a parte.
 
 | Criterio | Copertura |
 |---|---|
 | Dipendenze identificabili | Le versioni bloccate, anche transitive, di npm (pnpm, Yarn, Bun, npm 6), PyPI, crates.io, RubyGems, Packagist, Pub, Hex, SwiftPM, CocoaPods, NuGet, Maven (Gradle), Hackage, CRAN, Julia e Conan |
-| Campi e prova | Nome, versione, `scope` e file del lockfile, con lo stato `locked`. Una prova di installazione resta separata |
+| Campi e prova | Nome, versione, file del lockfile, `scope` dove il lockfile lo dice e, per npm, PyPI e crates.io, da dove viene il pacchetto. La prova è di tipo `locked`. Quella di un'installazione resta separata |
 | Identità | Già in [`ecosystems.py`](../../daodan/core/ecosystems.py). Aggiunto `cocoapods` |
 | Versioni | [`versions.py`](../../daodan/core/versions.py) confronta npm, PyPI e crates.io. Le altre restano testo |
 | Avvisi | OSV per npm, PyPI e crates.io, come prima. Gli altri ecosistemi sono `unsupported_ecosystem` |
 | Registro e catalogo | Nessun nuovo adattatore. Gli archivi da abilitare sono nell'[ordine di lavoro](#ordine-di-lavoro-proposto) |
 | Test, App e documentazione | [Inventario](../../tests/test_security.py), [dichiarazioni](../../tests/test_stack_package_declarations.py), [App](../../viewer/test/app-security.test.ts), [che cosa copre l'inventario](../architecture/services/security.md#what-the-inventory-covers) |
 
-Lavoro che resta: dare un gruppo alle transitive di Yarn, Bun, uv, Cargo e Bundler dal grafo che i loro lockfile
-contengono, distinguere i pacchetti locali di Bundler, CocoaPods e Pub, e collegare i nomi di `Package.swift` agli
-indirizzi di `Package.resolved`.
+Lavoro che resta:
+
+- dare un gruppo alle transitive di Yarn, Bun, uv, Cargo e Bundler dal grafo che i loro lockfile contengono;
+- leggere in `pnpm-lock.yaml` e in `yarn.lock` quale versione risponde a ogni richiesta, quando più di una può farlo;
+- fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
+  pacchetti di una cartella, di un repository o di un server privato. Serve prima di abilitare i loro avvisi;
+- collegare i nomi di `Package.swift` agli indirizzi di `Package.resolved`, e quelli di `mix.lock` ai nomi di Hex.
 
 ### Identità aggiunte nei [lotti 3–8 di W2](../../benchmarks/stack-coverage/recurring-rest.md)
 

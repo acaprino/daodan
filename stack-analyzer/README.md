@@ -149,18 +149,32 @@ completion only. It never enters `mentions`, technologies or evidence.
 `--evidence-only` also writes `lockfiles` on the root, one row for each lockfile the scan meets:
 
 ```json
-{ "path": "pnpm-lock.yaml", "type": "npm", "packages": [["express", "4.21.2", "prod"], ["vitest", "3.2.4", "dev"]], "ignored": 1 }
+{
+  "path": "Pipfile.lock",
+  "type": "pypi",
+  "packages": [["pytest", "8.4.2", "dev"], ["requests", "2.32.5", "dev", "prod"], ["shop-ui", "2.1.0", "prod"]],
+  "origins": { "https://pypi.org": ["pytest", "requests"], "https://pypi.shop.example": ["shop-ui"] }
+}
 ```
 
-Each package has its name, its version and the groups that need it, when the format says them. `type` is the one of a
-[package URL](https://github.com/package-url/purl-spec). `ignored` counts the entries that are no release of a public
-registry: a Git repository, a folder, an address or a private registry. A file that cannot be read whole has a `reason`:
-`invalid`, `unreadable`, `too-large` (over 4 MiB, or after the first 100,000 packages of a scan) or `parser`.
+- `type` is the one of a [package URL](https://github.com/package-url/purl-spec).
+- `packages` has the name, the version and the groups that need each package, when the format says them.
+- `origins` has the packages of each place: the scheme and the host of an address, `file:` for a folder, and an empty
+  name for those whose place the file does not say. The rest of an address can hold a credential, so it is never written.
+  Only `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml` have it. Daodan reads the others by itself.
+- `ignored` counts the entries that are not in `packages`, such as one without an exact version. The project's own
+  packages are neither listed nor counted.
+- `reason` says why packages are missing. `invalid` is a file that its reader refuses, or with the marks of an unfinished
+  merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one over 4 MiB (1 MiB
+  for `Pipfile.lock`), or one that would bring the scan over 100,000 packages or 8 MiB of output. It is left out whole,
+  and the next ones are read. `unreadable` is one that cannot be opened.
 
 The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0), compiled to WebAssembly from
 [`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go
-modules in them are in `scalibr/LICENSES.txt` of the package. The lockfiles of npm 7 and later have no row: Daodan reads
-them where it needs the place of each package too. See the
+modules in them are in `scalibr/LICENSES.txt` of the package. `yarn.lock` is read by
+[Yarn's own parser](https://github.com/yarnpkg/berry/tree/master/packages/yarnpkg-parsers) (BSD-2-Clause, in
+`licenses/yarnpkg-parsers.txt`), because SCALIBR's reader drops where each package comes from. The lockfiles of npm 7 and
+later have no row: Daodan reads them where it needs the folder of each package too. See the
 [formats and limits](../docs/upstream-gaps.md#lockfile-readers).
 
 ### Choosing which folders are skipped

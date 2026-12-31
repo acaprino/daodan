@@ -111,18 +111,24 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 #### Lockfiles
 
 Stack Analyzer reads the releases of 29 lockfile names and of `pylock.*.toml` with
-[OSV-SCALIBR's own readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly.
-For each file `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each `[name, version, group, …]`. `ignored`
-counts the entries that are no release of a public registry: a Git repository, a folder, an address, a private registry.
+[OSV-SCALIBR's own readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly,
+and those of `yarn.lock` with Yarn's own parser. For each file `lockfiles` holds the `path`, the `ecosystem` and the
+`packages`, each `[name, version, group, …]`. `origins` says which packages come from each place, in `yarn.lock`,
+`Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml`: Step 4 joins it to the origins that it reads itself.
+`ignored` counts the entries that are not listed, such as one without an exact version.
 
 The groups say who needs a package: `prod`, `dev`, `optional`, or the name the format writes. A package has none where the
 format marks nothing, as `yarn.lock` and `Cargo.lock`. The lockfiles of npm 7 and later stay with Step 4's
 [npm reader](../../../daodan/core/premap/npm_lock.py). The [table of the readers](../../upstream-gaps.md#lockfile-readers)
 has the formats, the groups and the limits of each one.
 
-**Example.** The shop's `poetry.lock` holds `requests 2.32.5` in the groups `main` and `dev`, `pytest 8.4.2` in `dev` and
-`widget` from a Git repository. Daodan writes `requests` with `prod` and `pytest` with `dev`, and counts one entry it left
-out. Nothing was installed, and the map does not say that it was.
+**Example.** The shop's `poetry.lock` holds `requests 2.32.5` in the groups `main` and `dev`, and `pytest 8.4.2` in `dev`.
+Daodan writes `requests` with `dev` and `prod`, and `pytest` with `dev`. Nothing was installed, and the map does not say
+that it was.
+
+**Example.** The shop's `yarn.lock` takes `@shop/ui 2.1.0` from `https://npm.shop.example/@shop/ui/-/ui-2.1.0.tgz`.
+Daodan writes the release, and `https://npm.shop.example` as its origin. The dependency check then never takes it for a
+package of the same name on npm.
 
 #### How a scan runs
 
@@ -134,7 +140,8 @@ out. Nothing was installed, and the map does not say that it was.
    with `--perimeter`. `skipDirs` names the folders that hold no inventoried file; the scanner skips them by name at
    every depth. A folder of that kind that shares its name with a folder holding inventoried files goes by path to
    `ignore`, as do links and the paths selected by `stack_recognition._left_out`. A `vendored` label alone
-   leaves inventoried files available. Steps 3 and 9 use the same selection for dependency evidence.
+   leaves inventoried files available, and so does a `generated` one on a lockfile, which a package manager always
+   writes. Steps 3 and 9 use the same selection for dependency evidence.
 3. **Private copy.** `_scanner_input` copies the inventoried files into a temporary folder, each checked against its
    inventory hash, within `MAX_STACK_COPY_BYTES` (512 MiB). A file with no hash, with changed bytes, unreadable or
    over the budget stops the scanner run.
@@ -170,8 +177,9 @@ out. Nothing was installed, and the map does not say that it was.
    The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.
 
    The readers of the lockfiles run in the same process. Their module gets the name and the text of one file, and no
-   argument, variable, folder or connection. A lockfile over 4 MiB is not read, nor are the ones after the first 100,000
-   releases of a project.
+   argument, variable, folder or connection. It stops when it takes more than 512 MiB. A lockfile over 4 MiB (1 MiB for
+   `Pipfile.lock`) is not read. One that would bring the project over 100,000 releases, or their list over 8 MiB, is left
+   out whole. The reason of both is `too-large`, and the next lockfiles are read.
 5. **Signs.** `_signs` keeps each evidence item once and places it on an inventoried file. An `extension` item is
    bound to the first inventoried file with that suffix, in the folder or file the item cites, whose language is the
    suffix's own
@@ -225,7 +233,7 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
-| `lockfile_unreadable` | One lockfile and a reason: `invalid` when SCALIBR refuses it, `parser` when it ends the module, `too-large`, `unreadable`. The releases it gave stay, and the other lockfiles are read |
+| `lockfile_unreadable` | One lockfile and a reason: `invalid` when its reader refuses it or a merge left its marks there, `parser` when it ends the module, `too-large`, `unreadable`. The releases it gave stay, and the other lockfiles are read |
 
 [Gap kinds](../../reference/gap-kinds.md#recognize_stack) has the example of a scanner that fails after an earlier
 scan worked.

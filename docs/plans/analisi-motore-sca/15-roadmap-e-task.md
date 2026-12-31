@@ -367,7 +367,7 @@ P1 · M (16–32 h, stima) · Dipende da: T-09 · Scheda
   riga `VERSION_RULES` con le quattro condizioni (C9); una fixture registrata nel container dice se uv 0.11.28 compila
   `[[packages.dependencies]]` (oggi non accertato).
 - Stato al 31 dicembre 2026: le release di `uv.lock`, `poetry.lock` e `pylock.toml` entrano come `locked` dal passo 3
-  ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)). Restano l'indice e i marker di ogni release, `package_graphs` e `resolved_fresh`.
+  ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)), con l'indice da cui vengono. Restano i marker di ogni release, `package_graphs` e `resolved_fresh`.
 
 **T-21 · Manager Renovate senza mappatura resi visibili** · Area: passo 3 (`premap/renovate.py`) · Chiude: PRB-17 ·
 P1 · S (4–8 h, stima) · Dipende da: nessuna
@@ -554,9 +554,9 @@ stima) · Dipende da: T-38, T-37 · Scheda
   Bun 1.2 e per le forme di Yarn (stabilità del JSON di Yarn e formato «JSONC» di Bun: non accertati, da leggere nelle
   fonti ufficiali quando la riga entra); test del segno e della memoria; Yarn Plug'n'Play dichiarato come lacuna
   dell'installato.
-- Stato al 31 dicembre 2026: le selezioni esatte entrano come `locked` dal passo 3 con i lettori di OSV-SCALIBR, senza
-  container ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)). L'origine resta quella di `package_origins`. Restano il gruppo delle transitive di Yarn e Bun
-  e la lacuna di Plug'n'Play.
+- Stato al 31 dicembre 2026: le selezioni esatte entrano come `locked` dal passo 3 con i lettori di OSV-SCALIBR e, per
+  `yarn.lock`, con quello di Yarn, senza container ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)),
+  con l'origine di ogni pacchetto. Restano il gruppo delle transitive di Yarn e Bun e la lacuna di Plug'n'Play.
 
 **T-43 · Controllo preventivo per pnpm, Yarn, Bun, PyPI e crates.io** · Area: Kiri · Chiude: PRB-24 (LAC-28) · P1 ·
 L (40–80 h, stima) · Dipende da: T-19, T-20, T-09, T-42, T-37 · Scheda per gestore

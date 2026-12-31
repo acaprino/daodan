@@ -276,6 +276,8 @@ a row for a folder, or for a requirements file, with the origin of each package 
 or a declared URL names (`file:` for a path). `@scope/` stands for an npm scope, `*` for every package when a
 configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry.
 A package that an npm lockfile holds without an address has `?` ([origins.py](../../../daodan/core/premap/origins.py)).
+The origins of `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml` are the ones that
+[Step 3 read](03-recognize-stack.md#lockfiles).
 Of two origins of one name, the one that is not public stays.
 The facet `lockfiles` has the releases that each lockfile records, with the groups that need them, as
 [Step 3 read them](03-recognize-stack.md#lockfiles). It says what the project asks to install. A graph in `package_graphs`

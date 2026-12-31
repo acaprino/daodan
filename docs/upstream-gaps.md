@@ -287,51 +287,74 @@ IDs, credential types, advisory sources, licences or coverage mappings changed.
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
 the dependency check compares it with the advisories of PyPI. The map still says that nothing was installed.
 
-**Read the releases of a lockfile · 31 December 2026 · release `1.27.6-daodan.36`, Node `22.23.4`, OSV-SCALIBR
-[`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
-gives the name and the version of each package that comes from a registry, with the groups the file writes. A test holds
-one written sample of each file. The release of the package manager that wrote a project's file is **unverified**, and so
-is a format version that the table does not name.
+**Read the releases of a lockfile · 31 December 2026 · Daodan `@@COMMIT@@` · release `1.27.6-daodan.36`, Node `22.23.4`,
+OSV-SCALIBR [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec),
+`@yarnpkg/parsers` `3.1.0`.** The operation gives the name and the version of each package, the groups that the file
+writes, and where the package comes from. A test holds one written sample of each file. The release of the package manager
+that wrote a project's file is **unverified**, and so is a format version that the table does not name.
 
 | Lockfile | Format in the sample | Groups it gives | Known limits |
 | --- | --- | --- | --- |
 | `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | [Daodan's own reader](../daodan/core/premap/npm_lock.py) reads formats 2 and 3 |
-| `pnpm-lock.yaml` | 9.0 | `prod`, `dev` | An optional package comes out as `prod` |
-| `yarn.lock` | 1 and 8 (Yarn 4) | None | The registry of a package is not said |
+| `pnpm-lock.yaml` | 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. The file says which release answers each request, and Daodan does not read it |
+| `yarn.lock` | 1 and 8 (Yarn 4) | None | As for pnpm, Daodan does not read which release answers a request. A file of Yarn 1 without its first comment is `invalid` |
 | `bun.lock` | 1 | None | `bun.lockb` is not read |
-| `uv.lock` | 1 | None | The project is a package of the file. The check knows it for a local one |
-| `poetry.lock` | With `groups`, as Poetry 2 writes it | `prod`, `optional`, or the name of the group | A file of Poetry 1 says only `optional` |
+| `uv.lock` | 1 | None | |
+| `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
-| `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | |
-| `pylock.toml`, `pylock.*.toml` | 1.0 | None | |
+| `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | The packages of the project's own categories are not listed. Of a package of a repository or a folder only the origin is kept |
+| `pylock.toml`, `pylock.*.toml` | 1.0 | None | The groups and the extras in `marker` are not read |
 | `Cargo.lock` | With `source` | None | |
-| `Gemfile.lock`, `gems.locked` | Bundler's text | None | A gem of a local folder is listed too |
+| `Gemfile.lock`, `gems.locked` | Bundler's text | None | |
 | `composer.lock` | `packages` and `packages-dev` | `prod`, `dev` | |
-| `pubspec.lock` | `packages` | `dev`, for the direct ones | A package of the SDK or of a folder is listed too |
-| `mix.lock`, `rebar.lock` | Elixir's map, Rebar's `1.2.0` | None | |
+| `pubspec.lock` | `packages` | `dev`, for the direct ones | `dev` says that `pubspec.yaml` asks for the package there. Production can need it too |
+| `mix.lock`, `rebar.lock` | Elixir's map, Rebar's `1.2.0` | None | `mix.lock` gives the name of the application, which can differ from the package's. An entry of three or four elements, and one on the line of `%{`, are not listed |
 | `Package.resolved` | 3 | None | Format 1 gives nothing. The names are addresses, while `Package.swift` gives identities |
-| `Podfile.lock` | `PODS` | None | A pod of a local folder is listed too |
-| `packages.config`, `packages.lock.json`, `paket.lock` | `packages.lock.json` 1 | None | |
+| `Podfile.lock` | `PODS` | None | |
+| `packages.config`, `packages.lock.json`, `paket.lock` | `packages.lock.json` 1 | None | `developmentDependency` and Paket's `GROUP` are not passed on |
 | `gradle.lockfile`, `buildscript-gradle.lockfile` | Gradle's text | None | The file names the configurations, SCALIBR does not pass them on |
 | `cabal.project.freeze`, `stack.yaml.lock` | Text, YAML | None | |
 | `renv.lock` | `Packages` | None | Only the packages of CRAN |
-| `Manifest.toml` | 2.0 | None | |
+| `Manifest.toml` | 2.0 | None | Format 1 gives nothing |
 | `conan.lock` | 0.5 | `requires`, `build-requires`, `python-requires` | |
+
+**Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
+compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says
+that some of their entries come from a repository, and Daodan counts those as `ignored`. It lists as the others a branch,
+a folder and a private server of Composer, a folder and a private server of Bundler and Pub, a repository and a folder of
+CocoaPods and Julia, a private organisation of Hex and a private source of Paket. It neither lists nor counts the packages
+of `renv.lock` outside CRAN, the `GIT` and `HTTP` parts of `paket.lock` and the repositories of `stack.yaml.lock`.
 
 **Evidence.** **Reader test**: `reads $name as $type` in
 [`lockfiles.test.ts`](../stack-analyzer/src/lockfiles.test.ts) has a sample for each file name, and
 [`test_real_lockfiles_answer_the_requests_and_say_what_needs_each_release`](../tests/test_stack_package_declarations.py)
 follows npm format 1, Yarn and uv from the shipped release to the dependency check. Repeat the first with
-`gh workflow run stack-analyzer.yml --ref develop` ([run](https://github.com/acaprino/daodan/actions/runs/52939934788)),
-the second in a cloud session with `DAODAN_STACK_ANALYSER`. Next check: with the [monthly review](#updating-the-lockfile-readers-from-osv-scalibr).
+`gh workflow run stack-analyzer.yml --ref develop`
+([run](https://github.com/acaprino/daodan/actions/runs/@@MODULE_RUN@@)), the second in a cloud session with
+`DAODAN_STACK_ANALYSER`. **Real projects**: the
+[lockfiles of the 254 pinned projects](../benchmarks/stack-coverage/README.md#releases-of-the-lockfiles), repeated with
+`-f folders=all`. Next check: with the [monthly review](#updating-the-lockfile-readers-from-osv-scalibr).
 
-**Time and size.** A file over 4 MiB is a gap (`too-large`). SCALIBR looks for the line of each package from the top of
-the file for npm format 1, Bun and Composer, so the time grows with the square of the packages: 2.07 MiB of npm format 1
-took 7 s and 1.75 MiB of `bun.lock` 12 s. A scan with 4 MiB of `Cargo.lock` (18,062 packages) took 2.6 s, one with 4 MiB
-of `uv.lock` or of Yarn 1's `yarn.lock` 1.8 s. This repository's `uv.lock` and desktop `Cargo.lock`, 467 packages, add
-0.3 s to a scan. The memory of the module stayed between 31 and 108 MiB. A file nested 100,000 deep ends the module in
-less than 7 s. Its gap says `parser`, and the next lockfile gets a new module. A whole scan has 300 s, so a project with
-several `bun.lock` files near 4 MiB can lose the scan (`checker_failed`).
+**Time and size.** A lockfile over 4 MiB is a gap (`too-large`), as is a `Pipfile.lock` over 1 MiB. SCALIBR looks for the
+line of each package from the top of some files, so their time grows with the square of the packages. The table has the
+seconds of a whole scan with one ordinary file, in a cloud session on 31 December 2026.
+
+| Lockfile | 1 MiB | 2 MiB | 4 MiB |
+| --- | --- | --- | --- |
+| `Pipfile.lock` | 6.7 | 27.8, over the limit | 116.7, over the limit |
+| `bun.lock` | 3.1 | 11.4 | 43.7 (16,993 packages) |
+| `package-lock.json`, format 1 | 1.9 | 6.4 | 24.3 (10,477 packages) |
+| `pubspec.lock` | 1.6 | 4.1 | 9.5 |
+| `pnpm-lock.yaml` | 0.9 | not measured | 6.4 at 3.42 MiB |
+| `composer.lock` | 0.6 | 1.6 | 5.1 |
+| The others | | | up to 2.6 |
+
+One MiB of the shortest rows that a reader accepts takes from 35 to 137 seconds. A whole scan has 300 seconds, so
+a project built to slow it, or with several `bun.lock` near the limit, can lose the scan (`checker_failed`).
+
+The module takes at most 200 MiB for an ordinary file. A file of 40 KB with one key of 20,000 parts would take 3 GB: over
+512 MiB the reader stops, in about two seconds. A file nested deeply enough ends the module too. The gap of both says
+`parser`, and the next lockfile gets a new module.
 
 ## Register of forks and gaps
 
@@ -349,11 +372,14 @@ of the tool and at least once a month; whoever checks updates the date.
 | Specfy stack-analyser 1.27.6 | The Browserbase and Firecrawl rules declare their npm SDKs (`@browserbasehq/sdk`, `@mendable/firecrawl-js`) as Composer packages. A `package.json` that names them recognizes neither product, and a Composer name has no `@` scope ([schema](https://getcomposer.org/doc/04-schema.md#name)) | The fork declares both as npm packages ([Browserbase](../stack-analyzer/src/rules/automation/browerbase.ts), [Firecrawl](../stack-analyzer/src/rules/automation/firecrawl.ts)), with [identity cases](../stack-analyzer/src/rules/packageIdentities.test.ts) and a [quality test](../stack-analyzer/src/rules/quality.test.ts) that refuses a scoped name under php. The shipped CLI 1.27.6-daodan.18 keeps the php entries until the next archive, its version and its pins (steps 2 to 4 below). The identity, quality and snapshot tests, whose snapshots were edited by hand, await the Stack Analyzer workflow's first Vitest run, whose link goes here; its packed CLI comparison fails until that archive | No issue or PR of ours; `main` holds the same entries ([Browserbase](https://github.com/specfy/stack-analyser/blob/main/src/rules/automation/browerbase.ts)) | 18 December 2026 | An upstream release declares both SDKs as npm packages |
 | Specfy stack-analyser 1.27.6 | Three Composer entries name no Composer package: `qdrant-ruby` is Qdrant's Ruby gem ([RubyGems](https://rubygems.org/gems/qdrant-ruby)), `DataDomeServiceProvider` the Laravel class that `datadome/fraud-sdk-laravel`, declared beside it, ships ([README](https://github.com/DataDome/fraud-sdk-laravel-package#readme)), and `prestashop_plausible` no package. A Gemfile that names `qdrant-ruby` recognizes no Qdrant; Composer warns on a name in `require` without a vendor and a slash ([`hasPackageNamingError`](https://github.com/composer/composer/blob/2.11.4/src/Composer/Package/Loader/ValidatingArrayLoader.php)), and Packagist holds none of the three | The fork declares `qdrant-ruby` as a gem and drops the other two ([Qdrant](../stack-analyzer/src/rules/db/qdrant.ts), [DataDome](../stack-analyzer/src/rules/security/datadome.ts), [Plausible](../stack-analyzer/src/rules/analytics/plausible.ts)), with an [identity case and a wrong sign](../stack-analyzer/src/rules/packageIdentities.test.ts) and a [quality test](../stack-analyzer/src/rules/quality.test.ts) that refuses a php name that is neither vendor/package nor a platform package, by Composer's own patterns. The shipped CLI 1.27.6-daodan.18 keeps the three entries until the next archive (steps 2 to 4 below). These tests and the php and Ruby snapshots, edited by hand, await the Stack Analyzer workflow's first Vitest run, whose link goes here | No issue or PR of ours; `main` holds the same entries ([Qdrant](https://github.com/specfy/stack-analyser/blob/main/src/rules/db/qdrant.ts)) | 18 December 2026 | An upstream release declares `qdrant-ruby` as a gem and drops the other two |
 | OSV-SCALIBR v0.5.4 | The reader of `pnpm-lock.yaml` 9 does not say which packages only development needs: format 9 has no `dev` field, and the walk over its graph is only on `main` | Daodan builds commit [`51620443f66a`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go) ([`go.mod`](../stack-analyzer/scalibr/go.mod)) | `collectDevOnlyPackages` in that file | 31 December 2026: v0.5.4 is the latest release | A release contains `collectDevOnlyPackages`: `go.mod` moves to it |
-| OSV-SCALIBR `51620443f66a` | A package of `pdm.lock` that production and development share is given as a development one, and any group but `default` and `dev` as `optional` | [`main.go`](../stack-analyzer/scalibr/main.go) reads the groups beside it: `prod` for `default`, `dev`, and nothing for the others | [`pdmlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/pdmlock/pdmlock.go), an issue to open with the owner's go-ahead | 31 December 2026 | The reader keeps `default` beside `dev` and the name of the other groups |
+| OSV-SCALIBR `51620443f66a` | Of a package that production and development share it keeps one group: `dev` in `pdm.lock`, production's in `poetry.lock` and `Pipfile.lock`. PDM's other groups become `optional`, and the `category` of Poetry before 1.5 is not read | [`main.go`](../stack-analyzer/scalibr/main.go) reads the groups of the three files beside it. PDM's other groups are not given | [`pdmlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/pdmlock/pdmlock.go), [`poetrylock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/poetrylock/poetrylock.go) and [`pipfilelock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/pipfilelock/pipfilelock.go), an issue to open with the owner's go-ahead | 31 December 2026 | The readers keep each group with its name |
 | OSV-SCALIBR `51620443f66a` | The extras of the last package of `uv.lock` are given as groups of the project | `main.go` drops the groups of `uv.lock`. The direct ones come from `pyproject.toml` | [`uvlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python/uvlock/uvlock.go) | 31 December 2026 | The groups come from the project's own package |
-| OSV-SCALIBR `51620443f66a` | The registry of a `Cargo.lock` package is not passed on, so a private crate looks like one of crates.io | `main.go` reads `source` beside it and counts the package as no public release | [`cargolock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/rust/cargolock/cargolock.go) | 31 December 2026 | The package carries its registry |
-| OSV-SCALIBR `51620443f66a` | The place of a package is not passed on: pnpm's tarballs of an address and Yarn 1's `file:` packages, the gems, pods and Dart packages of a local folder look like releases of the registry | The npm and Python origins that the [manifests declare](../daodan/core/premap/stack_packages.py) correct theirs. The others are in ecosystems without advisories, where they raise no false alert | The readers of each format | 31 December 2026 | The packages carry their source |
-| OSV-SCALIBR `51620443f66a` | Yarn, Bun, uv, Cargo, Bundler, NuGet, Gradle and others get no group, and an optional package of pnpm looks like one of production | A direct package takes its section from the manifest. A transitive one keeps no `scope`, or `unknown` beside the others, until a graph of the container relates it | The readers of each format | 31 December 2026 | The readers walk the graph that these files hold, as pnpm's does |
+| OSV-SCALIBR `51620443f66a` | The address of a package of `Cargo.lock`, `pdm.lock`, `Pipfile.lock` and `pylock.toml` is not passed on, so a private package looks like the public one with its name | `main.go` reads it beside SCALIBR, and the package keeps its [origin](../daodan/core/premap/origins.py) | [`cargolock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/rust/cargolock/cargolock.go) and the readers in [`python/`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/python) | 31 December 2026 | The packages carry their source |
+| OSV-SCALIBR `51620443f66a` | The reader of `yarn.lock` drops the address of each package, lists a package that is asked by a tag under the tag's name, and loses an entry whose key is longer than 1,024 characters | [`lockfiles.ts`](../stack-analyzer/src/lockfiles.ts) reads the file with Yarn's own parser, `@yarnpkg/parsers` | [`yarnlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/javascript/yarnlock/yarnlock.go) | 31 December 2026 | Not needed while Yarn publishes its parser |
+| OSV-SCALIBR `51620443f66a` | The reader of `pnpm-lock.yaml` takes the document where pnpm 11 puts itself for one of the project, so pnpm comes out as a package that production needs | `lockfiles.ts` hands it the project's document alone, by the rules of pnpm's own reader | [`pnpmlock.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go) | 31 December 2026 | The reader leaves that document out |
+| OSV-SCALIBR `51620443f66a` | The reader of `mix.lock` gives the name of the application, which can differ from the package's name on Hex (`uuid` for `uuid_erl`) | Nothing: Hex has no advisories here. It must be solved before they are added | [`mixlockutils.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/erlang/mixlock/mixlockutils/mixlockutils.go), an issue to open with the owner's go-ahead | 31 December 2026 | The reader gives the package's name, as the one of `rebar.lock` does |
+| OSV-SCALIBR `51620443f66a` | In the formats of Composer, Bundler, Pub, CocoaPods, Hex, Paket and Julia, a package of a folder, a repository or a private server is not told from the others ([list](#lockfile-readers)) | They are listed without an origin. These ecosystems have no advisories, so no alert is wrong. It must be solved before they have some | The readers of each format | 31 December 2026 | The packages carry their source |
+| OSV-SCALIBR `51620443f66a` | Yarn, Bun, uv, Cargo, Bundler, NuGet, Gradle and others get no group, and an optional package of pnpm looks like one of production | A direct package takes its section from the manifest. A transitive one has no `scope`, with or without the container | The readers of each format | 31 December 2026 | The readers walk the graph that these files hold, as pnpm's does |
 | OSV-SCALIBR `51620443f66a` | Built for a browser or Node (`GOOS=js`), `github.com/diskfs/go-diskfs`, which every reader brings in, does not compile | [`build.sh`](../stack-analyzer/scalibr/build.sh) builds for WASI (`GOOS=wasip1`), which Node runs with `node:wasi` | The readers' shared packages | 31 December 2026 | Not needed while WASI works |
 | [scip-clang v0.4.1](#scip-clang) | Symbols declared in an `extern "C"` block | Declared gap (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544); PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) by a third party, open, with a comment of ours | 9 December 2026: not merged, absent from v0.4.3 | A release contains #548 |
 | Valgrind 3.22.0 | Callgrind skips the linkage stubs of the section `.plt` alone (`--skip-plt`). Those of `.plt.sec`, where GCC puts them on Ubuntu, are for it functions with no object and an address for a name, so a call to a shared library's function is written as two | The reader gives the call to the function the stub jumps to (`_through` in `daodan/core/dynamic/callgrind_sites.py`, [rule](../benchmarks/recording-time/README.md#calls-through-a-linkage-table)). It needs the name of the dynamic linker's resolver, from Ubuntu's `libc6-dbg` (`LOADER` in `daodan/core/dynamic/callgrind.py`). Declared limit: where a package of the project's CI brings another C library without its symbols, the calls bound as the program runs have no function, and the gap `recorder_messages` counts them | A [patch of 2021](https://sourceforge.net/p/valgrind/mailman/message/37257615/) on the developers' list, not merged. No report found in [KDE's tracker](https://bugs.kde.org/buglist.cgi?product=valgrind&quicksearch=plt.sec) | 26 December 2026: `coregrind/m_debuginfo/readelf.c` of the development branch names no `.plt.sec` | A release skips the stubs of `.plt.sec` as those of `.plt` |
@@ -489,8 +515,10 @@ the recognizer on first use. For a fresh installation, use a Daodan build that i
 ## Updating the lockfile readers from OSV-SCALIBR
 
 [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0) is the second source of Stack Analyzer. Daodan compiles
-26 of its readers without changing them: the [Go module](../stack-analyzer/scalibr/go.mod) pins the revision, and
-[`main.go`](../stack-analyzer/scalibr/main.go) names the readers and corrects the cases of the register above.
+25 of its readers without changing them: the [Go module](../stack-analyzer/scalibr/go.mod) pins the revision, and
+[`main.go`](../stack-analyzer/scalibr/main.go) names the readers and corrects the cases of the register above. `yarn.lock`
+is read by [Yarn's own parser](https://www.npmjs.com/package/@yarnpkg/parsers), whose release is pinned in
+[`package.json`](../stack-analyzer/package.json): look at its new releases in the same review.
 
 **Last upstream review, 31 December 2026.** The latest release was
 [v0.5.4](https://github.com/google/osv-scalibr/releases/tag/v0.5.4) (`249c1139e7460666f74ef942ced01eb9d522f382`). Daodan
@@ -513,8 +541,11 @@ is on `main` at `51620443f66a4a5d7fba18d97c7e513e10586fec`, for the pnpm reader.
    and writes all of them in `LICENSES.txt`, which the archive ships. Read the ones that are new: only permissive licences
    enter.
 4. **Build, ship and verify** with steps 3 to 5 of the [protocol above](#updating-the-stack-recognizer-from-specfy): the
-   workflow compiles the readers before the tests and compares the shipped `scalibr/` folder with the one it built. Then
-   update the [table of the readers](#lockfile-readers).
+   workflow compiles the readers before the tests and compares the shipped `scalibr/` folder with the one it built.
+5. **Compare on real projects.** `gh workflow run stack-analyzer.yml --ref develop -f folders=all` reads the lockfiles of
+   the 254 pinned projects. Compare its counts with the
+   [last ones](../benchmarks/stack-coverage/README.md#releases-of-the-lockfiles) and explain each difference. Then update
+   both tables, there and [here](#lockfile-readers).
 
 ## Maintaining the Daodan secret catalog
 

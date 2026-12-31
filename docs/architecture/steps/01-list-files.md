@@ -124,6 +124,9 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    the project's own code. `web/client.ts` counts as generated, because `.gitattributes` says so. To give the first
    file the same label, mark it there too.
 
+   A lockfile that `.gitattributes` marks as generated has the label too, and Steps 3 and 9 read it all the same: a
+   package manager writes every lockfile, and the mark only folds it in a diff.
+
    The path-based documentation label exempts Python dependency inputs directly under a top-level
    `doc/`, `docs/` or `documentation/` folder. This covers `pyproject.toml`, `uv.lock` and pip requirements
    files. Explicit attributes and binary detection still apply. Prose and examples below the folder

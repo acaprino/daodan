@@ -51,7 +51,7 @@ file if you need it there.
 | `host_values_unreadable` | `daodan/core/registry_hosts.py` | a file is too large to parse, or does not parse, when looking for host values | |
 | `source_grammar_unavailable` | `daodan/core/registry_hosts.py` | the grammar of a file's language did not load | |
 | `host_contract_missing` | `daodan/core/stack_recognition.py` | the checker's answer lacks the lists of the service addresses it read | |
-| `lockfile_unreadable` | `daodan/core/stack_recognition.py` | a lockfile was not read whole (`path`, and `reason`: `invalid`, `parser`, `too-large` or `unreadable`). The releases it gave stay, and the dependency check is incomplete | |
+| `lockfile_unreadable` | `daodan/core/stack_recognition.py` | a lockfile was not read whole (`path`, and `reason`: `invalid`, `parser`, `too-large` or `unreadable`). The releases it gave stay, and the dependency check is incomplete. In a plain text lockfile, such as `Gemfile.lock`, only the marks of a merge are noticed | |
 
 **Example.** Last week the checker, the tool that recognises technologies, found PostgreSQL in `docker-compose.yml`.
 Today it stops with an error, which is `checker_failed`. The map still shows PostgreSQL, taken from last week's scan,

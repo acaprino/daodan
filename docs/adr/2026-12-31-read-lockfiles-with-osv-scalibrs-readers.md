@@ -12,32 +12,54 @@ Pub, Hex, NuGet, Gradle and others no release arrived at all. Nor did a componen
 section of a manifest says it for the direct dependencies only.
 
 [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0) is the library Google's own OSV scanner is built on.
-It reads 26 lockfile formats without running anything, and passes on the groups that a format writes. It is written in
-Go and has no package for Node. The owner asked for it among the sources of Stack Analyzer.
+It reads the lockfiles of more than twenty tools without running anything, and passes on most of the groups that they
+write. It is written in Go and has no package for Node. The owner asked for it among the sources of Stack Analyzer.
 
 ## Decision
 
-Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compiled to WebAssembly.
+Stack Analyzer takes the releases of a lockfile from SCALIBR's own reader, compiled to WebAssembly, and those of
+`yarn.lock` from Yarn's own parser.
 
-- **The readers.** [`scalibr/main.go`](../../stack-analyzer/scalibr/main.go) names the 26 readers and answers one
-  question: the name and the text of a file, and back its packages, each with its version and its groups.
-  [`src/lockfiles.ts`](../../stack-analyzer/src/lockfiles.ts) loads the module at the first lockfile and gives it no
-  argument, variable, folder, connection or process. SCALIBR's messages quote the file, so none comes out.
-- **The build.** The [workflow](../../.github/workflows/stack-analyzer.yml) compiles them with
+- **The readers.** [`scalibr/main.go`](../../stack-analyzer/scalibr/main.go) names 25 readers of SCALIBR and answers one
+  question: the name and the text of a file, and back its packages, each with its version, its groups and where it comes
+  from. [`src/lockfiles.ts`](../../stack-analyzer/src/lockfiles.ts) loads the module at the first lockfile and gives it
+  no argument, variable, folder, connection or process. SCALIBR's messages quote the file, so none comes out.
+- **`yarn.lock`.** [`@yarnpkg/parsers`](https://github.com/yarnpkg/berry/tree/master/packages/yarnpkg-parsers)
+  (BSD-2-Clause) reads it. SCALIBR's reader of this file drops where each package comes from, takes a tag for a name and
+  loses an entry whose key is longer than 1,024 characters.
+- **The build.** The [workflow](../../.github/workflows/stack-analyzer.yml) compiles the module with
   [`build.sh`](../../stack-analyzer/scalibr/build.sh). The archive Daodan ships holds `readers.wasm.gz` and the licences
   of every Go module linked into it. The revision of SCALIBR is pinned in
   [`go.mod`](../../stack-analyzer/scalibr/go.mod) and [reviewed as Specfy's is](../upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
-- **What counts as a release.** A package of a Git repository, of a folder, of an address or of a registry that the
-  lockfile names and is not the public one is counted, not listed. A file SCALIBR cannot read whole keeps the packages
-  it gave and is a `lockfile_unreadable` gap.
-- **Groups.** Where a format marks what production does not need, a package without a mark has the group `prod`. Where a
-  format marks nothing, a package has no group and Daodan does not guess one.
+- **Where a package comes from.** A private package must never pass for the public one with the same name. The packages of
+  `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock` and `pylock.toml` are listed with their origin: the scheme and the
+  host of an address, or `file:` for a folder. The whole address can hold a credential and stays in the scanner. Step 4
+  joins these origins to the ones it reads itself, in the manifests and in the lockfiles of npm, pnpm, Bun, uv and Poetry.
+  The dependency check compares no package of another origin with the advisories. In the other ecosystems SCALIBR tells
+  only some of the entries that no registry gives. Those are counted, not listed. The rest, such as a gem of a private
+  server, are listed without an origin: no advisory is compared with them.
+- **The project's own packages.** `uv.lock`, `poetry.lock` and `bun.lock` hold them beside the others. They are neither
+  listed nor counted.
+- **A damaged file.** A file that its reader cannot read whole keeps the packages it gave and is a `lockfile_unreadable`
+  gap. So is a file with the marks of an unfinished merge, which the readers of plain text would take for packages. Other
+  damage does not show in plain text (`Gemfile.lock`, `mix.lock`, `gradle.lockfile`): its lines are left out in silence.
+- **Groups.** Where a format marks what production does not need, a package without a mark has the group `prod`. Two
+  files mark only some packages, and there one without a mark has no group: `pubspec.lock`, which marks the direct ones,
+  and `poetry.lock` from Poetry 1.5 to 1.8, which marks the optional ones. Where a format marks nothing, a package has no
+  group and Daodan does not guess one. A package that production and development share keeps both groups in
+  `poetry.lock`, `pdm.lock` and `Pipfile.lock`.
+- **A lockfile marked as generated.** `linguist-generated` in `.gitattributes` folds a file in a diff. A package manager
+  writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder marked as a whole it stays out.
 - **The way to the check.** `lockfiles` goes from `stack.json` to the fact of the same name
   ([`stack_packages.py`](../../daodan/core/premap/stack_packages.py)) and to the
-  [inventory](../../daodan/security/inventory.py). A lockfile answers the requests of its own manifest and of its
-  workspace's members, when exactly one of its releases satisfies the request. A component's `scope` is the list of what
-  its evidence proves that it is needed for: `runtime`, `dev`, `build`, `optional`, and `unknown` when something can
-  also need it that no file names. A package that production and development both ask for carries both.
+  [inventory](../../daodan/security/inventory.py). The lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and
+  Pipenv answer the requests of the manifest beside them and of the members of its workspace, when exactly one of their
+  releases satisfies the request. `pylock.toml` can be an export of one of them, and answers only when it is alone. An
+  installed release answers before a locked one. Only pnpm gives a member a lockfile of its own.
+- **What needs a component.** A component's `scope` is the list of what its evidence proves that it is needed for:
+  `runtime`, `dev`, `build`, `optional`, and `unknown` when something can also need it that no file names. A direct
+  package that production and development both ask for carries both. So does a transitive one, where its lockfile keeps
+  both groups.
 - **npm.** [`npm_lock.py`](../../daodan/core/premap/npm_lock.py) goes on reading the lockfiles of npm 7 and later. They
   also say where each package is installed, and SCALIBR does not pass that on.
 
@@ -53,32 +75,44 @@ packages keep their own evidence.
   without a container or when a restore fails.
 - Take the last release of SCALIBR instead of a commit: its reader of pnpm 9 lockfiles does not say which packages only
   development needs.
-- Trust every group SCALIBR gives: it calls a PDM package that production and development share a development one, and
-  gives the extras of one `uv.lock` package to the project. `main.go` reads PDM's groups beside it and drops uv's.
+- Keep SCALIBR's reader of `yarn.lock` and read the addresses beside it: a second reader of the same file, written by hand.
+- Count a package of a private registry and do not list it: the inventory would lose a package that the project uses.
+- Trust every group SCALIBR gives: of a package with two groups it keeps one, `dev` for PDM and `prod` for Poetry and
+  Pipenv, and it gives the extras of one `uv.lock` package to the project. `main.go` reads these groups beside it, with
+  the parser that SCALIBR uses, and drops uv's.
 - Make `osv-scanner` the engine of the dependency check: a separate question, answered in the
   [analysis of the engine](../plans/analisi-motore-sca/08-architettura-e-servizio.md).
 
 ## Consequences
 
-- The archive grows from 8.2 to 12.1 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
-  usual file. SCALIBR searches the lines of `bun.lock`, npm 6 and Composer lockfiles from the top for every package, so
-  2 MB take up to 12 s. A lockfile over 4 MiB is a gap.
-- A file nested deeply enough stops the module. Its gap has the reason `parser`, and the next lockfile gets a new one.
+- The archive grows from 8.2 to 12.4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
+  usual file.
+- A lockfile over 4 MiB is a gap, and so is one that would bring a project over 100,000 releases or 8 MiB of answer: it is
+  left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to 45 seconds, and the
+  slowest are the formats where SCALIBR looks for the line of each package from the top: `bun.lock`, npm 6 and Composer.
+  `Pipfile.lock` would take two minutes, so its limit is 1 MiB.
+- A reader that takes more than 512 MiB stops, and so does one of a file nested deeply enough. The gap has the reason
+  `parser`, and the next lockfile gets a new module.
 - Only npm, PyPI and crates.io have advisories. The releases of the other ecosystems are in the inventory as
-  `unsupported_ecosystem`, and the [coverage plan](../plans/copertura-dipendenze.md) says what each one lacks.
-- Yarn, uv, Cargo, Bun, Bundler and others write no group. There a transitive package has no `scope` until a graph from
-  the container relates it to a direct one.
-- The members of a workspace are known only once the container ran. Before that a request of a member stays unresolved,
-  while the releases of its lockfile are listed and checked.
+  `unsupported_ecosystem`, without the registry they come from, and the
+  [coverage plan](../plans/copertura-dipendenze.md) says what each one lacks. Their requests keep a row of their own.
+- Yarn, uv, Cargo, Bun, Bundler and others write no group. There a transitive package has no `scope`, with or without the
+  container.
+- The members of an npm, Yarn, Bun, Cargo or uv workspace are known only once the container ran. Before that a request of
+  a member stays unresolved, while the releases of its lockfile are listed and checked. pnpm's members come from
+  `pnpm-workspace.yaml`.
+- Origins go by the name of a package. A name that one lockfile takes both from a repository and from the public registry
+  is listed, and neither of its releases is compared with the advisories.
 
 ## Evidence
 
-- [Build, tests on 31 sample lockfiles and packed CLI](https://github.com/acaprino/daodan/actions/runs/52939934788),
+- [Build, tests on a sample of each lockfile and packed CLI](https://github.com/acaprino/daodan/actions/runs/@@MODULE_RUN@@),
   with [the tests](../../stack-analyzer/src/lockfiles.test.ts).
+- [The lockfiles of the 254 pinned projects](../../benchmarks/stack-coverage/README.md#releases-of-the-lockfiles).
 - [Version support of the lockfile readers](../upstream-gaps.md#lockfile-readers) and the SCALIBR rows of the
   [register of gaps](../upstream-gaps.md#register-of-forks-and-gaps).
 - `test_real_lockfiles_answer_the_requests_and_say_what_needs_each_release`
-  ([declarations](../../tests/test_stack_package_declarations.py)) and the scope tests of
+  ([declarations](../../tests/test_stack_package_declarations.py)) and the lockfile and scope tests of
   [the check](../../tests/test_security.py).
 
 ## Related
@@ -87,3 +121,4 @@ packages keep their own evidence.
 - [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 - [Separate component identity from advisory coverage](2026-12-13-separate-component-identity-from-advisory-coverage.md)
+- [Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md)

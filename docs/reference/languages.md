@@ -127,6 +127,8 @@ The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kin
 | Tool | Version | Pin | Licence | Runs |
 |---|---|---|---|---|
 | Stack Analyzer, derived from Specfy's stack-analyser | [Bundled version](stack-catalog.md) | `VERSION`, `ARCHIVE`, `SHA256` in [`stack_analyser.py`](../../daodan/core/stack_analyser.py) | MIT ([registry notices](../../daodan/data/REGISTRY-NOTICES.md)) | host, on Daodan's Node, in a folder of its own outside the project |
+| OSV-SCALIBR, 25 of its lockfile readers inside Stack Analyzer | Commit `51620443f66a` | [`go.mod`](../../stack-analyzer/scalibr/go.mod) | Apache-2.0, with the licences of the Go modules in `scalibr/LICENSES.txt` of the archive | host, compiled to WebAssembly, on the text of one lockfile at a time |
+| Yarn's parser (`@yarnpkg/parsers`) inside Stack Analyzer | `3.1.0` | [`package.json`](../../stack-analyzer/package.json) | BSD-2-Clause, in `licenses/yarnpkg-parsers.txt` of the archive | host, on the text of `yarn.lock` |
 | Node.js for the host | `v22.23.4` | `NODE_VERSION`, `NODE_SHA256` in `daodan/core/indexers/runtime.py` | — | host |
 
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
