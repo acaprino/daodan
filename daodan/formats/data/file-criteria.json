@@ -1,6 +1,6 @@
 {
  "schema": "daodan/file-criteria/v1",
- "scanner": "1.27.6-daodan.38",
+ "scanner": "1.27.6-daodan.39",
  "criteria": {
   "*.MODULE.bazel": {"core/premap/bazel.py": ["bazel"]},
   "*._coffee": {"stack-analyzer": ["coffeescript"]},

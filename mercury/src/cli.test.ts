@@ -879,6 +879,7 @@ test('omits legacy URLs at every level of evidence-only output', async () => {
         type: 'rust',
         name: 'other',
         path: 'api/Cargo.toml',
+        crate: 'api',
         source: 'stack-analyser',
         group: 'dependencies',
         line: 5,

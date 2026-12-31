@@ -21,7 +21,7 @@ recognizer, which became [Mercury](2026-12-31-maintain-mercury-manager-and-reade
 Mercury takes the releases of a lockfile that it has no reader for from SCALIBR's own reader, compiled to WebAssembly.
 
 - **Who reads which file.** [Mercury's own readers](../../mercury/src/rules/spec/nodejs/lockfiles.ts) come first: npm 7 and
-  later, pnpm 9, Yarn and Bun. They keep where npm puts each package and the graph of pnpm, which SCALIBR does not pass on.
+  later, pnpm 9, Yarn and Bun. They keep where npm puts each package and the graphs of pnpm, Yarn and Bun.
   SCALIBR's readers take every other format, and what those refuse, such as the files of npm 6 and pnpm 8. The releases of
   a file come from one of the two, never from both.
 - **The readers.** [`scalibr/main.go`](../../mercury/scalibr/main.go) names 25 readers of SCALIBR and answers one
@@ -50,9 +50,11 @@ Mercury takes the releases of a lockfile that it has no reader for from SCALIBR'
   damage does not show in plain text (`Gemfile.lock`, `mix.lock`, `gradle.lockfile`): its lines are left out in silence.
 - **Groups.** Where a format marks what production does not need, a package without a mark has the group `prod`. Two
   files mark only some packages, and there one without a mark has no group: `pubspec.lock`, which marks the direct ones,
-  and `poetry.lock` from Poetry 1.5 to 1.8, which marks the optional ones. Where a format marks nothing, a package has no
-  group and Daodan does not guess one. A package that production and development share keeps both groups in
-  `poetry.lock`, `pdm.lock` and `Pipfile.lock`.
+  and `poetry.lock` from Poetry 1.5 to 1.8, which marks the optional ones. A package that production and development
+  share keeps both groups in `poetry.lock`, `pdm.lock` and `Pipfile.lock`.
+- **Groups from paths.** For Yarn, Bun, uv, Cargo and Bundler, Mercury joins lockfile edges to known roots.
+  [Step 4](../architecture/steps/04-find-modules.md) follows the graph once per group. It keeps both uses of a
+  shared release, and leaves an unreachable release without a group. The dependency check consumes this evidence.
 - **A lockfile marked as generated.** `linguist-generated` in `.gitattributes` folds a file in a diff. A package manager
   writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder of generated files it stays out with
   them.
@@ -106,8 +108,8 @@ packages keep their own evidence.
 - Only npm, PyPI and crates.io have advisories. The releases of the other ecosystems are in the inventory as
   `unsupported_ecosystem`, without the registry they come from, and the
   [coverage plan](../plans/copertura-dipendenze.md) says what each one lacks. Their requests keep a row of their own.
-- Yarn, uv, Cargo, Bun, Bundler and others write no group. There a transitive package has no `scope`, with or without the
-  container.
+- When a lockfile does not identify a target uniquely, its edge cannot prove a group. An incomplete graph
+  cannot establish exclusive development use. Direct requests keep their own evidence.
 - The members of an npm, Yarn, Bun, Cargo or uv workspace are known only once the container ran. Before that a request of
   a member stays unresolved, while the releases of its lockfile are listed and checked. pnpm's members come from
   `pnpm-workspace.yaml`.

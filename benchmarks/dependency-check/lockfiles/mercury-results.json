@@ -1,6 +1,6 @@
 {
-  "mercury": "1.27.6-daodan.37",
-  "sha256": "108579ab80fdf565624ea741c49e1a9abd5667bd4f3ec31d07714f806a011810",
+  "mercury": "1.27.6-daodan.39",
+  "sha256": "9ece16cc2297986b9d8b66b62094f93e27813e5d783fd9fdcfbb6ae20d716533",
   "osv": "2.8.1",
   "cases": [
     {
@@ -63,7 +63,11 @@
       ],
       "only_mercury": [],
       "checked_locked": 2,
-      "reader_gaps": []
+      "reader_gaps": [],
+      "direct_edges": 2,
+      "dev_only": 0,
+      "osv_dev": 0,
+      "dev_symmetric_difference": 0
     },
     {
       "case": "js-bun",
@@ -73,7 +77,11 @@
       "only_osv_npm": [],
       "only_mercury": [],
       "checked_locked": 2,
-      "reader_gaps": []
+      "reader_gaps": [],
+      "direct_edges": 2,
+      "dev_only": 1,
+      "osv_dev": 0,
+      "dev_symmetric_difference": 1
     },
     {
       "case": "memos",
@@ -122,7 +130,11 @@
       ],
       "only_mercury": [],
       "checked_locked": 590,
-      "reader_gaps": []
+      "reader_gaps": [],
+      "direct_edges": 54,
+      "dev_only": 238,
+      "osv_dev": 0,
+      "dev_symmetric_difference": 238
     }
   ]
 }

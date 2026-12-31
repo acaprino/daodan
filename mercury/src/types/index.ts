@@ -43,6 +43,10 @@ export interface Lockfile {
    * nothing for those without either. Absent when no package has one.
    */
   origins?: Record<string, string[]>;
+  /** Indices into packages, local to this file. No descriptor, source URL or manifest code crosses the boundary. */
+  edges?: [number, number][];
+  roots?: [number, string][];
+  partial?: boolean;
   /** Entries left out: without an exact version, or from a repository, a folder or an address that `origins` would not say. */
   ignored?: number;
   /** Why packages are missing. */
@@ -85,6 +89,8 @@ export interface Declaration {
   line?: number;
   /** The manifest section that states it (Cargo's `dev-dependencies`, `workspace.dependencies`): each its own declaration. */
   group?: string;
+  /** Cargo's local package, to identify its entries in a workspace lock. */
+  crate?: string;
   /** The platform condition of the section, as the manifest writes it (Cargo's `cfg(unix)`). */
   target?: string;
   /** The key the manifest names the package by, where it differs from `name`. */

@@ -202,6 +202,10 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | object 
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in (*TEXT_FIELDS, "inherited") if item.get(key)}
+    if "crate" in item:
+        if ecosystem != "crates" or not mercury.valid_crate(item["crate"]):
+            return None
+        fields["crate"] = item["crate"]
     if ecosystem == "npm" and fields.get("version", "").startswith("catalog:"):
         fields.pop("version")  # The catalog states the request. This is only a reference to it.
     if ecosystem == "npm" and "alias" in fields:
@@ -260,6 +264,10 @@ def _lockfile(item: object, files: set[str]) -> dict | None:
     if (packages or kind is not None) and ecosystem not in ecosystems.REGISTRY:
         return None
     found = {key: value for key, value in (("packages", packages), ("origins", ecosystem and given)) if value}
+    if any(key in item for key in ("edges", "roots", "partial")):
+        if len(packages) != len(rows) or not mercury.valid_graph(item, ecosystem):
+            return None  # An index into the unfiltered package list cannot be applied after dropping a row.
+        found.update({key: item[key] for key in ("edges", "roots", "partial") if item.get(key)})
     return {"path": path, **({"ecosystem": ecosystem, **found} if found else {}), **({"ignored": ignored} if ignored else {})}
 
 
@@ -301,6 +309,9 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             malformed += 1
         elif not service_registry._is_excluded(lock["path"], excluded):
             malformed += len(item["packages"]) - len(lock.get("packages", ()))
+            if lock.get("partial"):
+                gaps.append({"kind": "model_partial", "source": "stack-analyser", "path": lock["path"],
+                             "detail": "Some lockfile dependencies could not be linked to an exact release."})
             if item.get("reason"):
                 gaps.append({"kind": "lockfile_unreadable", "path": lock["path"], "reason": item["reason"]})
             if lockfiles is not None and len(lock) > 1:

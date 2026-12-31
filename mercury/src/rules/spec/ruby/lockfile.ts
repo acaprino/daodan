@@ -1,6 +1,8 @@
+import { gemGroups } from './groups.js';
 import { sourceText, tokens } from '../manifestTokens.js';
 import { packageComponent, projectPath } from '../packageManifest.js';
 
+import type { Lockfile } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Token } from '../manifestTokens.js';
 
@@ -122,25 +124,55 @@ function declaredGems(source: string, gemspec: boolean): Map<string, string> {
   return found;
 }
 
-function lockedDirectGems(source: string): Map<string, string> {
+// Bundler's LockfileParser uses indentation in this plain text format. SCALIBR exports
+// only the four-space specs. @snyk/gemfile rewrites duplicate keys, losing platform identity.
+function lockedDirectGems(source: string, graph?: Omit<Lockfile, 'path'>): Map<string, string> {
+  const positions = new Map<string, number>();
+  if (graph) {
+    for (const [index, [name]] of graph.packages.entries()) {
+      positions.set(name, positions.has(name) ? -1 : index);
+    }
+  }
+  let owner = -1;
   const direct = new Map<string, string>(),
     versions = new Map<string, string>();
   let section = '';
   for (const row of source.split(/\r?\n/)) {
     if (/^\S/.test(row)) {
+      owner = -1;
       section = row;
       continue;
     }
     if (section === 'GEM') {
       const spec = /^ {4}([\w.-]+) \(([^()]+)\)$/.exec(row);
-      if (spec) versions.set(spec[1], spec[2]);
+      if (spec) {
+        versions.set(spec[1], spec[2]);
+        owner = positions.get(spec[1]) ?? -1;
+      } else if (graph && row.startsWith('      ')) {
+        const name = row.slice(6).split(' ', 1)[0];
+        const target = positions.get(name) ?? -1;
+        if (owner >= 0 && target >= 0) (graph.edges ??= []).push([owner, target]);
+        else graph.partial = true;
+      }
     } else if (section === 'DEPENDENCIES') {
       // Only direct registry entries. Bang-suffixed entries use PATH/GIT sources.
       const dep = /^ {2}([\w.-]+)(?: \(([^()]+)\))?$/.exec(row);
       if (dep) direct.set(dep[1], dep[2] || 'latest');
+      else if (graph && row.trim()) graph.partial = true;
+    }
+  }
+  if (graph) {
+    for (const name of direct.keys()) {
+      const index = positions.get(name) ?? -1;
+      if (index >= 0 && versions.has(name)) (graph.roots ??= []).push([index, 'gem']);
+      else graph.partial = true;
     }
   }
   return new Map([...versions].filter(([name]) => direct.has(name)));
+}
+
+export function gemGraph(text: string, graph: Omit<Lockfile, 'path'>): void {
+  lockedDirectGems(text, graph);
 }
 
 export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
@@ -167,9 +199,24 @@ export const detectRubyLockfile: ComponentMatcher = async (files, provider) => {
       folderPath: file.fp,
       ecosystem: 'ruby',
       requirements: packages,
-      declared,
+      declared: gemspec ? declared : new Map(),
       file: file.fp,
     });
+    if (!gemspec) {
+      const scopes = await gemGroups(source);
+      for (const [name, version] of declared) {
+        const groups = scopes.get(name);
+        for (const group of groups && groups.length > 0 ? groups : [undefined]) {
+          pl.declare({
+            type: 'ruby',
+            name,
+            path: file.fp,
+            ...(version !== 'latest' && { version }),
+            ...(group && { group }),
+          });
+        }
+      }
+    }
     const found = [{ kind: 'file' as const, value: file.name, path: file.fp }];
     if (gemspec)
       pl.addTech('ruby', {

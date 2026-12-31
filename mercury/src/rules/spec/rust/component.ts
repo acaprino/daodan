@@ -203,6 +203,8 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
               name,
               path: file.fp,
               version: fromWorkspace ? undefined : pinned,
+              ...(!shared &&
+                typeof json.package?.name === 'string' && { crate: json.package.name }),
               group: shared ? 'workspace.dependencies' : key,
               ...(prefix[0] === 'target' && { target: prefix[1] }),
               ...(alias !== name && { alias }),

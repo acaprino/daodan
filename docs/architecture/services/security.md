@@ -251,15 +251,19 @@ The lockfiles of a Git submodule belong to another project. Their releases are l
 
 A component has no `scope` when no site says what it is for. Neither the verdict nor the buckets depend on it: an advisory
 on a development package is reported as the others are, with its `scope`. The sections are read in the manifests of npm,
-Python and Cargo. A dependency marked as optional inside `[dependencies]`, `[tool.poetry.dependencies]` or
+Python, Cargo and Bundler. A dependency marked as optional inside `[dependencies]`, `[tool.poetry.dependencies]` or
 `peerDependencies` counts as `runtime`.
 
 **Example.** `pdm.lock` puts `requests` in `default` and in `dev`. Its scope is `runtime` and `dev`: a flaw there is a
 flaw in production. `pytest`, only in `dev`, never reaches the customers of the shop.
 
-**Example.** `Cargo.toml` asks for `tempfile` among the `[dev-dependencies]`, and `Cargo.lock` marks no package. The scope
-is `dev` and `unknown`: another crate, one that production uses, can ask for `tempfile` too, and the lockfile does not say
-so. A crate that no `Cargo.toml` names has no `scope`.
+**Example.** The shop's test crate and the web service select two versions of `api` in `Cargo.lock`.
+Both use the same release of `common`. Its advisory shows both production and development.
+Only the test version uses `mock`, so that release shows development.
+
+**Example.** The shop's Gemfile gets the group of a tool from an environment variable. Daodan leaves
+its transitive dependencies without a scope unless another path establishes their use. RubyGems
+releases still show as `unsupported_ecosystem` in the inventory.
 
 A lockfile speaks for its own project: the folder where it stands with those below it, up to another lockfile or Python
 environment, and in npm the workspace.

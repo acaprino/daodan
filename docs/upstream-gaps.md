@@ -267,7 +267,7 @@ corpus equivalence and end-to-end speedup remain unverified.
 | Read declared toolchains and image references with Python 3.12.14 and the pinned grammar pack 1.13.5 | Literal Go, Scala, Terraform and Dockerfile syntax, asdf, mise, proto, PEP 621, Poetry, Pipfile and SDK fields. A tag may supply a runtime. Dynamic expressions and actual installed versions remain unverified. | [Manifest cases](../tests/test_mercury_manifests.py) and [version cases](../tests/test_codebase_map_premap_versions.py) |
 | Preserve roles and sites in Cargo, Maven, Gradle and .NET, distinguish Deno npm and JSR, read Conan references | Manifest formats in the examples only. Parent and imported BOM keep their roles. A computed recipe requires a model. No additional vulnerability feed. | [Package cases](../tests/test_codebase_map_premap_packages.py), [manifest cases](../tests/test_mercury_manifests.py) |
 | Index Renovate 44.239.1 (AGPL-3.0-only) and compare OSV-Scalibr `49ec7913` (Apache-2.0) | 122 manager IDs, 109 automatic candidates, 13 inactive. Compare source hashes for 194 Scalibr filesystem directories. Recognition does not imply package extraction | [Pinned sources and offline review](../mercury/upstream/README.md) |
-| Select packages using pnpm v9 with `@pnpm/dependency-path` 1001.1.10 and YAML 2.9.1, Yarn Classic and Berry with `@yarnpkg/parsers` 3.1.0, text Bun with `jsonc-parser` 3.3.1 | Seven additional external name/version pairs in the five examples. Only pnpm has graph-based development reachability. Binary Bun locks are unsupported. pnpm before v9 has [SCALIBR's reader](#lockfile-readers) | [Fixture tests](../tests/test_mercury.py) and [OSV-Scanner 2.8.1 comparison](../benchmarks/dependency-check/lockfiles/README.md) |
+| Select packages using pnpm v9 with `@pnpm/dependency-path` 1001.1.10 and YAML 2.9.1, Yarn Classic and Berry with `@yarnpkg/parsers` 3.1.0, text Bun with `jsonc-parser` 3.3.1 | Seven additional external name/version pairs in the five examples. Yarn and Bun now share pnpm’s reachability algorithm. Binary Bun locks are unsupported. pnpm before v9 has [SCALIBR's reader](#lockfile-readers) | [Fixture tests](../tests/test_mercury.py) and [OSV-Scanner 2.8.1 comparison](../benchmarks/dependency-check/lockfiles/README.md) |
 | Read CI with YAML 2.9.1 and `@actions/expressions` 0.3.62 | Mercury reads workflows, refs and setup versions independently of Renovate 44.239.1. Mercury reads literal composite references separately from workflow commands | [Expression cases](../tests/test_findings_ci_conditions.py) and [workflow cases](../tests/test_forgejo_gitea_actions.py) |
 | Check Yarn Classic and Berry origins and local paths with `@yarnpkg/parsers` 3.1.0 | Compare both lock formats with the stored synthetic replies. An out-of-tree dependency blocks that restore even when the external report fails. A selected version provides no installation evidence | [Offline parser and isolation tests](../tests/test_mercury_readers.py) |
 | Preserve the technology IDs that drive secret review | 1,388 rules for both `.35` and `.36`. The 543 synthetic probes give identical results in both versions, including 127 existing misses. Technology recognition alone cannot establish masking coverage | Run [stack_coverage.py](../benchmarks/secret-detection/stack_coverage.py) against both bundled archives with the same mask and review data |
@@ -276,7 +276,7 @@ corpus equivalence and end-to-end speedup remain unverified.
 ## Daodan's stack recognizer
 
 Checked in this repository on **31 December 2026**. Daodan maintains
-[`daodan-mercury` version `1.27.6-daodan.38`](../mercury/package.json)
+[`daodan-mercury` version `1.27.6-daodan.39`](../mercury/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
@@ -327,7 +327,7 @@ IDs, credential types, advisory sources, licences or coverage mappings changed.
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
 the dependency check compares it with the advisories of PyPI. The map still says that nothing was installed.
 
-**Read the releases of a lockfile · 31 December 2026 · Mercury `1.27.6-daodan.38`, Node `22.23.4`, OSV-SCALIBR
+**Read the releases of a lockfile · 31 December 2026 · Mercury `1.27.6-daodan.39`, Node `22.23.4`, OSV-SCALIBR
 [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
 gives the name and the version of each package, the groups that the file writes, and where the package comes from.
 [Mercury's own readers](#mercury) come first: npm 2 and 3, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
@@ -338,14 +338,15 @@ a project's file is **unverified**, and so is a format version that the table do
 | --- | --- | --- | --- |
 | `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | Mercury's own reader reads formats 2 and 3, and [step 4](../daodan/core/premap/npm_lock.py) their groups |
 | `pnpm-lock.yaml` | 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury's own reader reads 9.0. In 6.0 the file says which release answers each request, and Daodan does not read it |
-| `bun.lock` | 1 | None | Mercury's own reader reads it. `bun.lockb` is not read |
-| `uv.lock` | 1 | None | |
+| `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
+| `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
+| `uv.lock` | 1 | `prod`, `dev` | Local project and workspace dependencies and development groups. No inference from extras or ambiguous forks |
 | `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
 | `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | The packages of the project's own categories are neither listed nor counted. Of a package of a repository or a folder only the origin is kept. An address that the file writes with a variable, such as `$PIP_INDEX_URL`, has the origin `file:` too |
 | `pylock.toml`, `pylock.*.toml` | 1.0 | None | The groups and the extras in `marker` are not read |
-| `Cargo.lock` | With `source` | None | |
-| `Gemfile.lock`, `gems.locked` | Bundler's text | None | |
+| `Cargo.lock` | 4 | `prod`, `dev`, `build-dependencies` | Needs a local lock entry and matching Cargo.toml declaration. Target conditions, activated features and dependency kinds within external crates are unverified |
+| `Gemfile.lock`, `gems.locked` | Bundler's text | `prod`, `dev` | Literal Gemfile or gems.rb groups. No evaluation of environment variables, custom groups or ambiguous platform variants. No RubyGems advisories |
 | `composer.lock` | `packages` and `packages-dev` | `prod`, `dev` | |
 | `pubspec.lock` | `packages` | `dev`, for the direct ones | `dev` says that `pubspec.yaml` asks for the package there. Production can need it too |
 | `mix.lock`, `rebar.lock` | Elixir's map, Rebar's `1.2.0` | None | `mix.lock` gives the name of the application, which can differ from the package's. An entry of three or four elements, and one on the line of `%{`, are not listed |
@@ -357,6 +358,18 @@ a project's file is **unverified**, and so is a format version that the table do
 | `renv.lock` | `Packages` | None | Only the packages of CRAN |
 | `Manifest.toml` | 2.0 | None | Format 1 gives nothing |
 | `conan.lock` | 0.5 | `requires`, `build-requires`, `python-requires` | |
+
+**Example.** A Yarn application and its test runner both require the same locked version of a library. The advisory
+shows both uses. A release present only in the lock has no group.
+
+**Transitive groups · 31 December 2026 · [Daodan #304](https://github.com/acaprino/daodan/pull/304),
+Mercury `1.27.6-daodan.39` at `041b90fe0`.** [Mercury](../mercury/src/inventory.ts) returns roots and edges.
+[Step 4](../daodan/core/mercury.py) follows them within one lock. Repeat with Node 22.23.4 and the shipped CLI in
+`DAODAN_STACK_ANALYSER` using `python -B -m pytest -q tests/test_mercury.py`. See the [five reader cases](../tests/test_mercury.py).
+The [offline comparison](../benchmarks/dependency-check/lockfiles/README.md#mercury-inventory-on-31-december-2026)
+preserves every locked pair in eight inputs. It finds 238 development-only pairs in the larger Bun file.
+Native installation and runtime use remain unverified.
+Roll back readers, archive, pins, generated data and the Python bridge together.
 
 **Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
 compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says
@@ -422,7 +435,7 @@ of the tool and at least once a month; whoever checks updates the date.
 | `gopkg.in/yaml.v3` v3.0.1, the YAML parser of OSV-SCALIBR `51620443f66a` | A `?` inside braces ends a text without quotes, so `{tarball: https://npm.example.org/ms.tgz?id=1}` is an error and the reader of `pnpm-lock.yaml` refuses the whole file. YAML 1.2 allows it there | `lockfiles.ts` writes a `+` in the place of the `?`. The addresses are not listed: step 4 reads them with its own parser, which takes the `?` | [`scannerc.go`](https://github.com/go-yaml/yaml/blob/v3.0.1/scannerc.go#L2729), an issue to open with the owner's go-ahead | 31 December 2026: v3.0.1 is the latest release | The reader takes the sample with a query in [`lockfiles.test.ts`](../mercury/src/lockfiles.test.ts) as it is |
 | OSV-SCALIBR `51620443f66a` | The reader of `mix.lock` gives the name of the application, which can differ from the package's name on Hex (`uuid` for `uuid_erl`) | Nothing: Hex has no advisories here. It must be solved before they are added | [`mixlockutils.go`](https://github.com/google/osv-scalibr/blob/51620443f66a4a5d7fba18d97c7e513e10586fec/extractor/filesystem/language/erlang/mixlock/mixlockutils/mixlockutils.go), an issue to open with the owner's go-ahead | 31 December 2026 | The reader gives the package's name, as the one of `rebar.lock` does |
 | OSV-SCALIBR `51620443f66a` | In the formats of Composer, Bundler, Pub, CocoaPods, Hex, Paket and Julia, a package of a folder, a repository or a private server is not told from the others ([list](#lockfile-readers)) | They are listed without an origin. These ecosystems have no advisories, so no alert is wrong. It must be solved before they have some | The readers of each format | 31 December 2026 | The packages carry their source |
-| OSV-SCALIBR `51620443f66a` | Yarn, Bun, uv, Cargo, Bundler, NuGet, Gradle and others get no group, and an optional package of pnpm looks like one of production | A direct package of npm, Python or Cargo takes its section from the manifest. The others, and every transitive one, have no `scope`, with or without the container | The readers of each format | 31 December 2026 | The readers walk the graph that these files hold, as pnpm's does |
+| OSV-SCALIBR `51620443f66a` | Yarn, Bun, uv, Cargo, Bundler, NuGet, Gradle and others get no group, and an optional package of pnpm looks like one of production | The [bridge](../daodan/core/mercury.py) follows the graphs of Yarn, Bun, uv, Cargo and Bundler. NuGet and Gradle transitive groups remain unknown | The readers of each format | 31 December 2026 | The readers walk the graph that these files hold, as pnpm's does |
 | OSV-SCALIBR `51620443f66a` | A TOML file nested deeply enough takes much more memory than its size: 10 KB of `a.a.a… = 1` in `pdm.lock` take over 500 MiB. A WebAssembly module never gives back what it took | `lockfiles.ts` ends the module over 512 MiB, with the reason `parser`, and starts a new one after a lockfile that took more than 64 MiB. The scan of the other files goes on | The TOML parser that the readers use, [`BurntSushi/toml`](https://github.com/BurntSushi/toml) | 31 December 2026 | The parser bounds the depth of a key |
 | OSV-SCALIBR `51620443f66a` | Built for a browser or Node (`GOOS=js`), `github.com/diskfs/go-diskfs`, which every reader brings in, does not compile | [`build.sh`](../mercury/scalibr/build.sh) builds for WASI (`GOOS=wasip1`), which Node runs with `node:wasi` | The readers' shared packages | 31 December 2026 | Not needed while WASI works |
 | Node 22.23.4 (`node:wasi`) | A WebAssembly module that calls Node's own WASI functions can end the process with SIGSEGV. V8 makes such a call directly, and when the memory outside its heap is over the limit it collects the garbage inside the call, where it cannot walk the stack. Step 3 then loses its whole answer. It is rare: it takes a full memory at that moment | `lockfiles.ts` gives the module functions of its own, which call Node's | [`node-wasi-crash.mjs`](../mercury/benchmarks/node-wasi-crash.mjs) shows both ways: `node benchmarks/node-wasi-crash.mjs` in `mercury/` | 31 December 2026: Node 22.23.4 crashes, 24.24.0 does not | Daodan's pinned Node ends the direct way well: the functions stay, since they also bound the memory |

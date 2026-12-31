@@ -43,6 +43,24 @@ export class Inventory {
   toolchains: { path: string; tool: string; version: string }[] = [];
   readerGaps: { path: string; reason: string }[] = [];
 
+  // A Yarn workspace can appear after its lock in the inventory. Neither raw input is exported.
+  #manifests = new Map<string, unknown>();
+  #yarn = new Map<string, string>();
+
+  finish(): void {
+    for (const [path, text] of this.#yarn) {
+      try {
+        const lock = readLock(path, { text, manifests: this.#manifests });
+        this.nodeLocks.push(lock);
+        if (lock.skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
+      } catch {
+        this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
+      }
+    }
+    this.#yarn.clear();
+    this.#manifests.clear();
+  }
+
   async read(file: ProviderFile, provider: BaseProvider): Promise<void> {
     const path = projectPath(provider.basePath, file.fp);
     const managers = managersFor(path);
@@ -107,6 +125,10 @@ export class Inventory {
         }
         return;
       }
+      if (name === 'yarn.lock') {
+        this.#yarn.set(path, text);
+        return;
+      }
       if (nodeLocks.includes(name)) {
         const lock = readLock(path, text);
         this.nodeLocks.push(lock);
@@ -129,6 +151,7 @@ export class Inventory {
       );
       switch (name) {
         case 'package.json': {
+          this.#manifests.set(path, doc);
           for (const section of ['engines', 'volta']) {
             for (const [id, value] of Object.entries(table(doc[section]))) tool(id, value);
           }

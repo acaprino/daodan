@@ -10,7 +10,7 @@ from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.premap import origins
 
-NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v3", "scanner"
+NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v4", "scanner"
 SILENT = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "pdm.lock")  # their packages can have no address: the settings say it
 
 
@@ -100,7 +100,7 @@ def run(context: FactContext) -> FactResult | None:
         if stated := _origins(mercury.releases(facts)):
             facts["package_origins"] = stated
         if locks := facts.get("lockfiles"):
-            facts["lockfiles"] = [{key: value for key, value in lock.items() if key != "origins"} for lock in locks]
+            facts["lockfiles"] = mercury.grouped_locks(locks, facts.get("packages", ()))
         if locks := facts.get("node_lockfiles"):
             facts["node_lockfiles"] = [mercury.selection_graph(lock) for lock in locks]
         return {"version": context.stack["package_source"], "facts": facts}
