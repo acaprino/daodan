@@ -413,8 +413,8 @@ Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 r
 an isolated `COREPACK_HOME` and the lockfile stays untouched.
 
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
-`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
-`44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
+`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn, check `@yarnpkg/parsers` (`3.1.0` in Mercury
+`1.27.6-daodan.36`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
 in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
 `tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
 test runner, run it with the new Node first on the `PATH`.
@@ -876,8 +876,16 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 
 ### CI evaluation & APT prerequisites
 
-- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`renovate.WORKFLOW_FOLDERS`), GitLab CI files
-  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py`
+**Example.** A repository extends a preset on an unavailable host. Its workflow still supplies the test command
+and a Yarn lock can still block a restore outside the project. Verify both operations independently when updating Mercury.
+
+- **Preparation.** The `mercury` tool unpacks pinned Node and the verified Mercury archive in Kiri.
+  Run `tests/test_mercury_readers.py` for the offline parser comparison and isolated failure cases.
+  The `mercury-ci-files` reader uses the snapshot for unsupported pipeline names and collects Compose calls
+  from npm test scripts. Rebuild the file criteria when changing those paths.
+
+- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`mercury_ci_files.WORKFLOW_FOLDERS`), GitLab CI files
+  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/mercury_ci.py`
   (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
   images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
   `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
@@ -895,9 +903,9 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   - The context `github` is also `gitea` on Gitea, `forgejo` and `forge` on Forgejo: the evaluator gets all the names.
   - An `include` entry that shares no key with the matrix is a job of its own on Forgejo, and joins every row on Gitea
     and GitHub. Daodan follows GitHub's rule.
-  - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `renovate._action` reads its path.
+  - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `mercury_ci._action` reads its path.
 - **Matrix in the interpreter's name:** `php${{ matrix.php }} vendor/bin/phpunit` is one suite when every row runs the
-  same one (`renovate._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
+  same one (`mercury_ci._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
   that run different suites declare only what stands before the expression (`shell.before_expression`), and no row's value reaches the plan: a variable that changes with the row is
   `computed`. A job that runs the same suite with no expression in its command prepares it first (`_literal_suites`).
 - **Poe the Poet task unwrapping (`premap/poe.py`):** CI commands invoking `poe`, `poethepoet`, `uv run poe`,
@@ -915,10 +923,10 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   `coverage run` commands (including inside `uv run`, `poetry run`, `pdm run` and `pipenv run`). Unresolved CI matrix
   expressions (such as `${{ matrix.env }}` on `locust`) keep `model_partial` and `computed` alternatives instead of
   fabricating an unconditional test binding.
-- **cargo-nextest (`premap/renovate.py`, `premap/nextest.py`):** `cargo nextest run` in a job is a suite with the words
+- **cargo-nextest (`premap/mercury_ci.py`, `premap/nextest.py`):** `cargo nextest run` in a job is a suite with the words
   the project wrote, so what the job installs before it, its services and its variables bind to it. `archive`, `list`,
   `show-config`, `self` and `run --no-run` run no test and are no suite. Those commands and the installation of nextest
-  are left out of every step (`renovate._without_nextest` writes `:` in their place): Daodan does not start nextest, and
+  are left out of every step (`mercury_ci._without_nextest` writes `:` in their place): Daodan does not start nextest, and
   `cargo install cargo-nextest` compiles it for minutes. A step with nothing else is no step.
 - **What stands before an APT install (Neovide).** `cargo --version` before the install held its packages back, as any
   other command does. A program asked for its version alone changes nothing (`system_packages.idle`).
@@ -976,12 +984,12 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 - **A job on another release or APT image (26 December 2026):** `runs-on: ubuntu-22.04`, `ubuntu-26.04`, a GitLab
   `image: debian:12` or a SourceHut `image: ubuntu/22.04` installs on Daodan's Ubuntu 24.04 image like any other job,
   and the step keeps its other commands.
-  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`renovate._apt_target`,
+  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`mercury_ci._apt_target`,
   `_install_step`), so a name the image lacks fails beside the job's image. The sentence «APT targets `<image>`»
   (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
   suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
-  - Daodan runs no action. One whose name says `setup` and a tool that Daodan prepares (`renovate.PREPARED`:
+  - Daodan runs no action. One whose name says `setup` and a tool that Daodan prepares (`mercury_ci.PREPARED`:
     `actions/setup-node`, `pnpm/action-setup`) gives no gap. Any other but the checkout gives `ci_step_not_run`. Until
     27 December 2026 the word `setup` was enough. Neovide's job installs Neovim with `rhysd/action-setup-vim`: three of
     its tests failed for the missing `nvim`, and no gap named that step
@@ -999,7 +1007,7 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
     old name, and `dpkg-query` alone called it missing. dpkg's dependency check accepts the provider. `libasound2` has
     two providers there, so APT refuses the old name and the step fails.
   - One name without a candidate makes APT install none of the step's names. The gap lists them all.
-  - A change to what the reader derives needs a new `CACHE_KEYS` entry in `renovate.py`. Without it a project already
+  - A change to what the reader derives needs a new `CACHE_KEYS` entry in `mercury_ci.py`. Without it a project already
     analysed keeps its old CI steps.
   - A name both releases have installs Ubuntu 24.04's version, not the job's: nothing compares the versions.
   - `alacritty` lost a Linux-passing suite declared only inside a Windows/macOS job (kept on purpose).

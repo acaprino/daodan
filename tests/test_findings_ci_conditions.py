@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import dynamic
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci
 
 WORKFLOW = ".github/workflows/tests.yml"
 PYTEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
@@ -49,7 +49,7 @@ def marks(evaluate, job: dict) -> tuple:
 
 
 def read(doc: dict, tests=()) -> tuple[dict, list[dict]]:
-    return renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+    return mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                lambda _: None, list(tests))
 
 
@@ -107,7 +107,7 @@ def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monk
     samples = records("ci-matrix.jsonl")
     assert len(samples) == 19 and len({s["case"] for s in samples}) == 14
     found = {(s["case"], " ".join(labels[s["case"], s["commit"]][index]["argv"])) for s in samples
-             for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
+             for index in matches(s, labels[s["case"], s["commit"]], evaluate, mercury_ci)}
     # The recorded results name a command by its position on the day of the run. A review of a reference moves it.
     recorded = {
         ("dokploy", "pnpm test"): 0,

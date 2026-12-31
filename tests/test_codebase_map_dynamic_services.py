@@ -37,7 +37,7 @@ from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
 from daodan.core.dynamic import app, runner  # noqa: E402
-from daodan.core.premap import compose, mercury_readers, renovate  # noqa: E402
+from daodan.core.premap import compose, mercury_ci_files, mercury_readers, mercury_ci  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
 from test_codebase_map_dynamic import BOX_LIB, gaps, static_store, step, write_project  # noqa: E402
@@ -103,30 +103,28 @@ WORKFLOW = "jobs:\n  test:\n    services:\n      postgres:\n        image: postg
 def test_declared_workflows_use_mercurys_yaml_library(tmp_path):
     """The workflow path selects the container's YAML reader even for reusable workflows without shell steps."""
     with context_of(tmp_path / "a", {"package.json": "{}\n", ".github/workflows/ci.yml": WORKFLOW}) as context:
-        extract, workflows = renovate.commands(context)
-    assert extract["argv"][0] == "renovate" and workflows["phase"] == "execute" and workflows["cwd"] == "."
-    assert workflows["tool"] == "renovate" and mercury_readers.YAML in workflows["argv"][-1]
+        [workflows] = mercury_ci.commands(context)
+    assert workflows["phase"] == "execute" and workflows["cwd"] == "."
+    assert workflows["tool"] == "mercury" and mercury_readers.YAML in workflows["argv"][-1]
     assert workflows["env"] == mercury_readers.ENV
     assert mercury_readers.YAML == '"$DAODAN_MERCURY/node_modules/yaml/bin.mjs"'
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/ci.txt": "on: push\n"}) as context:
         only_link = context.root / ".github/workflows/linked.yaml"
         only_link.symlink_to(context.root / "package.json")
-        assert [command["argv"][0] for command in renovate.commands(context)] == ["renovate"]
+        assert mercury_ci.commands(context) is None
     reusable = "on: push\njobs:\n  build:\n    uses: org/repo/.github/workflows/build.yml@v1\n"
     with context_of(tmp_path / "c", {"package.json": "{}\n", ".github/workflows/ci.yaml": reusable}) as context:
         with mock.patch.object(Path, "read_text", side_effect=AssertionError("workflow bytes read on host")):
-            assert [command["argv"][0] for command in renovate.commands(context)] == ["renovate", "sh"]
+            assert [command["argv"][0] for command in mercury_ci.commands(context)] == ["sh"]
     steps = "jobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n"  # its steps, its tests
     with context_of(tmp_path / "d", {"package.json": "{}\n", ".github/workflows/ci.yml": steps}) as context:
-        assert [command["argv"][0] for command in renovate.commands(context)] == ["renovate", "sh"]
+        assert [command["argv"][0] for command in mercury_ci.commands(context)] == ["sh"]
 
 
 def read_services(tmp_path, documents: str, stderr: str = "") -> dict:
     with context_of(tmp_path, {"package.json": "{}\n", ".github/workflows/ci.yml": WORKFLOW}) as context:
-        commands = renovate.commands(context)
-        report = {"repositories": {"local": {"packageFiles": {}}}}
-        return renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
-                                                  {"returncode": 0, "stdout": documents, "stderr": stderr}])
+        commands = mercury_ci.commands(context)
+        return mercury_ci.read(context, commands, [{"returncode": 0, "stdout": documents, "stderr": stderr}])
 
 
 def test_each_service_a_workflow_job_declares_is_a_fact_as_its_file_writes_it(tmp_path):
@@ -152,9 +150,9 @@ def test_each_service_a_workflow_job_declares_is_a_fact_as_its_file_writes_it(tm
 
 
 def test_a_workflow_the_yaml_library_cannot_read_is_a_gap_with_its_message(tmp_path):
-    said = ("file:///usr/local/lib/node_modules/renovate/node_modules/yaml/bin.mjs:10", "  } else if (error) throw error",
+    said = ("file:///daodan/state/tools/mercury/node_modules/yaml/bin.mjs:10", "  } else if (error) throw error",
             "YAMLParseError: Nested mappings are not allowed in compact mappings at line 3, column 9:", "",
-            "    at Composer.onError (/usr/local/lib/node_modules/renovate/node_modules/yaml/dist/compose/composer.js:70)",
+            "    at Composer.onError (/daodan/state/tools/mercury/node_modules/yaml/dist/compose/composer.js:70)",
             "Node.js v24.22.3")  # as the library prints it, each line after the file's name (`EACH`)
     out = read_services(tmp_path, ".github/workflows/ci.yml\nnull\n",
                         "".join(f".github/workflows/ci.yml: {line}\n" for line in said))
@@ -195,30 +193,30 @@ GITLAB_MAILER = {"name": "registry.example.com__team__mailer", "image": "registr
                  "wait": "ports"}
 
 
-def test_renovate_selects_the_gitlab_pipeline_by_filename(tmp_path):
+def test_mercury_selects_the_gitlab_pipeline_by_filename(tmp_path):
     """The container's YAML library decides which keys exist, including keys in flow mappings."""
     for case, text in (("a", "test:\n  services: [postgres]\n"), ("b", "include: ci/x.yml\n"),
                        ("c", "test: {script: [make]}\n"), ("d", "stages: [test]\n")):
         with context_of(tmp_path / case, {"package.json": "{}\n", ".gitlab-ci.yml": text}) as context, \
                 mock.patch.object(Path, "read_text", side_effect=AssertionError("pipeline bytes read on host")):
-            commands = renovate.commands(context)
-        assert [command["argv"][0] for command in commands] == ["renovate", "sh"], case
-        assert renovate.GITLAB in commands[1]["argv"][-1]
+            commands = mercury_ci.commands(context)
+        assert [command["argv"][0] for command in commands] == ["sh"], case
+        assert mercury_ci.GITLAB in commands[0]["argv"][-1]
 
 
 def test_unresolved_gitlab_runner_syntax_and_multiline_actions_expressions_stay_opaque():
-    variables, computed, _ = renovate._variables({"A": "${VALUE:-fallback}", "B": "$1", "C": "$$price"}, {})
+    variables, computed, _ = mercury_ci._variables({"A": "${VALUE:-fallback}", "B": "$1", "C": "$$price"}, {})
     assert variables == {"A": "${VALUE:-fallback}", "B": "$1", "C": "$price"}
     assert computed == ["A", "B"]
-    step = renovate._step_fact("ci", {"daodanUbuntu": True, "run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
+    step = mercury_ci._step_fact("ci", {"daodanUbuntu": True, "run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
     assert "CI expression" in step["cause"] and "KEY" not in step["cause"] and "run" not in step
-    missing = renovate._step_fact("ci", {"run": "echo missing"}, ".", {}, None)
-    assert missing["cause"] == renovate.UNRESOLVED and "run" not in missing
+    missing = mercury_ci._step_fact("ci", {"run": "echo missing"}, ".", {}, None)
+    assert missing["cause"] == mercury_ci.UNRESOLVED and "run" not in missing
 
 
 def test_a_malformed_service_registry_is_a_gap():
     doc = {"test": {"script": ["true"], "services": ["[registry/team/cache:1"]}}
-    services, gaps = renovate._gitlab(renovate.GITLAB, doc)
+    services, gaps = mercury_ci._gitlab(mercury_ci.GITLAB, doc)
     assert not services
     [gap] = gaps
     assert gap["kind"] == "model_partial" and "registry" in gap["detail"] and gap["remedy"]
@@ -226,7 +224,7 @@ def test_a_malformed_service_registry_is_a_gap():
 
 def test_a_service_image_the_ci_computes_is_a_gap_and_no_service():
     doc = {"test": {"script": ["true"], "services": ["$CI_REGISTRY_IMAGE/db:1"]}}
-    services, gaps = renovate._gitlab(renovate.GITLAB, doc)
+    services, gaps = mercury_ci._gitlab(mercury_ci.GITLAB, doc)
     assert not services
     [gap] = gaps
     assert gap["kind"] == "model_partial" and "$CI_REGISTRY_IMAGE" in gap["detail"] and gap["remedy"]
@@ -271,7 +269,7 @@ def test_a_gitlab_reference_is_the_section_it_names_and_one_not_in_the_file_is_a
     the reader resolves it. A list built from references is only a script's, so a `services:` one gives none, as
     GitLab rejects it; a path the file does not hold (in a file it includes, which Daodan does not read) is a gap
     naming the job, and nothing of that job is stated."""
-    assert "--visit" in renovate.EACH and "!reference" in mercury_readers.REFERENCE
+    assert "--visit" in mercury_ci.EACH and "!reference" in mercury_readers.REFERENCE
     tests = [{"root": ".", "runner": "jest", "declared_in": "package.json#scripts.test"},
              {"root": "frontend", "runner": "jest", "declared_in": "package.json#scripts.frontend:test"}]
     files = {"package.json": json.dumps({"scripts": {"test": "jest", "frontend:test": "cd frontend && jest",
@@ -310,19 +308,19 @@ def test_on_modal_mercury_s_yaml_library_with_the_reader_s_visitor_marks_each_gi
     app = modal.App.lookup("daodan-pipeline-sandboxes", create_if_missing=True)
     box = modal.Sandbox.create(image=modal.Image.from_registry("node:22-bookworm-slim"), app=app, timeout=600)
     try:
-        each = renovate.EACH.replace(mercury_readers.YAML, "/tmp/node_modules/yaml/bin.mjs")
+        each = mercury_ci.EACH.replace(mercury_readers.YAML, "/tmp/node_modules/yaml/bin.mjs")
         script = (f"cd /tmp && npm install --silent yaml@2.9.1 >/dev/null 2>&1 && mkdir -p /p && cd /p && "
-                  f"cat > {renovate.GITLAB} <<'EOF'\n{pipeline}EOF\n{each}")
+                  f"cat > {mercury_ci.GITLAB} <<'EOF'\n{pipeline}EOF\n{each}")
         run = box.exec("sh", "-c", script)
         stdout, stderr = run.stdout.read(), run.stderr.read()
         run.wait()
     finally:
         box.terminate()
     print(stdout, stderr[:400], flush=True)
-    assert run.returncode == 0 and stdout.splitlines()[0] == renovate.GITLAB, stderr
+    assert run.returncode == 0 and stdout.splitlines()[0] == mercury_ci.GITLAB, stderr
     doc = json.loads(stdout.splitlines()[1])
     assert doc["test"] == {"services": mark(".setup", "services"), "script": [mark(".setup", "script"), "npm test"]}
-    found, gaps = renovate._gitlab(renovate.GITLAB, renovate._referenced(doc, doc))
+    found, gaps = mercury_ci._gitlab(mercury_ci.GITLAB, mercury_ci._referenced(doc, doc))
     assert [service["image"] for service in found] == ["postgres:16"]
 
 
@@ -443,7 +441,7 @@ def test_a_step_that_starts_docker_compose_is_a_fact_with_where_it_runs_and_its_
     assert 'docker compose -f "$STACK" up -d' in gap["detail"]
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/t.yml": "run: docker compose up\n"}) \
             as context:
-        assert [command["argv"][0] for command in renovate.commands(context)] == ["renovate", "sh"]
+        assert [command["argv"][0] for command in mercury_ci.commands(context)] == ["sh"]
 
 
 MAKEFILE = """\
@@ -497,10 +495,7 @@ def test_an_npm_test_script_that_starts_docker_compose_is_a_fact_too(tmp_path):
     with context_of(tmp_path, {"web/package.json": package, ".github/workflows/ci.yml": WORKFLOW}) as context:
         context.stated = {"tests": [{"root": "web", "runner": "jest", "declared_in": "web/package.json#scripts.test"},
                                     {"root": "web", "runner": "npm", "declared_in": "web/package.json#scripts.e2e"}]}
-        commands = renovate.commands(context)
-        report = {"repositories": {"local": {"packageFiles": {}}}}
-        out = renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
-                                                {"returncode": 0, "stdout": "", "stderr": ""}])
+        out = mercury_ci_files.run(context)
     assert out["facts"]["compose"] == [{"declared_in": "web/package.json#scripts.pretest", "cwd": "web",
                                         "argv": ["docker", "compose", "up", "-d", "--wait", "db"]}]
     [gap] = out["gaps"]
@@ -621,11 +616,11 @@ def test_a_shell_script_a_step_or_a_test_script_runs_is_read_for_docker_compose_
              ".github/workflows/ci.yml": WORKFLOW}
     with context_of(tmp_path, files) as context:
         context.stated = {"tests": [{"root": "web", "runner": "jest", "declared_in": "web/package.json#scripts.test"}]}
-        commands = renovate.commands(context)
-        report = {"repositories": {"local": {"packageFiles": {}}}}
-        out = renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}, {
+        commands = mercury_ci.commands(context)
+        out = mercury_ci.read(context, commands, [{
             "returncode": 0, "stdout": f".github/workflows/ci.yml\n{json.dumps(workflow)}\n", "stderr": ""}])
-    assert out["facts"]["compose"] == [
+        scripts = mercury_ci_files.run(context)
+    assert out["facts"]["compose"] + scripts["facts"]["compose"] == [
         {"declared_in": "backend/scripts/ci.sh", "cwd": "backend", "argv": ["docker", "compose", "up", "-d", "--wait",
                                                                             "db"],
          "env": {"CI": "1"}, "job_env": {"CI": "1"}},
@@ -667,12 +662,10 @@ def read_steps(tmp_path, files: dict, tests: list[dict], workflows: dict) -> dic
     for a project of `files` whose `tests` entries the readers before it state."""
     with context_of(tmp_path, {**files, ".github/workflows/ci.yml": WORKFLOW}) as context:
         context.stated = {"tests": tests}
-        commands = renovate.commands(context)
-        report = {"repositories": {"local": {"packageFiles": {}}}}
+        commands = mercury_ci.commands(context)
         printed = "".join(f"{path}\n{json.dumps(ubuntu_fixture(doc) if 'jobs' in doc else doc)}\n"
                           for path, doc in workflows.items())
-        return renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
-                                                 {"returncode": 0, "stdout": printed, "stderr": ""}])
+        return mercury_ci.read(context, commands, [{"returncode": 0, "stdout": printed, "stderr": ""}])
 
 
 def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_github_runs_them(tmp_path):
@@ -733,7 +726,7 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
                                   "SHA": "$GITHUB_SHA"}, "computed": ["SHA"]}  # a value the shell computes
     assert facts["7"] == {"declared_in": path + "7", "tests": "package.json#scripts.test", "name": "Build", "cwd": ".",
                           "run": "npm run build", "env": {"TOKEN": "x", "MODE": "ci"}, "shell": "bash"}
-    for number, said in (("2", "actions/cache@v4"), ("3", renovate.UNRESOLVED),
+    for number, said in (("2", "actions/cache@v4"), ("3", mercury_ci.UNRESOLVED),
                          ("4", "CI expression"), ("5", "pwsh"), ("6", "docker compose exec")):
         assert said in facts[number]["cause"] and "run" not in facts[number], (number, facts[number])
     assert facts["3"]["name"] == "Seed"
@@ -746,7 +739,7 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
     "android-actions/setup-android@v3", "actions/setup-golang@v1", "carlosperate/setup-arm-none-eabi@v1",
     "Org/Setup_Python@v1", "pnpm/action-setup@v4", "https://code.forgejo.org/actions/setup-node@v4"])
 def test_the_setup_of_a_tool_daodan_prepares_is_no_step_of_the_job(uses):
-    assert renovate._step_fact("w#s", {"uses": uses}, ".", {}, None) is None
+    assert mercury_ci._step_fact("w#s", {"uses": uses}, ".", {}, None) is None
 
 
 @pytest.mark.parametrize("uses", [
@@ -759,7 +752,7 @@ def test_the_setup_of_a_tool_daodan_prepares_is_no_step_of_the_job(uses):
 def test_the_setup_of_a_tool_daodan_does_not_prepare_is_a_fact_with_its_cause(uses):
     """Before, any action with `setup` in its name was silent: Neovide's tests failed for the missing `nvim`, and no
     gap named the step that installs it."""
-    fact = renovate._step_fact("w#s", {"name": "Install", "uses": uses}, ".", {}, None)
+    fact = mercury_ci._step_fact("w#s", {"name": "Install", "uses": uses}, ".", {}, None)
     assert fact["name"] == "Install" and uses in fact["cause"] and "run" not in fact
 
 
@@ -1616,9 +1609,8 @@ def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project
     with context_of(tmp_path / "p", files) as context, mock.patch.object(subprocess, "run", refused), \
             mock.patch.object(subprocess, "Popen", refused), mock.patch.object(os, "system", refused):
         context.stated = {"tests": [{"root": ".", "runner": "jest", "declared_in": "package.json#scripts.test"}]}
-        commands = renovate.commands(context)
-        report = {"repositories": {"local": {"packageFiles": {}}}}
-        out = renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}, {
+        commands = mercury_ci.commands(context)
+        out = mercury_ci.read(context, commands, [{
             "returncode": 0, "stdout": f".github/workflows/ci.yml\n{json.dumps(workflow)}\n", "stderr": ""}])
         context.stated = {**context.stated, **out["facts"]}
         described = compose.commands(context)

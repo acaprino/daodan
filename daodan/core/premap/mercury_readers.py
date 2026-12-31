@@ -1,4 +1,7 @@
 """Mercury's offline CI and Yarn readers for Kiri. Keep the tools outside the project tree."""
+from urllib.parse import urlsplit
+
+from daodan.core.analysis_services import quoted
 from daodan.core.preparation import T
 
 HOME = f"{T}/mercury"
@@ -67,4 +70,31 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
 YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
               f'node {YARN_SCRIPT} "$DAODAN_MERCURY/node_modules/@yarnpkg/parsers"'
               ' "$@"')
-YARN_NAME = "daodan-yarn-locks"  # the `$0` of the command: what `read` tells its answer by
+YARN_NAME = "daodan-yarn-locks"  # shell $0, followed by the inventory paths in "$@"
+
+
+CANON = {"nodejs": "node", "golang": "go", "rustc": "rust", "cpython": "python", "jdk": "java", "jre": "java",
+         "temurin": "java", "openjdk": "java", "node.js": "node", "gradle-wrapper": "gradle",
+         "hashicorp/terraform": "terraform", "dotnet-sdk": "dotnet"}
+
+
+def _tool(name) -> str:
+    value = str(name or "").strip().lower()
+    return CANON.get(value, value)
+
+
+def _safe_include(value):
+    """Strip URL credentials and mask secret-shaped text in GitLab `include` items before persisting in gaps."""
+    if isinstance(value, str):
+        try:
+            parts = urlsplit(value)
+        except ValueError:
+            parts = None
+        if parts and parts.scheme and parts.netloc:
+            value = parts._replace(netloc=parts.netloc.rpartition("@")[2], query="", fragment="").geturl()
+        return quoted(value)
+    if isinstance(value, dict):
+        return {str(k): _safe_include(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_safe_include(v) for v in value]
+    return value

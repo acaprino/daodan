@@ -102,10 +102,17 @@ EVIDENCE = {
     "stack.json found": "UNIT",  # its technologies, through `technologies.json`, and its desktop toolkit imports
     "stack.json tools": "gap: it chooses the pre-map's readers, whose facts are FOUND and NODES",
     "stack.json gaps": _GAPS,
+    "stack.json manager_files": _NOT + "file candidates before extraction",
+    "stack.json toolchains": _PART + "UNIT through the pre-map's tools",
+    "stack.json packages": _PART + "UNIT through the pre-map's declared libraries",
+    "stack.json host_hints": _NOT + "host candidates used by the network policy",
+    "stack.json package_source": _MADE,
+    "stack.json node_lockfiles": _NOT + "lock selections used by dependency checks",
     **dict.fromkeys(("stack.json schema", "stack.json inputs_digest", "stack.json inventory_digest", "stack.json ran",
                      "stack.json checkers"), _MADE),
     # step 4, `premap`: the facets of `premap.IDENTITY`
     "premap.json excluded": _NOT + "the paths the snapshot leaves out",
+    "premap.json node_lockfiles": _NOT + "lock selections and origins without installation evidence",
     "premap.json node_installations": _NOT + "the installed Node trees, which a start reads in the container",
     "premap.json node_declarations": _NOT + "the Node dependencies the lockfiles hold",
     "premap.json units": "UNIT",  # through the module graph: kind, manifest, folder
@@ -582,16 +589,16 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     that runs no test the pre-map reads, which may test with a command no reader knows), each file not given whole by path
     and size and one with no verdict; all of it within `room` characters, the lines past it a count (`+N`). The same
     for every unit: no rule says which jobs serve which module, the model reads them. The files are those Renovate
-    reads (`renovate.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
+    reads (`mercury_ci_files.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
     jobs past the room and `unread` the files the snapshot cannot read, which gaps name."""
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci_files
 
     jobs = [job for job in record.get("ci_jobs") or () if isinstance(job, dict) and job.get("declared_in")]
     judged = {job["declared_in"].partition("#")[0] for job in jobs}
     blocks, lines, whole, left, unread, listed = [], [], [], [], [], {}
     room -= len("CI:\n +99999\n")  # the list's header, and the count of its lines past the room
     bounded = room >= 0  # else not even the count fits: the CI gives nothing, and every name is left
-    for rel in sorted({*judged, *filter(renovate.ci_file, files)}):
+    for rel in sorted({*judged, *filter(mercury_ci_files.ci_file, files)}):
         body = commands._safe(rel, text(rel))
         block = None if body is None else f"=== {rel} ===\n{commands._numbered(body)}"
         if block is not None and len(block) <= room:
@@ -880,9 +887,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         if "" in selected or has_system and (index.get("") or entries.get("") or loose or placed.get("")):
             modules[""] = SYSTEM_UNIT
         names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
-        from daodan.core.premap import renovate
+        from daodan.core.premap import mercury_ci_files
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
-        unread_ci = {rel: size for rel, size in sizes.items() if renovate.unread_ci_file(rel)}
+        unread_ci = {rel: size for rel, size in sizes.items() if mercury_ci_files.unread_ci_file(rel)}
         parsed_code = {rel for rel, hdr in store.iter_file_headers_only() if hdr.get("language") is not None}
         documents: dict[str, list[str]] = {}
         for rel in sorted(filter(_prose, project.files)):

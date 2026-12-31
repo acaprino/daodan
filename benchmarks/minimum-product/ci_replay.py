@@ -124,6 +124,7 @@ if __name__ == "__main__":
     parser.add_argument("--reader", type=Path, default=REPO)
     args = parser.parse_args()
     sys.path.insert(0, str(args.reader.resolve()))
-    from daodan.core.premap import renovate
-    for result in measure(args.sources, renovate):
+    from daodan.core import premap
+    reader = premap.mercury_ci if hasattr(premap, "mercury_ci") else premap.renovate  # older --reader checkout
+    for result in measure(args.sources, reader):
         print(json.dumps(result, sort_keys=True), flush=True)

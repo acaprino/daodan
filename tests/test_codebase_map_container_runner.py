@@ -222,7 +222,7 @@ def test_each_nested_app_with_its_own_lockfile_is_restored_beside_the_root_and_n
 
 
 def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path, no_download):
-    """The pre-map's `local_dependency_refused` gap of a `yarn.lock` entry outside the copy (`premap/renovate.py`),
+    """The pre-map's `local_dependency_refused` gap of a `yarn.lock` entry outside the copy (`premap/mercury_yarn.py`),
     given as `refused`, keeps that folder's restore out of the setup; the other folder still restores."""
     from daodan.core import preparation
     files = {"tsconfig.json": "{}\n"}
@@ -249,17 +249,16 @@ def test_the_pre_map_gives_a_runner_the_yarn_lock_refusals_of_the_sources_before
 
     def runner(commands, toolchains=(), refused=()):
         seen.append((commands[0]["tool"], [gap["file"] for gap in refused]))
-        if commands[0]["tool"] == "renovate":
+        if commands[0]["tool"] == "mercury":
             yarn = '{"ok/yarn.lock": {"descriptors": ["y@file:../../y"], "origins": []}}'
-            return [{"returncode": 0, "stdout": "{}" if i == 0 else yarn, "stderr": "", "root": "/work"}
-                    for i in range(len(commands))]
+            return [{"returncode": 0, "stdout": yarn, "stderr": "", "root": "/work"}]
         return [{"returncode": 1, "stdout": "", "stderr": "no", "root": "/work"} for _ in commands]
 
     _, manifest = manifest_of(tmp_path, {"ok/package.json": '{"name": "ok"}\n', "ok/yarn.lock": "# yarn lockfile v1\n",
                                          "tsconfig.json": "{}\n"})
     record = premap.write(manifest, runner=runner)
     assert [gap["file"] for gap in preparation.refusals(record)] == ["ok/yarn.lock"]
-    after = [files for tool, files in seen[[tool for tool, _ in seen].index("renovate") + 1:]]
+    after = [files for tool, files in seen[[tool for tool, _ in seen].index("mercury") + 1:]]
     assert after and all(files == ["ok/yarn.lock"] for files in after)
 
 
@@ -383,7 +382,9 @@ def test_every_model_source_of_the_premap_has_a_setup():
              "sbt": premap.sbt, "dotnet": premap.dotnet, "noir": entry_points.noir, "next": entry_points.nextjs,
              "react-router": entry_points.react_router, "nuxt": entry_points.nuxt, "sveltekit": entry_points.sveltekit, "angular": entry_points.angular, "astro": entry_points.astro}
     tools.update({source.NAME: source for source in premap.task_commands.SOURCES})
-    assert {s for s in (*premap.SOURCES, *entry_points.SOURCES) if hasattr(s, "commands")} == set(tools.values())
+    mercury = {premap.mercury_ci, premap.mercury_yarn}
+    assert "mercury" in container_runner.TOOLS
+    assert {s for s in (*premap.SOURCES, *entry_points.SOURCES) if hasattr(s, "commands")} == set(tools.values()) | mercury
     assert set(tools) <= set(container_runner.TOOLS)
 
 

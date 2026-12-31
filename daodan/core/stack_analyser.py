@@ -20,7 +20,7 @@ import threading
 from pathlib import Path
 
 from daodan.core import confinement
-from daodan.core.container import Gap
+from daodan.core.analysis_services import Gap
 
 VERSION = "1.27.6-daodan.36"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"

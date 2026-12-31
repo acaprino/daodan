@@ -1138,13 +1138,21 @@ JOB_ENV = "ci-job:"  # unbound CI settings are private, per-variable selections 
 
 
 def _step_order(item: dict) -> tuple:
-    where, sep, rest = item["declared_in"].rpartition(".steps.")
+    from daodan.core.preparation import system_packages
+    from daodan.core.premap.mercury_readers import GITLAB
+
+    # An offer has a content digest for selection. Its place in the workflow is the cited step.
+    site = system_packages.citation(item)
+    if site.startswith(GITLAB + "#"):
+        # The reader emits each job's joined shell lines in order. Preserve that order across jobs.
+        return GITLAB, 0, 0
+    where, sep, rest = site.rpartition(".steps.")
     if not sep:
-        where, sep, rest = item["declared_in"].rpartition("#tasks.")
+        where, sep, rest = site.rpartition("#tasks.")
     if not sep:
-        if item["declared_in"].endswith("#packages"):
-            return item["declared_in"].removesuffix("#packages"), -1, 0
-        return item["declared_in"], 0, 0
+        if site.endswith("#packages"):
+            return site.removesuffix("#packages"), -1, 0
+        return site, 0, 0
     first, _, second = rest.partition(".")
     return where, (int(first) if first.isdigit() else 0), (int(second) if second.isdigit() else 0)
 
@@ -1473,7 +1481,7 @@ def _pre_steps(at: CommandSlot) -> list[dict]:
         if item.get("test") or item.get("cause"):
             continue
         path, where = item["declared_in"], _folder_of(at, item)
-        # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`); the
+        # an offer of a job that installs the project of this folder is a start's (`mercury_ci._installs_project`); the
         # packages the folder's configure lacked are of every command of it (`system_packages.lacked`)
         needed = bool(item.get("needed"))
         ours = where == at.root and (not item.get("optional") or needed or kind == "starts" and bool(item.get("project")))

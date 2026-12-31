@@ -318,9 +318,9 @@ def test_node_sources_share_one_decode_per_manifest_and_inventory(tmp_path, monk
             workflow = {"jobs": {"tests": {"steps": [{"run": "npm test"}]}}}
             answers = [{"returncode": 0, "stdout": json.dumps(report)},
                        {"returncode": 0, "stdout": f".github/workflows/ci.yml\n{json.dumps(workflow)}\n", "stderr": ""}]
-            commands = [{}, {"argv": ["sh", "-c", premap.renovate.EACH]}]
-            ci = premap.renovate.read(context, commands, answers)
-            assert ci["facts"]["toolchains"] == [{"tool": "node", "version": ">=18", "declared_in": "package.json"}]
+            manifest_facts = premap.renovate.read(context, [], answers[:1])["facts"]
+            assert manifest_facts["toolchains"] == [{"tool": "node", "version": ">=18", "declared_in": "package.json"}]
+            ci = premap.mercury_ci.read(context, [], answers[1:])
             assert premap.npm.commands(context)
             [install] = premap.npm_installed.commands(context)
             assert json.loads(install["inputs"][premap.npm_installed.ROOTS]) == ["."]

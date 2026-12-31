@@ -37,10 +37,10 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 
 from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, quoted
 from daodan.core import preparation  # noqa: E402
-from daodan.core import node_preparation  # noqa: E402
+from daodan.core import node_preparation, stack_analyser  # noqa: E402
 from daodan.core.preparation import configure_packages, go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, clojure, cmake, compose, gradle, meson, nx, profiles, renovate, tsc  # noqa: E402
+from daodan.core.premap import ant, clojure, cmake, compose, gradle, mercury_readers, meson, nx, profiles, renovate, tsc  # noqa: E402
 
 OWN_FILES = (SCRIPTS, BUILD_SCRIPTS, SCRIPT_DIR / "preparation", preparation.libraries.DATA)  # where those files are
 
@@ -168,6 +168,9 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                                         f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/astro_templates.mjs \"$@\"' > {T}/bin/daodan-astro"
                                         f" && chmod 755 {T}/bin/daodan-astro"],
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
+    "mercury": {"files": [NODE, (stack_analyser.verified_archive, None, "mercury.tgz")],
+                "setup": [UNPACK["node"], f"mkdir -p {mercury_readers.HOME} && tar --no-same-owner -xzf "
+                                          f"{IN}/mercury.tgz -C {mercury_readers.HOME} --strip-components=1"]},
     # `named`: the hosts an answer names that its run did not reach (`reach`): a preset the project's config extends
     "renovate": {"files": [NODE], "setup": [UNPACK["node"], _npm("renovate@44.239.1")], "registries": True,
                  "named": renovate.asked},
@@ -256,16 +259,9 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
         lines.append(preparation.COREPACK_INSTALL)
     registries = preparation.NODE_REGISTRIES if managers - {None} else ()
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
-    mercury = any(c.get("env", {}).get("DAODAN_MERCURY") for c in commands)
-    if mercury:
-        from daodan.core.premap.mercury_readers import HOME
-        lines.append(f"mkdir -p {HOME} && tar --no-same-owner -xzf {IN}/mercury.tgz -C {HOME} --strip-components=1")
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
     files = [*([] if replaced else spec["files"]), *((JDK,) if bundled_jdk else ()), *chains["files"], *needs["files"]]
-    if mercury:
-        from daodan.core import stack_analyser
-        files.append((stack_analyser.verified_archive, None, "mercury.tgz"))
     return (first, files,
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"], *registries), chains["gaps"], tools)
 

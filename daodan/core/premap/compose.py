@@ -1,6 +1,6 @@
 """Source: Docker Compose's own reading of the compose files a CI step starts (`docker compose config`).
 
-Where the pre-map's `compose` facet names a step that runs `docker compose up` (`premap/renovate.py` reads it from
+Where the pre-map's `compose` facet names a step that runs `docker compose up` (`premap/mercury_ci.py` reads it from
 the workflows, and from the npm test scripts with `scripts`; `started` follows the shell scripts they run),
 `commands` describes one
 `docker-compose <the step's options> config --format json <its services>`

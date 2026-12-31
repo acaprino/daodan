@@ -14,7 +14,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core.pipeline import FindModules  # noqa: E402
 from daodan.core import premap  # noqa: E402
-from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
+from daodan.core.premap import cargo, go, mercury_ci, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.module_inventory import StaleSource  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -107,6 +107,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "documented-setup": "not_needed",
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "composer-scripts": "not_needed", "procfile": "not_needed", "devcontainer": "not_needed", "autotools": "not_needed",
+        "mercury-ci-files": "not_needed", "mercury-ci": "not_needed", "mercury-yarn": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed", "stack-analyser": "not_needed",
         "go": "not_needed", "cargo": "not_needed", "nextest": "not_needed",
@@ -1508,18 +1509,16 @@ def test_the_sdk_of_global_json_is_the_dotnet_toolchain(tmp_path):
     assert facts == {"toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}]}
 
 
-def test_the_bun_a_workflow_sets_up_is_the_bun_toolchain(tmp_path):
-    """full-stack-fastapi: Bun's version is only in its workflows, `oven-sh/setup-bun` with
-    `bun-version`, which Renovate's github-actions manager reports as the npm package `bun` (`uses-with`,
-    known-actions/npm.ts); the action itself is no toolchain."""
-    files = {"package.json": '{"name": "a", "scripts": {"test": "bun run --filter frontend test"}}\n'}
-    facts = _renovate(tmp_path, files, {"github-actions": [{"packageFile": ".github/workflows/playwright.yml", "deps": [
-        {"depName": "oven-sh/setup-bun", "currentValue": "v2.2.0", "depType": "action"},
-        {"depName": "bun", "packageName": "bun", "datasource": "npm", "currentValue": "1.3.12", "depType": "uses-with"},
-        {"depName": "@biomejs/biome", "packageName": "@biomejs/biome", "currentValue": "2.6.3",
-         "depType": "uses-with"}]}]})
-    assert facts["toolchains"] == [{"tool": "bun", "version": "1.3.12",
-                                    "declared_in": ".github/workflows/playwright.yml"}]
+def test_the_bun_a_workflow_sets_up_is_the_bun_toolchain():
+    """Only the tool input sets the Bun version. The action ref and a separate formatter are independent."""
+    rel = ".github/workflows/playwright.yml"
+    doc = {"jobs": {"tests": {"steps": [
+        {"uses": "oven-sh/setup-bun@v2.2.0", "with": {"bun-version": "1.3.12"}},
+        {"uses": "biomejs/setup-biome@v2", "with": {"version": "2.6.3"}}]}}}
+    facts, _ = mercury_ci._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
+                                     lambda _: None)
+    assert facts["toolchains"] == [{"tool": "bun", "version": "1.3.12", "root": ".",
+                                    "declared_in": rel + "#jobs.tests.steps.0"}]
 
 
 def test_a_constraint_no_file_writes_is_left_out_and_a_written_one_stays(tmp_path):
@@ -1614,7 +1613,7 @@ def test_a_ci_step_that_runs_a_jvm_or_dotnet_build_s_tests_is_a_tests_entry_of_t
     """`./gradlew test --info`, `mvn -B -Pci verify` and `dotnet test -c Release` in workflow steps: runners the JVM
     and .NET observers declare (`dynamic.jvm.RUNNERS`, the wrapper under its own name, its folder aside;
     `dynamic.dotnet.RUNNER`), so each is a `tests` entry of the CI in its step's folder with its words, by the
-    reader's one rule (`renovate._runners`, T3.B.27)."""
+    reader's one rule (`mercury_ci._runners`, T3.B.27)."""
     workflow = {"jobs": {
         "jvm": {"steps": [{"uses": "actions/checkout@v5"}, {"run": "./gradlew test --info"},
                           {"run": "mvn -B -Pci verify", "working-directory": "api"}]},
@@ -1626,14 +1625,12 @@ def test_a_ci_step_that_runs_a_jvm_or_dotnet_build_s_tests_is_a_tests_entry_of_t
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    report = {"repositories": {"local": {"packageFiles": {}}}}
     printed = f".github/workflows/ci.yml\n{json.dumps(workflow)}\n"
     with open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
         context.stated = {"tests": []}
-        facts = renovate.read(context, renovate.commands(context),
-                              [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
-                               {"returncode": 0, "stdout": printed, "stderr": ""}])["facts"]
+        facts = mercury_ci.read(context, mercury_ci.commands(context),
+                                [{"returncode": 0, "stdout": printed, "stderr": ""}])["facts"]
     path = ".github/workflows/ci.yml#jobs."
     assert facts["tests"] == [
         {"root": ".", "runner": "gradlew", "argv": ["./gradlew", "test", "--info"], "declared_in": path + "jvm.steps.1",
@@ -1642,7 +1639,7 @@ def test_a_ci_step_that_runs_a_jvm_or_dotnet_build_s_tests_is_a_tests_entry_of_t
          "source": "ci"},
         {"root": "tests/Shop.Tests", "runner": "dotnet test", "argv": ["dotnet", "test", "-c", "Release"],
          "declared_in": path + "dotnet.steps.0", "source": "ci"}]
-    assert {"gradle", "gradlew", "mvn", "mvnw", "dotnet test"} <= set(renovate._runners())
+    assert {"gradle", "gradlew", "mvn", "mvnw", "dotnet test"} <= set(mercury_ci._runners())
 
 
 def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_empty_answer(tmp_path):
@@ -2040,6 +2037,8 @@ def test_a_gradle_project_that_starts_a_window_is_on_the_desktop_surface():
 # A build tool with its entry whose source still runs on every project: step 4 has two owners for it.
 UNGATED = "it looks for its own manifests whatever step 3 found (04-find-modules.md, «Contract departures»)"
 STACK_INDEPENDENT_MODELS = {
+    "mercury-ci": "CI workflows can exist without any build tool",
+    "mercury-yarn": "check local dependencies before any restore",
     "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
     "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",

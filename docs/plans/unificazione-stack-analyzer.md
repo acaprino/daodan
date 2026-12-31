@@ -14,7 +14,7 @@ La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2
 | [Registro dei gestori](../../mercury/src/managers.json) | Tutti i 122 identificatori di Renovate 44.239.1 e le categorie. [Selettori interni](../../mercury/src/managerFiles.ts) per i 109 gestori con criteri predefiniti. I 13 che richiedono contesto o configurazione restano inattivi | Verificare per ogni famiglia le varianti di percorso e l'estrazione effettiva. Un gestore censito da solo non dà copertura |
 | [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 194 cartelle di codice dei lettori di Scalibr | Ad ogni aggiornamento esaminare anche librerie comuni, test e nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
 | [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Completare i lettori della fase 3, con misure indipendenti per ciascuno |
-| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | YAML, espressioni GitHub e parser Yarn dall'archivio verificato di Mercury. Nessuna ricerca dei parser nell'installazione di Renovate | Separare l'orchestrazione e l'interpretazione CI dal report esterno e verificare la preparazione in Kiri |
+| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Verificare la preparazione in Kiri e completare i cataloghi Node del lotto B |
 | [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo prima del ritiro del comando esterno |
 
 **Obiettivo.** Mercury legge una volta i file del progetto e descrive pacchetti, versioni richieste,
@@ -131,6 +131,13 @@ e [4](../architecture/steps/04-find-modules.md). Questo piano descrive il lavoro
 `api/`. Dopo la migrazione la persona vede lo stesso servizio, lo stesso prerequisito e la stessa directory.
 Una variabile calcolata che non si riesce a interpretare rimane segnalata sullo step interessato.
 
+**Implementato in Cloud il 31 dicembre 2026.** Il lotto A ha ora un lettore dedicato. Il registro dei file CI
+usa l’inventario dello snapshot per segnalare le pipeline non supportate, anche senza container. I riferimenti
+a un’azione e la versione dello strumento configurato nello step hanno siti distinti. I consumatori delle mappe
+precedenti riconoscono ancora le lacune CI storiche. Per il lotto B sono indipendenti le origini Yarn e i controlli
+sui percorsi locali prima del ripristino. Le [prove di isolamento](../../tests/test_mercury_readers.py) usano
+esempi sintetici e i parser inclusi nel pacchetto. Resta da provare il giro completo in Kiri.
+
 Procedere nell'ordine della tabella, una modifica verificabile per riga. Per ogni famiglia partire dai
 lettori interni esistenti, provare il parser ufficiale, poi una libreria mantenuta con licenza compatibile.
 Per sorgente e markup usare gli alberi sintattici. Documentare una lettura manuale solo dove le alternative
@@ -180,8 +187,8 @@ Daodan riconosce la tecnologia, legge normalmente il progetto e non richiede acc
 | Superficie | Operazione da completare |
 |---|---|
 | Esecuzione | Cancellare `premap/renovate.py`, registrazione in `SOURCES`, setup npm, comandi ausiliari, variabili, richieste di rete per preset, pin, percorsi e cache in `container_runner.py`. Aggiornare `pipeline_tree.py`, routing, stati e messaggi |
-| Chiamanti | Sostituire gli import e i confronti sul nome della fonte in `commands.py`, `delegated_tasks/{commands,module_commands}.py`, `container.py`, `entry_points/flow_entries.py`, `preparation/base.py`, `system_brief.py` e `security/coverage.py`. Usare i fatti CI comuni e il registro dei runner |
-| Dati operativi | Ritirati il vecchio elenco CI, il suo generatore e la configurazione del bot. Riunire la scansione aggiuntiva di `_other_ci` nel catalogo interno |
+| Chiamanti | Migrati i lettori CI in `commands.py`, `delegated_tasks/{commands,module_commands}.py`, `container.py`, `entry_points/flow_entries.py`, `preparation/base.py`, `system_brief.py` e `security/coverage.py`. Conservare la compatibilità con le mappe precedenti fino alla loro invalidazione |
+| Dati operativi | Ritirati il vecchio elenco CI, il suo generatore e la configurazione del bot. Eliminata la seconda visita del progetto per i file CI |
 | Prodotto e prove | Migrare test, fixture correnti e riproduzioni su input indipendenti. Verificare dipendenze dirette e transitive, contenuto dell'archivio e della wheel, immagini, documentazione operativa e schede degli strumenti. Conservare prove storiche isolate e il [riconoscimento nel progetto analizzato](../../mercury/src/rules/ci/renovate.ts) con il suo ID |
 
 ### Condizioni per eliminare l'ultima chiamata

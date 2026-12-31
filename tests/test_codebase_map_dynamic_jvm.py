@@ -494,7 +494,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual([(run["root"], run["tool"]) for run in both["runs"]], [("", "gradle"), ("", "maven")])
 
     def test_a_command_the_ci_declares_for_a_build_s_runner_runs_in_place_of_the_convention_in_its_slot(self):
-        """`./gradlew test --info` and `mvn -B verify` of CI steps (`renovate._ci_tests`, from `RUNNERS`): a build's
+        """`./gradlew test --info` and `mvn -B verify` of CI steps (`mercury_ci._ci_tests`, from `RUNNERS`): a build's
         wrapper and its program are one slot, so the CI's entry and the convention fill it, and the CI's is
         preselected (T3.B.27). A wrapper the folder does not have is not that build's."""
         ci = ".github/workflows/ci.yml#jobs.test.steps."

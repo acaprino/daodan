@@ -199,7 +199,10 @@ def tree(decl: dict) -> dict:
     row("s4", "p4", "composer-scripts", "premap/composer_scripts.py", "lettore", "host", "composer.json, con la grammatica JSON e di Bash", "Gli script utente, i test PHPUnit/Pest e gli avvii PHP, separati dagli hook di installazione.", all=True, declared="composer-scripts")
     row("s4", "p4", "procfile", "premap/procfile.py", "lettore", "host", "Procfile e Procfile.dev, con la grammatica di Bash", "L'avvio web e i processi dichiarati per Foreman, Honcho e Overmind.", all=True, declared="procfile")
     row("s4", "p4", "devcontainer", "premap/devcontainer.py", "lettore", "host", "devcontainer.json (JSON con commenti), con le grammatiche JavaScript e Bash", "I comandi del ciclo di vita di Dev Containers. Solo quelli che servono l'applicazione sono avvii.", all=True, declared="devcontainer")
-    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
+    row("s4", "p4", "mercury-ci-files", "premap/mercury_ci_files.py", "lettore", "host", "Mercury", "Segnala le pipeline non lette e gli avvii di Compose negli script di test.", all=True, declared="mercury-ci-files")
+    row("s4", "p4", "mercury-ci", "premap/mercury_ci.py", "comando", "container", "Mercury, YAML ed espressioni Actions", "Legge workflow, servizi, strumenti e passaggi di test.", all=True, declared="mercury-ci")
+    row("s4", "p4", "mercury-yarn", "premap/mercury_yarn.py", "comando", "container", "Mercury, parser Yarn", "Controlla le origini e i percorsi locali dei pacchetti in yarn.lock.", all=True, declared="mercury-yarn")
+    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti ancora supportati da Renovate.", all=True, declared="renovate")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
 
     # 5 chiamate (link_calls)
@@ -318,7 +321,10 @@ def tree(decl: dict) -> dict:
             "composer-scripts": "se c'è composer.json",
             "procfile": "se c'è Procfile o Procfile.dev",
             "devcontainer": "se c'è un devcontainer.json in uno dei percorsi della specifica",
-            "renovate": "sempre, se c'è il container", "next": "se un package.json dichiara next",
+            "mercury-ci-files": "sui file inventariati e sugli script di test",
+            "mercury-ci": "se trova workflow Actions, GitLab CI o SourceHut",
+            "mercury-yarn": "se trova yarn.lock vicino a package.json",
+            "renovate": "se ci sono altri file oltre alle pipeline lette da Mercury", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",

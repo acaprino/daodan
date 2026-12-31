@@ -29,7 +29,7 @@ from daodan.core import pipeline  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core import system_map  # noqa: E402
-from daodan.core.premap import renovate  # noqa: E402
+from daodan.core.premap import mercury_ci_files  # noqa: E402
 from daodan.core.premap.compose import COMPOSE_FILES, is_compose_file  # noqa: E402
 from daodan.core.run_store import _write_json_atomic
 from daodan.core.store_graph import source_stamp
@@ -56,7 +56,7 @@ PROJECT_FILES = {
     None: (*NAMED[None], "*.yml", "*.yaml"),  # `_yaml_runtime` opens each to see whether it is a Kubernetes object
     "docker": ("Dockerfile", "*.Dockerfile"), "docker-compose": COMPOSE_FILES, "terraform": "*.tf",
     **{technology: f"{folder}/" for technology, folder in zip(
-        ("github.actions", "forgejo.actions", "gitea.actions"), renovate.WORKFLOW_FOLDERS)},
+        ("github.actions", "forgejo.actions", "gitea.actions"), mercury_ci_files.WORKFLOW_FOLDERS)},
 }
 
 
@@ -64,7 +64,7 @@ def _runtime_name(rel):
     name = PurePosixPath(rel).name
     return (name == "Dockerfile" or name.endswith((".Dockerfile", ".tf")) or is_compose_file(name)
             or name in _NAMES
-            or renovate.in_workflows(rel))
+            or mercury_ci_files.in_workflows(rel))
 
 
 def _yaml_runtime(rel, lines):

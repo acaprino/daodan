@@ -240,12 +240,15 @@ local. The resolved package can be checked against the configured catalog before
 
 31 December 2026 · Daodan based on `f68e24fc4` · Mercury `1.27.6-daodan.36` · internal Node `22.23.4`, Linux x64.
 The following results cover static files and synthetic examples. Builds, real installations and Kiri remain unverified.
+The independent CI and Yarn readers were tested on changes based on `8be975ba0` on 31 December 2026.
+The Kiri setup specifies Node `24.22.3`. The offline checks used Node `22.23.4`.
 
 | Operation and upstream input | Result and boundary | Repeat |
 | --- | --- | --- |
 | Index Renovate 44.239.1 (AGPL-3.0-only) and compare OSV-Scalibr `49ec7913` (Apache-2.0) | 122 manager IDs, 109 automatic candidates, 13 inactive. Compare source hashes for 194 Scalibr filesystem directories. Recognition does not imply package extraction | [Pinned sources and offline review](../mercury/upstream/README.md) |
 | Select packages using pnpm v9 with `@pnpm/dependency-path` 1001.1.10 and YAML 2.9.1, Yarn Classic and Berry with `@yarnpkg/parsers` 3.1.0, text Bun with `jsonc-parser` 3.3.1 | Seven additional external name/version pairs in the five examples. Only pnpm has graph-based development reachability. Unsupported inputs include binary Bun locks and pnpm before v9 | [Fixture tests](../tests/test_mercury.py) and [OSV-Scanner 2.8.1 comparison](../benchmarks/dependency-check/lockfiles/README.md) |
-| Read CI with YAML 2.9.1 and `@actions/expressions` 0.3.62 | Mercury supplies both libraries and the Linux workflow evaluator. The separate Renovate 44.239.1 extraction command remains in the full model | [Expression cases](../tests/test_findings_ci_conditions.py) and [workflow cases](../tests/test_forgejo_gitea_actions.py) |
+| Read CI with YAML 2.9.1 and `@actions/expressions` 0.3.62 | Mercury reads workflows, refs and setup versions independently of Renovate 44.239.1. Composite action manifests outside workflows still use the remaining extraction command | [Expression cases](../tests/test_findings_ci_conditions.py) and [workflow cases](../tests/test_forgejo_gitea_actions.py) |
+| Check Yarn Classic and Berry origins and local paths with `@yarnpkg/parsers` 3.1.0 | Compare both lock formats with the stored synthetic replies. An out-of-tree dependency blocks that restore even when the external report fails. A selected version provides no installation evidence | [Offline parser and isolation tests](../tests/test_mercury_readers.py) |
 | Preserve the technology IDs that drive secret review | 1,388 rules for both `.35` and `.36`. The 543 synthetic probes give identical results in both versions, including 127 existing misses. Technology recognition alone cannot establish masking coverage | Run [stack_coverage.py](../benchmarks/secret-detection/stack_coverage.py) against both bundled archives with the same mask and review data |
 | Match locked npm coordinates at the security step | Existing npm ecosystem, PURL and version engine, existing local OSV npm feed and its terms. No new advisory source or adapter. Evidence includes the lock path, native key and available direct site, group, alias, origin and development scope. Private sources and patches stay outside public matching. No inferred install | [Source and graph tests](../tests/test_mercury.py) and [migration gates](plans/unificazione-stack-analyzer.md) |
 

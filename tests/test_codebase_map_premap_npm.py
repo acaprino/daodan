@@ -315,14 +315,14 @@ def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(
         "berry/package.json": "{}", "berry/yarn.lock": "__metadata:\n  version: 8\n",
     })
     def replay(queries):
-        assert any(q["argv"][3:4] == [premap.renovate.YARN_NAME] for q in queries)
+        assert any(q["argv"][3:4] == [premap.mercury_yarn.YARN_NAME] for q in queries)
         parsed = {"old/yarn.lock": None, "yarn.lock": {"descriptors": ["near@file:./near"], "origins": [
             ["p", "https://parsed.example"], ["https://user:token@files.example/q.tgz", "https://files.example"]]},
                   "berry/yarn.lock": {"berry": True, "descriptors": [], "origins": [["odd", "https://registry.yarnpkg.com"]]}}
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(parsed)
-                 if q["argv"][3:4] == [premap.renovate.YARN_NAME] else "{}"} for q in queries]
+                 if q["argv"][3:4] == [premap.mercury_yarn.YARN_NAME] else "{}"} for q in queries]
 
-    record = premap.write(manifest, sources=(premap.npm_lock, premap.renovate), runner=replay)
+    record = premap.write(manifest, sources=(premap.npm_lock, premap.mercury_yarn), runner=replay)
     [row] = [row for row in record["node_declarations"] if row["root"] == "."]
     assert row["registries"] == ["https://corp.example", "https://files.example", "https://parsed.example"]
     said, berry = record["package_origins"]  # a key that is a URL names no package

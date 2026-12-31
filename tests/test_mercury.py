@@ -105,9 +105,11 @@ def test_kiri_stages_mercury_for_auxiliary_parsers_only():
 
     for command in [mercury_readers.EACH, mercury_readers.YARN_LOCKS]:
         assert "command -v renovate" not in command
-        setup, files, *_ = container_runner.plan("renovate", [{"env": mercury_readers.ENV}])
+        setup, files, *_ = container_runner.plan("mercury", [{"env": mercury_readers.ENV}])
         assert (stack_analyser.verified_archive, None, "mercury.tgz") in files
         assert "mercury.tgz" in setup["argv"][-1]
+        assert "npm install" not in setup["argv"][-1] and "renovate" not in setup["argv"][-1]
+        assert "registries" not in container_runner.TOOLS["mercury"]
         assert "expressions.tgz" not in setup["argv"][-1]
     _, files, *_ = container_runner.plan("renovate", [{"env": {}}])
     assert not any(name == "mercury.tgz" for _, _, name in files)

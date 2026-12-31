@@ -9,7 +9,7 @@ import pytest
 
 from daodan.core import dynamic
 from daodan.core.dynamic import rust as rust_observer
-from daodan.core.premap import command_nodes, poe, python_tests, renovate
+from daodan.core.premap import command_nodes, poe, python_tests, mercury_ci
 from daodan.core.preparation import python as python_prep
 from daodan.security.coverage import coverage_gaps
 
@@ -35,7 +35,7 @@ def _make_reader(files: dict[str, str]):
 
 def _workflows(files: dict[str, str], *documents: tuple[str, dict], tests=()) -> tuple[dict, list[dict]]:
     stdout = "".join(f"{rel}\n{json.dumps(doc)}\n" for rel, doc in documents)
-    return renovate._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, _make_reader(files), list(tests))
+    return mercury_ci._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, _make_reader(files), list(tests))
 
 
 def test_command_nodes_reads_poe_tasks_from_pyproject_and_standalone_files_without_executing_host_code() -> None:
@@ -343,12 +343,12 @@ def test_sourcehut_ubuntu_lts_binds_apt_packages_neutralizes_leading_cd_and_keep
     }
     _, amb_gaps = _workflows({}, (".builds/multi.yml", ambiguous), tests=[suite])
     assert len(amb_gaps) == 1 and amb_gaps[0]["kind"] == "model_partial"
-    tagged = [{**amb_gaps[0], "source": f"{renovate.NAME}@{renovate.VERSION}"}]
+    tagged = [{**amb_gaps[0], "source": f"{mercury_ci.NAME}@{mercury_ci.VERSION}"}]
     assert list(coverage_gaps({}, {"gaps": tagged})) == []
 
-    # `renovate.commands` selects Mercury’s YAML reader when only `.builds/*.yml` exists.
+    # `mercury_ci.commands` selects Mercury’s YAML reader when only `.builds/*.yml` exists.
     (tmp_path / ".builds").mkdir()
     (tmp_path / ".builds" / "linux.yml").write_text("image: ubuntu/lts\n", encoding="utf-8")
-    cmds = renovate.commands(SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=[], headers={})))
-    assert cmds is not None and len(cmds) == 2
-    assert cmds[1]["env"] == renovate.MERCURY_ENV
+    cmds = mercury_ci.commands(SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=[], headers={})))
+    assert cmds is not None and len(cmds) == 1
+    assert cmds[0]["env"] == mercury_ci.ENV

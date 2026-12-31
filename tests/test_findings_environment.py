@@ -18,7 +18,7 @@ from daodan.core import container, dynamic, preparation
 from daodan.core.dynamic import module_runtime
 from daodan.core.dynamic import python as observer
 from daodan.core.dynamic import recipe
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci
 from daodan.core.preparation.python import install_steps
 
 WORKFLOW = ".github/workflows/tests.yml"
@@ -29,7 +29,7 @@ def workflow(*steps, tests=(PYTEST,), rel: str = WORKFLOW) -> tuple[dict, list[d
     """The record of one resolved Ubuntu job `check` with `steps` (a `run` text, or a step), and the reader's gaps."""
     doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
         {"daodanUbuntu": True, **(step if isinstance(step, dict) else {"run": step})} for step in steps]}}}
-    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
                                       lambda _: None, list(tests))
     return {"tests": list(tests), **facts}, gaps
 
@@ -211,7 +211,7 @@ def test_a_variable_exported_by_a_gitlab_before_script_reaches_the_tests_or_is_t
     `pytest`. Correct: the tests get `KEEP`, or a gap names it."""
     doc = {"default": {"before_script": ["apt-get update", "apt install -y ffmpeg", "export KEEP=yes"]},
            "unit": {"script": ["pytest"]}}
-    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
                                        "stderr": ""}, lambda _: None, [PYTEST])
     plan = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
     assert "KEEP" in plan["env"] or "KEEP" in json.dumps(gaps + plan["gaps"]), {"plan": plan, "gaps": gaps}

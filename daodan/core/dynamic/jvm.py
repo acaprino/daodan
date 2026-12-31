@@ -100,7 +100,7 @@ OPTIONS = {"gradle": ["--no-daemon", "--offline", "--continue", "--console=plain
            "sbt": ["-batch", "-no-colors", "-Dsbt.server.forcestart=false", "-Dsbt.supershell=false"]}
 GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
-# The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
+# The programs that run a build's tests, read by the CI's reader (`premap.mercury_ci._runners`): each tool's, and
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
 from daodan.core.test_runners import ANT_RUNNER as ANT, JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS, SBT_RUNNER as SBT
 RUNNERS = (*JVM_RUNNERS, ANT, SBT)  # Ant and sbt builds run via their pre-map / declared `tests` entry

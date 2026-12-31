@@ -318,7 +318,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
     declares it; files shared by those units keep their first physical owner."""
     from daodan.core import modules
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci_files
     names = _units(graph)
     manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
 
@@ -332,7 +332,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     languages = {language for _unit, language in gui}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if include_source or header.get("language") is None or renovate.unread_ci_file(rel)
+             if include_source or header.get("language") is None or mercury_ci_files.unread_ci_file(rel)
              or (header["language"] in languages and (owner(rel), header["language"]) in gui)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes},
              **{rel: _mark_outside(inventory.root, rel, size) for rel, size in outside.items()}}

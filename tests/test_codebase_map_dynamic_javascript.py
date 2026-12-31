@@ -248,7 +248,7 @@ def test_bun_test_preserves_package_scripts_and_confirmed_commands():
 
 
 def test_a_runner_a_ci_step_starts_itself_is_a_gap_and_does_not_run():
-    """`vitest run` written in a CI step (`renovate._ci_tests`) is no package script: the observer runs those."""
+    """`vitest run` written in a CI step (`mercury_ci._ci_tests`) is no package script: the observer runs those."""
     ci = {"root": "v", "runner": "vitest", "argv": ["vitest", "run"], "source": "ci",
           "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1"}
     planned = observer.plan(record([ci, entry(".", "jest")], units=(".", "v")), [], None)

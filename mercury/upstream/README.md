@@ -47,6 +47,11 @@ reader stays available until the candidate accounts for both formats or reports 
 5. Follow the [packaged CLI procedure](../CONTRIBUTING.md) and record reviewed revisions, accepted changes,
    outstanding differences, affected fixtures and the rollback set in the [support register](../../docs/upstream-gaps.md#version-support).
    Update the source pins, fingerprints, runtime and tests together. Never start a project on the host.
+6. For changes to Actions, GitLab, SourceHut or Yarn, check the [workflow reader](../../daodan/core/premap/mercury_ci.py),
+   [pipeline paths](../../daodan/core/premap/mercury_ci_files.py), [Yarn reader](../../daodan/core/premap/mercury_yarn.py)
+   and [bundled commands](../../daodan/core/premap/mercury_readers.py). Compare their output on the synthetic
+   [parser and failure cases](../../tests/test_mercury_readers.py). Keep cache revisions in sync with changes to facts.
+   Report an offline comparison and a Kiri run separately.
 
 Only the manager identifiers, their categories and whether they have default file patterns come from
 the Renovate distribution. The other fields in the baseline are digests used during maintenance.

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import dynamic, entry_points, mcp_service, modules, pipeline, premap  # noqa: E402
 from daodan.core.delegated_tasks import commands, module_commands  # noqa: E402
-from daodan.core.premap import renovate  # noqa: E402
+from daodan.core.premap import mercury_ci, mercury_ci_files  # noqa: E402
 from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 from test_boxes import PACKAGE  # noqa: E402
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
@@ -53,16 +53,16 @@ def test_each_ci_job_has_daodan_s_verdict_on_it_and_on_its_steps():
                     "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False}]},
                     "reuse": {"uses": "./.github/workflows/other.yml", "daodanUbuntu": None}}}
     jobs = [*JOBS[:1], *JOBS[1:]]
-    assert renovate._ci_jobs(WORKFLOW, doc) == [
+    assert mercury_ci._ci_jobs(WORKFLOW, doc) == [
         {**jobs[0], "steps": [True, None]}, jobs[1], {"declared_in": f"{WORKFLOW}#jobs.reuse", "ubuntu": None}]
-    facts, _gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+    facts, _gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                        lambda _: None)
     assert [job["declared_in"] for job in facts["ci_jobs"]] == [f"{WORKFLOW}#jobs.{one}" for one in doc["jobs"]]
     gitlab = {"stages": ["test"], "unit": {"script": ["pytest"]}, "nightly": {"script": ["make"], "rules": [{"if": "$X"}]},
               ".template": {"script": ["x"]}, "notes": {"image": "alpine"}}
-    assert renovate._gitlab_ci_jobs(".gitlab-ci.yml", gitlab) == [
+    assert mercury_ci._gitlab_ci_jobs(".gitlab-ci.yml", gitlab) == [
         {"declared_in": ".gitlab-ci.yml#unit", "ubuntu": True}, {"declared_in": ".gitlab-ci.yml#nightly", "ubuntu": None}]
-    assert [renovate.ci_file(rel) for rel in (WORKFLOW, ".github/workflows/a.yaml", ".gitlab-ci.yml",
+    assert [mercury_ci_files.ci_file(rel) for rel in (WORKFLOW, ".github/workflows/a.yaml", ".gitlab-ci.yml",
                                               ".github/workflows/x/a.yml", ".github/ci.yml", "ci.yml")] == [
         True, True, True, False, False, False]
 
@@ -76,14 +76,14 @@ def test_a_job_daodan_runs_with_no_test_it_reads_is_marked_and_the_planner_says_
         "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False, "run": "cargo llvm-cov --workspace"}]},
         "guarded": {"daodanUbuntu": None, "if": "x", "steps": [{"daodanUbuntu": None, "run": "cargo llvm-cov --workspace"}]},
         "actions": {"daodanUbuntu": True, "steps": [{**step, "uses": "actions/deploy@v1"}]}}}
-    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                       lambda _: None)
     assert {job["declared_in"].rpartition(".")[2]: job.get("tests") for job in facts["ci_jobs"]} == {
         "llvm": False, "unit": None, "mac": None, "guarded": None, "actions": None}
     assert [test["runner"] for test in facts["tests"]] == ["pytest"] and gaps == []  # a fact of the job, no gap
     gitlab = {"llvm": {"script": ["cargo llvm-cov --workspace"]}, "unit": {"script": ["pytest"]},
               "nightly": {"script": ["cargo llvm-cov --workspace"], "rules": [{"if": "$X"}]}}
-    facts, _ = renovate._workflows(
+    facts, _ = mercury_ci._workflows(
         {"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(gitlab)}\n", "stderr": ""}, lambda _: None)
     assert [job.get("tests") for job in facts["ci_jobs"]] == [False, None, None]
     jobs = [{**JOBS[0], "tests": False}, JOBS[1]]
@@ -113,7 +113,7 @@ def test_django_test_and_targeted_cargo_test_ci_commands_are_read_without_multip
         {**step, "run": "sudo apt-get update -qq && sudo apt-get install -y libcurl4-openssl-dev"},
         {**step, "run": "coverage run --source=hc manage.py test"},
     ]}, "matrix": {"daodanUbuntu": True, "steps": [{**step, "run": "python manage.py test"}]}}}
-    django_facts, django_gaps = renovate._workflows(
+    django_facts, django_gaps = mercury_ci._workflows(
         {"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(django_doc)}\n", "stderr": ""}, lambda _: None)
     assert django_gaps == []
     assert [(t["runner"], t["argv"]) for t in django_facts["tests"]] == [
@@ -131,7 +131,7 @@ def test_django_test_and_targeted_cargo_test_ci_commands_are_read_without_multip
         {"daodanUbuntu": None, "run": "cargo test -p alacritty_terminal --no-default-features"},
     ]}}}
     cargo_out = f"{release_wf}\n{json.dumps(release_doc)}\n{WORKFLOW}\n{json.dumps(ci_doc)}\n"
-    cargo_facts, _ = renovate._workflows({"returncode": 0, "stdout": cargo_out, "stderr": ""}, lambda _: None)
+    cargo_facts, _ = mercury_ci._workflows({"returncode": 0, "stdout": cargo_out, "stderr": ""}, lambda _: None)
     assert [t["argv"] for t in cargo_facts["tests"]] == [
         ["cargo", "test", "--release"],
         ["cargo", "test", "-p", "alacritty_terminal", "--no-default-features"],

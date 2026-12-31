@@ -14,11 +14,10 @@ import pytest
 
 from daodan.core import container, dynamic, preparation, premap, review_roster, snapshot, system_brief
 from daodan.core.entry_points import flow_entries
-from daodan.core.premap import mercury_readers, renovate
+from daodan.core.premap import mercury_ci_files, mercury_readers, mercury_ci
 from daodan.core.snapshot_store import open_snapshot
 
 FORGEJO, GITEA = ".forgejo/workflows/test-php.yml", ".gitea/workflows/ci.yaml"
-REPORT = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
 DATABASE_URL = "mysql://bookstack-test:bookstack-test@localhost/bookstack-test"
 SUITE = {"root": ".", "runner": "phpunit", "argv": ["phpunit"], "declared_in": "composer.json#scripts.test"}
 
@@ -134,12 +133,12 @@ def answer(tools: dict, project: Path) -> dict:
 
 
 def read(tools: dict, project: Path, tests=()) -> tuple[dict, list[dict]]:
-    """The facts and gaps the pre-map keeps of the checkout: Renovate's own report empty, its CI command run."""
+    """The facts and gaps the pre-map keeps of the checkout: run only the Mercury command."""
     with context(project) as ctx:
         ctx.stated = {"tests": list(tests)}
-        commands = renovate.commands(ctx)
-        assert [command["argv"] for command in commands][1:] == [["sh", "-c", renovate.EACH]]
-        out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": REPORT, "stderr": ""}, answer(tools, project)])
+        commands = mercury_ci.commands(ctx)
+        assert [command["argv"] for command in commands] == [["sh", "-c", mercury_ci.EACH]]
+        out = mercury_ci.read(ctx, commands, [answer(tools, project)])
     return out["facts"], out.get("gaps", [])
 
 
@@ -166,7 +165,8 @@ def test_a_bookstack_like_forgejo_workflow_declares_its_suite_and_says_why_no_st
     assert [step for step in facts["ci_steps"] if "run" in step and not step.get("optional")] == []
     [cause] = {step["cause"] for step in facts["ci_steps"] if step.get("tests") and "cause" in step}
     assert "docker.io/setupphp/node:noble" in cause
-    assert [(package["name"], package.get("optional")) for package in facts["packages"]] == [("libpng-dev", True)]
+    assert [(package["name"], package.get("optional")) for package in facts["packages"]] == [
+        ("libpng-dev", True), ("https://code.forgejo.org/actions/checkout", None), ("shivammathur/setup-php", None)]
     assert dynamic.ci_steps(facts, facts["tests"])["steps"] == []
 
 
@@ -181,7 +181,8 @@ def test_a_matrix_of_interpreters_binds_the_step_to_the_stated_composer_suite(to
     [mysql] = facts["services"]
     assert (mysql["name"], mysql["image"], mysql["host"], mysql["ports"], mysql["declared_in"]) == (
         "mysql", "mysql:8.4", "localhost", ["3306:3306"], f"{FORGEJO}#jobs.build.services.mysql")
-    assert [package["name"] for package in facts["packages"] if not package.get("optional")] == ["libpng-dev"]
+    assert [package["name"] for package in facts["packages"] if not package.get("optional")] == [
+        "libpng-dev", "https://code.forgejo.org/actions/checkout"]
     [step] = [step for step in facts["ci_steps"] if step.get("test")]
     assert (step["declared_in"], step["tests"]) == (f"{FORGEJO}#jobs.build.steps.4", SUITE["declared_in"])
     assert step["env"] == {"TEST_DATABASE_URL": DATABASE_URL} and "computed" not in step
@@ -330,7 +331,7 @@ def test_a_variable_that_changes_with_the_row_is_the_ci_s_to_decide(tools, tmp_p
     doc = {"on": "push", "jobs": {"t": job_of("make seed", run, **matrix)}}
     facts, _ = read(tools, write(tmp_path / "shop", {GITEA: json.dumps(doc)}))
     [step] = [step for step in facts["ci_steps"] if step.get("test")]
-    assert step["computed"] == ["DB"] and step["env"] == {"DB": renovate.MATRIX}
+    assert step["computed"] == ["DB"] and step["env"] == {"DB": mercury_ci.MATRIX}
     assert [one["run"] for one in facts["ci_steps"] if "run" in one] == ["make seed"]
     assert "tests" not in facts["ci_jobs"][0], "the job runs a suite Daodan reads"
 
@@ -387,8 +388,8 @@ def test_the_project_s_yaml_cannot_write_the_evaluator_s_marks(tools, tmp_path):
 
 @pytest.mark.parametrize("rel", [FORGEJO, GITEA, ".forgejo/workflows/release.yaml", ".gitea/workflows/ci.yml"])
 def test_a_workflow_in_its_folder_is_read_and_never_reported_unread(rel):
-    assert renovate.ci_file(rel) and renovate.is_workflow(rel)
-    assert not renovate.unread_ci_file(rel) and renovate.matching_ci_managers(rel) == []
+    assert mercury_ci_files.ci_file(rel) and mercury_ci_files.is_workflow(rel)
+    assert not mercury_ci_files.unread_ci_file(rel) and mercury_ci_files.matching_ci_managers(rel) == []
 
 
 @pytest.mark.parametrize("rel,unread", [
@@ -401,14 +402,17 @@ def test_a_workflow_in_its_folder_is_read_and_never_reported_unread(rel):
 def test_actions_templates_and_nested_folders_are_not_workflows(rel, unread):
     """A folder in a service of the repository is reported as unread, like GitHub's. So is a subfolder of the root one,
     whose workflows Forgejo and Gitea run (`ListEntriesRecursiveFast`) and Daodan does not read."""
-    assert not renovate.ci_file(rel) and renovate.unread_ci_file(rel) is unread
+    assert not mercury_ci_files.ci_file(rel) and mercury_ci_files.unread_ci_file(rel) is unread
 
 
 def test_an_unread_ci_is_still_reported_once_beside_the_workflows_read(tools, tmp_path):
     files = {FORGEJO: BOOKSTACK, GITEA: GITEA_CI, ".woodpecker.yml": "steps: []\n", "Jenkinsfile": "pipeline {}\n",
              "services/api/.forgejo/workflows/ci.yml": GITEA_CI, ".gitea/ISSUE_TEMPLATE/bug.yml": "name: Bug\n",
              ".forgejo/actions/my-action/action.yml": "runs:\n  using: composite\n  steps: []\n"}
-    _, gaps = read(tools, write(tmp_path / "shop", files))
+    project = write(tmp_path / "shop", files)
+    _, gaps = read(tools, project)
+    with context(project) as ctx:
+        gaps.extend(mercury_ci_files.run(ctx)["gaps"])
     assert sorted(gap["path"] for gap in gaps if gap["kind"] == "ci_not_read") == [
         ".woodpecker.yml", "Jenkinsfile", "services/api/.forgejo/workflows/ci.yml"]
 
@@ -426,7 +430,7 @@ def test_no_workflow_is_read_through_a_link(tools, tmp_path, link):
     said = answer(tools, project)
     assert (said["returncode"], said["stdout"]) == (0, "")
     with context(project) as ctx:
-        assert len(renovate.commands(ctx)) == 1  # Renovate's own, without the workflow reader
+        assert mercury_ci.commands(ctx) is None
 
 
 def test_a_workflow_yaml_does_not_parse_is_a_gap_and_the_others_are_read(tools, tmp_path):
@@ -439,13 +443,12 @@ def test_a_workflow_yaml_does_not_parse_is_a_gap_and_the_others_are_read(tools, 
 
 def test_a_reader_that_fails_has_its_gap_on_the_folder_of_the_workflows(tmp_path):
     with context(write(tmp_path / "shop", {GITEA: GITEA_CI})) as ctx:
-        commands = renovate.commands(ctx)
-        assert commands[1]["env"] == mercury_readers.ENV
-        out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": REPORT, "stderr": ""},
-                                            {"returncode": 1, "stdout": "", "stderr": "node: not found"}])
+        commands = mercury_ci.commands(ctx)
+        assert commands[0]["env"] == mercury_readers.ENV
+        out = mercury_ci.read(ctx, commands, [{"returncode": 1, "stdout": "", "stderr": "node: not found"}])
     [gap] = [gap for gap in out["gaps"] if gap["kind"] == "model_failed"]
     assert gap["path"] == ".gitea/workflows"
-    gap = {**gap, "source": premap.label(renovate)}
+    gap = {**gap, "source": premap.label(mercury_ci)}
     assert gap in flow_entries.from_premap({"declared_entries": [], "gaps": [gap]}, None)[1]
 
 
@@ -470,17 +473,13 @@ def test_no_command_of_a_workflow_runs_while_daodan_reads_it(tools, tmp_path):
 
 # ------------------------------------------------------------------------------------- the rest that names a workflow
 
-def test_an_action_s_address_on_github_is_its_short_name_in_the_inventory(tmp_path):
-    """Stack Analyzer states `o/r` and Renovate the address: one package. Another host stays in the name."""
+def test_an_action_s_address_on_github_is_its_short_name_in_the_inventory(tmp_path, tools):
+    """Mercury canonicalizes GitHub URLs. Another host stays in the name."""
     names = ["https://github.com/shivammathur/setup-php", "https://code.forgejo.org/actions/checkout",
              "https://bot:s3cret@git.example.org/o/r"]
-    report = {"repositories": {"local": {"packageFiles": {"github-actions": [{"packageFile": FORGEJO, "deps": [
-        {"depName": name, "packageName": "/".join(name.split("/")[3:]), "depType": "action", "currentValue": "v2"}
-        for name in names]}]}}}}
-    with context(write(tmp_path / "shop", {"README.md": "# Shop\n"})) as ctx:
-        commands = renovate.commands(ctx)
-        out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
-    assert [entry["name"] for entry in out["facts"]["packages"]] == [
+    doc = {"on": "push", "jobs": {"build": {"steps": [{"uses": name + "@v2"} for name in names]}}}
+    facts, _ = read(tools, write(tmp_path / "shop", {FORGEJO: json.dumps(doc)}))
+    assert [entry["name"] for entry in facts["packages"]] == [
         "shivammathur/setup-php", names[1], "https://git.example.org/o/r"]
 
 
@@ -490,13 +489,13 @@ def test_an_action_named_by_its_address_is_the_action_of_its_repository():
                          ("https://github.com/o/r/sub/path@v1", "o/r/sub/path"), ("actions/checkout@v4", "actions/checkout"),
                          ("./.forgejo/actions/x", "./.forgejo/actions/x"), ("docker://alpine:3", "docker://alpine:3"),
                          ("https://[bad/x@v1", "https://[bad/x")):
-        assert renovate._action(uses) == action, uses
-    step = renovate._step_fact("w#s", {"uses": "https://bot:s3cret@git.example.org/o/r@v1"}, ".", {}, None)
+        assert mercury_ci._action(uses) == action, uses
+    step = mercury_ci._step_fact("w#s", {"uses": "https://bot:s3cret@git.example.org/o/r@v1"}, ".", {}, None)
     assert "s3cret" not in step["cause"] and "git.example.org/o/r" in step["cause"]
-    assert renovate._step_fact("w#s", {"uses": "https://code.forgejo.org/actions/checkout@v6"}, ".", {}, None) is None
+    assert mercury_ci._step_fact("w#s", {"uses": "https://code.forgejo.org/actions/checkout@v6"}, ".", {}, None) is None
 
 
-@pytest.mark.parametrize("folder", renovate.WORKFLOW_FOLDERS)
+@pytest.mark.parametrize("folder", mercury_ci.WORKFLOW_FOLDERS)
 def test_the_steps_the_toolchains_and_the_reviews_treat_the_three_folders_alike(folder):
     place = f"{folder}/ci.yml#jobs.t.steps.0"
     script = container.steps_script([{"declared_in": place, "run": "true", "cwd": "."}], 60, "t")

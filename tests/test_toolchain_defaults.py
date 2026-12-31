@@ -537,27 +537,18 @@ def test_pinned_gradle_wrapper_keeps_bundled_temurin_17_instead_of_java_latest()
 
 def test_ci_expression_toolchains_and_docker_variant_tags_are_filtered_cleanly(tmp_path):
     import json
-    from types import SimpleNamespace
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci
     from daodan.core.preparation import base
 
-    # Renovate github-actions uses-with must not emit unexpanded `${{ ... }}` expressions into toolchains.
-    report = {"repositories": {"local": {"packageFiles": {"github-actions": [
-        {"packageFile": ".github/workflows/tests.yml", "deps": [
-            {"depName": "python", "packageName": "python", "currentValue": "${{ matrix.python-version }}",
-             "depType": "uses-with"},
-            {"depName": "python", "packageName": "python", "currentValue": "3.12", "depType": "uses-with"},
-        ]},
-    ]}}}}
-    ctx = SimpleNamespace(
-        root=tmp_path,
-        inventory=SimpleNamespace(files=[".github/workflows/tests.yml"], text=lambda _rel: ""),
-    )
-    out = renovate.read(ctx, [{"tool": "renovate", "argv": ["renovate"]}],
-                        [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
-    assert out["facts"]["toolchains"] == [
-        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/tests.yml"},
-    ]
+    rel = ".github/workflows/tests.yml"
+    steps = [{"uses": "actions/setup-python@v5", "with": {"python-version": value}}
+             for value in ("${{ matrix.python-version }}", "3.12")]
+    doc = {"jobs": {"test": {"steps": steps}}}
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
+                                        lambda _: None)
+    assert facts["toolchains"] == [{"tool": "python", "version": "3.12", "root": ".",
+                                    "declared_in": rel + "#jobs.test.steps.1"}]
+    assert any(g["kind"] == "model_partial" and g["path"].endswith("steps.0") for g in gaps)
 
     # Defense-in-depth in preparation._requests: a cached `${{ ... }}` expression must not poison `3.12`.
     plan = preparation.toolchains([

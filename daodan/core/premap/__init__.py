@@ -50,7 +50,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
                     composer_scripts, desktop_entries, devcontainer, dockerfile, dotnet,  # noqa: E402
-                    documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, nextest, npm, npm_installed, npm_lock, npm_start, nx,
+                    documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, mercury_ci, mercury_ci_files, mercury_yarn, meson, module_graph, nextest, npm, npm_installed, npm_lock, npm_start, nx,
                     npm_tests, origins, procfile, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
                     poetry, stack_packages, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
@@ -63,7 +63,8 @@ RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
 SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, composer_scripts, procfile, devcontainer, jvm_files, project_files, documented_setup,
-           gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, nextest, uv, poetry, uv_pip, tox, tsc,
+           gitmodules, autotools, vcpkg, profiles.FILES_READER, mercury_ci_files, mercury_ci, mercury_yarn, renovate, compose, profiles,
+           dockerfile, go, cargo, nextest, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, npm_installed, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet, stack_packages)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
@@ -96,7 +97,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "workflow_triggers": (("declared_in", "event"),),
     "compose": (("declared_in",),),  # a CI step that starts Docker Compose: what `compose` reads
     "ci_builds": (("declared_in", "argv"),),  # a `docker` command a CI step runs: what `dockerfile` reads
-    "ci_jobs": (("declared_in",),),  # a CI job, with Daodan's verdict on it and on its steps (`renovate`)
+    "ci_jobs": (("declared_in",),),  # a CI job, with Daodan's verdict on it and on its steps (`mercury_ci`)
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
@@ -890,6 +891,8 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
                 refresh_stated()
             ran[i] = _run(source, context, runner, prepare=prepare_run)
         else:
+            if source is mercury_ci_files:  # Compose starts in scripts of suites already declared.
+                refresh_stated()
             ran[i] = _run(source, context, runner)
         part = ran[i][1]
         if part and (part.get("covers") or any(facet != "packages" for facet in (part.get("facts") or ()))):

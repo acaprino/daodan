@@ -470,7 +470,7 @@ def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buil
     inputs give; one with a word the shell or the CI computes has `computed`, and so does one in a folder the CI
     computes, with that `folder`. `command -v docker` looks Docker up and runs nothing. Which builds, and what, is
     Buildx's to say."""
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci
     doc = {"jobs": {
         "test": {"steps": [
             {"uses": "actions/checkout@v4"},
@@ -483,7 +483,7 @@ def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buil
             {"run": "docker build --target test .", "working-directory": "${{ matrix.dir }}"},
         ]}}}
     step = ".github/workflows/t.yml#jobs.test.steps."
-    assert renovate._ci_builds(".github/workflows/t.yml", doc) == [
+    assert mercury_ci._ci_builds(".github/workflows/t.yml", doc) == [
         {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "runtime", "."]},
         {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "test", "."]},
         {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "lint", "."]},

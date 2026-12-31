@@ -262,7 +262,7 @@ def _run_fixture_with_engine(project: Path, asks: dict, started: float, ROUNDS: 
             manifest,
             sources=[item for item in premap.SOURCES
                      if not hasattr(item, "commands") or item in (
-                         renovate, compose, dockerfile, cargo, go, dotnet, gradle, maven)],
+                         premap.mercury_ci, premap.mercury_yarn, renovate, compose, dockerfile, cargo, go, dotnet, gradle, maven)],
             runner=container_runner.runner(manifest, engine=engine),
         )
 

@@ -12,7 +12,7 @@ from daodan.core import container, dynamic, pipeline, premap, snapshot, test_run
 from daodan.core.analysis_services import NativeSource, StaticSource
 from daodan.core.dynamic import app as dynamic_app
 from daodan.core.dynamic import javascript as js_observer
-from daodan.core.premap import command_nodes, composer_scripts, renovate
+from daodan.core.premap import command_nodes, composer_scripts, mercury_ci
 
 
 class _FakeInventory:
@@ -40,7 +40,7 @@ def _make_reader(files: dict[str, str]):
 
 def _workflows(files: dict[str, str], *documents: tuple[str, dict], tests=()) -> tuple[dict, list[dict]]:
     stdout = "".join(f"{rel}\n{json.dumps(doc)}\n" for rel, doc in documents)
-    return renovate._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, _make_reader(files), list(tests))
+    return mercury_ci._workflows({"returncode": 0, "stdout": stdout, "stderr": ""}, _make_reader(files), list(tests))
 
 
 BOOKSTACK_COMPOSER = """\
