@@ -11,6 +11,9 @@ import (
 // encode.rs writes a name, optionally its version and source. uv's lock/mod.rs writes a
 // dependency table, qualifying a fork by version and source. Never join ambiguous rows.
 func (lock *Lockfile) graph(file string, said extra) {
+	if file == "uv.lock" && len(lock.Packages) == 0 {
+		return // a workspace of local packages alone has no external release to classify
+	}
 	positions := make(map[release]int)
 	for i, row := range lock.Packages {
 		positions[release{row[0], row[1]}] = i

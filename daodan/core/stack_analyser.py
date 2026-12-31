@@ -221,7 +221,8 @@ def _check_size(answer: dict) -> None:
         if not isinstance(component, dict):
             continue  # stack_recognition reports malformed evidence
         for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "lockfiles", "childs",
-                      "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry"):
+                      "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry",
+                      "extraComplete", "conditional"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)

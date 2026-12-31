@@ -976,6 +976,7 @@ version = "1"
 source = { registry = "https://pypi.org/simple" }
 `;
   const [lock] = await read(fixture({ 'uv.lock': uv }));
+
   expect(lock.packages).toHaveLength(3);
   expect(lock.roots).toStrictEqual([
     [0, 'dev'],

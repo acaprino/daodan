@@ -140,24 +140,34 @@ def valid_crate(value):
     return _token(TOOL, value)
 
 
+GRAPH_FIELDS = ("edges", "roots", "partial", "extraComplete", "conditional")
+
+
 def valid_graph(row, ecosystem):
-    """Only indices in this file, with root kinds specific to the reader."""
+    """Only indices in this file. uv can also address an extra vertex after the package rows."""
     file = PurePosixPath(row["path"]).name
     expected = {"uv.lock": "pypi", "Cargo.lock": "crates", "Gemfile.lock": "rubygems", "gems.locked": "rubygems"}
     if file not in expected or ecosystem != expected[file] or type(row.get("partial", False)) is not bool:
         return False
 
+    if file != "uv.lock" and ("extraComplete" in row or "conditional" in row):
+        return False
+    extras = row.get("extraComplete", [])
+    if not isinstance(extras, list) or not all(type(flag) is bool for flag in extras):
+        return False
+    size = len(row["packages"]) + len(extras)
+
     def index(value):
-        return type(value) is int and 0 <= value < len(row["packages"])
+        return type(value) is int and 0 <= value < size
 
     def root(value):
         if file == "uv.lock":
-            return value in ("prod", "dev")
+            return value in ("prod", "dev", "unknown")
         if file == "Cargo.lock":
             return isinstance(value, str) and value.startswith("cargo:") and valid_crate(value[6:])
         return value == "gem"
 
-    for key, check in (("edges", index), ("roots", root)):
+    for key, check in (("edges", index), ("conditional", index), ("roots", root)):
         items = row.get(key, [])
         if not isinstance(items, list) or not all(isinstance(pair, list) and len(pair) == 2 and
                                                   index(pair[0]) and check(pair[1]) for pair in items):
@@ -165,15 +175,34 @@ def valid_graph(row, ecosystem):
     return True
 
 
-def _uses(edges, roots):
+def _uses(edges, roots, conditional=()):
     """Breadth-first reachability per group, per lock. Cycles end and shared dependencies keep both proofs."""
     links, starts = defaultdict(list), defaultdict(set)
     for source, target in edges:
         links[source].append(target)
     for target, group in roots:
         starts[group].add(target)
-    return {group: graph_algorithms.reachable(seeds, lambda key: links.get(key, ()))
+    uses = {group: graph_algorithms.reachable(seeds, lambda key: links.get(key, ()))
             for group, seeds in starts.items()}
+    if conditional:
+        # A marker can introduce uncertainty only on a path that someone requested.
+        reached = set().union(*uses.values())
+        possible = {target for source, target in conditional if source in reached}
+        for source, target in conditional:
+            links[source].append(target)
+        if possible:
+            uses.setdefault("unknown", set()).update(graph_algorithms.reachable(possible, lambda key: links.get(key, ())))
+    return uses
+
+
+def incomplete_extra(lock):
+    """Only a broken extra reached from a uv root makes the file partial."""
+    flags = lock.get("extraComplete", ())
+    if all(flags):
+        return False
+    uses = _uses(lock.get("edges", ()), lock.get("roots", ()), lock.get("conditional", ()))
+    return any(not complete and any(vertex in path for path in uses.values())
+               for vertex, complete in enumerate(flags, len(lock["packages"])))
 
 
 def _groups(uses, key, partial):
@@ -220,10 +249,10 @@ def grouped_locks(locks, declarations):
     def seeds(lock):
         path = PurePosixPath(lock["path"])
         for index, owner in lock["roots"]:
-            name, version = lock["packages"][index][:2]
-            if owner in ("prod", "dev"):
+            if owner in ("prod", "dev", "unknown"):
                 yield index, owner
                 continue
+            name, version = lock["packages"][index][:2]
             if owner == "gem":
                 file = path.with_name("Gemfile" if path.name == "Gemfile.lock" else "gems.rb")
                 matches = by_site[file, name]
@@ -250,9 +279,9 @@ def grouped_locks(locks, declarations):
 
     result = []
     for lock in locks:
-        row = {key: value for key, value in lock.items() if key not in ("origins", "edges", "roots", "partial")}
+        row = {key: value for key, value in lock.items() if key != "origins" and key not in GRAPH_FIELDS}
         if lock.get("roots"):
-            uses = _uses(lock.get("edges", ()), seeds(lock))
+            uses = _uses(lock.get("edges", ()), seeds(lock), lock.get("conditional", ()))
             row["packages"] = [[*pkg, *_groups(uses, index, lock.get("partial"))]
                                for index, pkg in enumerate(lock["packages"])]
         result.append(row)
