@@ -41,14 +41,17 @@ and declaration locations where the snapshot supplies them. The names include th
 `${process.env.API_HOST}` gives `process`, `env` and `API_HOST`. The reader never evaluates an expression.
 
 **Example.** An error message of the shop says `Read https://docs.example.org/start. Or ask @shop #orders`. The
-record keeps `https://docs.example.org/start`, without the words around it. A content policy that allows three
-hosts in one string gives three sites.
+record keeps `https://docs.example.org/start`, without the words around it. A string of the code that lists two
+origins, `https://shop.example.org,https://pay.example.org`, gives two sites.
 
-An address inside a text ends at a blank, a double quote or an angle bracket
-([RFC 3986, appendix C](https://www.rfc-editor.org/rfc/rfc3986#appendix-C)), and the punctuation of the sentence after
-it is left out. A string with several addresses gives one site for each, at the position of the string, with their order
-in `nth` from the second on. The same address on the same line of one function counts once. At another site it
-remains evidence.
+An address inside a text ends at a blank, a double quote, a backtick or an angle bracket
+([RFC 3986, appendix C](https://www.rfc-editor.org/rfc/rfc3986#appendix-C)), and where the next address of a list
+begins. The punctuation of the sentence after it is left out. A string with several addresses gives one site for each,
+at the position of the string, with their order in `nth` from the second on. An address with no computed part counts once
+on the same line of one function. At another site it remains evidence.
+
+**Example.** The guide of the shop writes `https://s3.<region>.example.org/bills`. The address goes on after `<region>`,
+which is a part to fill in, so the record keeps it whole. In `https://shop.example.org<br>` the address ends before `<br>`.
 
 **Example.** The shop sets an image URL in a Vue template and a different URL in its script. Both
 locations appear. The attribute has no enclosing function. Dart, Elixir, PHP, Ruby and Swift files
@@ -59,13 +62,22 @@ fragment. If the secret check flags the line, the record keeps the location and 
 If the user name is computed, the public pattern stays available but
 [graph assembly](08-assemble-graph.md#static-addresses) leaves the destination unresolved.
 
-**Example.** The shop writes its database URL as two strings, and the first ends inside the password:
-`"postgresql://admin:canary" + "@db.example.org"`. The record keeps the location and withholds the pattern.
+**Example.** The shop writes its database URL as two strings, `"postgresql://admin:canary" + "@db.example.org"`. The
+second begins with `@`, so what comes before it is a user name and a password. The record keeps the location and
+`postgresql://` alone.
 
-A password cut from its host sits where a port would be. A port has at most five digits or a value filled in later
-(`${}`, `{port}`, `%d`, `*`), and the reader withholds an address with anything else there. It withholds an `@` in
-the path too, unless the name of a host comes first, as in `https://cdn.example.org/npm/cart@2.1/cart.js`. A password
-that looks like a port, or a user name alone, still [gets through](../services/secrets-and-masking.md#known-secret-holes).
+The reader sees that `@` where the strings stand side by side or an operator joins them (`+`, `.`, `<>`), with or
+without a computed value between them. In any string it also keeps the location and withholds the pattern of an address
+that can hold a part of a password or a token:
+
+| The address holds | Example |
+|---|---|
+| After the colon of its host, something other than a port. A port has at most five digits or a value filled in later (`${}`, `{port}`, `%d`, `*`) | `postgresql://admin:canary` |
+| An `@` after a `/`, a `?` or a `#`, unless a host with a dot and no port comes first, as in `https://cdn.example.org/npm/cart@2.1/cart.js` | `redis://admin:7?canary@db.example.org` |
+| In its path, a second address with a user of its own | `https://proxy.example.org/redis://:canary@db.example.org` |
+| The value of a setting that names a credential | `WEBHOOK_SECRET=https://hooks.example.org/canary` |
+
+Some forms still [get through](../services/secrets-and-masking.md#known-secret-holes), a user name alone among them.
 
 **Example.** The shop has a `POST /pay` route and more address data than the record can hold. The route and
 its handler remain available. The address record reports `address_record_too_large` and contains no partial

@@ -184,6 +184,13 @@ For rule 12, visit YAML nodes once in source order, including withheld subtrees.
 values. Run the [address reader checks](https://github.com/acaprino/daodan/actions/runs/52924714196)
 with `sites=unit:test_address_readers` when changing the parser or secret handling.
 
+**Example.** The shop writes a token and its host as two strings, `"https://canary" + "@git.example.org"`. Read alone,
+the first names a site called `canary`.
+
+Inside a text, a part of a password or a second address can read as a host. Before changing the pattern of an address in
+`address_sites.py`, add to its tests a password cut in each place and a list without blanks. Then count the hosts that
+real projects gain and lose, and repeat `sites=unit:test_address_sites` and `sites=test_flow_addresses,test_replacement_coverage`.
+
 **Example.** Two functions pass different hosts to one payment helper. A trace that starts at
 the helper cannot choose a caller. A selected profile can also remove one of those calls.
 

@@ -41,7 +41,8 @@ credential rule or advisory lookup. Other evidence can still declare the same te
 
 [Directory comparison](../../benchmarks/stack-coverage/README.md#directory-evidence)
 and [placement tests](../../tests/test_codebase_map_stack_recognition.py). For a folder beside a file,
-`test_the_real_tool_declares_a_file_beside_a_folder_of_the_same_rule` runs the release on every rule that names both.
+`test_the_real_tool_declares_a_file_beside_a_folder_of_the_same_rule` runs the release on every rule whose file and
+folder can stand side by side.
 
 ## Related
 
