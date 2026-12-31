@@ -226,6 +226,42 @@ gaps. Without SCIP the graph returned five literal and eleven inferred exact des
 and four unresolved cases (7, 8, 9 and 13). Scanner `1.27.6-daodan.34` matched all 23 sites and all three
 digests (Atuin 9, Healthchecks 19, Caprine 0). This run measured neither network activity nor peak memory.
 
+### Configuration and callers in Step 8
+
+**Example.** Checkout and refund pass different hosts to one helper. Checkout's trace must never
+show the refund host. A deployment profile can declare the checkout host for the service that
+builds the checkout code. The graph must keep the declaration separate from a connection.
+
+Run `sites=unit:test_address_bindings` with recorded index and deployment facts. Require each
+caller to keep its own argument and the corresponding profile, service and key. Include a whole
+URL passed to an indexed HTTP client. Reject an unrelated service, same-name example, private
+environment, reassigned parameter and untraversed calls. Keep the existing edges unchanged.
+Repeat `sites=test_flow_addresses,test_replacement_coverage` for the 20 real and 23 synthetic sites.
+For each real site with caller arguments, compare the union of hosts obtained by tracing its
+actual callers with the complete labelled set. A subset stays incomplete. Reject any extra
+host and require each caller to retain its own evidence. Report the unconditional score separately.
+
+On 31 December 2026 the [initial four failures](https://github.com/acaprino/daodan/actions/runs/52931548777)
+covered caller isolation, missing whole URLs and cache invalidation. The
+[targeted replay](https://github.com/acaprino/daodan/actions/runs/52931873936) passed at `403e4f663`.
+The [next four checks](https://github.com/acaprino/daodan/actions/runs/52932208942) at `7c776370c`
+covered profile-free Compose, withheld arguments, saved profile selection and a client wrapper with
+two variable declarations. The [profile checks](https://github.com/acaprino/daodan/actions/runs/52932468472)
+at `07c81f24b` covered an exclusive call and equal paths with different settings.
+
+The [TypeScript method](https://github.com/acaprino/daodan/actions/runs/52932937118) at `3e028294d`
+used synthetic index occurrences for its receiver and parameters. Two callers produced separate
+hosts and the third supplied an unknown path that left the host unresolved. The
+[literal comparison](https://github.com/acaprino/daodan/actions/runs/52932959034) retained 23/23.
+A [withheld declaration](https://github.com/acaprino/daodan/actions/runs/52933112011) could still reach
+the old constant reader. The [targeted fix](https://github.com/acaprino/daodan/actions/runs/52933266703)
+at `1997f0960` closed that path.
+
+The [20 single-file snapshots without SCIP](https://github.com/acaprino/daodan/actions/runs/52933283387)
+at `1997f0960` retained all 20 locations, five written and eleven inferred exact destinations, no
+wrong ones and four unresolved (7, 8, 9 and 13). No additional caller-specific host was proved
+on these snapshots. The positive deployment and method results above apply to fixtures only.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
