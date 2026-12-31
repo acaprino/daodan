@@ -415,9 +415,12 @@ function typed(process) { return `https://${process.env.LOCAL_HOST}/pay`; }
 function other() { return `https://${process.env.UNRELATED}/pay`; }
 function ambient() { return `https://${process.env.CATALOG_HOST}/pay`; }
 function conflicting() { return `https://${process.env.CONFLICT}/pay`; }
+function merged() { return `https://${process.env.SHIPPING_HOST}/pay`; }
+function namespaceOnly() { return `https://${process.env.NO_VALUE}/pay`; }
 """
     node = "scip-typescript npm @types/node 22.19.8 `process.d.ts`/global/"
     ambient = "scip-typescript npm @types/node 26.6.12 `globals.d.ts`/process."
+    global_block = 'scip-typescript npm @types/node 26.6.12 `process.d.ts`/`"node:process"`/global/process'
     occurrences = [(line, "env", 1, node + "NodeJS/Process#env.", READ) for line in (1, 2, 3, 5)]
     occurrences.extend((line, "process", 1, node + "process.", READ) for line in (1, 2, 3, 5))
     occurrences.append((4, "env", 1, "scip-typescript npm other 1.0.0 Process#env.", READ))
@@ -426,13 +429,17 @@ function conflicting() { return `https://${process.env.CONFLICT}/pay`; }
                         (8, "process", 1, "scip-typescript npm other 1.0.0 global/process.", READ),
                         (9, "process", 1, ambient, READ),
                         (10, "process", 1, ambient, READ),
-                        (10, "process", 1, "local 2", READ)])
+                        (10, "process", 1, "local 2", READ),
+                        (11, "process", 1, ambient, READ),
+                        (11, "process", 1, global_block + ".", READ),
+                        (11, "process", 1, global_block + "/", READ),
+                        (12, "process", 1, global_block + "/", READ)])
     manifest = _write_indexed_project(tmp_path, "typescript", {"shop.ts": source}, {"shop.ts": occurrences}, TS_PREFIX)
     address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
     rows = flows.cached_links(manifest, [])["addresses"]
-    assert {r["line"] for r in rows} == set(range(1, 11))
+    assert {r["line"] for r in rows} == set(range(1, 13))
     assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
-        1: "STORE_HOST", 2: "STOCK_HOST", 9: "CATALOG_HOST"}
+        1: "STORE_HOST", 2: "STOCK_HOST", 9: "CATALOG_HOST", 11: "SHIPPING_HOST"}
     assert all(row["host"] is None for row in rows)
     assert "local-canary" not in json.dumps(rows)
 

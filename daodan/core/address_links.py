@@ -23,10 +23,30 @@ def _host(value):
     return None
 
 
-def _node_key(facts, tree, value):
-    """Node's process.env keys have an index signature. Require SCIP's Node global at the root."""
+def _node_global(symbols):
+    """TypeScript declaration merging can give one Node global several SCIP occurrences.
+
+    @types/node declares the value in globals.d.ts and the global block of node:process.
+    Its namespace can accompany a value declaration but cannot supply one.
+    """
     from daodan.core import protocol_stores
 
+    value = False
+    for symbol in symbols:
+        key = protocol_stores._symbol_key(symbol)
+        if not key or key[:2] != ("npm", "@types/node") or len(key[2]) < 2:
+            return False
+        parent, (name, kind) = key[2][-2:]
+        if (parent not in (("globals.d.ts", "namespace"), ("global", "namespace"))
+                or name != "process" or kind not in ("term", "namespace")):
+            return False
+        if kind == "term":
+            value = True
+    return value
+
+
+def _node_key(facts, tree, value):
+    """Node's process.env keys have an index signature. Require SCIP's Node global at the root."""
     if tree.grammar not in ("javascript", "typescript", "tsx") or value.type not in (
             "member_expression", "subscript_expression"):
         return None
@@ -46,13 +66,7 @@ def _node_key(facts, tree, value):
         if read.get("binding_id") or read.get("target_id"):
             return None
         symbols.update(read.get("external_symbols") or ())
-    if len(symbols) != 1:
-        return None
-    symbol = protocol_stores._symbol_key(symbols.pop())
-    # @types/node declares the same global in globals.d.ts and in the global block of node:process.
-    if (not symbol or symbol[:2] != ("npm", "@types/node") or symbol[2][-2:] not in (
-            (("globals.d.ts", "namespace"), ("process", "term")),
-            (("global", "namespace"), ("process", "term")))):
+    if not _node_global(symbols):
         return None
     return flows._key_name(value.child_by_field_name("property") or value.child_by_field_name("index"), tree)
 
