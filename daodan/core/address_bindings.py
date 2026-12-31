@@ -31,7 +31,9 @@ def _deployments(manifest, facts):
             profiles[row["declared_in"]].append(row)
     starts = defaultdict(list)
     for start in model.get("starts", ()):
-        image = start.get("image") or {}
+        image = start.get("image")
+        if not isinstance(image, dict):
+            continue
         file, unit, root = (image.get(k) for k in ("compose_file", "compose_service", "context"))
         if (file and unit and root and start.get("root") == root
                 and start.get("declared_in") == f"{file}#services.{unit}"):
@@ -43,9 +45,7 @@ def _deployments(manifest, facts):
         wanted = {(image["compose_service"], key): value for image in images
                   for key, value in image.get("env", {}).items()
                   if isinstance(value, str) and key not in image.get("dotenv", {})}
-        if not wanted:
-            continue
-        lines = address_settings.environment_lines(inventory, file, wanted)
+        lines = address_settings.environment_lines(inventory, file, wanted) if wanted else {}
         for profile in profiles[file] or [None]:
             for image in images:
                 unit = image["compose_service"]
@@ -55,7 +55,7 @@ def _deployments(manifest, facts):
                 env = image.get("env", {})
                 if profile:
                     source["profile"] = profile["profile"]
-                    env = profile["config"].get("env", {}).get(unit, {})
+                    env = profile.get("config", {}).get("env", {}).get(unit, {})
                 declarations = {key: (value, {**source, "line": lines[unit, key]}) for key, value in env.items()
                                 if (unit, key) in lines and wanted[unit, key] == value}
                 yield source.get("profile", ""), image["context"], declarations
@@ -137,12 +137,7 @@ class Bindings:
 
     @cached_property
     def callers(self):
-        result = defaultdict(list)
-        for ref in self.references:
-            if (ref.get("resolution") == "resolved" and ref.get("target_id") and not edge_view.uncertainty(ref)
-                    and not edge_view.undecided(ref) and ref.get("confidence") != edge_view.OBSERVED):
-                result[ref["target_id"]].append(ref)
-        return result
+        return http_wrappers._calls({"references": self.references})
 
     def _arguments(self, tree, name, template):
         """Reuse the HTTP wrapper proof of a position, including shadowing, rest and receiver checks."""
@@ -162,6 +157,8 @@ class Bindings:
         if index is None:
             return
         for ref in self.callers.get(owner["id"], ()):
+            if edge_view.undecided(ref) or ref.get("confidence") == edge_view.OBSERVED:
+                continue
             caller = self.facts.own_node(ref.get("caller"))
             call = flows._read_call(self.facts, ref, ref["parts"])
             if not caller or isinstance(call, str) or index >= len(call["args"]):
@@ -227,13 +224,20 @@ def reached(rows, seen, followed, profile):
         arguments = []
         for argument in base.pop("arguments", ()):
             if calls is None:
-                calls = {(edge["from"], edge["to"], edge.get("site")) for edge in followed
-                         if edge["type"] == "chiama" and edge.get("origin") == "diretto" and not edge_view.uncertainty(edge)}
+                calls = defaultdict(set)
+                for edge in followed:
+                    if edge["type"] == "chiama" and edge.get("origin") == "diretto" and not edge_view.uncertainty(edge):
+                        calls[edge["from"], edge["to"], edge.get("site")].add(edge.get("profile"))
             caller = argument["caller"]
-            if (caller["function"], row["function"], f"{caller['file']}:{caller['line']}") in calls:
-                arguments.append(argument)
-        for argument in arguments or [{}]:
+            key = caller["function"], row["function"], f"{caller['file']}:{caller['line']}"
+            if key in calls:
+                arguments.append((argument, calls[key]))
+        for argument, allowed in arguments or [({}, {None})]:
             item = {**base, **argument}
-            sources = [s for s in item.pop("profiles", ()) if profile is None or s["source"].get("profile") in (None, profile)]
+            sources = []
+            for candidate in item.pop("profiles", ()):
+                declared = candidate["source"].get("profile")
+                if declared is None or (profile in (None, declared) and (None in allowed or declared in allowed)):
+                    sources.append(candidate)
             for source in sources or [{}]:
                 yield {**item, **source}
