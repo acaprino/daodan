@@ -58,12 +58,12 @@ interface Reader {
   answer: () => number;
 }
 
-type Answer = Omit<Lockfile, 'path' | 'reason'> & { failed?: true };
+type Answer = { failed?: true } & Omit<Lockfile, 'path' | 'reason'>;
 
 // The typings of Node do not declare it.
 declare const WebAssembly: {
   compile: (bytes: Uint8Array) => Promise<object>;
-  instantiate: (module: object, imports: object) => Promise<{ exports: Reader }>;
+  instantiate: (code: object, imports: object) => Promise<{ exports: Reader }>;
 };
 
 let compiled: Promise<object> | undefined;

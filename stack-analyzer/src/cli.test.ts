@@ -978,7 +978,10 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
     'api/yarn.lock': '# yarn lockfile v1\n\n\n"react@^19.0.0":\n  version "19.3.1"\n',
     'web/Gemfile.lock': `GEM\n  remote: https://rubygems.org/\n  specs:\n${gems}\n`,
   };
-  const [evidence, whole] = await Promise.all([runCli(files, ['--evidence-only']), runCli(files, [])]);
+  const [evidence, whole] = await Promise.all([
+    runCli(files, ['--evidence-only']),
+    runCli(files, []),
+  ]);
 
   expect(evidence.code).toBe(0);
   expect(evidence.output).toMatchObject({

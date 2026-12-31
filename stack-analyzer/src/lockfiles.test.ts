@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { describe, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
 import { analyser } from './analyser/index.js';
 import { MAX_LOCKFILE_BYTES, lockfiles, readLockfiles } from './lockfiles.js';
@@ -266,9 +266,7 @@ PLATFORMS
     name: 'composer.lock',
     text: JSON.stringify({
       packages: [{ name: 'monolog/monolog', version: '3.9.0', dist: { reference: commit } }],
-      'packages-dev': [
-        { name: 'phpunit/phpunit', version: '12.4.1', dist: { reference: commit } },
-      ],
+      'packages-dev': [{ name: 'phpunit/phpunit', version: '12.4.1', dist: { reference: commit } }],
     }),
     type: 'composer',
     packages: [
@@ -451,83 +449,81 @@ async function read(provider: BaseProvider): Promise<Lockfile[]> {
   return found;
 }
 
-describe('lockfiles', () => {
-  test.each(samples)('reads $name as $type', async ({ name, text, ...lockfile }) => {
-    const found = await read(fixture({ [name]: text }));
+test.each(samples)('reads $name as $type', async ({ name, text, ...lockfile }) => {
+  const found = await read(fixture({ [name]: text }));
 
-    expect(found).toStrictEqual([{ path: name, ...lockfile }]);
-    expect(JSON.stringify(found)).not.toContain('canary');
+  expect(found).toStrictEqual([{ path: name, ...lockfile }]);
+  expect(JSON.stringify(found)).not.toContain('canary');
+});
+
+test('has a sample for each file it selects', () => {
+  const unread = lockfiles.filter((selector) =>
+    samples.every(({ name }) =>
+      typeof selector === 'string' ? selector !== name : !selector.test(name)
+    )
+  );
+
+  expect(unread).toStrictEqual([]);
+});
+
+test('leaves the lockfiles of npm 7 and later to Daodan, and the one that npm ignores', async () => {
+  const [{ text }] = samples;
+  const later = '{"lockfileVersion":2,"packages":{},"dependencies":{"a":{"version":"1.0.0"}}}';
+
+  expect(await read(fixture({ 'package-lock.json': later }))).toStrictEqual([]);
+  expect(await read(fixture({ 'package-lock.json': '{' }))).toStrictEqual([]);
+  expect(
+    await read(fixture({ 'package-lock.json': text, 'npm-shrinkwrap.json': later }))
+  ).toStrictEqual([]);
+});
+
+test('says which files it could not read, without their text, and reads the others', async () => {
+  const depth = 100_000;
+  const provider = fixture({
+    'Cargo.lock': `[[package]\nname = "${repository}"`,
+    'mix.lock': samples.find(({ name }) => name === 'mix.lock')!.text,
+    'poetry.lock': '',
+    'uv.lock': `a = ${'['.repeat(depth)}${']'.repeat(depth)}`, // It ends the WebAssembly module.
+    'yarn.lock': '# yarn lockfile v1\n',
   });
+  const open = provider.open.bind(provider);
+  vi.spyOn(provider, 'open').mockImplementation((file, maxBytes) =>
+    file === '/poetry.lock' ? Promise.resolve(null) : open(file, maxBytes)
+  );
+  const found = await read(provider);
 
-  test('has a sample for each file it selects', () => {
-    const unread = lockfiles.filter((selector) =>
-      samples.every(({ name }) =>
-        typeof selector === 'string' ? selector !== name : !selector.test(name)
-      )
-    );
+  expect(found).toStrictEqual([
+    { path: 'Cargo.lock', packages: [], reason: 'invalid' },
+    { path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']], ignored: 1 },
+    { path: 'poetry.lock', packages: [], reason: 'unreadable' },
+    { path: 'uv.lock', packages: [], reason: 'parser' },
+    { path: 'yarn.lock', packages: [] },
+  ]);
+});
 
-    expect(unread).toStrictEqual([]);
-  });
+test('does not read a lockfile larger than its limit', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'stack-analyser-lockfiles-'));
+  try {
+    await fs.writeFile(path.join(root, 'yarn.lock'), Buffer.alloc(MAX_LOCKFILE_BYTES + 1, '\n'));
 
-  test('leaves the lockfiles of npm 7 and later to Daodan, and the one that npm ignores', async () => {
-    const [{ text }] = samples;
-    const later = '{"lockfileVersion":2,"packages":{},"dependencies":{"a":{"version":"1.0.0"}}}';
-
-    expect(await read(fixture({ 'package-lock.json': later }))).toStrictEqual([]);
-    expect(await read(fixture({ 'package-lock.json': '{' }))).toStrictEqual([]);
-    expect(
-      await read(fixture({ 'package-lock.json': text, 'npm-shrinkwrap.json': later }))
-    ).toStrictEqual([]);
-  });
-
-  test('says which files it could not read, without their text, and reads the others', async () => {
-    const depth = 100_000;
-    const provider = fixture({
-      'Cargo.lock': `[[package]\nname = "${repository}"`,
-      'mix.lock': samples.find(({ name }) => name === 'mix.lock')!.text,
-      'poetry.lock': '',
-      'uv.lock': `a = ${'['.repeat(depth)}${']'.repeat(depth)}`, // It ends the WebAssembly module.
-      'yarn.lock': '# yarn lockfile v1\n',
-    });
-    const open = provider.open.bind(provider);
-    vi.spyOn(provider, 'open').mockImplementation((file, maxBytes) =>
-      file === '/poetry.lock' ? Promise.resolve(null) : open(file, maxBytes)
-    );
-    const found = await read(provider);
-
-    expect(found).toStrictEqual([
-      { path: 'Cargo.lock', packages: [], reason: 'invalid' },
-      { path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']], ignored: 1 },
-      { path: 'poetry.lock', packages: [], reason: 'unreadable' },
-      { path: 'uv.lock', packages: [], reason: 'parser' },
-      { path: 'yarn.lock', packages: [] },
+    expect(await read(new FSProvider({ path: root }))).toStrictEqual([
+      { path: 'yarn.lock', packages: [], reason: 'too-large' },
     ]);
-  });
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
 
-  test('does not read a lockfile larger than its limit', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'stack-analyser-lockfiles-'));
-    try {
-      await fs.writeFile(path.join(root, 'yarn.lock'), Buffer.alloc(MAX_LOCKFILE_BYTES + 1, '\n'));
+test('is part of an analysis that asks for it, and of no other', async () => {
+  const provider = fixture({ 'yarn.lock': samples.find(({ name }) => name === 'yarn.lock')!.text });
+  const open = vi.spyOn(provider, 'open');
+  const found: Lockfile[] = [];
 
-      expect(await read(new FSProvider({ path: root }))).toStrictEqual([
-        { path: 'yarn.lock', packages: [], reason: 'too-large' },
-      ]);
-    } finally {
-      await fs.rm(root, { recursive: true, force: true });
-    }
-  });
+  await analyser({ provider });
 
-  test('is part of an analysis that asks for it, and of no other', async () => {
-    const provider = fixture({ 'yarn.lock': samples.find(({ name }) => name === 'yarn.lock')!.text });
-    const open = vi.spyOn(provider, 'open');
-    const found: Lockfile[] = [];
+  expect(open).not.toHaveBeenCalled();
 
-    await analyser({ provider });
+  await analyser({ provider, onLockfile: (lockfile) => found.push(lockfile) });
 
-    expect(open).not.toHaveBeenCalled();
-
-    await analyser({ provider, onLockfile: (lockfile) => found.push(lockfile) });
-
-    expect(found.map((lockfile) => lockfile.path)).toStrictEqual(['yarn.lock']);
-  });
+  expect(found.map((lockfile) => lockfile.path)).toStrictEqual(['yarn.lock']);
 });
