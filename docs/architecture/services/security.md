@@ -199,10 +199,13 @@ or of its workspace, when they give one release alone. The request is then one m
 `requirement`. A request that nothing answers stays a component of its own. One with a marker or a platform does not take
 an installed package, which can be there for another request.
 
-**Example.** `package.json` asks for `express` `^4.0.0`, and `pnpm-lock.yaml` holds `4.21.2`. The inventory has one row,
-`express 4.21.2`, with two sites: the lockfile, and the line of `package.json` with its request `^4.0.0`. If the lockfile
-held `4.17.0` and `4.21.2`, Daodan would not know which one answers: the file says it, and Daodan does not read it. The
-two releases are checked, and the request stays in a row of its own, `uncertain`.
+**Example.** The shop asks for `@scope/example@^2`. Yarn selects `2.1.0` for the shop and `2.3.0` for a tool.
+Both satisfy `^2`. The inventory checks both and attaches the request to `2.1.0` alone. Its advisory includes
+the line of `package.json` that asked for it.
+
+Mercury matches the Yarn descriptor for each local name and dependency section in its own manifest.
+A missing or conflicting descriptor leaves the request open even when one transitive release would fit.
+An old lockfile in a known workspace member cannot override the workspace selection.
 
 **Example.** The shop moved from npm to pnpm and left behind a `package-lock.json` that holds `express 4.17.0`. Kiri
 installs `4.21.2` with pnpm, so the request takes that release. `4.17.0` stays in a row of its own, and it is checked too.
