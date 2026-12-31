@@ -32,7 +32,7 @@ def checkout(project, case, monkeypatch):
     print("TREE", case["number"], case["commit"], files, flush=True)
 
 
-def analyze(project, manifest, number, languages, diagnostic):
+def analyze(project, manifest, number, languages, mode):
     import baseline
 
     snapshot.read_project(project, manifest)
@@ -49,7 +49,10 @@ def analyze(project, manifest, number, languages, diagnostic):
           flush=True)
     if "failed" in steps["find_modules"]:
         pytest.fail("module graph unavailable", pytrace=False)
-    index_snapshot(manifest, number, required=languages, diagnostic=diagnostic)
+    if mode == "NO_INDEX":
+        print("INDEX", number, "omitted for the unindexed control", flush=True)
+    else:
+        index_snapshot(manifest, number, required=languages, diagnostic=mode == "DIAGNOSTIC")
     entries = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points",
                            run_commands="none", fast_scan=True)
     if "failed" in entries["find_entry_points"]:
@@ -122,9 +125,8 @@ def check_configuration(case, row):
     return details, exact, wrong
 
 
-def measure(case, record, links, *, diagnostic):
+def measure(case, record, links, *, tag):
     number = case["number"]
-    tag = "DIAGNOSTIC" if diagnostic else "WHOLE"
     sites = [s for s in record["sites"] if s["file"] == case["path"] and s["line"] <= case["line"] <= s["end_line"]
              and ("column" not in case or s["column"] == case["column"])]
     if len(sites) != 1 or sites[0]["pattern"] is None:
@@ -173,7 +175,7 @@ def test_scoring():
 
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
 def test_repository(monkeypatch, number):
-    run_repository(monkeypatch, number, diagnostic=False)
+    run_repository(monkeypatch, number, mode="WHOLE")
 
 
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
@@ -181,10 +183,18 @@ def test_partial_index(monkeypatch, number, request):
     """Separate evidence only. Never count this as a fresh-index measurement."""
     if not any(item.endswith(f"::test_partial_index[{number}]") for item in request.config.args):
         pytest.skip("select the single repository whose index was partial")
-    run_repository(monkeypatch, number, diagnostic=True)
+    run_repository(monkeypatch, number, mode="DIAGNOSTIC")
 
 
-def run_repository(monkeypatch, number, *, diagnostic):
+@pytest.mark.parametrize("number", range(1, len(CASES) + 1))
+def test_without_index(monkeypatch, number, request):
+    """Inspect the Step 8 fallback when there was no usable index at all."""
+    if not any(item.endswith(f"::test_without_index[{number}]") for item in request.config.args):
+        pytest.skip("select the single repository whose index was unavailable")
+    run_repository(monkeypatch, number, mode="NO_INDEX")
+
+
+def run_repository(monkeypatch, number, *, mode):
     if os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1":
         pytest.fail("use the Windows Kiri workflow", pytrace=False)
     case = CASES[number - 1]
@@ -196,7 +206,7 @@ def run_repository(monkeypatch, number, *, diagnostic):
     with TemporaryDirectory(prefix="whole-") as work, static_analysis(monkeypatch):
         project = Path(work) / "input"
         checkout(project, case, monkeypatch)
-        record, links = analyze(project, Path(work) / "out/manifest.sqlite", number, languages, diagnostic)
+        record, links = analyze(project, Path(work) / "out/manifest.sqlite", number, languages, mode)
         if git(project, "status", "--porcelain", "--untracked-files=all"):
             pytest.fail("checkout changed during analysis", pytrace=False)
-        measure(case, record, links, diagnostic=diagnostic)
+        measure(case, record, links, tag=mode)

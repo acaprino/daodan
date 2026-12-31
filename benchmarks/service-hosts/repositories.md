@@ -93,6 +93,12 @@ Require a published index, permit `partial` and record gap kinds. Reuse the froz
 reader, checkout, scoring and trace checks. `DIAGNOSTIC` results never contribute to
 `WHOLE`, even if a subsequent restore succeeds. Keep the original result in the denominator.
 
+After two missing stores in case 1, check the fallback separately with
+`benchmarks/service-hosts/repositories.py::test_without_index[1]`. Step 8 accepts
+missing edges. On a new checkout omit Step 5, run discovery and assembly, and check
+whether the address survives without inventing a key or host. The `NO_INDEX` control
+uses the branch after the Mercury update in `289a1a3b6`. It cannot earn credit.
+
 ## First measurement · 31 December 2026
 
 The six Windows runs at [`5e506dc2b`](https://github.com/acaprino/daodan/commit/5e506dc2b)
@@ -126,6 +132,10 @@ are correlated. These counts cannot estimate the success rate on arbitrary repos
 No reader, labels, pins or scoring rules changed in these checks. The diagnostic
 selector was added at `2f1d2d44b` after the first run of case 8 stopped before assembly.
 
+- [1 · FSDS, individual retry](https://github.com/acaprino/daodan/actions/runs/53034633341)
+  at the original `5e506dc2b` again ended with `missing_store`. The indexer reported a
+  successful write and exit code 0. No usable Python index reached Step 8. The log also
+  reports missing wheels. A causal connection is unproven.
 - [8 · eventbridge-lens](https://github.com/acaprino/daodan/actions/runs/53034251782)
   retained an incomplete index with toolchain and dependency check gaps. The one direct edge
   and trace were present. The host correctly remained open for a runtime ARN.
