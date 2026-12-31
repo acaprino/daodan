@@ -237,9 +237,32 @@ caller to keep its own argument and the corresponding profile, service and key. 
 URL passed to an indexed HTTP client. Reject an unrelated service, same-name example, private
 environment, reassigned parameter and untraversed calls. Keep the existing edges unchanged.
 Repeat `sites=test_flow_addresses,test_replacement_coverage` for the 20 real and 23 synthetic sites.
-For each real site with caller arguments, compare the union of hosts obtained by tracing its
-actual callers with the complete labelled set. A subset stays incomplete. Reject any extra
-host and require each caller to retain its own evidence. Report the unconditional score separately.
+Require the trace to retain each caller's own file, line and host. Report the unconditional
+score separately. Without reviewed call lines, compare only the host set with the supplied
+proofs and make no claim about correct attribution.
+
+**Example.** Checkout calls the same helper twice and refund calls it once. Seeing both hosts
+still leaves a gap if one checkout call is missing. Swapping the hosts gives two wrong lines.
+
+For a single-file case with one call per reviewed line, label every direct call in
+`caller_lines` from the pinned source before inspecting predictions. Score each labelled line
+once. Require exactly its host for credit. Count no answer as missing, a conflicting answer
+as wrong and a prediction outside the reference as extra. Wrong or extra answers fail the
+check. Missing answers remain in the denominator even when the check passes.
+Run `sites=test_caller_scoring` for the scoring controls. For case 8, run
+`benchmarks/service-hosts/indexed.py::test_indexed[8]` on Windows with Kiri.
+
+The [pinned file](https://github.com/InspectorHub/OpenInspection/blob/92262ec3f35f53c12ecda5da4280a82bc4f36074/server/lib/messaging/twilio.ts#L47-L287)
+has 12 calls with three distinct hosts. The original `proof` and `proof_hosts` describe only
+the two excerpts at lines 74 and 104. Line 151 supplies a third host. In the
+[first indexed run](https://github.com/acaprino/daodan/actions/runs/52940527103) at `fcc256829`
+the old comparison failed with five caller functions and three hosts. Those counts alone
+cannot establish which calls were correct.
+
+This file informed development. Use it for regression checks only. To assess generalisation,
+freeze the reader and scoring rule, hold out whole repositories and review their labels
+before running. Include negative and ambiguous cases. Report wrong, extra and unanswered
+results alongside correct ones, separately by repository. Never infer network activity.
 
 On 31 December 2026 the [initial four failures](https://github.com/acaprino/daodan/actions/runs/52931548777)
 covered caller isolation, missing whole URLs and cache invalidation. The

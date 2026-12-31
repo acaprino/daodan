@@ -41,7 +41,7 @@ def test_indexed(tmp_path, monkeypatch, number):
         links = flows.cached_links(manifest, [])
         row, = [item for item in links["addresses"]
                 if all(item[key] == site[key] for key in ("file", "line", "column"))]
-        compare_callers(number, links, row, case.get("proof_hosts") or [case["host"]])
+        compare_callers(number, links, row)
         print("INDEXED GRAPH", number, row["grade"], flush=True)
         if after == "exact":
             assert row["host"] == case["host"] and row["grade"] == "inferred"
