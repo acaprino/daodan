@@ -137,6 +137,10 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
    Step 3 lists CircleCI as a mention on that file. A folder name alone gives the shop no CI service
    node. A file under `.circleci-old/` cannot support the mention.
 
+   **Example.** The shop keeps `main.tf` beside the `.terraform/` folder that Terraform writes, and Git does not exclude
+   the folder. Stack Analyzer reports `main.tf`, and Step 3 declares Terraform on it. The folder is reported only
+   when the rule matches no file beside it.
+
    A name such as `Dockerfile.dev` selects a file for reading. The scanner decides which technologies its contents
    establish: the technology a criterion names in the register says why the file is collected, and nothing more.
 

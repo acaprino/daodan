@@ -14,8 +14,8 @@ export interface TechMatch {
 
 /**
  * Same matching as `matchAllFiles`, with the evidence.
- * A file rule gives a `file` evidence on the file (or directory) it found,
- * an extension rule gives an `extension` evidence on `folder`.
+ * A file rule gives a `file` evidence on the file it found, or on a directory when the rule
+ * matches no file beside it. An extension rule gives an `extension` evidence on `folder`.
  */
 export function matchAllFilesWithEvidence(
   files: ProviderFile[],
@@ -53,7 +53,8 @@ export function matchAllFilesWithEvidence(
     if (res === false) {
       continue;
     }
-    if (matched.has(res[0].tech)) {
+    const named = matched.get(res[0].tech)?.evidence[0].path;
+    if (files.some((file) => file.type === 'file' && file.fp === named)) {
       continue;
     }
 

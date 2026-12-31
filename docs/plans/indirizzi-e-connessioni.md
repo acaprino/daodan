@@ -152,15 +152,24 @@ la fase che ne dipende entra, cambia o resta una lacuna.
 - [x] Un candidato è una stringa fuori dai commenti il cui testo fisso contiene `://` (la
   [regola A](../../benchmarks/service-hosts/candidates.md), tenuta dalla misura). Nessuna regola nomina un servizio,
   una libreria, una funzione o un identificatore.
-- [x] Ogni sito conserva la posizione e la funzione quando disponibile. Lo schema pubblico del sorgente ha un segnaposto per parte variabile,
-  con i nomi e le dichiarazioni dimostrate dallo snapshot. Se la riga contiene segreti lo schema resta nascosto.
+- [x] Un sito è un indirizzo, senza il testo che lo circonda nella stringa. Una stringa con più indirizzi, anche
+  separati solo da una virgola, dà più siti alla stessa posizione, in ordine (`nth`).
+- [x] Ogni sito conserva la posizione e la funzione quando disponibile. Lo schema pubblico del sorgente ha un
+  segnaposto per parte variabile, con i nomi e le dichiarazioni dimostrate dallo snapshot. I nomi comprendono le
+  proprietà: per `process.env.API_HOST` sono `process`, `env` e `API_HOST`. Se la riga contiene segreti, o l'indirizzo
+  può contenere un pezzo di password o viene dopo il nome di una credenziale e `=`, lo schema resta nascosto. Se nelle
+  stringhe unite dopo l'indirizzo la `@` arriva prima di `/`, `?` e `#`, ciò che la precede è un nome utente con la sua
+  password, e resta solo il protocollo (`https://`). Se l'indirizzo ha già un percorso, la `@` può essere del percorso.
+  Quando l'host ha un punto e nessuna porta l'indirizzo resta: in `"https://cdn.example.org/npm/" + name + "@" + version`
+  la `@` è della versione. Negli altri casi lo schema resta nascosto.
 - [x] `pipeline.FindEntryPoints` pubblica accanto allo snapshot un record verificabile legato al digest
-  dell'inventario, allo snapshot e al lettore. Conta una volta i letterali identici sulla stessa riga nella stessa
+  dell'inventario, allo snapshot e al lettore. Conta una volta lo stesso indirizzo sulla stessa riga nella stessa
   funzione. Se il record supera il limite segnala la lacuna e conserva le rotte.
 - [x] [`address_settings.py`](../../daodan/core/address_settings.py) registra l'origine degli URL nei valori
   JSON, YAML e negli esempi dotenv pubblici. Un esempio resta separato dalla configurazione in uso.
   Le variabili restano irrisolte. I file dotenv privati restano esclusi.
 - [x] Il lettore segnala i percorsi illeggibili, le grammatiche senza query `strings` e i file senza lettore.
+  Ogni causa dà una sola lacuna, con il numero dei file. Vale anche per i file che l'inventario ha lasciato fuori.
 
 **Criterio di accettazione.** Sui 20 progetti di [`cases.json`](../../benchmarks/service-hosts/cases.json) ogni riga
 etichettata è un sito, casi 8, 14 e 15 compresi. I 23 siti sintetici e i digest dei progetti reali del benchmark
@@ -176,6 +185,15 @@ riporta conteggi, limiti e prove delle correzioni, compresa la conservazione del
 [23 riferimenti sintetici su 23](https://github.com/acaprino/daodan/actions/runs/52924716807), senza aggiunte.
 Sui [20 file reali](https://github.com/acaprino/daodan/actions/runs/52924839722) trova tutte le righe e il grafo
 identifica 16 destinazioni esatte senza SCIP. Restano irrisolte 7, 8, 9 e 13. I tre digest dello scanner coincidono.
+
+**Correzioni del 31 dicembre 2026.** Il testo prima di un indirizzo ne nascondeva l'host, di
+`process.env.API_HOST` restava solo `process`, una password divisa in due stringhe restava nel record e ogni file
+senza lettore dava una lacuna sua. Una seconda lettura ha trovato altri casi: due indirizzi separati da una virgola
+contavano come uno, un `<token>` dentro l'indirizzo ne nascondeva l'host, e una password con `?` o `#`, o quella di un
+secondo indirizzo, restava nel record. Ognuno di questi casi ha un test in
+[`test_address_sites.py`](../../tests/test_address_sites.py). Sui 20 file etichettati candidati, host e gradi
+[sono gli stessi di prima](../../benchmarks/service-hosts/README.md#results-on-30-december-2026). Le forme che ancora
+sfuggono sono tra i [buchi dichiarati](../architecture/services/secrets-and-masking.md#known-secret-holes).
 
 ## I2 · Far giudicare ogni sito al modello
 
@@ -202,17 +220,32 @@ nelle righe citate viene scartata.
 in `0716f611a` e `7bb7003d3` ha recuperato 5 host scritti e 11 dedotti, senza attribuzioni errate
 sulle righe etichettate. In `8b89afacc` la [prova sulle chiavi e sui wrapper](https://github.com/acaprino/daodan/actions/runs/52856618723)
 conserva la chiave e la posizione di una lettura standard riconosciuta dall'indice, senza leggere il valore privato.
-Il confronto col registro richiede un host intero. Restano da verificare la selezione per profilo e il giudizio
-sulle rotte.
+Il confronto col registro richiede un host intero. La selezione per profilo è verificata sui dati
+di Compose descritti qui sotto. Restano aperti gli altri modelli di distribuzione e il giudizio sulle rotte.
+
+**Esempio.** Nel negozio, `checkout` legge `PAY_HOST`, assegna il valore a una variabile e la passa a
+`endpoint`. Anche `refund` chiama `endpoint`, con un altro host. La traccia di `checkout` mostra la riga
+di Compose, la lettura, la variabile, il parametro e il solo host di quel chiamante e profilo.
+
+- [x] [`address_bindings.py`](../../daodan/core/address_bindings.py) conserva gli argomenti distinti per
+  chiamata diretta. Usa una lettura lessicale univoca o quella dell'indice. Rifiuta una riassegnazione
+  e richiede una prova del punto in cui termina l'host.
+  [Prova con due metodi TypeScript e indice simulato](https://github.com/acaprino/daodan/actions/runs/52932937118)
+  in `3e028294d`.
+- [x] Il passo 8 collega la chiave pubblica di un lettore d'ambiente indicizzato alla dichiarazione
+  letterale in `services.<unità>.environment` se concordano il modello del passo 4, il contesto
+  di build e il profilo. Con più candidati la chiave resta irrisolta. Il filtro del profilo si
+  conserva riaprendo la mappa. [Prova](https://github.com/acaprino/daodan/actions/runs/52932208942)
+  in `7c776370c` e [varianti](https://github.com/acaprino/daodan/actions/runs/52932468472) in `07c81f24b`.
 
 - [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).
   Vince la destinazione più letterale. Un pareggio è un arco incerto con i candidati.
 - [ ] Host scritto in parte (`${tenant}.api.example.com`): confronto con gli host del registro
   (`service_registry.load`, campo `hosts`). Un indirizzo che nessuna voce nomina resta un indirizzo.
-- [ ] Per `configuration`, conservare la chiave e la sua provenienza fino all'unione con la corsa in I6.
-  `commands.env_values` contiene solo i valori inseriti dalla persona. In `tests/test_codebase_map_flows_http_static.py`
-  provare che la scansione dei siti lascia la chiave irrisolta senza leggere file privati.
+- [x] Per `configuration`, conservare la chiave e la sua provenienza nel grafo anche senza un valore
+  pubblico verificabile. [Prova senza file privati](https://github.com/acaprino/daodan/actions/runs/52932962218)
+  in `3e028294d`. La correlazione con una connessione osservata resta in I6.
 - [x] Un sito con host sconosciuto resta sulla funzione univoca, senza un arco di chiamata.
   [Prova su ingressi variabili](https://github.com/acaprino/daodan/actions/runs/52855502208) in `815249861`
   e [funzioni omonime](https://github.com/acaprino/daodan/actions/runs/52856214763) in `7bb7003d3`.

@@ -46,8 +46,9 @@ Check the package names and aliases against the appropriate registry.
   ignores case and any path after it is case-sensitive, as on GitHub. An empty name is rejected when the
   rule is loaded.
 - `files` accepts a list of literal names or one regular expression. End a name with `/` to match a directory,
-  e.g. `.circleci/`. With `matchFullPath`, the name is compared with the path relative to the analysed root.
-  A regular expression only ever matches regular files.
+  e.g. `.circleci/`. A file or an extension of the same rule comes before its directory, because Daodan declares a
+  technology on a file and only mentions it on a directory. With `matchFullPath`, the name is compared with the path
+  relative to the analysed root. A regular expression only ever matches regular files.
 - `pythonImports` lists case-sensitive module names and matches their submodules too. For a third-party
   library, use its import name here (`wx` for wxPython) and its distribution name in `dependencies`.
   For a standard-library toolkit such as Tkinter, `pythonImports: ['tkinter']` is sufficient.

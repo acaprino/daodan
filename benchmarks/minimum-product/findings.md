@@ -311,7 +311,7 @@ No workflow runs them. The third column is what the failure says, not a diagnosi
 | `test_codebase_map_entries.py`, `test_codebase_map_flows.py`, `test_xray_engine.py` | 3 | a file parsed 0 times and not once; a missing link; 0 importers and not 1 |
 | `test_codebase_map_premap_angular.py`, `test_codebase_map_premap_astro.py` | 2 | the script changed after its answers were recorded |
 | `test_codebase_map_reactive_server.py` | 2 | the pass is `none` and not `not-run`; `StopIteration` in a stand-in |
-| `test_codebase_map_service_registry.py` | 1 | `test_a_unit_holds_the_technologies_its_files_show` looks for the technologies of `api/` in the unit `root`, and `api` is now a unit of its own |
+| `test_codebase_map_service_registry.py` | 1 | `test_a_unit_holds_the_technologies_its_files_show` looks for the technologies of `api/` in the unit `root`, and `api` is now a unit of its own. Green since `72389476` |
 | `test_codebase_map_css_graph.py` | 1 | without a container Tailwind's run raises, where the test expects its cause in the answer |
 | `test_codebase_map_run_controls.py` | 1 | the link is made with `Path.is_symlink`, which `confinement.py` does not ask |
 | `test_ui_module.py` | 1 | `daodan.ui` has no `MAX_PATHS_PER_CASE` |
