@@ -446,6 +446,20 @@ the earlier twelve files. The [first measurement](blind30.md#results-on-31-decem
 matched all criteria in 29 of 30 projects. A Python `os.environ` subscript lost its
 key. All 12 positive caller pairs matched. This sample is now reserved for regression tests.
 
+### Reading Python environment mappings
+
+**Example.** A shop reads `os.environ["PAY_HOST"]`. Another client imports that mapping
+under a local name and uses `.get("PAY_HOST", fallback)`. Both should identify the
+public key and its read site. Neither the fallback nor the runner supplies a host.
+
+Before changing the reader, require a standard-library mapping symbol from the index
+and a single literal key. Check direct and aliased reads, a default, a shadowing
+parameter, an unrelated package, missing evidence, computed and credential keys,
+and the existing profile and caller protections with `sites=unit:test_address_bindings`.
+Replay only [case 6](blind30.md#results-by-project) from the previous measurement.
+The key and its location must match with the host still open. Keep that result
+separate from any first measurement on new projects.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
