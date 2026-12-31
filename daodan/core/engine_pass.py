@@ -30,9 +30,11 @@ from daodan.core.engine_tools import free_memory, node_environment
 from daodan.core.edge_store import default_edge_store, read_edge_store
 from daodan.core.parser_identity import BACKENDS
 from daodan.core.tree_scope import program
+from daodan.formats import register
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PACKAGE_ROOT = SCRIPT_DIR.parents[1]
+PROJECT_FILES = {None: register.BUILD_FILES}  # what a run's cache key names (`_inputs`)
 
 
 # What a stage's diagnostics say when it ran out of memory, in lower case.

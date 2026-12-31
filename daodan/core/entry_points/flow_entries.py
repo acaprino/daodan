@@ -9,6 +9,8 @@ import posixpath
 from daodan.core.paths import inside
 from daodan.core.snapshot_store import open_snapshot
 
+PROJECT_FILES = {"python": "*.py"}  # the module a script's target names (`_python_paths`)
+
 
 def service_and_workflow_entries(report, declared=()):
     """Recorded activation conditions identify the declaration even when no source handler is established."""

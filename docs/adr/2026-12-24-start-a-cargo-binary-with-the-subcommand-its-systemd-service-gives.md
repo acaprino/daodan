@@ -39,8 +39,8 @@ A server that asks for a subcommand gets the one its systemd service runs it wit
   [any launch file](2026-12-18-take-programmatic-commands-from-four-sources.md).
 - Nothing else of the service is taken. Its `Environment` can hold a secret, and its user and folders are those of an
   installed system. What the program then asks for is the person's to give, as for any start.
-- The snapshot records `.service` files (`documents` of `daodan/formats/data/file-formats.json`), as it does the
-  other configuration files.
+- The snapshot records `.service` files, as it does the other configuration files
+  ([ADR](2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
 
 Decision rule, written before the measure. The five projects of the
 [W3 pilot](../../benchmarks/minimum-product/pilot.md) run without a model. The reader stays if the server that printed

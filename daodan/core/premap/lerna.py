@@ -24,6 +24,7 @@ NAME, VERSION, RANK = "lerna", "daodan/premap/v2", "model"
 COMMAND_NODES = True
 WORKSPACE = "lerna.json"
 COMMAND_MANIFESTS = (WORKSPACE,)
+PROJECT_FILES = {None: WORKSPACE, "npm": "package.json"}
 MODEL_FACETS = ("units", "workspace")
 CLI = ("npx", "--no", "lerna")
 ENV = {"NX_DAEMON": "false", "NX_NO_CLOUD": "true", "npm_config_offline": "true"}

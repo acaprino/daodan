@@ -16,6 +16,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 NAME, VERSION, RANK = "vcpkg", "daodan/premap/v1", "reader"
 FILE = "vcpkg.json"
+PROJECT_FILES = {None: FILE}
 ECOSYSTEM = "vcpkg"
 VERSIONS = ("version", "version-semver", "version-date", "version-string")  # an override's, by vcpkg's schemes
 

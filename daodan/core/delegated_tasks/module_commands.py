@@ -51,6 +51,14 @@ DETAIL_CHARS = 1_200  # of a gap's detail in a report: the command and the last 
 ROUNDS = 3  # the correction rounds of a batch, before a person confirms another (the owner's rule, 13 December 2026)
 WAITING = ("host_denied", "approval_required")  # a run with one waits for the person: the model never sees a host
 WITHHELD = "log_withheld"  # a log the secret check could not read is not sent, nor are the gaps' details
+# Prose and what a person writes to run the project. Every other name here comes from the module that reads the file.
+PROJECT_FILES = {
+    "bash": ("*.sh", "*.bash"),
+    None: ("*.md", "*.markdown", "*.mdown", "*.rst", "*.rest", "*.adoc", "*.asciidoc", "*.org", "*.rdoc", "*.textile",
+           "*.txt", "/^readme[^./]*$/i", "INSTALL", "*.zsh", "*.fish", "*.bat", "*.cmd", "*.ps1",
+           "/(?:^|/)(?:bin|docker|scripts)/[^./]+$/", ".vscode/launch.json", ".vscode/tasks.json", ".gitlab/",
+           ".codesandbox/", ".maestro/"),
+}
 SKILL_MODES = ("both", "repository", "off", "method", "technology")  # `both`, all the guidance, is the default
 SKILL_CHARS = 2_000  # included in CALL_CHARS, never extra calls
 # Reviewed adaptations, pinned in NOTICE.txt. Kiri owns execution, approval and readiness.
@@ -616,8 +624,10 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
 
 
 _SHARED_OPERATIONAL_DIRS = frozenset({
-    *(file_formats.CONFIG_DOT_DIRECTORIES - {".mvn"}),
-    ".vscode", ".gitlab", "concourse-ci", "docker", "scripts", "bin",
+    # what a module of Daodan reads, not every folder the scanner looks for: `.meteor` says nothing on how to run
+    *(file_formats.dot_folders(criterion for criterion, consumers in file_formats.CRITERIA.items()
+                               if consumers.keys() - {file_formats.SCANNER}) - {".mvn"}),
+    "concourse-ci", "docker", "scripts", "bin",
 })
 
 

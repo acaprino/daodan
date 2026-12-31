@@ -110,10 +110,11 @@ This file is the brief of both the Claude and the Codex profile.
    with `git ls-remote` and `git fetch`, or document the official evidence for a custom rule from the
    publisher's own pages or package registry. Check licensing and existing IDs and aliases.
 2. Recognition belongs in `stack-analyzer/src/rules/`. A rule sees only the files of the inventory, and the
-   inventory records the files the catalogue names: after a change to a rule's `files` or `extensions`, or a new
-   archive, run `python -m daodan formats scanner` and keep `daodan/formats/data/stack-analyzer-files.json` in the
-   same change. Never add a name to that file by hand. Expose a reader's file selectors through
-   `stack-analyzer/src/readerInputs.ts`, sharing the constants with the reader. Include a case in the direct
+   inventory collects the files the rules match and the readers open. A rule whose `detect` opens a file names it in its
+   `reads`, with the same constant the code uses. A reader outside the rules is named in
+   `stack-analyzer/src/readerInputs.ts`. After a change to `files`, `extensions` or `reads`, or a new archive, run
+   `python -m daodan formats criteria --catalogue FILE` with the `inventory.json` of the build and keep
+   `daodan/formats/data/file-criteria.json` in the same change. Never edit that file by hand. Include a case in the direct
    scan comparison in `tests/test_codebase_map_stack_recognition.py`. Follow `stack-analyzer/CONTRIBUTING.md`. Add a
    positive example, a nearby negative and evidence of the matching site. Keep Daodan's local changes
    until their cases pass with the upstream replacement. Keep Daodan's tech ID when upstream renames one:

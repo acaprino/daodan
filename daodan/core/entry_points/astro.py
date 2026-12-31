@@ -34,11 +34,13 @@ import posixpath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.entry_points import frameworks
+from daodan.formats import register
 
 NAME, VERSION, RANK = "astro", "daodan/premap/v3", "scanner"  # v3: an error is checked for secrets before it is cut
 ENTRY_KIND = "template"
 SCRIPT = "daodan-astro"  # what `container_runner.TOOLS` installs: `astro_templates.mjs` run by the container's Node
 PACKAGES = ("astro",)
+PROJECT_FILES = {NAME: register.sources(NAME)}
 TOTAL_SECONDS = 600  # seconds the commands may take in all the folders together: a run lasts 1800, the restore of the packages in it
 MEMORY_GB = 3  # what the run has (`container_runner.TOOLS["astro"]`, a test keeps the two equal)
 OBJECT = "member_expression"  # the callee of a call on an object (`cart.add(1)`); an identifier is a name, any other node names no function

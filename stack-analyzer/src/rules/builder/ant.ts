@@ -6,4 +6,5 @@ register({
   name: 'Apache Ant',
   type: 'builder',
   detect: detectAnt,
+  reads: ['build.xml'],
 });

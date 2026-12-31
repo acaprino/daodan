@@ -50,9 +50,9 @@ Files outside the 17 languages:
 - The [format register](../../daodan/formats/data/file-formats.json) also names Dart (`.dart`), Elixir (`.ex`, `.exs`),
   PHP (`.php`), Ruby (`.rb`), Swift (`.swift`) and Python window scripts (`.pyw`) for stack detection.
   An entry in `stack_sources` alone supplies no step 2 symbols.
-- The 53 `documents` extensions (configuration, build and text files) are recorded without symbols.
-- A file a [rule of Stack Analyzer names](../architecture/steps/01-list-files.md) (`nginx.conf`, `Rakefile`, a Haskell
-  `.hs`) is recorded with no language and never parsed: its row exists so that step 3 can recognize the technology.
+- Every other file [a reader or Stack Analyzer needs](../architecture/steps/01-list-files.md#mechanics) (configuration,
+  build and text files, `nginx.conf`, a Haskell `.hs`) is recorded with no language and never parsed. Its row exists so
+  that whoever asked for it can read it.
 
 ### What step 2 extracts
 

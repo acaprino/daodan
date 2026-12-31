@@ -36,6 +36,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.module_inventory import _join
 
 from daodan.core.premap import npm_lock, npm_wrappers, shell
+from daodan.formats import register
 
 NAME, VERSION, RANK = "npm-start", "daodan/premap/v9", "reader"
 MODES = ("dev", "start")
@@ -54,6 +55,16 @@ TAURI_MOBILE = (
     ("ios", ("tauri.ios.conf.json", "tauri.ios.conf.json5", "Tauri.ios.toml"), "gen/apple"),
 )
 MAIN = ("", ".js", ".cjs", ".mjs", "/index.js")  # what Node finds a `main` by (its CommonJS resolution), in that order
+_LOCKS = {manager: [file for file, its in LOCKFILES if its == manager] for _, manager in LOCKFILES}
+# The sources, and the `bin/www` of Express' generator, are what `node` or a `main` runs with no build first. Tauri's
+# CLI puts the last two of its own at the top of a mobile project, which makes the folder one of the snapshot's.
+PROJECT_FILES = {
+    "npm": _LOCKS["npm"], "yarn": _LOCKS["yarn"], "bunsh": _LOCKS["bun"],
+    "pnpm": (*_LOCKS["pnpm"], "pnpm-workspace.yaml"), "cargo": "src-tauri/Cargo.toml",
+    "tauri": [f"src-tauri/{name}" for name in (*TAURI, *(name for _, configs, _ in TAURI_MOBILE for name in configs),
+                                               "gen/android/settings.gradle", "gen/apple/project.yml")],
+    "express": "bin/www", "javascript": register.sources("javascript"), "typescript": register.sources("typescript"),
+}
 
 
 def _commands(script: str, path: str, gaps: list[dict]) -> list[tuple[dict, str, list[str]]] | None:
@@ -289,7 +300,7 @@ def _port(commands) -> int | None:
 
 
 def locked_manager(folder: str, inventory) -> str | None:
-    """Some locks, notably yarn.lock and bun.lockb, may be absent from the source snapshot."""
+    """A lock the snapshot leaves out (ignored by Git, or too large) is looked for on disk, in a folder it holds."""
     for lockfile, name in LOCKFILES:
         rel = _join(folder, lockfile)
         if rel in inventory.headers or (folder in inventory.directories and (Path(inventory.root) / rel).is_file()):
@@ -299,8 +310,7 @@ def locked_manager(folder: str, inventory) -> str | None:
 
 def scope(root: str, inventory, named: dict[str, str]) -> tuple[str, str]:
     """The lockfile's executor, else the manager `named` (folder -> the one its `packageManager` names) gives, in the
-    folder or the nearest above it; the snapshot holds no `yarn.lock` or `bun.lockb`, so each is looked for on disk, in
-    a folder the snapshot holds."""
+    folder or the nearest above it."""
     folder = root
     while True:
         if manager := locked_manager(folder, inventory):

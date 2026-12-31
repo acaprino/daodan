@@ -229,6 +229,11 @@ RESTORES = {
     },
 }
 COREPACK_MANAGERS = tuple(manager for manager, spec in RESTORES.items() if spec.get("before") == COREPACK)
+PROJECT_FILES = {
+    "npm": ("package.json", *NPM_LOCKS), "pnpm": (*RESTORES["pnpm"]["locks"], "pnpm-workspace.yaml"),
+    "yarn": (*RESTORES["yarn"]["locks"], ".yarnrc.yml"), "bunsh": RESTORES["bun"]["locks"],
+    None: RESTORES["lerna"]["marks"],
+}
 
 
 def _process_entries(one: dict) -> tuple[dict, ...]:

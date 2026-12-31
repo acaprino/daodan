@@ -810,14 +810,14 @@ def test_the_base_plan_reads_the_tests_by_their_content_whatever_order_a_stated_
 
     first = based(record)
     assert [(one["runner"], one["why"], one["rests_on"]) for one in first["plan"]] == [
-        ("gradlew", "the gradlew convention", None), ("mvn", "the mvn convention", None)]
+        ("gradle", "the gradle convention", None), ("mvn", "the mvn convention", None)]
     commands.set(str(tmp_path), {"kind": "tests", "root": ".", "argv": ["./gradlew", "test"], "runner": "gradlew"},
                  "user")
     stated = commands.merged(record, str(tmp_path))
     proposed = box.merged(record, {"state": "ran", "output": {"commands": [
         {"kind": "tests", "root": ".", "argv": ["./gradlew", "check"], "runner": "gradlew"}]}})
     for given in (stated, proposed):
-        assert [one["runner"] for one in dynamic.offered(jvm, given, files, read)][1:] == ["mvn", "gradlew"]
+        assert [one["runner"] for one in dynamic.offered(jvm, given, files, read)][1:] == ["mvn", "gradle"]
         assert based(given) == first
 
 

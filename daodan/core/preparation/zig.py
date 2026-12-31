@@ -19,6 +19,8 @@ ARCHIVE = (f"https://ziglang.org/download/{VERSION}/zig-x86_64-linux-{VERSION}.t
 NEED = {"files": [ARCHIVE], "setup": [f"mkdir -p {T}/zig && tar -xJf {IN}/{ARCHIVE[2]} -C {T}/zig"
                                       " --strip-components=1 --no-same-owner"],
         "version": VERSION}
+MANIFEST = "build.zig.zon"
+PROJECT_FILES = {"zig": MANIFEST}
 ENV = f"export PATH={T}/zig:$PATH NO_COLOR=1 ZIG_GLOBAL_CACHE_DIR={STATE}/zig-cache"
 # `zig build` sizes its parallelism by the CPUs of its affinity (`std.Thread.getCpuCount`, `sched_getaffinity`), so the
 # runner's pin (`DAODAN_CPUS`, `taskset`) reaches it and Daodan passes no `-j`. Its memory option, `--maxrss`, is the
@@ -44,7 +46,7 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
     lines: dict[str, str] = {}
     for one in apps:
         for root in _roots(one):
-            if root not in lines and (project / root / "build.zig.zon").is_file():
+            if root not in lines and (project / root / MANIFEST).is_file():
                 lines[root] = guarded("zig", root, f"{ENV}; zig build --list-steps", scoped=root in scoped_roots)
     return list(lines.values())
 

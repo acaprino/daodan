@@ -26,9 +26,12 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.paths import inside
 from daodan.core.premap import origins
+from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
 CACHE_KEYS = ("go-starts-and-requirements-v3", "go-window-builds-v1")
+# `go list` reads the sources: a package's name and its imports.
+PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
 # command and build tags to start, is no `go run`: left out.
 WINDOWS = {"fyne.io/fyne/v2/app": "fyne", "gioui.org/app": "gio"}

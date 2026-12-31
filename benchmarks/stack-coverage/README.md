@@ -41,6 +41,33 @@ The [nested-directory check](https://github.com/acaprino/daodan/actions/runs/528
 on `b5eb114ea` covers two same-named ancestors sharing a file. Keeping their full paths
 distinguishes the sites without changing the project and technology counting unit.
 
+## What Daodan's copy loses
+
+**Example.** A shop keeps its code templates in `.hygen/`, and one of them is a `package.json` that names React. The
+scanner alone finds React there. Daodan does not enter that folder, because no criterion of
+[the register](../../daodan/formats/data/file-criteria.json) names it, so the sign is lost. A Dockerfile in `.docker/` is
+read: the module of the Dockerfiles names that folder.
+
+The same command also runs the scanner alone on each checkout. `handoff` counts its signs and declarations, and those
+missing from its answer on Daodan's copy, by reason. `uncollected` must be empty: it names a file of a kind the register
+lacks, and the case then fails.
+
+[30 December 2026](https://github.com/acaprino/daodan/actions/runs/52863539251), Daodan `64a439dc`, Stack Analyzer
+`1.27.6-daodan.34` on Node `22.23.4`, all 254 cases. The third row leaves out the 12 signs `flame` lost in `.docker/`, the
+only case that lost any there: [run again](https://github.com/acaprino/daodan/actions/runs/52866272209) on Daodan
+`99506ea2`, which enters that folder, it loses none of them.
+
+| Signs and declarations | Count |
+|---|---:|
+| Given by the scanner alone | 85,693 |
+| Lost in documentation and generated files, left out on purpose | 2,984 |
+| Lost in 29 folders that start with a dot and no criterion names, in 29 projects | 191 |
+| Lost on a folder without a collected file, a committed `dist/`, a link or a binary | 123 |
+| Lost because the register lacks the kind of file | 0 |
+
+Of the 191, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
+one that says how a project runs.
+
 ## Catalogue coverage
 
 For D03.2b, see the [four Kiri observations and attribution decisions](ownership.md) and the
@@ -165,8 +192,8 @@ facets. Confirm the command before changing the rule. Docker Hub and GHCR can co
 
 1. **Clojure and file admission.** [Three archived real cases](../tool-coverage/results/clojure-stack.json)
    report a missing Clojure ID. They are outside the 238 and are not added to Biff's count. The
-   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, absent from the
-   [format list](../../daodan/formats/data/file-formats.json). Biff has `dev/tasks.clj` and
+   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, which step 1 did not collect at the
+   audited revision. It does [since 30 December 2026](../../daodan/formats/data/file-criteria.json). Biff has `dev/tasks.clj` and
    [`deps.edn`](https://clojure.org/reference/deps_edn). A generic EDN file is the negative. Check
    step 1 before changing step 3. Scala, Lua, Ada, CoffeeScript, GLSL, Haskell and Perl have comparable
    static gaps. The Clojure and sbt models at step 4 can still run.

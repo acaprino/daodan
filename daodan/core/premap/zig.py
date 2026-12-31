@@ -10,6 +10,7 @@ from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "zig", preparation.zig.VERSION, "model"
 MANIFEST = "build.zig"
+PROJECT_FILES = {"zig": (MANIFEST, preparation.zig.MANIFEST)}
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
 LIST = ["zig", "build", "--list-steps"]

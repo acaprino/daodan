@@ -676,8 +676,7 @@ def test_cli_boolean_flags_multi_row_hatch_matrix_cross_file_inheritance_and_man
     from daodan.core import premap, snapshot
     from daodan.formats import register
 
-    # `Pipfile.lock` is admitted as a manifest for Stack Analyzer input.
-    assert "Pipfile.lock" in register.MANIFESTS
+    assert "Pipfile.lock" in register.CRITERIA
 
     # CLI flags: `hatch test -r` (boolean `--randomize`), `hatch test --cover` (custom `run-cov`),
     # `pipenv --site-packages run`, `pdm -p api run -v pytest`, and `pdm -g run` rejection.

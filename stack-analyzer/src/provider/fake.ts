@@ -7,6 +7,8 @@ function fixturePath(value: string): string {
 }
 
 export class FakeProvider implements BaseProvider {
+  /** Told each file a reader opens. The test setup checks that a rule lists it. */
+  static onOpen?: (file: string) => void;
   basePath: string;
   readonly skipDirs?: readonly string[];
   private paths;
@@ -56,6 +58,7 @@ export class FakeProvider implements BaseProvider {
       throw new Error(`not found "${pathRelative}"`);
     }
 
+    FakeProvider.onOpen?.(pathRelative);
     const text = this.files[pathRelative];
     return Promise.resolve(text.length > maxBytes ? null : text);
   }

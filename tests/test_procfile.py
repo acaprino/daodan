@@ -28,8 +28,7 @@ def test_formats_catalog_inventories_procfiles_with_and_without_git_and_emits_ze
     tmp_path: Path, with_git: bool
 ) -> None:
     assert format_catalog.check(supported=languages.SUPPORTED_LANGUAGES) == []
-    assert "Procfile" in file_formats.MANIFESTS
-    assert "Procfile.dev" in file_formats.MANIFESTS
+    assert all(Path(name) in file_formats.COLLECTED for name in ("Procfile", "Procfile.dev"))
 
     project = tmp_path / ("repo-git" if with_git else "repo-nogit")
     tracked = {

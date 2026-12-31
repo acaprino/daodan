@@ -45,6 +45,7 @@ RESTORE = {
             " dotnet sln \"$s\" list | tail -n +3 | tr '\\\\' / | while read -r p; do dotnet restore"
             " \"$p\"; done; false; }; }",
 }
+PROJECT_FILES = {"dotnet": tuple(f"*{suffix}" for suffix in RESTORE["suffixes"])}
 ENV = None
 # A program runs on the runtime of its target framework, and the SDK brings its own alone. Where that runtime is missing,
 # the program takes the next major one (https://learn.microsoft.com/dotnet/core/versions/selection#framework-dependent-apps-roll-forward).

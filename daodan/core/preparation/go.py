@@ -32,6 +32,7 @@ RESTORE = {
     "hosts": (),
     "line": "go mod download",
 }
+PROJECT_FILES = {"golang": MINIMUMS}
 ENV = None
 # The go command defaults -p and go test's -parallel to GOMAXPROCS. Older runtimes can count
 # the host. Kiri enforces memory for all processes together (dynamic.go reports tests_killed).

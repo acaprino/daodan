@@ -8,12 +8,12 @@ import { isRecord } from '../packageManifest.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
-const FILES_REG = /^(?:docker-)?compose(?:[._-].+)?\.ya?ml$/;
+export const composeFile = /^(?:docker-)?compose(?:[._-].+)?\.ya?ml$/;
 
 export const detectDockerComponent: ComponentMatcher = async (files, provider) => {
   const components: Payload[] = [];
   for (const file of files) {
-    if (file.type !== 'file' || !FILES_REG.test(file.name)) {
+    if (file.type !== 'file' || !composeFile.test(file.name)) {
       continue;
     }
 

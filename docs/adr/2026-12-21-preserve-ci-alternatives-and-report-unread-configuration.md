@@ -53,13 +53,12 @@ that job prepares it.
 PHPUnit suite. `cargo test ${{ matrix.args }}` with `--lib` in one row and
 `--no-default-features` in the other is two, so Daodan names neither.
 
-Inventory extensionless CI manifests (`Jenkinsfile` in `manifests`), Jenkins Groovy
-pipeline scripts (`.groovy` in `documents`) and CI dot directories (`.azure-pipelines`,
+Collect extensionless CI manifests (`Jenkinsfile`), Jenkins Groovy
+pipeline scripts (`*.groovy`) and CI dot directories (`.azure-pipelines`,
 `.azuredevops`, `.buildkite`, `.builds`, `.circleci`, `.crow`, `.forgejo`, `.gitea`,
 `.github`, `.jenkins`, `.pipelines`, `.semaphore`, `.teamcity`, `.tekton`,
-`.woodpecker` in `read_dot_directories`) in `daodan/formats/data/file-formats.json`,
-keeping `daodan/formats/data/linguist-catalog.json` aligned
-(`daodan.formats.catalog.check`). Record files under `.teamcity/` as file-level
+`.woodpecker`): the modules that read them declare them for
+[the register of step 1](2026-12-30-collect-files-from-one-register-its-consumers-declare.md). Record files under `.teamcity/` as file-level
 entries (`language` `None` in `daodan/core/file_inventory.py`, matching Linguist's
 `(^|/)\.teamcity/` exclusion) so TeamCity Kotlin DSL settings do not classify non-JVM
 projects as Kotlin modules or schedule `scip-kotlin`. Include inventoried files matched

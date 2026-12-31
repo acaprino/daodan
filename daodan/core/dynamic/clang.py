@@ -71,6 +71,7 @@ NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERS
 # variable, from CMake 3.28; a build tree keeps what its first configure read): a build with debug information.
 EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")
 from daodan.core.test_runners import BAZEL_RUNNER, CLANG_RUNNER as RUNNER, CLANG_RUNNERS as RUNNERS, MESON_RUNNER
+PROJECT_FILES = {"cmake": premap_cmake.FILE, "meson": premap_meson.FILE, "bazel": premap_bazel.WORKSPACES}
 ARGV = [RUNNER, "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
 MESON_ARGV = [MESON_RUNNER, "--print-errorlogs"]
 BAZEL_ARGV = [BAZEL_RUNNER, "--test_output=errors", "//..."]

@@ -20,6 +20,7 @@ from daodan.core import graph_algorithms
 from daodan.core.premap import compose, shell
 
 POEFILES = ("poe_tasks.toml", "poe_tasks.yaml", "poe_tasks.json")
+PROJECT_FILES = {"python": "pyproject.toml", "poethepoet": POEFILES}
 POE_PROGRAMS = ("poe", "poethepoet")
 # Poe global CLI options taking a value before the task name (`poethepoet/app.py`, `guides/cli.html`).
 POE_VALUED = frozenset({"-C", "--directory", "--root", "-e", "--executor"})

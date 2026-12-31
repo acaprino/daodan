@@ -31,7 +31,7 @@ Of a service container a GitHub Actions job declares, Renovate's github-actions 
 (`lib/modules/manager/github-actions/schema.ts`). When a regular YAML workflow exists in `.github/workflows`,
 `.forgejo/workflows` or `.gitea/workflows` (`WORKFLOW_FOLDERS`: Forgejo and Gitea run GitHub's workflow language),
 a second command reads each workflow in the container's
-copy (Git tracks it; the snapshot leaves dot folders out) with Renovate's own YAML library (`YAML`, the `yaml`
+copy with Renovate's own YAML library (`YAML`, the `yaml`
 package Renovate pins, beside the Renovate that runs): `services`, each service a job declares (`jobs.<id>.services`)
 as the file writes it, with `host`, where the job's steps reach it (GitHub's rule: localhost on the runner, its name
 from a job that runs in a container), and `job_env`, the variables the workflow and the job give the steps. The service
@@ -483,6 +483,72 @@ CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {
     "tekton": ("/(^|/)\\.tekton/.+\\.ya?ml$/",),
     "travis": ("/(^|/)\\.travis\\.ya?ml$/",),
     "woodpecker": ("/(^|/)\\.woodpecker(?:/.+)?\\.ya?ml$/",),
+}
+# The CI services' pipelines, with every file directly in the folder a service reads, then what Renovate's managers take
+# whose answers `read` keeps, as the `managerFilePatterns` of its release name it (an expression only where a name does
+# not say the same). Left out: `.yarnrc.yml`, the npm manager's too, which can hold a token.
+PROJECT_FILES = {
+    **{technology: (f"{folder}/", "action.yml", "action.yaml",
+                    r"/(?:^|/)(?:workflow-templates|\.(?:github|gitea|forgejo)/(?:workflows|actions))/.+\.ya?ml$/")
+       for technology, folder in zip(("github.actions", "forgejo.actions", "gitea.actions"), WORKFLOW_FOLDERS)},
+    "appveyor": CI_PIPELINE_PATTERNS["appveyor"],
+    "atlassian.bitbucketpipelines": CI_PIPELINE_PATTERNS["bitbucket-pipelines"],
+    "aws.codebuild": CI_PIPELINE_PATTERNS["aws-codebuild"],
+    "azure.ci": (".azure-pipelines/", ".azuredevops/", ".pipelines/", *CI_PIPELINE_PATTERNS["azure-pipelines"]),
+    "buildkite": (".buildkite/", *CI_PIPELINE_PATTERNS["buildkite"]),
+    "circleci": (".circleci/", *CI_PIPELINE_PATTERNS["circleci"]),
+    "cirrusci": CI_PIPELINE_PATTERNS["cirrus"],
+    "concourseci": CI_PIPELINE_PATTERNS["concourse"],
+    "droneci": CI_PIPELINE_PATTERNS["droneci"],
+    "gcp.cloudbuild": CI_PIPELINE_PATTERNS["cloudbuild"],
+    "gitlab.ci": CI_PIPELINE_PATTERNS["gitlabci"],
+    "jenkins": (".jenkins/", *CI_PIPELINE_PATTERNS["jenkins"]),
+    "semaphore": (".semaphore/", *CI_PIPELINE_PATTERNS["semaphore"]),
+    "sourcehut": (f"{SOURCEHUT_DIR}/", *CI_PIPELINE_PATTERNS["sourcehut"]),
+    "teamcity": (".teamcity/", *CI_PIPELINE_PATTERNS["teamcity"]),
+    "tekton": (".tekton/", *CI_PIPELINE_PATTERNS["tekton"]),
+    "travisci": CI_PIPELINE_PATTERNS["travis"],
+    "woodpecker-ci": (".woodpecker/", *CI_PIPELINE_PATTERNS["woodpecker"]),
+    None: (".crow/", *CI_PIPELINE_PATTERNS["crow"], "bitrise.yml", "bitrise.yaml", ".vela.yml", ".vela.yaml",
+           ".prototools", "conanfile.py", "conanfile.txt"),
+    "asdf": ".tool-versions",
+    "bazel": ".bazelversion",
+    "bundler": "Gemfile",
+    "bunsh": (".bun-version", "bun.lock", "bun.lockb"),
+    "cargo": "Cargo.toml",
+    "dart": ("pubspec.yaml", "pubspec.yml"),
+    "deno": ("deno.json", "deno.jsonc", "deno.lock"),
+    "devcontainers": (".devcontainer.json", ".devcontainer/devcontainer.json",
+                      r"/(?:^|/)\.devcontainer/[^/]+/devcontainer\.json$/"),
+    "docker": (r"/(?:^|/|\.)(?:[Dd]ocker|[Cc]ontainer)file$/", r"/(?:^|/)(?:[Dd]ocker|[Cc]ontainer)file[^/]*$/"),
+    "docker-compose": r"/(?:^|/)(?:docker-)?compose[^/]*\.ya?ml$/",
+    "dotnet": ("*.csproj", "*.fsproj", "*.sqlproj", "*.vbproj", "*.props", "*.targets", "global.json",
+               "dotnet-tools.json", ".config/dotnet-tools.json"),
+    "golang": "go.mod",
+    "gradle": ("*.gradle", "*.gradle.kts", "*.versions.toml", "gradle.properties", "versions.lock", "versions.props",
+               "gradle/wrapper/gradle-wrapper.properties", r"/(?:^|/)gradle/.+\.toml$/", r"/(?:^|/)buildSrc/.+\.kt$/"),
+    "maven": ("pom.xml", "*.pom.xml", "pom.template.xml", ".mvn/extensions.xml",
+              ".mvn/wrapper/maven-wrapper.properties"),
+    "mise": ("mise.toml", "mise.*.toml", ".mise.toml", ".mise.*.toml", ".rtx.toml", ".rtx.*.toml", ".mise/config.toml",
+             ".config/mise/conf.d/", r"/(?:^|/)\.?mise/config(?:\.[^/]+)?\.toml$/"),
+    "mix": "mix.exs",
+    "nodejs": ".node-version",
+    "npm": "package.json",
+    "nvm": ".nvmrc",
+    "opentofu": "*.tofu",
+    "phpcomposer": "*composer.json",
+    "pip": r"/(?:^|/)[\w-]*requirements(?:[-._]\w+)?\.(?:txt|pip)$/",
+    "pipenv": "Pipfile",
+    "pnpm": "pnpm-workspace.yaml",
+    "python": (".python-version", "pyproject.toml", "setup.cfg", "setup.py"),
+    "renovate": ("renovate.json", "renovate.jsonc", "renovate.json5", ".renovaterc", ".renovaterc.json",
+                 ".renovaterc.jsonc", ".renovaterc.json5"),
+    "rubyenv": ".ruby-version",
+    "rust": ("rust-toolchain", "rust-toolchain.toml"),
+    "sbt": ("*.sbt", "project/build.properties", r"/(?:^|/)project/[^/]*\.scala$/"),
+    "swiftpm": "Package.swift",
+    "terraform": ("*.tf", ".terraform-version"),
+    "yarn": "yarn.lock",
 }
 
 

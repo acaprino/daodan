@@ -289,6 +289,9 @@ def missing_inputs(runs: list[dict], root: str) -> list[dict]:
 # What a plugin a build script applies generates the build's code from: (the plugin's id, the folder it reads by
 # default, the plugin, the files' suffix). A checkout without those files lacks the classes they give.
 GENERATES = (("com.google.protobuf", "src/main/proto", "the protobuf Gradle plugin (com.google.protobuf)", ".proto"),)
+DOCKERFILES = "*Dockerfile*"
+PROJECT_FILES = {"gradle": jvm_prep.RESTORES["gradle"]["marks"], "docker": DOCKERFILES, "kotlin": "*.kt",
+                 "protobuf": tuple(f"*{suffix}" for *_, suffix in GENERATES)}
 UNRESOLVED = re.compile(r"Unresolved reference|cannot find symbol|package \S+ does not exist")  # kotlinc's, javac's
 
 
@@ -314,7 +317,7 @@ def ungenerated(folder: Path, checkout: Path, runs: list[dict]) -> str:
 
 def _copies(folder: Path):
     """Each COPY and ADD of the folder's Dockerfiles: the file, the line it starts on, its words."""
-    for path in sorted(folder.glob("*Dockerfile*")):
+    for path in sorted(folder.glob(DOCKERFILES)):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines() if path.is_file() else []
         number = 0
         while number < len(lines):

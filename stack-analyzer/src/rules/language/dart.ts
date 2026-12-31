@@ -7,4 +7,5 @@ register({
   type: 'language',
   extensions: ['.dart'],
   detect: detectPubComponent,
+  reads: ['pubspec.yaml', 'pubspec.lock'],
 });

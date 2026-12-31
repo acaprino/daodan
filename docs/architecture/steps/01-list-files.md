@@ -40,7 +40,7 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | The single walk (`write`), the reasons a file is not the project's own code (`excluded`, `grouped`), the header |
 | [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `GIT_OPTIONS`, `program()` |
 | [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | The walk iterator (`iter_walked`), the kinds of file recorded (`is_inventory_path`), `MAX_FILE_BYTES`, the Git queries (`git_attributes`, `git_binary`, `git_info`), `scope_record` |
-| [`daodan/formats/`](../../../daodan/formats/README.md) | The format register (`file-formats.json`), the file names Stack Analyzer's rules give (`stack-analyzer-files.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
+| [`daodan/formats/`](../../../daodan/formats/README.md) | The one register of what is collected (`file-criteria.json`), what a format is (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
 | [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`is_env_file`); it forbids none |
 
 1. **Host programs.** `tree_scope.program()` resolves `git`, `docker` and `uv` only from absolute `PATH` entries, never
@@ -50,15 +50,15 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
      imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
-   - a dot directory outside `READ_DOT_DIRECTORIES`. This set combines the configuration folders in the format
-     register with the folder names the scanner exports. Git exclusions and link checks still apply.
+   - a dot directory outside `READ_DOT_DIRECTORIES`: the dot folders the criteria of the register name, less `.git`
+     and `.daodan`. Git exclusions and link checks still apply inside them.
    - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
      `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
      (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.
      The project's `.gitattributes` can set or unset the label with
      `linguist-vendored`. Otherwise Linguist's expressions apply from the work tree's top. Without Git the
      name prunes. The walk allows `vendor/` even without Git so bundled sources can supply evidence.
-     The format register still identifies it as a dependency location for attribution.
+     `tree_scope.DEPENDENCY_DIRS` still names it as a dependency location for attribution.
 
      **Example.** The project commits `src/build/pack.py`, a script its authors wrote, so Daodan lists it and later
      steps read it. The `build/` folder at the top holds compiled output that nobody committed, and its files are left
@@ -71,35 +71,33 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
    `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
    and build folders Git does not ignore, the links and the count of ignored paths.
-3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
-   document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
-   folder, a file a rule or reader of Stack Analyzer names, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
-   `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
-   The manifest list includes the exact names `Podfile` and `Podfile.lock` for CocoaPods.
-   Both remain file-level inputs. Inventory reads the files without evaluating Ruby, declaring a
-   build unit or resolving any pod versions. Another lockfile gets a row when the register or a rule of
-   Stack Analyzer names it.
-   The [content checks](../services/secrets-and-masking.md#environment-files-by-name) apply when the
-   source reader, command discovery or Kiri uses it.
+3. **Which files get a row.** One question, asked of one register: does a criterion of
+   [`file-criteria.json`](../../../daodan/formats/data/file-criteria.json) hold for this path
+   (`source_files.is_inventory_path`, `daodan.formats.register.COLLECTED`)? A criterion is a file name (`Cargo.lock`), the
+   end of a path (`gradle/libs.versions.toml`), a name with `*` (`*.py`), a folder (`.meteor/`: every file directly in
+   it) or an expression ([how each is read](../../../daodan/formats/README.md#contract)). Nothing else decides: a name that suggests a
+   secret does not exclude a file, and the row has `language: null` unless a reader of Daodan reads that kind.
 
-   A file a rule of Stack Analyzer matches by its name gets a row too (`source_files.is_stack_file`), whatever
-   the register says of its kind: one of the rules' exact file names (`nginx.conf`, `Rakefile`), a last suffix or
-   a compound one among their extensions, with its case (`.hs`, `.rs.in`), or one of their file-name
-   expressions (`shop.Caddyfile`). The names are data,
-   [`stack-analyzer-files.json`](../../../daodan/formats/data/stack-analyzer-files.json), written by
-   `daodan formats scanner` from the release's `--inventory` export
-   ([ADR](../../adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md)). The row has `language: null`
-   unless a reader of Daodan's reads that kind. The release tests some expressions on the path from the
-   project's root; step 1 tries each on the name and on every trailing part of the path, so it can record a file
-   the rule then does not match, and never leaves out one it does.
+   Each criterion names who needs it: modules of Daodan, which declare their files in `PROJECT_FILES` beside the code that
+   reads them, and Stack Analyzer, which exports the files of its rules and readers. `daodan formats criteria` writes the
+   register from the two, and step 1 only reads it: it loads no reader, runs no Node and asks the scanner nothing
+   ([ADR](../../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
 
-   **Example.** The shop keeps `docker/nginx.conf` and `docker/redis.conf`. The register holds no `.conf`. nginx's
-   rule names `nginx.conf`, so that file gets a row, step 3 hands it to Stack Analyzer and nginx is in the stack.
-   No rule names `redis.conf`: it gets no row, and the header counts it under `unread`.
+   **Example.** The register has the line
+   `"Cargo.lock": {"core/premap/cargo_facts.py": ["rust"], …, "stack-analyzer": ["rust"]}`. The shop has a Rust service,
+   so its `Cargo.lock` gets a row once, and the reader of Rust packages and the scanner both use it. If Daodan stopped using
+   the scanner, the line would lose that name and the file would still be collected.
 
-   **Example.** The shop has `api/Dockerfile.dev` with `FROM redis:7` and a separate `Gemfile.lock`.
-   The readers select both files, so the inventory records their hashes. Stack Analyzer can now read the image
-   and the locked gems. A backup called `Gemfile.lock.bak` stays outside this selection.
+   **Example.** The shop keeps `docker/nginx.conf` and `docker/redis.conf`. A rule of the scanner names `nginx.conf`, so the
+   file gets a row, step 3 hands it to Stack Analyzer and nginx is in the stack. Nobody asks for `redis.conf`: it gets no
+   row, and the header counts it under `unread`.
+
+   **Example.** The shop is a Meteor app whose `.meteor/` folder holds only `packages`, a file without extension. The rule
+   that recognizes Meteor names the folder, so `.meteor/packages` gets a row and the scanner can see the folder.
+
+   The [content checks](../services/secrets-and-masking.md#environment-files-by-name) of environment files apply when the
+   source reader, command discovery or Kiri uses them. A lockfile's row resolves no version: `Podfile`, for one, is read as
+   text, and its Ruby is never run.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
    hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
 5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a

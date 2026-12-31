@@ -68,8 +68,9 @@ from pathlib import Path
 from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
-from daodan.core import preparation
+from daodan.core import engine_tools, preparation
 from daodan.core.paths import inside
+from daodan.formats import register
 
 VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
@@ -92,6 +93,9 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
 MODELS = ("uv", "uv-pip", "poetry")
 CONFIG_FILES = ("pyrightconfig.json",)
+# `_manifests` looks for the ones `engine_tools.python_manifests` keeps.
+PROJECT_FILES = {**engine_tools.PROJECT_FILES,
+                 "python": (*register.sources(*LANGUAGES), "pyproject.toml", *CONFIG_FILES)}
 MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
@@ -531,7 +535,6 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
 
 def _unit_manifests(project_dir: Path, unit: dict) -> tuple[dict, list[dict]]:
     """The manifests and pip requirements for `python_prep.py`, plus `manifest_unread` gaps."""
-    from daodan.core import engine_tools
     prefix = unit["root"]
     here = project_dir / prefix
     if "manifests" in unit:

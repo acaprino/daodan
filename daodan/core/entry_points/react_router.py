@@ -29,6 +29,7 @@ import posixpath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core.entry_points import frameworks
+from daodan.formats import register
 
 NAME, VERSION, RANK = "react-router", "daodan/premap/v6", "scanner"  # v6: select the CLI by its npm registry name
 ENTRY_KIND = "route"
@@ -36,6 +37,8 @@ CLI = {"@react-router/dev": "react-router", "@remix-run/dev": "remix"}  # the pa
 PACKAGES = tuple(CLI)
 LIBRARY = ("react-router", "react-router-dom")  # the library: routes written in code, which no command lists
 APP = "app"  # the app directory the tool prints its files against, by default
+PROJECT_FILES = {"typescript": register.sources("typescript"), "javascript": register.sources("javascript"),
+                 "remixrun": rf"/(?:^|/){APP}/routes/.+\.mdx?$/"}  # Remix takes a Markdown file as a route
 ENV = {"npm_config_offline": "true"}
 TOTAL, EACH = 900, 300  # seconds the command may take in all the folders together, and in one: it loads the project's config, 1.1 to 1.7
 # seconds measured (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/react-router-routes/`), and a config that waits for what never comes would keep the run's 1800 seconds

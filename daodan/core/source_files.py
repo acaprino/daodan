@@ -9,8 +9,6 @@ from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Iterator
 from urllib.parse import urlsplit
 
-from daodan import secrets
-from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
 from daodan.formats import register as file_formats
 
@@ -20,30 +18,15 @@ MAX_PARSE_BYTES = 2_000_000
 # Not recorded at all above this size: a file this large is not what a claim cites.
 MAX_FILE_BYTES = 20_000_000
 
-
-# Non-source files a phase file legitimately cites. API contracts (protobuf,
-# GraphQL, Prisma, XML schemas and WSDL), build files (Gradle, CMake, make,
-# .NET project files), infrastructure as code (Terraform, `.tfvars`) and
-# application config (`.properties`, `.config`) are inventoried as file-level
-# entries: a claim can cite them and a diff notices their edits, with no symbols
-# invented for them. Outbound reads and reviews pass through the secret check
-# (`secret_mask` / `review_guard`).
-DOC_EXTENSIONS = file_formats.DOCUMENTS
-
-# Build manifests without an extension of their own. They declare the modules
-# of a project (modules.py reads them), or how it runs (a Dockerfile), so they
-# enter the manifest as file-level entries like any other configuration file.
-MANIFEST_FILES = file_formats.MANIFESTS
-# Makefiles: the ones GNU Make reads, and the other dialects and templates, which the pre-map names as gaps
-MAKEFILES = file_formats.MAKEFILES
-
-
-BUILD_FOLDERS = file_formats.BUILD_FOLDERS  # folders whose files without a suffix are build files: Conan's profiles
+PROJECT_FILES = {None: file_formats.BUILD_FILES}
+_BUILD_FILES = file_formats.Criteria(file_formats.BUILD_FILES)
 
 
 def is_build_file(name: str) -> bool:
-    """A build file without a suffix the snapshot records by its name."""
-    return name in MANIFEST_FILES or bool(MAKEFILES.match(name))
+    """A build file its name alone tells: a manifest without an extension of its own, a lockfile, a makefile in any of
+    the dialects the pre-map names. It says what a collected file is, not which files are collected."""
+    return PurePath(name) in _BUILD_FILES
+
 
 # Presentation files no adapter parses: Pug and Stylus. They carry no symbols,
 # but they decide whether a screen renders, scrolls and can be completed, so
@@ -55,54 +38,21 @@ def is_build_file(name: str) -> bool:
 # every rule as a symbol.
 PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name before 2016
 
-# File-level sources whose explicit module references are read by the stack checker.
-STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
+
+_NAMED = file_formats.Criteria(criterion for criterion in file_formats.CRITERIA if not (
+    "*" in criterion or criterion.endswith("/") or file_formats.is_expression(criterion)))
 
 
-def is_stack_file(path: PurePath) -> bool:
-    """A file a rule or reader of Stack Analyzer selects by name: one of the release's file names, a last suffix
-    or a compound one (`.rs.in`) among its extensions, with their case as the release compares them, or one of its
-    file-name expressions. The release tests some expressions on the path from the project's root, which is not known
-    here: an expression is tried on the name and on every trailing part of the path, so the answer can be yes for a
-    file the rule then does not match, never no for one it does. The names are data written from the release's own
-    inventory export (`daodan.formats.scanner`). A reader may need the file without treating its name as evidence."""
-    name = path.name
-    if name in file_formats.STACK_FILES:
-        return True
-    # Node's path.extname ignores the first dot only. splitext strips all leading dots, losing e.g. `..m`.
-    end = len(name)
-    for _ in range(2):  # matchAllFiles also checks the previous suffix, as in .rs.in
-        end = name.rfind(".", 1, end)
-        if end < 0:
-            break
-        if name[end:] in file_formats.STACK_EXTENSIONS:
-            return True
-    parts = path.parts
-    trailing = ["/".join(parts[start:]) for start in range(len(parts) - 1, -1, -1)]
-    return any(pattern.search(rel) for pattern in file_formats.STACK_PATTERNS for rel in trailing)
-
-
-def is_document(path: PurePath) -> bool:
-    """A file of the register's `documents`: by its suffix, or as the template a build fills (`shop.desktop.in`), whose
-    second `.in` is a second pass over the same file (translated, then configured)."""
-    suffix, name = path.suffix.lower(), path.name.lower()
-    if suffix != ".in":
-        return suffix in DOC_EXTENSIONS
-    while name.endswith(".in"):
-        name = name.removesuffix(".in")
-    return f"{PurePath(name).suffix}.in" in DOC_EXTENSIONS
+def is_collected_by_name(path: PurePath) -> bool:
+    """Whether a criterion gives this file's whole name: `bun.lockb` is binary, and its name alone already says Bun."""
+    return path in _NAMED
 
 
 def is_inventory_path(path: PurePath) -> bool:
-    """Whether the snapshot records this kind of file, independent of its contents and perimeter. An environment
-    file is one by its name (`secrets.is_env_file`: `.env.local` has no extension of a kind): a file of the project as
-    any other (the owner's rule of 10 December 2026), and where `compose.env_examples` finds which ones it holds. A file
-    a rule of Stack Analyzer names is one too (`is_stack_file`), whatever Daodan's own register says of its kind."""
-    suffix = path.suffix.lower()
-    return (suffix in SUPPORTED_EXTENSIONS or is_document(path) or suffix in PRESENTATION_EXTENSIONS
-            or suffix in STACK_SOURCE_LANGUAGES or is_build_file(path.name)
-            or not suffix and path.parent.name in BUILD_FOLDERS or secrets.is_env_file(path.name)
-            or is_stack_file(path))
+    """Whether step 1 collects this file, by its path alone: a criterion of the one register holds for it
+    (`daodan/formats/data/file-criteria.json`, which says for each who needs it). The perimeter, the size limit and the
+    file's contents are asked elsewhere."""
+    return path in file_formats.COLLECTED
 
 
 def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:
@@ -124,7 +74,7 @@ def iter_files(target: Path, perimeter: Perimeter | None = None) -> Iterator[Pat
 
     Which directories are descended into is the perimeter's rule, in
     tree_scope.py, and not this function's: nothing Git ignores, no directory
-    whose name starts with a dot but those the stack tool reads, no dependency or build output. Pass a
+    whose name starts with a dot but those the register names, no dependency or build output. Pass a
     perimeter to read back afterwards what the walk left out.
     """
     for path in iter_walked(target, perimeter):

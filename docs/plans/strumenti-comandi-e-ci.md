@@ -195,8 +195,8 @@ conserva la fotografia iniziale del piano).
 Un [file tracciato da Git](../../tests/test_findings_reuse.py) può già arrivare al modello.
 Il lettore proposto mostrerebbe separatamente il comando del server e quello che aggiorna i fogli di stile.
 
-**Stato del Lotto 5 (`Procfile` e `Procfile.dev`).** Con `Procfile` e `Procfile.dev` registrati in `manifests`
-([`file-formats.json`](../../daodan/formats/data/file-formats.json), escludendo il falso avviso `no_analyzer` per la voce
+**Stato del Lotto 5 (`Procfile` e `Procfile.dev`).** Con `Procfile` e `Procfile.dev` nel
+[registro del passo 1](../../daodan/formats/data/file-criteria.json) (escludendo il falso avviso `no_analyzer` per la voce
 Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v2`)
 e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) distinguono `web:` (unico processo promosso in `starts`
 con `mode` `start` o `dev`, porta letterale estratta dall'AST Bash e `port: None` quando la porta arriva da `$PORT`) da

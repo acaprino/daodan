@@ -14,9 +14,19 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 from daodan.core.paths import inside, outermost
+from daodan.formats import register
 
 NAME, VERSION, RANK = "autotools", "daodan/premap/v3", "reader"
 CONFIGURES = ("configure.ac", "configure.in")
+# Autoconf's inputs, `aclocal`'s macro files and the suffixes Automake compiles or lists as headers (`register_language`
+# in its own script): `_sources` keeps only the files the snapshot holds.
+PROJECT_FILES = {
+    "autotools": (*CONFIGURES, "Makefile.am", "*.m4"), "c": register.sources("c"),
+    "cplusplus": (*register.sources("cpp"), "*.c++", "*.h++"), "objectivec": ("*.m", "*.mm"),
+    "java": register.sources("java"),
+    None: ("*.inc", "*.upc", "*.vala", "*.y", "*.y++", "*.yy", "*.yxx", "*.ypp", "*.l", "*.l++", "*.ll", "*.lxx",
+           "*.lpp", "*.s", "*.sx", "*.f", "*.for", "*.f90", "*.f95", "*.f03", "*.f08", "*.r"),
+}
 STANDARD_GOALS = ("all", "check", "install", "clean")
 # grep filters only GNU Make's unstructured database output, for the standard goals. The extra goals expand
 # Automake's lists in each folder after Make has read its generated Makefile, including variables and configuration
@@ -54,8 +64,8 @@ def _folder(rel: str) -> str:
 
 
 def configures(context) -> dict[str, str]:
-    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path. The snapshot does not
-    hold it: it is looked for on disk, as the preparation looks (`make.own_configure`), and never read."""
+    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path. It is looked for on
+    disk, as the preparation looks (`make.own_configure`): the snapshot leaves out a linked one. It is never read."""
     found = {}
     for folder in sorted(context.inventory.directories):
         for name in CONFIGURES:

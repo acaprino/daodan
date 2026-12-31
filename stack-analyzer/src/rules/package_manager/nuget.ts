@@ -7,4 +7,13 @@ register({
   type: 'package_manager',
   files: ['.csproj'],
   detect: detectNugetComponent,
+  reads: [
+    '*.csproj',
+    '*.fsproj',
+    '*.vbproj',
+    '*.vcxproj',
+    'packages.config',
+    'packages.lock.json',
+    'Directory.Packages.props',
+  ],
 });

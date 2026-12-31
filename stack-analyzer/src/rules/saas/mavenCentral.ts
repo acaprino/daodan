@@ -52,4 +52,5 @@ register({
   name: 'Maven Central',
   type: 'saas',
   detect: detectWrapper,
+  reads: ['.mvn/wrapper/maven-wrapper.properties'],
 });

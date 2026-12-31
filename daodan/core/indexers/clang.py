@@ -74,6 +74,7 @@ from daodan.core import code_graph
 from daodan.core import preparation, versions
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.paths import inside
+from daodan.formats import register
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
 URL = f"https://github.com/sourcegraph/scip-clang/releases/download/{VERSION}/scip-clang-x86_64-linux"
@@ -824,6 +825,10 @@ NATIVE = frozenset({CMAKE_UNIT, *OTHER_BUILDS, *BUILDS})  # the units that build
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-clang", ("c", "cpp"), NATIVE, True
 MODELS = ("cmake", "meson", "make", "bazel", "autotools-model")  # the pre-map sources of NATIVE but cgo modules
+# The C++ suffixes with no reader are files the index names: included definitions and module units.
+PROJECT_FILES = {"c": register.sources("c"), "cmake": "CMakeLists.txt", "meson": "meson.build",
+                 "cplusplus": (*register.sources("cpp"),
+                               "*.c++", "*.h++", "*.inl", "*.ipp", "*.tpp", "*.cppm", "*.ixx")}
 
 
 

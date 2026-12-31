@@ -52,6 +52,8 @@ from daodan.core.premap import poetry, uv
 from daodan.core.premap.origins import EVERY, LOCAL, PYPI, disk_text, registries, requirement, source, stated
 
 NAME, VERSION, RANK = "python-build", "daodan/premap/v20", "reader"  # v20: the packages of each origin
+PROJECT_FILES = {"python": "pyproject.toml", "setuptools": ("setup.cfg", "setup.py"), "hatch": "hatch.toml",
+                 "pipenv": "Pipfile", "uv": "uv.lock", "poetry": "poetry.lock"}
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 

@@ -42,10 +42,14 @@ from daodan.core.premap import desktop_entries, shell
 from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
 from daodan.core.preparation import pkgconfig, system_packages
 from daodan.core.test_runners import RUST_RUNNER
+from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
               "cargo-package-origins-v3", "cargo-system-deps-v2")
+SERVICE = ".service"  # a systemd unit (`_service_words`)
+PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
+                 "rust": register.sources("rust"), None: f"*{SERVICE}"}
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 # The crates the windows of a program come from, at the bottom of its toolkit's dependencies: winit (iced, Slint, egui's
 # eframe, floem, Bevy) and the bindings of GTK 4.
@@ -204,7 +208,7 @@ def _service_words(inventory) -> dict[str, tuple[str, str]]:
     from daodan.core import secret_mask  # its container runner imports this source
 
     said: dict[str, dict[str, str]] = {}
-    for rel in sorted(rel for rel in inventory.headers if rel.endswith(".service")):
+    for rel in sorted(rel for rel in inventory.headers if rel.endswith(SERVICE)):
         unit = configparser.ConfigParser(allow_no_value=True, delimiters=("=",), interpolation=None, strict=False)
         try:
             # systemd ignores a line's indentation, and a comment even inside a command that a backslash continues

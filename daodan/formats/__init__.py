@@ -1,7 +1,8 @@
 """Daodan's standalone file-format register, Linguist base catalogue, and content language detection (`daodan.formats`).
 
 Owns:
-- `data/file-formats.json` (`register`): accepted languages, extensions, manifests, excluded directories.
+- `data/file-criteria.json` (`register`, `criteria`): the files step 1 collects, who needs each and for which technology.
+- `data/file-formats.json` (`register`): what a collected file is: its language, a build file, a template.
 - `data/linguist-catalog.json` (`catalog`): static base extracted from `github-linguist` YAML (`languages.yml`,
   `vendor.yml`, `documentation.yml`); no Linguist code or grammar is installed or executed.
 - `data/language-rules.toml` + `rules/` (`detection`): content disambiguation for shared extensions (`.ts`, `.sql`, `.h`).
@@ -9,18 +10,17 @@ Owns:
 CLI:
     daodan formats check
     daodan formats build [--gem FILE]
+    daodan formats criteria [--catalogue FILE] [--check]
 """
 from __future__ import annotations
 
 from . import register
 from .register import (
-    BUILD_FOLDERS,
+    BUILD_FILES,
+    COLLECTED,
+    CRITERIA,
     DATA_DIR,
-    DEPENDENCY_DIRECTORIES,
-    DOCUMENTS,
     LINGUIST_NAMES,
-    MAKEFILES,
-    MANIFESTS,
     PATH,
     PRESENTATION,
     READ_DOT_DIRECTORIES,
@@ -41,15 +41,13 @@ _DETECTION_EXPORTS = frozenset({
 })
 
 __all__ = [
-    "BUILD_FOLDERS",
+    "BUILD_FILES",
     "CATALOGUE_PATH",
+    "COLLECTED",
+    "CRITERIA",
     "DATA_DIR",
-    "DEPENDENCY_DIRECTORIES",
-    "DOCUMENTS",
     "Detection",
     "LINGUIST_NAMES",
-    "MAKEFILES",
-    "MANIFESTS",
     "PATH",
     "PRESENTATION",
     "READ_DOT_DIRECTORIES",

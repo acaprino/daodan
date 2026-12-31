@@ -60,9 +60,9 @@ A limited reader counts once, with its scope shown in the cell.
 | Markup | **67%** | Embedded styles | Styles in HTML, HTM and EJS | — |
 | SQL, PL/SQL | **33%** | Objects and routines | — | — |
 
-The [format register](../daodan/formats/data/file-formats.json) also recognizes files such as Ruby, PHP,
-Dart, Elixir and Swift for stack detection. A file a rule of Stack Analyzer names, such as `nginx.conf` or a
-Haskell source, is recorded for the same purpose and never parsed. Pug and Jade are file-level entries. The stylesheet analyzer can
+The [format register](../daodan/formats/data/file-formats.json) also names Ruby, PHP, Dart, Elixir and Swift for
+stack detection. Other files Stack Analyzer needs, such as `nginx.conf` or a Haskell source, are
+[collected for it](architecture/steps/01-list-files.md#mechanics) and never parsed. Pug and Jade are file-level entries. The stylesheet analyzer can
 read Stylus files. See [format-specific limits](reference/languages.md#special-handling).
 
 ## Frameworks and libraries

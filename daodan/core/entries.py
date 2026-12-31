@@ -27,6 +27,7 @@ from daodan.core import observed_entries  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from daodan.core.snapshot_store import _unpack, inventory_digest, logical_digest, open_snapshot  # noqa: E402
+from daodan.formats import register  # noqa: E402
 
 ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
@@ -35,6 +36,9 @@ ENTRY_KINDS = tuple(QUERIES["entry_kinds"])
 NO_ENTRY = "nessun ingresso"
 RECEIVERS = ("self", "this")  # the object a method is called on: D5 resolves its methods
 LOCALES = {".json": json.loads, ".toml": tomllib.loads}  # the locale formats read, each by its standard reader
+# A `.vue` or `.svelte` file is a component of its name: with no such file, the name is not one of the project's.
+PROJECT_FILES = {None: tuple(f"*{suffix}" for suffix in LOCALES),
+                 "vue": register.sources("vue"), "sveltejs": register.sources("svelte")}
 
 
 def _project_names(db) -> dict[str, set[str]]:

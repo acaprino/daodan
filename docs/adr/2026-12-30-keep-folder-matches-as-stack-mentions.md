@@ -40,5 +40,5 @@ and [placement tests](../../tests/test_codebase_map_stack_recognition.py).
 
 ## Related
 
-- [Take inventory inputs from Stack Analyzer rules and readers](2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md)
+- [Collect files from one register its consumers declare](2026-12-30-collect-files-from-one-register-its-consumers-declare.md)
 - [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)

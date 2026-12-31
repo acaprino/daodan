@@ -50,6 +50,8 @@ except ImportError:
 from daodan.core.tree_scope import Perimeter
 
 logger = logging.getLogger(__name__)
+DOCUMENTS = "*.md"
+PROJECT_FILES = {None: DOCUMENTS}
 
 
 @dataclass
@@ -170,7 +172,7 @@ class DocReviewer:
         `.doc_backup/`, whose copies would otherwise be reviewed as documents.
         """
         perimeter = Perimeter(scan_path)
-        return [path for path in scan_path.rglob("*.md") if perimeter.covers(path)]
+        return [path for path in scan_path.rglob(DOCUMENTS) if perimeter.covers(path)]
 
     def _create_backup(self, files_to_modify: list[Path]) -> Path:
         """

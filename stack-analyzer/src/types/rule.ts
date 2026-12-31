@@ -43,10 +43,21 @@ export type Rule = {
   dependencies?: RuleDependency[];
   /** Absolute Python import names, case-sensitive. A prefix matches its submodules. */
   pythonImports?: string[];
-  detect?: ComponentMatcher | ComponentMatcher[];
   extensions?: string[];
-  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-} & (never | RuleFiles);
+} & RuleFiles &
+  RuleReader;
+
+/**
+ * A file a reader opens: its name (`Cargo.lock`), the end of its name (`*.tf`) or of its path
+ * (`gradle/libs.versions.toml`), any file directly in a folder (`.github/workflows/`), or an expression for its name or
+ * its path from the root. Case counts only in an expression and in a selector with capitals.
+ */
+export type FileSelector = RegExp | string;
+
+/** A rule with a reader lists the files it opens: Daodan collects those, and nothing else tells it to. */
+type RuleReader =
+  | { detect: ComponentMatcher | ComponentMatcher[]; reads: FileSelector[] }
+  | { detect?: never; reads?: never };
 
 export type RuleFiles =
   | {

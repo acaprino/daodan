@@ -53,8 +53,19 @@ STRICT_UI_CONFIG_PREFIXES = (
     "vite.config.", "next.config.", "nuxt.config.", "svelte.config.", "astro.config.",
     "capacitor.config.", "docusaurus.config.", "app.config.", "histoire.config.",
 )
+DOTNET_SUFFIXES = (".csproj", ".fsproj", ".sln", ".slnx")
 DOC_NAMES = frozenset({"readme.md", "readme.rst", "contributing.md", "development.md"})
 PRIMARY_DOC_NAMES = frozenset({"readme.md", "readme.rst"})
+PROJECT_FILES = {
+    None: (*MANIFEST_NAMES, *ORCHESTRATION_NAMES, *UI_CONFIG_NAMES, *DOC_NAMES, "procfile*",
+           *(f"{prefix}*" for prefix in STRICT_UI_CONFIG_PREFIXES)),
+    "dotnet": tuple(f"*{suffix}" for suffix in DOTNET_SUFFIXES),
+    "docker": "dockerfile*",
+    "docker-compose": (*PRIMARY_COMPOSE_NAMES, "compose.*.yml", "compose.*.yaml", "docker-compose*.yml",
+                       "docker-compose*.yaml"),
+    "tauri": ("tauri.*.json", "tauri.*.json5", "tauri.*.toml"),
+    "storybook": tuple(f".storybook/main.{extension}" for extension in ("js", "cjs", "mjs", "ts", "cts", "mts")),
+}
 COMMAND_WORDS = (
     "run", "dev", "start", "serve", "build", "up", "make", "gradlew", "mvn", "dotnet",
     "cargo", "flutter", "expo", "tauri", "electron", "yarn", "pnpm", "npm", "bun", "uv",
@@ -141,7 +152,7 @@ def path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -
         rel in manifests
         or name in MANIFEST_NAMES
         or name == "launchsettings.json"
-        or name.endswith((".csproj", ".fsproj", ".sln", ".slnx"))
+        or name.endswith(DOTNET_SUFFIXES)
     )
     is_primary_orch = name in ORCHESTRATION_NAMES or name.startswith("procfile")
     is_compose = name.startswith(("compose.", "docker-compose"))

@@ -121,15 +121,15 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
    over the budget stops the scanner run.
 
    The scanner sees nothing else, so a rule fires only on a file the inventory holds. Step 1 therefore
-   [records every file a rule names](01-list-files.md#mechanics): the exact file names, the extensions and the
-   file-name expressions of the catalogue the shipped release prints, kept in
-   [`stack-analyzer-files.json`](../../../daodan/formats/data/stack-analyzer-files.json). The
-   [Stack Analyzer workflow](../../../.github/workflows/stack-analyzer.yml) compares that file with the catalogue
-   of the CLI it builds, and `tests/test_codebase_map_stack_recognition.py` runs the release on one file per name
-   ([ADR](../../adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md)).
+   [collects every file a rule matches or a reader opens](01-list-files.md#mechanics): the release prints them with
+   `--inventory`, and they are criteria of the
+   [one register](../../../daodan/formats/data/file-criteria.json), under the consumer `stack-analyzer`. The
+   [Stack Analyzer workflow](../../../.github/workflows/stack-analyzer.yml) compares the register with the CLI it builds,
+   and `tests/test_codebase_map_stack_recognition.py` runs the release on one file per criterion
+   ([ADR](../../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
 
-   **Example.** The shop is written in Haskell and its only sign of the language is `src/Orders.hs`. The register
-   reads no Haskell, and the Haskell rule lists `.hs`: step 1 gives the file a row, the scanner receives it and
+   **Example.** The shop is written in Haskell and its only sign of the language is `src/Orders.hs`. Daodan has no
+   reader of Haskell, and the scanner's Haskell rule asks for `*.hs`: step 1 gives the file a row, the scanner receives it and
    Haskell is in the stack, placed on `src/Orders.hs`. Before 30 December 2026 the file had no row and the stack
    named no language at all.
 
@@ -137,8 +137,11 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
    Step 3 lists CircleCI as a mention on that file. A folder name alone gives the shop no CI service
    node. A file under `.circleci-old/` cannot support the mention.
 
-   `--inventory` includes the inputs of the readers alongside the rules. A name such as `Dockerfile.dev`
-   selects a file for reading. The scanner decides which technologies its contents establish.
+   A name such as `Dockerfile.dev` selects a file for reading. The scanner decides which technologies its contents
+   establish: the technology a criterion names in the register says why the file is collected, and nothing more.
+
+   What the scanner says less on the copy than on the project itself is known and named by the test: signs of files the walk
+   leaves out on purpose, such as an image in a dot folder nobody names.
 4. **Run.** `package/dist/cli.mjs` runs on the pinned Node in a temporary working folder outside every project, with
    the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s). V8 old space has a 1,024 MiB limit.
    The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.

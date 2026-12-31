@@ -41,9 +41,9 @@ Gradle's did not. An Ant build (`ant-project`) runs the target its pre-map names
 that runs Ant's `junit` or `junitlauncher` task), `ant <target>` as written, Ant unpacked by the preparation, which
 compiles nothing: the target's own dependencies compile in the execution, offline, so a build that fetches its
 libraries there (Ivy, `<get>`) does not reach them; its `<junit>` forks inherit JAVA_TOOL_OPTIONS unless it sets
-`newenvironment`. A build's runner is its program, or its wrapper where its folder has one (`RUNNERS`): a `tests`
-entry that runs it there with its own words (the CI's `./gradlew test`, `mvn -B verify`: `dynamic.declared`) runs in
-place of the convention, its goals and tasks as written, with the convention's options it does not give (`OPTIONS`:
+`newenvironment`. A build's runner is its program or its wrapper (`RUNNERS`), one slot (`dynamic.slot`): a `tests`
+entry that runs either there with its own words (the CI's `./gradlew test`, `mvn -B verify`: `dynamic.declared`) runs in
+place of the convention, a wrapper only where the folder has it, its goals and tasks as written, with the convention's options it does not give (`OPTIONS`:
 offline, every module's tests); its preparation is the convention's, Surefire's provider resolved by its goals.
 `observe` is one container run per build, `indexers/jvm.py` `run`: its image, build tools and restore, on the JDK `jvm.build_jdk` names. The preparation, with the registries: the agent is built, the tests are
 compiled and their
@@ -112,6 +112,8 @@ NO_JVM = "/tmp/daodan-no-jvm"
 TESTS = re.compile(r"^\s*import\s+(?:static\s+)?(?:org\.junit|junit\.framework|org\.testng|kotlin\.test|io\.kotest"
                    r"|org\.spockframework|spock\.lang)\b", re.M)
 SOURCES = (".java", ".kt")
+PROJECT_FILES = {"java": f"*{SOURCES[0]}", "kotlin": f"*{SOURCES[1]}", "gradle": PROGRAMS["gradle"][1],
+                 "maven": PROGRAMS["maven"][1], None: "*.groovy"}
 # CPUs and memory: JVMs in the container receive `container.shape` via `-XX:ActiveProcessorCount=$DAODAN_CPUS` and tool
 # worker caps (`indexers/jvm.py` `run`, `daodan-workers`), with container memory at least `MEMORY` (`container.granted`).
 # A JVM or build killed by the cgroup memory limit before `LIMIT` arrives as a `tests_killed` gap naming the GB limit.
@@ -152,9 +154,9 @@ def external(callee: dict) -> dict:
 
 def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, sources, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root,
-    tool, runner, argv}`, the runner the build's wrapper where its folder has one, else its program (`PROGRAMS`),
-    the command a `tests` entry declares for that runner and folder (`dynamic.declared`, with its `declared_in`)
-    else the convention; a build without a test file a `no_tests` gap; `sources` are the Java and Kotlin files
+    tool, runner, argv}`, the command a `tests` entry declares for the build's program or its wrapper (`PROGRAMS`) in its
+    folder (`dynamic.declared`, with its runner and `declared_in`), else the convention, named by the wrapper where the
+    folder has one; a build without a test file a `no_tests` gap; `sources` are the Java and Kotlin files
     `place` reads and `toolchains` the JDKs the pre-map states."""
     from daodan.core import premap
     common = {"sources": sorted(rel for rel in files if rel.endswith(SOURCES)), "toolchains": jvm.toolchains(record)}
@@ -170,11 +172,12 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
             if any(inside(rel, root) and rel.endswith((*SOURCES, ".groovy")) and TESTS.search(read(rel) or "")
                    for rel in files):
                 program, wrapper = PROGRAMS[tool]
-                runner = wrapper if posixpath.join(root, wrapper) in listed else program
-                chosen = dynamic.declared(record, runner, root)
-                runs.append({"root": root, "tool": tool, "runner": runner, "argv": chosen["argv"],
-                             "declared_in": chosen.get("declared_in")} if chosen else
-                            {"root": root, "tool": tool, "runner": runner,
+                wrapped = posixpath.join(root, wrapper) in listed
+                chosen = dynamic.declared(record if wrapped else {**record, "tests": [
+                    test for test in record.get("tests") or () if test.get("runner") != wrapper]}, program, root)
+                runs.append({"root": root, "tool": tool, "runner": chosen.get("runner") or program,
+                             "argv": chosen["argv"], "declared_in": chosen.get("declared_in")} if chosen else
+                            {"root": root, "tool": tool, "runner": wrapper if wrapped else program,
                              "argv": GRADLE_TEST if tool == "gradle" else MAVEN_TEST})
             else:
                 gaps.append({"kind": "no_tests", "path": root, "detail": f"the {tool} build in {root or '.'} holds no "

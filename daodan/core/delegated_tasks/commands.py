@@ -10,7 +10,7 @@ folder where another has the same name), its folder, manifest and tools; `entrie
 (`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
 module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
 containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
-the snapshot does not record (a script without a suffix, `.vscode/`). In units whose sources import
+the snapshot does not record (`docker/redis.conf`, `.idea/shop.iml`). In units whose sources import
 a desktop toolkit (`stack_recognition.imports`), `gui_imports` locates each import and the index includes the unit's
 sources of that language. `evidence_partial` explains a missing Git listing.
 

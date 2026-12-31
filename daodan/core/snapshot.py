@@ -70,7 +70,7 @@ from daodan.core import file_inventory
 from daodan.core import confinement
 from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: F401
 from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)
-from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, is_document, iter_files,  # noqa: F401
+from daodan.core.source_files import (git_info, hash_text, iter_files,  # noqa: F401
                           MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS,
                           relative_to_root, repo_root, scope_record)
 from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, parser_profile
@@ -90,7 +90,6 @@ from daodan.core.change_set import (_changes_markdown, cited_symbols, cmd_carry,
                         _match_cited_path, _path_index, PHASE_FILES, recommend, scan_claims)
 
 __all__ = [
-    "DOC_EXTENSIONS",
     "MARKER_PREFIX",
     "PHASE_FILES",
     "PRESENTATION_EXTENSIONS",
@@ -126,6 +125,8 @@ UNREAD_STYLESHEETS = {
     ".styl": "not read: no Stylus reader in the product",
     ".stylus": "not read: no Stylus reader in the product",
 }
+# Every source with a reader is parsed here, whatever its language.
+PROJECT_FILES = {None: tuple(f"*{suffix}" for suffix in (*SUPPORTED_EXTENSIONS, *UNREAD_STYLESHEETS))}
 
 
 def _headers_only(manifest) -> dict[str, dict]:
@@ -1731,10 +1732,10 @@ def cmd_scope(args: argparse.Namespace) -> int:
         if language and language != "markup":  # markup is presentation, read for its style blocks
             sets["parsed_source"] += 1
             languages[language] = languages.get(language, 0) + 1
-        elif is_document(path):
-            sets["configuration_and_documentation"] += 1
-        else:
+        elif language or suffix in PRESENTATION_EXTENSIONS:
             sets["presentation"] += 1
+        else:
+            sets["configuration_and_documentation"] += 1
     print(json.dumps({
         "target": relative_to_root(target, root) or ".",
         "files": files,

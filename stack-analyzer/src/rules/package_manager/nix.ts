@@ -43,4 +43,5 @@ register({
   name: 'Nix',
   type: 'package_manager',
   detect: detectFlake,
+  reads: ['flake.nix'],
 });
