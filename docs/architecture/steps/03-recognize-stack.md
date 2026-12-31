@@ -130,8 +130,11 @@ which packages come from each place, in `Cargo.lock`, `Pipfile.lock`, `pdm.lock`
 Step 4 joins it to the origins that it reads itself. `ignored` counts the entries that the reader gives and Daodan does
 not list, such as one without an exact version.
 
-The groups say who needs a package: `prod`, `dev`, `optional`, or the name the format writes. A package has none where the
-format marks nothing, as `yarn.lock` and `Cargo.lock`. Those of npm 7 and later come from Step 4's
+The groups say who needs a package: `prod`, `dev`, `optional`, or the name the format writes. Mercury supplies the
+edges and roots for [Step 4](04-find-modules.md) to trace Yarn, Bun, uv, Cargo and Bundler groups.
+Yarn and Bun use Node keys. For the other three, edges are pairs of indices into the same file's sorted
+`packages`. A root pairs an index with a uv group, a local Cargo package or a direct Bundler gem.
+An unresolved link makes the graph partial. npm 7 and later get their groups from Step 4's
 [npm reader](../../../daodan/core/premap/npm_lock.py). The [table of the readers](../../upstream-gaps.md#lockfile-readers)
 has the formats, the groups and the limits of each one.
 

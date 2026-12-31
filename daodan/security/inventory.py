@@ -171,11 +171,13 @@ def inventory(stack, facts, environment, gaps, references=()):
         for edge in lock["roots"]:
             if edge.get("declared_in"):
                 direct[edge["to"]].append(edge)
-        # Only pnpm's graph says what needs a package that no manifest asks for, and only when no entry is missing.
+        # pnpm reports dev_only. Yarn and Bun carry the groups reached in the pre-map.
         whole = lock["manager"] == "pnpm" and not lock["skipped"]
         for node in lock["nodes"]:
             edges, dev = direct[node["key"]], node.get("dev_only")
-            if not edges or not dev and all(edge["group"] == "devDependencies" for edge in edges):
+            if "groups" in node:
+                edges = [{"group": group} for group in node["groups"]] or [{}]
+            elif not edges or not dev and all(edge["group"] == "devDependencies" for edge in edges):
                 edges = [*edges, {"group": "dev" if dev else "prod"} if whole else {}]
             for edge in edges:
                 owner = edge.get("declared_in")

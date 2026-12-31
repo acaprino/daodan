@@ -289,8 +289,17 @@ A lockfile is read also where its `package.json` or `pyproject.toml` is missing 
 `yarn.lock` holds `@shop/ui` without an address, and `.yarnrc.yml` gives the scope `@shop` a private registry. `@shop/ui`
 has `?`, so the dependency check takes the registry from `.yarnrc.yml` and never compares the package with the public one.
 
-The facet `lockfiles` has the releases that each lockfile records, with the groups that need them, as
-[Step 3 read them](03-recognize-stack.md#lockfiles). It says what the project asks to install. A graph in `package_graphs`
+**Example.** The shop's service and test runner both require the same version of a library. Daodan follows
+each path and shows production and development together. Another version with no path stays unclassified.
+
+[Mercury's bridge](../../../daodan/core/mercury.py) follows each group from the roots of one lockfile with
+`graph_algorithms.reachable`. Yarn descriptors and Bun slots preserve the selected package until after the walk.
+uv supplies the local project's groups. Cargo and Bundler use the corresponding manifest declarations.
+A missing link prevents a development-only claim. The [format table](../../upstream-gaps.md#lockfile-readers)
+lists the limits of each reader.
+
+The facet `lockfiles` has the releases that each lockfile records, with the groups derived from
+[Step 3 evidence](03-recognize-stack.md#lockfiles). It says what the project asks to install. A graph in `package_graphs`
 is the answer of the project's own tool, and neither one is an installation.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.

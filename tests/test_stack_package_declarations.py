@@ -241,7 +241,7 @@ source = { registry = "https://pypi.org/simple" }
         ("rich", "14.2.0", None): ["runtime", "dev"],  # Pipenv writes it once for each use
         ("express", "4.21.2", None): ["runtime"], ("mocha", "11.7.4", None): ["dev"],
         ("picocolors", "1.1.1", None): None, ("vue", "3.5.22", None): ["runtime"],
-        ("vitest", "3.2.4", None): ["dev", "unknown"],  # Yarn does not write whether production needs it too
+        ("vitest", "3.2.4", None): ["dev"],  # its Yarn descriptor is reachable only from devDependencies
         ("requests", "2.32.5", None): ["runtime"],
         ("pytest", "8.4.2", None): None, ("pytest", ">=9", None): ["dev"]}  # the lockfile is older than the request
 

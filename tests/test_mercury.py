@@ -252,3 +252,173 @@ def test_archive_has_no_external_manager_runtime_or_transitive_install(mercury_p
         assert package.get("name") != "renovate", path
         for key in ("dependencies", "optionalDependencies", "peerDependencies"):
             assert "renovate" not in (package.get(key) or {}), path
+
+
+@pytest.mark.parametrize("file, kind, graph", [
+    ("uv.lock", "pypi", {"edges": [[0, 1]]}),
+    ("Cargo.lock", "cargo", {"roots": [[True, "cargo:shop"]]}),
+    ("Gemfile.lock", "gem", {"roots": [[0, "dev"]]}),
+    ("uv.lock", "pypi", {"roots": [[0, "cargo:shop"]]}),
+    ("uv.lock", "pypi", {"edges": [[-1, 0]]}),
+    ("uv.lock", "pypi", {"partial": 1}),
+])
+def test_bad_graph_never_retargets_a_release(file, kind, graph):
+    bad = {"path": file, "type": kind, "packages": [["one", "1.0.0"]], **graph}
+    good = {"path": "api/uv.lock", "type": "pypi", "packages": [["two", "2"]]}
+    found = []
+    _, gaps = stack_recognition.found({"lockfiles": [bad, good]}, {"entries": []},
+                                      {file, good["path"]}, (), lockfiles=found)
+    assert [row["path"] for row in found] == ["api/uv.lock"]
+    assert {"kind": "evidence_malformed", "count": 1} in gaps
+
+
+def test_a_partial_graph_cannot_prove_development_only():
+    lock = {"path": "uv.lock", "packages": [["only", "1"], ["both", "2"], ["lost", "3"]],
+            "ecosystem": "pypi", "roots": [[0, "dev"], [1, "prod"]], "edges": [[0, 1]], "partial": True}
+    [row] = mercury.grouped_locks([lock], [])
+    assert row["packages"] == [["only", "1"], ["both", "2", "prod", "dev"], ["lost", "3"]]
+    assert lock["packages"][1] == ["both", "2"]
+
+
+def test_two_cargo_aliases_in_one_crate_reach_only_the_requested_release():
+    lock = {"path": "Cargo.lock", "packages": [["api", "1.0.0"], ["api", "2.0.0"], ["mock", "3.0.0"]],
+            "ecosystem": "crates", "roots": [[0, "cargo:shop"], [1, "cargo:shop"]], "edges": [[1, 2]]}
+    request = {"ecosystem": "crates", "name": "api", "declared_in": "Cargo.toml", "crate": "shop"}
+    [row] = mercury.grouped_locks([lock], [
+        {**request, "alias": "old", "group": "dependencies", "version": "1"},
+        {**request, "alias": "new", "group": "dev-dependencies", "version": "2"},
+    ])
+    assert row["packages"] == [["api", "1.0.0", "prod"], ["api", "2.0.0", "dev"], ["mock", "3.0.0", "dev"]]
+
+
+def locked_report(tmp_path, files, database):
+    stack, facts = recognize(tmp_path, files)
+    assert not [gap for gap in stack["gaps"] if gap["kind"] in {"lockfile_unreadable", "evidence_malformed"}]
+    report = scan.report(database, {"modules": []}, facts)
+    rows = {(row["name"], row.get("version")): row for row in report["components"]
+            if any(site["kind"] == "locked" for site in row["evidence"])}
+    assert not any(site["kind"] == "installed" for row in rows.values() for site in row["evidence"])
+    return rows, report["findings"]
+
+
+@pytest.mark.parametrize("lock", ["yarn.lock", "bun.lock"])
+def test_node_graph_groups_reach_the_advisory(real_stack, tmp_path, database, lock):
+    manifest = {"dependencies": {"service": "1"}, "devDependencies": {"runner": "1"}}
+    edges = {"service": {"@scope/example": "2", "server": "1"},
+             "runner": {"@scope/example": "2", "mock": "1"}, "mock": {"runner": "1"},
+             "server": {}, "@scope/example": {}, "unused": {}}
+    versions = {name: "2.1.0" if name == "@scope/example" else "1.0.0" for name in edges}
+    if lock == "yarn.lock":
+        content = "# yarn lockfile v1\n\n"
+        for name, deps in edges.items():
+            content += (f'"{name}@{versions[name][0]}":\n  version "{versions[name]}"\n'
+                        f'  resolved "https://registry.yarnpkg.com/{name}/-/file.tgz"\n')
+            if deps:
+                content += "  dependencies:\n" + "".join(f'    "{k}" "{v}"\n' for k, v in deps.items())
+            content += "\n"
+    else:
+        content = json.dumps({"lockfileVersion": 1, "workspaces": {"": manifest},
+                              "packages": {name: [f"{name}@{versions[name]}", "", {"dependencies": deps}, ""]
+                                           for name, deps in edges.items()}})
+    rows, findings = locked_report(tmp_path, {"package.json": manifest, lock: content}, database)
+    assert rows["server", "1.0.0"]["scope"] == ["runtime"]
+    assert rows["mock", "1.0.0"]["scope"] == ["dev"]
+    assert "scope" not in rows["unused", "1.0.0"]
+    [finding] = findings
+    assert finding["scope"] == rows["@scope/example", "2.1.0"]["scope"] == ["runtime", "dev"]
+
+
+def test_uv_workspace_uses_the_locked_fork_and_keeps_extras_separate(real_stack, tmp_path, database):
+    lock = """version = 1
+[manifest]
+members = ["shop"]
+[[package]]
+name = "shop"
+version = "1"
+source = { editable = "apps/shop" }
+dependencies = [{ name = "api" }]
+[package.dev-dependencies]
+test = [{ name = "tester" }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "common" }, { name = "leaf", version = "1" }]
+[package.optional-dependencies]
+unused = [{ name = "extra" }]
+[[package]]
+name = "tester"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "common" }, { name = "leaf", version = "2" }]
+""" + "".join(f'[[package]]\nname = "{name}"\nversion = "{v}"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for name, v in [("common", "1"), ("leaf", "1"), ("leaf", "2"), ("extra", "1")])
+    rows, _ = locked_report(tmp_path, {"uv.lock": lock}, database)
+    assert rows["common", "1"]["scope"] == ["runtime", "dev"]
+    assert rows["leaf", "1"]["scope"] == ["runtime"]
+    assert rows["leaf", "2"]["scope"] == ["dev"]
+    assert "scope" not in rows["extra", "1"]
+    assert ("shop", "1") not in rows
+
+
+def test_cargo_local_owners_do_not_mix_releases(real_stack, tmp_path, database):
+    files = {"Cargo.toml": '[workspace]\nmembers = ["shop", "test"]\n',
+             "shop/Cargo.toml": '[package]\nname="shop"\nversion="1.0.0"\n[dependencies]\napi="1"\n',
+             "test/Cargo.toml": '[package]\nname="test"\nversion="1.0.0"\n[dev-dependencies]\n'
+                                'alias={package="api", version="2"}\n'}
+    lock = 'version = 4\n'
+    for name, version, deps in (("shop", 1, ["api 1.0.0"]), ("test", 1, ["api 2.0.0"]),
+                                ("api", 1, ["common", "server"]), ("api", 2, ["common", "mock"]),
+                                ("common", 1, []), ("server", 1, []), ("mock", 1, [])):
+        lock += f'[[package]]\nname = "{name}"\nversion = "{version}.0.0"\ndependencies = {json.dumps(deps)}\n'
+        if name not in ("shop", "test"):
+            lock += 'source = "registry+https://github.com/rust-lang/crates.io-index"\n'
+    rows, _ = locked_report(tmp_path, {**files, "Cargo.lock": lock}, database)
+    assert rows["common", "1.0.0"]["scope"] == ["runtime", "dev"]
+    assert rows["mock", "1.0.0"]["scope"] == ["dev"]
+    assert rows["server", "1.0.0"]["scope"] == ["runtime"]
+
+
+@pytest.mark.parametrize("manifest, lock", [("Gemfile", "Gemfile.lock"), ("gems.rb", "gems.locked")])
+def test_bundler_uses_literal_groups_without_executing_ruby(real_stack, tmp_path, database, manifest, lock):
+    sentinel = tmp_path / "ran"
+    files = {manifest: f"""File.write("{sentinel}", "ran")
+gem 'shop'
+group :development, :test do
+  gem "runner"
+end
+gem 'tool', group: :test
+gem 'other', group: ENV['GROUP']
+""", lock: """GEM
+  remote: https://rubygems.org/
+  specs:
+    shop (1.0.0)
+      common
+      server
+    runner (1.0.0)
+      common
+      mock
+    tool (1.0.0)
+      helper
+    other (1.0.0)
+      unresolved
+    unresolved (1.0.0)
+    helper (1.0.0)
+    mock (1.0.0)
+    server (1.0.0)
+    common (1.0.0)
+
+DEPENDENCIES
+  shop
+  runner
+  tool
+  other
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    assert not sentinel.exists() and not findings
+    assert rows["common", "1.0.0"]["state"] == "unsupported_ecosystem"
+    assert rows["common", "1.0.0"]["scope"] == ["runtime", "dev"]
+    assert rows["mock", "1.0.0"]["scope"] == ["dev"]
+    assert rows["server", "1.0.0"]["scope"] == ["runtime"]
+    assert rows["helper", "1.0.0"]["scope"] == ["dev"]
+    assert "scope" not in rows["unresolved", "1.0.0"]
