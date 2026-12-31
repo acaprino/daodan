@@ -232,6 +232,10 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
   e richiede una prova del punto in cui termina l'host.
   [Prova con due metodi TypeScript e indice simulato](https://github.com/acaprino/daodan/actions/runs/52932937118)
   in `3e028294d`.
+- [x] Il passo 8 distingue il parametro omesso da un argomento di valore sconosciuto. Legge
+  i valori letterali predefiniti in Python, JavaScript e TypeScript, gli argomenti per nome
+  in Python e le chiamate dirette dal modulo. Per `process.env` richiede la prova del simbolo
+  globale di Node. [Regole e misure sui casi già noti](../../benchmarks/service-hosts/README.md#general-binding-rules).
 - [x] Il passo 8 collega la chiave pubblica di un lettore d'ambiente indicizzato alla dichiarazione
   letterale in `services.<unità>.environment` se concordano il modello del passo 4, il contesto
   di build e il profilo. Con più candidati la chiave resta irrisolta. Il filtro del profilo si
