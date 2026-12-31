@@ -5,6 +5,7 @@ from collections import defaultdict
 from urllib.parse import urlsplit
 
 from daodan.core import address_sites, egress_proxy, entries, flows, secret_mask, service_registry
+from daodan.core.languages import _treesitter
 from daodan.core.snapshot_store import inventory_digest
 
 
@@ -45,18 +46,16 @@ def _node_global(symbols):
     return value
 
 
-def _node_key(facts, tree, value):
-    """Node's process.env keys have an index signature. Require SCIP's Node global at the root."""
-    if tree.grammar not in ("javascript", "typescript", "tsx") or value.type not in (
-            "member_expression", "subscript_expression"):
-        return None
-    env = value.child_by_field_name("object")
-    if (env is None or env.type != "member_expression"
+def _is_node_env(facts, tree, env) -> bool:
+    """Whether `env` is Node's `process.env`, certified by SCIP's `@types/node` global on `process`."""
+    env = flows._unwrapped(env)
+    if (tree.grammar not in ("javascript", "typescript", "tsx")
+            or env is None or env.type != "member_expression"
             or flows._key_name(env.child_by_field_name("property"), tree) != "env"):
-        return None
+        return False
     root = env.child_by_field_name("object")
     if root is None or root.type != "identifier" or entries._text(tree.source, root) != "process":
-        return None
+        return False
     at = (tree.file, *entries._at(root))
     symbols = set(facts.occurrences.get(at, ()))
     for read in facts.reads.get(at, ()):
@@ -64,11 +63,28 @@ def _node_key(facts, tree, value):
         if read["parts"] != ["process"]:
             continue
         if read.get("binding_id") or read.get("target_id"):
-            return None
+            return False
         symbols.update(read.get("external_symbols") or ())
-    if not _node_global(symbols):
+    return _node_global(symbols)
+
+
+def _node_key(facts, tree, value):
+    """Node's process.env keys have an index signature. Require SCIP's Node global at the root."""
+    if tree.grammar not in ("javascript", "typescript", "tsx") or value.type not in (
+            "member_expression", "subscript_expression"):
+        return None
+    if not _is_node_env(facts, tree, value.child_by_field_name("object")):
         return None
     return flows._key_name(value.child_by_field_name("property") or value.child_by_field_name("index"), tree)
+
+
+def _valid_env_key(key: str | None) -> bool:
+    if not (key and key.isascii() and key.isidentifier() and len(key) <= 128 and not secret_mask.named_credential(key, "x")):
+        return False
+    try:
+        return secret_mask.mask_prompt(key) == key
+    except ValueError:
+        return False
 
 
 def _literal_key(tree, key):
@@ -88,6 +104,7 @@ def _python_key(facts, tree, value):
 
     if value.has_error:
         return None
+    default = None
     if value.type == "subscript" and not any(child.type == "," for child in value.children):
         mapping = value.child_by_field_name("value")
         key = value.child_by_field_name("subscript")
@@ -102,9 +119,12 @@ def _python_key(facts, tree, value):
             return None
         mapping = method.child_by_field_name("object")
         key = args[0]
+        default = args[1] if len(args) == 2 else None
     else:
         return None
     if not mapping or mapping.type not in ("identifier", "attribute") or not key or key.type != "string":
+        return None
+    if default is not None and _contains_env_read(facts, tree, default):
         return None
     # When the read covers .get, the mapping has a separate occurrence at its own position.
     member = mapping.child_by_field_name("attribute") or mapping
@@ -121,42 +141,100 @@ def _python_key(facts, tree, value):
 
 
 def _setting(facts, tree, value):
+    value = flows._unwrapped(value)
     if value is None:
         return None
     read = facts.env_read(value, tree)
     if read:
-        key = _literal_key(tree, read[0])
+        key_node, call, spec = read
+        if "default" in spec:
+            default = flows._argument(call, spec["default"], facts)
+            if default is not None and default is not flows.ABSENT and _contains_env_read(facts, tree, default):
+                return None
+        key = _literal_key(tree, key_node)
     elif tree.grammar == "python":
         key = _python_key(facts, tree, value)
     else:
         key = _node_key(facts, tree, value)
-    if key and key.isascii() and key.isidentifier() and len(key) <= 128 and not secret_mask.named_credential(key, "x"):
-        try:
-            if secret_mask.mask_prompt(key) == key:
-                return {"key": key, "file": tree.file, "line": entries._at(value)[0]}
-        except ValueError:
-            pass
+    if _valid_env_key(key):
+        return {"key": key, "file": tree.file, "line": entries._at(value)[0]}
     return None
 
 
+def _contains_env_read(facts, tree, node) -> bool:
+    """Whether `node` or any sub-expression directly reads an environment variable."""
+    if node is None:
+        return False
+    for item in _treesitter.descendants(node, named=True, mirrored=True):
+        if _setting(facts, tree, item) is not None:
+            return True
+    return False
+
+
+def _split_authority(authority: str) -> tuple[str, str] | None:
+    """Split `[host]:port` or `host:port` into `(host, port)`. Refuse userinfo or extra colons."""
+    if not authority or "@" in authority:
+        return None
+    if authority.startswith("["):
+        close = authority.find("]")
+        if close < 0:
+            return None
+        rest = authority[close + 1:]
+        if not rest:
+            return authority, ""
+        if rest.startswith(":") and ":" not in rest[1:]:
+            return authority[:close + 1], rest[1:]
+        return None
+    if ":" not in authority:
+        return authority, ""
+    host, _, port = authority.partition(":")
+    return None if ":" in port else (host, port)
+
+
+def _public_port_hole(bindings, tree, hole) -> bool:
+    """A skipped dynamic port expression must be public and hold no credential-named identifier."""
+    if not bindings._public(tree, hole):
+        return False
+    for node in _treesitter.nodes_of_types(tree.grammar, hole, address_sites.NAMES):
+        if secret_mask.named_credential(entries._text(tree.source, node), "x"):
+            return False
+    return True
+
+
 def _inference(bindings, tree, pattern, holes):
-    """Consider only expressions in the authority and keep their original order."""
+    """Consider only expressions in the host part of the authority and keep their original order."""
     try:
         url = urlsplit(pattern)
     except ValueError:
         return None
-    authority = url.netloc
-    count = authority.count(address_sites.HOLE)
-    if not url.scheme or not count or len(holes) != pattern.count(address_sites.HOLE) or "@" in authority:
+    if not url.scheme or address_sites.HOLE in url.scheme or len(holes) != pattern.count(address_sites.HOLE):
+        return None
+    split = _split_authority(url.netloc)
+    if split is None:
+        return None
+    host_tpl, port_tpl = split
+    host_count = host_tpl.count(address_sites.HOLE)
+    if not host_count:
+        return None
+    if not port_tpl:
+        template = f"{url.scheme}://{host_tpl}"
+    elif port_tpl.isdigit() and 1 <= int(port_tpl) <= 65535:
+        template = f"{url.scheme}://{host_tpl}:{port_tpl}"
+    elif port_tpl == address_sites.HOLE:
+        if not _public_port_hole(bindings, tree, holes[host_count]):
+            return None
+        # Keep a syntactically valid numeric port so `urlsplit` still rejects host values containing `:port`.
+        template = f"{url.scheme}://{host_tpl}:1"
+    else:
         return None
     # A variable in the path has no bearing on the host. Do not evaluate it, even when it is a constant.
     names = []
-    for hole in holes[:count]:
+    for hole in holes[:host_count]:
         children = [child for child in hole.named_children if not child.is_extra]
         if len(children) != 1:
             return None
         names.append(children[0])
-    return bindings.evidence(tree, names, f"{url.scheme}://{authority}")
+    return bindings.evidence(tree, names, template)
 
 
 def collect(manifest, facts, references):
@@ -184,7 +262,7 @@ def collect(manifest, facts, references):
             row["function"] = facts.own_node(holder["id"]) if holder else None
         host = None if site.get("computed_user") else _host(pattern)
         grade = "mentioned" if host else "unresolved"
-        if not host and site["parts"] and not site.get("computed_user"):
+        if not host and pattern and site["parts"] and not site.get("computed_user"):
             if file != current:
                 current, nodes = file, {}
                 tree = facts.tree(file)

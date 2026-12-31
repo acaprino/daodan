@@ -522,3 +522,402 @@ def test_method_arguments_can_prove_the_start_of_a_dynamic_path(tmp_path):
         assert "client.ts::Shop.build" in trace["nodes"], trace["nodes"]
         row, = trace["addresses"]
         assert row["host"] == expected
+
+
+def lexical_project(tmp_path, files):
+    from test_address_sites import discover
+    from test_codebase_map_container_runner import manifest_of
+
+    _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
+    discover(manifest)
+    return flows.cached_links(manifest, [])
+
+
+def by_line(links, file):
+    return {row["line"]: row for row in links["addresses"] if row["file"] == file}
+
+
+def test_js_ts_imports_reexports_and_cjs_resolve_with_provenance(tmp_path):
+    files = {
+        "base.ts": 'export const DIRECT = "direct.example";\nconst LISTED = "listed.example";\nexport { LISTED };\n',
+        "anon.ts": 'export default "anon.example";\n',
+        "barrel.ts": (
+            'export { DIRECT as ALIASED } from "./base";\n'
+            'import { LISTED } from "./base";\n'
+            'export { LISTED };\n'
+            'export * from "./extra";\n'
+            'export * as ns from "./extra";\n'
+        ),
+        "extra.ts": 'export const STAR = "star.example";\n',
+        "cjs_obj.js": 'module.exports = { HOST: "cjs-obj.example" };\n',
+        "cjs_prop.js": 'exports.HOST = "cjs-prop.example";\n',
+        "app.ts": (
+            'import { DIRECT } from "./base";\n'
+            'import { DIRECT as RENAMED } from "./base";\n'
+            'import anon from "./anon";\n'
+            'import * as baseNs from "./base";\n'
+            'import { ALIASED, LISTED, STAR, ns } from "./barrel";\n'
+            'const cjsObj = require("./cjs_obj");\n'
+            'const { HOST: cjsDestructured } = require("./cjs_obj");\n'
+            'const cjsProp = require("./cjs_prop");\n'
+            'const u1 = `https://${DIRECT}/a`;\n'
+            'const u2 = `https://${RENAMED}/a`;\n'
+            'const u3 = `https://${anon}/a`;\n'
+            'const u4 = `https://${baseNs.LISTED}/a`;\n'
+            'const u5 = `https://${ALIASED}/a`;\n'
+            'const u6 = `https://${LISTED}/a`;\n'
+            'const u7 = `https://${STAR}/a`;\n'
+            'const u8 = `https://${ns.STAR}/a`;\n'
+            'const u9 = `https://${cjsObj.HOST}/a`;\n'
+            'const u10 = `https://${cjsDestructured}/a`;\n'
+            'const u11 = `https://${cjsProp.HOST}/a`;\n'
+        ),
+    }
+    rows = by_line(lexical_project(tmp_path, files), "app.ts")
+    assert {line: rows[line]["host"] for line in range(9, 20)} == {
+        9: "direct.example", 10: "direct.example", 11: "anon.example", 12: "listed.example",
+        13: "direct.example", 14: "listed.example", 15: "star.example", 16: "star.example",
+        17: "cjs-obj.example", 18: "cjs-obj.example", 19: "cjs-prop.example",
+    }
+    assert rows[9]["declarations"] == [{"file": "base.ts", "line": 1}]
+    assert rows[11]["declarations"] == [{"file": "anon.ts", "line": 1}]
+    assert rows[12]["declarations"] == [{"file": "base.ts", "line": 2}]
+    assert rows[15]["declarations"] == [{"file": "extra.ts", "line": 1}]
+
+
+def test_js_ts_ambiguous_cyclic_mutated_and_shadowed_imports_are_refused(tmp_path):
+    files = {
+        "a.ts": 'export const DUP = "a.example";\nexport let MUT = "mut.example";\nMUT = "other.example";\n',
+        "b.ts": 'export const DUP = "b.example";\n',
+        "dup_barrel.ts": 'export * from "./a";\nexport * from "./b";\n',
+        "ext_barrel.ts": 'export * from "external-pkg";\nexport * from "./a";\n',
+        "cyc1.ts": 'export { LOOP } from "./cyc2";\n',
+        "cyc2.ts": 'export { LOOP } from "./cyc1";\n',
+        "cond_cjs.js": 'if (globalThis.flag) { module.exports = { HOST: "cond.example" }; }\n',
+        "ok_cjs.js": 'module.exports = { HOST: "ok.example" };\n',
+        "app.ts": (
+            'import { DUP } from "./dup_barrel";\n'
+            'import { DUP as EXT } from "./ext_barrel";\n'
+            'import { MUT } from "./a";\n'
+            'import { LOOP } from "./cyc1";\n'
+            'const cond = require("./cond_cjs");\n'
+            'function shadowedRequire() {\n'
+            '  function require(p: string) { return { HOST: "fake.example" }; }\n'
+            '  const x = require("./ok_cjs");\n'
+            '  return `https://${x.HOST}/a`;\n'
+            '}\n'
+            'const u1 = `https://${DUP}/a`;\n'
+            'const u2 = `https://${EXT}/a`;\n'
+            'const u3 = `https://${MUT}/a`;\n'
+            'const u4 = `https://${LOOP}/a`;\n'
+            'const u5 = `https://${cond.HOST}/a`;\n'
+        ),
+    }
+    rows = by_line(lexical_project(tmp_path, files), "app.ts")
+    assert {rows[line]["host"] for line in (9, 11, 12, 13, 14, 15)} == {None}
+
+
+def test_python_cross_file_imports_submodules_and_reexports(tmp_path):
+    files = {
+        "pkg/__init__.py": 'from .settings import API_HOST\n',
+        "pkg/settings.py": 'API_HOST = "api.example"\nSUB = "cdn"\n',
+        "pkg/sub.py": 'HOST = "sub.example"\n',
+        "pkg/app.py": (
+            'from .settings import API_HOST as DIRECT\n'
+            'from . import sub\n'
+            'from . import API_HOST\n'
+            'import pkg.settings as cfg\n'
+            'U1 = f"https://{DIRECT}/v1"\n'
+            'U2 = f"https://{sub.HOST}/v1"\n'
+            'U3 = f"https://{API_HOST}/v1"\n'
+            'U4 = f"https://{cfg.SUB}.{DIRECT}/v1"\n'
+        ),
+    }
+    rows = by_line(lexical_project(tmp_path, files), "pkg/app.py")
+    assert {line: rows[line]["host"] for line in (5, 6, 7, 8)} == {
+        5: "api.example", 6: "sub.example", 7: "api.example", 8: "cdn.api.example",
+    }
+    assert rows[5]["declarations"] == [{"file": "pkg/settings.py", "line": 1}]
+    assert rows[6]["declarations"] == [{"file": "pkg/sub.py", "line": 1}]
+
+
+def test_python_mutation_conditional_dominance_dynamic_scopes_and_cycles_refused(tmp_path):
+    files = {
+        "mutated.py": 'HOST = "orig.example"\n',
+        "mutator.py": 'import mutated\nmutated.HOST = "changed.example"\n',
+        "setattred.py": 'HOST = "orig2.example"\n',
+        "setter.py": 'import setattred\nsetattr(setattred, "HOST", "changed2.example")\n',
+        "cond.py": 'if flag:\n    HOST = "cond.example"\n',
+        "dyn_pkg/__init__.py": 'def __getattr__(name): return "dyn.example"\n',
+        "dyn_pkg/real.py": 'HOST = "real.example"\n',
+        "cyc_a.py": 'from cyc_b import X\n',
+        "cyc_b.py": 'from cyc_a import X\n',
+        "app.py": (
+            'from mutated import HOST as M1\n'
+            'from setattred import HOST as M2\n'
+            'from cond import HOST as C1\n'
+            'from dyn_pkg import real\n'
+            'from cyc_a import X\n'
+            'U1 = f"https://{M1}/a"\n'
+            'U2 = f"https://{M2}/a"\n'
+            'U3 = f"https://{C1}/a"\n'
+            'U4 = f"https://{real.HOST}/a"\n'
+            'U5 = f"https://{X}/a"\n'
+            'def cond_same_branch(ok):\n'
+            '    if ok:\n'
+            '        h = "inside.example"\n'
+            '        a = f"https://{h}/a"\n'
+            '    b = f"https://{h}/b"\n'
+            '    return a, b\n'
+            'def with_exec():\n'
+            '    h = "exec.example"\n'
+            '    exec("h = 1")\n'
+            '    return f"https://{h}/a"\n'
+        ),
+    }
+    rows = by_line(lexical_project(tmp_path, files), "app.py")
+    assert {line: rows[line]["host"] for line in (6, 7, 8, 9, 10, 14, 15, 20)} == {
+        6: None, 7: None, 8: None, 9: None, 10: None, 14: "inside.example", 15: None, 20: None,
+    }
+
+
+def test_centralized_configs_objects_dicts_classes_and_mutation_guards(tmp_path):
+    files = {
+        "cfg.ts": (
+            'export const CONFIG = { api: { host: "obj.example" } };\n'
+            'export const FROZEN = Object.freeze({ host: "frozen.example" });\n'
+            'export class Endpoints { static HOST = "ts-cls.example"; }\n'
+            'export const SPREAD = { ...other, host: "spread.example" };\n'
+            'export const DUP = { host: "a.example", host: "b.example" };\n'
+            'export const MUT_OBJ = { host: "mut.example" };\n'
+            'MUT_OBJ.host = "other.example";\n'
+        ),
+        "app.ts": (
+            'import { CONFIG, FROZEN, Endpoints, SPREAD, DUP, MUT_OBJ } from "./cfg";\n'
+            'const { host: frozenHost } = FROZEN;\n'
+            'const unrelated: Record<string, number> = {};\n'
+            'unrelated["k"] = 1;\n'
+            'const u1 = `https://${CONFIG.api.host}/a`;\n'
+            'const u2 = `https://${CONFIG["api"]["host"]}/a`;\n'
+            'const u3 = `https://${frozenHost}/a`;\n'
+            'const u4 = `https://${Endpoints.HOST}/a`;\n'
+            'const u5 = `https://${SPREAD.host}/a`;\n'
+            'const u6 = `https://${DUP.host}/a`;\n'
+            'const u7 = `https://${MUT_OBJ.host}/a`;\n'
+        ),
+        "py_cfg.py": (
+            'CONFIG = {"api": {"host": "dict.example"}}\n'
+            'MUT_DICT = {"host": "mut.example"}\n'
+            'MUT_DICT["host"] = "other.example"\n'
+            'SPREAD_DICT = {**other, "host": "spread.example"}\n'
+            'class Base:\n'
+            '    HOST = "py-cls.example"\n'
+            'class Prod(Base):\n'
+            '    pass\n'
+            '@decorated\n'
+            'class Dyn:\n'
+            '    HOST = "dyn.example"\n'
+        ),
+        "py_app.py": (
+            'from py_cfg import CONFIG, MUT_DICT, SPREAD_DICT, Prod, Dyn\n'
+            'cache = {}\n'
+            'cache["x"] = 1\n'
+            'U1 = f"https://{CONFIG[\'api\'][\'host\']}/a"\n'
+            'U2 = f"https://{Prod.HOST}/a"\n'
+            'U3 = f"https://{MUT_DICT[\'host\']}/a"\n'
+            'U4 = f"https://{SPREAD_DICT[\'host\']}/a"\n'
+            'U5 = f"https://{Dyn.HOST}/a"\n'
+        ),
+    }
+    links = lexical_project(tmp_path, files)
+    ts_rows = by_line(links, "app.ts")
+    assert {line: ts_rows[line]["host"] for line in range(5, 12)} == {
+        5: "obj.example", 6: "obj.example", 7: "frozen.example", 8: "ts-cls.example",
+        9: None, 10: None, 11: None,
+    }
+    py_rows = by_line(links, "py_app.py")
+    assert {line: py_rows[line]["host"] for line in range(4, 9)} == {
+        4: "dict.example", 5: "py-cls.example", 6: None, 7: None, 8: None,
+    }
+
+
+def test_compose_sequence_environment_dynamic_port_and_fallbacks(tmp_path, monkeypatch):
+    from test_codebase_map_memory_stores import TS_PREFIX
+
+    monkeypatch.setenv("BACKEND_HOST", "runner-canary.example")
+    ts_source = (
+        'export const TARGET = `http://${process.env.BACKEND_HOST}:${process.env.BACKEND_PORT || 8080}`;\n'
+        'export const FALLBACK = `http://${process.env.BACKEND_HOST || "localhost"}:${process.env.BACKEND_PORT}`;\n'
+        'export const NULLISH = `http://${process.env.BACKEND_HOST ?? "localhost"}/api`;\n'
+        'export const AMBIG = `http://${process.env.BACKEND_HOST || process.env.ALT_HOST}/api`;\n'
+        'const { BACKEND_HOST: destructured = "localhost", API_TOKEN } = process.env;\n'
+        'export const DESTR = `http://${destructured}/api`;\n'
+        'export const SECRET_KEY = `http://${API_TOKEN}/api`;\n'
+        'export const CRED_PORT = `http://${process.env.BACKEND_HOST}:${API_PASSWORD}/api`;\n'
+    )
+    node = "scip-typescript npm @types/node 22.19.8 `process.d.ts`/global/process."
+    occurrences = [
+        (1, "process", 1, node, READ), (1, "process", 2, node, READ),
+        (2, "process", 1, node, READ), (2, "process", 2, node, READ),
+        (3, "process", 1, node, READ),
+        (4, "process", 1, node, READ), (4, "process", 2, node, READ),
+        (5, "process", 1, node, READ),
+        (8, "process", 1, node, READ),
+    ]
+    compose_yaml = """services:
+  ui:
+    build: ./frontend
+    environment:
+      - BACKEND_HOST=backend
+      - PASSTHROUGH_ONLY
+      - DUP_HOST=one.example
+      - DUP_HOST=two.example
+      - API_SECRET=canary-secret
+"""
+    files = {"frontend/vite.config.ts": ts_source, "docker-compose.yml": compose_yaml}
+    manifest = _write_indexed_project(tmp_path, "typescript", files, {"frontend/vite.config.ts": occurrences}, TS_PREFIX)
+    services = {"ui": {"build": {"context": "frontend"},
+                       "environment": {"BACKEND_HOST": "backend", "DUP_HOST": "two.example", "API_SECRET": "canary-secret"}}}
+    record = premap.load_record(manifest)
+    record["starts"] = [compose._build_start("docker-compose.yml", "", "ui", services["ui"], services, "")]
+    record["profiles"] = []
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    address_sites.write(manifest, record["binding"]["inventory_digest"])
+
+    rows = by_line(flows.cached_links(manifest, []), "frontend/vite.config.ts")
+    for line in (1, 2, 3, 6):
+        assert rows[line]["host"] is None
+        assert rows[line]["configuration"]["key"] == "BACKEND_HOST"
+        assert rows[line]["profiles"][0]["host"] == "backend"
+        assert rows[line]["profiles"][0]["source"] == {"file": "docker-compose.yml", "unit": "ui", "line": 5}
+    for line in (4, 7, 8):
+        assert rows[line]["host"] is None and "configuration" not in rows[line]
+    assert "canary" not in json.dumps(rows) and "localhost" not in json.dumps(rows)
+
+
+def test_cross_file_env_read_dynamic_port_and_mixed_authorities(tmp_path, monkeypatch):
+    monkeypatch.setenv("API_HOST", "runner-canary.example")
+    files = {
+        "shared/config.py": (
+            'import os\n'
+            'PREFIX = "api"\n'
+            'DOMAIN = "shop.example"\n'
+            'ENV_HOST = os.getenv("API_HOST", "fallback.example")\n'
+            'OR_HOST = os.getenv("ALT_HOST") or "fallback2.example"\n'
+            'BAD_DUAL = os.getenv("API_HOST") or os.getenv("ALT_HOST")\n'
+            'COMPOSED = PREFIX + "." + DOMAIN\n'
+            'FSTR = f"{PREFIX}.{DOMAIN}"\n'
+            'WITH_PORT = "api.example:8443"\n'
+        ),
+        "svc/app.py": (
+            'from shared.config import PREFIX, DOMAIN, ENV_HOST, OR_HOST, BAD_DUAL, COMPOSED, FSTR, WITH_PORT\n'
+            'def run(region, port):\n'
+            '    u1 = f"http://{ENV_HOST}:{port}/v1"\n'
+            '    u2 = f"http://{OR_HOST}/v1"\n'
+            '    u3 = f"http://{BAD_DUAL}/v1"\n'
+            '    u4 = f"https://{COMPOSED}/v1"\n'
+            '    u5 = f"https://{FSTR}/v1"\n'
+            '    u6 = f"https://{PREFIX}.{ENV_HOST}/v1"\n'
+            '    u7 = f"https://{region}.{DOMAIN}/v1"\n'
+            '    u8 = f"https://{WITH_PORT}/v1"\n'
+            '    u9 = f"https://{WITH_PORT}:{port}/v1"\n'
+            '    return u1, u2, u3, u4, u5, u6, u7, u8, u9\n'
+            'def eu(): return run("eu", 8080)\n'
+        ),
+        "docker-compose.yml": "services:\n  svc:\n    build: ./svc\n    environment:\n      - API_HOST=backend.example\n",
+    }
+    getenv = protocols.LexicalConfigAndEnvConstantUrlTests.OS_GETENV
+    occ = {
+        "shared/config.py": [
+            (4, "getenv", 1, getenv, READ),
+            (5, "getenv", 1, getenv, READ),
+            (6, "getenv", 1, getenv, READ), (6, "getenv", 2, getenv, READ),
+        ],
+    }
+    manifest = _write_indexed_project(tmp_path, "python", files, occ, PY_PREFIX)
+    services = {"svc": {"build": {"context": "svc"}, "environment": {"API_HOST": "backend.example"}}}
+    record = premap.load_record(manifest)
+    record["starts"] = [compose._build_start("docker-compose.yml", "", "svc", services["svc"], services, "")]
+    record["profiles"] = []
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    address_sites.write(manifest, record["binding"]["inventory_digest"])
+
+    links = flows.cached_links(manifest, [])
+    rows = by_line(links, "svc/app.py")
+    # Shared config outside build context falls back to use_file ("svc/app.py") for Compose matching.
+    assert rows[3]["configuration"] == {"key": "API_HOST", "file": "shared/config.py", "line": 4}
+    assert rows[3]["profiles"][0]["host"] == "backend.example"
+    assert rows[4]["configuration"] == {"key": "ALT_HOST", "file": "shared/config.py", "line": 5}
+    assert rows[4]["host"] is None and "profiles" not in rows[4]
+    assert rows[5]["host"] is None and "configuration" not in rows[5]
+    assert rows[6]["host"] == "api.shop.example" and rows[7]["host"] == "api.shop.example"
+    assert rows[8]["configuration"]["key"] == "API_HOST"
+    assert rows[8]["profiles"][0]["host"] == "api.backend.example"
+    assert rows[10]["host"] == "api.example"
+    assert rows[11]["host"] is None  # host:port refused when URL template already has :port
+    eu_rows = [r for r in flows.trace(links, "svc/app.py::eu", "from")["addresses"] if r["line"] == 9]
+    assert [r["host"] for r in eu_rows] == ["eu.shop.example"]
+    assert all(r["host"] is None for r in flows.trace(links, "svc/app.py::run", "from")["addresses"] if r["line"] == 9)
+    assert all(w not in json.dumps(links["addresses"]) for w in ("runner-canary", "fallback.example", "fallback2.example"))
+
+
+def test_multihop_caller_forwarding_verifies_full_chain_and_handles_cycles(tmp_path):
+    files = {
+        "client.py": (
+            'def fetch(host):\n'
+            '    return f"https://{host}/orders"\n'
+            'def submit(host):\n'
+            '    return fetch(host)\n'
+            'def checkout():\n'
+            '    return submit("pay.example")\n'
+            'def passthrough(x):\n'
+            '    return submit(x)\n'
+            'def cyc_a(h):\n'
+            '    return cyc_b(h)\n'
+            'def cyc_b(h):\n'
+            '    return cyc_a(h) if h else fetch(h)\n'
+            'class Client:\n'
+            '    def build(self, host):\n'
+            '        return f"https://{host}/v1"\n'
+            'def unbound(inst):\n'
+            '    return Client.build(inst, "pay.example")\n'
+        ),
+    }
+    links = lexical_project(tmp_path, files)
+    checkout_rows = flows.trace(links, "client.py::checkout", "from")["addresses"]
+    assert [r["host"] for r in checkout_rows] == ["pay.example"]
+    assert len(checkout_rows[0]["chain"]) == 2
+    assert flows.trace(links, "client.py::submit", "from")["addresses"][0]["host"] is None
+    assert flows.trace(links, "client.py::fetch", "from")["addresses"][0]["host"] is None
+    assert flows.trace(links, "client.py::passthrough", "from")["addresses"][0]["host"] is None
+    assert flows.trace(links, "client.py::checkout", "from", max_edges=1).get("addresses", []) == []
+    assert flows.trace(links, "client.py::cyc_a", "from")["addresses"][0]["host"] is None
+    assert flows.trace(links, "client.py::unbound", "from")["addresses"] == [] or all(
+        r["host"] is None for r in flows.trace(links, "client.py::unbound", "from")["addresses"]
+    )
+
+
+def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settings(monkeypatch):
+    from pathlib import Path
+    from daodan.core import address_settings
+    from daodan.core.indexers import runtime
+
+    out = runtime.outcome("scip-python", "0.6.8", [{
+        "prefix": "", "index": None, "returncode": 0, "stderr_tail": "",
+        "gaps": [{"kind": "output_withheld", "detail": "out/index.scip holds the value of .env:POSTGRES_USER"}],
+    }])
+    assert out["state"] == "failed"
+    assert out["reason"].startswith("scip-python output withheld:")
+    assert ".env:POSTGRES_USER" in out["reason"]
+    assert "wrote no index" not in out["reason"]
+
+    before = address_sites._reader_digest()
+    real_read = Path.read_text
+    settings_path = Path(address_settings.__file__).resolve()
+    monkeypatch.setattr(
+        Path, "read_text",
+        lambda self, *args, **kwargs: (real_read(self, *args, **kwargs) + "\n# changed")
+        if self.resolve() == settings_path else real_read(self, *args, **kwargs),
+    )
+    assert address_sites._reader_digest() != before

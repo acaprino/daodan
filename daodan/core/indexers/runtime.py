@@ -160,8 +160,16 @@ def outcome(name: str, version: str, runs: list[dict]) -> dict:
            "indexer": code_graph.indexer(name, version, runs)}
     if not out["indexes"]:
         last = runs[-1] if runs else {}
-        tail = excerpt(last.get("stderr_tail") or last.get("stdout_tail") or "")
-        out.update(state="failed", reason=f"{name} wrote no index (exit code {last.get('returncode')}): {tail}",
+        withheld = list(dict.fromkeys(
+            gap["detail"] for run in runs for gap in (run.get("gaps") or ())
+            if gap.get("kind") == "output_withheld" and gap.get("detail")
+        ))
+        if withheld:
+            reason = f"{name} output withheld: {'; '.join(withheld)}"
+        else:
+            tail = excerpt(last.get("stderr_tail") or last.get("stdout_tail") or "")
+            reason = f"{name} wrote no index (exit code {last.get('returncode')}): {tail}"
+        out.update(state="failed", reason=reason,
                    errors=sum(run.get("stderr_errors") or 0 for run in runs))
     return out
 
