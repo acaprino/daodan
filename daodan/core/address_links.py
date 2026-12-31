@@ -49,8 +49,10 @@ def _node_key(facts, tree, value):
     if len(symbols) != 1:
         return None
     symbol = protocol_stores._symbol_key(symbols.pop())
-    if (not symbol or symbol[:2] != ("npm", "@types/node")
-            or symbol[2][-2:] != (("global", "namespace"), ("process", "term"))):
+    # @types/node declares the same global in globals.d.ts and in the global block of node:process.
+    if (not symbol or symbol[:2] != ("npm", "@types/node") or symbol[2][-2:] not in (
+            (("globals.d.ts", "namespace"), ("process", "term")),
+            (("global", "namespace"), ("process", "term")))):
         return None
     return flows._key_name(value.child_by_field_name("property") or value.child_by_field_name("index"), tree)
 

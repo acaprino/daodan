@@ -413,20 +413,26 @@ function hidden() { return `https://${process.env.API_TOKEN}/pay`; }
 function absent() { return `https://${process.env.NO_INDEX}/pay`; }
 function typed(process) { return `https://${process.env.LOCAL_HOST}/pay`; }
 function other() { return `https://${process.env.UNRELATED}/pay`; }
+function ambient() { return `https://${process.env.CATALOG_HOST}/pay`; }
+function conflicting() { return `https://${process.env.CONFLICT}/pay`; }
 """
     node = "scip-typescript npm @types/node 22.19.8 `process.d.ts`/global/"
+    ambient = "scip-typescript npm @types/node 26.6.12 `globals.d.ts`/process."
     occurrences = [(line, "env", 1, node + "NodeJS/Process#env.", READ) for line in (1, 2, 3, 5)]
     occurrences.extend((line, "process", 1, node + "process.", READ) for line in (1, 2, 3, 5))
     occurrences.append((4, "env", 1, "scip-typescript npm other 1.0.0 Process#env.", READ))
     occurrences.extend([(7, "process", 2, "local 1", READ),
                         (7, "env", 1, node + "NodeJS/Process#env.", READ),
-                        (8, "process", 1, "scip-typescript npm other 1.0.0 global/process.", READ)])
+                        (8, "process", 1, "scip-typescript npm other 1.0.0 global/process.", READ),
+                        (9, "process", 1, ambient, READ),
+                        (10, "process", 1, ambient, READ),
+                        (10, "process", 1, "local 2", READ)])
     manifest = _write_indexed_project(tmp_path, "typescript", {"shop.ts": source}, {"shop.ts": occurrences}, TS_PREFIX)
     address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
     rows = flows.cached_links(manifest, [])["addresses"]
-    assert {r["line"] for r in rows} == set(range(1, 9))
+    assert {r["line"] for r in rows} == set(range(1, 11))
     assert {r["line"]: r["configuration"]["key"] for r in rows if "configuration" in r} == {
-        1: "STORE_HOST", 2: "STOCK_HOST"}
+        1: "STORE_HOST", 2: "STOCK_HOST", 9: "CATALOG_HOST"}
     assert all(row["host"] is None for row in rows)
     assert "local-canary" not in json.dumps(rows)
 
