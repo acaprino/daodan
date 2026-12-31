@@ -61,8 +61,10 @@ Mercury takes the releases of a lockfile that it has no reader for from SCALIBR'
 - **The way to the check.** `lockfiles` and Mercury's `node_lockfiles` go from `stack.json` to the facts of the same names
   ([`stack_packages.py`](../../daodan/core/premap/stack_packages.py)) and to the
   [inventory](../../daodan/security/inventory.py). The graph of pnpm 9, the folders of npm and Yarn's exact descriptors
-  identify the release for each direct request. A missing Yarn descriptor leaves that request open.
-  For the others, the lockfiles of npm, pnpm, Bun, Cargo, uv, Poetry, PDM and
+  identify the release for each direct request. For pnpm 5 and 6, [step 4](../../daodan/core/premap/npm_lock.py)
+  uses the same YAML document as for origins to join importer keys to SCALIBR releases. A missing or stale importer
+  entry or a missing Yarn descriptor leaves the request open.
+  For the others, the lockfiles of npm, Bun, Cargo, uv, Poetry, PDM and
   Pipenv answer the requests of the manifest beside them and of the members of its workspace, when together they give one
   release alone that satisfies the request. Two that disagree leave it open: one of them was left behind, and nothing says
   which. `pylock.toml` can be an export of one of them, and answers only where Daodan read none of them. An installed

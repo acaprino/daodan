@@ -337,7 +337,7 @@ a project's file is **unverified**, and so is a format version that the table do
 | Lockfile | Format in the sample | Groups it gives | Known limits |
 | --- | --- | --- | --- |
 | `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | Mercury's own reader reads formats 2 and 3, and [step 4](../daodan/core/premap/npm_lock.py) their groups |
-| `pnpm-lock.yaml` | 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury's own reader reads 9.0. In 6.0 the file says which release answers each request, and Daodan does not read it |
+| `pnpm-lock.yaml` | 5.0–5.4, 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.0 directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
 | `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
 | `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
 | `uv.lock` | 1 | `prod`, `dev` | Local project and workspace dependencies and development groups. No inference from extras or ambiguous forks |
@@ -377,6 +377,14 @@ and dependency section. The [tests](../tests/test_mercury.py) distinguish compat
 missing descriptors, old member locks and installed evidence. Repeat with the packaged CLI in
 `DAODAN_STACK_ANALYSER` and `python -B -m pytest -q tests/test_mercury.py -k yarn`.
 Classic workspace members absent from the lock remain unverified. No manager ran.
+
+**Direct pnpm requests · 31 December 2026 · Daodan `c93494163`, Mercury `1.27.6-daodan.39`, Node `22.23.4`.**
+The [pre-map](../daodan/core/premap/npm_lock.py) keeps the importer's own manifest, section, alias and full
+package key. [Written fixtures](../tests/test_mercury.py) cover format 5.0 through 5.4 with separate
+`specifiers` and 6.0 with inline specifiers, including two compatible releases, peers, private origins,
+stale requests and independent member locks. Repeat with the packaged CLI in `DAODAN_STACK_ANALYSER`
+and `python -B -m pytest -q tests/test_mercury.py -k pnpm`. Links and patches supply no direct registry
+selection. Older formats and the producing pnpm binaries are unverified. No package manager ran.
 
 **Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
 compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says

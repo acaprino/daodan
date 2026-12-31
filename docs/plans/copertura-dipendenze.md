@@ -97,13 +97,13 @@ nello stato «Ecosistema non coperto», perché nessun archivio di RubyGems è a
 **Esempio.** Una libreria serve sia al servizio del negozio sia ai suoi test. Se i due percorsi portano alla stessa
 versione, l’inventario e gli avvisi mostrano «Per la produzione e lo sviluppo». Una versione senza percorso resta
 senza gruppo. Il [passo 4](../architecture/steps/04-find-modules.md) segue i grafi di Yarn, Bun, uv, Cargo e Bundler.
-Per Yarn Classic e Berry il [controllo](../architecture/services/security.md) usa anche il collegamento tra la richiesta
-del singolo `package.json` e la versione scelta, quando il lockfile contiene più versioni compatibili.
+Per Yarn Classic e Berry e per i formati 5 e 6 di pnpm il [controllo](../architecture/services/security.md)
+collega ogni richiesta del singolo `package.json` alla versione scelta, anche fra più versioni compatibili.
+Se manca la voce corrispondente, la richiesta resta aperta.
 
 Lavoro che resta:
 
 - estendere le [prove dei gruppi](../../tests/test_mercury.py) a condizioni di piattaforma ed extra attivati;
-- leggere in `pnpm-lock.yaml` prima del formato 9 quale versione risponde a ogni richiesta quando più di una può farlo,
 - fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
   pacchetti di una cartella, di un repository o di un server privato. Serve prima di abilitare i loro avvisi;
 - collegare i nomi di `Package.swift` agli indirizzi di `Package.resolved`, e quelli di `mix.lock` ai nomi di Hex.

@@ -207,6 +207,16 @@ Mercury matches the Yarn descriptor for each local name and dependency section i
 A missing or conflicting descriptor leaves the request open even when one transitive release would fit.
 An old lockfile in a known workspace member cannot override the workspace selection.
 
+**Example.** The shop and its test runner both ask for `paint@^1`. The shop's pnpm importer selects
+`1.1.0` and the runner requests `1.3.0` under the alias `ink`. The inventory shows each request beside
+its own release. If the shop changes its request without updating the lock, its new request stays open.
+
+In pnpm lockfile formats 5 and 6, step 4 matches the manifest, dependency section, local name and
+literal specifier. It checks the full package key including the peer context, then links to the release
+Mercury obtained from SCALIBR. A missing key, local link or patch cannot supply this link. The lockfile
+may still identify a release independently. A member's own pnpm lock takes priority even when the
+workspace uses format 9.
+
 **Example.** The shop moved from npm to pnpm and left behind a `package-lock.json` that holds `express 4.17.0`. Kiri
 installs `4.21.2` with pnpm, so the request takes that release. `4.17.0` stays in a row of its own, and it is checked too.
 Without Kiri nothing says which of the two lockfiles was left behind, so the request stays open.
