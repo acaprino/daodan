@@ -217,7 +217,9 @@ keeps a row of its own.
 **Example.** `uv export` wrote the shop's `pylock.toml` in spring, with `requests 2.31.0`. Today `uv.lock` holds `2.32.5`,
 and it is the one that answers `pyproject.toml`. The old release stays in the inventory, as the file says.
 
-The members of a workspace share the lockfile at its root. Only pnpm can give each member one of its own.
+The members of a workspace share the lockfile at its root. Only pnpm can give each member one of its own. Any other
+lockfile in the folder of a member of an npm, pnpm, Yarn or Bun workspace was left behind: it answers no request, and its
+releases stay in rows of their own.
 
 **Example.** `web` is a member of the shop's Yarn workspace, and an old `web/yarn.lock` was never deleted. Yarn does not
 read it, so the request of `web/package.json` takes its release from the `yarn.lock` at the root. The same holds for an
@@ -265,6 +267,13 @@ environment, and in npm the workspace.
 **Example.** `api/poetry.lock` holds `rich` in `dev`. The scripts in `tools/` have an environment of their own, no lockfile
 and the same release of `rich`. The scope is `dev` and `unknown`: nothing says what the scripts need it for.
 
+One Python environment can hold several projects. A lockfile speaks for all of it only when each of its manifests has a
+lockfile in its folder or above.
+
+**Example.** The shop has a `requirements.txt` at its root, and the tests in `e2e/` are a Poetry project whose lockfile
+holds `requests` in `dev`. Kiri installs both in one environment. The scope of `requests` is `dev` and `unknown`:
+`requirements.txt` can need it in production.
+
 The four disjoint buckets in `coverage` sum to `total`.
 
 | Bucket | Meaning |
@@ -299,13 +308,18 @@ and in the folders above it, nearest first. In each place, the first of these th
    nearest folder that holds a catalog says which manager reads it: `packageManager` comes before the lockfile. The
    entry is the nearest one that this manager has. Another manager's is read only when it has none;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
-   (`==`). For a package that a lockfile holds without an address (`?`) the settings answer, whatever another lockfile of
-   the folder says;
+   (`==`). For a package that a lockfile holds without an address (`?`) the settings answer. Another lockfile of the
+   folder answers for it only when it holds the package too, with its address. In an npm project one in a folder above
+   never does;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
    replaces the registries set above: a lockfile above can still name the package.
 
 npm, PyPI and crates.io are the public registries, with the hosts in
 [`package-managers.json`](../../../daodan/data/package-managers.json).
+
+**Example.** The shop moved from PDM to uv and left `pdm.lock` behind. `pyproject.toml` names a private index for every
+package. Both lockfiles hold `requests`: `pdm.lock` writes no address, and `uv.lock` takes it from PyPI. Daodan compares
+it with the advisories of PyPI. A package that only `pdm.lock` holds has the private index, and is not compared.
 
 An installed or a referenced package does not say which file selects it. For an installed Python package the files that
 its environment installs decide. For the others the nearest folder where a file selects the package decides, then the
