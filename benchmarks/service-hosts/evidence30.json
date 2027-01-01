@@ -1,0 +1,848 @@
+[
+  {
+    "number": 1,
+    "repo": "Urichh/tcpdumpet-test",
+    "repo_id": 1064922358,
+    "owner_id": 66635135,
+    "path": "web/server.py",
+    "commit": "862441bd7c44aa0e559b1b9fa2227225a4d59aa5",
+    "blob": "68f64d983d4b9b256e1253ff046d06b4fad16778",
+    "files": 107,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "docker-compose.yaml",
+    "other_blob": "fcfbeaecbba27dae69e57dfda7e166082d234322",
+    "line": 56,
+    "category": "deployment",
+    "label": {
+      "host": "nsa-api",
+      "grade": "inferred",
+      "key": "BACKEND_HOST",
+      "key_file": "web/server.py",
+      "key_line": 56,
+      "compose": {
+        "file": "docker-compose.yaml",
+        "unit": "nsa-web",
+        "line": 6
+      }
+    },
+    "why": "The web context receives a host and port in one list item. Only the name denotes the host."
+  },
+  {
+    "number": 2,
+    "repo": "alexgarnett/GFreeBeerMe",
+    "repo_id": 683127023,
+    "owner_id": 109695452,
+    "path": "src/app/main.py",
+    "commit": "af340e26fe09b862c0a21bc638f531d048694787",
+    "blob": "b6ea68c51863a5fc408fd053d5bf0f2a27bd4b92",
+    "files": 49,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "docker-compose-build.yml",
+    "other_blob": "f2f957b8428476410c2de11e5fb114a41f967647",
+    "line": 15,
+    "category": "deployment",
+    "label": {
+      "host": "beer_api",
+      "grade": "inferred",
+      "key": "API_HOST",
+      "key_file": "src/app/main.py",
+      "key_line": 15,
+      "compose": {
+        "file": "docker-compose-build.yml",
+        "unit": "app",
+        "line": 43
+      }
+    },
+    "why": "The build file binds src/app to app. The separate image file alone does not establish a source context."
+  },
+  {
+    "number": 3,
+    "repo": "LeandroOrdonez/yazzoom-tech-test",
+    "repo_id": 431577912,
+    "owner_id": 4668102,
+    "path": "yz_streamlit/app.py",
+    "commit": "900d409cbfa969541cfbc62727a0bb5a3e449b87",
+    "blob": "732ce42efa838d037d81ad194b168d3259cba04e",
+    "files": 31,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "docker-compose.yml",
+    "other_blob": "8c84823748351bc2a5ce1de20396ec46e6713112",
+    "line": 13,
+    "category": "deployment",
+    "label": {
+      "host": "yz_api",
+      "grade": "inferred",
+      "key": "YZ_API_HOST",
+      "key_file": "yz_streamlit/app.py",
+      "key_line": 13,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "yz_streamlit",
+        "line": 31
+      }
+    },
+    "why": "The environment list belongs to the unit built from yz_streamlit."
+  },
+  {
+    "number": 4,
+    "repo": "calbear47/medicare-chatbot",
+    "repo_id": 882856587,
+    "owner_id": 16049160,
+    "path": "pdf_processor/rag_chain.py",
+    "commit": "f0b6dae9fd83fd37b312bcd63965ec441aeb6bde",
+    "blob": "0a33ecaed7d5b81677abf53f2b0f580fc3037c46",
+    "files": 26,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "docker-compose.yml",
+    "other_blob": "68325f31d2932c0551bbe38144f348cb64ae56c4",
+    "line": 23,
+    "category": "deployment",
+    "label": {
+      "host": "ollama",
+      "grade": "inferred",
+      "key": "OLLAMA_HOST",
+      "key_file": "pdf_processor/rag_chain.py",
+      "key_line": 23,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "web",
+        "line": 19
+      }
+    },
+    "why": "The web build copies the project root. Its host and port are distinct settings."
+  },
+  {
+    "number": 5,
+    "repo": "RoboticsClubIITJ/web-portal",
+    "repo_id": 284248739,
+    "owner_id": 58915813,
+    "path": "frontend/vue.config.js",
+    "commit": "31ed053fdcbbf78b90332ff3aa627e7338bc41cc",
+    "blob": "cd7bc9fbcdea637f9a3621351c6d91a6a09b7e96",
+    "files": 157,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "other": "docker-compose.yml",
+    "other_blob": "61c40e11b48d630a0ac1881f279f5e74eb9c290b",
+    "line": 5,
+    "category": "deployment",
+    "label": {
+      "host": "django",
+      "grade": "inferred",
+      "key": "BACKEND_HOST",
+      "key_file": "frontend/vue.config.js",
+      "key_line": 5,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "vue",
+        "line": 41
+      }
+    },
+    "why": "The frontend context supplies a nonempty host. The conditional selects that branch in this deployment."
+  },
+  {
+    "number": 6,
+    "repo": "mbchoa/presence",
+    "repo_id": 85544254,
+    "owner_id": 1431853,
+    "path": "client/webpack.dev.js",
+    "commit": "690f319f631630ef10fdec91ffd08b5d8acdb88b",
+    "blob": "427143d81bf56a64ebfbaab70e025735d5567520",
+    "files": 86,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "other": "docker-compose.yml",
+    "other_blob": "cbceffb9029884dc98ff57340200a20b3c5bbf06",
+    "line": 19,
+    "category": "deployment",
+    "label": {
+      "host": "backend",
+      "grade": "inferred",
+      "key": "BACKEND_HOST",
+      "key_file": "client/webpack.dev.js",
+      "key_line": 19,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "frontend",
+        "line": 8
+      }
+    },
+    "why": "The frontend builds client and assigns the proxy host independently of the port."
+  },
+  {
+    "number": 7,
+    "repo": "RisingStack/webinar-kubernetes-api-gateway",
+    "repo_id": 103909631,
+    "owner_id": 6916052,
+    "path": "services/api-gateway/api/controllers/userController.js",
+    "commit": "6383d52f7a088eb83e5fed44a65421d99e2f5780",
+    "blob": "2e932ff2f21ff6c26591c94434991cc4faf60e50",
+    "files": 69,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "other": "docker-compose.yml",
+    "other_blob": "d032f3722703a8a01bf512145224b2e1c277b1b0",
+    "line": 12,
+    "category": "deployment",
+    "label": {
+      "host": "user-api",
+      "grade": "inferred",
+      "key": "USER_API_SERVICE_HOST",
+      "key_file": "services/api-gateway/api/controllers/userController.js",
+      "key_line": 12,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "api-gateway",
+        "line": 25
+      }
+    },
+    "why": "The gateway build assigns two different service hosts. This template uses the user service."
+  },
+  {
+    "number": 8,
+    "repo": "Chanikya5793/cpp-converter",
+    "repo_id": 961367206,
+    "owner_id": 148619135,
+    "path": "middleware.ts",
+    "commit": "2dceb451cc381f5d26df5b58aa23cce4c563b5a3",
+    "blob": "96c37f2bff3cff341b6e02272f3d06166713d4f1",
+    "files": 136,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "other": "docker-compose.yml",
+    "other_blob": "3158250ee2bddce4d38fb3b6696d106145ab143d",
+    "line": 32,
+    "category": "deployment",
+    "label": {
+      "host": "backend",
+      "grade": "inferred",
+      "key": "API_HOST",
+      "key_file": "middleware.ts",
+      "key_line": 32,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "frontend",
+        "line": 14
+      }
+    },
+    "why": "The Next middleware reads API_HOST when set. The frontend Dockerfile copies the root and starts the Next dev server. The other root build starts a separate Node server."
+  },
+  {
+    "number": 9,
+    "repo": "humbejeff2116/sell-out-frontend",
+    "repo_id": 377584744,
+    "owner_id": 54708206,
+    "path": "src/Utils/http.services.js",
+    "commit": "d73ebb1c2d929c04ab3cb195f700a123027ec48e",
+    "blob": "e930d3da089615de3944d1178dd3f0226f42ba73",
+    "files": 471,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "other": "src/Config/config.js",
+    "other_blob": "1411f8561899228cc558afc0c7ba84faa1931b01",
+    "line": 4,
+    "category": "import",
+    "label": {
+      "host": "harns.ml",
+      "grade": "inferred",
+      "declaration": {
+        "file": "src/Config/config.js",
+        "line": 1
+      }
+    },
+    "why": "A named import from Config/config supplies API_DOMAIN to the gateway."
+  },
+  {
+    "number": 10,
+    "repo": "GaiZhenbiao/ChuanhuChatGPT",
+    "repo_id": 608660982,
+    "owner_id": 51039745,
+    "path": "modules/shared.py",
+    "commit": "2c7d5304c215520dbc6077f185fc45d8e0c8d919",
+    "blob": "553dccdfa2ee943e1751b7227d4453d09e9777d6",
+    "files": 122,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "modules/presets.py",
+    "other_blob": "16cb9efec42740660efebfc24d5117a7ec8bf54e",
+    "line": 46,
+    "category": "import",
+    "label": {
+      "host": "api.openai.com",
+      "grade": "inferred",
+      "declaration": {
+        "file": "modules/presets.py",
+        "line": 18
+      }
+    },
+    "why": "The shared module imports API_HOST from modules.presets. This expression uses the imported constant directly."
+  },
+  {
+    "number": 11,
+    "repo": "musbabaff/musbabaff.com",
+    "repo_id": 1130221236,
+    "owner_id": 143017944,
+    "path": "src/app/api/discussions/create/route.ts",
+    "commit": "e92f1cc20c057516717493fe9fb1bfaa7742765a",
+    "blob": "be94903eb9586966d0caa0b485b9b8c927188704",
+    "files": 345,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "other": "src/lib/constants.ts",
+    "other_blob": "3d4aecdbafd89207e7fecba4ba56b36c6fa4e0f5",
+    "line": 150,
+    "category": "import",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "declaration": {
+        "file": "src/lib/constants.ts",
+        "line": 24
+      },
+      "key": "NEXT_PUBLIC_BASE_DOMAIN",
+      "key_file": "src/lib/constants.ts",
+      "key_line": 24
+    },
+    "why": "The alias import points to src/lib/constants. NEXT_PUBLIC_BASE_DOMAIN can override the default."
+  },
+  {
+    "number": 12,
+    "repo": "MateusSantos14/GenericRAG",
+    "repo_id": 1044479507,
+    "owner_id": 78917033,
+    "path": "app.py",
+    "commit": "58d68120369d13ac265abfc223e469d8760c45b8",
+    "blob": "3ceed42daea5a45b3681dc16b2882a60bb429ed9",
+    "files": 11,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "config.py",
+    "other_blob": "7c56990f1ca211f879cc45d6315ebfeaa3d9083f",
+    "line": 7,
+    "category": "import",
+    "label": {
+      "host": "127.0.0.1",
+      "grade": "inferred",
+      "declaration": {
+        "file": "config.py",
+        "line": 19
+      }
+    },
+    "why": "The Python application imports API_HOST and API_PORT separately from config."
+  },
+  {
+    "number": 13,
+    "repo": "fruitsbat/radio",
+    "repo_id": 869070158,
+    "owner_id": 60606719,
+    "path": "scripts/audioPlayer.ts",
+    "commit": "4ad50480eddcd7e81ced873dc7dc5acf48aa29d5",
+    "blob": "d53f4ada1b07b7a9424d659c247382dde5ae58db",
+    "files": 91,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "other": "scripts/variables.ts",
+    "other_blob": "b26bc06f51b1c94fd7c12b6c846b4b4e5af0cf4b",
+    "line": 19,
+    "category": "import",
+    "label": {
+      "host": "azuracast.kittycat.homes",
+      "grade": "inferred",
+      "declaration": {
+        "file": "scripts/variables.ts",
+        "line": 1
+      }
+    },
+    "why": "The player imports BASE_URL from a sibling module. The station only affects the path."
+  },
+  {
+    "number": 14,
+    "repo": "Juno-Agency/juno-website",
+    "repo_id": 1270442444,
+    "owner_id": 304964449,
+    "path": "frontend/src/app/seo/seo.ts",
+    "commit": "2e13cbab6dcc18d5d44603adc024eda05762adac",
+    "blob": "b89248d069245b25aa89da2dc5514894e0aa061e",
+    "files": 216,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "other": "frontend/src/app/models/legal.data.ts",
+    "other_blob": "cdab5b54a0481ff5485082053e0020fbe8c18939",
+    "line": 3,
+    "category": "import",
+    "label": {
+      "host": "agency-juno.com",
+      "grade": "inferred",
+      "declaration": {
+        "file": "frontend/src/app/models/legal.data.ts",
+        "line": 26
+      }
+    },
+    "why": "The frontend imports SITE_DOMAIN from the relative legal.data module."
+  },
+  {
+    "number": 15,
+    "repo": "elearningplugins/briansjobsearch-mcp",
+    "repo_id": 1343309637,
+    "owner_id": 19674404,
+    "path": "scripts/bench-missed-jobs-v2.mjs",
+    "commit": "743955d29245bd413e213444014face64d846277",
+    "blob": "897e0b7e2a8c9a2f1edfb63e5c1ff92ace0e0d43",
+    "files": 450,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "line": 103,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "callers": [
+        {
+          "file": "scripts/bench-missed-jobs-v2.mjs",
+          "line": 294,
+          "host": "embracesoftwareinc.zohorecruit.com",
+          "hops": 1
+        },
+        {
+          "file": "scripts/bench-missed-jobs-v2.mjs",
+          "line": 301,
+          "host": "embracesoftwareinc.zohorecruit.com",
+          "hops": 1
+        }
+      ]
+    },
+    "why": "Two callbacks pass an explicit portal name. Each site must have its own edge."
+  },
+  {
+    "number": 16,
+    "repo": "joeseesun/qiaomu-ppt",
+    "repo_id": 1274547115,
+    "owner_id": 3236682,
+    "path": "scripts/topic_research.py",
+    "commit": "b9b3c1729ba2eb3cc578b499fabafa9235e43045",
+    "blob": "c3cc08accb404f69ca605c45eb14e6409211da54",
+    "files": 195,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 170,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "callers": [
+        {
+          "file": "scripts/topic_research.py",
+          "line": 307,
+          "host": null,
+          "hops": 1
+        },
+        {
+          "file": "scripts/topic_research.py",
+          "line": 309,
+          "host": "en.wikipedia.org",
+          "hops": 1
+        }
+      ]
+    },
+    "why": "One callback forwards the surrounding language. The next explicitly selects English."
+  },
+  {
+    "number": 17,
+    "repo": "jphacks/os_2519",
+    "repo_id": 1064498876,
+    "owner_id": 10176253,
+    "path": "createcontents.py",
+    "commit": "8a81eda6dd385b551b1bce9e8d27eb4972ab6841",
+    "blob": "70079d61d0561f328efae074d81129b756110b03",
+    "files": 76,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 42,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "callers": [
+        {
+          "file": "createcontents.py",
+          "line": 230,
+          "host": "ja.wikipedia.org",
+          "hops": 1
+        }
+      ]
+    },
+    "why": "The caller omits lang, selecting the helper default ja for this call."
+  },
+  {
+    "number": 18,
+    "repo": "Vyenkor/Wiki2Markdown",
+    "repo_id": 991691961,
+    "owner_id": 133483924,
+    "path": "wiki2markdown.py",
+    "commit": "332c3c0704cce1c5189ac18086042d1ac21aca8a",
+    "blob": "0e32863403854e43a9be610fac0c18a0fefcfc59",
+    "files": 8,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 138,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "callers": [
+        {
+          "file": "wiki2markdown.py",
+          "line": 131,
+          "host": null,
+          "hops": 1
+        },
+        {
+          "file": "wiki2markdown.py",
+          "line": 395,
+          "host": null,
+          "hops": 2,
+          "via_line": 131
+        }
+      ]
+    },
+    "why": "The title branch forwards lang. The outer caller passes options.lang through fetch_page."
+  },
+  {
+    "number": 19,
+    "repo": "azaky/wikigame",
+    "repo_id": 289181988,
+    "owner_id": 5902356,
+    "path": "extension/src/content_script/util.js",
+    "commit": "3fa24b67f63e92dc5b8646b26cbff2e33e802c65",
+    "blob": "9cb6da46eba26c871adf6bb48b08a55e64ecc2e5",
+    "files": 67,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "other": "extension/src/content_script/index.js",
+    "other_blob": "6e03c021d75fa1d96227e93360a181e45cd63f08",
+    "line": 94,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "callers": [
+        {
+          "file": "extension/src/content_script/index.js",
+          "line": 279,
+          "host": null,
+          "hops": 1
+        }
+      ]
+    },
+    "why": "The click handler in index.js passes data.lang. The helper can also look up the language at runtime."
+  },
+  {
+    "number": 20,
+    "repo": "jandiorio/restconf_python_demo",
+    "repo_id": 257872392,
+    "owner_id": 34170156,
+    "path": "restconf_api.py",
+    "commit": "1fbc143156ea19d6fdc6ef2ee0f97b01be2b3458",
+    "blob": "ad97dfdbab39f0b2ac16dc2ee22fa27924341d76",
+    "files": 26,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 74,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "callers": [
+        {
+          "file": "restconf_api.py",
+          "line": 91,
+          "host": null,
+          "hops": 1
+        },
+        {
+          "file": "restconf_api.py",
+          "line": 112,
+          "host": null,
+          "hops": 1
+        },
+        {
+          "file": "restconf_api.py",
+          "line": 130,
+          "host": null,
+          "hops": 1
+        }
+      ]
+    },
+    "why": "Three HTTP wrappers forward their own host parameter to build_url. None supplies a fixed value."
+  },
+  {
+    "number": 21,
+    "repo": "Vanatoa23/SecondBrain",
+    "repo_id": 1470708571,
+    "owner_id": 93379300,
+    "path": "pipeline/github_import.py",
+    "commit": "e0983f6d29a348cfa88392be7c796e9ba50061ee",
+    "blob": "9ea4eb7fdec27ad91a41770b8577cada8615cbfb",
+    "files": 118,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 42,
+    "category": "dynamic",
+    "label": {
+      "host": "api.github.com",
+      "grade": "inferred"
+    },
+    "why": "API_HOST is a file constant interpolated into the GitHub base URL."
+  },
+  {
+    "number": 22,
+    "repo": "trotto/go-links",
+    "repo_id": 197838658,
+    "owner_id": 45031249,
+    "path": "frontend/hooks/trotto.ts",
+    "commit": "e25bc6a542674692c4b5eb2f276aba081b8fb672",
+    "blob": "873a63f1769c16a11b41466ff8abc6bed6c589cd",
+    "files": 310,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 18,
+    "category": "dynamic",
+    "label": {
+      "host": "trot.to",
+      "grade": "inferred"
+    },
+    "why": "The initial URL in the hook uses a local literal BASE_DOMAIN. Later state is outside the label."
+  },
+  {
+    "number": 23,
+    "repo": "Adriz1611/Game-Essentials-main",
+    "repo_id": 939119053,
+    "owner_id": 86981845,
+    "path": "src/lib/apollo-client.js",
+    "commit": "a954cd8d78c4d23d99e4e5dc2e3153f4d6c818c0",
+    "blob": "3048e91a3dd78dbc9af40b2a3378b7d5bcf8ce1c",
+    "files": 118,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "line": 19,
+    "category": "dynamic",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "NEXT_PUBLIC_API_URL",
+      "key_file": "src/lib/apollo-client.js",
+      "key_line": 3,
+      "compose": null
+    },
+    "why": "A module variable captures the environment setting. An example file cannot fix its value."
+  },
+  {
+    "number": 24,
+    "repo": "TorstenChandler/capstone_project",
+    "repo_id": 813658171,
+    "owner_id": 110227605,
+    "path": "actions/app/dependencies.py",
+    "commit": "1242919c81d7ae2e58b920a1a0dc4224cd0be0cb",
+    "blob": "f43140d4e62042ba9c7a4257733d3add2140e297",
+    "files": 302,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "compose.yml",
+    "other_blob": "10b852f6b1b8f50d219a6ff01fa3db30039860c1",
+    "line": 21,
+    "category": "dynamic",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "OLLAMA_HOST",
+      "key_file": "actions/app/dependencies.py",
+      "key_line": 21,
+      "compose": null
+    },
+    "why": "The actions service forwards the environment variable through Compose with no fixed value."
+  },
+  {
+    "number": 25,
+    "repo": "PaleBloodq/test_QA_1",
+    "repo_id": 861002381,
+    "owner_id": 101852323,
+    "path": "tg_bot/bootstrap.py",
+    "commit": "eb029679780f6d4b551fd2a17e65f28d00254c0f",
+    "blob": "d85a2f91541aeea44ada558350d7eb235d074240",
+    "files": 244,
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "other": "docker-compose.yaml",
+    "other_blob": "34d5b6576555ca72027b13286f11094028e0a985",
+    "line": 48,
+    "category": "dynamic",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "BACKEND_HOST",
+      "key_file": "tg_bot/bootstrap.py",
+      "key_line": 48,
+      "compose": null
+    },
+    "why": "The bot reads two keys. Compose references an absent local.env and supplies no host."
+  },
+  {
+    "number": 26,
+    "repo": "dtonon/oracolo",
+    "repo_id": 803243946,
+    "owner_id": 89577423,
+    "path": "src/utils.ts",
+    "commit": "e3b5af69c03972b3d6b70d635acec3f3734ad92d",
+    "blob": "19f053df95b43a8f505be4c7a8873f901fd92358",
+    "files": 48,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 108,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "The domain comes from a match on an input address."
+  },
+  {
+    "number": 27,
+    "repo": "defnull/fediwall",
+    "repo_id": 666662906,
+    "owner_id": 62740,
+    "path": "src/sources.ts",
+    "commit": "b55d81c56a3c0f2e2cc44206f3a0d7cd139d646a",
+    "blob": "0340340a71a3e772bfe5ae34fa537cd3fcc89286",
+    "files": 34,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 167,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "The generic fetch helper uses a parameter. A caller cannot give the helper a single global host."
+  },
+  {
+    "number": 28,
+    "repo": "TextsHQ/platform-meta",
+    "repo_id": 799485918,
+    "owner_id": 66112299,
+    "path": "src/socket.ts",
+    "commit": "ae9c68e380becd06b58081c9e39abf353bc36fc7",
+    "blob": "0a8c9b3e2fc7fa94439ad6970911387b5a5d5504",
+    "files": 176,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 77,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "An instance option supplies the destructured domain."
+  },
+  {
+    "number": 29,
+    "repo": "tiged/tiged",
+    "repo_id": 338164424,
+    "owner_id": 78936297,
+    "path": "src/utils.ts",
+    "commit": "6a74f374f47e38138139bd55fbfc9a8da1cfd1f4",
+    "blob": "be1dd66095e5cad30beba8903e2e136b647704bb",
+    "files": 44,
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 601,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "The computed domain depends on the selected site and optional suffix."
+  },
+  {
+    "number": 30,
+    "repo": "FreeFeed/freefeed-react-client",
+    "repo_id": 38977139,
+    "owner_id": 11790426,
+    "path": "src/components/link-preview/wikipedia.jsx",
+    "commit": "5747ca8dabf9ea00c1cd3a34b88c1a0c2de6c952",
+    "blob": "106751be43e26c46e6e546d5da72ffa5802148fa",
+    "files": 736,
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "line": 33,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "The preview extracts its language from the input URL. The fixed suffix is insufficient."
+  }
+]

@@ -142,6 +142,7 @@ reasons live here.
 | 2026-12-30 | [Keep folder matches as stack mentions](2026-12-30-keep-folder-matches-as-stack-mentions.md) | Accepted |
 | 2026-12-31 | [Read lockfiles with OSV-SCALIBR's readers inside Mercury](2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) | Accepted |
 | 2026-12-31 | [Maintain file recognition and dependency extraction together in Mercury](2026-12-31-maintain-mercury-manager-and-reader-sources.md) | Accepted |
+| 2027-01-01 | [Keep only complete safe SCIP records when a protected value blocks an index](2027-01-01-keep-only-complete-safe-scip-records.md) | Accepted |
 
 ### Build tools
 

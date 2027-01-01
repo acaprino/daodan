@@ -250,7 +250,8 @@ on **Real containers on Windows** when updating the indexer or its symbol table.
 
 **Example.** A Python shop commits a `.env` file with `POSTGRES_USER=postgres`. `scip-python`
 exits `0` and writes `out/index.scip`, whose protobuf strings contain `postgres` from third-party
-symbols. Container scrubbing withholds `out/index.scip` (`output_withheld`).
+symbols. Container scrubbing withholds the original binary. A separately rechecked partial
+index can retain evidence from unaffected documents.
 
 In `daodan/core/indexers/runtime.py`, `outcome()` must receive the indexer's top-level `gaps`
 list (for `python.py`, `typescript.py`, `go.py`, and `rust.py`) because `python._outcome()` pops
@@ -258,7 +259,10 @@ list (for `python.py`, `typescript.py`, `go.py`, and `rust.py`) because `python.
 misreported as `"scip-python wrote no index (exit code 0)"` (seen on `hungnguyen0508/FSDS` in
 [run 53047144872](https://github.com/acaprino/daodan/actions/runs/53047144872), fixed in `7a66b788a`
 and verified in [run 53053279934](https://github.com/acaprino/daodan/actions/runs/53053279934)).
-Never relax secret scrubbing to recover an index; surface `output_withheld` directly in `reason`.
+Surface `output_withheld` directly in `reason` when recovery fails. For Python and TypeScript,
+exercise [whole-record exclusion](../adr/2027-01-01-keep-only-complete-safe-scip-records.md)
+with `repositories.py::test_partial_index[1]`. Require `scip_records_withheld`, a partial
+index and the actual environment read and conditional profile in the diagnostic.
 For Compose environment matching in Step 8 (`address_settings.py` + `address_bindings.py`), cover
 both mapping and `- KEY=VALUE` sequence syntax (never bare `- KEY`), select only a unique nearest
 build context with no conflicting declaration for that key in a broader enclosing context, and

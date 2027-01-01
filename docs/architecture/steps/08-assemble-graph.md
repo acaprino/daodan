@@ -108,6 +108,16 @@ the authority even if a later path segment is computed, and a dynamic port (`:${
 from the host template while userinfo (`@`), extra colons and credential-named port variables
 still leave the authority open.
 
+**Example.** A service stores its settings in `config` and assigns `live = config`.
+Writing `live.host` can invalidate the original host. A write to an unrelated object
+does not invalidate it.
+
+`address_bindings._scan_mutations` follows possible aliases backwards from writes in the
+same syntax tree. The walk can block a claim and cannot establish one. Unknown computed
+accessors also block a unique match. Static ports must have one to five ASCII digits and
+be in the range 1–65535. When one function calls a helper twice, each host claim needs
+the corresponding call position and all the direct edges in its chain.
+
 **Example.** The shop passes `build("eu", ...options)`. The prefix is known even if the
 options are computed. With `build(...options, "eu")` the prefix could be another argument.
 Python calls with unpacking or conflicting keywords are left open.

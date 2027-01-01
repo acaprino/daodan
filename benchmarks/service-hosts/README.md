@@ -1,5 +1,22 @@
 # Service host evidence
 
+## Static Step 8 after the SCIP review
+
+**Example.** A shop reads a host name from an environment variable. A service
+definition can supply a value for one deployment. Seeing that conditional
+host does not prove that the shop contacted it.
+
+The [independent 30-tree check](evidence30.md) used [pinned sources](evidence30.json)
+with one reviewed site each, Kiri on Windows, `host_context=off`, `stack_case=off`,
+no model, no application start and a 40-minute timeout per case. Run
+`benchmarks/service-hosts/evidence30.py::test_protocol` and individual
+`benchmarks/service-hosts/evidence30.py::test_evidence[N]` selectors. At `1bda41fe6`,
+13 of 14 fresh-index labels and 6 of 11 partial-index labels were complete.
+Six were incomplete and five were unmeasured. No wrong attribution was
+observed on the 25 measured labels. See the [run evidence](evidence30-results.json).
+
+## Earlier comparisons
+
 The [model comparison](#which-lines-should-accompany-a-call) runs on Windows in GitHub Actions.
 The separate scanner benchmark `measure.py` still awaits
 [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).

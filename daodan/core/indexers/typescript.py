@@ -686,7 +686,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                              components=components.generate(WORK, INDEXER) if parts else "")
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", prepare], outputs=[OUT], **budget, timeout=3 * 3600,
+        prepare=["bash", "-c", prepare], outputs=[OUT], scip_output=True, **budget, timeout=3 * 3600,
         prepare_timeout=3600, engine=engine, **shared,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                         *(declared or {}).get("hosts", ())])),

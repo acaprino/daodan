@@ -252,6 +252,12 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
   e [validazione indipendente su 30 repository nuovi](../../benchmarks/service-hosts/validation30.md)
   (4.935 file, 0 falsi positivi; `15/17` freschi/syntax-only completi, `10/11` su indice parziale separati,
   `2` non misurabili per assenza di build/modulo SCIP).
+- [x] [Review della PR 312 e seconda verifica indipendente](../../benchmarks/service-hosts/evidence30.md)
+  su 30 progetti completi, 4.869 file e una posizione per progetto. In `1bda41fe6`
+  il passo 8 soddisfa tutte le attese in 13/14 casi con indice fresco e 6/11 con indice
+  parziale. Sei casi sono incompleti. Nessuna attribuzione errata osservata sui 25
+  misurabili. Quattro timeout al passo 5 e un indice TypeScript mancante restano fuori
+  dal punteggio. Il recupero dei record SCIP sicuri conserva lo stato parziale.
 
 - [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).
