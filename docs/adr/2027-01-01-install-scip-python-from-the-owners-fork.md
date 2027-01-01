@@ -15,7 +15,7 @@ scip-python (PR [#260](https://github.com/sourcegraph/scip-python/pull/260), ope
 rule of 10 December 2026 keeps patches of a tool out of this repository.
 
 **Example.** The shop's `stats.py` calls `np.mean(prices)` and leaves numpy's version open, so it gets 2.6.0. The
-published scip-python never ends that file. The fork's ends it, and Python keeps every name.
+published scip-python never ends that file. The fork's ends it in seconds, at the first run.
 
 ## Decision
 
@@ -38,7 +38,9 @@ published scip-python never ends that file. The fork's ends it, and Python keeps
 
 ## Consequences
 
-- scipy 1.18.1 with numpy 2.6.0 still overflows, and gets the second run.
+- The three projects of `evidence30` that numpy 2.6.0 had stopped are read at the first run. Their step 5 went from 669,
+  656 and 635 s to 141, 512 and 376 s. Their Python stays `partial` for packages without a wheel.
+- scipy 1.18.1 with numpy 2.5.5 ends too. With numpy 2.6.0 it still overflows, and gets the second run.
 - Indexes made by the published release are made again once, because the version they state changed.
 - When a release contains the change, Daodan returns to it and the fork's branch is deleted
   ([register](../upstream-gaps.md#register-of-forks-and-gaps)).

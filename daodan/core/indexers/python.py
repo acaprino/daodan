@@ -121,7 +121,7 @@ INSTALL = (
 PREPARE, INSTALLING, EXECUTE, CHECK = 1800, 240, 3000, 900
 # Seconds scip-python may print nothing. It prints where it is whenever ten seconds went by, but only between two files
 # (`Program.analyze`, its `openFilesTimeInMs`): a silence is one file's types. No option of it or of Pyright ends that.
-# The longest silence of a run that ends was 33 s, on packages of 1,500 files (`benchmarks/scip-indexing`).
+# The longest silence of a run that ends was 35 s, on packages of 1,500 files (`benchmarks/scip-indexing`).
 STILL = 180
 # The container's execute script: $1 the project's name, $2 its version, $3 its folder.
 # Uses the wheel-only venv built during preparation, else an explicitly carried `/daodan/env` on python3.

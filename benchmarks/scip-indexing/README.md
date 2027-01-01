@@ -76,24 +76,30 @@ Written on 1 January 2027, before the first run.
 ### The five cases
 
 The frozen `evidence30` ended at 2400 seconds for the whole analysis, steps 2 to 8. The replay measures step 5 alone, on
-the repaired code.
+the repaired code. Cases 3, 21 and 24 have scip-python from
+[the owner's fork](../../docs/adr/2027-01-01-install-scip-python-from-the-owners-fork.md).
 
 | Case | Before, in `evidence30` | What held it | Step 5 now |
 | --- | --- | --- | --- |
-| 3 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132026606)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149726382)) | Indexing: [the types of numpy 2.6.0](#python-the-types-that-never-end), in three Python projects | 669 s ([run](https://github.com/acaprino/daodan/actions/runs/53163530435)) |
-| 21 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132064889)) | The same, in one Python project | 656 s ([run](https://github.com/acaprino/daodan/actions/runs/53163532503)) |
+| 3 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132026606)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149726382)) | Indexing: [the types of numpy 2.6.0](#python-the-types-that-never-end), in three Python projects | 141 s ([run](https://github.com/acaprino/daodan/actions/runs/53191099553)) |
+| 21 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132064889)) | The same, in one Python project | 512 s ([run](https://github.com/acaprino/daodan/actions/runs/53191101738)) |
 | 22 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132038257)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149760056)) | The graph: [programs written on one line](#a-program-on-one-line) | 942 s ([run](https://github.com/acaprino/daodan/actions/runs/53169814475)) |
-| 24 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132075633)) | Indexing: the types of numpy 2.6.0 | 635 s ([run](https://github.com/acaprino/daodan/actions/runs/53163534850)) |
+| 24 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132075633)) | Indexing: the types of numpy 2.6.0 | 376 s ([run](https://github.com/acaprino/daodan/actions/runs/53191103841)) |
 | 13 | 266 s, and no TypeScript index ([run](https://github.com/acaprino/daodan/actions/runs/53129465337)) | Preparation: a configuration [Nuxt generates](../../docs/reference/build-tools/tsc.md) was missing | 143 s, every index fresh ([run](https://github.com/acaprino/daodan/actions/runs/53158999939)) |
+
+With the published scip-python and its second run without type stubs, the same three took 669 s
+([run](https://github.com/acaprino/daodan/actions/runs/53163530435)), 656 s
+([run](https://github.com/acaprino/daodan/actions/runs/53163532503)) and 635 s
+([run](https://github.com/acaprino/daodan/actions/runs/53163534850)). With the fork no second run started.
 
 What each language has now, and why some stay partial:
 
 | Case | Fresh | Partial |
 | --- | --- | --- |
-| 3 | | Python: two packages have no wheel for its Python, and the type stubs were left out |
-| 21 | | Stylesheets, TypeScript, JavaScript and Python: the secret check withheld the values of `.env.example`. Python also lacks three packages and the type stubs |
+| 3 | | Python: two packages have no wheel for its Python |
+| 21 | | Stylesheets, TypeScript, JavaScript and Python: the secret check withheld the values of `.env.example`. Python also lacks three packages |
 | 22 | Stylesheets | TypeScript and JavaScript: one folder asks for another Node. Python: five packages have no wheel |
-| 24 | Stylesheets, TypeScript, JavaScript, Svelte | Python: the pinned packages have no wheel for its Python, and the type stubs were left out |
+| 24 | Stylesheets, TypeScript, JavaScript, Svelte | Python: the pinned packages have no wheel for its Python |
 | 13 | Stylesheets, TypeScript, JavaScript, Vue | |
 
 Cases 3, 22 and 24 name no Python version, so Daodan takes the latest stable one, 3.15, for which their old pinned
@@ -108,11 +114,15 @@ expectation of its label.
 
 | Case | Whole analysis | Index | Answer | Run |
 | --- | ---: | --- | --- | --- |
-| 3 | 895 s | partial | complete | [53169620730](https://github.com/acaprino/daodan/actions/runs/53169620730) |
-| 21 | 1,082 s | partial | complete | [53169636019](https://github.com/acaprino/daodan/actions/runs/53169636019) |
+| 3 | 373 s | partial | complete | [53193724117](https://github.com/acaprino/daodan/actions/runs/53193724117) |
+| 21 | 728 s | partial | complete | [53193730181](https://github.com/acaprino/daodan/actions/runs/53193730181) |
 | 22 | 1,475 s | partial | complete | [53169643812](https://github.com/acaprino/daodan/actions/runs/53169643812) |
-| 24 | 905 s | partial | complete | [53169651221](https://github.com/acaprino/daodan/actions/runs/53169651221) |
+| 24 | 592 s | partial | complete | [53193736184](https://github.com/acaprino/daodan/actions/runs/53193736184) |
 | 13 | 377 s | fresh | complete | [53169628466](https://github.com/acaprino/daodan/actions/runs/53169628466) |
+
+Before the fork, cases 3, 21 and 24 took 895 s ([run](https://github.com/acaprino/daodan/actions/runs/53169620730)), 1,082 s
+([run](https://github.com/acaprino/daodan/actions/runs/53169636019)) and 905 s
+([run](https://github.com/acaprino/daodan/actions/runs/53169651221)), with the same answers.
 
 ### The other indexers
 
@@ -155,51 +165,66 @@ function that compares a class with a protocol (`assignClassToProtocol`). All th
 for four days: 3 and 21 leave its version open, and the 1.26.4 that 24 asks for has no wheel for Python 3.15. The memory
 stayed near 1 GB and the downloads had ended.
 
-`packages.py` gives Daodan's own indexer small programs on exact versions
-([run](https://github.com/acaprino/daodan/actions/runs/53174865662), on `26aed367`, Python 3.13 where no other is
-named). The seconds are of the whole container run, with the restore:
+The published scip-python 0.6.8 never ends there. Daodan first answered with a second run, which starts after 180 silent
+seconds or an error and reads the packages without their type stubs. It now also installs
+[a fork with Pyright's repair](../../docs/adr/2027-01-01-install-scip-python-from-the-owners-fork.md), and keeps the
+second run for what still does not end.
 
-| Installed | The program | Seconds | Names of the package | How it ends |
+`packages.py` gives Daodan's own indexer small programs on exact versions, on Python 3.13 where no other is named
+([the fork](https://github.com/acaprino/daodan/actions/runs/53191097417), on `b840eb15`,
+[the published release](https://github.com/acaprino/daodan/actions/runs/53174865662), on `26aed367`):
+
+| Installed | The program | Names of the package, published | Names, fork | How it ends with the fork |
 | --- | --- | ---: | ---: | --- |
-| numpy 1.26.4 and 2.0.2 on Python 3.12, 2.1.3, 2.2.6, 2.3.5, 2.4.6 | `np.mean`, `np.max` and a pandas filter on a page | 22 to 34 | 13 | The first run ends |
-| numpy 2.5.5 | The same | 27 | 15 | The first run ends |
-| numpy 2.6.0 | The same | 211 | 6 | Silent for 180 s, then the second run |
-| numpy 2.6.0 on Python 3.15 | `np.mean`, `np.max` | 203 | 3 | Silent for 180 s, then the second run |
-| numpy 2.6.0 | `np.sqrt`, `np.dot`, `np.argsort`, slices | 23 | 4 | The first run ends |
-| scipy 1.18.1 with numpy 2.5.5 or 2.6.0 | `scipy.signal.get_window` | 28 | 3 | The first run overflows the stack, then the second |
-| scipy 1.18.1 with numpy 2.5.5 or 2.6.0 | `scipy.cluster.hierarchy.linkage` | 27 | 10 | The first run overflows the stack, then the second |
+| numpy 1.26.4 and 2.0.2 on Python 3.12, 2.1.3, 2.2.6, 2.3.5, 2.4.6 | `np.mean`, `np.max` and a pandas filter on a page | 13 | 13 | The first run ends |
+| numpy 2.5.5 | The same | 15 | 15 | The first run ends |
+| numpy 2.6.0 | The same | 6, second run | 13 | The first run ends |
+| numpy 2.6.0 on Python 3.15 | `np.mean`, `np.max` | 3, second run | 5 | The first run ends |
+| numpy 2.6.0 | `np.sqrt`, `np.dot`, `np.argsort`, slices | 4 | 4 | The first run ends |
+| scipy 1.18.1 with numpy 2.5.5 | `scipy.signal.get_window` | 3, second run | 3 | The first run ends |
+| scipy 1.18.1 with numpy 2.5.5 | `scipy.cluster.hierarchy.linkage` | 10, second run | 10 | The first run ends |
+| scipy 1.18.1 with numpy 2.6.0 | The same two | 3 and 10, second run | 3 and 10 | The first run overflows the stack, then the second |
+
+With the fork each container run took 49 to 66 s, its restore included. The two programs the published release never
+ended took 211 and 203 s.
+
+The fork's own workflow compares the two packages on one `np.mean(x)` with numpy 2.6.0
+([run](https://github.com/acaprino/scip-python/actions/runs/53190380339)): its package ends in 2 s, and the published one
+is still working after 120 s.
+
+**Example.** The shop's `stats.py` calls `np.mean(prices)` on numpy 2.6.0. Before the fork its Python waited three
+minutes and was `partial`. Now the first run ends it in seconds. The shop's `filters.py` calls scipy with the same
+numpy: it still needs the second run, and Python is `partial`.
 
 The choice of the second run came from trials of scip-python alone, on `ubuntu-latest`
 ([first](https://github.com/acaprino/daodan/actions/runs/53160357994),
 [second](https://github.com/acaprino/daodan/actions/runs/53161344126),
 [third](https://github.com/acaprino/daodan/actions/runs/53164132071),
 [fourth](https://github.com/acaprino/daodan/actions/runs/53164387922)).
-Their script is not kept, and their counts include every name.
+Their script is not kept, and their counts include every name. They compared, on the page of all three cases with numpy
+2.6.0, what each way keeps of the 74 names that numpy 2.5.5 gives:
 
-What a second run keeps, on the page of all three with numpy 2.6.0. The reference is the same page with numpy 2.5.5:
-74 names, 15 of them numpy's.
-
-| Second run | Names | numpy's |
+| Way | Names | numpy's |
 | --- | ---: | ---: |
-| The packages without their `.pyi` files (what Daodan does) | 70 | 6 |
+| The packages without their `.pyi` files (Daodan's second run) | 70 | 6 |
 | No installed packages | 58 | 0 |
 | The published file with the repair of Pyright 1.1.317 | 72 | 13 |
 
-On the two scipy pages the second run ends in 3 to 5 seconds with numpy 2.5.5 and with 2.6.0, and keeps every name: 18 on
-`linkage` and 5 on `get_window`, as many as the repaired file gives where it ends. The repaired file still overflows on
-both with numpy 2.6.0, so the repair alone would not replace the second run.
+On the two scipy pages the second run keeps every name: 18 on `linkage` and 5 on `get_window`, as many as the repaired
+file gives where it ends. The repair leaves the index of sqlalchemy (286,266 occurrences) and pandas (1,128,573)
+identical.
 
-The repair was tried on a copy of the published file and is not in Daodan. It leaves the index of
-sqlalchemy (286,266 occurrences) and pandas (1,128,573) identical.
+The longest silence on whole packages, each with its requirements installed
+([run](https://github.com/acaprino/daodan/actions/runs/53191097417)). All three give the whole index at the first run:
 
-The longest silence on whole packages, each with its requirements installed:
+| Package | Files | Seconds | Longest silence | Memory |
+| --- | ---: | ---: | ---: | ---: |
+| pandas | 1,440 | 569 | 35 s | 7.2 GB |
+| sympy | 1,532 | 448 | 17 s | 7.0 GB |
+| sqlalchemy | 258 | 119 | 11 s | 2.0 GB |
 
-| Package | Files | Seconds | Longest silence | End |
-| --- | ---: | ---: | ---: | --- |
-| pandas ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 1,440 | 531 | 33 s | The whole index |
-| sympy ([first](https://github.com/acaprino/daodan/actions/runs/53174865662), [again](https://github.com/acaprino/daodan/actions/runs/53177756556)) | 1,532 | 456 and 930 | 22 s | The first run overflows the stack on files that use scipy. The second gives the whole index, with 6.6 and 7.2 GB |
-| sqlalchemy ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 258 | 83 | 11 s | The whole index |
-
-Daodan waits 180 seconds, more than five times the longest. The second run reads the packages' sources and needs more
-memory. In the run of the other two packages sympy found less of it free: the container got 5 GB, Node's heap ended at
-399 of its files, and it had no index, with that cause.
+Daodan waits 180 seconds, five times the longest. With the published release sympy needed the second run, because some of
+its files use scipy, and took 456 and 930 s ([first](https://github.com/acaprino/daodan/actions/runs/53174865662),
+[again](https://github.com/acaprino/daodan/actions/runs/53177756556)). In a third run the container found 5 GB free,
+Node's heap ended at 399 of its files, and sympy had no index, with that cause
+([run](https://github.com/acaprino/daodan/actions/runs/53169180210)). The fork does not change what a large project needs.

@@ -38,12 +38,13 @@ and the calls between the shop's own files were lost with it.
 - The repair of Pyright 1.1.317 inside scip-python, applied by Daodan: the owner's rule of 10 December 2026 keeps
   patches of a tool out of this repository
   ([scip-dotnet](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)). The owner chose a fork
-  the same day ([decision](2027-01-01-install-scip-python-from-the-owners-fork.md)). It does not replace the second run: with that
-  repair numpy 2.6.0 ends, and scipy 1.18.1 on it still overflows.
+  the same day ([decision](2027-01-01-install-scip-python-from-the-owners-fork.md)). It does not replace the second
+  run: with that repair numpy 2.6.0 ends, and scipy 1.18.1 on it still overflows.
 
 ## Consequences
 
-- Such a project waits three minutes for each of its Python projects, at every analysis.
+- A project whose types have no end waits three minutes for each of its Python projects, at every analysis. Since the
+  fork, no measured one does: what is left ends with an error at once.
 - A value whose type only a stub states has no name in that index, and the gap says so.
 - The second run reads the packages' sources, which takes more memory: sympy's 1,532 files took 6.6 GB, and with 5 GB
   they had no index.
