@@ -3,6 +3,13 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.2.0
+
+- Mercury links more direct dependencies to their locked versions in pnpm and Yarn projects. For uv projects, it follows platform conditions and requested extras when reading dependency paths.
+- The codebase map follows addresses across files and reads more host and port settings from configuration and Compose files.
+- Kiri reports when connections were observed during a run and identifies gaps in the evidence about their origin.
+- The desktop app and bundled pages now use Sigrid 0.0.83.
+
 ## 0.1.0
 
 - **Minimum-product milestone verified across all five promises (W0–W4 gates passed at `b01b7dc80`).**

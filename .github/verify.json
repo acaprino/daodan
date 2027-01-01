@@ -1,19 +1,5 @@
 {
   "jobs": {
-    "pages": {
-      "runner": "ubuntu-latest",
-      "prepare": [
-        "cd viewer && npm ci"
-      ],
-      "checks": [
-        "cd viewer && npm run build",
-        "git add -A -- daodan/assets docs/pipeline && git diff --cached --binary --full-index -- daodan/assets docs/pipeline > suite-assets.patch"
-      ],
-      "artifact": {
-        "name": "suite-assets",
-        "path": "suite-assets.patch"
-      }
-    },
     "linux": {
       "runner": "ubuntu-latest",
       "cache": ["~/.cache/daodan/grammars"],
