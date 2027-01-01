@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.indexers import rust  # noqa: E402
@@ -145,8 +146,9 @@ class _Engine:
     name = "test"
 
 
-def _boxed(tmp_path, monkeypatch, outcome, written):
-    """`rust.index` with the engine the pass found and a container run that leaves `written` in its out folder."""
+def _boxed(tmp_path, monkeypatch, outcome, written, roots=("", "tools")):
+    """`rust.index` with the engine the pass found and a container run that leaves `written` in its out folder; `roots`
+    the folders of the crates, each in the run of the project's workspace or of `tools`."""
     project = tmp_path / "project"
     shutil.copytree(ROOT / "tests/fixtures/code-graph/rust", project, ignore=shutil.ignore_patterns("index.scip"))
     (project / "tools/src").mkdir(parents=True)
@@ -166,7 +168,7 @@ def _boxed(tmp_path, monkeypatch, outcome, written):
     monkeypatch.setattr(container, "run_in_container", run_in_container)
     monkeypatch.setattr(rust, "_analyzer", lambda: tmp_path / "rust-analyzer")
     monkeypatch.setattr(preparation, "fetched", lambda url, digest, name: tmp_path / name)
-    result = rust.index(project, tmp_path / "work", roots={"", "tools"}, boxes=[".", "tools"], toolchains=[],
+    result = rust.index(project, tmp_path / "work", roots=set(roots), boxes=[".", "tools"], toolchains=[],
                         declared={"hosts": ("gitlab.com",), "where": {}}, engine=_Engine())
     return result, asked
 
@@ -217,3 +219,67 @@ def test_a_container_that_does_not_run_is_the_cause_and_nothing_runs_on_the_host
     result, _asked = _boxed(tmp_path / "b", monkeypatch, {"state": "timeout"}, {})
     assert result["state"] == "failed" and result["reason"].startswith("the container run of rust-analyzer ended "
                                                                          "timeout")
+
+
+INDEXED = {"version.txt": "rust-analyzer 1.0.0\n", "libexec.txt": "rust-analyzer-proc-macro-srv\n",
+           "check-0.code": "0\n", "scip-0.code": "0\n", "index-0.scip": INDEX.read_bytes()}  # the root's, finished
+
+
+@pytest.mark.parametrize("outcome, words", [
+    ({"state": "timeout", "exit_code": None, "cause": "execute: cut off at its time limit (15000 s)"},
+     "execute: cut off at its time limit (15000 s)"),
+    ({"state": "timeout"}, "cut off at its time limit"),
+    ({"state": "done", "exit_code": 137}, "the container's script ended with exit code 137")])
+def test_a_container_cut_while_it_indexes_keeps_the_roots_that_had_ended(tmp_path, monkeypatch, outcome, words):
+    """A shop with its workspace at the root and a second one in `tools`, which holds the crate `tools/gen`. The
+    container is cut while rust-analyzer works on `tools`: the first workspace stays, its exit code is 0. `tools` has
+    an index file and no exit code, so nobody knows whether it is whole: it is not read, it is said with the cause,
+    and so are the files of its crate."""
+    written = {**INDEXED, "check-1.code": "0\n", "scip-1.log": "Generating SCIP start...\n",
+               "index-1.scip": INDEX.read_bytes()}
+    roots = {"", "tools", "tools/gen"}
+    result, _asked = _boxed(tmp_path, monkeypatch, outcome, written, roots)
+    assert "state" not in result, result.get("reason")
+    assert [prefix for _path, prefix in result["indexes"]] == [""]
+    stopped = f"rust-analyzer did not end there: {words}"
+    [gap] = [*result.get("gaps", ()), *engine_pass._not_indexed(result, roots)]
+    assert gap["kind"] in engine_pass.INCOMPLETE_GAP_KINDS  # the language ends partial
+    assert gap["path"] == "tools" and gap["detail"].endswith(stopped)
+    index = code_graph.Index(tmp_path / "project")
+    index.load(Path(result["indexes"][0][0]))
+    assert rust.missing(index, ["tools/gen/src/parse.rs"], rust.tasks(result["configs"])) == {
+        "tools/gen/src/parse.rs": f"the rust-analyzer run of its crate tools/gen wrote no index ({stopped})"}
+
+
+@pytest.mark.parametrize("state, code", [("timeout", None), ("timeout", "124\n"), ("timeout", "1\n"),
+                                         ("failed", "0\n")])
+def test_a_container_that_finished_no_index_gives_none_of_the_files_it_left(tmp_path, monkeypatch, state, code):
+    """A shop whose workspace left an index file when the container ended. Cut before rust-analyzer said how it ended,
+    or after it failed or was cut itself, nothing is finished: Rust is failed with the cause. So it is where the copy
+    of the outputs broke, whatever the files say: they may be half copied."""
+    written = {name: data for name, data in INDEXED.items() if name != "scip-0.code"}
+    result, _asked = _boxed(tmp_path, monkeypatch, {"state": state, "cause": "the cause"},
+                            {**written, **({"scip-0.code": code} if code else {})})
+    assert (result["state"], result["indexes"]) == ("failed", []) and not result.get("gaps")
+    assert result["reason"].startswith(f"the container run of rust-analyzer ended {state}: the cause")
+
+
+def test_a_check_and_an_index_cut_at_their_own_time_limit_are_said_as_such(tmp_path, monkeypatch):
+    """A shop whose workspace takes `cargo check` past its hour (`timeout`: code 124) after one build script ran: the
+    index made without the others is used and Rust is partial, with that cause. In `tools` rust-analyzer itself is cut:
+    the file it left is not read, and the gap says the time limit, not only the code."""
+    limit = f"cut off at its time limit ({rust.LIMIT} s)"
+    written = {**INDEXED, "check-0.code": "124\n", "check-0.json": CHECKED.splitlines()[0] + "\n",
+               "check-1.code": "0\n", "scip-1.code": "124\n", "scip-1.log": "Generating SCIP start...\n",
+               "index-1.scip": INDEX.read_bytes()}
+    result, _asked = _boxed(tmp_path, monkeypatch, {"state": "done", "exit_code": 0}, written)
+    assert [prefix for _path, prefix in result["indexes"]] == [""]
+    [checked, indexed] = [*result["gaps"], *engine_pass._not_indexed(result, {"", "tools"})]
+    assert {checked["kind"], indexed["kind"]} <= engine_pass.INCOMPLETE_GAP_KINDS
+    assert (checked["kind"], checked["path"]) == ("build_scripts_not_run", ".")
+    assert checked["detail"].startswith(f"cargo check in . was {limit}: ")
+    assert indexed["path"] == "tools" and indexed["detail"].endswith(limit)
+    # Cut before any build script ran, the whole root reads as with build scripts off, and the loss is said once.
+    gaps, failed, _cfgs = rust.built("ws", "", "", 124)
+    assert failed == ["ws"] and [gap["kind"] for gap in gaps] == ["build_scripts_not_run"]
+    assert gaps[0]["detail"].startswith(f"cargo check in ws was {limit}: ")

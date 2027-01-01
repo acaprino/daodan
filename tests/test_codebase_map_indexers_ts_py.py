@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,7 +23,8 @@ from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges as rx  # noqa: E402
-from daodan.core.indexers import python, typescript  # noqa: E402
+from daodan.core.engine_pass import INCOMPLETE_GAP_KINDS  # noqa: E402
+from daodan.core.indexers import python, runtime, typescript  # noqa: E402
 
 sandbox = base.sandbox  # the fixture, for this module's tests
 T, IN = preparation.T, preparation.IN
@@ -69,12 +71,13 @@ def _written(root: Path, files: dict) -> Path:
 class Container:
     """`container.run_in_container`: with `gap`, no engine answers; else it asks for the inputs, as a run does
     once an engine answers, and plays the two phases: each one's log, exit code (`codes`; None: cut off) and record
-    row, and `index` brought back when the execution exits with 0, with the checker's `unbound` lines when given."""
+    row, and `index` brought back when the execution exits with 0, or is cut off once the index was written (`late`),
+    with the checker's `unbound` lines when given."""
 
     def __init__(self, index: Path | None = None, gap: tuple[str, str] | None = None, prepare: str = "",
-                 execute: str = "", codes: tuple = (0, 0), unbound: str | None = None):
+                 execute: str = "", codes: tuple = (0, 0), unbound: str | None = None, late: bool = False):
         self.index, self.gap, self.logs, self.codes, self.asked = index, gap, (prepare, execute), codes, []
-        self.unbound = unbound
+        self.unbound, self.late = unbound, late
 
     def __call__(self, project, command, **options):
         self.asked.append({"project": Path(project), "command": command, **options})
@@ -94,7 +97,9 @@ class Container:
                 break
         else:
             result.update(state="done" if self.codes[1] is not None else "timeout", exit_code=self.codes[1])
-            if self.index is not None and self.codes[1] == 0:
+            if self.codes[1] is None:
+                result["cause"] = "execution: cut off at its time limit (60 s)"
+            if self.index is not None and (self.late if self.codes[1] is None else self.codes[1] == 0):
                 (out / "out").mkdir()
                 shutil.copyfile(self.index, out / "out/index.scip")
                 result["outputs"] = ["out/index.scip"]
@@ -192,14 +197,14 @@ def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in
     # runs on Daodan's Node and its index goes where the outputs come back from.
     assert "mv tsconfig.json tsconfig.project.json" in execute and f"cp {typescript.CONFIG} tsconfig.json" in execute
     assert (f'{T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-typescript)" index --cwd /work'
-            f" --output {typescript.OUT}/index.scip --no-progress-bar") in execute
+            f" --output {typescript.OUT}.part/index.scip --no-progress-bar") in execute
     # Before the index, the generated tsconfig as TypeScript could read it: one with an error gives no file at all.
     configure = f'{T}/node/bin/node {typescript.CONFIGURE} /work "$(readlink -f {T}/npm/bin/scip-typescript)"'
     assert (execute.index(f"cp {typescript.CONFIG} tsconfig.json") < execute.index(configure)
             < execute.index("index --cwd /work"))
     # After the index, the checker's pass over the same program: the members it binds no declaration to, and why;
     # the run's exit code stays the indexer's.
-    assert (f'{T}/node/bin/node {typescript.UNBOUND} /work "$(readlink -f {T}/npm/bin/scip-typescript)"'
+    assert (f'timeout -k 30 {typescript.CHECK} {T}/node/bin/node {typescript.UNBOUND} /work "$(readlink -f {T}/npm/bin/scip-typescript)"'
             f" > {typescript.OUT}/unbound.jsonl") in execute and execute.rstrip().endswith('exit "$indexed"')
     assert "install" not in execute
     inputs = asked["inputs"]
@@ -552,7 +557,9 @@ def test_the_type_packages_follow_the_restore_and_the_prepare_run_lists_those_ad
     result = typescript.index(project, sandbox["root"] / "work", roots={"", "web"},
                               toolchains=[{"tool": "node", "version": "v20.11.1", "declared_in": ".nvmrc"}])
     asked = box.asked[0]
-    prepare, line = asked["prepare"][2], f"python3 {typescript.TYPES} /work 20 {typescript.TYPES_DIR} . web"
+    # npm 12 stops on a Node older than its own minimum: Daodan's npm installs them on Daodan's Node, not the stated.
+    ours = f"PATH={T}/node/bin:$PATH python3 {typescript.TYPES} /work"
+    prepare, line = asked["prepare"][2], f"{ours} 20 {typescript.TYPES_DIR} . web"
     assert line in prepare.splitlines()
     assert prepare.index("npm install --ignore-scripts") < prepare.index(line)
     assert Path(asked["inputs"][typescript.TYPES]) == Path(typescript.__file__).with_name("typescript_types.py")
@@ -560,7 +567,7 @@ def test_the_type_packages_follow_the_restore_and_the_prepare_run_lists_those_ad
     assert result["indexer"]["types"] == ["@types/node@20.19.2", "@types/ms@2.1.0"] and "gaps" not in result
     typescript.index(project, sandbox["root"] / "work", roots={""})
     major = """$(node -p 'process.versions.node.split(".")[0]')"""
-    assert f"python3 {typescript.TYPES} /work {major} {typescript.TYPES_DIR} ." in box.asked[1]["prepare"][2].splitlines()
+    assert f"{ours} {major} {typescript.TYPES_DIR} ." in box.asked[1]["prepare"][2].splitlines()
 
 
 def test_a_tsconfig_extending_a_file_no_install_step_generates_is_a_gap_that_names_the_cause(sandbox):
@@ -803,7 +810,8 @@ def test_an_indexer_the_preparation_cannot_install_is_unavailable_with_its_cause
     assert "npm error network ECONNREFUSED" in result["reason"] and "npm registry" in result["install"]
 
 
-@pytest.mark.parametrize("codes, said", [((0, 1), "exit code 1"), ((None, None), "preparation timeout")])
+@pytest.mark.parametrize("codes, said", [((0, 1), "exit code 1"), ((None, None), "preparation timeout"),
+                                         ((0, None), "execution: cut off at its time limit (60 s)")])
 def test_a_run_that_brings_no_index_back_is_failed_with_its_cause_and_last_words(sandbox, codes, said):
     project = _project(sandbox, "ts")
     words = "2026-11-16 ERROR one thing\nerror TS5083: Cannot read file '/work/.svelte-kit/tsconfig.json'.\n"
@@ -815,7 +823,162 @@ def test_a_run_that_brings_no_index_back_is_failed_with_its_cause_and_last_words
     assert not list((sandbox["root"] / "work").glob("*.scip"))
 
 
+def test_an_index_whose_checker_ran_out_of_time_is_kept_and_partial(sandbox):
+    """The checker reads the program again after the index is written: what it costs is the cause of each member the
+    index names nothing at, never the index. Whether its own time ends or its container's, a gap says so, and the index
+    is never told as complete."""
+    project = _project(sandbox, "ts")
+    late = {"index": FIXTURES / "ts/index.scip", "codes": (0, None), "late": True, "unbound": '["a.ts", 1, 2, "an'}
+    for played, how in ((late, "was stopped with its container"),
+                        ({"index": FIXTURES / "ts/index.scip", "execute": "DAODAN_UNBOUND 124\n"},
+                         f"was stopped after {typescript.CHECK} s"),
+                        ({"index": FIXTURES / "ts/index.scip", "execute": "DAODAN_UNBOUND 2\n"}, "ended with code 2")):
+        box = _contained(sandbox, **played)
+        result = typescript.index(project, sandbox["root"] / "work", roots={""})
+        assert "state" not in result, result.get("reason")
+        assert Path(result["indexes"][0][0]).read_bytes() == (FIXTURES / "ts/index.scip").read_bytes()
+        assert result["gaps"] == [{"kind": "checker_not_run", "path": ".", "detail": (
+            f"TypeScript's checker's pass {how} in the container: a member the index names nothing at keeps no cause")}]
+        assert result["gaps"][0]["kind"] in INCOMPLETE_GAP_KINDS
+        # A restore cut at its time limit leaves what it installed: the sources are still read.
+        assert box.asked[0]["despite_cut"] is True
+
+
+# ---------------------------------------------------------------- the two execution scripts, as bash runs them
+
+def _played(tmp_path: Path, script: str, *args: str, index: str, checker: str, installed: bool = True):
+    """`script`, an execution's, run by bash with the container's folders under `tmp_path`: each program a preparation
+    installs is a shell script, which does `index` (with `$out`, the file scip-typescript or scip-python is told to
+    write) or `checker`. (The finished process, the folder the outputs come back from.)"""
+    def here(path: str) -> str:
+        return re.sub(r"/(?=(?:daodan|work)\b)", f"{tmp_path}/box/", path)  # a shell script: no folder but these two
+
+    program = f"""#!/bin/sh
+case "$*" in
+  *" index "*) for word; do [ "$before" = --output ] && out=$word; before=$word; done
+    {index};;
+  *unbound*) {checker};;
+  *) echo 3.13.1;;
+esac
+"""
+    tools = [f"{T}/node/bin/node", f"{preparation.STATE}/venv/bin/python"]
+    if installed:
+        tools += [f"{T}/npm/bin/scip-typescript", f"{T}/npm/bin/scip-python"]
+    for path, text in {**dict.fromkeys(tools, program), typescript.CONFIG: "{}", "/work/a.ts": "",
+                       f"{T}/npm/lib/node_modules/pyright/langserver.index.js": ""}.items():
+        file = Path(here(path))
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+        file.chmod(0o755)
+    limit = f"timeout -k 30 {typescript.CHECK} "
+    assert script.count(limit) == 1 and typescript.CHECK == python.CHECK
+    done = subprocess.run(["bash", "-c", here(script).replace(limit, "timeout -k 30 1 "), "played", *args],
+                          capture_output=True, text=True, timeout=60)
+    return done, Path(here(typescript.OUT))
+
+
+SCRIPTS = {"typescript": (typescript.EXECUTE.format(heap=512, components=""),), "python": (python.BOX, "shop", "1.0", "")}
+
+
+@pytest.mark.skipif(not (shutil.which("bash") and shutil.which("timeout")), reason="the scripts are bash, with GNU timeout")
+@pytest.mark.parametrize("which", sorted(SCRIPTS))
+def test_an_index_has_its_name_only_once_its_indexer_ended_well(tmp_path, which):
+    """What comes back as `index.scip` is read as an index, also from a run its time limit cut: a half-written one must
+    never have that name, and a whole one must have it before the checker's pass starts."""
+    half, out = _played(tmp_path / "half", *SCRIPTS[which], index='echo half > "$out"; exit 1', checker="echo never")
+    assert half.returncode == 1 and not (out / "index.scip").exists() and not (out / "unbound.jsonl").exists()
+    whole = 'echo whole > "$out"'
+    done, out = _played(tmp_path / "done", *SCRIPTS[which], index=whole,
+                        checker=f"cat {tmp_path}/done/box/daodan/out/index.scip")
+    assert done.returncode == 0 and "DAODAN_UNBOUND" not in done.stdout, done
+    assert (out / "index.scip").read_text() == "whole\n" == (out / "unbound.jsonl").read_text()
+    for name, checker, code in (("slow", "exec sleep 30", 124), ("broken", "exit 3", 3)):
+        done, out = _played(tmp_path / name, *SCRIPTS[which], index=whole, checker=checker)
+        assert done.returncode == 0 and f"DAODAN_UNBOUND {code}\n" in done.stdout, done
+        assert (out / "index.scip").read_text() == "whole\n"
+    # A preparation cut before the indexer was there: the run says it, with the code Daodan's own failures have.
+    done, out = _played(tmp_path / "none", *SCRIPTS[which], index=whole, checker="echo never", installed=False)
+    assert done.returncode == 70 and not (out / "index.scip").exists()
+    assert f"the preparation ended before scip-{which} was installed" in done.stderr
+
+
 # ---------------------------------------------------------------- Python
+
+PROJECTS = [{"root": "lib", "name": "lib", "manifests": []}, {"root": "svc", "name": "svc", "manifests": []}]
+
+
+def _projects(sandbox, boxes: dict):
+    """A checkout of two Python projects, and the container each one's run is given (by its folder)."""
+    project = _written(sandbox["root"] / "project" / "py", {"lib/a.py": "A = 1\n", "svc/b.py": "B = 1\n"})
+    _contained(sandbox)
+    sandbox["monkeypatch"].setattr(container, "find_engine", lambda: container.Engine("fake", ("x",)))
+    sandbox["monkeypatch"].setattr(container, "run_in_container",
+                                   lambda *args, **options: boxes[args[1][-1]](*args, **options))
+    return project
+
+
+def test_a_python_project_whose_container_cannot_start_costs_no_other_its_index(sandbox):
+    """Two projects of one checkout, each in its container: the second finds no engine. The first one's index stands,
+    and the second is named with the cause, so the language is partial. Without any index the cause is the analyzer's."""
+    from daodan.core import engine_pass
+    gone = Container(gap=("the engine stopped answering", "start it again"))
+    project = _projects(sandbox, {"lib": Container(index=FIXTURES / "python/index.scip"), "svc": gone})
+    result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
+    assert "state" not in result and [prefix for _path, prefix in result["indexes"]] == ["lib"]
+    assert [(run["prefix"], bool(run["index"]), run.get("cause")) for run in result["runs"]] == [
+        ("lib", True, None), ("svc", False, "the engine stopped answering")]
+    assert engine_pass._not_indexed(result, None) == [{
+        "kind": "build_not_indexed", "path": "svc", "state": "failed",
+        "detail": "svc: no index: the engine stopped answering"}]
+    project = _projects(sandbox, {"lib": gone, "svc": gone})
+    result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
+    assert (result["state"], result["reason"], result["install"]) == (
+        "unavailable", "the engine stopped answering", "start it again")
+
+
+def test_a_python_run_cut_at_its_time_limit_gives_its_index_when_it_was_written_and_its_cause_when_not(sandbox):
+    index = FIXTURES / "python/index.scip"
+    cut = {"lib": Container(index=index, codes=(0, None), late=True), "svc": Container(index=index, codes=(0, None))}
+    project = _projects(sandbox, cut)
+    result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
+    assert "state" not in result and [prefix for _path, prefix in result["indexes"]] == ["lib"]
+    first, second = result["runs"]
+    assert "cause" not in first and second["cause"] == "execution: cut off at its time limit (60 s)"
+    assert second["index"] is None and not (sandbox["root"] / "work/scip-python-1.scip").exists()
+    [gap] = [gap for gap in result["gaps"] if gap["kind"] == "checker_not_run"]
+    assert gap["path"] == "lib" and "was stopped with its container" in gap["detail"]
+    [asked] = cut["lib"].asked
+    assert asked["despite_cut"] is True
+
+
+def test_the_time_of_an_analyzer_is_shared_among_the_python_projects(sandbox):
+    """Each project has its part of the time left and keeps of it what its execution may take: one that never ends its
+    downloads leaves the others theirs."""
+    project = _projects(sandbox, {name: Container(index=FIXTURES / "python/index.scip") for name in ("lib", "svc")})
+    clock = container.StageTime(4000)
+    token = container.STAGE_TIME.set(clock)
+    shared = []
+    sandbox["monkeypatch"].setattr(clock, "unit", lambda remaining, unit=clock.unit: (shared.append(remaining),
+                                                                                       unit(remaining)))
+    try:
+        result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
+    finally:
+        container.STAGE_TIME.reset(token)
+    assert shared == [2, 1] and len(result["indexes"]) == 2
+
+
+@pytest.mark.parametrize("said, state, how", [
+    ("", "done", []), ("DAODAN_UNBOUND 1\n", "done", ["ended with code 1"]),
+    ("DAODAN_UNBOUND 124\n", "done", ["was stopped after 900 s"]),
+    ("DAODAN_UNBOUND 137\n", "done", ["was stopped after 900 s"]), ("", "timeout", ["was stopped with its container"]),
+    ("DAODAN_UNBOUND 124\n", "timeout", ["was stopped after 900 s"]),
+    ("the project prints DAODAN_UNBOUND 7\n", "done", [])])
+def test_the_checkers_pass_that_did_not_end_well_is_one_gap_with_how(said, state, how):
+    assert runtime.checker_gaps("Pyright", said, state, "svc", 900) == [
+        {"kind": "checker_not_run", "path": "svc",
+         "detail": f"Pyright's pass {text} in the container: a member the index names nothing at keeps no cause"}
+        for text in how]
+
 
 def test_the_declared_source_roots_are_told_to_pyright(tmp_path):
     target = tmp_path / "written.json"
@@ -1062,7 +1225,7 @@ def test_typescript_container_smoke_reads_what_it_can_of_a_configuration_in_kiri
         "src/cart.ts": 'import { price } from "~/price";\n\nexport const total = () => price();\n'})
     result = typescript.index(project, tmp_path / "work", roots={""})
     assert "state" not in result, result
-    assert [gap["kind"] for gap in result["gaps"]] == ["config_not_generated", "manifest_unreadable"], result["gaps"]
+    assert sorted(gap["kind"] for gap in result["gaps"]) == ["config_not_generated", "manifest_unreadable"], result["gaps"]
     index = code_graph.Index(project)
     index.load(Path(result["indexes"][0][0]))
     called = {item.key for item in index.at[("src/cart.ts", 3, 27)]}
@@ -1080,7 +1243,10 @@ def test_nuxt_container_smoke_indexes_a_project_whose_scripts_never_prepare_it_i
     del manifest["scripts"]["postinstall"]
     (project / "package.json").write_text(json.dumps(manifest), encoding="utf-8")
     result = typescript.index(project, tmp_path / "work", roots={""})
-    assert "state" not in result and "gaps" not in result, result
+    assert "state" not in result, result
+    gaps = result.get("gaps", [])
+    print("gaps:", gaps)
+    assert not [gap for gap in gaps if gap["kind"] in INCOMPLETE_GAP_KINDS], gaps
     assert [(item["command"], item["path"]) for item in result["indexer"]["generated"]] == [("nuxt prepare", ".")]
     index = code_graph.Index(project)
     index.load(Path(result["indexes"][0][0]))

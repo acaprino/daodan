@@ -7,6 +7,8 @@ analyzer builds (`css.node_runner`), patched here.
 """
 from __future__ import annotations
 
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,7 +24,8 @@ for path in (str(HERE),):
 from daodan.core import analyzer_strategy, code_graph, premap, resolve_edges  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.indexers import css, runtime  # noqa: E402
-from test_codebase_map_css_graph import ICONS, project_copy, replayer  # noqa: E402
+from test_codebase_map_css_graph import (ICONS, csstree, project_copy, replayer, sheet_import,  # noqa: E402
+                                         sheet_rule)
 
 SPEC = next(spec for spec in resolve_edges.ENGINES if spec.name == "stylesheet")
 
@@ -165,6 +168,183 @@ def test_an_engine_that_cannot_run_leaves_the_entry_unavailable(project):
     assert not resolve_edges.default_edge_store(manifest).exists()
 
 
+def test_a_language_whose_engine_gave_no_answer_is_partial_and_read_again(project):
+    """The time ran out while the shop's Tailwind answered. The map keeps every link its sheets give and says
+    `partial` with the cause, never `fresh`; nothing of it is cached, so the next analysis asks Tailwind again."""
+    root, manifest, runner = project
+
+    def without_tailwind(script, payload):
+        if Path(script).stem == "css_tailwind":
+            return None, {"seconds": 3600, "state": "failed", "reason": "the container run ended timeout: ",
+                          "cause": "execute: cut off at its time limit (3600 s)"}
+        return runner(script, payload)
+    report = stage(root, manifest, without_tailwind)
+    said = "the stylesheet engine css_tailwind.js gave no answer: execute: cut off at its time limit (3600 s)"
+    assert report["available"] and report["languages"] == {"stylesheet": {"state": "partial", "reason": said}}
+    assert report["gaps"] == [{"kind": "analysis_failed", "detail": said}]
+    assert resolve_edges.edge_state(manifest)["languages"]["stylesheet"]["state"] == "partial"
+    assert stage(root, manifest, runner)["languages"] == {"stylesheet": {"state": "fresh"}}
+
+
+SHOP = {
+    "package.json": '{"devDependencies": {"tailwindcss": "^3.4.0"}}',
+    "src/shop.css": ".price { color: red }\n",
+    "src/cart.scss": ".cart { color: blue }\n",
+    "src/Menu.tsx": 'export const Menu = () => <p className="price cart" />;\n',
+}
+ANSWERS = {  # what each engine writes about the shop
+    "css_csstree": {"version": "4.1.3", "sheets": {"src/shop.css": {"tree": sheet_rule("price", "color", "red")}}},
+    "css_sass": {"version": "0.5.6", "sheets": {"src/cart.scss": {"tree": sheet_rule("cart", "color", "blue")}}},
+    "css_typescript": {"typescript": "6.0.3", "files": ["src/Menu.tsx"], "records": [
+        {"t": "classes", "kind": "class", "file": "src/Menu.tsx", "line": 1, "from": "src/Menu.tsx", "chain": [],
+         "alts": [[{"s": "price cart"}]]}]},
+    "css_tailwind": {"version": "3.4.19", "valid": {}, "error": None},
+}
+PRICE, CART = "src/shop.css:1 .price", "src/cart.scss:1 .cart"
+NO_MEMORY = {"state": "gap", "cause": "0.9 GB of memory free; the container's limit is 3.0 GB",
+             "remedy": "close programs or lower the memory limit"}
+
+
+@pytest.fixture()
+def shop(tmp_path):
+    root = tmp_path / "shop"
+    for rel, text in SHOP.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    return root
+
+
+def indexed(shop, written=(), ends=(), log=""):
+    """`css.index` of the shop over a container whose engines write `ANSWERS`: first the two parsers in one run, then
+    the scripts' program, then Tailwind. `written`: what an engine leaves instead (None: no file); `ends`: how the run
+    that holds an engine ends, where not with exit code 0; `log`: what every run prints."""
+    from daodan.core import container
+    written, ends = dict(written), dict(ends)
+
+    def run_in_container(_project, command, **options):
+        outputs = {name: name.rpartition("-")[2] for name in re.findall(r"/([\w-]+)-out\.json", command[-1])}
+        end = next((ends[engine] for engine in outputs.values() if engine in ends), {"state": "done", "exit_code": 0})
+        if end["state"] != "gap":
+            box = Path(options["out_dir"])
+            (box / "out").mkdir(parents=True)
+            (box / "execute.log").write_text(log, encoding="utf-8")
+            for name, engine in outputs.items():
+                text = written.get(engine, json.dumps(ANSWERS[engine]))
+                if text is not None:
+                    (box / "out" / f"{name}-out.json").write_text(text, encoding="utf-8")
+        return dict(end)
+    with mock.patch.object(runtime, "memory"), mock.patch.object(container, "run_in_container", run_in_container):
+        return css.index(shop, shop.parent / "work", files=css.walk(shop), engine=container.Engine("fake", ("x",)))
+
+
+def used(graph):
+    """The rules the shop's classes reach."""
+    return {edge["to"] for edge in graph["edges"] if edge["kind"] == "class"}
+
+
+CUT = '{"version": "0.5.6", "sheets": {"src/cart.scss": {"tre'  # the start of an answer
+LIMIT = "execute: cut off at its time limit (3600 s)"
+HEAP = "FATAL ERROR: JavaScript heap out of memory"
+
+
+@pytest.mark.parametrize("left, end, cause", [
+    (CUT, {"state": "timeout", "exit_code": None, "cause": LIMIT}, LIMIT),
+    (None, {"state": "timeout", "exit_code": None}, "cut off at its time limit"),
+    (None, {"state": "done", "exit_code": 134}, HEAP),
+    (CUT, {"state": "done", "exit_code": 1}, HEAP),
+    (None, {"state": "done", "exit_code": 0, "gaps": [
+        {"kind": "output_withheld", "detail": "Cannot verify malformed JSON."}]},
+     "output withheld: Cannot verify malformed JSON."),
+], ids=["cut-while-writing", "cut-before-writing", "crashed", "crashed-while-writing", "withheld"])
+def test_an_engine_without_a_whole_answer_is_a_gap_and_the_others_answers_stay(shop, left, end, cause):
+    """The shop has one plain sheet and one in Sass. The Sass engine is cut at the time limit, runs out of memory or
+    writes a file the check for secrets removes: the plain sheet keeps its link, the Sass one is missing with its
+    reason, and one gap that makes the language partial says which engine and why."""
+    result = indexed(shop, {"css_sass": left}, {"css_sass": end}, log=HEAP + "\n")
+    assert [gap["detail"] for gap in result["gaps"] if gap["kind"] == "analysis_failed"] == [
+        f"the stylesheet engine css_sass.js gave no answer: {cause}"]
+    assert [gap for gap in result["gaps"] if gap["kind"] != "analysis_failed"] == end.get("gaps", [])
+    assert used(result["graph"]) == {PRICE}
+    [lost] = result["graph"]["files"]["missing"]
+    assert lost["path"] == "src/cart.scss"
+    assert lost["reason"].startswith(f"not parsed: the container run ended {end['state']}: ")
+
+
+def test_what_a_failed_run_left_behind_is_never_read(shop):
+    """The copy of the shop's answers out of the container breaks: what arrived may be half of them, so neither sheet
+    is read from there, even where a file looks whole."""
+    cause = "copy of /daodan/out failed with code 1: no message"
+    result = indexed(shop, ends={"css_sass": {"state": "failed", "cause": cause}})
+    assert [gap["detail"] for gap in result["gaps"]] == [
+        f"the stylesheet engine {engine} gave no answer: {cause}" for engine in ("css_csstree.js", "css_sass.js")]
+    assert used(result["graph"]) == set()
+    assert {item["path"] for item in result["graph"]["files"]["missing"]} == {"src/shop.css", "src/cart.scss"}
+
+
+@pytest.mark.parametrize("engine, missing", [("css_typescript", ["src/Menu.tsx"]), ("css_tailwind", [])])
+def test_a_later_run_that_cannot_start_keeps_the_sheets_already_read(shop, engine, missing):
+    """The shop's sheets are read, then another program takes the memory and the next container does not start: the
+    rules already read stay in the graph, and the gap says what is missing, why and what to do."""
+    result = indexed(shop, ends={engine: NO_MEMORY})
+    assert "state" not in result, result
+    assert result["gaps"] == [{
+        "kind": "analysis_failed", "remedy": NO_MEMORY["remedy"],
+        "detail": f"the stylesheet engine {engine}.js gave no answer: {engine}.js runs only in a container: "
+                  f"{NO_MEMORY['cause']}"}]
+    assert {PRICE, CART} <= {node["id"] for node in result["graph"]["nodes"]}
+    assert [item["path"] for item in result["graph"]["files"]["missing"]] == missing
+
+
+@pytest.mark.parametrize("files, read", [
+    ({"src/app.css": '@import "../vendor/a.css";\n', "vendor/a.css": ".a { color: red }\n"}, "src/app.css"),
+    ({"index.html": '<link rel="stylesheet" href="vendor/a.css">\n', "vendor/a.css": ".a { color: red }\n"},
+     "index.html"),
+    ({"src/Menu.tsx": "const Price = styled.p`color: red`;\n"}, "src/Menu.tsx"),
+], ids=["an-imported-sheet", "a-linked-sheet", "css-in-a-script"])
+def test_css_met_after_the_projects_files_never_refuses_them(tmp_path, files, read):
+    """The shop's page, sheet or script is read and leads to more CSS: an imported or linked sheet of a folder the
+    snapshot leaves out, a style written in the script. The container for that CSS does not start: it is a hole and a
+    gap, and the file that led to it stays read, also where it is the first CSS the parsers are given."""
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+
+    def runner(script, payload):
+        if Path(script).stem == "css_typescript":
+            return {"typescript": "6.0.3", "files": [read], "records": [
+                {"t": "cssinjs-text", "file": read, "line": 1, "text": "color: red", "global": False, "holes": {}}]}, \
+                {"seconds": 0}
+        if any("text" in item for item in payload["items"]):  # CSS that is no file of the snapshot
+            return None, {"seconds": 0, "state": "unavailable", "reason": NO_MEMORY["cause"],
+                          "install": NO_MEMORY["remedy"]}
+        return csstree({"src/app.css": sheet_import("../vendor/a.css")}, payload), {"seconds": 0}
+    graph = css.run(tmp_path, runner, [read])
+    assert graph["gaps"] == [{
+        "kind": "analysis_failed", "remedy": NO_MEMORY["remedy"],
+        "detail": f"the stylesheet engine css_csstree.js gave no answer: {NO_MEMORY['cause']}"}]
+    assert graph["files"]["missing"] == []
+    assert [hole["class"] for hole in graph["holes"]] == ["not-read"]
+
+
+def test_a_first_run_that_cannot_start_leaves_the_stage_unavailable(shop):
+    """No container starts for the shop's sheets: nothing is read yet, so there is no graph to call partial, and the
+    person is told what to do."""
+    result = indexed(shop, ends={"css_sass": NO_MEMORY})
+    assert (result["state"], result["install"]) == ("unavailable", NO_MEMORY["remedy"])
+    assert NO_MEMORY["cause"] in result["reason"] and "graph" not in result
+
+
+def test_a_sheet_with_a_syntax_error_is_no_engine_failure(shop):
+    """The parser read shop.css and says what is wrong in it: that file is missing with the parser's words, and no gap
+    makes the language partial. Neither does Tailwind in a shop that has none."""
+    (shop / "package.json").write_text('{"name": "shop"}', encoding="utf-8")
+    wrong = {"version": "4.1.3", "sheets": {"src/shop.css": {"error": "SyntaxError: a brace is expected"}}}
+    result = indexed(shop, {"css_csstree": json.dumps(wrong)})
+    assert "gaps" not in result and used(result["graph"]) == {CART}
+    assert result["graph"]["files"]["missing"] == [
+        {"path": "src/shop.css", "reason": "not parsed: SyntaxError: a brace is expected"}]
+
+
 def test_resolve_rejects_import_escaping_project_dir_into_external_node_modules(tmp_path):
     outside = tmp_path / "outside" / "node_modules" / "evil"
     outside.mkdir(parents=True)
@@ -190,7 +370,9 @@ def test_resolve_rejects_import_escaping_project_dir_into_external_node_modules(
 
 
 def test_tailwind_runner_preserves_restore_failed_gaps_with_partial_output(tmp_path):
-    import json
+    """The shop's preparation installs part of its packages: each thing its log says did not work (a restore, a
+    package's own script, a tool) is a gap beside Tailwind's answer. A container that cannot start is Tailwind's
+    failure, with what to do, and refuses nothing of what the parsers read before it."""
     from daodan.core import container, preparation
     from daodan.core.indexers import css_tailwind
 
@@ -204,7 +386,9 @@ def test_tailwind_runner_preserves_restore_failed_gaps_with_partial_output(tmp_p
         box = Path(options["out_dir"])
         (box / "out").mkdir(parents=True, exist_ok=True)
         (box / "prepare.log").write_text(
-            "DAODAN-RESTORE-FAILED npm .\nnpm error 404 Not Found\nDAODAN-RESTORE-END\n",
+            "DAODAN-RESTORE-FAILED npm .\nnpm error 404 Not Found\nDAODAN-RESTORE-END\n"
+            "DAODAN-GENERATE-FAILED npm web\nnpm error command sh -c node install.js\nDAODAN-GENERATE-END\n"
+            "DAODAN-MISSING pnpm@10.0.0\n",
             encoding="utf-8",
         )
         (box / "out" / "css_tailwind-out.json").write_text(
@@ -218,14 +402,14 @@ def test_tailwind_runner_preserves_restore_failed_gaps_with_partial_output(tmp_p
         runner = css.tailwind_runner(project_dir, work_dir)
         data, _measured = runner(css_tailwind.SCRIPT, {"tailwind": "node_modules/tailwindcss", "tokens": ["flex"]})
     assert data is not None and data["valid"] == {"flex": "3.4.0"}
-    assert any(gap["kind"] == "restore_failed" for gap in runner.gaps)
+    assert {"restore_failed", "generation_failed", "toolchain_unavailable"} <= {gap["kind"] for gap in runner.gaps}
 
     gap_result = {"state": "gap", "cause": "no engine answers", "remedy": "start Kiri"}
     with mock.patch.object(container, "run_in_container", return_value=gap_result), \
             mock.patch.object(preparation, "fetched", return_value=tmp_path / "node.tar.gz"):
         runner2 = css.tailwind_runner(project_dir, work_dir / "gap")
         data2, measured2 = runner2(css_tailwind.SCRIPT, {"tailwind": "node_modules/tailwindcss", "tokens": ["flex"]})
-    assert data2 is None and measured2["state"] == "unavailable" and measured2["install"] == "start Kiri"
+    assert data2 is None and measured2["state"] == "failed" and measured2["install"] == "start Kiri"
 
 
 def test_external_css_sheets_are_parsed_in_one_wave_per_depth(tmp_path):

@@ -26,7 +26,9 @@ SCRIPTS = HERE.parent / "daodan/core"
 
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
+from daodan.core import docker_build  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.indexers import clang, clang_run  # noqa: E402
 
@@ -440,8 +442,9 @@ def test_scip_clang_needs_an_x86_64_machine(tmp_path):
     assert result["state"] == "unavailable" and "x86_64" in result["reason"]
 
 
-def _fake_run(tmp_path, report: dict | None, state: str = "done", **extra):
-    """A `run_in_container` that records its call and brings back `report` and the index files it names."""
+def _fake_run(tmp_path, report: dict | None, state: str = "done", lost=(), **extra):
+    """A `run_in_container` that records its call and brings back `report` and the index files it names, but those
+    `lost`."""
     seen = {}
 
     def run(project, command, **options):
@@ -453,7 +456,7 @@ def _fake_run(tmp_path, report: dict | None, state: str = "done", **extra):
         if report is not None:
             (back / "result.json").write_text(json.dumps(report), encoding="utf-8")
             for unit in report["units"]:
-                if unit["index"]:
+                if unit["index"] and unit["index"] not in lost:
                     (back / unit["index"]).write_bytes(b"\x0a\x00")
         return {"state": state, "exit_code": 0 if state == "done" else None, "outputs": [], **extra}
     return run, seen
@@ -613,6 +616,125 @@ def test_a_container_gap_is_unavailable_and_a_run_without_report_failed(tmp_path
     assert (gap["state"], gap["reason"], gap["install"]) == ("unavailable", "no engine", "install WSL")
     failed, _seen = _index(tmp_path / "again", None, [UNIT], None, "timeout")
     assert failed["state"] == "failed" and "timeout" in failed["reason"]
+
+
+CUT = "execute: cut off at its time limit (3600 s)"  # the cause of a run the container's time limit cut
+SHOP = [{"name": name, "kind": "make-target", "root": name} for name in ("cart", "till", "stock")]
+
+
+def _made(root: str, number: int, code: int = 0) -> dict:
+    """The report's record of unit `number`, made and indexed, its scip-clang ended with `code`."""
+    return {"root": root, "build": "make", "state": "indexed", "index": f"index-{number}.scip",
+            "compiled": {f"{root}/main.c": 1}, **({"cause": f"scip-clang ended with exit code {code}"} if code else {}),
+            "steps": [{"step": "make under Bear", "returncode": 0, "seconds": 1.0, "tail": ""},
+                      {"step": "index", "returncode": code, "seconds": 2.0, "tail": "", "diagnostics": {"errors": 0}}]}
+
+
+def _states(result: dict) -> list[tuple]:
+    return [(unit["root"], unit["state"], unit.get("cause")) for unit in result["units"]]
+
+
+def test_a_run_cut_at_its_time_limit_keeps_the_units_it_finished(tmp_path):
+    """The shop's checkout holds three makefiles. cart is made and indexed, till's make takes the rest of the hour and
+    stock never starts: cart's index is read, the other two are failed with the time limit as their cause, each said
+    once, and the language ends partial. The same files of a run that failed are not read: a copy may be half made."""
+    report = {"peak_mb": 90, "units": [_made("cart", 0)]}
+    result, _seen = _index(tmp_path, report, SHOP, state="timeout", cause=CUT)
+    assert "state" not in result
+    assert result["indexes"] == [[str((tmp_path / "work/index-0.scip").resolve()), ""]]
+    assert _states(result) == [("cart", "indexed", None), ("till", "failed", f"not finished: {CUT}"),
+                               ("stock", "failed", f"not reached: {CUT}")]
+    gaps = [*result.get("gaps", ()), *engine_pass._not_indexed(result, None)]
+    assert [(gap["kind"], gap["path"]) for gap in gaps] == [("build_not_indexed", name) for name in ("till", "stock")]
+    assert CUT in engine_pass._incomplete_reason({"gaps": gaps})
+    assert clang.missing(None, ["till/main.c"], clang.tasks(result["configs"])) == {
+        "till/main.c": f"the index of unit till is failed: not finished: {CUT}"}
+    broke = f"output {clang.OUT} refused: No space left on device"
+    result, _seen = _index(tmp_path / "broke", report, SHOP, state="failed", cause=broke)
+    assert (result["state"], result["indexes"]) == ("failed", []) and broke in result["reason"]
+
+
+def test_a_run_whose_script_ended_before_every_unit_says_which_it_did_not_finish(tmp_path):
+    """The kernel ends the script while it makes the shop's till: the run ended by itself, with exit code 137, and its
+    report holds cart alone. till is failed with that end as its cause, never left out of the units."""
+    result, _seen = _index(tmp_path, {"peak_mb": 90, "units": [_made("cart", 0)]}, SHOP[:2], exit_code=137)
+    assert len(result["indexes"]) == 1
+    assert _states(result) == [("cart", "indexed", None),
+                               ("till", "failed", "not finished: the container run ended done with exit code 137")]
+
+
+def test_a_unit_whose_index_did_not_come_back_is_failed_and_says_why(tmp_path):
+    """cart's index holds the value of the shop's SHOP_TOKEN, which the secret check keeps back; till's is missing from
+    what the container gave; stock's is there. Only stock is indexed, and each of the others has its own cause."""
+    withheld = {"kind": "output_withheld", "path": "out/index-0.scip", "variables": ["SHOP_TOKEN"],
+                "detail": "out/index-0.scip holds the value of SHOP_TOKEN, which Daodan keeps nowhere: the output is "
+                          "not kept"}
+    gone = "its index did not come back from the container"
+    report = {"peak_mb": 90, "units": [_made("cart", 0), _made("till", 1), _made("stock", 2)]}
+    result, _seen = _index(tmp_path, report, SHOP, lost=("index-0.scip", "index-1.scip"), gaps=[withheld])
+    assert [Path(path).name for path, _prefix in result["indexes"]] == ["index-2.scip"]
+    assert _states(result) == [("cart", "failed", withheld["detail"]), ("till", "failed", gone),
+                               ("stock", "indexed", None)]
+    assert [gap["path"] for gap in engine_pass._not_indexed(result, None)] == ["cart", "till"]
+    alone, _seen = _index(tmp_path / "alone", {"peak_mb": 90, "units": [_made("cart", 0)]}, SHOP[:1],
+                          lost=("index-0.scip",))
+    assert (alone["state"], alone["indexes"]) == ("failed", []) and f"cart: {gone}" in alone["reason"]
+
+
+def test_an_index_scip_clang_wrote_and_then_failed_is_read_only_from_a_run_that_ended(tmp_path):
+    """scip-clang writes cart's index and ends with exit code 1. In a run that ended, the index is read and the gap says
+    the analysis failed. In a run the time limit cut, only an index whose scip-clang ended with exit code 0 is read:
+    till's, not cart's."""
+    report = {"peak_mb": 90, "units": [_made("cart", 0, code=1), _made("till", 1)]}
+    ended, _seen = _index(tmp_path, report, SHOP[:2])
+    assert len(ended["indexes"]) == 2
+    assert [(gap["kind"], gap["path"]) for gap in ended["gaps"]] == [("analysis_failed", "cart")]
+    cut, _seen = _index(tmp_path / "cut", report, SHOP[:2], state="timeout", cause=CUT)
+    assert [Path(path).name for path, _prefix in cut["indexes"]] == ["index-1.scip"] and "gaps" not in cut
+    assert _states(cut) == [("cart", "failed", "scip-clang ended with exit code 1"), ("till", "indexed", None)]
+
+
+def _index_in_stage(tmp_path, state: str, **more) -> dict:
+    """`index()` of the shop's till, whose configure fails in Daodan's image: its Dockerfile's stage builds it and
+    scip-clang writes an index of main.cpp there, in a run that ends in `state`. The stage's compilation database is
+    half written unless the run is done."""
+    from daodan.core import scip_pb2
+    own, _seen = _fake_run(tmp_path, {"peak_mb": 90, "units": [
+        {"root": "till", "build": "cmake", "state": "failed", "cause": "the configure ended with exit code 1",
+         "steps": [], "compiled": {}, "index": None}]})
+    plan = {"dockerfile": "till/Dockerfile", "stage": "builder", "ran": [2], "workdir": "/till", "hosts": [],
+            "gaps": [], "copies": {"/till/main.cpp": "till/main.cpp"},
+            "build": {"argv": ["make"], "line": 5, "original": "RUN cmake . && make"}}
+    database = json.dumps([{"directory": "/till", "file": "main.cpp", "command": "c++ -c main.cpp"}])
+
+    def staged(_project, out_dir, _plan, _argv, **_options):
+        out = Path(out_dir) / "out"
+        out.mkdir(parents=True)
+        (out / "index.scip").write_bytes(
+            scip_pb2.Index(documents=[scip_pb2.Document(relative_path="main.cpp")]).SerializeToString())
+        (out / "compile_commands.json").write_text(database if state == "done" else database[:20], encoding="utf-8")
+        (Path(out_dir) / "execute.log").write_text("DAODAN-BUILD-EXIT 0\n[1/2] Indexed main.cpp\n", encoding="utf-8")
+        return {"state": state, "exit_code": 0 if state == "done" else None, "outputs": [], **more}
+
+    with mock.patch.object(container, "run_in_container", own), mock.patch.object(clang, "tools", return_value=TOOLS), \
+            mock.patch.object(container, "architecture", return_value="x64"), \
+            mock.patch.multiple(docker_build, plan=lambda *_given: plan, sourced=lambda plan, *_given, **_options: plan,
+                                run=staged):
+        return clang.index(tmp_path / "project", tmp_path / "work", units=[{**UNIT, "root": "till"}], docker=[{}])
+
+
+def test_an_index_in_a_dockerfile_s_stage_is_read_only_when_scip_clang_ended(tmp_path):
+    """The stage builds the shop's till and scip-clang runs last. The time limit cuts it while it writes: the index that
+    lies there may lack files, so it is not read and the unit is failed with the limit as its cause. Nor is it when
+    the copy of the results broke. When the run ended, it is read."""
+    done = _index_in_stage(tmp_path / "done", "done")
+    assert len(done["indexes"]) == 1 and _states(done) == [("till", "indexed", None)]
+    assert done["configs"]["compiled"] == {"till/main.cpp": 1}
+    for state, cause in (("timeout", CUT), ("failed", "output /daodan/out refused: No space left on device")):
+        result = _index_in_stage(tmp_path / state, state, cause=cause)
+        assert (result["state"], result["indexes"]) == ("failed", []) and cause in result["reason"]
+        [(root, ended, said)] = _states(result)
+        assert (root, ended) == ("till", "failed") and cause in said
 
 
 INDEXED = {"peak_mb": 1, "units": [{"root": ".", "state": "indexed", "index": "index-0.scip", "compiled": {"a.c": 1},
@@ -982,7 +1104,8 @@ def test_the_preparation_runs_bazels_aquery_and_gos_download_and_records_each(tm
 
 def _main(tmp_path, units, answers):
     """`clang_run.main` over `units` in a scratch copy, each command answered by the first of `answers` (a word of
-    the command -> `(code, output, writes)`) it holds; scip-clang writes an index."""
+    the command -> `(code, output, writes)`, or an exception, which ends the script there) it holds; scip-clang writes
+    an index."""
     scratch, tools, work, out, plan = (tmp_path / name for name in ("scratch", "tools", "work", "out", "units.json"))
     _tools(tools)
     work.mkdir()
@@ -994,7 +1117,10 @@ def _main(tmp_path, units, answers):
         if any("--compdb-path=" in word for word in command):
             (work / "index.scip").write_bytes(b"\x0a\x00")
             return 0, "", 1.0
-        code, output, writes = next((answer for word, answer in answers.items() if word in command), (0, "", {}))
+        answer = next((answer for word, answer in answers.items() if word in command), (0, "", {}))
+        if isinstance(answer, Exception):
+            raise answer
+        code, output, writes = answer
         for path, text in writes.items():
             Path(path).parent.mkdir(parents=True, exist_ok=True)
             Path(path).write_text(text, encoding="utf-8")
@@ -1027,6 +1153,47 @@ def test_each_unit_states_the_build_that_gave_its_commands(tmp_path):
     failed, _calls = _main(tmp_path / "again", units[1:2], {install: (1, "dpkg: error: cannot access archive\n", {})})
     assert failed[0]["state"] == "failed"
     assert failed[0]["cause"] == "install Bear ended with exit code 1: dpkg: error: cannot access archive"
+
+
+def _made_by_make(tmp_path, *names: str) -> dict:
+    """The answers of `_main` for units that `make` builds, each named as its one target, with one C file."""
+    return {name: (0, "", {tmp_path / f"scratch/build-{number}/compile_commands.json": json.dumps(
+        [{"directory": str(tmp_path / "work" / name), "file": "main.c", "arguments": ["cc", "-c", "main.c"]}])})
+        for number, name in enumerate(names)}
+
+
+def _reported(tmp_path) -> list[tuple]:
+    report = json.loads((tmp_path / "out/result.json").read_text(encoding="utf-8"))
+    return [(unit["root"], unit["state"], unit["index"]) for unit in report["units"]]
+
+
+CART_AND_TILL = [{"root": name, "build": "make", "targets": [name]} for name in ("cart", "till")]
+
+
+def test_a_unit_that_is_done_is_in_the_report_before_the_next_one_ends(tmp_path):
+    """The shop's checkout holds two makefiles, cart and till. The run is ended while till's make runs: the report is
+    there and holds cart, indexed, with its index beside it."""
+    answers = {**_made_by_make(tmp_path, "cart"), "till": RuntimeError("ended here")}
+    with pytest.raises(RuntimeError, match="ended here"):
+        _main(tmp_path, CART_AND_TILL, answers)
+    assert _reported(tmp_path) == [("cart", "indexed", "index-0.scip")]
+    assert sorted(path.name for path in (tmp_path / "out").iterdir()) == ["index-0.scip", "result.json"]
+
+
+def test_a_run_cut_while_it_writes_the_report_leaves_the_last_whole_one(tmp_path):
+    """cart and till are both done, and the run is ended half way through writing the report that holds the two: the
+    report that holds cart is still there, whole."""
+    write = Path.write_text
+
+    def cut(path, text, **options):
+        if path.parent.name == "out" and '"till"' in text:
+            write(path, text[:len(text) // 2], **options)
+            raise RuntimeError("ended here")
+        return write(path, text, **options)
+
+    with mock.patch.object(Path, "write_text", cut), pytest.raises(RuntimeError, match="ended here"):
+        _main(tmp_path, CART_AND_TILL, _made_by_make(tmp_path, "cart", "till"))
+    assert _reported(tmp_path) == [("cart", "indexed", "index-0.scip")]
 
 
 def test_scip_clang_reads_the_database_with_clangs_builtin_headers_and_names_their_package(tmp_path):

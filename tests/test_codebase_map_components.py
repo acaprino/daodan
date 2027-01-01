@@ -268,6 +268,15 @@ def test_an_import_of_a_component_typescript_resolves_to_nothing_is_a_counted_ga
     assert components.gaps({"unresolved": {}, "resolution": "Bundler"}) == []
 
 
+def test_components_whose_typescript_was_never_generated_are_a_gap_not_silence():
+    """The script that writes each component's TypeScript ended with an error: the index is read without the
+    components, and says so. A line of the project's own output that names the marker elsewhere is none."""
+    assert components.generate("/work", "/indexer").endswith(' || echo "DAODAN_COMPONENTS $?"')
+    [gap] = components.gaps({}, "indexing\nDAODAN_COMPONENTS 1\n")
+    assert (gap["kind"], gap["path"]) == ("analysis_failed", ".") and "(code 1)" in gap["detail"]
+    assert components.gaps({}, "said DAODAN_COMPONENTS 1\n") == []
+
+
 def _indexed(tmp_path: Path, monkeypatch, project: Path, prepared: str = "", executed: str = "",
              brought: bool = True, toolchains=()) -> tuple[dict, dict]:
     """`typescript.index` over `project` with a container run that plays the two logs and brings back the

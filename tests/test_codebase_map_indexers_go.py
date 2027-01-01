@@ -25,10 +25,13 @@ for path in (str(HERE),):
 
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
+from daodan.core import docker_build  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.indexers import go  # noqa: E402
 from test_codebase_map_code_graph import document, occurrence  # noqa: E402
+from test_codebase_map_docker_build import copy, pin, project as checkout, shell, stage  # noqa: E402
 from test_codebase_map_indexers import FIXTURES, _graphs  # noqa: E402
 
 STDLIB = "scip-go gomod github.com/golang/go/src "
@@ -188,8 +191,10 @@ with open(spec["log"], "a", encoding="utf-8") as log:
                           "env": {{name: env.get(name) for name in ("GOOS", "GOARCH", "GOFLAGS", "CGO_ENABLED",
                                                                     "GOPROXY", "GOTOOLCHAIN")}}}}) + "\\n")
 code = spec["codes"].get(which, 0)
-if code == 0 and which in spec["written"]:
+if which in spec["written"]:  # whatever the code: one that fails may leave a file
     shutil.copyfile(spec["written"][which], output)
+if code:
+    print("scip-go: could not load packages")
 sys.exit(code)
 '''
 
@@ -216,11 +221,12 @@ def modules(root: Path) -> Path:
                           "_examples/demo/main.go": "package main\n\nfunc main() {}\n"})
 
 
-def boxed(tmp_path, monkeypatch, project, indexes, listed=None, codes=None, outcome=None, prepared="", **given):
+def boxed(tmp_path, monkeypatch, project, indexes, listed=None, codes=None, outcome=None, prepared="", left=None,
+          **given):
     """`go.index` with the pass's engine and a container that is `sh` playing the execution's script over the
     project: `go list` prints `listed` by run (an error without one), scip-go writes `indexes` by run and ends with
-    `codes`; with `outcome`, a container that ends so and plays nothing. The result, what the container was asked,
-    scip-go's runs."""
+    `codes`; with `outcome`, a container that ends so and plays nothing, its script's files those of `left`. The
+    result, what the container was asked, scip-go's runs."""
     state, data, log = tmp_path / "state", tmp_path / "data", tmp_path / "runs.jsonl"
     data.mkdir(parents=True)
     paths = {}
@@ -241,6 +247,9 @@ def boxed(tmp_path, monkeypatch, project, indexes, listed=None, codes=None, outc
         out.mkdir(parents=True, exist_ok=True)
         (out / "prepare.log").write_text(prepared, encoding="utf-8")
         if outcome is not None:
+            for name, data in (left or {}).items():
+                file = program(out / Path(go.OUT).name / name, "")
+                file.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
             return outcome
         # The container's folders as this machine's: the outputs, Daodan's tools, the copy of the project.
         script = command[-1].replace(f"OUT={go.OUT}\n", f"OUT={out / Path(go.OUT).name}\n")
@@ -368,6 +377,168 @@ def test_a_run_without_an_index_is_the_reason_its_module_s_files_have_no_documen
         index.load(Path(path), prefix)
     assert go.missing(index, ["tools/tool.go"], go.tasks(result["configs"])) == {
         "tools/tool.go": "the scip-go run of its module tools wrote no index (exit code 2)"}
+
+
+def loaded(project: Path, result: dict) -> code_graph.Index:
+    index = code_graph.Index(project)
+    for path, prefix in result["indexes"]:
+        index.load(Path(path), prefix)
+    return index
+
+
+def unindexed(result: dict, roots: set[str]) -> list[tuple[str, str]]:
+    """`(path, detail)` of each gap the pass writes for a run without an index: such a gap ends it partial."""
+    gaps = [gap for gap in (*result.get("gaps", ()), *engine_pass._not_indexed(result, roots))
+            if gap["kind"] == "build_not_indexed"]
+    assert "build_not_indexed" in engine_pass.INCOMPLETE_GAP_KINDS
+    return [(gap["path"], gap["detail"]) for gap in gaps]
+
+
+@played
+def test_a_scip_go_that_does_not_end_well_gives_no_index_though_it_left_a_file(tmp_path, monkeypatch):
+    """A shop with its site at the root and its `tools` module. scip-go is cut at its own time limit in `tools`
+    (`timeout`: code 124) and fails on the site's Windows file (code 1); each leaves an index file nobody finished.
+    Neither is read. Each is said, the further run with its configuration, and so are the files it was for, also in
+    `tools`, where the run for the integration test ended well."""
+    project = written(tmp_path / "project", {
+        "go.mod": FILES["go.mod"], "main.go": "package main\n\nfunc main() {}\n",
+        "store/backend_windows.go": "package store\n", "tools/go.mod": "module example.com/tools\n",
+        "tools/it_test.go": gated("integration", "tools"), "tools/x.go": "package tools\n"})
+    indexes = {"": document("main.go", []), "tools": document("x.go", []),
+               "GOOS=windows": document("store/backend_windows.go", []),
+               "-tags=integration": document("it_test.go", [])}
+    result, _asked, runs = boxed(tmp_path, monkeypatch, project, indexes, {
+        "GOOS=windows": ["store/backend_windows.go"], "-tags=integration": ["it_test.go"]},
+        codes={"tools": 124, "GOOS=windows": 1}, roots={"", "tools"})
+    assert [run["which"] for run in runs] == ["", "tools", "GOOS=windows", "-tags=integration"]
+    index = loaded(project, result)
+    assert sorted(index.documents) == ["main.go", "tools/it_test.go"]
+    [(tools, cut), (site, failed)] = unindexed(result, {"", "tools"})
+    assert tools == "tools" and cut.endswith(f"cut off at its time limit ({go.LIMIT} s)")
+    assert site == "" and failed.endswith("under GOOS=windows: scip-go: could not load packages")
+    assert go.missing(index, ["store/backend_windows.go", "tools/x.go"], go.tasks(result["configs"])) == {
+        "store/backend_windows.go": "file name constraint `windows`: the scip-go run under GOOS=windows wrote no "
+                                    "document of it (exit code 1)",
+        "tools/x.go": "the scip-go run of its module tools wrote no index (cut off at its time limit "
+                      f"({go.LIMIT} s))"}
+
+
+CUT = "execute: cut off at its time limit (15000 s)"
+UNREADABLE = b"\x12\x05ab"  # a document of five bytes, two of them there
+
+
+@pytest.mark.parametrize("outcome, words", [
+    ({"state": "timeout", "exit_code": None, "cause": CUT}, CUT),
+    ({"state": "timeout"}, "cut off at its time limit"),
+    ({"state": "done", "exit_code": 137}, "the container's script ended with exit code 137")])
+def test_a_container_cut_while_it_indexes_keeps_the_modules_that_had_ended(tmp_path, monkeypatch, outcome, words):
+    """A shop with three modules: the site at the root, `api` and `tools`. The container is cut while scip-go works
+    on `tools`: the site and `api` stay, each with its exit code 0. `tools` has an index file and no exit code, so
+    nobody knows whether it is whole: it is not read. It is said with the cause, and so is the run for the site's
+    Windows file, which never started. `go list` had already said that no build holds the Mac file: no loss there."""
+    project = written(tmp_path / "project", {
+        "go.mod": FILES["go.mod"], "main.go": "package main\n\nfunc main() {}\n",
+        "store/backend_darwin.go": "package store\n", "store/backend_windows.go": "package store\n",
+        "api/go.mod": "module example.com/api\n", "api/a.go": "package api\n",
+        "tools/go.mod": "module example.com/tools\n", "tools/x.go": "package tools\n"})
+    left = {"scip-0.code": "0\n", "index-0.scip": document("main.go", []),
+            "scip-1.code": "0\n", "index-1.scip": document("a.go", []),
+            "scip-2.log": "Visiting packages\n", "index-2.scip": document("x.go", []),
+            "list-3.txt": "", "scip-3.code": "unlisted\n"}
+    roots = {"", "api", "tools"}
+    result, _asked, _runs = boxed(tmp_path, monkeypatch, project, {}, outcome=outcome, left=left, roots=roots)
+    assert "state" not in result, result.get("reason")
+    index = loaded(project, result)
+    assert sorted(index.documents) == ["api/a.go", "main.go"]
+    stopped = f"scip-go did not end there: {words}"
+    said = unindexed(result, roots)
+    assert [path for path, _detail in said] == ["tools", ""]
+    assert said[0][1].endswith(stopped) and said[1][1].endswith(f"under GOOS=windows: {stopped}")
+    absent = ["store/backend_darwin.go", "store/backend_windows.go", "tools/x.go"]
+    assert go.missing(index, absent, go.tasks(result["configs"])) == {
+        "store/backend_darwin.go": "file name constraint `darwin`: `go list` under GOOS=darwin does not list it",
+        "store/backend_windows.go": "file name constraint `windows`: the scip-go run under GOOS=windows wrote no "
+                                    f"document of it ({stopped})",
+        "tools/x.go": f"the scip-go run of its module tools wrote no index ({stopped})"}
+
+
+@pytest.mark.parametrize("state, code", [("timeout", None), ("timeout", "124\n"), ("timeout", "1\n"),
+                                         ("failed", "0\n")])
+def test_a_container_that_finished_no_index_gives_none_of_the_files_it_left(tmp_path, monkeypatch, state, code):
+    """A shop with one module, and an index file there when the container ended. Cut before scip-go said how it ended,
+    or after it failed or was cut itself, nothing is finished: Go is failed with the cause. So it is where the copy of
+    the outputs broke, whatever the files say: they may be half copied."""
+    project = written(tmp_path / "project", {"go.mod": FILES["go.mod"], "main.go": "package main\n"})
+    left = {"index-0.scip": document("main.go", []), **({"scip-0.code": code} if code else {})}
+    result, _asked, _runs = boxed(tmp_path, monkeypatch, project, {}, outcome={"state": state, "cause": "the cause"},
+                                  left=left, roots={""})
+    assert (result["state"], result["indexes"]) == ("failed", [])
+    assert result["reason"].startswith(f"the container run of scip-go ended {state}: the cause")
+
+
+def test_an_index_that_does_not_decode_costs_its_own_run_alone(tmp_path, monkeypatch):
+    """A shop whose `tools` module and whose Windows file gave an index file that is no index (a full disk): the site
+    at the root stays, and the two are runs without an index with the decoder's cause."""
+    project = written(tmp_path / "project", {
+        "go.mod": FILES["go.mod"], "main.go": "package main\n\nfunc main() {}\n",
+        "store/backend_windows.go": "package store\n", "tools/go.mod": "module example.com/tools\n",
+        "tools/x.go": "package tools\n"})
+    left = {"scip-0.code": "0\n", "index-0.scip": document("main.go", []),
+            "scip-1.code": "0\n", "index-1.scip": UNREADABLE,
+            "scip-2.code": "0\n", "index-2.scip": UNREADABLE, "list-2.txt": "store/backend_windows.go\n"}
+    result, _asked, _runs = boxed(tmp_path, monkeypatch, project, {}, outcome={"state": "done", "exit_code": 0},
+                                  left=left, roots={"", "tools"})
+    assert [prefix for _path, prefix in result["indexes"]] == [""]
+    [(tools, first), (site, second)] = unindexed(result, {"", "tools"})
+    assert (tools, site) == ("tools", "") and "cannot read SCIP index" in first
+    assert "under GOOS=windows: cannot read SCIP index" in second
+    reasons = go.missing(loaded(project, result), ["tools/x.go"], go.tasks(result["configs"]))
+    assert "cannot read SCIP index" in reasons["tools/x.go"]
+
+
+@pytest.mark.parametrize("outcome, data, cause", [
+    ({"state": "timeout", "exit_code": None, "cause": "execute: cut off at its time limit (1800 s)"},
+     document("main.go", []), "execute: cut off at its time limit (1800 s)"),
+    ({"state": "gap", "cause": "no registry answers", "remedy": "try again"}, None, "no registry answers"),
+    ({"state": "done", "exit_code": 1}, document("main.go", []), "exit code 1"),
+    ({"state": "done", "exit_code": 0}, UNREADABLE, "cannot read its SCIP index")])
+def test_a_dockerfile_s_stage_without_a_finished_index_is_said_and_the_next_one_still_runs(tmp_path, monkeypatch,
+                                                                                         outcome, data, cause):
+    """A shop whose `mail` and `cart` services have no go.mod: only their Dockerfiles build them. scip-go does not
+    finish in `mail`'s stage: nothing of it is read, `mail` is said with the cause, and `cart` is indexed as usual."""
+    project = checkout(tmp_path, {"tools/go.mod": "module example.com/tools\n", "tools/x.go": "package tools\n",
+                                  "mail/main.go": "package main\n", "mail/Dockerfile": "FROM golang\n",
+                                  "cart/main.go": "package main\n", "cart/Dockerfile": "FROM golang\n"})
+    built = stage(("WORKDIR", "WORKDIR /src", {"path": "/src"}), copy("COPY . .", ["."], "."),
+                  shell("RUN go mod init shop && go build ."))
+    builds = [{**built, "dockerfile": f"{name}/Dockerfile", "context": name} for name in ("mail", "cart")]
+
+    def run_in_container(project_dir, command, *, out_dir, prepare=None, **options):
+        if prepare is None:  # the base image's package sources
+            return {"state": "failed", "cause": "not read here"}
+        out, script = Path(out_dir), prepare[-1]
+        if "/mail" not in script and "/cart" not in script:
+            (out / "scip-go").mkdir(parents=True)
+            (out / "scip-go/scip-0.code").write_text("0\n", encoding="utf-8")
+            (out / "scip-go/index-0.scip").write_bytes(document("x.go", []))
+            return {"state": "done", "exit_code": 0}
+        if (out / "out").exists():  # `container.fetch` never writes over a file already there
+            return {"state": "failed", "cause": f"output refused: it would replace {out / 'out'}"}
+        content = data if "/mail" in script else document("main.go", [])
+        if content is not None:
+            (out / "out").mkdir(parents=True)
+            (out / "out/index.scip").write_bytes(content)
+            (out / "execute.log").write_text("scip-go: could not load packages\n", encoding="utf-8")
+        return outcome if "/mail" in script else {"state": "done", "exit_code": 0}
+
+    monkeypatch.setattr(container, "run_in_container", run_in_container)
+    monkeypatch.setattr(docker_build, "pinned", pin)
+    result = go.index(project, tmp_path / "work", roots={"tools"}, docker=builds)
+    index = loaded(project, result)
+    assert sorted(index.documents) == ["cart/main.go", "tools/x.go"]
+    [(path, detail)] = unindexed(result, {"tools"})
+    assert path == "mail/Dockerfile" and detail.startswith("mail/Dockerfile: ") and cause in detail
+    assert cause in go.missing(index, ["mail/main.go"], go.tasks(result["configs"]))["mail/main.go"]
 
 
 @played

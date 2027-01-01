@@ -978,3 +978,17 @@ def test_a_measured_indexer_ends_when_its_pass_is_ended(tmp_path):
             os.killpg(passed.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+
+
+@pytest.mark.parametrize("outside", ["../other/secret.py", "lib/../../other/secret.py", "/etc/hosts"])
+def test_a_document_whose_path_leaves_the_checkout_is_never_read(tmp_path, outside):
+    """An index is a tool's output over the project's files: one that names a path outside the checkout (a generated
+    file's, a hostile one's) makes Daodan read nothing there, and the other documents stand."""
+    project, other = tmp_path / "proj", tmp_path / "other"
+    for folder in (project / "lib", other):
+        folder.mkdir(parents=True)
+    (project / "a.py").write_text("A = 1\n", encoding="utf-8")
+    (other / "secret.py").write_text("B = 1\n", encoding="utf-8")
+    index = load(project, document(outside, [occurrence(1, 0, 1, "local 1", True)]),
+                 document("a.py", [occurrence(1, 0, 1, "local 1", True)]))
+    assert set(index.documents) == {"a.py"} and {place for place, _line, _column in index.at} == {"a.py"}

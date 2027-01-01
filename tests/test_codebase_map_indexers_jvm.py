@@ -39,6 +39,7 @@ for path in (str(HERE),):
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
@@ -96,6 +97,12 @@ def log(*steps: tuple[str, int, str], peak: int | None = 2**30) -> str:
     return "\n".join(lines) + "\n"
 
 
+def cut_log(*steps: tuple[str, int, str], begun: str = "") -> str:
+    """A phase log that stops at the time limit: the steps that ended, then the one `begun`, and no memory peak."""
+    return log(*steps).rpartition("DAODAN_PEAK")[0] + (
+        f"DAODAN_STEP begin {begun} 900.000\nhalf of its output\n" if begun else "")
+
+
 class Recorder(subprocess.Popen):
     """Every host process, by its argv."""
     calls: list[list[str]] = []
@@ -130,6 +137,7 @@ def pre_map(project: Path, folder: Path) -> dict:
 
 class FakeEngineTest(unittest.TestCase):
     language = "java"
+    CUT = {"state": "timeout", "exit_code": None}  # how the container says an execution its time limit ended
 
     def setUp(self):
         self.scratch = Path(tempfile.mkdtemp(prefix="daodan-jvm-test-"))
@@ -216,6 +224,16 @@ class FakeEngineTest(unittest.TestCase):
             self.play("execute", files={f"{out}/index.scip": self.fixture / "index.scip",
                                         f"{out}/kotlin-configs": self.fixture / "kotlin-configs"},
                       text=log(("configs", 0, ""), peak=2**28))
+
+    def ending(self, *changes: dict):
+        """What the container says of each run in turn, changed where the run went to its end: with `CUT`, the files
+        and the log a test played are those the time limit left."""
+        real, left = container.run_in_container, list(changes)
+
+        def run(*given, **options):
+            result, change = real(*given, **options), left.pop(0) if left else {}
+            return {**result, **change} if result["state"] == "done" else result
+        return mock.patch.object(container, "run_in_container", run)
 
     def index(self, **options) -> dict:
         module = java if self.language == "java" else kotlin
@@ -383,6 +401,45 @@ class EachBuildTests:
         self.assertEqual([prefix for _path, prefix in result["indexes"]], [""])
         self.assertEqual(result["builds"][1]["root"], "services/shop")
         self.assertEqual(result["builds"][1]["state"], "failed")
+
+    FIRST_STEP = {"java": "aggregate", "kotlin": "configs"}  # the execution's, once it has copied the index
+
+    def test_of_two_builds_the_one_cut_at_its_time_limit_keeps_its_index_and_its_gap_names_it(self):
+        """The shop builds its site in the root and its warehouse in services/shop. Both indexes are ready, then the
+        warehouse's first step after its index reaches the time limit: both indexes are read, and one gap says which
+        build is incomplete and why."""
+        shutil.copytree(self.project, self.scratch / "second")
+        shutil.move(str(self.scratch / "second"), str(self.project / "services/shop"))
+        self.play_success()
+        self.then(lambda: self.play("execute", text=cut_log(begun=self.FIRST_STEP[self.language])))
+        with self.ending({}, self.CUT):
+            result = self.index(roots={"", "services/shop"})
+        self.assertNotIn("state", result)
+        self.assertEqual([prefix for _path, prefix in result["indexes"]], ["", "services/shop"])
+        [gap] = [gap for gap in result["gaps"] if gap["kind"] in engine_pass.INCOMPLETE_GAP_KINDS]
+        self.assertEqual(gap["path"], "services/shop")
+        self.assertIn("cut off at its time limit", gap["detail"])
+
+    def test_an_index_that_may_not_have_come_back_whole_is_not_read_and_the_reason_says_what_stopped_it(self):
+        """The shop's index is ready when its preparation ends, and the execution copies it out before anything else.
+        When the time limit comes during that copy, the copy fails for want of disk or the engine loses the outputs,
+        the file that came back may be half an index: none is read, whatever the file holds."""
+        half = self.scratch / "half.scip"
+        half.write_bytes((self.fixture / "index.scip").read_bytes()[:200])
+        lost = "copy of /daodan/out failed with code 1: engine connection lost"
+        self.play_success()
+        for case, text, change, said in (
+                ("during the copy", cut_log(), self.CUT, "cut off at its time limit"),
+                ("in the head's step, before the copy", cut_log(begun="jdk"), self.CUT, "cut off at its time limit"),
+                ("the copy failed", log(), {"exit_code": 70}, "exit code 70"),
+                ("the engine lost the outputs", log((self.FIRST_STEP[self.language], 0, "")),
+                 {"state": "failed", "exit_code": None, "cause": lost}, lost)):
+            with self.subTest(case=case):
+                self.play("execute", files={f"{jvm.OUT.lstrip('/')}/index.scip": half}, text=text)
+                with self.ending(change):
+                    result = self.index()
+                self.assertEqual((result["state"], result["indexes"]), ("failed", []))
+                self.assertIn(said, result["reason"])
 
     def test_without_a_build_in_the_pre_map_nothing_runs_and_the_cause_is_said(self):
         result = self.index(roots=set())
@@ -570,6 +627,25 @@ class PreparationTests:
         self.assertEqual(result["state"], "failed")
         self.assertIn("ran again on JDK 21", result["reason"])
         self.assertIn("jdk_from_build_error", [gap["kind"] for gap in result["gaps"]])
+
+    def test_a_second_run_that_fails_keeps_the_index_the_first_gave_and_says_why(self):
+        """The shop's build gives its index on JDK 17, while Gradle says that one of its plugins needs JVM 21. The
+        build runs again on JDK 21 and fails: the first index stays, a gap says the second run's error, and what the
+        second run edited is not said of the index."""
+        self.serve_mise()
+        self.play_success()
+        self.play("prepare", text=log(("index", 0, "> Dependency requires at least JVM runtime version 21. "
+                                                   "This build uses a Java 17 JVM.")))
+        runs = self.then(lambda: self.asking('DAODAN_RAISED "app: Java toolchain 8 -> 17"\n'
+                                             "> Task :compileKotlin FAILED"))
+        result = self.index()
+        self.assertEqual(len(runs), 2)
+        self.assertNotIn("state", result)
+        [[path, _prefix]] = result["indexes"]
+        self.assertTrue(Path(path).is_file())
+        self.assertEqual([gap["kind"] for gap in result["gaps"]], ["jdk_from_build_error", "build_failed"])
+        for said in ("ran again on JDK 21", "preparation exited with code 1", "Task :compileKotlin FAILED"):
+            self.assertIn(said, result["gaps"][1]["detail"])
 
     def test_a_jdk_that_cannot_be_installed_is_a_gap_naming_it_and_the_run_is_not_repeated_again(self):
         self.serve_mise()
@@ -922,6 +998,56 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
             encoding="utf-8").splitlines()]
         self.assertEqual([record["phase"] for record in records], ["prepare", "execute"])
 
+    def test_a_forward_aggregate_cut_at_the_time_limit_is_not_read_and_the_index_stays(self):
+        """The shop's index came back, and the limit came while its forward copy was written: the half file is not
+        read. The index is the one the preparation finished, and the gap says the limit and what it costs."""
+        half = self.scratch / "half.scip"
+        half.write_bytes((self.fixture / "index.scip").read_bytes()[:200])
+        self.play_success()
+        self.play("execute", files={f"{jvm.OUT.lstrip('/')}/index-forward.scip": half},
+                  text=cut_log(begun="aggregate"))
+        with self.ending({**self.CUT, "cause": "execute: cut off at its time limit (600 s)"}):
+            result = self.index()
+        self.assertNotIn("state", result)
+        [[path, _prefix]] = result["indexes"]
+        self.assertEqual(Path(path).read_bytes(), (self.fixture / "index.scip").read_bytes())
+        [gap] = result["gaps"]
+        self.assertEqual(gap["kind"], "implementations_both_ways")
+        self.assertIn("did not end (execute: cut off at its time limit (600 s))", gap["detail"])
+
+    def test_a_class_listing_cut_at_the_time_limit_is_a_gap_and_the_forward_index_is_read(self):
+        """The shop's forward index ended, and the limit came while javap listed its classes: the index is the
+        forward one, the half listing is not read and a gap says so."""
+        self.play_success()
+        self.play("execute", text=cut_log(("aggregate", 0, "done"), begun="javap-project"))
+        with self.ending(self.CUT):
+            result = self.index()
+        self.assertNotIn("state", result)
+        self.assertEqual(Path(result["indexes"][0][0]).name, "index-forward.scip")
+        [gap] = result["gaps"]
+        self.assertIn(gap["kind"], engine_pass.INCOMPLETE_GAP_KINDS)
+        self.assertIn("javap's listing of the classes did not end (cut off at its time limit)", gap["detail"])
+        self.assertEqual(json.loads((self.work / "javap.json").read_text(encoding="utf-8")), {})
+
+    def test_a_cut_after_the_edited_pom_gave_the_index_is_no_call_for_another_jdk(self):
+        """The shop's build as declared stopped on a library compiled for Java 21, and the build with the edited pom
+        gave the index. The time limit that comes later is no failure of the build: it does not run again on JDK 21,
+        and the index stays."""
+        self.serve_mise()
+        self.play_success()
+        self.play("prepare", text=log(
+            ("index", 1, "[ERROR] class file has wrong version 65.0, should be 61.0"),
+            ("plain-javac", 0, 'DAODAN_PATCHED ["<compilerId>eclipse</compilerId>"]'),
+            ("index", 0, "[INFO] BUILD SUCCESS")))
+        self.play("execute", text=cut_log(begun="aggregate"))
+        runs = self.then()
+        with self.ending(self.CUT):
+            result = self.index(tools={"": ["maven"]})
+        self.assertEqual(len(runs), 1)
+        self.assertNotIn("state", result)
+        self.assertTrue(result["indexes"])
+        self.assertEqual([gap["kind"] for gap in result["gaps"]], ["implementations_both_ways", "build_edited"])
+
     def test_a_container_gap_is_unavailable_and_nothing_runs(self):
         for cause, remedy in (("no container engine answers: neither docker nor podman", "start Docker or Podman"),
                               ("300 MB free on the disk of D:\\daodan; Daodan's engine needs 1 GB",
@@ -1164,6 +1290,27 @@ class KotlinContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.assertEqual(result["answers"], [])
         [gap] = [gap for gap in result["gaps"] if gap["kind"] == "analysis_failed"]
         self.assertIn("OutOfMemoryError", gap["detail"])
+
+    def test_a_session_cut_at_the_time_limit_keeps_the_index_and_nothing_half_written_is_read(self):
+        """The shop's Kotlin index came back, and the limit came while the Analysis API was answering, before it began
+        or while the compile tasks were copied. The index is read, half a line of answers and half of the tasks are
+        not, and a gap says the limit."""
+        out = jvm.OUT.lstrip("/")
+        self.play_success()
+        self.play("execute", files={f"{out}/kotlin-answers.jsonl": '{"kind": "ref", "fi'})
+        for text, tasks in ((cut_log(("configs", 0, ""), ("ask-compile", 0, ""), begun="ask"), 1),
+                            (cut_log(("configs", 0, ""), ("ask-compile", 0, "")), 1),
+                            (cut_log(begun="configs"), 0)):
+            with self.subTest(text=text):
+                self.play("execute", text=text)
+                with self.ending({**self.CUT, "cause": "execute: cut off at its time limit (600 s)"}):
+                    result = self.index()
+                self.assertNotIn("state", result)
+                self.assertTrue(result["indexes"])
+                self.assertEqual((len(result["configs"]), result["answers"]), (tasks, []))
+                [gap] = result["gaps"]
+                self.assertEqual(gap["kind"], "analysis_failed")
+                self.assertIn("execute: cut off at its time limit (600 s)", gap["detail"])
 
     def test_gradle_runs_on_the_jdk_its_daemon_file_names_and_the_script_toolchains_are_installed_beside_it(self):
         """The daemon runs on the JDK `gradle-daemon-jvm.properties` names and compiles with the toolchains the scripts
@@ -1465,6 +1612,24 @@ class RealContainerSmokeTest(unittest.TestCase):
             files = [path for path in project.rglob("*") if path.is_file() and ".git" not in path.parts]
             self.assertEqual(records[0]["copy"]["files"], len(files))  # `.mvn/` included: Git tracks it
         check_fixture(self, language, result)
+
+
+def test_the_builds_of_a_checkout_share_the_analyzers_time(tmp_path):
+    """Three Gradle builds and one that never ends: each has an equal part of what is left, and the time a quick one
+    leaves goes to those after it."""
+    clock = container.StageTime(900)
+    token = container.STAGE_TIME.set(clock)
+    allowed = []
+
+    def one(folder, _work, _tool):
+        allowed.append(clock.allow(3600))
+        clock.add("gradle", {"a": 100, "b": 400}.get(folder.name, 0), "done")
+        return {"indexes": [["index.scip", ""]]}
+    try:
+        jvm.builds(tmp_path, tmp_path / "work", ["c", "a", "b"], one)
+    finally:
+        container.STAGE_TIME.reset(token)
+    assert allowed == [300, 400, 400]
 
 
 if __name__ == "__main__":
@@ -1876,6 +2041,18 @@ def test_an_answer_among_the_candidates_settles_the_edge_and_no_answer_leaves_it
     assert settled["uncertain"]["reason"] == "overload-across-tasks" and settled["settled"] == PARSE_1
     assert left["uncertain"] == {"reason": "overload-across-tasks", "candidates": [PARSE, PARSE_1]}
     assert "settled" not in left
+
+
+def test_without_the_compile_tasks_a_call_to_an_overload_of_another_file_is_uncertain():
+    """The shop's app calls `parse()`, which its library declares twice. The list of the files compiled together did
+    not come back: nothing says that the two files are of one task, so the call may name the wrong `parse` and is
+    uncertain. A call in the library's own file is certain."""
+    graph = {"edges": [{"site": site, "symbol": PARSE, "to": PARSE, "chain": []} for site in (f"{APP}:7", f"{API}:9")],
+             "holes": []}
+    kotlin.refine(_Index(), graph, kotlin.tasks([]), kotlin.answers([]))
+    across, within = graph["edges"]
+    assert across["uncertain"] == {"reason": "overload-across-tasks", "candidates": [PARSE, PARSE_1]}
+    assert "settled" not in across and "uncertain" not in within
 
 
 def test_a_settled_edge_ends_at_its_candidate_with_the_references_of_its_site():

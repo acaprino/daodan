@@ -7,6 +7,7 @@ the end use a real engine and run only with DAODAN_CONTAINER_SMOKE=1.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
@@ -340,6 +341,19 @@ class FakeEngineTest(unittest.TestCase):
         options.setdefault("image", "fake/runtime:1")
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             return container.run_in_container(self.project, command, out_dir=self.out, engine=self.engine, **options)
+
+    @contextlib.contextmanager
+    def analyzer(self, seconds: float):
+        """The runs inside are one analyzer's, which has `seconds` for all of them: its `container.StageTime`."""
+        clock = container.StageTime(seconds)
+        token = container.STAGE_TIME.set(clock)
+        try:
+            yield clock
+        finally:
+            container.STAGE_TIME.reset(token)
+
+    def cut_gaps(self, result: dict) -> list[dict]:
+        return [gap for gap in result.get("gaps") or () if gap["kind"] == "time_limit_reached"]
 
     def test_only_the_execution_has_a_private_exchange_and_no_frame_is_logged(self):
         async def interact(proc):
@@ -1870,6 +1884,75 @@ class FakeEngineTest(unittest.TestCase):
                 if said == "exited":
                     self.assertEqual(code, 0)
 
+    def test_the_time_a_connection_waits_for_the_person_is_not_the_analyzers(self):
+        """The wait is counted apart (`StageTime.waited`), so the phase's time leaves the analyzer's without it."""
+        box = f"daodan-{os.urandom(6).hex()}"
+        container.checked(container.cli(self.engine, "create", "--name", box, "fake/runtime:1", "sleep", "2"), "create")
+        until = time.monotonic() + 3
+        with self.analyzer(600) as clock, (self.scratch / "waited.log").open("wb") as handle:
+            self.assertEqual(container.attached(self.engine, box, handle, 1, lambda: time.monotonic() < until), 0)
+        self.assertGreater(clock.waited, 0)
+        clock.add("execute", clock.waited + 10, "exited", 0, clock.waited)
+        self.assertAlmostEqual(clock.left, 590)
+
+    def test_a_phase_an_analyzer_loses_to_its_time_limit_is_a_gap_that_names_its_log(self):
+        """Every phase of the run is on the analyzer's record with its time, and a line of the engine log says it even
+        where the stage itself is stopped later. Outside an analyzer (an observation) nothing changes."""
+        said = io.StringIO()
+        with self.analyzer(600) as clock, contextlib.redirect_stdout(said):
+            result = self.run_operation(["sleep", "30"], prepare=["exit", "0"], timeout=2)
+        self.assertEqual((result["state"], result["cause"]), ("timeout", "execute: cut off at its time limit (2 s)"))
+        [gap] = self.cut_gaps(result)
+        self.assertEqual((gap["path"], gap["detail"]), ("execute.log", result["cause"]))
+        rows = {row["phase"]: row for row in clock.phases}
+        self.assertEqual((rows["prepare"]["outcome"], rows["execute"]["outcome"]), ("exited", "timeout"))
+        self.assertGreaterEqual(rows["execute"]["seconds"], 2)
+        self.assertLess(clock.left, 598)
+        self.assertIn("engine stage: prepare exited after", said.getvalue())
+        self.assertIn("engine stage: execute timeout after", said.getvalue())
+        result = self.run_operation(["sleep", "30"], timeout=2)
+        self.assertEqual((result["state"], "cause" in result, self.cut_gaps(result)), ("timeout", False, []))
+
+    def test_an_indexer_reads_the_sources_after_a_preparation_cut_at_its_time_limit(self):
+        """`despite_cut`: what was installed before the cut serves, and the run is never told apart from a whole one
+        without its gap. A preparation that fails by itself, or a run that did not ask for it, stops there."""
+        with self.analyzer(600):
+            result = self.run_operation(["emit", "/out/index.txt", "read"], prepare=["sleep", "30"], prepare_timeout=2,
+                                        outputs=["/out"], despite_cut=True)
+        self.assertEqual((result["state"], result["exit_code"]), ("done", 0))
+        self.assertEqual((self.out / "out/index.txt").read_text(encoding="utf-8"), "read")
+        self.assertEqual([gap["path"] for gap in self.cut_gaps(result)], ["prepare.log"])
+        for prepare, options, gaps in ((["exit", "3"], {"despite_cut": True}, 0), (["sleep", "30"], {}, 1)):
+            with self.subTest(prepare=prepare), self.analyzer(600):
+                started = len(self.ran())
+                result = self.run_operation(["exit", "0"], prepare=prepare, prepare_timeout=2, **options)
+                self.assertEqual((result["state"], len(self.cut_gaps(result))), ("failed", gaps))
+                self.assertNotIn(["exit", "0"], [call[-2:] for call in self.ran()[started:]])
+        result = self.run_operation(["exit", "0"], prepare=["sleep", "30"], prepare_timeout=2, despite_cut=True)
+        self.assertEqual(result["state"], "failed")  # an observation has no analyzer's time: the run stops as ever
+
+    def test_the_phases_of_an_analyzer_share_one_time_and_none_starts_after_it(self):
+        """However long each limit is, the sum is the analyzer's: what is left cuts a phase, and the next one does not
+        start. Both are gaps, so an analyzer never looks complete for want of time."""
+        with self.analyzer(4) as clock:
+            first = self.run_operation(["sleep", "30"], prepare=["exit", "0"], timeout=600)
+            self.assertEqual(first["state"], "timeout")
+            self.assertLessEqual(clock.left, 0)
+            started = len(self.ran())
+            second = self.run_operation(["exit", "0"], timeout=600)
+        self.assertEqual((second["state"], second["cause"]),
+                         ("failed", "execute: not started, the 4 s of the analyzer are spent"))
+        self.assertEqual(len(self.ran()), started)
+        self.assertEqual([gap["detail"] for gap in self.cut_gaps(second)], [second["cause"]])
+
+    def test_a_copy_that_fails_after_a_cut_says_both_causes(self):
+        (self.state / "copy-error").touch()
+        with self.analyzer(600):
+            result = self.run_operation(["sleep", "30"], timeout=2, outputs=["/out"])
+        self.assertEqual(result["state"], "failed")
+        self.assertTrue(result["cause"].startswith("execute: cut off at its time limit (2 s); "), result["cause"])
+        self.assertEqual(len(self.cut_gaps(result)), 1)
+
     def test_a_container_that_prints_without_end_fills_its_log_to_the_cap_and_no_further(self):
         """`attached`: the log holds `LOG_CAP` bytes and the mark that it is cut; the rest is read, so the container
         ends as it would, and dropped. One that prints less has its log whole."""
@@ -2624,6 +2707,29 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(Path(world.asked[1][2]).parent, new / "engines" / "kiri" / container.KIRI_VERSION)
         self.assertEqual(len(world.fetched), 2)  # the base once in each place
         self.assertTrue(Path(registered).is_dir())  # nothing of the old place is removed by Daodan
+
+
+def test_each_unit_of_an_analyzer_keeps_its_own_part_of_the_time_and_of_it_a_half_for_the_index():
+    """Two Python services in 1000 s: the first may take 500, and its preparation no more than what leaves the index
+    its own time, up to a half. What the first did not use is the second's; a wait for the person costs neither."""
+    clock = container.StageTime(1000)
+    clock.unit(2)
+    assert clock.allow(3000) == 500 and clock.allow(30) == 30
+    clock.keep(3000)
+    assert clock.allow(1800) == 250
+    clock.keep(100)
+    assert clock.allow(1800) == 400
+    clock.keep(0)
+    assert clock.allow(1800) == 500
+    clock.add("prepare", 300, "exited", 0, waited=100)
+    clock.unit(1)
+    assert clock.left == clock.allow(3000) == 800
+    clock.add("execute", 800, "timeout")
+    assert clock.allow(3000) == 0
+    clock.keep(3000)  # with nothing left nothing is kept back, and nothing is given
+    assert clock.allow(3000) == 0
+    assert clock.phases == [{"phase": "prepare", "seconds": 300, "outcome": "exited", "waited": 100},
+                            {"phase": "execute", "seconds": 800, "outcome": "timeout"}]
 
 
 def test_a_bind_source_above_the_project_is_an_empty_folder_at_its_target(tmp_path):

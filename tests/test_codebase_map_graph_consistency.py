@@ -1,13 +1,15 @@
 """Cross-stage regressions. Use the recorded parsers or in-memory SCIP data, with no tool execution."""
 from contextlib import nullcontext
 import json
+import sqlite3
+import subprocess
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 import pytest
 
 from daodan.core import code_graph, container, dynamic, edge_view, engine_pass, flows, modules, pipeline
-from daodan.core import premap, resolve_edges, scip_pb2, snapshot, system_map
+from daodan.core import node_preparation, premap, protocol_stores, resolve_edges, scip_pb2, snapshot, system_map
 from daodan.core.dynamic import python as observer
 from daodan.core.indexers import components, css, python, python_prep, python_unbound, typescript
 from test_codebase_map_code_graph import Snapshot, document, occurrence
@@ -104,6 +106,115 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
                 assert "cannot read SCIP index" in result["reason"]
             assert runner.call_count == extending.call_count == i
             assert extending.call_args.args[1] == ["tsconfig.base.json"]
+
+
+def _stage_of_two(tmp_path, monkeypatch, changed=lambda result: None):
+    """The pass's Python stage over two projects, each with its index, once `changed` had the indexer's contract: a
+    call is one run of the stage. (That call, the snapshot, the stage's index cache.)"""
+    root, manifest = manifest_of(tmp_path, {"lib/a.py": "A = 1\n", "svc/b.py": "B = 1\n"})
+    premap.write(manifest)
+    spec = next(e for e in engine_pass.ENGINES if e.name == python.NAME)
+
+    def index(_project, work, **_options):
+        indexes = []
+        for number, (folder, name) in enumerate((("lib", "a.py"), ("svc", "b.py"))):
+            path = Path(work) / f"scip-python-{number}.scip"
+            path.write_bytes(document(name, [occurrence(1, 0, 1, "local 1", True)]))
+            indexes.append([str(path), folder])
+        result = {"indexes": indexes, "runs": [], "configs": ["lib", "svc"],
+                  "indexer": {"name": "scip-python", "version": python.VERSION, "seconds": 1, "peak_mb": None}}
+        changed(result)
+        return result
+
+    monkeypatch.setattr(container, "lease", lambda *_args: nullcontext(None))
+    monkeypatch.setattr(python, "index", index)
+    return (lambda: engine_pass.index_stage(spec, manifest, root)), manifest, manifest.parent / engine_pass.INDEX_CACHE
+
+
+def _stored(manifest):
+    with snapshot.open_snapshot(manifest) as store:
+        _edges, binding, reason = resolve_edges.read_edge_store(resolve_edges.default_edge_store(manifest), store)
+    return binding, reason
+
+
+def test_an_index_that_cannot_be_read_costs_its_project_and_not_the_others(tmp_path, monkeypatch):
+    """One of two indexes came back damaged: the graph is made from the other, and the language is partial, with the
+    project and the cause. It is never kept for the next analysis. With both damaged there is no graph, and each is
+    named."""
+    def damaged(which):
+        return lambda result: [Path(result["indexes"][number][0]).write_bytes(b"\x12\x7f") for number in which]
+    run_stage, manifest, cache = _stage_of_two(tmp_path, monkeypatch, damaged([1]))
+    stage = run_stage()
+    assert stage["available"] and stage["languages"]["python"]["state"] == "partial"
+    [gap] = stage["gaps"]
+    assert (gap["kind"], gap["path"]) == ("build_not_indexed", "svc") and "cannot read SCIP index" in gap["detail"]
+    assert not cache.exists()
+    binding, reason = _stored(manifest)
+    assert reason is None and binding["languages"]["python"]["coverage"]["files"]["indexed"] == 1
+    monkeypatch.undo()
+    run_stage, _manifest, _cache = _stage_of_two(tmp_path, monkeypatch, damaged([0, 1]))
+    stage = run_stage()
+    assert not stage["available"] and "lib: cannot read" in stage["reason"] and "svc: cannot read" in stage["reason"]
+
+
+def test_a_store_that_cannot_be_written_keeps_the_index_for_the_next_analysis(tmp_path, monkeypatch):
+    """The disk fills up while the graph is saved: the analyzer's hours are not spent again once there is room."""
+    run_stage, manifest, cache = _stage_of_two(tmp_path, monkeypatch)
+    with patch.object(code_graph, "write_store", side_effect=sqlite3.OperationalError("database or disk is full")):
+        stage = run_stage()
+    assert not stage["available"] and "database or disk is full" in stage["reason"]
+    assert [(row["phase"], row["outcome"]) for row in stage["phases"]] == [("graph", "done"), ("store", "failed")]
+    monkeypatch.setattr(python, "index", Mock(side_effect=AssertionError("the index was kept")))
+    stage = run_stage()
+    assert stage["available"] and stage["languages"]["python"] == {"state": "fresh"} and cache.exists()
+    assert _stored(manifest)[1] is None
+
+
+def test_an_index_of_a_snapshot_that_was_replaced_meanwhile_gives_no_graph(tmp_path, monkeypatch):
+    def replaced(_result):
+        (tmp_path / "proj/lib/a.py").write_text("A = 2\n", encoding="utf-8")
+        snapshot.read_project(tmp_path / "proj", tmp_path / "out/manifest.sqlite")
+    run_stage, manifest, cache = _stage_of_two(tmp_path, monkeypatch, replaced)
+    stage = run_stage()
+    assert not stage["available"] and "a new snapshot replaced" in stage["reason"]
+    assert not cache.exists() and not resolve_edges.default_edge_store(manifest).exists()
+
+
+@pytest.mark.parametrize("error", [OSError("no such file"), RuntimeError("the daemon ended"),
+                                   subprocess.TimeoutExpired(["kiri", "--secret"], 5)])
+def test_an_engine_that_does_not_answer_is_the_stages_cause(tmp_path, monkeypatch, error):
+    """Each was a stage that ended without a report, with nothing but its exit code for the person to read."""
+    run_stage, _manifest, _cache = _stage_of_two(tmp_path, monkeypatch)
+    monkeypatch.setattr(container, "lease", Mock(side_effect=error))
+    stage = run_stage()
+    assert stage == {"available": False, "engine": python.NAME,
+                     "reason": f"the container engine did not answer: {type(error).__name__}"}
+
+
+def test_a_host_nobody_decided_about_makes_the_language_partial_and_the_phases_say_their_time(tmp_path, monkeypatch):
+    """scip-python ended well without the packages of a private host: the request reaches the person, the index is not
+    told as complete, and the report says how long each phase took."""
+    row = {"host": "packages.example", "port": 443, "tool": "uv", "declared_in": []}
+
+    def waited(_result):
+        container.BESIDE.get()[3].asked.append(row)
+        container.STAGE_TIME.get().add("scip-python preparation", 12.34, "timeout")
+    run_stage, _manifest, cache = _stage_of_two(tmp_path, monkeypatch, waited)
+    stage = run_stage()
+    assert stage["languages"]["python"]["state"] == "partial" and not cache.exists()
+    assert [(gap["kind"], gap["hosts"]) for gap in stage["gaps"]] == [("approval_required", ["packages.example"])]
+    assert stage["phases"][0] == {"phase": "scip-python preparation", "seconds": 12.3, "outcome": "timeout"}
+    assert [item["phase"] for item in stage["phases"][1:]] == ["graph", "store"]
+    assert engine_pass.compact_report(stage)["phases"] == stage["phases"]
+    assert container.STAGE_TIME.get() is None and container.BESIDE.get() is None  # the stage's own, gone with it
+
+
+@pytest.mark.parametrize("kind, partial", [
+    ("time_limit_reached", True), ("output_withheld", True), ("proxy_connections_full", True),
+    ("python_unavailable", True), ("local_dependency_refused", True), ("malicious_dependency_refused", True),
+    ("build_edited", False), ("component_import_unresolved", False)])
+def test_a_gap_that_took_something_from_the_index_makes_it_partial(kind, partial):
+    assert engine_pass._incomplete_reason({"gaps": [{"kind": kind, "detail": "why"}]}) == ("why" if partial else None)
 
 
 def test_missing_index_is_a_cache_miss(tmp_path):
@@ -413,3 +524,34 @@ def test_unread_files_lower_the_assembly_verdict(tmp_path):
         assembly = pipeline.AssembleGraph.run(ctx)["assembly"]
     assert assembly["state"] == "partial"
     assert [gap["kind"] for gap in assembly["gaps"]] == ["files-unread"]
+
+
+def test_protocol_observations_of_an_earlier_run_are_said_when_the_dynamic_step_does_not_run(tmp_path):
+    """An analysis without the dynamic step, beside what an earlier one observed: the map is assembled, and says that
+    those observations are earlier. Reading their file ended the whole step with a NameError."""
+    _, manifest = manifest_of(tmp_path, {"index.ts": "export const f = 1;\n"})
+    with snapshot.open_snapshot(manifest) as store:
+        digest = engine_pass.logical_digest(store)
+    manifest.with_name(protocol_stores.OBSERVED_STORES_FILE).write_text(
+        json.dumps({"digest": digest, "observers": {"redis": {}}}), encoding="utf-8")
+    with (patch.object(modules, "ensure_graph", return_value={"state": "fresh"}),
+          patch.object(resolve_edges, "edge_state", return_value={"languages": {}}),
+          patch.object(flows, "cached_links", return_value={"routes": {"called": 0, "linked": 0, "offered": 0}})):
+        ctx = pipeline.Context(manifest, Mock(), results={"run_and_observe": {"skipped": "none"}})
+        assembly = pipeline.AssembleGraph.run(ctx)["assembly"]
+    assert ["observed-earlier"] == [gap["kind"] for gap in assembly["gaps"]
+                                    if gap.get("source") == protocol_stores.OBSERVED_STORES_FILE]
+
+
+def test_an_engine_that_cannot_be_asked_before_a_stage_does_not_end_the_pass(tmp_path, monkeypatch):
+    """The pass asks for the engine before an indexer's own process starts. Where that fails, the stage still starts,
+    asks again and gives the cause: the other analyzers are not lost with it."""
+    spec = next(e for e in engine_pass.ENGINES if e.name == python.NAME)
+    manifest = tmp_path / "manifest.sqlite"
+    monkeypatch.setattr(engine_pass.subprocess, "run", lambda command, **_options: (
+        Path(command[command.index("--report-out") + 1]).write_text('{"available": true}', encoding="utf-8"),
+        subprocess.CompletedProcess(command, 0))[1])
+    monkeypatch.setattr(node_preparation, "child_environment", lambda: {"SESSION": "open"})
+    for error in (container.Gap("no engine", "start it"), RuntimeError("the daemon ended"), OSError("no such file")):
+        monkeypatch.setattr(container, "find_engine", Mock(side_effect=error))
+        assert engine_pass._launch(spec, ["python"], manifest) == (None, None, None, {"available": True})
