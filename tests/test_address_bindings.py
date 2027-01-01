@@ -3,10 +3,16 @@ import json
 
 import pytest
 
-from daodan.core import address_sites, flows, premap
+from daodan.core import address_links, address_sites, flows, premap
 from daodan.core.premap import compose
 from test_codebase_map_memory_stores import DEFINITION, READ, PY_PREFIX, _write_indexed_project
 import test_codebase_map_protocol_stores as protocols
+
+
+@pytest.mark.parametrize("port", ["²", "9" * 5000, "0", "65536"], ids=["unicode", "oversize", "zero", "overflow"])
+def test_invalid_port_abstains_before_resolving_the_host(port):
+    pattern = f"http://{address_sites.HOLE}:{port}/"
+    assert address_links._inference(None, None, pattern, [None]) is None
 
 
 SOURCE = """import os
@@ -682,6 +688,32 @@ def test_python_mutation_conditional_dominance_dynamic_scopes_and_cycles_refused
     }
 
 
+def test_alias_writes_veto_only_the_affected_configuration(tmp_path):
+    files = {
+        "shop.py": """cfg = {"host": "before.example"}
+alias = cfg
+second = alias
+second.update(payload)
+url = f"https://{cfg['host']}/"
+clean = {"host": "clean.example"}
+url2 = f"https://{clean['host']}/"
+""",
+        "web.ts": """const config = { host: "before.example" };
+const alias = config;
+alias.host = runtime();
+const a = `https://${config.host}/`;
+const clean = { host: "clean.example" };
+const b = `https://${clean.host}/`;
+const computed = { host: "before.example", get [field]() { return runtime(); } };
+const c = `https://${computed.host}/`;
+""",
+    }
+    links = lexical_project(tmp_path, files)
+    py, ts = by_line(links, "shop.py"), by_line(links, "web.ts")
+    assert py[5]["host"] is None and ts[4]["host"] is None and ts[8]["host"] is None
+    assert py[7]["host"] == ts[6]["host"] == "clean.example"
+
+
 def test_centralized_configs_objects_dicts_classes_and_mutation_guards(tmp_path):
     files = {
         "cfg.ts": (
@@ -960,6 +992,42 @@ def test_nested_compose_build_contexts_require_unique_nearest_and_no_ancestor_co
     premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
     rows2 = {r["line"]: r for r in flows.cached_links(manifest, [])["addresses"] if r["file"] == "frontend/app.py"}
     assert "profiles" not in rows2[4] and rows2[4]["host"] is None
+
+
+def test_scip_scrub_retains_only_whole_unaffected_documents_and_never_marks_them_fresh(tmp_path):
+    from daodan.core import container, engine_pass, scip_pb2
+
+    source = scip_pb2.Index()
+    source.metadata.tool_info.name = "scip-python"
+    clean = source.documents.add(relative_path="shop.py")
+    clean.occurrences.add(symbol="local 1", range=[0, 0, 4])
+    source.documents.add(relative_path="other.py").occurrences.add(symbol="local 2", range=[0, 0, 4])
+    source.documents.add(relative_path="other.py").symbols.add(symbol="local 2", documentation=["private-canary"])
+    source.external_symbols.add(symbol="other", documentation=["prefix-short-suffix"])
+    path = tmp_path / "out" / "index.scip"
+    path.parent.mkdir()
+    values = {".env": {"A": " private-canary ", "B": "short"}}
+
+    def check(data, *, enabled=True):
+        path.write_bytes(data)
+        return container.scrubbed([str(path)], container.masker(values), values, tmp_path, scip_output=enabled)
+
+    data = source.SerializeToString()
+    kept, gaps = check(data)
+    assert kept == [str(path)] and [g["kind"] for g in gaps] == ["scip_records_withheld"]
+    assert engine_pass._incomplete_reason({"gaps": gaps})
+    result = scip_pb2.Index.FromString(path.read_bytes())
+    assert list(result.documents) == [clean] and not result.external_symbols
+    for token in (b"private-canary", b"short"):
+        assert token not in path.read_bytes() and token not in json.dumps(gaps).encode()
+    assert check(data, enabled=False)[0] == [] and not path.exists()
+    source.metadata.tool_info.name = "short"
+    assert check(source.SerializeToString())[0] == [] and not path.exists()
+    source.metadata.tool_info.name = "scip-python"
+    source.documents[0].text = "short"
+    for unsafe in (source.SerializeToString(), b"broken\0short", b"short"):
+        kept, gaps = check(unsafe)
+        assert not kept and not path.exists() and gaps[0]["kind"] == "output_withheld"
 
 
 def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settings(monkeypatch):

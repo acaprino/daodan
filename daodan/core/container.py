@@ -1309,6 +1309,7 @@ class RunOutput(NamedTuple):
     hide: Callable[[str], str] | None
     gaps: list[dict]
     private: bool = True
+    scip_output: bool = False
 
 
 RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
@@ -1423,8 +1424,47 @@ def _record_contacts(result: dict, log: str, phase: str | None) -> None:
         result.setdefault("contact_gaps", []).extend(gaps)
 
 
+def _partial_scip(data: bytes, labels: dict[str, list[str]]) -> bytes | None:
+    """Derive a separate partial index from whole, unaffected protobuf records only.
+
+    Never edit a symbol, a reference or a document in place. Dropping individual
+    occurrences could turn an ambiguous lookup into an apparently certain answer.
+    Bound the extra decode in private staging. Other or larger binaries stay withheld.
+    """
+    from google.protobuf.message import Error
+    from daodan.core import scip_pb2
+
+    if len(data) > 64 * 1024 * 1024:
+        return None
+    protected = tuple(value.encode() for value in labels)
+
+    def safe(payload):
+        return not any(value in payload for value in protected)
+
+    try:
+        source = scip_pb2.Index.FromString(data)
+        if not source.metadata.tool_info.name or not safe(source.metadata.SerializeToString()):
+            return None
+        # A document can be split across records. Withhold all parts for the same file.
+        omit = {doc.relative_path for doc in source.documents if not safe(doc.SerializeToString())}
+        clean = scip_pb2.Index(metadata=source.metadata)
+        for doc in source.documents:
+            if doc.relative_path and doc.relative_path not in omit:
+                clean.documents.add().CopyFrom(doc)
+        if not any(o.symbol for doc in clean.documents for o in doc.occurrences):
+            return None
+        for symbol in source.external_symbols:
+            if safe(symbol.SerializeToString()):
+                clean.external_symbols.add().CopyFrom(symbol)
+        # Length prefixes and adjacent fields can introduce a match on serialization.
+        derived = clean.SerializeToString()
+        return derived if safe(derived) else None
+    except (Error, ValueError, RecursionError):
+        return None
+
+
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
-             root, asked: bool = False) -> tuple[list[str], list[dict]]:
+             root, asked: bool = False, *, scip_output: bool = False) -> tuple[list[str], list[dict]]:
     """Check staged text, JSON and JSONL together. Never patch a binary that contains a private value. `asked` says
     the file is one Daodan requested by its exact name (`output_requests`): only then can it be a record of Daodan's
     own driver (`_driver_names`). In a folder brought back whole a file of that name is whatever a program wrote."""
@@ -1468,10 +1508,16 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
             if names:
                 path.unlink()
                 rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name
-                gaps.append({"kind": "output_withheld", "path": rel, "variables": names,
-                             "detail": f"{rel} holds the value of {', '.join(names)}, which Daodan keeps nowhere: "
-                                       "the output is not kept"})
-                continue
+                derived = _partial_scip(data, labels) if scip_output and rel == "out/index.scip" else None
+                if derived is None:
+                    gaps.append({"kind": "output_withheld", "path": rel, "variables": names,
+                                 "detail": f"{rel} holds the value of {', '.join(names)}, which Daodan keeps nowhere: "
+                                           "the output is not kept"})
+                    continue
+                data = derived
+                path.write_bytes(data)
+                gaps.append({"kind": "scip_records_withheld", "path": rel,
+                             "detail": "Protected SCIP records were withheld. Index coverage is partial."})
             if b"\0" in data:
                 continue
         mode = "json" if path.name.endswith(JSONS) else "jsonl" if path.name.endswith(JSONLS) else "text"
@@ -2119,7 +2165,8 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                             active.gaps.append({"kind": "output_withheld", "detail": "Unsafe output path."})
                             return [], total
                         paths = [str(fresh / entry.name) for entry in members if entry.isfile()]
-                        _, withheld = scrubbed(paths, active.hide, active.values, fresh, asked=single_file)
+                        _, withheld = scrubbed(paths, active.hide, active.values, fresh, asked=single_file,
+                                               scip_output=active.scip_output)
                         active.gaps.extend(withheld)
                         members = [entry for entry in members if (fresh / entry.name).is_file()]
                     for item in sorted(fresh.iterdir()):
@@ -3007,6 +3054,7 @@ def staged(argv: list[str] | None, folder: Path, inputs: dict[str, Path]) -> lis
 
 
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
+             scip_output: bool = False,
              outputs: Outputs = (), env: dict[str, str] | None = None, timeout: float = 600,
              prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
              cpus: float | None = None, workers: dict | None = None, registries: tuple[str, ...] = REGISTRIES,
@@ -3180,7 +3228,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if (user := login.get(LOGIN_USER, "").strip()) and in_project(copy, user):  # as masked: `_labels`
                 # `admin` is a word of many projects: masked, it takes away the pages and the files the login is given for
                 hide = masker({**hidden_values, "user": {**hidden_values["user"], LOGIN_USER: ""}}, shown_ports)
-            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
+            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide),
+                                                   scip_output=scip_output))
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
             if app_service and (steps or sum(s["name"] == app_service for s in services) != 1):

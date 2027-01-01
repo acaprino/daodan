@@ -46,7 +46,7 @@ INCOMPLETE_GAP_KINDS = frozenset({
     "build_not_indexed", "memory_limit_reached", "toolchain_unavailable", "generation_failed",
     "config_not_generated", "build_script_failed", "proc_macro_not_built", "build_scripts_not_run",
     "proc_macros_not_expanded", "workspace_failure", "build_failed", "analysis_failed",
-    "implementations_both_ways", "manifest_unread", "manifest_unreadable",
+    "implementations_both_ways", "manifest_unread", "manifest_unreadable", "scip_records_withheld",
 })
 
 # What to do for a stage that did not start, or ended, for want of memory.

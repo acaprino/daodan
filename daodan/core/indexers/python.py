@@ -781,7 +781,7 @@ def _boxed(
             image=IMAGE,
             out_dir=out,
             prepare=["bash", "-c", prepare_script],
-            outputs=[OUT],
+            outputs=[OUT], scip_output=True,
             **budget,
             timeout=3000,
             prepare_timeout=1800,

@@ -233,6 +233,7 @@ Daodan gives no row for `/orders` and one `model_partial` with the two files. De
 | --- | --- | --- | --- |
 | `language_not_indexed` | `daodan/core/engine_pass.py` | the index of one language failed and the same analyzer indexed another; when none is indexed the gap is `no-graph` | |
 | `build_not_indexed` | `daodan/core/engine_pass.py` | one build of a language gave no index (`state`) | |
+| `scip_records_withheld` | `daodan/core/container.py` | [Protected SCIP records](../adr/2027-01-01-keep-only-complete-safe-scip-records.md) were omitted | Treat coverage as partial |
 | `build_edited` | `daodan/core/indexers/jvm.py`, `daodan/core/indexers/typescript.py` | the index ran on a build changed from the one declared | |
 | `build_input_missing` | `daodan/core/indexers/jvm.py` | the build stopped without a file kept out of the repository | |
 | `jdk_unsupported` | `daodan/core/indexers/java.py` | the build states a Java older than the indexer's compiler plugin runs on | |

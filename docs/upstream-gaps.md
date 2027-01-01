@@ -119,6 +119,20 @@ On Daodan `7a66b788a` (Windows `windows-2025`, Python `3.13.17`, Tree-sitter Pyt
     upstream dependency `restore_failed`, GOPATH Go without `go.mod`, buildless Java, project runtime
     versions and live network traffic remain **unverified** / structurally bounded.
 
+**Example.** A Python store uses a library name as a private setting. A symbol in its
+index contains the same bytes. Daodan withholds the original index, keeps unaffected
+records only after another complete byte check and reports partial coverage.
+
+On 1 January 2027, Kiri 0.3.2 and `scip-python@0.6.8` at `41d9feaec` recovered the
+[FSDS read and profile](https://github.com/acaprino/daodan/actions/runs/53126088532)
+with `scip_records_withheld` and `restore_failed`. With `scip-typescript@0.6.2` at
+`1bda41fe6` the same safeguard retained a [TypeScript key](https://github.com/acaprino/daodan/actions/runs/53127513613)
+in case 8, without resolving the deployment. The [record boundary](adr/2027-01-01-keep-only-complete-safe-scip-records.md)
+withholds the entire matching output if recovery is unsafe, malformed or over budget.
+The adapters use the existing
+Python and npm ecosystems. Recovery supplies no additional package identities, versions,
+inventory fields or advisory sources. See the [independent measurements](../benchmarks/service-hosts/evidence30.md).
+
 ### Next.js
 
 **Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that
