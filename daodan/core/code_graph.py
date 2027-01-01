@@ -986,12 +986,7 @@ class Traversal:
             checkout = snapshot.checkout.get(file, file)
             if checkout in index.documents:
                 for line in range(l0, min(l1, l0 + 64) + 1):
-                    self._spans[checkout][line].append(((l0, c0), (l1, c1)))
-        for lines in self._spans.values():  # by start, with the furthest end so far: `_inside` bisects them
-            for line, spans in lines.items():
-                spans.sort()
-                lines[line] = ([start for start, _end in spans],
-                               list(itertools.accumulate((end for _start, end in spans), max)))
+                    self._spans[checkout][line].append((l0, c0, l1, c1))
         for file, blob in snapshot.connection.execute("SELECT file, payload FROM sem_bindings WHERE kind='import'"):
             span = (snapshot._unpack(blob) or {}).get("span")  # an import names the symbol where written: no write
             checkout = snapshot.checkout.get(file, file)
@@ -1005,11 +1000,8 @@ class Traversal:
         column = self.index.to_bytes(rel, line, start)
         if column is None:
             return False
-        if (rel, line, column) in self._imports:
-            return True
-        starts, ends = self._spans[rel].get(line, ((), ()))
-        before = bisect.bisect_right(starts, (line, column))
-        return before > 0 and (line, column) < ends[before - 1]
+        return (rel, line, column) in self._imports or any(
+            (l0, c0) <= (line, column) < (l1, c1) for l0, c0, l1, c1 in self._spans[rel].get(line, ()))
 
     def _member_stands(self, key: str, binding: str) -> bool:
         """Only a `binding` of a module or a class can be named (never a parameter, a local or a property). A module

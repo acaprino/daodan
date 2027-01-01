@@ -87,7 +87,14 @@ What each language has now, and why some stay partial:
 
 | Case | Fresh | Partial |
 | --- | --- | --- |
-@@STATES@@
+| 3 | | Python: two packages have no wheel for its Python, and the type stubs were left out |
+| 21 | | Stylesheets, TypeScript, JavaScript and Python: the secret check withheld the values of `.env.example`. Python also lacks three packages and the type stubs |
+| 22 | | TypeScript and JavaScript: one folder asks for another Node. Python: five packages have no wheel. Stylesheets: @@CSS22@@ |
+| 24 | Stylesheets, TypeScript, JavaScript, Svelte | Python: the pinned packages have no wheel for its Python, and the type stubs were left out |
+| 13 | Stylesheets, TypeScript, JavaScript, Vue | |
+
+Cases 3, 22 and 24 name no Python version, so Daodan takes the latest stable one, 3.15, for which their old pinned
+packages publish no wheel. Each missing package is a `restore_failed` gap.
 
 @@FROZEN@@
 
@@ -95,8 +102,7 @@ What each language has now, and why some stay partial:
 
 Case 22 holds its built frontend: files of 158 KB with one line of 16,900 references. Its indexers had ended after
 9 to 11 minutes with 73 MB of index, and Daodan was still building the graph an hour and 48 minutes later. It read the
-line from its start to convert each column, and compared each value with every call of the line, so the time grew with
-the square of the line.
+whole line again to convert each column and to find each call's name, so the time grew with the square of the line.
 
 The same program of 2,000 functions, 130 KB and 22 references each, gives one graph in three forms
 ([run](https://github.com/acaprino/daodan/actions/runs/53165645731)):

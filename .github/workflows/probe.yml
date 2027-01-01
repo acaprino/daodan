@@ -23,18 +23,11 @@ jobs:
           echo "== as it is"; one
           python3 - <<'PY'
           p = "daodan/core/code_graph.py"; s = open(p).read()
-          old = "        before = bisect.bisect_right(starts, (line, column))\n        return before > 0 and (line, column) < ends[before - 1]\n"
+          old = "self._rx.callee_column(text[l1 - 1], "
           assert s.count(old) == 1
-          open(p, "w").write(s.replace(old, "        return any(a <= (line, column) < b for a, b in zip(starts, ends))\n"))
+          open(p, "w").write(s.replace(old, 'self._rx.callee_column(text[l1 - 1].decode("utf-8"), '))
           PY
-          echo "== every call of the line compared"; one
-          git checkout -q HEAD -- daodan
-          python3 - <<'PY'
-          p = "daodan/core/code_graph.py"; s = open(p).read()
-          assert s.count('_wide(text, unit == "utf-16", skipped > 0)') == 2
-          open(p, "w").write(s.replace('_wide(text, unit == "utf-16", skipped > 0)', '_wide(text[1:] if skipped else text, unit == "utf-16", False)'))
-          PY
-          echo "== a new string for each column of a marked line"; one
-          git checkout -q 7e242558 -- daodan
-          echo "== the tests of the findings on the code before them"
-          "$RUNNER_TEMP/venv/bin/pytest" -q --timeout 900 tests/test_codebase_map_code_graph.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_container.py tests/test_codebase_map_shared_node.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_indexers_jvm.py tests/test_codebase_map_patterns.py | tail -60 || true
+          echo "== the line encoded for each call"; one
+          git fetch -q --depth 1 origin develop
+          git checkout -q FETCH_HEAD -- daodan/core/code_graph.py daodan/core/edge_grading.py
+          echo "== the graph of develop"; one

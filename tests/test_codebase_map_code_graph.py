@@ -424,10 +424,10 @@ def _program(functions: int, calls: int, separator: str) -> tuple[str, bytes]:
 
 
 def test_a_program_on_one_line_gives_the_same_graph_in_the_same_time(tmp_path):
-    """A minified bundle, with letters outside ASCII, saved with the mark of its encoding or without. Each column was
-    converted by reading the line from its start, and each value's occurrence compared with the calls of its line:
-    the time grew with the square of the line, and Daodan was still at it an hour after the indexer had ended. The
-    bound is the same program's own time on many lines, so a slow machine moves both."""
+    """A minified bundle, with letters outside ASCII, saved with the mark of its encoding or without. The whole line
+    was read again to convert each column and to find each call's name: the time grew with the square of the line, and
+    Daodan was still at it an hour after the indexer had ended. The bound is the same program's own time on many
+    lines, so a slow machine moves both."""
     from daodan.core import analyzer_strategy, snapshot
     calls, graphs, seconds = 10, [], []
     for name, mark, separator in (("lines", "", "\n"), ("bundle", "", ""), ("marked", code_graph.BOM, "")):
