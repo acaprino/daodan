@@ -60,3 +60,37 @@ def test_event(tmp_path, engine, runtime, case):
     conflict = any(at is not None and at != line for _, _, _, at in events)
     print("PROBE", json.dumps(dict(runtime=runtime, version=version, case=case, expected=line,
                                    contacts=contacts, events=events, eligible=together and not conflict)), flush=True)
+
+
+def test_phases(tmp_path, engine):
+    """Use the production command builder, test loop, app driver and a minimal local HTTP visitor."""
+    from daodan.core.dynamic import runner
+
+    project = tmp_path / "input"
+    project.mkdir()
+    for file in ("shop.cjs", "server.cjs"):
+        shutil.copyfile(HERE / file, project / file)
+    call = {"runner": "node", "root": ".", "argv": ["node", "shop.cjs", "direct"], "declared_in": "shop.cjs"}
+    app = {**call, "family": "node", "mode": "start", "argv": ["node", "server.cjs"], "declared_in": "server.cjs",
+           "port": 3210, "surface": "web", "build": call, "verify": [{**call, "path": "shop.cjs"}]}
+
+    def scripts(plan, restores, own):
+        return runner.build_scripts(plan, restores, own, extra_after_prepare=["node /work/shop.cjs direct || exit 1"],
+                                    per_process=lambda *_: {"driver": HERE / "visit.cjs"})
+
+    def options(plan):
+        return {"inputs": {f"{preparation.IN}/visit.cjs": HERE / "visit.cjs"}}
+
+    with egress.analysis(str(project), allow_all_hosts=True):
+        result = runner.run_processes(project, {"apps": [app], "roots": [], "gaps": []}, tmp_path / "result",
+                                      engine=engine, script_builder=scripts, run_options=options)
+        for answer in egress.answered(str(project)):
+            print("KIRI", answer["host"], answer["answer"])
+    phases = ("install", "build", "test", "start", "explore")
+    contacts = result.get("contacts", [])
+    gaps = [g["kind"] for g in result.get("contact_gaps", [])]
+    print("RESULT", json.dumps(dict(contacts=contacts, gaps=gaps, state=result["state"],
+                                    issues=[g["kind"] for g in result["gaps"]])))
+    assert result["state"] == "ran" and [a["state"] for a in result["apps"]] == ["ready"]
+    assert contacts == [{"host": HOST, "port": 443, "phase": phase} for phase in phases]
+    assert gaps == ["contact_origin_unknown"]

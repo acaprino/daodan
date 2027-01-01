@@ -1297,6 +1297,37 @@ def masker(values: dict[str, dict[str, str]], ports: Collection[int] = ()) -> Ca
     return lambda text: pattern.sub(lambda match: match[1] or references[match[0]], text)
 
 
+class ContactPhases:
+    """Closed intervals from this run's drivers, on Kiri's clock. A phase never proves a caller."""
+
+    def __init__(self):
+        self.windows: list[tuple[int, int, str]] = []
+        self.overflow = False
+
+    def read(self, text: str) -> None:
+        # Keep only bounded numbers and known phases. Never copy log text into the proxy report.
+        for line in text.splitlines():
+            if not line.startswith("DAODAN-CONTACT ") or len(line) > 64:
+                continue
+            fields = line.split()
+            if len(fields) != 4 or fields[1] not in ("install", "build", "test", "start", "explore"):
+                continue
+            if len(self.windows) >= egress_proxy.EVENTS:
+                self.overflow = True
+                return
+            if all(len(x) <= 16 and _ascii_digits(x) for x in fields[2:]):
+                start, end = map(int, fields[2:])
+                if start < end:
+                    self.windows.append((start, end, fields[1]))
+
+    def __call__(self, ms: int | None) -> str | None:
+        if ms is None or self.overflow:
+            return None
+        # The clock rounds to milliseconds. Equal endpoints and overlapping runs are ambiguous.
+        found = [phase for begin, end, phase in self.windows if begin < ms < end]
+        return found[0] if len(found) == 1 else None
+
+
 class RunOutput(NamedTuple):
     """What a run keeps of its text, set for every run. What it says is checked before it is kept or shown
     (`_checked_output`), as a token can come from elsewhere than a `.env` file: its rows (`mask_row`), its phases'
@@ -1310,6 +1341,7 @@ class RunOutput(NamedTuple):
     gaps: list[dict]
     private: bool = True
     scip_output: bool = False
+    contact_phases: ContactPhases | None = None
 
 
 RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
@@ -1415,13 +1447,21 @@ def public_requests(rows: list[dict]) -> list[dict]:
     return safe
 
 
-def _record_contacts(result: dict, log: str, phase: str | None) -> None:
+CONTACTS = contextvars.ContextVar("contacts", default=None)
+
+
+def _record_contacts(result: dict, log: str, phase: str | ContactPhases | None) -> None:
     """Read inside RUN_OUTPUT, while the run still knows which values must stay private."""
     rows, gaps = egress.contacts(log, phase)
-    if safe := public_requests(rows):
-        result.setdefault("contacts", []).extend(safe)
-    if gaps:
-        result.setdefault("contact_gaps", []).extend(gaps)
+    safe = public_requests(rows)
+    for target in (result, CONTACTS.get()):
+        if target is None:
+            continue
+        if safe:
+            target.setdefault("contacts", []).extend(safe)
+        for gap in gaps:
+            if gap not in target.setdefault("contact_gaps", []):
+                target["contact_gaps"].append(gap)
 
 
 def _partial_scip(data: bytes, labels: dict[str, list[str]]) -> bytes | None:
@@ -1948,6 +1988,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                     int(parts[1]) for parts in (line.split() for line in row["log_text"].splitlines())
                     if len(parts) == 2 and parts[0] == "DAODAN-PASSIVE" and _ascii_digits(parts[1])
                 })
+            if active.contact_phases and name in ("prepare", "execute"):
+                active.contact_phases.read(row["log_text"])
             if step_token:
                 row["_step_marks"] = _bounded_step_marks(row["log_text"], step_token)
             if read_status and (name in status_phases or ("served-" in status_phases and name.startswith("served-"))):
@@ -3062,7 +3104,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
              file_env: dict[str, list[str]] | None = None, prepare_dotenv: list[tuple[str, str]] = (),
-             before_start: list[str] | None = None, app_service: str | None = None,
+             before_start: list[str] | None = None, app_service: str | None = None, contact_phases: bool = False,
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
@@ -3179,10 +3221,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": found.name}
     logged: list[str] = []  # the proxy whose refusals are still to read, in `finally`
 
+    windows = ContactPhases() if contact_phases else None
+
     def read_refusals() -> None:
         while logged:
             log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
-            _record_contacts(result, log, None)
+            _record_contacts(result, log, windows)
             if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
@@ -3229,7 +3273,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 # `admin` is a word of many projects: masked, it takes away the pages and the files the login is given for
                 hide = masker({**hidden_values, "user": {**hidden_values["user"], LOGIN_USER: ""}}, shown_ports)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide),
-                                                   scip_output=scip_output))
+                                                   scip_output=scip_output, contact_phases=windows))
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
             if app_service and (steps or sum(s["name"] == app_service for s in services) != 1):

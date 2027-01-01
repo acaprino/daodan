@@ -234,7 +234,7 @@ function appEnv() {
 function startApp(cwd, command, more = {}) {
   const extra = { ...appEnv(), ...more };
   const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...extra };
-  for (const key of ['DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
+  for (const key of ['DAODAN_CONTACT_FD', 'DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
   for (const [key, sep] of [['NODE_OPTIONS', ' '], ['PYTHONPATH', path.delimiter]]) {
     if (extra[key] && process.env[key]) env[key] = `${extra[key]}${sep}${process.env[key]}`;
   }
@@ -629,6 +629,11 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
+  // Only the driver has this descriptor. The app's output cannot write phase boundaries.
+  function contact(phase, from, until) {
+    if (process.env.DAODAN_CONTACT_FD !== '3') return;
+    try { fs.writeSync(3, `DAODAN-CONTACT ${phase} ${from} ${until}\n`); } catch { /* leave phase unknown */ }
+  }
   const requireHttp = process.env.DAODAN_VERIFY_HTTP === '1';
   if (requireHttp && !external && port !== '-' && await canConnect(Number(port))) {
     fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify({ state: 'port_in_use', port: Number(port) }));
@@ -647,6 +652,8 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     const ready = given ? { state: 'ready', address: given, port: Number(port) }
       : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
       : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
+    const checkedAt = Date.now();
+    if (!external) contact('start', started, checkedAt);
     const record = { ...ready, address: ready.address || null, port: ready.port || null };
     if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
     if (ready.state === 'ready' && between) {
@@ -671,6 +678,9 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
           await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
           (key, value) => typeof value === 'string' ? hide(value) : value));
       }
+    }
+    if (ready.state === 'ready' && (between || process.env.DAODAN_READY_WINDOW === '1')) {
+      contact('explore', checkedAt, Date.now());
     }
     record.seconds = Math.round((Date.now() - started) / 1000);
     Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),

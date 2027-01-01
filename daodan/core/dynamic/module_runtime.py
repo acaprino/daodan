@@ -259,6 +259,14 @@ def package_manager(scope: dict) -> str:
     return manager if manager in ("pnpm", "yarn", "bun") else "npm"
 
 
+# GNU date in the pinned preparation image and the gateway share the Kiri VM clock.
+CONTACT_BEGIN = 'daodan_begin=$(/usr/bin/date +%s%3N)'
+
+
+def contact_end(phase: str) -> str:
+    return f'echo "DAODAN-CONTACT {phase} $daodan_begin $(/usr/bin/date +%s%3N)"'
+
+
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
     """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
     tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
@@ -285,10 +293,12 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> l
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
             tool_progress.watch(number, test.get("runner"), log, argv or (), cwd),
+            CONTACT_BEGIN,
             f"( cd {cwd} && export"
             f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}"{node}'
             f" && {preparation.dotnet.counted(argv or ())}{node_runtime.prefix(scope)}{line} )"
             f" > {log} 2>&1; t=$?",
+            contact_end("test"),
             tool_progress.UNWATCH,
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',

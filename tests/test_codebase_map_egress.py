@@ -895,3 +895,24 @@ def test_phase_windows_reject_overlap_invalid_or_open_markers():
     windows.read("DAODAN-CONTACT start 100 200\nDAODAN-CONTACT test 150 220\n"
                  "DAODAN-CONTACT build 300\nDAODAN-CONTACT canary 400 450\nDAODAN-CONTACT test 500 490")
     assert all(windows(t) is None for t in (100, 160, 220, 310, 420, 495, None))
+
+
+def test_phase_windows_only_keep_the_current_runs_contacts():
+    from daodan.core import dynamic, egress_proxy as proxy
+
+    @dynamic.with_contacts
+    def inner():
+        container._record_contacts({}, proxy.MARK_ALLOWED + '{"host":"public.example","port":"443"}', "build")
+        return {}
+
+    @dynamic.with_contacts
+    def outer():
+        inner()
+        inner()
+        return {}
+
+    result = outer()
+    assert result["contacts"] == [{"host": "public.example", "port": 443, "phase": "build"}] * 2
+    assert [gap["kind"] for gap in result["contact_gaps"]] == ["contact_origin_unknown"]
+    assert len(inner()["contacts"]) == 1
+    assert container.CONTACTS.get() is None

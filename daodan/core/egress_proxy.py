@@ -400,9 +400,9 @@ def write_answer_tar(
         bundle.addfile(entry, io.BytesIO(data))
 
 
-def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
+def parse_events(log: str, mark: str = MARK_REFUSED, *, timed: bool = False) -> list[dict]:
     """Keep every established contact. Policy decisions remain deduplicated."""
-    found: list[dict[str, str]] = []
+    found: list[dict] = []
     seen: set[tuple[str, str]] = set()
     for line in log.splitlines():
         if not line.startswith(mark):
@@ -415,7 +415,10 @@ def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
         if isinstance(host, str) and isinstance(port, str) and host:
             if mark == MARK_ALLOWED or (host.lower(), port) not in seen:
                 seen.add((host.lower(), port))
-                found.append({"host": host.lower(), "port": port})
+                event = {"host": host.lower(), "port": port}
+                if timed and mark == MARK_ALLOWED and type(row.get("ms")) is int:
+                    event["ms"] = row["ms"]
+                found.append(event)
     return found
 
 
@@ -618,12 +621,14 @@ class EgressProxy:
         self._emit(mark + json.dumps({"host": event[1], "port": event[2]}))
 
     def _connected(self, host: str, port: int) -> None:
+        # Same Linux clock as the run's drivers. The reader discards it after assigning the phase.
+        ms = time.time_ns() // 1_000_000
         # A separate budget means even a busy service cannot suppress an approval request.
         with self._state_lock:
             self._contacts += 1
             number = self._contacts
         if number <= EVENTS:
-            self._emit(MARK_ALLOWED + json.dumps({"host": host, "port": str(port)}))
+            self._emit(MARK_ALLOWED + json.dumps({"host": host, "port": str(port), "ms": ms}))
         elif number == EVENTS + 1:
             self._emit(MARK_CONTACT_LIMIT)
 
