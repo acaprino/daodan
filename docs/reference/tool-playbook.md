@@ -431,13 +431,20 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
 | [pnpm](build-tools/pnpm.md#commands-daodan-runs) | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packageManager` | Corepack, with one home per pnpm version; pnpm's recursive project list; a frozen install with scripts off | `CI=true` in restore as in run (#170). Version from `packageManager`, then exact `engines.pnpm`, then the newest pnpm that reads the lockfile: pnpm 9 for format 6.0, else the latest. C YAML loader with alias-bomb guard (#176) |
 | [Yarn](build-tools/yarn.md#commands-daodan-runs) | `yarn.lock`, `.yarnrc.yml`, `packageManager` | Corepack; Yarn's own workspace listing; a locked install without builds, then a rebuild, each in its Classic or its Berry form | Without nearest `packageManager` naming Yarn: exact `engines.yarn`, then `yarn@1` for `# yarn lockfile v1` without `.yarnrc.yml`, else `yarn@latest` (`603b86fc`). Nested Yarn under another ancestor manager uses isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`. PnP lays out `node_modules` for step 5 only (`build_edited`) |
 | [Bun](build-tools/bun.md#commands-daodan-runs) | `bun.lock`, `bun.lockb`, `packageManager`, `bun test` | a frozen install with scripts off and no rebuild (`lifecycle_scripts_not_run`); a JSC inspector shim for `bun test` | Excluded from shared seed volumes; starts not wrapped by JS recorder; shim steps aside on `--parallel` or custom inspector |
-| [TypeScript (`tsc`)](build-tools/tsc.md#commands-daodan-runs) | `tsconfig*.json` (gate `typescript`) | the project's own `tsc` through `TSC_WRAPPER` (Daodan's pinned one as fallback); `tsc`'s resolved configuration and `getPathsBasePath` (#111); a build-mode compile that installs nothing | Runs `svelte-kit sync` before step 5 when extending `.svelte-kit/*`; `.d.ts` beside `.ts`/`.tsx` gets no doc |
+| [TypeScript (`tsc`)](build-tools/tsc.md#commands-daodan-runs) | `tsconfig*.json` (gate `typescript`) | the project's own `tsc` through `TSC_WRAPPER` (Daodan's pinned one as fallback); `tsc`'s resolved configuration and `getPathsBasePath` (#111); a build-mode compile that installs nothing | Runs `svelte-kit sync` or `nuxt prepare` before step 5 when extending `.svelte-kit/*` or `.nuxt/*`; `.d.ts` beside `.ts`/`.tsx` gets no doc |
 | [Angular CLI](build-tools/angular-cli.md#commands-daodan-runs) | `angular.json`, `.angular.json` | `daodan-angular-workspace` (resolved through `@angular/cli` under pnpm) and `daodan-angular` (`@angular/compiler`); the project's own `ng` for serve, build and test | Never defaults port to 4200; fails on Yarn PnP (`no node_modules/.bin`) |
 | [Nx](build-tools/nx.md#commands-daodan-runs), [Turborepo](build-tools/turborepo.md#commands-daodan-runs), [Lerna](build-tools/lerna.md#commands-daodan-runs) | `nx.json`/`project.json`, root `turbo.json[c]`, `lerna.json` | the project's own binary (Nx's project graph, Turborepo's dry run, Lerna's package list); tests run live with each tool's cache off | `tests_run_elsewhere` deduplicates covered package `test` scripts except Playwright/Bun (#111). Lerna `<7` runs `lerna bootstrap --ignore-scripts`; `>=7` has no bootstrap |
 
 **Problems met.**
 
 - **npm on an old Node (`603b86fc`).** `npm@12.2.3` failed with `EBADENGINE` on Node 14 (`robot-shop`), `(0, U.tracingChannel) is not a function` on Node 16 (`transmission`) and `ERR_REQUIRE_ESM` on Node 18 (`caprine`).
+- **Vue's tool on the project's old Node (1 January 2027).** Case 13 of `evidence30` states Node 16. npm installed
+  `@vue/language-core` after that Node was first on the path and failed with the same `tracingChannel` error, so no Vue
+  component was indexed. Daodan installs its own tools on its own Node before the project's comes first.
+- **One error in a tsconfig, no TypeScript index (1 January 2027).** The same project extends `.nuxt/tsconfig.json`, which
+  Nuxt writes and git does not hold. scip-typescript stops at any configuration error and wrote no index at all.
+  `nuxt prepare` now writes the file, and `typescript_config.js` gives scip-typescript what TypeScript could read
+  ([tsc](build-tools/tsc.md)). Tests: `tests/test_typescript_config.py`.
 - **Yarn Classic opened with Berry (`603b86fc`).** `bootzooka`, `gotify` and `asynqmon` hit auto-migration (`YN0087`) and aborted under `--immutable` (`YN0028`).
 - **Nested folder with another manager (`603b86fc`).** `beekeeper-studio` (`apps/ui-kit/examples/*` Yarn under root `pnpm`) failed Corepack strict mode until given isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`.
 - **pnpm 11.5.3–11.28.0 `CI` mismatch (#170).** Re-installed before `pnpm run` and hit `EPERM` (`paperless-ngx`).
@@ -493,7 +500,7 @@ and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README
   on `chakra-ui`). `VERSION_RULES` sets `CIRCLE_NODE_TOTAL=$(( DAODAN_CPUS + 1 ))`.
 - **SvelteKit / SSR HTTP 500:** `sveltekit-realworld` returned 500 on `/` without a backend -> now `ready` under RFC 9110 (#71).
 - **Vendored JS/CSS & `stylesheet` analyzer:** Linguist-vendored files stay in the snapshot so `TSX -> CSS -> @import`
-  chains survive (#147); 7 CSS/SFC parsers run in one containerized `SandboxSession` (min 1.5 GiB, #24).
+  chains survive (#147); 7 CSS/SFC parsers run together in one container run (min 1.5 GiB, #24).
 
 ---
 

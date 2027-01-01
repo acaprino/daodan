@@ -61,12 +61,25 @@ npx --no -- tsc --noEmit -p <name>
 npx --no -- tsc -p <name>
 ```
 
-Step 5, beside the family's commands, where a tsconfig extends a file under `.svelte-kit` (`GENERATORS`):
+Step 5, beside the family's commands, where a tsconfig extends a file under `.svelte-kit` or `.nuxt` (`GENERATORS`),
+in that folder and for at most 600 s:
 
 ```sh
-npx --no -- svelte-kit --version
 npx --no -- svelte-kit sync
+npx --no -- nuxt prepare
 ```
+
+Before the indexer, `typescript_config.js` reads the run's configuration with the TypeScript scip-typescript runs on.
+scip-typescript `0.6.2` indexes no file when the configuration has any error, where `tsc` reports it and reads on. With
+an error, the script prints it and writes the configuration as TypeScript could read it (the function behind
+`tsc --showConfig`). Without one, the configuration is left as it is.
+
+**Example.** The shop's `tsconfig.json` extends `./.nuxt/tsconfig.json`, which git does not hold. Daodan runs
+`nuxt prepare` after the install, and the file is there. Where Nuxt cannot run, the shop is still indexed without that
+file. TypeScript is `partial`, and `config_not_generated` names the file and the command.
+
+**Example.** A tsconfig of the shop has an option of a newer TypeScript. Every file is indexed without that option, and
+`manifest_unreadable` gives TypeScript's own error.
 
 ## Progress
 
@@ -80,9 +93,9 @@ npx --no -- svelte-kit sync
 - `daodan/core/premap/tsc.py`: `commands`, `read`, `BASES`, `tsconfig_extends` (the index's `_extending`), `CLI`.
 - `daodan/core/container_runner.py`: `TOOLS["tsc"]`, `TSC_WRAPPER`.
 - `daodan/core/indexers/typescript.py`: `structure`, `_tsconfig`, `_aliases`, `_extending`, `generator`,
-  `_not_generated`, `missing`.
-- `daodan/core/indexers/typescript_types.py`, `typescript_unbound.js`, `components.py`: type packages, the
-  checker's pass, Vue and Svelte components.
+  `_unread`, `missing`.
+- `daodan/core/indexers/typescript_types.py`, `typescript_config.js`, `typescript_unbound.js`, `components.py`: type
+  packages, the configuration as TypeScript reads it, the checker's pass, Vue and Svelte components.
 - `daodan/core/premap/npm_start.py`: `NOT_STARTS` (a script that only runs `tsc` or `vue-tsc` is no start).
 
 ## Limits and known gaps
@@ -94,7 +107,9 @@ npx --no -- svelte-kit sync
 - `alias_ambiguous`: two units give one alias different targets; the one program keeps all, and an import resolves
   to the first target that holds the file.
 - `config_not_generated`: a tsconfig extends a file TypeScript could not read in the index (`TS5083`) and no
-  install step wrote. Only `.svelte-kit` has a generator Daodan runs.
+  install step wrote. Daodan runs the generators of `.svelte-kit` and `.nuxt` only.
+- `manifest_unreadable`: any other error TypeScript finds in the configuration. The index holds every file without
+  what that part states. Both gaps keep the language `partial`.
 - The index generates its own `tsconfig.json`: every JS/TS file in one program with `allowJs`, `checkJs` off,
   `noEmit`, `skipLibCheck`. Node's types are named in a `references.d.ts` the generated tsconfig includes, and
   `@types/<package>` is added for a declared package that ships no types.

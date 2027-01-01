@@ -91,7 +91,7 @@ Step 5, scip-go built in the preparation with Daodan's Go, then run in the execu
 GOFLAGS=-mod=readonly GOPROXY=off GOTOOLCHAIN=local`; each run stops after 3600 seconds:
 
 ```sh
-go install -p <jobs> github.com/scip-code/scip-go/cmd/scip-go@v0.2.9
+go install github.com/scip-code/scip-go/cmd/scip-go@v0.2.9
 scip-go --output=$OUT/index-<n>.scip <patterns>
 bear --force-wrapper --output <compile_commands.json> -- \
   env CGO_ENABLED=1 GOFLAGS= GOPATH=<path> GOCACHE=<path> GOPROXY=off GOTOOLCHAIN=local go build -work <cgo packages>
@@ -114,9 +114,8 @@ go run .                                       # the start; `go run ./<dir>` for
   `preparation/go.py`), and Daodan passes `go test` and `go build` no `-p`. The step-4 run has a memory limit alone, so the
   go command sizes its parallelism by the CPUs the container shows. The starts of `dynamic/runner.py` run on the CPUs of the run's shape:
   the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
-- **Which parameter receives `container.shape`.** One command has a job count: the build of scip-go,
-  `go install -p <jobs>`. It is not the shape: `engine_tools.go_jobs` gives one compiler per CPU of the machine that
-  writes the script, at most 4, since each compiler holds its own memory. `container.shape` gives a memory to each
+- **Which parameter receives `container.shape`.** None of the command line: `GOMAXPROCS` is the count of the run's
+  shape for the build of scip-go and for scip-go too. `container.shape` gives a memory to each
   run over the least its module states: 2 GB at step 4, 4 GB for the analyzer (`MEMORY` in `indexers/go.py`), 4 GB
   for the observer (`MEMORY` in `dynamic/go.py`)
   ([Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
@@ -126,7 +125,8 @@ go run .                                       # the start; `go run ./<dir>` for
   - Step 4: the killed command is a `model_failed` gap with the end of its output, and a second one on its folder
     whose cause names the memory limit of its run in GB.
   - Step 5: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. A module
-    whose scip-go run wrote no index is reported with the run's exit code, and each of its files says so. An
+    whose scip-go did not end with code 0 is reported with that code or with the time limit, and each of its files says
+    so: the other modules stay ([what a cut run leaves](../../architecture/steps/05-link-calls.md#what-a-cut-or-failed-run-leaves)). An
     analyzer that runs out of memory stops the heavier ones after it
     ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
   - Step 7, tests: an exit code 137 is the `tests_killed` gap, which states the container's memory limit in GB and

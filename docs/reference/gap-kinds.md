@@ -232,22 +232,33 @@ Daodan gives no row for `/orders` and one `model_partial` with the two files. De
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
 | `language_not_indexed` | `daodan/core/engine_pass.py` | the index of one language failed and the same analyzer indexed another; when none is indexed the gap is `no-graph` | |
-| `build_not_indexed` | `daodan/core/engine_pass.py` | one build of a language gave no index (`state`) | |
+| `build_not_indexed` | `daodan/core/engine_pass.py`, `daodan/core/analyzer_strategy.py`, `daodan/core/indexers/go.py` | one build of a language gave no index (`state`), or one that did not end, did not come back whole or cannot be read, while another did | |
+| `time_limit_reached` | `daodan/core/container.py` | a container of the analyzer was cut off at its time limit, or not started because the analyzer's [time](../architecture/steps/05-link-calls.md#time-and-phases) was spent. What had ended before it is kept | `<log>` says what was under way. A new analysis tries again |
 | `scip_records_withheld` | `daodan/core/container.py` | [Protected SCIP records](../adr/2027-01-01-keep-only-complete-safe-scip-records.md) were omitted | Treat coverage as partial |
 | `build_edited` | `daodan/core/indexers/jvm.py`, `daodan/core/indexers/typescript.py` | the index ran on a build changed from the one declared | |
 | `build_input_missing` | `daodan/core/indexers/jvm.py` | the build stopped without a file kept out of the repository | |
 | `jdk_unsupported` | `daodan/core/indexers/java.py` | the build states a Java older than the indexer's compiler plugin runs on | |
 | `implementations_both_ways` | `daodan/core/indexers/java.py` | implementations are read both ways, so a call may also name parent and sibling methods | |
-| `build_failed`, `analysis_failed` | `daodan/core/indexers/kotlin.py` | a Kotlin build or analysis step exited with an error | |
+| `build_failed` | `daodan/core/indexers/` (`clang.py`, `jvm.py`, `kotlin.py`) | a build step exited with an error, or the second run on another JDK gave nothing and the first run's index is kept | |
+| `analysis_failed` | `daodan/core/indexers/` (`clang.py`, `components.py`, `css.py`, `java.py`, `kotlin.py`) | a program that adds to the index ended with an error, did not end, or left no whole answer. `detail` names it and its cause | |
 | `workspace_failure` | `daodan/core/indexers/csharp.py` | the C# workspace reported a failure for a project | |
-| `restore_failed`, `python_unavailable`, `checker_not_run`, `manifest_unread` | `daodan/core/indexers/python.py` | a package was not installed, the stated Python is not available, Pyright's pass failed, or a manifest is not read for the environment | |
+| `restore_failed`, `python_unavailable`, `manifest_unread` | `daodan/core/indexers/python.py` | a package was not installed, the stated Python is not available, or a manifest is not read for the environment | |
+| `checker_not_run` | `daodan/core/indexers/runtime.py`, for Pyright and for TypeScript's checker | the pass that gives the cause of an unnamed member did not end well. The index stands | |
 | `build_script_failed`, `build_scripts_not_run`, `proc_macro_not_built`, `proc_macros_not_expanded` | `daodan/core/indexers/rust.py` | a build script or procedural macro did not build or run | |
-| `alias_ambiguous`, `config_not_generated` | `daodan/core/indexers/typescript.py` | a path alias has several targets, or a `tsconfig` extends a file the preparation did not write | |
+| `alias_ambiguous`, `config_not_generated`, `manifest_unreadable` | `daodan/core/indexers/typescript.py` | a path alias has several targets, a `tsconfig` extends a file nothing wrote, or TypeScript finds an error in a `tsconfig`. `detail` has its words | |
 | `component_import_unresolved` | `daodan/core/indexers/components.py` | imports of a `.vue` component that TypeScript resolves to nothing | |
 
 **Example.** The repository holds two Java programs, and one of them does not compile. `build_not_indexed` names it:
 of its calls the map has only the simplest, which need no compiler, and the other program is mapped as usual. Fix that
 build, then analyse again. If neither compiled, the gap would be [`no-graph`](#assemble_graph).
+
+**Example.** The shop has three makefiles: cart, till and stock. cart is indexed, then till's build takes the rest of
+the time. `time_limit_reached` says which container was cut. The map keeps cart's calls, C is `partial`, and
+`build_not_indexed` says that till was not finished and stock not reached.
+
+**Example.** The shop has `shop.css` and `cart.scss`, and the Sass engine gives no answer. The map keeps the links of
+`shop.css`, and `analysis_failed` names `css_sass.js` and why. A missing brace in `shop.css` is no such gap: the parser
+did answer, and the file is listed with its error.
 
 The states `not-cmake` and `no-database` of `daodan/core/indexers/clang.py` are the `kind` of a build that is not
 indexed; they reach the person as `build_not_indexed`.
