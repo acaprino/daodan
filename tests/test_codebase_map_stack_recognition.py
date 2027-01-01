@@ -962,7 +962,7 @@ name = "api"
 version = "1"
 source = { registry = "https://pypi.org/simple" }
 [package.optional-dependencies]
-export = [{ name = "writer" }]
+export = [{ name = "writer", marker = "sys_platform == 'linux'" }]
 [[package]]
 name = "writer"
 version = "1"
@@ -995,7 +995,8 @@ source = { registry = "https://pypi.org/simple" }
         assert any(lock["path"] == "app/pnpm-lock.yaml" for lock in source["nodeLocks"])
         [uv] = [lock for lock in source["lockfiles"] if lock["path"] == "api/uv.lock"]
         assert uv["extraComplete"] == [True] and uv["roots"] == [[0, "prod"], [2, "prod"]]
-        assert uv["edges"] == [[2, 1]]
+        assert uv["markers"] == ["sys_platform == 'linux'"]
+        assert uv["conditional"] == [[2, 1, 0]]
         [yarn] = [lock for lock in source["nodeLocks"] if lock["path"] == "shop/yarn.lock"]
         assert yarn["roots"] == [{"from": ".", "group": "devDependencies", "name": "runner", "to": "runner@1.0.0"}]
         assert yarn["edges"] == [{"from": "runner@1.0.0", "group": "dependencies", "name": "helper", "to": "helper@2.0.0"}]

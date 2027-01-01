@@ -12,6 +12,7 @@ from itertools import takewhile
 from pathlib import PurePosixPath
 from string import ascii_letters, ascii_lowercase, digits
 
+from packaging.markers import Environment, Marker, UndefinedEnvironmentName
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
 from semver import Version as SemVer
@@ -21,6 +22,22 @@ from daodan.core import ecosystems
 NODE_TOOLS = {"node", "deno", "bun", "pnpm", "npm"}
 SEMVER_TOOLS = NODE_TOOLS | {"go", "dotnet"}
 MAX_LENGTH = 512
+
+
+def python_environment(record) -> dict:
+    """Only PEP 508 interpreter facts. In particular, never infer an extras or dependency group selection."""
+    if not isinstance(record, dict):
+        return {}
+    return {key: value for key, value in record.items() if key in Environment.__annotations__
+            and isinstance(value, str) and value and len(value) <= MAX_LENGTH and value.isprintable()}
+
+
+def python_marker(expression: str, target: dict) -> bool | None:
+    """PEP 508 for this interpreter only. evaluate() fills missing keys from Daodan's own host."""
+    try:
+        return Marker(expression).evaluate_prepared(target)
+    except (ValueError, UndefinedEnvironmentName, RecursionError, OverflowError, TypeError):
+        return None
 
 
 def _text(value):

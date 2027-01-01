@@ -632,6 +632,9 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
     installed = {run["prefix"] or ".": run["packages"] for run in runs if run.get("packages")}
     if installed:
         outcome["indexer"]["installed_packages"] = installed
+    targets = {lock: target for run in runs for lock, target in run.pop("uv_targets", {}).items()}
+    if targets:
+        outcome["indexer"]["uv_targets"] = targets
     return {**outcome, "configs": [unit["root"] for unit in units],
             **({"gaps": gaps} if gaps else {})}
 
@@ -870,9 +873,17 @@ def _boxed(
                       f"container reads it on {ran}",
         })
     done = result["state"] == "done" and result.get("exit_code") == 0 and output.is_file()
+    # One run can fold several units into the same environment. Never apply
+    # the interpreter to a sibling lock or a fallback for an unavailable Python.
+    targets = {}
+    if (done and ran and environment is None and not meta.get("python_unavailable") and admitted is not False
+            and (target := versions.python_environment(meta.get("marker_environment")))
+            and target.get("python_full_version") == ran):
+        targets = {rel: target for rel in read_manifests["manifests"] if Path(rel).name == "uv.lock"}
     combined_tail = "\n".join(part for part in (result.get("cause"), prep_text[-1200:] if not done else "", text[-2500:]) if part)
     run = {
         "prefix": prefix,
+        **({"uv_targets": targets} if targets else {}),
         "command": command[:2] + ["BOX", *command[3:]],
         "returncode": result.get("exit_code"),
         "seconds": round(sum(r.get("duration_seconds", 0) for r in rows), 1) if rows else 0,

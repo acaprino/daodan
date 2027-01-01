@@ -981,13 +981,45 @@ source = { registry = "https://pypi.org/simple" }
   expect(lock.roots).toStrictEqual([
     [0, 'dev'],
     [0, 'prod'],
-    [2, 'conditional:prod'],
     [3, 'dev'],
   ]);
   expect(lock.extraComplete).toStrictEqual([true, false]);
   expect(lock.edges).toStrictEqual([[3, 1]]);
-  expect(lock.conditional).toStrictEqual([[3, 2]]);
+  expect(lock.markers).toStrictEqual(["sys_platform == 'win32'"]);
+  expect(lock.conditional).toStrictEqual([
+    ['prod', 2, 0],
+    [3, 2, 0],
+  ]);
   expect(lock.partial).toBeUndefined();
+});
+
+test('uv keeps distinct conditions on a group and its extra without exposing addresses', async () => {
+  const uv = `version = 1
+[[package]]
+name = "shop"
+source = { virtual = "." }
+[package.dev-dependencies]
+test = [{ name = "api", extra = ["trace"], marker = "python_full_version >= '3.12'" }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+trace = [{ name = "log", marker = "sys_platform == 'https://reader:canary@example.org'" }]
+[[package]]
+name = "log"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+`;
+  const [lock] = await read(fixture({ 'uv.lock': uv }));
+
+  expect(lock.markers).toStrictEqual(["python_full_version >= '3.12'", '']);
+  expect(lock.conditional).toStrictEqual([
+    ['dev', 0, 0],
+    ['dev', 2, 0],
+    [2, 1, 1],
+  ]);
+  expect(JSON.stringify(lock)).not.toContain('canary');
 });
 
 test('a dependency between local members leaves the external graph complete', async () => {

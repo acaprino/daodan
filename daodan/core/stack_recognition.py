@@ -268,8 +268,16 @@ def _lockfile(item: object, files: set[str]) -> dict | None:
         if len(packages) != len(rows) or not mercury.valid_graph(item, ecosystem):
             return None  # An index into the unfiltered package list cannot be applied after dropping a row.
         found.update({key: item[key] for key in mercury.GRAPH_FIELDS if item.get(key)})
-        if mercury.incomplete_extra(item):
-            found["partial"] = True
+        if "markers" in found:
+            # Retain the index of a malformed condition without publishing its contents.
+            markers = []
+            for text in found["markers"]:
+                try:
+                    Marker(text)
+                except (InvalidMarker, RecursionError, ValueError, OverflowError):
+                    text = ""
+                markers.append(text)
+            found["markers"] = markers
     return {"path": path, **({"ecosystem": ecosystem, **found} if found else {}), **({"ignored": ignored} if ignored else {})}
 
 
@@ -311,7 +319,7 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             malformed += 1
         elif not service_registry._is_excluded(lock["path"], excluded):
             malformed += len(item["packages"]) - len(lock.get("packages", ()))
-            if lock.get("partial"):
+            if lock.get("partial") or mercury.incomplete_extra(lock):
                 gaps.append({"kind": "model_partial", "source": "stack-analyser", "path": lock["path"],
                              "detail": "Some lockfile dependencies could not be linked to an exact release."})
             if item.get("reason"):

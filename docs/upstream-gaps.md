@@ -363,7 +363,7 @@ IDs, credential types, advisory sources, licences or coverage mappings changed.
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
 the dependency check compares it with the advisories of PyPI. The map still says that nothing was installed.
 
-**Read the releases of a lockfile · 31 December 2026 · Mercury `1.27.6-daodan.40`, Node `22.23.4`, OSV-SCALIBR
+**Read the releases of a lockfile · 1 January 2027 · Mercury `1.27.6-daodan.41`, Node `22.23.4`, OSV-SCALIBR
 [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
 gives the name and the version of each package, the groups that the file writes, and where the package comes from.
 [Mercury's own readers](#mercury) come first: npm 2 and 3, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
@@ -376,7 +376,7 @@ a project's file is **unverified**, and so is a format version that the table do
 | `pnpm-lock.yaml` | 5.0–5.4, 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.0 directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
 | `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
 | `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
-| `uv.lock` | 1 | `prod`, `dev` | Explicit extras on unmarked paths, including workspace and nested requests. Ambiguous forks, marker evaluation and extras selected only at invocation remain unverified |
+| `uv.lock` | 1 | `prod`, `dev` | Dependency markers for the recorded Python index target, including explicit extras. Ambiguous forks, separate deployment and test targets, and extras selected only at invocation remain unverified |
 | `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
 | `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | The packages of the project's own categories are neither listed nor counted. Of a package of a repository or a folder only the origin is kept. An address that the file writes with a variable, such as `$PIP_INDEX_URL`, has the origin `file:` too |
@@ -431,6 +431,20 @@ members, version forks, markers and an advisory. Run `python -B -m pytest -q tes
 with the [packaged CLI](https://github.com/acaprino/daodan/actions/runs/53045351875) in `DAODAN_STACK_ANALYSER`.
 The change preserves the existing PyPI identifiers, registry origins and advisory feed. No uv command ran.
 Roll back the graph reader, Python bridge, archive, pins and generated data together.
+
+**uv dependency markers · 1 January 2027 · Daodan `e98fdacc3`, Mercury `1.27.6-daodan.41`, Node `22.23.4`.**
+The [reader](../mercury/scalibr/graph.go) retains the dependency marker from the same uv format as above.
+The [indexer](../daodan/core/indexers/python_prep.py) asks the selected interpreter in isolation for
+its environment. [PyPA packaging 26.4](https://packaging.pypa.io/en/stable/markers.html) supplies
+`prepare_environment` and `Marker.evaluate_prepared` (BSD-2-Clause or Apache-2.0). Both are required.
+Missing fields, invalid expressions and withheld markers remain uncertain. With no recorded target the
+ordinary groups span all platforms. PyPI identity, origin, version comparison and advisory feeds stay unchanged.
+
+Use the [packaged CLI](https://github.com/acaprino/daodan/actions/runs/53049970925) in `DAODAN_STACK_ANALYSER`
+and run `python -B -m pytest -q tests/test_mercury.py tests/test_codebase_map_indexers_ts_py.py tests/test_security.py -k "uv or inactive_python or bound_index"`.
+The written cases cover Linux, Windows, version forks, nested conditions and missing targets.
+The container results are simulated. The producing uv binary, real Kiri and separate test and production
+interpreters are unverified. Roll back the reader, archive, generated data, index adapter and consumer together.
 
 **Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
 compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says

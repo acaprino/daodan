@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.analysis_services import Gap
 
-VERSION = "1.27.6-daodan.40"
+VERSION = "1.27.6-daodan.41"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"
-SHA256 = "2377f6c4d054c91da106408d30fc61db2ee96f1357b072850ce37454f9c51c5c"  # of the `.tgz` above
+SHA256 = "79af64d94532e217bd09110e1ede6590e4ff63d537960c091f72c1c6a3fd1ad9"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -222,7 +222,7 @@ def _check_size(answer: dict) -> None:
             continue  # stack_recognition reports malformed evidence
         for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "lockfiles", "childs",
                       "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry",
-                      "extraComplete", "conditional"):
+                      "extraComplete", "conditional", "markers"):
             items = component.get(field)
             if isinstance(items, list):
                 count += len(items)

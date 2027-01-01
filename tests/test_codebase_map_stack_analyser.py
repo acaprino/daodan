@@ -224,7 +224,7 @@ def test_the_releases_of_the_lockfiles_have_the_same_budget_of_their_own(monkeyp
         stack_analyser._check_size({"lockfiles": [{"packages": []}] * 5})
     with pytest.raises(container.Gap, match="exceeds 5 items"):
         stack_analyser._check_size({"lockfiles": [{**lock, "roots": [[0, "dev"]], "edges": [[0, 1]] * 3}]})
-    for field, value in (("conditional", [0, 1]), ("extraComplete", True)):
+    for field, value in (("conditional", [0, 1, 0]), ("extraComplete", True), ("markers", "")):
         with pytest.raises(container.Gap, match="exceeds 5 items"):
             stack_analyser._check_size({"lockfiles": [{**lock, field: [value] * 4}]})
 

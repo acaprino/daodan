@@ -134,6 +134,9 @@ The groups say who needs a package: `prod`, `dev`, `optional`, or the name the f
 edges and roots for [Step 4](04-find-modules.md) to trace Yarn, Bun, uv, Cargo and Bundler groups.
 Yarn and Bun use Node keys. For the other three, edges are pairs of indices into the same file's sorted
 `packages`. A root pairs an index with a uv group, a local Cargo package or a direct Bundler gem.
+For uv, extra vertices follow the releases. A `conditional` link gives its source (a root group or a
+vertex), destination and index in the file's `markers` table. An empty marker stands for an unreadable
+condition. Step 4 keeps the graph of conditional locks for the [target check](../services/security.md).
 An unresolved link makes the graph partial. npm 7 and later get their groups from Step 4's
 [npm reader](../../../daodan/core/premap/npm_lock.py). The [table of the readers](../../upstream-gaps.md#lockfile-readers)
 has the formats, the groups and the limits of each one.

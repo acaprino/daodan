@@ -1,6 +1,6 @@
 {
-  "mercury": "1.27.6-daodan.40",
-  "sha256": "2377f6c4d054c91da106408d30fc61db2ee96f1357b072850ce37454f9c51c5c",
+  "mercury": "1.27.6-daodan.41",
+  "sha256": "79af64d94532e217bd09110e1ede6590e4ff63d537960c091f72c1c6a3fd1ad9",
   "osv": "2.8.1",
   "cases": [
     {

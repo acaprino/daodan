@@ -148,6 +148,9 @@ What each adapter adds:
 - **Python**: a wheel-only virtualenv built in the container with pinned `uv` (`--only-binary :all:`, `.pth` import
   lines and `sitecustomize` removed), then `scip-python`. Without a lock, Poetry Core converts registry
   constraints to PEP 508. Local, VCS and custom-source dependencies stay out of public registry requests.
+  For each `uv.lock` among its inputs, a successful run records the selected interpreter's PEP 508
+  environment in `uv_targets`. The [dependency check](../services/security.md) uses it only with the
+  same snapshot and index. A fallback interpreter or a missing probe leaves the universal view in place.
   Pyright checks up to 16 member positions in flight, matching responses by request ID. A batch that
   exceeds 120 seconds stops the checker. The stage retains usable SCIP edges, marks `checker_not_run`
   and retries on the next pass. Diagnostics explain `Any` and
