@@ -38,7 +38,7 @@ let text = fs.readFileSync(process.argv[2], 'utf8');
 for (const [before, after] of CHANGES) {
   const parts = text.split(before);
   if (parts.length !== 2) {
-    console.error(`DAODAN scip-python stays as published: ${parts.length - 1} places hold what python_protocols.js changes`);
+    console.error(`DAODAN scip-python stays as published: ${parts.length - 1} places of it hold this text: ${before}`);
     process.exit(1);
   }
   text = parts.join(after);

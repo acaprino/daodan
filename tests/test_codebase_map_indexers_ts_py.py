@@ -1320,6 +1320,26 @@ def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
     assert built["python"]["edges"]
 
 
+def test_python_container_smoke_ends_on_generic_classes_that_ask_of_each_other_in_kiri(tmp_path):
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): the numpy whose types the published scip-python never
+    ends and the scipy it overflows on (`python_protocols.js`). Each package's function is named, and nothing is
+    missing: the second run, without the packages' stubs, was not needed."""
+    if not os.environ.get("DAODAN_INDEXER_SMOKE"):
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
+    project = _written(tmp_path / "shop", {
+        "requirements.txt": "numpy==2.6.0\nscipy==1.18.1\n",
+        "prices.py": "import numpy as np\nfrom scipy.signal import get_window\n\n"
+                     "print(np.mean(np.array([1.0, 2.0])), get_window(\"hann\", 8))\n"})
+    result = python.index(project, tmp_path / "work", units=[{"root": "", "manifests": ["requirements.txt"]}])
+    assert "state" not in result and not result.get("gaps"), result
+    print("seconds:", result["runs"][0].get("seconds"))
+    index = code_graph.Index(project)
+    index.load(Path(result["indexes"][0][0]))
+    named = {column: [item.key for item in index.at[("prices.py", 4, column)]] for column in (9, 17, 37)}
+    print("named:", named)
+    assert all(named.values()) and "numpy" in str(named[9]) and "scipy" in str(named[37]), named
+
+
 def test_typescript_container_smoke_reads_what_it_can_of_a_configuration_in_kiri(tmp_path):
     """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): a base no step writes and an option the indexer's
     TypeScript does not know leave the files, the other options and the alias of the base that is there."""
