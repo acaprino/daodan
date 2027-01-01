@@ -564,8 +564,8 @@ def test_the_type_packages_follow_the_restore_and_the_prepare_run_lists_those_ad
 
 
 def test_a_tsconfig_extending_a_file_no_install_step_generates_is_a_gap_that_names_the_cause(sandbox):
-    """js-sveltekit: the root tsconfig extends `.svelte-kit/tsconfig.json`, which `svelte-kit sync` writes; no
-    lifecycle script of the project runs it (it is only in `check`), so TypeScript cannot read the configuration."""
+    """js-sveltekit: the root tsconfig extends `.svelte-kit/tsconfig.json`, which `svelte-kit sync` writes; where the
+    preparation's run of that command did not write it, TypeScript cannot read the configuration."""
     project = sandbox["root"] / "project" / "sveltekit"
     shutil.copytree(SVELTEKIT, project, ignore=shutil.ignore_patterns("expected.json"))
     units = json.loads((SVELTEKIT / "expected.json").read_text(encoding="utf-8"))["units"]
@@ -575,8 +575,8 @@ def test_a_tsconfig_extending_a_file_no_install_step_generates_is_a_gap_that_nam
     assert result["state"] == "failed" and "error TS5083" in result["reason"]
     assert result["gaps"] == [{
         "kind": "config_not_generated", "path": "tsconfig.json", "file": ".svelte-kit/tsconfig.json",
-        "detail": "tsconfig.json extends .svelte-kit/tsconfig.json, a file the framework generates (`svelte-kit "
-                  "sync`), which no install step of the project runs (no `prepare` script; it is only in `check`)"}]
+        "detail": "tsconfig.json extends .svelte-kit/tsconfig.json, which `svelte-kit sync` did not write in the "
+                  "preparation"}]
     # Without a generator Daodan knows, the gap still names the file no install step wrote.
     (project / "tsconfig.json").write_text('{"extends": "./gen/base.json"}', encoding="utf-8")
     _contained(sandbox, execute=said.replace(".svelte-kit/tsconfig", "gen/base"), codes=(0, 1))
@@ -595,14 +595,14 @@ def test_a_configuration_read_in_part_gives_an_index_that_says_what_it_lacks(san
         "tsconfig.json": {"extends": ["./gen/base.json", "@acme/tsconfig/base.json"]}})
     said = ("error TS5083: Cannot read file '/work/gen/base.json'.\n"
             "tsconfig.project.json(1,31): error TS6053: File '@acme/tsconfig/base.json' not found.\n"
-            "node_modules/@acme/ui/tsconfig.json(3,5): error TS5023: Unknown compiler option 'anOptionOfTomorrow'.\n"
+            "src/(shop)/tsconfig.json(3,5): error TS5023: Unknown compiler option 'anOptionOfTomorrow'.\n"
             "error TS5083: Cannot read file '/work/node_modules/@acme/ui/gone.json'.\n")
     _contained(sandbox, index=FIXTURES / "ts/index.scip", execute=said)
     result = typescript.index(project, sandbox["root"] / "work", roots={""})
     assert "state" not in result and len(result["indexes"]) == 1
     assert [(gap["kind"], gap["path"]) for gap in result["gaps"]] == [
         ("config_not_generated", "tsconfig.json"), ("manifest_unreadable", "tsconfig.json"),
-        ("manifest_unreadable", "node_modules/@acme/ui/tsconfig.json"), ("manifest_unreadable", "tsconfig.json")]
+        ("manifest_unreadable", "src/(shop)/tsconfig.json"), ("manifest_unreadable", "tsconfig.json")]
     assert "error TS6053: File '@acme/tsconfig/base.json' not found" in result["gaps"][1]["detail"]
     assert "node_modules/@acme/ui/gone.json" in result["gaps"][3]["detail"]
     assert {gap["kind"] for gap in result["gaps"]} <= set(engine_pass.INCOMPLETE_GAP_KINDS)

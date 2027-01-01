@@ -307,6 +307,9 @@ def test_the_components_are_turned_into_typescript_in_the_run_and_their_index_gi
     # The generated files come before the indexer, in the copy, with no network, once the tsconfig is in place.
     generate = execute.index(components.generate(typescript.WORK, INDEXER))
     assert execute.index(f"cp {typescript.CONFIG} tsconfig.json") < generate < execute.index('scip-typescript)" index')
+    # Vue's tool reads its own options (`vueCompilerOptions`) through the bases, which a configuration read in part no
+    # longer names.
+    assert generate < execute.index(typescript.CONFIGURE)
     assert json.loads(Path(seen["inputs"][components.LIST]).read_text(encoding="utf-8")) == LISTED
     assert seen["inputs"][components.SCRIPT].name == "components.cjs"
     config = json.loads(Path(seen["inputs"][typescript.CONFIG]).read_text(encoding="utf-8"))
@@ -363,7 +366,7 @@ def test_sveltekit_writes_its_tsconfig_in_the_preparation_with_the_projects_kit(
     prepare = seen["prepare"][2]
     sync = typescript.generator(".", typescript.GENERATORS[".svelte-kit"])
     assert prepare.index(" latest npm") < prepare.index(preparation.RESTORES["npm"]["line"]) < prepare.index(sync)
-    assert "npx --no -- svelte-kit sync" in sync and "npx --no -- svelte-kit --version" in sync  # the project's kit
+    assert "npx --no -- svelte-kit sync" in sync and "@sveltejs/kit/package.json" in sync  # the project's kit
     assert result["indexer"]["generated"] == [{"command": "svelte-kit sync", "path": ".", "version": "2.8.0"}]
     assert not [gap for gap in result.get("gaps", ()) if gap["kind"] == "config_not_generated"]
     # One that fails is the generation's gap, and the configuration it did not write is said with it.
@@ -378,9 +381,9 @@ def test_sveltekit_writes_its_tsconfig_in_the_preparation_with_the_projects_kit(
 
 
 def test_nuxt_writes_its_tsconfig_in_the_preparation_with_the_projects_nuxt(tmp_path, monkeypatch):
-    """nuxt.com/docs/api/commands/prepare: `nuxt prepare` creates `.nuxt`, its tsconfig.json and types. Nuxt's template
-    runs it as `postinstall`, and a project may run it in no script (case 13 of evidence30), so the preparation runs
-    it after the restore. A tsconfig that extends another folder's file has no command."""
+    """nuxt.com/docs/api/commands/prepare: `nuxt prepare` creates `.nuxt`, its tsconfig.json and types. Nuxt's own
+    template runs it as `postinstall`, and a project may run it in no script (case 13 of evidence30), so the
+    preparation runs it after the restore. A tsconfig that extends another folder's file has no command."""
     project = tmp_path / "project"
     for rel, text in {"package.json": '{"name": "shop", "dependencies": {"nuxt": "3.0.0"}}',
                       "src/a.ts": "export {};\n", "tsconfig.json": '{"extends": "./.nuxt/tsconfig.json"}',
