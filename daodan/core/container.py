@@ -149,6 +149,7 @@ eval "${{_script%.}}"
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
 OUTPUT_COPY_TIMEOUT = 300  # wall-clock seconds for one declared output, including the end of the stream
 LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole
+WITHHELD = "output withheld"  # what stands for a text that could not be checked (`output_withheld` says why)
 LOG_CUT = b"\n[daodan] the log is cut here: the container printed more than Daodan keeps of one phase\n"
 BUILD_LOG_CAP = 2**21
 BUILD_LOG_TAIL = 2**16
@@ -209,6 +210,47 @@ RESOLVERS: dict[str, str] = {}
 _RESOLVERS_LOCK = threading.Lock()
 RESOLV_CONF = "resolv.conf"
 PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
+STAGE_TIME = contextvars.ContextVar("stage_time", default=None)  # the `StageTime` of the analyzer at work
+
+
+class StageTime:
+    """How long one analyzer may work in its containers, shared by all the phases of all its runs, and what each
+    phase took (`phases`). Without it the limits of the phases add up with the units, the folders and a repeated run.
+    The seconds a connection waits for the person are never the analyzer's (`attached`). What Daodan does outside a
+    container (reading the index, the graph) is not in it: `engine_pass` measures that beside these phases.
+
+    **Example.** The shop has two Python services. The first asks for a package from a host that never answers: its
+    install is cut, its files are indexed with what was installed, and the second service keeps its own half of the
+    time. The map says which install was cut."""
+
+    KEPT = 500  # phases a report names
+
+    def __init__(self, seconds: float):
+        self.seconds = self.left = float(seconds)
+        self.others = self.kept = self.waited = 0.0
+        self.phases: list[dict] = []
+
+    def unit(self, remaining: int) -> None:
+        """The first of `remaining` units starts: an equal part of the time left is its own, the rest stays theirs."""
+        self.others, self.kept = self.left * (remaining - 1) / remaining, 0.0
+
+    def keep(self, seconds: float) -> None:
+        """A preparation starts: what its execution may take (`seconds`) stays out of its reach, up to half of the
+        unit's time. 0 once the execution starts."""
+        self.kept = min(seconds, max(self.left - self.others, 0.0) / 2)
+
+    def allow(self, seconds: float) -> float:
+        return min(seconds, self.left - self.others - self.kept)
+
+    def add(self, phase: str, seconds: float, outcome: str, exit_code: int | None = None, waited: float = 0.0) -> None:
+        """A phase ended: its time leaves the analyzer's, and a line of the engine log, which outlives a stage ended
+        from outside, says it."""
+        self.left -= seconds - waited
+        row = {"phase": phase, "seconds": round(seconds, 1), "outcome": outcome,
+               **({"exit_code": exit_code} if exit_code else {}), **({"waited": round(waited, 1)} if waited else {})}
+        if len(self.phases) < self.KEPT:
+            self.phases.append(row)
+        print(f"engine stage: {phase} {outcome} after {seconds:.1f} s", flush=True)
 
 
 def phase_listener():
@@ -1611,7 +1653,7 @@ def mask_row(row: dict, hide: Callable[[str], str] | None, gaps: list[dict] | No
     if keys:
         safe = _checked_output([row[k] for k in keys], hide, gaps)
         for index, key in enumerate(keys):
-            row[key] = safe[index] if safe is not None else ([] if key == "command" else "output withheld")
+            row[key] = safe[index] if safe is not None else ([] if key == "command" else WITHHELD)
     return row
 
 
@@ -1855,7 +1897,7 @@ def _log_text(data: bytes, gaps: list[dict] | None) -> str:
     if gaps is not None and data.endswith(LOG_CUT):
         # A partial password at the cut cannot match its reference.
         gaps.append({"kind": "output_withheld", "detail": "The private log exceeded the capture limit."})
-        return "output withheld"
+        return WITHHELD
     return data.decode("utf-8", "replace")
 
 
@@ -1915,6 +1957,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         from daodan.core import preparation
         pin = preparation.parallelism(**limits["workers"])
         command = ["sh", "-c", pin + '\nexec "$@"', "daodan-workers", *command]
+    clock = STAGE_TIME.get()
+    timeout = clock.allow(timeout) if clock else timeout
     box = box or f"daodan-{uuid.uuid4().hex[:12]}"
     args = ["create", "--name", box, *flags, "--network", network, "--memory", str(limits["memory"]),
             "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
@@ -1935,6 +1979,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
+    waited, cut = clock.waited if clock else 0.0, bool(clock and timeout <= 0)
     report, read_status, status_phases = PHASE_REPORT.get() or (None, None, ("execute",))
     active = RUN_OUTPUT.get()
     private = bool(active and active.private)  # its chunks wait for the check; any other run's go as they come
@@ -1943,6 +1988,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     try:
         # An exchange is a private driver's; a run with no check of its output (`RUN_OUTPUT`) says nothing of it.
         hold_phase(box, name, private or active is None or exchange is not None)
+        if cut:
+            raise RuntimeError(f"{name}: not started, the {clock.seconds:g} s of the analyzer are spent")
         checked(cli(engine, *args, image, *command, **private_input), "create")
         if copy is not None:
             with (copy() if callable(copy) else copy.open("rb")) as handle:
@@ -1962,6 +2009,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
                     cli(engine, "kill", box, timeout=10)
                 row["exit_code"], row["outcome"] = None, "timeout"
+                if clock:  # in an observation the run's own limit says it (`tests_timeout`)
+                    cut, row["cause"] = True, f"{name}: cut off at its time limit ({timeout:.0f} s)"
         if row.get("outcome") in ("exited", "timeout") and _memory_kill(engine, box):
             row["cause"] = (f"{name}: the kernel killed a process at the container's memory limit "
                             f"({limits['memory'] / 2**30:g} GiB)")
@@ -1980,11 +2029,19 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
             else:
                 row["commit_failed"] = (done.stderr or done.stdout or b"").decode("utf-8", "replace").strip()
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
-        row["outcome"], row["cause"] = "failed", str(error)
+        # A copy of the outputs that failed adds its cause to that of a container already cut or killed.
+        row["outcome"], row["cause"] = "failed", "; ".join(filter(None, (row.get("cause"), str(error))))
     finally:
         if _removed(engine, "container", box):
             forget_container(box)
         row["duration_seconds"] = round(time.monotonic() - started, 3)
+        if clock:
+            clock.add(name, row["duration_seconds"], row.get("outcome", "interrupted"), row.get("exit_code"),
+                      clock.waited - waited)
+    if cut and active:
+        # Whatever the adapter keeps of a phase that was cut, the language is partial (`engine_pass`).
+        active.gaps.append({"kind": "time_limit_reached", "path": f"{log or name}.log", "detail": row["cause"],
+                            "remedy": f"see {log or name}.log for what was under way; a new analysis tries again"})
     if active:
         if row.get("log") and pending.is_file():
             row["log_text"] = tool_progress.unmarked(
@@ -2066,7 +2123,10 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
                 return process.wait(timeout=min(egress.POLL, max(timeout - spent, 0.01)))
             except subprocess.TimeoutExpired:
                 now = time.monotonic()
-                spent, last = spent + (0.0 if paused and paused() else now - last), now
+                waiting = bool(paused and paused())
+                if waiting and (clock := STAGE_TIME.get()):
+                    clock.waited += now - last
+                spent, last = spent + (0.0 if waiting else now - last), now
                 if spent >= timeout:
                     raise subprocess.TimeoutExpired(argv, timeout) from None
     finally:
@@ -2428,6 +2488,13 @@ class Said(NamedTuple):
     services: list
     ci_steps: list
     asked: list
+
+    def unapproved(self, gaps: Collection[dict]) -> list[dict]:
+        """The `approval_required` gap of the hosts asked, where `gaps` hold none: `run_in_container` gives it to a run
+        that failed, and a run that went on past a refusal is one too, so its result is not complete."""
+        if not self.asked or any(gap.get("kind") == "approval_required" for gap in gaps):
+            return []
+        return egress.approval_gap(list({(row["host"], row["port"]): row for row in self.asked}.values()), "ran")
 
 
 @contextlib.contextmanager
@@ -3118,7 +3185,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
              replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
              in_pod: bool = False, exchange: Interaction | None = None, shown_ports: Collection[int] = (),
-             unanswered: Callable[[], Collection[str]] | None = None) -> dict:
+             unanswered: Callable[[], Collection[str]] | None = None, despite_cut: bool = False) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -3174,6 +3241,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     visit of a process app needs its app served once more (`DAODAN_SERVE`); `paused` says while a person's answer
     holds the run. `in_pod`: the execution runs in a pod even with no service, so that hook has one to join. When
     the pod did not start, the hook gets only `{out_dir, cause}`.
+    `despite_cut`, for an indexer that reads the sources whatever was installed: a preparation cut at its time limit
+    within an analyzer's `StageTime` does not stop the run, `command` works over what the volumes hold and the result
+    keeps the gap of the phase (`time_limit_reached`). A preparation that fails stops it as ever.
     `shown_ports` are the ports of the plan the person approved (`masker`). `unanswered`, called once the execution
     and `after_execute` ended, names the services that started and did not answer: the result's `service_logs` holds the end of what each
     printed and `service_names` the names in it (`log_end`). What the others printed is not read, as it can hold what their visitors sent.
@@ -3394,6 +3464,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 keep_root = True
                 steps = [{"run": ":", **item} if item.get("packages") else item for item in steps]
             if prepare:
+                if clock := STAGE_TIME.get():
+                    clock.keep(timeout)
                 names = [f"daodan-work-{token}", f"daodan-state-{token}"]
                 kept_image = f"daodan-prepared-{token}" if keep_root else None
                 # When generation separates setup from CI, both commits need a name until cleanup.
@@ -3507,7 +3579,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                                           cause=f"APT could not install {' '.join(item['packages'])}")
                             refused += item["packages"]
                 tell()
-                if row["outcome"] != "exited" or row["exit_code"] != 0:
+                cut = despite_cut and STAGE_TIME.get() and row["outcome"] == "timeout"
+                if not cut and (row["outcome"] != "exited" or row["exit_code"] != 0):
                     result["cause"] = (f"APT could not install {' '.join(refused)}, and then " if refused else "") + (
                         row.get("cause") or (f"preparation {row['outcome']}" + (
                             f" with code {row['exit_code']}" if row["exit_code"] is not None else "")
@@ -3533,6 +3606,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # Beyond this boundary the command may have performed actions, even
             # when no output came back. A late approval can still retry preparation.
             execution_started = True
+            if clock := STAGE_TIME.get():
+                clock.keep(0)
             passive_turns: list[int] = []
             for checking in ([True, False] if before_start else [False]):
                 folder = out_dir / "checks" if checking else out_dir
@@ -4032,7 +4107,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                 load_err_text += load_tail.decode("utf-8", "replace").strip()
             log_path = out_dir / log_name
             checked_logs = _checked_output([stderr_text, load_err_text], hide, result["gaps"])
-            stderr_text, load_err_text = checked_logs or ("output withheld", "")
+            stderr_text, load_err_text = checked_logs or (WITHHELD, "")
             combined_log = stderr_text + (f"\n[docker load stderr]\n{load_err_text}\n" if load_err_text else "")
             log_path.write_text(combined_log, encoding="utf-8", errors="replace")
             result["log"] = str(log_path)

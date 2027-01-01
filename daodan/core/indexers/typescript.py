@@ -144,22 +144,28 @@ cd {WORK} || exit 70
 {{types}}
 exit 0
 '''
+# Seconds a run may take: its preparation, its execution, and the checker's pass inside that, which comes after the
+# index.
+PREPARING, EXECUTING, CHECK = 3600, 3 * 3600, 900
 # The execution: the generated tsconfig in place of the project's, the Vue components' TypeScript
 # (`{components}`, before CONFIGURE, which keeps only TypeScript's options: Vue's own are read through the bases), the
-# indexer on Daodan's Node, `{heap}` MB.
+# indexer on Daodan's Node, `{heap}` MB. The index gets its name in OUT only once the indexer ended with 0: a run cut
+# after that, in the checker's pass, still gives it, and one cut before gives no half index.
 EXECUTE = f'''set -u
 {PEAK}
-mkdir -p {OUT}
+mkdir -p {OUT} {OUT}.part || exit 70
+[ -e {T}/npm/bin/scip-typescript ] || {{{{ echo 'the preparation ended before scip-typescript was installed' >&2; exit 70; }}}}
 cd {WORK} || exit 70
 if [ -f tsconfig.json ]; then mv tsconfig.json tsconfig.project.json || exit 70; fi
 cp {CONFIG} tsconfig.json || exit 70
 {{components}}
 {T}/node/bin/node {CONFIGURE} {WORK} "$(readlink -f {T}/npm/bin/scip-typescript)"
 NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-typescript)" index\
- --cwd {WORK} --output {OUT}/index.scip --no-progress-bar
+ --cwd {WORK} --output {OUT}.part/index.scip --no-progress-bar
 indexed=$?
+[ "$indexed" -ne 0 ] || mv {OUT}.part/index.scip {OUT}/index.scip || indexed=70
 if [ "$indexed" -eq 0 ]; then
-  NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
+  NODE_OPTIONS=--max-old-space-size={{heap}} timeout -k 30 {CHECK} {T}/node/bin/node {UNBOUND} {WORK}\
  "$(readlink -f {T}/npm/bin/scip-typescript)" > {OUT}/unbound.jsonl || echo "DAODAN_UNBOUND $?"
 fi
 exit "$indexed"
@@ -660,7 +666,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     pin = next((str(t["version"]) for t in stated if versions.tool_request(str(t["version"])) == "pin"), "")
     known = versions.npm_major(pin)
     major = str(known) if known is not None else """$(node -p 'process.versions.node.split(".")[0]')"""
-    types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
+    # Daodan's npm runs on Daodan's Node: on an older one the project states it stops before it installs.
+    types = " ".join([f"PATH={T}/node/bin:$PATH", "python3", TYPES, WORK, major, TYPES_DIR,
+                      *(shlex.quote(root or ".") for root in sorted(roots))])
     if files is None:
         files = sorted(path.relative_to(project_dir).as_posix() for path in _project_files(project_dir)
                        if path.suffix.lower() in READS)
@@ -687,8 +695,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                              components=components.generate(WORK, INDEXER) if parts else "")
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", prepare], outputs=[OUT], scip_output=True, **budget, timeout=3 * 3600,
-        prepare_timeout=3600, engine=engine, **shared,
+        prepare=["bash", "-c", prepare], outputs=[OUT], scip_output=True, **budget, timeout=EXECUTING,
+        prepare_timeout=PREPARING, despite_cut=True, engine=engine, **shared,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                         *(declared or {}).get("hosts", ())])),
         inputs=lambda: {CONFIG: config, TYPES: Path(__file__).with_name("typescript_types.py"),
@@ -716,24 +724,17 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     log = out_dir / "execute.log"
     exec_text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
     gaps += _unread(exec_text, extensions)
-    gaps += [
-        {
-            "kind": "checker_not_run",
-            "path": ".",
-            "detail": f"TypeScript's unbound-member pass ended with code {parts[1]} in the container: a member the index "
-                      "names nothing at keeps no cause",
-        }
-        for line in exec_text.splitlines()
-        if line.startswith("DAODAN_UNBOUND ") and len(parts := line.split()) >= 2 and parts[1].isdigit()
-    ]
     output = work_dir / "scip-typescript-0.scip"
-    if result["state"] == "done" and result.get("exit_code") == 0 and (out_dir / "out/index.scip").is_file():
+    # The index is there only once the indexer ended with 0 (`EXECUTE`): a run cut after that was in the checker's pass.
+    if (out_dir / "out/index.scip").is_file() and (
+            result["state"] == "timeout" or result["state"] == "done" and result.get("exit_code") == 0):
         os.replace(out_dir / "out/index.scip", output)
+        gaps += runtime.checker_gaps("TypeScript's checker", exec_text, result["state"], ".", CHECK)
     if (out_dir / "out/unbound.jsonl").is_file():  # beside its index, where `unanswered` reads it
         os.replace(out_dir / "out/unbound.jsonl", output.with_suffix(".unbound.jsonl"))
     # The Vue components' generated documents become theirs, with the checker's pass beside the index.
     report = components.rewrite(output, out_dir / "out/components.json", project_dir) if parts else {}
-    gaps += components.gaps(report)
+    gaps += components.gaps(report, exec_text)
     if runs and runs[-1]["phase"] == "execute":
         runs[-1].update(index=str(output) if output.is_file() else None,
                         index_bytes=output.stat().st_size if output.is_file() else 0)

@@ -117,9 +117,15 @@ def _overloads(index) -> dict[tuple[str, str], list[str]]:
     return {name: sorted(keys) for name, keys in groups.items() if len(keys) > 1}
 
 
+def _compiled_by(compiled: dict, rel: str) -> str | None:
+    """The compile task of a file. A Kotlin file no dump lists is a task of its own: scip-java indexes the files of
+    its dumps, so its dump did not come back (`finish`), and nothing shows that another file is compiled with it."""
+    return compiled.get(rel) or (rel if rel.endswith(".kt") else None)
+
+
 def _task(index, compiled: dict, key: str) -> str | None:
     places = index.defs.get(key)
-    return compiled.get(places[0][0]) if places else None
+    return _compiled_by(compiled, places[0][0]) if places else None
 
 
 # The nodes an implicit call is written at.
@@ -218,7 +224,7 @@ def refine(index, graph: dict, compiled: dict[str, str], asked: dict | None = No
 
     for edge in graph["edges"]:
         symbol, target = edge["symbol"], edge["to"]
-        site = compiled.get(edge["site"].rsplit(":", 1)[0])
+        site = _compiled_by(compiled, edge["site"].rsplit(":", 1)[0])
         if candidates(symbol) and site and _task(index, compiled, symbol) not in (None, site):
             edge["uncertain"] = {"reason": "overload-across-tasks", "candidates": candidates(target) or [target]}
         elif ("implementation" in edge["chain"] and (candidates(symbol) or candidates(target))
@@ -350,6 +356,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
                                     toolchains=jvm.for_tool(toolchains, tool), hosts=(declared or {}).get("hosts", ()),
                                     checkout=project_dir, inputs=ask_inputs)
         part = finish(work, result, runs, out)
+        for gap in part.get("gaps", ()):  # of this build, where the project has several
+            gap["path"] = root or "."
         said = jvm.edited(runs, root) if part.get("indexes") else []
         return jvm.with_gaps(jvm.with_gaps(part, result), {"gaps": said})
 
@@ -361,33 +369,52 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
                         answers=[[part["answers"], root] for root, part in done if part.get("answers")])
 
 
+# The execution's steps after the index came back, in their order, as a gap names them.
+SESSION = {"configs": "the copy of the build's compile tasks", "ask-compile": "the Kotlin Analysis API's ask-compile",
+           "ask": "the Kotlin Analysis API's ask"}
+
+
 def finish(work_dir: Path, result: dict, runs: list[dict], out: Path) -> dict:
     """The contract from what came back into `out`: the index as scip-java wrote it (`scip-java-0.scip`), its
     forward-only copy (`index-forward.scip`), `kotlin-configs/` and the Analysis API's `kotlin-answers.jsonl`,
-    placed in `work_dir`. A session that failed is a gap: the edges it would settle stay uncertain."""
+    placed in `work_dir`. The index is the preparation's: an execution cut at its time limit leaves it whole
+    (`jvm.came_back`). A session that failed or did not end is a gap, and what its step did not finish is not read:
+    the edges it would settle stay uncertain."""
     from daodan.core.indexers import jvm
     if result["state"] == "gap":
         return jvm.unavailable(result["cause"], result["remedy"])
-    written = jvm.place(out / "index.scip", Path(work_dir) / "scip-java-0.scip")
-    if result["state"] != "done" or written is None:
+    own = jvm.attempt(runs)
+    written = jvm.place(out / "index.scip", Path(work_dir) / "scip-java-0.scip") if jvm.came_back(result, own) else None
+    if written is None:
         return jvm.failed(result, runs)
-    configs = jvm.place(out / "kotlin-configs", Path(work_dir) / "kotlin-configs")
+    ended = {item["step"]: item.get("returncode") for item in own}  # None: begun and cut; absent: never begun
+    # Maven's compile tasks come back with the index, Gradle's by a step that may be cut.
+    configs = jvm.place(out / "kotlin-configs", Path(work_dir) / "kotlin-configs") \
+        if ended.get("configs", 0) == 0 else None
     forward = Path(work_dir) / "index-forward.scip"
-    run = next((run for run in reversed(runs) if run["step"] == "index"), {})
+    run = next((run for run in reversed(own) if run["step"] == "index"), {})
     run.update(prefix="", index=str(forward), index_bytes=written.stat().st_size,
                reverse_relationships_dropped=forward_only(written, forward))
     # An index a failed step left is read, and the failure is said: what it did not compile is not in it.
     gaps = [{"kind": "build_failed", "detail": f"{item['step']} exited with code {item['returncode']}: "
              + " ".join((item.get("stderr_tail") or "").split())[-400:]}
-            for item in runs if item["step"] in ("index", "kotlin", "aggregate") and item.get("returncode")
+            for item in own if item["step"] in ("index", "kotlin", "aggregate") and item.get("returncode")
             and (item["step"] != "index" or item is run)]  # the build as declared: `jvm.edited` says it
-    gaps += [{"kind": "analysis_failed", "detail": f"the Kotlin Analysis API's {item['step']} exited with code "
-              f"{item['returncode']}, the edges across compile tasks stay uncertain: "
-              + " ".join((item.get("stderr_tail") or "").split())[-400:]}
-             for item in runs if item["step"] in ("ask-compile", "ask") and item.get("returncode")]
-    asked = jvm.place(out / "kotlin-answers.jsonl", Path(work_dir) / "kotlin-answers.jsonl")
+    session = [item for item in own if item["step"] in SESSION]
+    lost = [{"kind": "analysis_failed", "detail": f"{SESSION[item['step']]} exited with code "
+             f"{item['returncode']}, the edges across compile tasks stay uncertain: "
+             + " ".join((item.get("stderr_tail") or "").split())[-400:]}
+            for item in session if item.get("returncode")]
+    stopped = jvm.cut(result)
+    if not lost and (None in [item.get("returncode") for item in session] or stopped and "ask" not in ended):
+        lost = [{"kind": "analysis_failed", "detail": "the Kotlin Analysis API's session did not end "
+                 f"({stopped or 'the log does not say how'}; its last step: "
+                 f"{session[-1]['step'] if session else 'none'}), the edges across compile tasks stay uncertain"}]
+    gaps += lost
+    asked = jvm.place(out / "kotlin-answers.jsonl", Path(work_dir) / "kotlin-answers.jsonl") \
+        if ended.get("ask") == 0 else None
     return {"indexes": [[str(forward), ""]], "runs": runs,
-            "indexer": code_graph.indexer("scip-java", jvm.VERSION, runs),
+            "indexer": jvm.indexer(runs),
             "configs": str(configs) if configs else None, "written": str(written),
             "answers": str(asked) if asked else None, **({"gaps": gaps} if gaps else {})}
 

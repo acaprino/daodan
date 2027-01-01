@@ -30,6 +30,7 @@ import bisect
 import collections
 import json
 import posixpath
+import re
 from pathlib import Path
 
 from daodan.core import preparation
@@ -71,8 +72,10 @@ def install(components: list[dict]) -> list[str]:
 
 def generate(work: str, indexer: str) -> str:
     """The execution's line writing the generated files and their maps (`components.cjs`) in the copy `work`;
-    `indexer` the folder of scip-typescript's package, whose TypeScript reads when the project has none."""
-    return f"{preparation.T}/node/bin/node {SCRIPT} {LIST} {work} {OURS} {MAPS} {indexer}"
+    `indexer` the folder of scip-typescript's package, whose TypeScript reads when the project has none. A script
+    that ended with an error wrote no report: `DAODAN_COMPONENTS <code>` says it (`gaps`)."""
+    return (f"{preparation.T}/node/bin/node {SCRIPT} {LIST} {work} {OURS} {MAPS} {indexer}"
+            ' || echo "DAODAN_COMPONENTS $?"')
 
 
 def include(components: list[dict]) -> list[str]:
@@ -84,9 +87,15 @@ def include(components: list[dict]) -> list[str]:
     return out
 
 
-def gaps(report: dict) -> list[dict]:
-    """A `component_import_unresolved` gap for the imports of a Vue component the program's TypeScript resolves to
-    nothing, with the files that hold them and the module resolution."""
+def gaps(report: dict, said: str = "") -> list[dict]:
+    """An `analysis_failed` gap where the script ended with an error (`generate`, in `said`): no Vue component is in
+    the index. A `component_import_unresolved` gap for the imports of a Vue component the program's TypeScript
+    resolves to nothing, with the files that hold them and the module resolution."""
+    ended = re.search(r"^DAODAN_COMPONENTS (\d+)", said, re.M)  # a line of a log, which has no grammar
+    if ended:
+        return [{"kind": "analysis_failed", "path": ".",
+                 "detail": f"the components' TypeScript could not be generated (code {ended[1]}): the index holds no "
+                           ".vue file"}]
     found = report.get("unresolved") or {}
     if not found:
         return []

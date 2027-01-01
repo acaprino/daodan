@@ -5,7 +5,10 @@ builds an inert wheel-only virtualenv with Daodan's pinned `uv` (`--only-binary 
 or running project code), and writes `environment.json` (for scip-python) plus `env-meta.json` (version,
 packages, requirements, and any wheel/version gaps). The indexer supplies Daodan's copy of `packaging`.
 
-    python3 python_prep.py <work> <root_rel> <manifests_json> <uv_bin> <venv_dir> <out_env> <out_meta> [python_ver]
+`seconds` is the time uv has for all its work, less than the preparation has (`python.py`): the environment is then
+always described, with each requirement the time did not reach among the `failed` ones.
+
+    python3 python_prep.py <work> <root_rel> <manifests_json> <uv_bin> <venv_dir> <out_env> <out_meta> [python_ver [seconds]]
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from pathlib import Path
 
@@ -242,9 +246,17 @@ def prepare(
     python_version: str = "",
     requirements=(),
     poetry=None,
+    seconds: float = 1800,
 ) -> dict:
-    """Create the container wheel-only venv and write `out_env` and `out_meta`."""
+    """Create the container wheel-only venv and write `out_env` and `out_meta`, within `seconds`: all the requirements
+    together first, in two thirds of the time left, as only that resolves them as one set; where that fails or takes
+    longer, one by one over the wheels uv's cache already holds."""
     env = _uv_env()
+    until = time.monotonic() + seconds
+
+    def left(most: float = float("inf"), share: float = 1.0) -> float:
+        return max(1.0, min(most, (until - time.monotonic()) * share))
+
     requirements = _declared_requirements(work_dir, manifests, uv, env, requirements, poetry=poetry)
     failed: list[dict[str, str]] = []
     python_unavailable: str | None = None
@@ -272,18 +284,20 @@ def prepare(
         try:
             made = subprocess.run(
                 [uv, "venv", "--no-config", str(venv), "--python", target_py],
-                cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800, env=env,
+                cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=left(share=0.5),
+                env=env,
             )
-        except subprocess.TimeoutExpired:
-            made = None
+        except subprocess.TimeoutExpired as error:
+            made, python_cut = None, f"timed out after {error.timeout:.0f}s"
         if (made is None or made.returncode != 0) and python_version:
-            cause = "timed out after 1800s" if made is None else made.stderr.strip()[-400:]
+            cause = python_cut if made is None else made.stderr.strip()[-400:]
             python_unavailable = f"uv could not provide Python {python_version}: {cause}"
             shutil.rmtree(venv, ignore_errors=True)
             try:
                 made = subprocess.run(
                     [uv, "venv", "--no-config", str(venv), "--python", "python3"],
-                    cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600, env=env,
+                    cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=left(600),
+                    env=env,
                 )
             except subprocess.TimeoutExpired:
                 made = None
@@ -297,7 +311,8 @@ def prepare(
                 req_file = venv / "daodan-requirements.txt"
                 req_file.write_text("\n".join(requirements) + "\n", encoding="utf-8")
 
-                def _install(*args: str, timeout: int = 1800) -> bool:
+                def _install(*args: str, timeout: float) -> str | None:
+                    """Why uv did not install `args`, None when it did."""
                     _inert(venv)
                     try:
                         done = subprocess.run(
@@ -306,16 +321,19 @@ def prepare(
                             timeout=timeout, env=env,
                         )
                     except subprocess.TimeoutExpired:
-                        if args[0] != "-r":
-                            failed.append({"requirement": args[0], "cause": f"uv pip install timed out after {timeout}s"})
-                        return False
-                    if done.returncode != 0 and args[0] != "-r":
-                        failed.append({"requirement": args[0], "cause": " ".join(done.stderr.split())[-400:]})
-                    return done.returncode == 0
+                        return f"uv pip install timed out after {timeout:.0f}s"
+                    return " ".join(done.stderr.split())[-400:] or "uv failed" if done.returncode else None
 
-                if not _install("-r", str(req_file)):
-                    for req in requirements:
-                        _install(req, timeout=600)
+                together = _install("-r", str(req_file), timeout=left(share=2 / 3))
+                for req in requirements if together else ():
+                    if time.monotonic() >= until:
+                        cause = f"not tried: the {seconds:.0f}s for the packages were spent; all together: {together}"
+                    else:
+                        cause = _install(req, timeout=left(600))
+                    if cause:
+                        failed.append({"requirement": req, "cause": cause})
+                if together and not failed:  # each alone goes in: what they hold together is not the set declared
+                    failed.append({"requirement": "the requirements together", "cause": together})
                 _inert(venv)
             packages = _packages(venv)
             actual, target = _venv_python(venv, any(Path(rel).name == "uv.lock" for rel in manifests))
@@ -346,7 +364,7 @@ def main(argv: list[str]) -> int:
     out_meta = Path(argv[7])
     python_version = argv[8] if len(argv) > 8 else ""
     prepare(work_dir, uv=uv_bin, venv=venv_dir, out_env=out_env, out_meta=out_meta, python_version=python_version,
-            **inputs)
+            **({"seconds": float(argv[9])} if len(argv) > 9 else {}), **inputs)
     return 0
 
 

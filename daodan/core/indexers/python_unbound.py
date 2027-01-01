@@ -176,6 +176,7 @@ def main(node: str, langserver: str, folder: str, python: str) -> None:
                 server.tell("textDocument/didClose", {"textDocument": {"uri": uri}})
                 if lines:
                     sys.stdout.write("\n".join(lines) + "\n")
+                    sys.stdout.flush()  # a pass stopped at its limit keeps the files it ended
     finally:
         server.close()
 

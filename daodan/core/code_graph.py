@@ -54,6 +54,8 @@ import time
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
+from daodan.core import confinement
+
 UNITS = {1: "utf-8", 2: "utf-16", 3: "utf-32"}
 # A UTF-8 byte order mark: the snapshot's byte columns of line 1 count its three bytes, an indexer's UTF-16 or
 # UTF-32 columns start after it (Roslyn's, tsc's).
@@ -358,6 +360,12 @@ class Index:
         # A run in a module directory may name its documents from that directory or from the checkout.
         if prefix and ((self.root / prefix / rel).is_file() or not (self.root / rel).is_file()):
             rel = f"{prefix}/{rel}"
+        # The index is a tool's output over the project's files: a path it names is read (`line`, `tree`) only inside
+        # the checkout. A document outside it is no file of the snapshot, so nothing the map could show is lost.
+        try:
+            confinement.safe_subpath(self.root, rel, check_links=False)
+        except confinement.ConfinementError:
+            return
         self.repeated[rel] += 1
         self.units[rel] = UNITS.get(document.position_encoding, "utf-16")
         parsed = [occurrence for occurrence in map(lambda item: self._occurrence(item, rel), document.occurrences)

@@ -5,6 +5,7 @@ lifecycle beside the snapshot (`edge_state`, `ensure_edges`, `reset_pass`, `stop
 `ENGINES` is built last: an adapter imports `resolve_edges` back, which takes this module's other names."""
 from __future__ import annotations
 
+import contextlib
 import glob
 import hashlib
 import importlib.util
@@ -12,6 +13,7 @@ import json
 import os
 import shutil
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -40,17 +42,15 @@ PROJECT_FILES = {None: register.BUILD_FILES}  # what a run's cache key names (`_
 # What a stage's diagnostics say when it ran out of memory, in lower case.
 MEMORY_EXHAUSTED = ("memoryerror", "out of memory", "outofmemoryerror", "bad_alloc", "cannot allocate memory")
 
-# Gap kinds that make a usable index partial rather than complete.
-INCOMPLETE_GAP_KINDS = frozenset({
-    "restore_failed", "vcs_not_installed", "approval_required", "host_denied", "checker_not_run",
-    "build_not_indexed", "memory_limit_reached", "toolchain_unavailable", "generation_failed",
-    "config_not_generated", "build_script_failed", "proc_macro_not_built", "build_scripts_not_run",
-    "proc_macros_not_expanded", "workspace_failure", "build_failed", "analysis_failed",
-    "implementations_both_ways", "manifest_unread", "manifest_unreadable", "scip_records_withheld",
-})
+INCOMPLETE_GAP_KINDS = analyzer_strategy.INCOMPLETE_GAP_KINDS
 
 # What to do for a stage that did not start, or ended, for want of memory.
 MEMORY_REMEDY = "close programs, then start the analysis again: the analyzers that are done are not run again"
+
+# Seconds one analyzer may work in its containers, over all its units, folders and repeated runs
+# (`container.StageTime`). It is what the longest single run may take by its own limits (`indexers.typescript`: an hour
+# to prepare, three to index): a project of one unit keeps the limits of its phases, one of twenty has a bound.
+TIME_LIMIT = 4 * 3600
 
 STEP = "link_calls"  # the pipeline step whose events the pass emits (`pipeline.LinkCalls`)
 # Files the derived pass leaves beside the edge store.
@@ -659,8 +659,8 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
         from daodan.core import container
         try:
             container.find_engine()  # acquire the run's Kiri daemon before the indexer enters its own process
-        except container.Gap:
-            pass  # the index stage reports its normal unavailability and remedy
+        except (container.Gap, OSError, RuntimeError, subprocess.TimeoutExpired):
+            pass  # the index stage asks again and reports its normal unavailability and remedy, or the failure
     # The detached pass appends every stage to the same log, even across analyses.
     log = manifest.with_name(LOG_NAME)
     try:
@@ -733,9 +733,28 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
     `approval_required`, so a declared host blocks every container indexer until the user answers. Wanted (plan
     `T0.C.6`): which hosts a build reaches is known only once it runs.
     """
-    from daodan.core import egress
-    with egress.asking(spec.name), egress.within(egress.project_of(manifest)):
-        return _index_stage(spec, manifest, project_root, out)
+    from daodan.core import container, egress
+    clock = container.StageTime(TIME_LIMIT)
+    token = container.STAGE_TIME.set(clock)
+    try:
+        with egress.asking(spec.name), egress.within(egress.project_of(manifest)):
+            stage = _index_stage(spec, manifest, project_root, out)
+        return {**stage, **({"phases": clock.phases} if clock.phases else {})}
+    finally:
+        container.STAGE_TIME.reset(token)
+
+
+@contextlib.contextmanager
+def _measured(phase: str):
+    """A part of the stage's own work, outside its containers, among the phases its report gives the time of."""
+    from daodan.core import container
+    started, outcome = time.monotonic(), "failed"
+    try:
+        yield
+        outcome = "done"
+    finally:
+        if clock := container.STAGE_TIME.get():
+            clock.add(phase, time.monotonic() - started, outcome)
 
 
 def _phases_said(spec: EngineSpec, manifest: Path):
@@ -764,10 +783,10 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     # container reaches, as a CI does.
     from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
-    import contextlib
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     with contextlib.ExitStack() as stack:
         snap = stack.enter_context(code_graph.Snapshot(manifest))
+        digest = logical_digest(snap.store)
         options.update(strategy.snapshot_options(snap))
         inputs = _inputs(spec, record, snap, options | resolutions)
         result = _cached(cache, _key(inputs))
@@ -788,15 +807,20 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                 if options.get("roots") or options.get("units") or options.get("files"):  # with nothing to build, the indexer says that
                     return {"available": False, "engine": spec.name,
                             "reason": f"the build runs only in a container: {gap.cause}", "install": gap.remedy}
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                return {"available": False, "engine": spec.name,
+                        "reason": f"the container engine did not answer: {type(error).__name__}"}
         work = None
         if result is None:
             directory = tempfile.TemporaryDirectory(prefix=f"daodan-{spec.name}-", ignore_cleanup_errors=True)
             work = Path(stack.enter_context(directory))
             try:
-                with _phases_said(spec, manifest):
+                with _phases_said(spec, manifest), container.beside([], {}) as said:
                     result = strategy.index(Path(project_root), work, **options)
             except (ValueError, OSError) as error:  # an adapter may decode its index before the graph reads it
                 return {"available": False, "engine": spec.name, "reason": str(error)}
+            if isinstance(result, dict) and (waiting := said.unapproved(result.get("gaps") or ())):
+                result = {**result, "gaps": [*(result.get("gaps") or ()), *waiting]}
         if not isinstance(result, dict) or not isinstance(result.get("indexer", {}), dict):
             return {"available": False, "engine": spec.name, "reason": "invalid index result"}
         indexer = result.get("indexer") or {}
@@ -804,7 +828,6 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         resolver = f"{spec.name}@{indexer.get('version')}"
         gap_list = [*(result.get("gaps") or ()), *_not_indexed(result, options.get("roots"))]
         gap_list += preparation.unreached(gap_list, declared)
-        incomplete = _incomplete_reason({"gaps": gap_list})
         gaps = {"gaps": gap_list} if gap_list else {}
         if result.get("state"):
             # an indexer with no unit of the pre-map (`no_unit`) has the cause of the build model that gave none
@@ -815,19 +838,33 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                     **({"install": install} if result["state"] == "unavailable" and install else {}), **gaps}
         try:
             with (contextlib.nullcontext(snap) if cached else code_graph.Snapshot(manifest)) as snap:
-                batch = strategy.build(result, snap, resolver, languages=spec.languages)
+                if logical_digest(snap.store) != digest:
+                    raise ValueError("a new snapshot replaced the one the index was made from")
+                with _measured("graph"):
+                    batch = strategy.build(result, snap, resolver, languages=spec.languages)
                 batch.check_languages(spec.languages)
                 built, rows, quiet = batch.built, batch.rows, batch.quiet
+                if batch.unread:
+                    gap_list += batch.unread
+                    gaps = {"gaps": gap_list}
+                incomplete = _incomplete_reason(gaps)
                 # An index that holds none of a language's files proves nothing of it; when the adapter says
                 # nothing failed for any of them (`nothing_failed`: no build compiles one), it is `unavailable`.
                 failed = {language: _none_indexed(language, graph["files"])
                           for language, (graph, _references) in built.items() if not graph["files"]["indexed"]}
                 built = {language: made for language, made in built.items() if language not in failed}
                 if built or rows or not failed:
-                    code_graph.write_store(snap, out or default_edge_store(manifest), built, resolver, rows,
-                                           options_digest=options_digest, incomplete=incomplete)
-        except ValueError as error:  # a changed source, or a store that would break sites = answered + holes
-            return {"available": False, "engine": resolver, "indexer": indexer, "reason": str(error)}
+                    try:
+                        with _measured("store"):
+                            code_graph.write_store(snap, out or default_edge_store(manifest), built, resolver, rows,
+                                                   options_digest=options_digest, incomplete=incomplete)
+                    except (OSError, sqlite3.Error) as error:  # a full disk: the index was read and holds
+                        if work and not failed and not incomplete:
+                            _keep(cache, inputs, result, work)
+                        return {"available": False, "engine": resolver, "indexer": indexer,
+                                "reason": f"the edge store could not be written: {error}", **gaps}
+        except (ValueError, OSError) as error:  # a changed source, or a store that would break sites = answered + holes
+            return {"available": False, "engine": resolver, "indexer": indexer, "reason": str(error), **gaps}
         if failed and not (built or rows):
             return {"available": False, "engine": resolver, "indexer": indexer, "reason": "; ".join(failed.values()),
                     **({"install": "none: no build compiles these files"} if set(failed) <= quiet else {}), **gaps}
@@ -1047,6 +1084,11 @@ def _not_indexed(result: dict, roots) -> list[dict]:
             gaps.append({"kind": "build_not_indexed", "path": run.get("prefix") or "", "state": "failed",
                          "detail": f"{run.get('prefix') or '.'}: output withheld: {withheld[0][:300]}"})
             continue
+        if run.get("cause"):  # the run was cut, or did not start: the end of its log is not why
+            if run["cause"] not in said:
+                gaps.append({"kind": "build_not_indexed", "path": run.get("prefix") or "", "state": "failed",
+                             "detail": f"{run.get('prefix') or '.'}: no index: {run['cause'][:300]}"})
+            continue
         tail = (run.get("stderr_tail") or run.get("stdout_tail") or "").strip().splitlines()
         if tail and tail[-1] in said:
             continue
@@ -1263,7 +1305,7 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
         key: report[key]
         for key in (
             "engine", "available", "reason", "stage", "install", "project_root", "languages",
-            "coverage", "memory_exhausted", "edges_store", "indexer", "gaps",
+            "coverage", "memory_exhausted", "edges_store", "indexer", "gaps", "phases",
         )
         if key in report
     }

@@ -267,20 +267,30 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
                                   flags=container.RESTORE, log="node-restore", paused=paused)
             container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
         denied_late: list[dict] = []
+        allowed_late = False
         if asking:
             active_ask = asking.pop()
             active_ask.end()
-            denied_late, _ = active_ask.settle()
+            denied_late, allowed_late = active_ask.settle()
         found_refusals = refusals()
         if denied_late:
             found_refusals = [*found_refusals, *(r for r in denied_late if r not in found_refusals)]
         asked, denied = egress.collect(project, found_refusals)  # before the proxy goes
-        if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
+        # Cut at its limit within an analyzer's time, it leaves the packages it had installed: the phase's own gap says
+        # so (`time_limit_reached`), and the analyzer reads the sources with them.
+        cut = row.get("outcome") == "timeout" and container.STAGE_TIME.get() is not None
+        if not cut and (row.get("outcome") != "exited" or row.get("exit_code") != 0):  # the run says its proxy's gaps
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
                                  [*denied, *closed, *egress.approval_gap(asked)])
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
         gaps = [*preparation.log_gaps(log), *denied, *closed]
-        if not gaps and not asked:  # a partial install or one with unapproved hosts stays local to this consumer
+        if allowed_late:
+            gaps.append({"kind": "restore_failed", "path": ".", "detail":
+                         "a host was approved after the restore had stopped waiting for it; analyze again"})
+        if asked and (beside := container.BESIDE.get()):
+            beside[3].asked.extend(asked)
+        # A partial install, one with unapproved hosts or one whose log cannot be read stays local to this consumer.
+        if not (gaps or asked or cut) and log != container.WITHHELD and container.LOG_CUT.decode() not in log:
             ready.write_text(token, encoding="ascii")
         finished = True
     finally:

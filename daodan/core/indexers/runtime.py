@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import http.client
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -153,6 +154,19 @@ def clear(work_dir: Path, name: str) -> None:
     """The index files an earlier run left in `work_dir`, so only this run's are read."""
     for stale in Path(work_dir).glob(f"{name}-*.scip"):
         stale.unlink()
+
+
+def checker_gaps(checker: str, said: str, state: str, path: str, seconds: int) -> list[dict]:
+    """A `checker_not_run` gap where the `checker`'s pass over an index that is there did not end well: its own exit
+    code (the script's `DAODAN_UNBOUND <code>` in `said`, GNU timeout's after `seconds`), or none where the time limit
+    of its container came first (`state`). The index stands: what it says of a member without a name has no cause."""
+    ended = [f"was stopped after {seconds} s" if code in ("124", "137") else f"ended with code {code}"
+             for code in re.findall(r"^DAODAN_UNBOUND (\d+)", said, re.M)]
+    if state == "timeout" and not ended:
+        ended = ["was stopped with its container"]
+    return [{"kind": "checker_not_run", "path": path,
+             "detail": f"{checker}'s pass {how} in the container: a member the index names nothing at keeps no cause"}
+            for how in ended]
 
 
 def outcome(name: str, version: str, runs: list[dict], gaps: list[dict] | tuple = ()) -> dict:

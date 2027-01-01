@@ -28,7 +28,9 @@ the language is `unavailable`, with the gap's cause and remedy.
 - Execution, behind the run's proxy, from the same image: what reads the build's output, and every output copied
   under `OUT`, which comes back into `<work_dir>/container/out`. What the preparation keeps for it lies in the
   operation's volumes (`container.STATE`): scip-java and the build tools, `HOME` with the dependency caches
-  (the JVM and Gradle are pointed there too), and the index under `KEPT`, copied into `OUT` first.
+  (the JVM and Gradle are pointed there too), and the index under `KEPT`, copied into `OUT` first. What the execution
+  does after that copy is not the index: cut at its time limit there, the index is read and the rest is a gap
+  (`came_back`).
 
 A phase is one bash script (`script`). Each step prints `DAODAN_STEP` lines into the phase log, read back by
 `steps` as the runs of the contract, with the container's memory peak (cgroup `memory.peak`).
@@ -348,6 +350,7 @@ def edited(runs: list[dict], root: str, declared: str = "gave no index",
     """A result of a build the preparation edited: the `build_edited` gap, with what was removed from the root pom
     (`plain-javac`), each level or toolchain raised (`RAISE_LEVELS`, the pom's levels), and the errors of the build
     as declared when it ran, which `declared`; `this` names what the edited build gave."""
+    runs = attempt(runs)
     removed = next((run["patched_pom_removed"] for run in runs if run.get("patched_pom_removed")), None)
     raised = list(dict.fromkeys(item for run in runs for item in run.get("build_raised", ())))
     if not removed and not raised:
@@ -430,8 +433,9 @@ def _tried(tried: dict, left: bool) -> str:
 def judged(result: dict, text: str, used: int = JDK, tried: dict | None = None, has=None, left: bool = False) -> dict:
     """A failed preparation that asks for a JDK above the one it ran with (`used`, of the vendor `has`), or for its
     major of another vendor, is a gap. `tried` is the JDK of a second run, the one the first run's error named, and
-    `left` whether it did not install: the gap says what became of it."""
-    found = _newer(text, used, has) if result["state"] not in ("done", "gap") else None
+    `left` whether it did not install: the gap says what became of it. An execution cut at its time limit
+    (`timeout`) had a preparation that ended well: what its log says of a JDK is no failure."""
+    found = _newer(text, used, has) if result["state"] not in ("done", "timeout", "gap") else None
     if found is None:
         return result
     asked = _jdk(found[0], found[2])
@@ -542,15 +546,45 @@ def unavailable(cause: str, remedy: str) -> dict:
     return {"indexes": [], "runs": [], "indexer": indexer, "state": "unavailable", "reason": cause, "install": remedy}
 
 
+def indexer(runs: list[dict]) -> dict:
+    """scip-java as the contract names it, with the time and memory of `runs`: a step that was cut has no seconds."""
+    return code_graph.indexer("scip-java", VERSION, [{**run, "seconds": run.get("seconds") or 0} for run in runs])
+
+
+def attempt(runs: list[dict]) -> list[dict]:
+    """The steps of the attempt whose outputs came back: `run` marks those of the other one `superseded`."""
+    return [run for run in runs if not run.get("superseded")]
+
+
+def cut(result: dict) -> str | None:
+    """Why an execution stopped before the end of its script, in words a person reads; None when it did not."""
+    if result["state"] == "timeout":
+        return result.get("cause") or "cut off at its time limit"
+    if result["state"] == "done" and result.get("exit_code"):
+        return result.get("cause") or f"exit code {result['exit_code']}"
+    return None
+
+
+def came_back(result: dict, runs: list[dict]) -> bool:
+    """Whether what the preparation kept came back whole. The execution copies it before any step of its own
+    (`preparation.jvm.script`) and stops with an error when it cannot: its script ended with 0, or one of those steps
+    had begun. Cut during the copy, a file may be cut too. `jdk` is the head's step, before the copy."""
+    return result["state"] in ("done", "timeout") and (not cut(result) or any(
+        run.get("phase") == "execute" and run["step"] != "jdk" for run in runs))
+
+
 def failed(result: dict, runs: list[dict]) -> dict:
     """No index: the cause the run gives, why where `run` knows it (`ungenerated`), with the output tail of its
-    last step."""
+    last step. An execution `cut` while it copied the index had one, which did not come back whole."""
     last = runs[-1] if runs else {}
     tail = (last.get("stderr_tail") or "").strip()[-800:]
+    stopped = cut(result)
     cause = result.get("cause") or f"exit code {last.get('returncode')}"
+    lost = (f"scip-java's index did not come back whole ({stopped})" if stopped
+            else f"scip-java wrote no index ({cause})")
     why = f"{result['why']}. The build said: " if result.get("why") else ""
-    return {"indexes": [], "runs": runs, "indexer": code_graph.indexer("scip-java", VERSION, runs),
-            "state": "failed", "reason": f"scip-java wrote no index ({cause}): {why}{tail}",
+    return {"indexes": [], "runs": runs, "indexer": indexer(runs),
+            "state": "failed", "reason": f"{lost}: {why}{tail}",
             "errors": sum(run.get("stderr_errors") or 0 for run in runs)}
 
 
@@ -568,7 +602,9 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     inputs a build stopped without, `missing_inputs`), the runs of both logs, and the folder the outputs came
     back into. A build whose output asks for a JDK above the one it ran on, or the same one of another vendor
     (Gradle's words, else `_newer`) runs once more on it, installed as the preparation installs the pre-map's
-    (`preparation.jdk_named`); that second run, `tried` the JDK it is on, is never followed by a third."""
+    (`preparation.jdk_named`); that second run, `tried` the JDK it is on, is never followed by a third. Where the
+    first gave its outputs and the second none (`came_back`), the first's stay and the second is a `build_failed`
+    gap. The runs are those of both, with the steps of the one not taken `superseded` (`attempt`)."""
     from daodan.core import container
     out_dir = Path(work_dir) / "container"
     out = out_dir / Path(OUT).name
@@ -641,18 +677,35 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     asked = None
     if tried is None and result.get("state") != "gap":
         asked = gradle.asked_jdk(prepared, toolchains)
-        found = _newer(prepared, used, has) if asked is None and result["state"] != "done" else None
+        found = _newer(prepared, used, has) if asked is None and result["state"] not in ("done", "timeout") else None
         asked = preparation.jdk_named(found[0], found[1], toolchains, vendor=found[2]) if found else asked
     kind = lambda item: (_major(item["version"]) or 0, preparation.vendor_key(item.get("vendor")))  # noqa: E731
     again_on = kind(asked[0]) if asked else None
     if asked and again_on[0] >= used and again_on != (used, preparation.vendor_key(has)) and again_on != (
             kind(jdk) if jdk else None):
+        first = None
+        if out.is_dir() and came_back(result, runs):  # aside: the second run may give nothing
+            first = out_dir / "first"
+            shutil.rmtree(first, ignore_errors=True)
+            out.rename(first)
         again, more, out = run(project_dir, work_dir, prepare, execute, memory=memory, engine=engine,
                                toolchains=toolchains, prepare_timeout=prepare_timeout, timeout=timeout,
                                inputs=inputs_given, jdk=asked[0], hosts=hosts, checkout=checkout, tried=asked[0],
                                builder=builder, on_status=on_status)
         said = [{**asked[1], "path": root or "."}] if asked[1] else []
-        return {**again, "gaps": [*said, *again.get("gaps", ())]}, runs + more, out
+        if first and not came_back(again, more):
+            tail = " ".join(((more[-1].get("stderr_tail") if more else None) or "").split())[-400:]
+            lost = {"kind": "build_failed", "path": root or ".", "detail":
+                    f"{again.get('why') or 'the build ran again'}, and gave nothing "
+                    f"({cut(again) or again.get('cause')}){f': {tail}' if tail else ''}. "
+                    "What its first run gave is kept"}
+            more_gaps = [gap for gap in again.get("gaps", ()) if gap not in gaps]
+            return ({**result, "gaps": [*said, *gaps, *more_gaps, lost]},
+                    runs + [{**step, "superseded": True} for step in more], first)
+        if first:
+            shutil.rmtree(first, ignore_errors=True)
+        return ({**again, "gaps": [*said, *again.get("gaps", ())]},
+                [{**step, "superseded": True} for step in runs] + more, out)
     why = ungenerated(Path(project_dir), checkout, runs)
     ended = judged(result, prepared, used, tried, has, left)
     if tried and ended["state"] not in ("done", "gap"):  # the second run, on the JDK the first error named, failed
@@ -716,9 +769,13 @@ def tool_line(tool: str | None) -> str:
 def builds(project_dir: Path, work_dir: Path, roots, one, tools=None) -> list[tuple[str, dict]]:
     """`one(folder, work, tool)` for each build folder, each in a work folder of its own (`build-N`), in order,
     with each tool `tools` (`build_tools`) names for it. Two tools build the same files of a folder, and a second
-    index of a file would repeat its occurrences: the next tool builds only when the one before gave no index."""
-    out, number = [], 0
-    for root in sorted(roots):
+    index of a file would repeat its occurrences: the next tool builds only when the one before gave no index. Each
+    folder has its own part of the analyzer's time (`container.StageTime`)."""
+    from daodan.core import container
+    out, number, roots = [], 0, sorted(roots)
+    for done, root in enumerate(roots):
+        if clock := container.STAGE_TIME.get():
+            clock.unit(len(roots) - done)
         for tool in (tools or {}).get(root) or [None]:
             work = Path(work_dir) / f"build-{number}"
             work.mkdir(parents=True, exist_ok=True)
@@ -753,7 +810,7 @@ def combined(parts: list[tuple[str, dict]], others=(), **joined) -> dict:
     if not indexes:
         first = next((part for _root, part in parts if part.get("state") == "failed"), parts[0][1])
         return {**first, "runs": runs, "builds": states, **({"gaps": gaps} if gaps else {})}
-    return {"indexes": indexes, "runs": runs, "indexer": code_graph.indexer("scip-java", VERSION, runs),
+    return {"indexes": indexes, "runs": runs, "indexer": indexer(runs),
             "builds": states, **joined}
 
 

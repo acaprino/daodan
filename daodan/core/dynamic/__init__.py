@@ -1715,16 +1715,6 @@ def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
     return list(found.values())
 
 
-def _unapproved(said, gaps: list[dict]) -> list[dict]:
-    """The `approval_required` gap of the hosts an observer's container runs asked and the user has yet to answer
-    (`container.Said.asked`), where its gaps hold none: `container.run_in_container` gives it to a run that failed,
-    and a run that went on past a refusal is one too, so it is not reused (`execution_cache.RETRIED`)."""
-    if not said.asked or any(gap.get("kind") == "approval_required" for gap in gaps):
-        return []
-    from daodan.core import egress
-    return egress.approval_gap(list({(row["host"], row["port"]): row for row in said.asked}.values()), "ran")
-
-
 def _control_counts(tests: list[dict]) -> list[dict]:
     return [{**{key: test[key] for key in ("root", "declared_in") if key in test}, **test["controls"]}
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
@@ -2027,7 +2017,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                     current["gaps"] = [_unanswered(gap, declared["facts"])
                                        if gap.get("kind") == "services_unreachable" else gap
                                        for gap in current.get("gaps") or ()]
-                    current["gaps"].extend(_unapproved(said, current["gaps"]))
+                    current["gaps"].extend(said.unapproved(current["gaps"]))
                     if current["state"] == "ran":
                         unreached = preparation.unreached(current["gaps"], planned["declared"])
                         current["gaps"] = [*current["gaps"], *unreached]
