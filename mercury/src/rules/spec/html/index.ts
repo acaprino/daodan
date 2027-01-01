@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import { matchDependencies } from '../../../matchDependencies.js';
 import { Payload } from '../../../payload/index.js';
-import { bundledParser } from '../hosts/source.js';
+import { bundledParser } from '../bundledParser.js';
 
 import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
 import type { Node } from 'web-tree-sitter';

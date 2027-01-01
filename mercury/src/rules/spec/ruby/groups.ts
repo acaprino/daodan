@@ -1,4 +1,4 @@
-import { bundledParser } from '../hosts/source.js';
+import { bundledParser } from '../bundledParser.js';
 
 import type { Node } from 'web-tree-sitter';
 

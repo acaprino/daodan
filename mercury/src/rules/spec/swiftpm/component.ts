@@ -1,5 +1,5 @@
 import { Payload } from '../../../payload/index.js';
-import { bundledParser } from '../hosts/source.js';
+import { bundledParser } from '../bundledParser.js';
 import { closing, sourceText, tokens } from '../manifestTokens.js';
 import { isRecord, packageComponent, projectPath } from '../packageManifest.js';
 

@@ -1,6 +1,6 @@
 import { Payload } from '../../payload/index.js';
 import { register } from '../../register.js';
-import { bundledParser } from '../spec/hosts/source.js';
+import { bundledParser } from '../spec/bundledParser.js';
 import { sourceText } from '../spec/manifestTokens.js';
 
 import type { ComponentMatcher } from '../../types/rule.js';

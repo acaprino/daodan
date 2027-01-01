@@ -68,21 +68,6 @@ test('keeps cloud SDK recognition while assigning hosting only from deployment c
   expect(configured.inComponent?.tech).toBe('vercel');
 });
 
-test('keeps unowned folder evidence visible when multiple manifests share a directory', async () => {
-  const provider = new FakeProvider({
-    paths: { '/': ['package.json', 'Cargo.toml', 'adapter.py'] },
-    files: {
-      '/package.json': '{"name":"ui"}',
-      '/Cargo.toml': '[package]\nname="worker"\nversion="1"',
-      '/adapter.py': 'service = "https://api.telegram.org/"',
-    },
-  });
-  const result = await analyser({ provider });
-
-  expect(result.mentions.map((m) => m.path)).toContain('adapter.py');
-  expect(result.childs.flatMap((c) => c.mentions)).toStrictEqual([]);
-});
-
 test('toJson makes evidence paths relative and portable', () => {
   const base = path.resolve('repo'); // a path of the platform: with the Windows separator on Windows
   const root = new Payload({ name: 'main', folderPath: base });

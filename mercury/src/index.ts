@@ -55,8 +55,6 @@ export type {
   EvidenceItem,
   EvidenceKind,
   GraphEdge,
-  HostGap,
-  HostMention,
 } from './types/index.js';
 
 export type { SupportedDeps } from './types/rule.js';

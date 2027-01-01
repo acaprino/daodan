@@ -6,14 +6,12 @@ import { folderFilter } from '../provider/base.js';
 
 import type { Inventory } from '../inventory.js';
 import type { BaseProvider } from '../provider/base.js';
-import type { Declaration, HostGap, HostHint, Lockfile } from '../types/index.js';
+import type { Declaration, Lockfile } from '../types/index.js';
 import type { SupportedDeps } from '../types/rule.js';
 
 export interface AnalyserOptions {
   provider: BaseProvider;
   inventory?: Inventory;
-  onHostGap?: (gap: HostGap) => void;
-  onHostHint?: (hint: HostHint) => void;
   /** Without it, no lockfile is read for its releases. */
   onLockfile?: (lockfile: Lockfile) => void;
   /** Packages, images and actions another tool already read from the project. They go through the same rules. */

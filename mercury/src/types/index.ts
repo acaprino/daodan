@@ -12,24 +12,6 @@ export interface GraphEdge {
 
 export type Dependency = [SupportedDeps, string, string];
 
-export interface HostMention {
-  tech: AllowedKeys;
-  host: string;
-  /** Path relative to the analysed project. */
-  path: string;
-  line: number;
-}
-
-/** A possible catalogue endpoint, never a literal mention. */
-export interface HostHint extends HostMention {
-  basis: 'domain' | 'variable';
-}
-
-export interface HostGap {
-  path: string;
-  reason: 'invalid' | 'parser' | 'too-large' | 'unreadable';
-}
-
 /** What a file that records exact releases holds, as OSV-SCALIBR reads it. */
 export interface Lockfile {
   /** Path relative to the analysed project. */
@@ -55,7 +37,7 @@ export interface Lockfile {
   /** Entries left out: without an exact version, or from a repository, a folder or an address that `origins` would not say. */
   ignored?: number;
   /** Why packages are missing. */
-  reason?: HostGap['reason'];
+  reason?: 'invalid' | 'parser' | 'too-large' | 'unreadable';
 }
 
 export type EvidenceKind =
@@ -108,7 +90,6 @@ export interface Declaration {
 
 export interface Analyser {
   /** Service endpoints referred to in source or configuration, with their evidence. */
-  mentions?: HostMention[];
   /**
    * Structured proof of why each technology was recognised, next to the `reason` sentences.
    */

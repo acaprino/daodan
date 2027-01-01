@@ -21,7 +21,7 @@ import { readerInputs } from './readerInputs.js';
 import { registeredRules } from './register.js';
 import { npmAlias } from './rules/spec/nodejs/component.js';
 
-import type { AnalyserJson, Declaration, HostGap, HostHint, Lockfile } from './types/index.js';
+import type { AnalyserJson, Declaration, Lockfile } from './types/index.js';
 
 import './autoload.js';
 
@@ -46,11 +46,10 @@ function inputError(err: unknown): string {
 }
 
 /** Project every component before serialization. Legacy dependency tuples can contain private URLs. */
-function findings({ evidence, declarations, mentions = [], childs }: AnalyserJson): object {
+function findings({ evidence, declarations, childs }: AnalyserJson): object {
   return {
     evidence: evidence.filter((item) => hasNoURL(item)),
     declarations: declarations?.filter((item) => hasNoURL(item)),
-    mentions,
     childs: childs.map((child) => findings(child)),
   };
 }
@@ -158,7 +157,7 @@ program
   .option('--flat', 'flatten the output', false)
   .option(
     '--evidence-only',
-    'write evidence, declarations, host mentions, gaps and the releases of the lockfiles only',
+    'write evidence, declarations and the releases of the lockfiles only',
     false
   )
   .option(
@@ -361,8 +360,6 @@ program
         ignorePaths: perimeter.ignore,
         skipDirs: perimeter.skipDirs,
       });
-      const hostGaps: HostGap[] = [];
-      const hostHints: HostHint[] = [];
       const lockfiles: Lockfile[] = [];
       const room = { ...LOCKFILE_ROOM };
       const inventory = options.evidenceOnly ? new Inventory() : undefined;
@@ -370,8 +367,6 @@ program
         inventory,
         provider,
         declarations,
-        onHostGap: (gap) => hostGaps.push(gap),
-        onHostHint: options.evidenceOnly ? (hint) => hostHints.push(hint) : undefined,
         onLockfile: options.evidenceOnly
           ? (lockfile) => {
               const { length } = lockfile.packages;
@@ -400,9 +395,7 @@ program
           options.evidenceOnly
             ? JSON.stringify({
                 ...findings(json),
-                hostGaps,
                 ...inventory,
-                ...(hostHints.length > 0 && { hostHints }),
                 ...(lockfiles.length > 0 && { lockfiles }),
               })
             : JSON.stringify(json, undefined, 2)

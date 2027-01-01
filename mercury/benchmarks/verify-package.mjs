@@ -3,7 +3,7 @@
 //   node benchmarks/verify-package.mjs
 //
 // Runs `npm pack` here, unpacks the .tgz into a temporary folder outside the repository, and runs from there,
-// with NODE_PATH empty, `node package/dist/cli.mjs` on `--catalogue <file>`, the host fixtures with and without a grammar, and
+// with NODE_PATH empty, `node package/dist/cli.mjs` on `--catalogue <file>`, the mixed-grammar files, and
 // <repo>/tests/__fixtures__ with `--perimeter <file>` holding `{"skipDirs": [], "ignore": []}`, then the same
 // analysis with `--output out.json`.
 // Exits with 1 when a command fails, when the catalogue is not a non-empty JSON array of entries that all have
@@ -101,7 +101,7 @@ async function main(workdir) {
     throw new Error(`--catalogue entry ${incomplete} (${JSON.stringify(catalogue[incomplete])}) has no tech, name or type`);
   }
 
-  // The packed CLI must resolve all WASM grammars offline, away from the build's node_modules.
+  // Measure the same mixed fixture offline, away from the build's node_modules.
   const literals = await readJson(join(repo, 'benchmarks/host-literals.json'), 'host literals');
   const sample = join(unpacked, 'literals');
   await mkdir(sample);
@@ -113,25 +113,19 @@ async function main(workdir) {
   await writeFile(join(sample, 'mix.lock'), `%{\n  ${release},\n  "mark": File.write!("executed", ""),\n}\n`);
   await runCli([sample, '--evidence-only', '--output', 'mentions.json']);
   const findings = await readJson(join(unpacked, 'mentions.json'), 'host mentions');
-  if (!findings.hostHints?.some(h => h.path === 'dynamic.mjs' && h.line === 1 && h.basis === 'variable' &&
-      h.tech === 'telegram' && h.host === 'api.telegram.org') || findings.mentions.some(m => m.path === 'dynamic.mjs') ||
-      JSON.stringify(findings).includes('dynamic-canary') || JSON.stringify(findings).includes('TELEGRAM_HOST'))
-    throw new Error('Missing or unsafe dynamic host projection');
-  if (findings.hostGaps.length || !findings.mentions.some(m => m.path === 'canary.mjs') || Object.values(literals).some(({ file }) =>
-    !findings.mentions.some(m => m.path === file && m.line === 2 && m.tech === 'telegram' && m.host === 'api.telegram.org')
-  )) throw new Error('Missing host grammar or site in the standalone package');
+  if (['mentions', 'hostHints', 'hostGaps'].some(key => key in findings) ||
+      JSON.stringify(findings).includes('api.telegram.org') || JSON.stringify(findings).includes('dynamic-canary'))
+    throw new Error('Address evidence escaped the declaration-only CLI boundary');
   const locked = JSON.stringify([{ path: 'mix.lock', type: 'hex', packages: [['phoenix', '1.8.1']] }]);
   if (JSON.stringify(findings.lockfiles) !== locked || (await exists(join(unpacked, 'executed'))) || (await exists(join(sample, 'executed'))))
     throw new Error(`Expected the releases of mix.lock, read and not run: ${JSON.stringify(findings.lockfiles)}`);
 
   // Missing runtime assets must surface as safe gaps, with other evidence intact.
-  const assets = ['node_modules/@lumis-sh/wasm-python/tree-sitter-python.wasm', 'scalibr/readers.wasm.gz'];
+  const assets = ['scalibr/readers.wasm.gz'];
   for (const asset of assets) await rename(join(unpacked, 'package', asset), join(unpacked, 'package', asset + '.held'));
   await runCli([sample, '--evidence-only', '--output', 'missing.json']);
   for (const asset of assets) await rename(join(unpacked, 'package', asset + '.held'), join(unpacked, 'package', asset));
-  const partial = await readJson(join(unpacked, 'missing.json'), 'missing grammar and readers');
-  if (!partial.hostGaps.some(g => g.path === 'client.py' && g.reason === 'parser') ||
-      !partial.mentions.some(m => m.path === 'client.ts')) throw new Error('Expected an isolated Python grammar gap');
+  const partial = await readJson(join(unpacked, 'missing.json'), 'missing lockfile readers');
   if (JSON.stringify(partial.lockfiles) !== JSON.stringify([{ path: 'mix.lock', packages: [], reason: 'parser' }]))
     throw new Error('Expected the lockfile as a gap without its readers');
 

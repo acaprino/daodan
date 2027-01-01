@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { bundledParser } from './hosts/source.js';
+import { bundledParser } from './bundledParser.js';
 import { MAX_SOURCE_BYTES } from './manifestTokens.js';
 
 import type { Payload } from '../../payload/index.js';

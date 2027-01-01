@@ -12,11 +12,10 @@ import {
   evidenceKey,
   findHosting,
   findImplicitComponent,
-  mentionKey,
   toEvidence,
 } from './helpers.js';
 import { detectInDotEnv } from '../rules/spec/dotenv/index.js';
-import { findHostMentions } from '../rules/spec/hosts/index.js';
+import { readDeclarations } from '../rules/spec/declarations.js';
 import { detectPageReferences } from '../rules/spec/html/index.js';
 import { detectPythonImports } from '../rules/spec/python/imports.js';
 
@@ -30,7 +29,6 @@ import type {
   Dependency,
   Evidence,
   EvidenceItem,
-  HostMention,
 } from '../types/index.js';
 import type { AllowedLicenses } from '../types/licenses.js';
 import type { Rule, SupportedDeps } from '../types/rule.js';
@@ -62,7 +60,6 @@ export class Payload implements Analyser {
   public parent?: null | Payload;
   public reason: Set<string>;
   public evidence: Analyser['evidence'] = [];
-  public mentions: HostMention[] = [];
   #virtual: boolean;
   #declarations = new Map<string, Declaration>();
   /** The key of every item in `evidence`: it is kept with the array, so that a merge does not have to build it again. */
@@ -170,7 +167,7 @@ export class Payload implements Analyser {
     if (modules.size === 1 || (modules.size === 0 && filePath === provider.basePath))
       findHosting(ctx, matched);
     // Reuse the source pass and the owning module, including in repositories without package.json.
-    const mentions = await findHostMentions(files, {
+    await readDeclarations(files, {
       ...options,
       onDeclaration: (file, { tech, value, line }) => {
         ctx.addTech(tech, {
@@ -179,7 +176,6 @@ export class Payload implements Analyser {
         });
       },
     });
-    for (const mention of mentions) ctx.mentions.push(mention);
     await readLockfiles(files, options);
 
     // Recursively dive in folders
@@ -396,16 +392,6 @@ export class Payload implements Analyser {
   combine(pl: Payload): void {
     for (const reason of pl.reason) this.reason.add(reason);
     this.mergeEvidence(pl.evidence);
-    if (pl.mentions.length > 0) {
-      // Equal by value, not by reference: the same mention can reach a payload as two objects.
-      const seen = new Set(this.mentions.map((mention) => mentionKey(mention)));
-      for (const mention of pl.mentions) {
-        const key = mentionKey(mention);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        this.mentions.push({ ...mention });
-      }
-    }
     // Log all paths were it was found
     for (const found of pl.path) this.path.add(found);
 
@@ -447,7 +433,6 @@ export class Payload implements Analyser {
     cp.#evidenceKeys = new Set(this.#evidenceKeys);
     cp.inComponent = this.inComponent;
     cp.edges = this.edges.map((edge) => ({ ...edge }));
-    cp.mentions = this.mentions.map((mention) => ({ ...mention }));
     cp.path = new Set(this.path);
     cp.languages = { ...this.languages };
     cp.licenses = new Set(this.licenses);
@@ -502,9 +487,6 @@ export class Payload implements Analyser {
           source: item.source,
         }))
         .sort(compareEvidence),
-      ...(this.mentions.length > 0 && {
-        mentions: this.mentions.map((mention) => ({ ...mention })),
-      }),
     };
   }
 

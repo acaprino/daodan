@@ -871,27 +871,6 @@ test('language counts use the same evidence as shared and compound extensions', 
   expect(result.languages).toStrictEqual({ 'Objective-C': 1, MATLAB: 1, Rust: 1 });
 });
 
-test('config errors are reported without a URL, but lockfiles never supply endpoint evidence', async () => {
-  const files = {
-    '/packages.lock.json': '{"url":"https://api.openai.com"}',
-    '/broken.json': '{"key":',
-    '/source.js': String.raw`const url = "https:\/\/api.openai.com/v1";
-const second = 'https:\/\/api.openai.com/v2';`,
-  };
-  const provider = new FakeProvider({
-    files,
-    paths: { '/': ['packages.lock.json', 'broken.json', 'source.js'] },
-  });
-  const gaps: string[] = [];
-  const result = await analyser({ provider, onHostGap: (gap) => gaps.push(gap.path) });
-
-  expect(gaps).toStrictEqual(['broken.json']);
-  expect(result.mentions.map((m) => [m.path, m.line])).toStrictEqual([
-    ['source.js', 1],
-    ['source.js', 2],
-  ]);
-});
-
 async function toolSites(tech: string, files: Record<string, string>): Promise<string[]> {
   // Daodan supplies the inventory explicitly, including files under vendor.
   const result = await scan(files, []);
@@ -1340,14 +1319,8 @@ test('recognizes the publisher and the image only on the correct coordinates', a
   expect(await toolSites('authelia', files)).toStrictEqual(['/auth/compose.yml']);
 });
 
-test('keeps Jina Reader URL references as mentions', async () => {
-  const result = await scan({
-    'app.js': 'const base = "https://r.jina.ai/";',
-    'other.js': 'const home = "https://jina.ai/";',
-  });
+test('a URL alone never declares Jina Reader', async () => {
+  const result = await scan({ 'app.js': 'const base = "https://r.jina.ai/";' });
 
-  expect(result.mentions.filter((m) => m.tech === 'jina-reader').map((m) => m.path)).toStrictEqual([
-    'app.js',
-  ]);
   expect(result.techs).not.toContain('jina-reader');
 });

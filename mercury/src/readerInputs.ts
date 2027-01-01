@@ -2,7 +2,7 @@ import { patternOf } from './catalogue.js';
 import { lockfiles } from './lockfiles.js';
 import { managerInputs } from './managerFiles.js';
 import { envTemplate } from './rules/spec/dotenv/index.js';
-import { grammars } from './rules/spec/hosts/source.js';
+import { grammars } from './rules/spec/declarations.js';
 import { pageFile } from './rules/spec/html/index.js';
 
 import type { CataloguePattern } from './catalogue.js';
@@ -14,7 +14,7 @@ export interface ReaderInput {
   reads: (CataloguePattern | string)[];
 }
 
-/** The readers no single rule owns: environment templates, pages, lockfiles, and the configuration and source with their hosts. */
+/** The readers no single rule owns: environment templates, pages, lockfiles, and configuration and Node test declarations. */
 const shared: FileSelector[] = [
   ...managerInputs,
   envTemplate,

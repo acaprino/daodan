@@ -742,41 +742,20 @@ test.skipIf(!hasBuild)(
   60_000
 );
 
-test('offers only catalogue hints for dynamic hosts without retaining the expression', async () => {
-  const { code, output, out } = await runCli(
+test('keeps URL literals and hints out of declaration evidence', async () => {
+  const { code, output } = await runCli(
     {
-      'app.py': [
-        'a = f"https://{canary}.telegram.org/path?canary"',
-        'b = f"https://{canary}.telegram.org.evil/path"',
-        'c = f"https://{canary}@api.telegram.org/"',
-        'd = f"https://{canary}/path"',
-        'e = f"https://api.telegram.org{canary}/"',
-        'f = f"https://{canary}.telegram.org:70000/"',
-        'g = f"https://{canary()}.telegram.org/path"',
-        'h = f"https://{canary}.telegram.org{suffix}/path"',
-        'i = f"https://{canary}@slot.telegram.org/"',
-        'j = f"https://{canary}.org/"',
-        'k = f"https://{canary}{suffix}.telegram.org/"',
-        'l = f"https://{canary}.telegram.org.invalid/"',
-      ].join('\n'),
-      'client.ts': 'const url = `https://${TELEGRAM_HOST}/bot/${canary}`;',
+      'app.ts': 'const api = "https://api.telegram.org/";',
+      'settings.yaml': 'url: https://api.telegram.org/a',
     },
     ['--evidence-only']
   );
 
   expect(code).toBe(0);
-  expect(out + JSON.stringify(output)).not.toContain('canary');
-  expect(JSON.stringify(output)).not.toContain('TELEGRAM_HOST');
-
-  const pair = { tech: 'telegram', host: 'api.telegram.org', line: 1 };
-
-  expect(output).toMatchObject({
-    mentions: [],
-    hostHints: [
-      { ...pair, path: 'app.py', basis: 'domain' },
-      { ...pair, path: 'client.ts', basis: 'variable' },
-    ],
-  });
+  expect(output).not.toHaveProperty('hostHints');
+  expect(output).not.toHaveProperty('hostGaps');
+  expect(output).not.toHaveProperty('mentions');
+  expect(JSON.stringify(output)).not.toContain('api.telegram.org');
 }, 20_000);
 
 test('keeps YAML warnings with project values out of the CLI diagnostics', async () => {
@@ -791,35 +770,6 @@ test('keeps YAML warnings with project values out of the CLI diagnostics', async
 
   expect(code).toBe(0);
   expect(out + JSON.stringify(output)).not.toContain('canary');
-}, 20_000);
-
-test('projects only sited host mentions, including child components and safe gaps', async () => {
-  const { code, output, out } = await runCli(
-    {
-      'web/package.json': '{"name":"web"}',
-      'web/client.ts':
-        'const u = "https://user:canary@api.telegram.org.:443/a";\n' +
-        'const v = "https://api.telegram.org/?canary";',
-      'bad.json': '{"url": "https://api.telegram.org/canary",}',
-      'other/package.json': '{"dependencies":{"https://user:canary@api.telegram.org":"1"}}',
-      'invalid/package.json': '{"url": https://api.telegram.org/canary}',
-    },
-    ['--evidence-only']
-  );
-
-  expect(code).toBe(0);
-  expect(out + JSON.stringify(output)).not.toContain('canary');
-  expect(output?.childs.flatMap((item) => item.mentions ?? [])).toStrictEqual(
-    [1, 2].map((line) => ({
-      tech: 'telegram',
-      host: 'api.telegram.org',
-      path: 'web/client.ts',
-      line,
-    }))
-  );
-  expect(output).toMatchObject({
-    hostGaps: expect.arrayContaining([{ path: 'bad.json', reason: 'invalid' }]),
-  });
 }, 20_000);
 
 test('reports the manifest range and tag even when a lock lists an exact version', async () => {
