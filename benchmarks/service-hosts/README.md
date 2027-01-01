@@ -1036,3 +1036,17 @@ Same 16 exclusions, 4 packets, 0 owner changes and 0 lost nearby proofs. Nearby 
 a line with its inputs. This does not resolve either host. Case 8 still lacks caller lines
 74 and 104. Case 13 lacks the distant Python binding at 60 without the index. Keep this
 as partial evidence. Wrapper, internal route, suffix and exact-host results were unchanged.
+
+## Mercury without the address scanner · protocol · 1 January 2027
+
+**Example.** A payment URL appears in the source without a corresponding dependency.
+The stack recogniser returns no host field. Step 6 still finds the source position
+and the static graph can compare the host with the catalogue.
+
+Run Mercury's packed CLI offline with the same mixed-language literal fixture,
+dynamic canary and inert lockfile in `verify-package.mjs`. Record CLI peak resident
+KiB from Node's resourceUsage, separately from any standalone parser cost. Compare
+with the 13 December measurement, retaining its original hardware limitations.
+Require the packed CLI to omit all three host channels, keep the lockfile and avoid
+the canaries. Keep the 23 literal file and line pairs and the 20 labelled sites
+in the independent Step 6 control. Freeze earlier scanner digests as history.

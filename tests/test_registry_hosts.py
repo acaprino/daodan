@@ -122,3 +122,12 @@ def test_host_evidence_reaches_the_stack_without_claiming_a_configured_service(r
     assert not any("telegram" in unit["services"] for unit in result["units"])
     assert result["configured_services"] == []
     assert "credential" not in json.dumps(result) and "credential" not in technologies.path(manifest).read_text(encoding="utf-8")
+
+
+def test_mercury_does_not_read_addresses_even_for_catalogue_hosts(real_stack, tmp_path):
+    (tmp_path / "client.ts").write_text(
+        'process.exit(92); const u = "https://api.telegram.org/a"; const v = `https://${TELEGRAM_HOST}/`;')
+    payload = stack_analyser.run(tmp_path)
+    assert not {"hostHints", "hostGaps", "mentions"}.intersection(payload)
+    assert "api.telegram.org" not in json.dumps(payload)
+    assert any("api.telegram.org" in tech.get("hosts", []) for tech in service_registry.load()["entries"])
