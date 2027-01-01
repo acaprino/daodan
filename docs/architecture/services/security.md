@@ -280,10 +280,25 @@ the inventory and on advisories. An extra that no dependency requests contribute
 
 In `uv.lock`, Mercury links an explicit `extra` to the corresponding `optional-dependencies` of the selected
 package. Each extra has a separate vertex so a use of the base package cannot activate it. Local workspace
-members can supply extras without becoming public packages. Ordinary dependencies keep the groups
-declared across platforms. Activating an extra requires a path without unresolved markers. A possible
-production path through an extra prevents a development-only claim. A broken optional branch
-affects completeness only when a root reaches it. Extras chosen solely by a command line remain unverified.
+members can supply extras without becoming public packages.
+
+**Example.** The shop's service requests a logging library only on Windows. The tests request it on
+every platform. With a Linux index, the advisory shows development and the evidence names the Linux
+interpreter in Kiri. With a Windows target, the same advisory would show both uses.
+
+The [Python index](../steps/05-link-calls.md) records the marker environment of the interpreter that
+prepared each lock. The inventory follows matching paths in Mercury's recorded graph. The App shows
+the target on the lock evidence. A conditional declaration remains visible without overriding those paths.
+All releases remain eligible for the same advisory checks, even when no path applies. The target describes
+the indexed environment. The production deployment and the test runner can use other interpreters.
+
+**Example.** The shop's lock asks for a debug extra only on an ARM machine. A scan without an index
+lists the release, but the extra cannot establish a group. If the machine type is missing from an
+otherwise known target, a possible production path prevents a development-only claim.
+
+Without a matching index, ordinary dependencies keep the groups declared across platforms. An extra
+requires a path without unresolved markers. A broken optional branch affects a target only when a
+root can reach it. Extras chosen solely by a command line remain unverified.
 
 **Example.** The shop's Gemfile gets the group of a tool from an environment variable. Daodan leaves
 its transitive dependencies without a scope unless another path establishes their use. RubyGems

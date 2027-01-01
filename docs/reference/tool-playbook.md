@@ -523,6 +523,10 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 
 - **Wrong interpreter on `uv` (#220).** Dropping `uv.lock`'s range installed Python `3.15.3` and broke `hiredis` in
   `paperless-ngx`.
+- **Platform groups in `uv.lock` (#311).** Using `Marker.evaluate` fills absent facts from the host.
+  Pass the isolated target to `evaluate_prepared` in `versions.py`. Check the advisory too, since an
+  inactive manifest declaration can otherwise restore its group. Run `tests/test_mercury.py -k uv`,
+  `tests/test_codebase_map_indexers_ts_py.py -k uv` and `tests/test_security.py -k inactive_python`.
 - **`UV_FROZEN=1` (W3 C6)** conflicted with `--locked` on `uv 0.11.28`; fixed by `/usr/bin/env -u UV_FROZEN`.
 - **Trailing-folder `.in` matching (#173 -> reverted #174).** Matching compiled `requirements.txt` to `.in` files by
   trailing directory name risked cross-project provenance errors; uses explicit `-o`/`--output-file` headers only.
