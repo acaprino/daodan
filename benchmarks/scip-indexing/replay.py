@@ -4,6 +4,9 @@
 
 It reads no label and scores no address: those stay in `../service-hosts/evidence30.py`, whose cases it takes unchanged.
 What it prints comes while the analysis runs, so a run its time limit ends has already said where the time went.
+
+`test_where[3]` runs the same case, asks an indexer on Node that is still working after `LONG` seconds what it is
+evaluating (`where.mjs`), and then ends that process: the rest of the step goes on as after any tool that was killed.
 """
 from __future__ import annotations
 
@@ -13,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
@@ -46,14 +50,18 @@ for p in /proc/[0-9]*; do
     for f in "$p"/root/daodan/out/*; do [ -f "$f" ] && echo "F ${f##*/} $(wc -c < "$f") $(wc -l < "$f")"; done; break
   fi
 done"""
+LONG = 150  # seconds: in `test_where` an indexer older than this is asked what it is doing, `LOOKS` times, then killed
+LOOKS = 2
+NODE = "/daodan/state/tools/node/bin/node"  # Daodan's own, in the container of the indexer
 ENGINE_OWN = {"kiri", "kiri-init", "init", "pasta", "pasta.avx2", "docker", "nsenter", "cat", "tr", "cut"}
 
 
 class Watch:
     """A thread that prints what the analysis is doing. A look that fails is said and the next one is made."""
 
-    def __init__(self, number: int, manifest: Path, temporary: Path, kept: Path):
-        self.number, self.temporary, self.kept = number, temporary, kept
+    def __init__(self, number: int, manifest: Path, temporary: Path, kept: Path, where: bool = False):
+        self.number, self.temporary, self.kept, self.where = number, temporary, kept, where
+        self.asked = Counter()
         self.journal, self.machine = manifest.with_name(events.JOURNAL), machine.Machine()
         self.cursor = events.read(self.journal)[1]
         self.records, self.cpu, self.last = Counter(), {}, {}
@@ -125,12 +133,40 @@ class Watch:
         busy = sorted((row for row in rows if row[0]), reverse=True)[:5] or sorted(rows, key=lambda row: -row[1])[:4]
         for row, words in zip(busy, container._checked_output([row[4] for row in busy], None, []) or ()):
             self.say("WORK", "+{}s age {}s cpu {}s {}MiB".format(*row), words)
+        for line in answer.stdout.decode("utf-8", "replace").splitlines() if self.where else ():
+            pid, age, _cpu, _memory, words = line[2:].split(" ", 4) if line.startswith("P ") else ("", 0, 0, 0, "")
+            program, _, rest = words.partition(" ")
+            if program.rpartition("/")[2] == "node" and "/scip-" in rest and " index" in rest and int(age) >= LONG:
+                self._ask(pid)
+
+    def _ask(self, pid: str) -> None:
+        """What the indexer `pid` evaluates, from Node's own inspector: SIGUSR1 opens it on the container's loopback,
+        and Daodan's Node in that container reads it. After `LOOKS` answers the process is killed."""
+        self.asked[pid] += 1
+        script = (f"kill -USR1 {pid}; sleep 2\nnsenter -t {pid} -m -n -p -- {NODE} --input-type=module - 2>&1"
+                  + (f"\nkill -9 {pid}" if self.asked[pid] >= LOOKS else ""))
+        answer = subprocess.run([container.wsl_program(), *container.distro_argv()[1:], "/bin/sh", "-c", script],
+                                input=(HERE / "where.mjs").read_bytes(), capture_output=True, timeout=180)
+        for text in container._checked_output([answer.stdout.decode("utf-8", "replace")], None, []) or ():
+            for line in text.splitlines():
+                self.say("WHERE", line)
 
 
 @pytest.mark.timeout(LIMIT)
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
 def test_replay(tmp_path, monkeypatch, number):
     """The step ends by itself, leaves the checkout as it was, and each language has an index or why it has none."""
+    replay(tmp_path, monkeypatch, number)
+
+
+@pytest.mark.timeout(LIMIT)
+@pytest.mark.parametrize("number", range(1, len(CASES) + 1))
+def test_where(tmp_path, monkeypatch, number):
+    """The same, with an indexer that does not end asked what it is evaluating, and then killed."""
+    replay(tmp_path, monkeypatch, number, where=True)
+
+
+def replay(tmp_path, monkeypatch, number, where=False):
     if os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1":
         pytest.skip("use the Windows Kiri workflow")
     case = CASES[number - 1]
@@ -152,7 +188,7 @@ def test_replay(tmp_path, monkeypatch, number):
         for name in ("TMPDIR", "TEMP", "TMP"):  # the stages' folders, where their phases are written down
             monkeypatch.setenv(name, str(temporary))
         began = time.monotonic()
-        with Watch(number, manifest, temporary, tmp_path / "kept"):
+        with Watch(number, manifest, temporary, tmp_path / "kept", where):
             result = pipeline.run(manifest, [listener], start="link_calls", stop="link_calls", run_commands="none",
                                   allow_all_hosts=True)["link_calls"]
         took = time.monotonic() - began
