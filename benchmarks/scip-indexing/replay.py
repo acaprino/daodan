@@ -7,6 +7,8 @@ What it prints comes while the analysis runs, so a run its time limit ends has a
 
 `test_where[3]` runs the same case, asks an indexer on Node that is still working after `LONG` seconds what it is
 evaluating (`where.mjs`), and then ends that process: the rest of the step goes on as after any tool that was killed.
+It also says, every `EVERY` seconds, what Daodan's own process of an analyzer is running (`STACK`), and which files of
+the project have the most references on one line (`DENSE`).
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import contextlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -33,6 +36,7 @@ from validation30 import checkout  # noqa: E402
 
 from daodan.core import container, machine, pipeline, snapshot  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 CASES = json.loads((HERE.parent / "service-hosts" / "evidence30.json").read_bytes())
 LIMIT = 8000  # seconds: under the job's own 150 minutes, so that the measure is the product's own time
@@ -53,6 +57,14 @@ done"""
 LONG = 150  # seconds: in `test_where` an indexer older than this is asked what it is doing, `LOOKS` times, then killed
 LOOKS = 2
 NODE = "/daodan/state/tools/node/bin/node"  # Daodan's own, in the container of the indexer
+# Python reads this module when it starts: every analyzer, a process of its own, writes its stack down (`faulthandler`:
+# files, lines and function names, never a value).
+STACKS = f"""import faulthandler, os
+if os.environ.get("DAODAN_STACKS"):
+    faulthandler.dump_traceback_later({EVERY}, repeat=True, file=open(os.environ["DAODAN_STACKS"], "a"))
+"""
+DENSE = ("SELECT file, l0, count(*) AS n, max(c1) FROM sem_references WHERE kind IN ('call','read') "
+         "GROUP BY file, l0 ORDER BY n DESC LIMIT 5")
 ENGINE_OWN = {"kiri", "kiri-init", "init", "pasta", "pasta.avx2", "docker", "nsenter", "cat", "tr", "cut"}
 
 
@@ -66,6 +78,7 @@ class Watch:
         self.cursor = events.read(self.journal)[1]
         self.records, self.cpu, self.last = Counter(), {}, {}
         self.started, self.over = time.monotonic(), threading.Event()
+        self.stacks, self.told = kept.with_name("stacks.txt"), 0
         self.thread = threading.Thread(target=self._run, daemon=True)
 
     def __enter__(self):
@@ -83,7 +96,7 @@ class Watch:
 
     def _run(self) -> None:
         while not self.over.wait(EVERY):
-            for look in (self._recorded, self._containers, self._processes):
+            for look in (self._recorded, self._containers, self._processes, self._stacks):
                 try:
                     look()
                 except Exception as error:  # noqa: BLE001 - a look never ends the run it watches
@@ -139,6 +152,14 @@ class Watch:
             if program.rpartition("/")[2] == "node" and "/scip-" in rest and " index" in rest and int(age) >= LONG:
                 self._ask(pid)
 
+    def _stacks(self) -> None:
+        """The innermost calls of each stack an analyzer's process wrote since the last look."""
+        text = self.stacks.read_text(encoding="utf-8", errors="replace") if self.stacks.is_file() else ""
+        new, self.told = text[self.told:], len(text)
+        for stack in new.split("Timeout (")[1:]:
+            calls = re.findall(r'File ".*?([^\\/"]+)", line (\d+) in (\S+)', stack)
+            self.say("STACK", " < ".join(f"{name}:{line} {call}" for name, line, call in calls[:7]))
+
     def _ask(self, pid: str) -> None:
         """What the indexer `pid` evaluates, from Node's own inspector: SIGUSR1 opens it on the container's loopback,
         and Daodan's Node in that container reads it. After `LOOKS` answers the process is killed."""
@@ -187,6 +208,15 @@ def replay(tmp_path, monkeypatch, number, where=False):
         print("BEFORE", number, f"{time.monotonic() - began:.0f}s", "failed" in found["find_modules"], flush=True)
         for name in ("TMPDIR", "TEMP", "TMP"):  # the stages' folders, where their phases are written down
             monkeypatch.setenv(name, str(temporary))
+        if where:
+            (Path(work) / "stacks").mkdir()
+            (Path(work) / "stacks/sitecustomize.py").write_text(STACKS, encoding="utf-8")
+            monkeypatch.setenv("PYTHONPATH", str(Path(work) / "stacks"), prepend=os.pathsep)
+            monkeypatch.setenv("DAODAN_STACKS", str(tmp_path / "stacks.txt"))
+            with open_snapshot(manifest) as store:
+                for file, line, count, column in store.connection.execute(DENSE):
+                    print("DENSE", number, *container._checked_output([f"{file}:{line}"], None, []) or ("",),
+                          f"{count} references in {column} bytes", flush=True)
         began = time.monotonic()
         with Watch(number, manifest, temporary, tmp_path / "kept", where):
             result = pipeline.run(manifest, [listener], start="link_calls", stop="link_calls", run_commands="none",
