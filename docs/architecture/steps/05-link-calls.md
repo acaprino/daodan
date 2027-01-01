@@ -124,6 +124,12 @@ runs in Daodan's container, never on the host.
      (`project-value`), a namespace, or a dead end.
    - The end's class is the edge's `verdict`. Its `confidence` is `confirmed`, `uncertain` (an adapter's `refine`
      marks it, with its candidates) or `observed` (written by Step 7).
+   - Indexers count a column in UTF-16 or UTF-32 units and the snapshot in bytes. Each line is read once for the whole
+     graph (`code_graph._wide`), so its length does not matter.
+
+     **Example.** The shop keeps a copy of its built frontend: one line of a megabyte, with an accented letter in it. Its
+     graph takes as long as that of the same program written on many lines. Daodan used to read the line again from its
+     start for every name on it, and the analysis ended at its time limit with no map.
    - A call whose callee has no name is read from its expression (`Snapshot.computed`): a function literal called
      where it is written is a certain edge, `super()` reaches the constructor the index names, and every other is a
      hole of its class.
@@ -146,7 +152,8 @@ is cut, its files are indexed with what was installed, and the second service ke
 says which install was cut.
 
 `engine-report.json` lists under `phases` what each phase took and how it ended, with `graph` and `store` for Daodan's own
-work. The same line goes to `engine-pass.log` as the phase ends, so a pass stopped from outside has said where it was.
+work. The same line goes to `engine-pass.log` as the phase ends, and one as `graph` or `store` starts, so a pass stopped
+from outside has said where it was.
 [The benchmark](../../../benchmarks/scip-indexing/README.md) shows how to read them.
 
 #### What a cut or failed run leaves

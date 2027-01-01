@@ -157,13 +157,16 @@ def test_an_index_that_cannot_be_read_costs_its_project_and_not_the_others(tmp_p
     assert not stage["available"] and "lib: cannot read" in stage["reason"] and "svc: cannot read" in stage["reason"]
 
 
-def test_a_store_that_cannot_be_written_keeps_the_index_for_the_next_analysis(tmp_path, monkeypatch):
-    """The disk fills up while the graph is saved: the analyzer's hours are not spent again once there is room."""
+def test_a_store_that_cannot_be_written_keeps_the_index_for_the_next_analysis(tmp_path, monkeypatch, capsys):
+    """The disk fills up while the graph is saved: the analyzer's hours are not spent again once there is room. The
+    log names each part of the work as it starts: a pass that is ended meanwhile has said what it was at."""
     run_stage, manifest, cache = _stage_of_two(tmp_path, monkeypatch)
     with patch.object(code_graph, "write_store", side_effect=sqlite3.OperationalError("database or disk is full")):
         stage = run_stage()
     assert not stage["available"] and "database or disk is full" in stage["reason"]
     assert [(row["phase"], row["outcome"]) for row in stage["phases"]] == [("graph", "done"), ("store", "failed")]
+    said = [line.split(" ")[2:4] for line in capsys.readouterr().out.splitlines() if line.startswith("engine stage: ")]
+    assert said == [["graph", "started"], ["graph", "done"], ["store", "started"], ["store", "failed"]]
     monkeypatch.setattr(python, "index", Mock(side_effect=AssertionError("the index was kept")))
     stage = run_stage()
     assert stage["available"] and stage["languages"]["python"] == {"state": "fresh"} and cache.exists()

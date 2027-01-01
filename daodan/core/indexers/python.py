@@ -16,6 +16,11 @@ The container has the memory `preparation.resources` gives, and Node's heap four
 through `NODE_OPTIONS`), as for the TypeScript and stylesheet indexers; no CPU count is passed. Past its heap Node
 aborts (exit 134, in the run's cause); past the container's limit the kernel kills it (`memory_limit_reached`).
 
+scip-python prints where it is between two files. Silent for `STILL` seconds, it is inside one file's types and is
+stopped: the Pyright it carries has no end for some generic classes of a package (numpy 2.6.0). After that, or after an
+error of its own, it runs once more in the same container without the type stubs (`.pyi`) of the installed packages, and
+its index is partial (`library_types_unread`).
+
 The container gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src` where
 it holds a package, unless the project declares a Pyright configuration. A file outside every project has no
 document (`missing` says so). What a run lacks is a gap of the contract (`gaps`): an unreadable manifest, a package

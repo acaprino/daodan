@@ -746,8 +746,10 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
 
 @contextlib.contextmanager
 def _measured(phase: str):
-    """A part of the stage's own work, outside its containers, among the phases its report gives the time of."""
+    """A part of the stage's own work, outside its containers, among the phases its report gives the time of. The log
+    names it as it starts too: no container shows it, and a pass ended meanwhile has to say what it was at."""
     from daodan.core import container
+    print(f"engine stage: {phase} started", flush=True)
     started, outcome = time.monotonic(), "failed"
     try:
         yield
