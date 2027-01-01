@@ -962,6 +962,42 @@ def test_nested_compose_build_contexts_require_unique_nearest_and_no_ancestor_co
     assert "profiles" not in rows2[4] and rows2[4]["host"] is None
 
 
+def test_scip_scrub_retains_only_whole_unaffected_documents_and_never_marks_them_fresh(tmp_path):
+    from daodan.core import container, engine_pass, scip_pb2
+
+    source = scip_pb2.Index()
+    source.metadata.tool_info.name = "scip-python"
+    clean = source.documents.add(relative_path="shop.py")
+    clean.occurrences.add(symbol="local 1", range=[0, 0, 4])
+    source.documents.add(relative_path="other.py").occurrences.add(symbol="local 2", range=[0, 0, 4])
+    source.documents.add(relative_path="other.py").symbols.add(symbol="local 2", documentation=["private-canary"])
+    source.external_symbols.add(symbol="other", documentation=["prefix-short-suffix"])
+    path = tmp_path / "out" / "index.scip"
+    path.parent.mkdir()
+    values = {".env": {"A": " private-canary ", "B": "short"}}
+
+    def check(data, *, enabled=True):
+        path.write_bytes(data)
+        return container.scrubbed([str(path)], container.masker(values), values, tmp_path, scip_output=enabled)
+
+    data = source.SerializeToString()
+    kept, gaps = check(data)
+    assert kept == [str(path)] and [g["kind"] for g in gaps] == ["scip_records_withheld"]
+    assert engine_pass._incomplete_reason({"gaps": gaps})
+    result = scip_pb2.Index.FromString(path.read_bytes())
+    assert list(result.documents) == [clean] and not result.external_symbols
+    for token in (b"private-canary", b"short"):
+        assert token not in path.read_bytes() and token not in json.dumps(gaps).encode()
+    assert check(data, enabled=False)[0] == [] and not path.exists()
+    source.metadata.tool_info.name = "short"
+    assert check(source.SerializeToString())[0] == [] and not path.exists()
+    source.metadata.tool_info.name = "scip-python"
+    source.documents[0].text = "short"
+    for unsafe in (source.SerializeToString(), b"broken\0short", b"short"):
+        kept, gaps = check(unsafe)
+        assert not kept and not path.exists() and gaps[0]["kind"] == "output_withheld"
+
+
 def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settings(monkeypatch):
     from pathlib import Path
     from daodan.core import address_settings
