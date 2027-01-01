@@ -14,6 +14,7 @@ from daodan.core import (
     edge_view,
     entries,
     flows,
+    graph_algorithms,
     http_wrappers,
     premap,
     resolution,
@@ -285,7 +286,7 @@ def _object_member(node, tree: flows.Tree, key: str):
                 found = child
         elif child.type == "method_definition":
             name = flows._key_name(child.child_by_field_name("name"), tree)
-            if name == key:
+            if not name or name == key:
                 return None
         elif not child.is_extra:
             return None
@@ -371,6 +372,7 @@ def _scan_mutations(tree: flows.Tree) -> dict:
     """Identify target-scoped attribute/subscript writes and mutating stdlib calls in `tree`."""
     attr_by_root: dict[str, set[str]] = defaultdict(set)
     dynamic_roots: set[str] = set()
+    sources: dict[str, set[str]] = defaultdict(set)
     unknown_mutated = False
 
     def root_ident(node):
@@ -397,10 +399,20 @@ def _scan_mutations(tree: flows.Tree) -> dict:
                 if root_name not in entries.RECEIVERS:
                     dynamic_roots.add(root_name)
 
-    write_types = ("assignment", "assignment_expression", "augmented_assignment",
+    write_types = ("assignment", "assignment_expression", "variable_declarator", "update_expression", "augmented_assignment",
                    "augmented_assignment_expression", "delete_statement", "unary_expression", "call", "call_expression")
     for node in _treesitter.nodes_of_types(tree.grammar, tree.root, write_types):
-        if node.type in ("assignment", "assignment_expression", "augmented_assignment", "augmented_assignment_expression"):
+        if node.type in ("assignment", "assignment_expression", "variable_declarator"):
+            target = node.child_by_field_name("left") or node.child_by_field_name("name")
+            value = node.child_by_field_name("right") or node.child_by_field_name("value")
+            record_target(target)
+            # A syntactic alias can only veto an inference. It never proves a value.
+            origin = root_ident(value)
+            if target is not None and target.type == "identifier" and origin is not None:
+                sources[entries._text(tree.source, target)].add(entries._text(tree.source, origin))
+        elif node.type == "update_expression":
+            record_target(node.child_by_field_name("argument"))
+        elif node.type in ("augmented_assignment", "augmented_assignment_expression"):
             record_target(node.child_by_field_name("left"))
         elif node.type == "delete_statement":
             for child in node.named_children:
@@ -423,6 +435,10 @@ def _scan_mutations(tree: flows.Tree) -> dict:
                     unknown_mutated = True
             elif len(parts) >= 2 and parts[-1] in _DICT_MUTATORS and parts[0] not in entries.RECEIVERS:
                 dynamic_roots.add(parts[0])
+    if sources:
+        # Walk backwards from mutated aliases, including cycles. Keep unrelated roots independent.
+        origins = {src for alias in dynamic_roots | attr_by_root.keys() for src in sources.get(alias, ())}
+        dynamic_roots.update(graph_algorithms.reachable(origins, lambda name: sources.get(name, ())))
     return {"attr_by_root": dict(attr_by_root), "dynamic_roots": dynamic_roots, "unknown_mutated": unknown_mutated}
 
 

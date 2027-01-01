@@ -380,7 +380,7 @@ def _inference(bindings, tree, pattern, holes):
         return None
     if not port_tpl:
         template = f"{url.scheme}://{host_tpl}"
-    elif port_tpl.isdigit() and 1 <= int(port_tpl) <= 65535:
+    elif len(port_tpl) <= 5 and port_tpl.isascii() and port_tpl.isdigit() and 1 <= int(port_tpl) <= 65535:
         template = f"{url.scheme}://{host_tpl}:{port_tpl}"
     elif port_tpl == address_sites.HOLE:
         if not _public_port_hole(bindings, tree, holes[host_count]):

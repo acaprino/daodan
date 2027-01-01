@@ -682,6 +682,32 @@ def test_python_mutation_conditional_dominance_dynamic_scopes_and_cycles_refused
     }
 
 
+def test_alias_writes_veto_only_the_affected_configuration(tmp_path):
+    files = {
+        "shop.py": """cfg = {"host": "before.example"}
+alias = cfg
+second = alias
+second.update(payload)
+url = f"https://{cfg['host']}/"
+clean = {"host": "clean.example"}
+url2 = f"https://{clean['host']}/"
+""",
+        "web.ts": """const config = { host: "before.example" };
+const alias = config;
+alias.host = runtime();
+const a = `https://${config.host}/`;
+const clean = { host: "clean.example" };
+const b = `https://${clean.host}/`;
+const computed = { host: "before.example", get [field]() { return runtime(); } };
+const c = `https://${computed.host}/`;
+""",
+    }
+    links = lexical_project(tmp_path, files)
+    py, ts = by_line(links, "shop.py"), by_line(links, "web.ts")
+    assert py[5]["host"] is None and ts[4]["host"] is None and ts[8]["host"] is None
+    assert py[7]["host"] == ts[6]["host"] == "clean.example"
+
+
 def test_centralized_configs_objects_dicts_classes_and_mutation_guards(tmp_path):
     files = {
         "cfg.ts": (
