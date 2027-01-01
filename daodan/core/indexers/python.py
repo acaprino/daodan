@@ -876,7 +876,7 @@ def _boxed(
     # One run can fold several units into the same environment. Never apply
     # the interpreter to a sibling lock or a fallback for an unavailable Python.
     targets = {}
-    if (done and environment is None and not meta.get("python_unavailable") and admitted is not False
+    if (done and ran and environment is None and not meta.get("python_unavailable") and admitted is not False
             and (target := versions.python_environment(meta.get("marker_environment")))
             and target.get("python_full_version") == ran):
         targets = {rel: target for rel in read_manifests["manifests"] if Path(rel).name == "uv.lock"}

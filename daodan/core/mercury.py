@@ -243,8 +243,8 @@ def _uv_packages(lock, target=None):
 def targeted_lock(lock, targets):
     """Specialize only the graph whose file the indexer read. Keep every locked release."""
     if (graph := lock.get("uv_graph")) and (target := versions.python_environment(targets.get(lock["path"]))):
-        label = " ".join(target[key] for key in ("sys_platform", "platform_machine", "implementation_name",
-                                                 "python_full_version") if key in target)
+        label = " ".join(["Kiri", *(target[key] for key in ("sys_platform", "platform_machine", "implementation_name",
+                                                            "python_full_version") if key in target)])
         return {**lock, "packages": _uv_packages({**graph, "packages": lock["packages"]}, target),
                 "target": label}
     return lock

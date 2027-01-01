@@ -527,7 +527,7 @@ class Component:
         need it too, since what selects the release does not say who does. Where a lockfile of the project holds it, only
         that counts for the project."""
         # A conditional declaration still documents the request. For this release
-        # its project’s evaluated uv paths decide which groups apply on the target.
+        # its project's evaluated uv paths decide which groups apply on the target.
         sites = list(zip(self.projects, self.evidence, strict=True))
         targeted = {project for project, site in sites if site["kind"] == "locked" and site.get("target")}
         said = [(project, site["kind"], _scope(site)) for project, site in sites

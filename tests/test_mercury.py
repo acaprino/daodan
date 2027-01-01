@@ -467,6 +467,17 @@ def test_unknown_uv_marker_cannot_prove_development_only(marker, monkeypatch):
     assert mercury.targeted_lock(universal, target)["packages"] == [["api", "1"], ["log", "1"]]
 
 
+def test_invalid_uv_marker_keeps_its_slot_without_publishing_its_text():
+    lock = {"path": "uv.lock", "type": "pypi", "packages": [["api", "1"], ["log", "1"]],
+            "markers": ["invalid canary", "sys_platform == 'linux'"], "conditional": [["prod", 0, 0], ["dev", 1, 1]]}
+    found = []
+    stack_recognition.found({"lockfiles": [lock]}, {"entries": []}, {"uv.lock"}, (), lockfiles=found)
+    assert found[0]["markers"] == ["", "sys_platform == 'linux'"]
+    [universal] = mercury.grouped_locks(found, [])
+    assert mercury.targeted_lock(universal, {"uv.lock": {"sys_platform": "linux"}})["packages"] == [
+        ["api", "1"], ["log", "1", "dev"]]
+
+
 def test_uv_only_conditional_roots_and_broken_extras_depend_on_the_target():
     lock = {"path": "uv.lock", "packages": [["log", "1"]], "extraComplete": [False],
             "markers": ["sys_platform == 'win32'", "'linux' == sys_platform"],
@@ -520,6 +531,8 @@ source = { registry = "https://pypi.org/simple" }
         sites = [site for row in report["components"] for site in row["evidence"]]
         assert all(site["kind"] == "locked" for site in sites)
         assert all(("target" in site) == (path == "shop/uv.lock") for site in sites)
+        if path == "shop/uv.lock":
+            assert all(site["target"].startswith(f"Kiri {target['sys_platform']}") for site in sites)
         assert report["findings"] and all(hit.get("scope") == releases["our-lib", "1.9"]
                                           for hit in report["findings"])
         return releases
