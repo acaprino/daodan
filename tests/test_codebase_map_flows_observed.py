@@ -450,3 +450,79 @@ def test_ambiguous_observed_route_is_a_gap_and_unmatched_external_request_stays_
     assert not [e for e in links["edges"] if e.get("route")]
     [gap] = [g for g in links["gaps"] if "observed route" in g["reason"]]
     assert gap["candidates"] == ["api/a.ts::first", "api/b.ts::second"]
+
+
+def test_connection_run_keeps_configuration_and_proxy_distinct(tmp_path):
+    from daodan.core import address_sites, connections, premap
+    from test_address_bindings import SOURCE, OCCURRENCES, PY_PREFIX, _write_indexed_project
+
+    files = {f"{module}/web.py": SOURCE for module in ("shop", "other")}
+    occurrences = {f: [(n, name, i, symbol.replace("shop.web", f.split("/")[0] + ".web"), role)
+                       for n, name, i, symbol, role in OCCURRENCES] for f in files}
+    manifest = _write_indexed_project(tmp_path, "python", files, occurrences, PY_PREFIX)
+    address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
+
+    def rows():
+        return {r["file"]: r for r in flows.cached_links(manifest, [])["addresses"] if r["line"] == 12}
+
+    assert len(rows()) == 2 and all(r["host"] is None for r in rows().values())
+    values = {"PAY_URL": "https://alice:private-canary@api.telegram.org/path?q=hidden"}
+    report = {"contacts": [{"host": "api.telegram.org", "port": 443, "phase": phase}
+                           for phase in ("build", "test", "start", "start")], "requested": True}
+    settings = connections.configured("shop", values)
+    assert settings == [{"module": "shop", "recipient": "process", "phase": "start",
+                         "key": "PAY_URL", "host": "api.telegram.org"}]
+    settings += connections.configured("other", {"PAY_URL": "https://other.example"})
+    report["configured"] = [*settings, {**settings[0], "phase": "test", "host": "test.example"},
+                            {**settings[0], "recipient": "service", "host": "service.example"}]
+    connections.write(manifest, report)
+    current = rows()
+    assert {file: r["host"] for file, r in current.items()} == {
+        "shop/web.py": "api.telegram.org", "other/web.py": "other.example"}
+    shop = current["shop/web.py"]
+    assert shop["grade"] == "inferred" and "telegram" in shop["services"]
+    graph = flows.cached_links(manifest, [])
+    assert graph["network"]["contacts"] == report["contacts"]
+    assert "contact_origin_unknown" in {gap["kind"] for gap in graph["network"]["gaps"]}
+    flow = flows.trace(graph, shop["function"], "from")
+    assert flow["network"] == graph["network"] and flow["addresses"] == [shop]
+    assert all(word not in json.dumps(graph["network"]) for word in ("alice", "hidden", "private-canary"))
+    assert not any(e.get("observed") for e in graph["edges"])
+    report["configured"].append({**settings[0], "host": "conflict.example"})
+    connections.write(manifest, report)
+    assert rows()["shop/web.py"]["host"] is None
+    connections.write(manifest, {"requested": False})
+    assert all(r["host"] is None for r in rows().values())
+    assert not flows.cached_links(manifest, [])["network"]["contacts"]
+
+
+def test_connection_run_no_guessing_or_secrets(tmp_path):
+    from daodan.core import connections
+    assert not connections.configured("shop", {"KEY": "host.example", "URL": "https://bad?pass@host.example"})
+    assert not connections.configured("../outside", {"URL": "http://host.example"})
+    assert not connections.configured("shop", {"URL": "https://user:pass@bad.example@host.example"})
+    manifest = snapshot_of(tmp_path, ALONE)
+    connections.write(manifest, {"requested": True, "outcome": "none", "contacts": [
+        {"host": "https://user:pass@bad.example", "port": 1, "phase": "start"}]})
+    network = flows.cached_links(manifest, [])["network"]
+    assert not network["contacts"] and network["gaps"] and "user:pass" not in json.dumps(network)
+    connections.path(manifest).write_text("{}", encoding="utf-8")
+    assert "network" not in flows.cached_links(manifest, [])
+
+
+def test_connection_run_survives_saved_project(tmp_path):
+    from contextlib import closing
+    from daodan.core import app_view, project_file, project_rows
+    from test_codebase_map_project_rows import envelope
+
+    data = envelope()
+    data["network"] = {"contacts": [{"host": "api.example.org", "port": 443, "phase": "build"}],
+                       "gaps": [{"kind": "contact_origin_unknown"}]}
+    target = tmp_path / "saved.daodan"
+    project_file.create(target, name="shop", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(data), {}))
+    with closing(project_file.open_project(target)) as db:
+        restored = project_rows.to_envelope(db)
+    flow, = restored["flows"]
+    assert app_view.flow(restored, flow["ref"])["network"] == data["network"]
