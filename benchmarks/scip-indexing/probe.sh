@@ -5,7 +5,7 @@ repo=$PWD work=$RUNNER_TEMP/probe; mkdir -p "$work/src"; cd "$work" || exit 1
 export work
 npm install --prefix "$work/published" --ignore-scripts --no-audit --no-fund --loglevel=error @sourcegraph/scip-python@0.6.8 || exit 1
 cp -a "$work/published" "$work/repaired"
-node "$repo/daodan/core/indexers/python_protocols.js" "$work/repaired/node_modules/@sourcegraph/scip-python/dist/pyright-internal.js" || exit 1
+node "$repo/benchmarks/scip-indexing/python_protocols.js" "$work/repaired/node_modules/@sourcegraph/scip-python/dist/pyright-internal.js" || exit 1
 node --check "$work/repaired/node_modules/@sourcegraph/scip-python/dist/pyright-internal.js" || exit 1
 python3 -m venv "$work/uv" && "$work/uv/bin/pip" install -q uv protobuf || exit 1
 uv=$work/uv/bin/uv
@@ -93,6 +93,8 @@ if [ "$1" = small ]; then
 made 2.5 3.13 'numpy>=2.5,<2.6' pandas requests scipy
 made 2.6 3.13 'numpy>=2.6' pandas requests scipy
 $uv pip list --python "$work/venv-2.6" 2>/dev/null | grep -iE '^(numpy|pandas|scipy) '
+like() { cp -a "$work/venv-$1" "$work/venv-$1-nostubs"; cp "$work/venv-$1.json" "$work/venv-$1-nostubs.json"; sed -i "s#venv-$1#venv-$1-nostubs#" "$work/venv-$1-nostubs/pyvenv.cfg"; find "$work/venv-$1-nostubs/lib" -name '*.pyi' -delete; }
+like 2.5; like 2.6
 one() {
   t=$1 v=$2 s=$3 d="$work/run/$1/$2/$3"; mkdir -p "$d"; cp "$work/src/$s/app.py" "$d/"; cd "$d" || exit 1
   export VIRTUAL_ENV="$work/venv-$v" PATH="$work/venv-$v/bin:$PATH"; began=$(date +%s%N)
@@ -103,7 +105,7 @@ one() {
   [ $code -eq 0 ] && "$work/uv/bin/python" "$work/names.py" "$d.scip" "$t-$v-$s" "$([ "$s" = shop ] && echo all)"
 }
 export -f one
-for t in published repaired; do for v in 2.5 2.6; do for s in "$work"/src/*; do echo "$t $v $(basename "$s")"; done; done; done \
+for t in published repaired; do for v in 2.5 2.6 2.5-nostubs 2.6-nostubs; do for s in "$work"/src/*; do echo "$t $v $(basename "$s")"; done; done; done \
   | xargs -P 4 -L 1 bash -c 'one "$0" "$1" "$2" > "$work/out-$0-$1-$2.txt" 2>&1; cat "$work/out-$0-$1-$2.txt"'
 exit; fi
 # Large published packages, each as the project, with its requirements beside it: the longest silence, and both indexes.
