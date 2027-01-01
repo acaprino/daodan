@@ -184,3 +184,35 @@ after measurement without altering scorer logic or expectations).
    upstream `restore_failed` — lockfile drift, missing Python wheels, npm peer conflicts; 1 due to
    Rust `proc_macro_not_built`), and 2/30 had no applicable SCIP unit (GOPATH Go without `go.mod`,
    buildless Java). Importantly, zero false positives occurred under partial indices.
+
+## Targeted regression after Step 8 follow-up fixes · 1 January 2027
+
+The frozen first measurement on `7a66b788a` above is preserved unchanged. After merging PR #312,
+three general language-semantic rules were added on `2b51871de` (unit fixture cleanup at
+`108b465cb`):
+
+1. Fold anonymous callback callers to their unique enclosing named function or `<module>` in
+   `address_bindings._caller_node`, matching `flows.py` without multi-hop forwarding across
+   folded callbacks.
+2. Recognize explicit `node:process` ESM/CJS imports (`import * as`, default, `{ env }`,
+   `require("node:process")`) and `@types/node`-verified bare `'process'` imports in
+   `address_links._is_node_env`, preserving shadowing, `eval`, unread and credential guards.
+3. Allow unique, unconditional Python module bindings written strictly after every
+   `from ... import *` when no namespace writer (`exec`, `eval`, `globals()`, `locals()`,
+   `vars()`) appears in the module.
+
+**GitHub Actions verification (Windows Kiri 0.3.2, real SCIP indexers, no AI, no Step 7):**
+- **Targeted replay (`test_protocol`, `#14`, `#16`, `#19`)** —
+  [run 53120093229](https://github.com/acaprino/daodan/actions/runs/53120093229) (`4/4` passed):
+  - `#14` `lobehub/sd-webui-lobe-theme` (`partial_index`): `incomplete → complete` (`SD_HOST` identified, `0` FP/FN).
+  - `#16` `django-helpdesk/django-helpdesk` (`measured_fresh`): `incomplete → complete` (`RENDER_EXTERNAL_HOSTNAME` identified, `0` FP/FN).
+  - `#19` `nbd-wtf/nostr-tools` (`measured_fresh`): `incomplete → complete` (`nip05.test.ts:66 → example.com`, `1/1` caller attributed, `0` FP/FN).
+- **Regression (`indexed.py` + `holdout.py`)** —
+  [run 53120097193](https://github.com/acaprino/daodan/actions/runs/53120097193): `18/18` passed (`6/6` indexed, `12/12` holdout, `0` wrong).
+- **Unit, contract and scanner parity (`Mercury` `sites=all`)** —
+  [run 53120496056](https://github.com/acaprino/daodan/actions/runs/53120496056): `375` unit tests + `128` subtests passed (`address_sites.py` 95%), `113` registry/stack passed, `47/47` labelled/synthetic sites (`23/23` parity).
+
+Combined with the untouched `25/28` measurable cases from `7a66b788a`, the 30-repository cohort now
+reaches `17/17` complete in `measured_fresh` (fresh + syntax-only), `11/11` complete in
+`partial_index`, `2/30` `unmeasured_infra` (`#20` GOPATH Go, `#21` buildless Java), and **`0/30`
+false positives**.

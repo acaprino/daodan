@@ -499,6 +499,7 @@ class Bindings:
         self._mutations_cache: dict[str, dict] = {}
         self._cjs_cache: dict[str, tuple | None] = {}
         self._imported_locals_cache: dict[tuple[str, str], set[str]] = {}
+        self._post_star_cache: dict[str, int | None] = {}
 
     @cached_property
     def deployments(self):
@@ -650,6 +651,63 @@ class Bindings:
                         return True
         return False
 
+    def _python_wildcard_only(self, file: str) -> int | None:
+        """Last line of every `from ... import *` when wildcard import is the sole unresolved reason on module scope."""
+        if file in self._post_star_cache:
+            return self._post_star_cache[file]
+        result: int | None = None
+        cov = self._coverage(file)
+        scope_rec = self.facts.resolver.scope_record(file, "module") if cov else None
+        if (cov is not None and cov[1] == "python" and cov[0] in semantic_store.READ
+                and not self._has_unread(file) and scope_rec is not None
+                and scope_rec.get("unresolved") and scope_rec.get("reason") == semantic.PY_WILDCARD_SCOPE_REASON
+                and not any("may introduce or mutate" in note for note in self.facts.notes(file))):
+            tree = self.facts.tree(file)
+            if isinstance(tree, flows.Tree):
+                last_star = 0
+                ok = True
+                for stmt in _treesitter.nodes_of_types(tree.grammar, tree.root, ("import_from_statement",)):
+                    if stmt.has_error:
+                        ok = False
+                        break
+                    if any(child.type == "wildcard_import" for child in stmt.named_children):
+                        last_star = max(last_star, stmt.end_point[0] + 1)
+                if ok and last_star > 0:
+                    result = last_star
+        self._post_star_cache[file] = result
+        return result
+
+    def _is_post_star_decl(self, file: str, decl: dict | None, last_star: int) -> bool:
+        """Whether `decl` is an unconditional, unique module binding written strictly after every wildcard import."""
+        if decl is None or decl["file"] != file or decl["scope"] != "module" or decl["line"] <= last_star:
+            return False
+        if self.facts.resolver.bindings_named(file, "module", decl["name"]) != [("declaration", decl["id"])]:
+            return False
+        tree = self.facts.tree(file)
+        if not isinstance(tree, flows.Tree):
+            return False
+        decl_node = _node_at(tree, decl["line"], decl["column"], decl.get("span"))
+        return decl_node is not None and not _branch_ancestors(decl_node)
+
+    def _python_post_star_lookup(self, file: str, scope: str, name: str) -> tuple | None:
+        """Resolve an unconditional post-star module declaration without crossing any other unresolved scope."""
+        cur: str | None = scope
+        while cur and cur != "module":
+            rec = self.facts.resolver.scope_record(file, cur)
+            if rec is None or rec.get("unresolved") or self.facts.resolver.bindings_named(file, cur, name):
+                return None
+            cur = rec.get("parent")
+        if cur != "module":
+            return None
+        last_star = self._python_wildcard_only(file)
+        if last_star is None:
+            return None
+        found = self.facts.resolver.bindings_named(file, "module", name)
+        if len(found) != 1 or found[0][0] != "declaration":
+            return None
+        decl = self.facts.declarations.get(found[0][1])
+        return ("decl", decl) if self._is_post_star_decl(file, decl, last_star) else None
+
     def _verified_binding(self, decl: dict | None, use_tree: flows.Tree | None, use_node, *,
                           allow_class: bool = False, is_object: bool = False, prop: str | None = None) -> flows.Tree | None:
         if decl is None or decl["kind"] not in (("binding", "class") if allow_class else ("binding",)):
@@ -661,8 +719,12 @@ class Bindings:
         if cov is None or cov[0] not in semantic_store.READ:
             return None
         scope_rec = self.facts.resolver.scope_record(file, scope)
-        if scope_rec is None or scope_rec.get("unresolved"):
+        if scope_rec is None:
             return None
+        if scope_rec.get("unresolved"):
+            last_star = self._python_wildcard_only(file) if scope == "module" else None
+            if last_star is None or not self._is_post_star_decl(file, decl, last_star):
+                return None
         if self.facts.resolver.bindings_named(file, scope, name) != [("declaration", decl["id"])]:
             return None
         if scope == "module":
@@ -817,8 +879,13 @@ class Bindings:
             return None
         _, language, module_scope, _ = cov
         scope_rec = self.facts.resolver.scope_record(file, module_scope)
-        if scope_rec is None or scope_rec.get("unresolved"):
+        if scope_rec is None:
             return None
+        post_star = None
+        if scope_rec.get("unresolved"):
+            post_star = self._python_wildcard_only(file) if language == "python" and module_scope == "module" else None
+            if post_star is None:
+                return None
         if language == "python":
             if self.facts.resolver.bindings_named(file, module_scope, "__getattr__"):
                 return None
@@ -826,6 +893,11 @@ class Bindings:
             if len(found) != 1:
                 return None
             kind, val = found[0]
+            if post_star is not None:
+                if kind != "declaration":
+                    return None
+                decl = self.facts.declarations.get(val)
+                return ("decl", decl) if self._is_post_star_decl(file, decl, post_star) else None
             return ("decl", self.facts.declarations.get(val)) if kind == "declaration" else self._follow_import(file, val, visited)
         if language not in ("javascript", "typescript"):
             return None
@@ -909,13 +981,15 @@ class Bindings:
         scope = (ref.get("scope") if ref else None) or scope_hint
         lex_target = None
         if scope:
-            found, _ = self.facts.bindings(tree.file, scope, name)
+            found, reason = self.facts.bindings(tree.file, scope, name)
             if found and len(found) == 1:
                 kind, val = found[0]
                 if kind == "declaration":
                     lex_target = ("decl", self.facts.declarations.get(val))
                 elif kind == "import":
                     lex_target = self._follow_import(tree.file, val, visited)
+            elif reason == "scope-unresolved" and tree.grammar == "python":
+                lex_target = self._python_post_star_lookup(tree.file, scope, name)
         if lex_target is not None and lex_target[0] == "decl":
             decl = lex_target[1]
             if scip_decl is not None and decl is not None and scip_decl["id"] != decl["id"]:
@@ -1325,6 +1399,24 @@ class Bindings:
         resolved = self._resolve_identifier(call["tree"], obj, frozenset(), scope_hint=call.get("scope"), allow_class=True)
         return bool(resolved and resolved[0] == "decl" and resolved[1] is not None and resolved[1]["kind"] == "class")
 
+    def _caller_node(self, ref: dict) -> tuple[str | None, bool]:
+        """Graph caller node matching `flows.py`: fold anonymous callbacks to their unique owner or `<module>`."""
+        caller_id = ref.get("caller")
+        if caller_id is None:
+            return f"{ref['file']}::{flows.MODULE}", False
+        if direct := self.facts.own_node(caller_id):
+            return direct, True
+        decl = self.facts.declarations.get(caller_id)
+        if decl is None or not self.facts.folds(decl):
+            return None, False
+        while decl is not None and self.facts.folds(decl):
+            if self.facts.property_label(decl):
+                return self.facts.own_node(decl["id"]), False
+            decl = self.facts.owner(decl)
+        if decl is None:
+            return f"{ref['file']}::{flows.MODULE}", False
+        return self.facts.own_node(decl["id"]), False
+
     def _arguments(self, tree, names, template, *, depth: int = 0, visited: frozenset = frozenset(),
                    base_declarations: tuple = ()):
         """Bind resolved calls to readable declarations and distinct graph callers, up to MAX_CALLER_DEPTH hops."""
@@ -1351,9 +1443,7 @@ class Bindings:
         for ref in self.callers.get(owner["id"], ()):
             if edge_view.undecided(ref) or ref.get("confidence") == edge_view.OBSERVED:
                 continue
-            caller = self.facts.own_node(ref.get("caller"))
-            if ref.get("caller") is None and ref.get("scope") == "module":
-                caller = f"{ref['file']}::{flows.MODULE}"
+            caller, direct_owner = self._caller_node(ref)
             call = flows._read_call(self.facts, ref, ref["parts"])
             if not caller or isinstance(call, str) or call["node"].has_error:
                 continue
@@ -1375,7 +1465,7 @@ class Bindings:
             if sub[0] == "proof":
                 yield {"caller": {"function": caller, "file": ref["file"], "line": ref["span"][0],
                                   "column": ref["span"][1]}, **sub[1]}
-            elif sub[0] == "forward" and ref.get("caller") is not None and depth + 1 < MAX_CALLER_DEPTH:
+            elif sub[0] == "forward" and direct_owner and depth + 1 < MAX_CALLER_DEPTH:
                 _, next_names, next_template, fwd_decls = sub
                 hop = {"from": caller, "to": owner_node, "file": ref["file"], "line": ref["span"][0]}
                 for upper in self._arguments(call["tree"], next_names, next_template,

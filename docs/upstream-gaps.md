@@ -104,6 +104,20 @@ On Daodan `7a66b788a` (Windows `windows-2025`, Python `3.13.17`, Tree-sitter Pyt
   3. Explicit `import * as process from 'node:process'` namespace imports are not yet recognized as Node's env global (`#14 lobehub`, compounded by npm `ERESOLVE`).
   4. Structural SCIP limits: binary `index.scip` withheld by container `.env` scrubbing when a committed `.env` holds common ASCII tokens (`FSDS` `.env:POSTGRES_USER`); upstream dependency `restore_failed` (`10/30`); Rust `proc_macro_not_built` (`1/30`); GOPATH Go without `go.mod` (`scip-go` unavailable) and buildless Java (`scip-java` unavailable).
   Project runtime versions and live network traffic remain **unverified**.
+- **Step 8 follow-up rules · 1 January 2027 (Daodan `2b51871de` / `108b465cb`):**
+  Closed the three general Step 8 false negatives observed above without weakening secret controls
+  (`container.py`'s `protected` `.env` withholding on `FSDS` remains intentionally strict):
+  - **Reader & parity tests:** [Mercury `sites=all`](https://github.com/acaprino/daodan/actions/runs/53120496056)
+    passed (`375` unit tests + `128` subtests, `113` registry/stack, `47/47` labelled/synthetic sites).
+  - **Real Windows Kiri replays:**
+    [validation30 `#14`, `#16`, `#19` + `test_protocol`](https://github.com/acaprino/daodan/actions/runs/53120093229)
+    passed `4/4` (`#14` `node:process`, `#16` Python post-star-import binding, `#19` anonymous callback caller
+    all `incomplete -> complete`, `0` false positives);
+    [`indexed.py` + `holdout.py`](https://github.com/acaprino/daodan/actions/runs/53120097193)
+    passed `18/18` (`0` regressions).
+  - **Remaining limits:** `container.py` withholding of binary `index.scip` for flagged `.env` files,
+    upstream dependency `restore_failed`, GOPATH Go without `go.mod`, buildless Java, project runtime
+    versions and live network traffic remain **unverified** / structurally bounded.
 
 ### Next.js
 
