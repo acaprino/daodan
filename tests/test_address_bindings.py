@@ -985,3 +985,266 @@ def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settin
         if self.resolve() == settings_path else real_read(self, *args, **kwargs),
     )
     assert address_sites._reader_digest() != before
+
+
+def test_anonymous_callback_callers_attribute_only_their_enclosing_graph_node(tmp_path):
+    files = {
+        "nip.ts": (
+            'export async function searchDomain(domain: string, queryName = "_") {\n'
+            '  return `https://${domain}/.well-known/info?name=${queryName}`;\n'
+            '}\n'
+        ),
+        "nip.test.ts": (
+            'import { searchDomain } from "./nip";\n'
+            'const FIXED = "wrong.example";\n'
+            'test("one", async () => {\n'
+            '  await searchDomain("example.com");\n'
+            '});\n'
+            'describe("suite", () => {\n'
+            '  test("two", async () => {\n'
+            '    await searchDomain("nested.example");\n'
+            '  });\n'
+            '});\n'
+            'test("shadow", (FIXED: string) => {\n'
+            '  searchDomain(FIXED);\n'
+            '});\n'
+            'if (globalThis.enabled) {\n'
+            '  searchDomain("block.example");\n'
+            '}\n'
+            'function runBatch() {\n'
+            '  [1].forEach(() => {\n'
+            '    searchDomain("inside-fn.example");\n'
+            '  });\n'
+            '}\n'
+            'function dyn(x: string) {\n'
+            '  [1].forEach(() => {\n'
+            '    searchDomain(x);\n'
+            '  });\n'
+            '}\n'
+            'function callDyn() {\n'
+            '  return dyn("never-forwarded.example");\n'
+            '}\n'
+        ),
+        "dup.ts": (
+            'import { searchDomain } from "./nip";\n'
+            'function dup() {\n'
+            '  [1].forEach(() => { searchDomain("ambig.example"); });\n'
+            '}\n'
+            'function dup() {}\n'
+        ),
+    }
+    links = lexical_project(tmp_path, files)
+    module_rows = flows.trace(links, "nip.test.ts::<module>", "from")["addresses"]
+    module_by_caller = {r["caller"]["line"]: r["host"] for r in module_rows if "caller" in r}
+    assert module_by_caller == {4: "example.com", 8: "nested.example", 15: "block.example"}
+    assert "wrong.example" not in json.dumps(module_rows)
+
+    batch_rows = flows.trace(links, "nip.test.ts::runBatch", "from")["addresses"]
+    assert [(r["caller"]["function"], r["caller"]["line"], r["host"]) for r in batch_rows] == [
+        ("nip.test.ts::runBatch", 19, "inside-fn.example"),
+    ]
+    assert all(r["host"] is None for r in flows.trace(links, "nip.ts::searchDomain", "from")["addresses"])
+    assert all(r["host"] is None for r in flows.trace(links, "nip.test.ts::callDyn", "from")["addresses"])
+    assert "never-forwarded.example" not in json.dumps(links["addresses"])
+    assert "ambig.example" not in json.dumps(links["addresses"])
+
+
+def test_node_process_imports_and_requires_honor_shadowing_and_scip_guards(tmp_path, monkeypatch):
+    from test_codebase_map_memory_stores import TS_PREFIX
+
+    monkeypatch.setenv("SD_HOST", "runner-canary.example")
+    files = {
+        "ns.ts": (
+            'import * as process from "node:process";\n'
+            'const host = process.env.SD_HOST || "127.0.0.1";\n'
+            'const port = process.env.SD_PORT || "7860";\n'
+            'export const u1 = `http://${host}:${port}`;\n'
+            'const { DESTR_HOST = "fallback" } = process.env;\n'
+            'export const u2 = `http://${DESTR_HOST}/a`;\n'
+            'const e = process.env;\n'
+            'export const u3 = `http://${e.ALIAS_HOST}/a`;\n'
+            'export const u4 = `http://${process.env.API_TOKEN}/a`;\n'
+            'export const u5 = `http://${process.env[dynKey]}/a`;\n'
+            'function shadowProc(process: any) { return `http://${process.env.SHADOW_HOST}/a`; }\n'
+            'function withEval() { eval("1"); return `http://${process.env.EVAL_HOST}/a`; }\n'
+        ),
+        "def.ts": (
+            'import proc from "node:process";\n'
+            'export const u1 = `http://${proc.env["DEF_HOST"]}/a`;\n'
+            'const { env } = proc;\n'
+            'export const u2 = `http://${env.DESTR_PROC_HOST}/a`;\n'
+            'function load<T>() { return `http://${proc.env.GENERIC_HOST}/a`; }\n'
+        ),
+        "named.ts": (
+            'import { env as nodeEnv } from "node:process";\n'
+            'export const u1 = `http://${nodeEnv.NAMED_HOST}/a`;\n'
+            'const { FROM_ENV = "fb" } = nodeEnv;\n'
+            'export const u2 = `http://${FROM_ENV}/a`;\n'
+            'function shadowEnv(nodeEnv: any) { return `http://${nodeEnv.SHADOW_ENV_HOST}/a`; }\n'
+        ),
+        "cjs.js": (
+            'const p = require("node:process");\n'
+            'const { env } = require("node:process");\n'
+            'const u1 = `http://${p.env.CJS_HOST}/a`;\n'
+            'const u2 = `http://${env.CJS_ENV_HOST}/a`;\n'
+            'const u3 = `http://${require("node:process").env.INLINE_CJS_HOST}/a`;\n'
+            'let p2 = require("node:process");\n'
+            'p2 = other;\n'
+            'const u4 = `http://${p2.env.REASSIGNED_HOST}/a`;\n'
+            'function shadowRequire() {\n'
+            '  function require(m) { return { env: { FAKE_HOST: "x" } }; }\n'
+            '  const q = require("node:process");\n'
+            '  return `http://${q.env.FAKE_HOST}/a`;\n'
+            '}\n'
+        ),
+        "refused.ts": (
+            'import type * as typeProc from "node:process";\n'
+            'import bareProc from "process";\n'
+            'import { env as bareEnv } from "process";\n'
+            'export const u1 = `http://${typeProc.env.TYPE_HOST}/a`;\n'
+            'export const u2 = `http://${bareProc.env.UNINDEXED_BARE_HOST}/a`;\n'
+            'export const u3 = `http://${bareEnv.UNINDEXED_ENV_HOST}/a`;\n'
+        ),
+    }
+    links = lexical_project(tmp_path, files)
+    ns_rows = by_line(links, "ns.ts")
+    assert {ln: ns_rows[ln]["configuration"]["key"] for ln in ns_rows if "configuration" in ns_rows[ln]} == {
+        4: "SD_HOST", 6: "DESTR_HOST", 8: "ALIAS_HOST",
+    }
+    assert ns_rows[4]["configuration"] == {"key": "SD_HOST", "file": "ns.ts", "line": 2}
+    assert all("configuration" not in ns_rows[ln] for ln in (9, 10, 11, 12))
+
+    def_rows = by_line(links, "def.ts")
+    assert {ln: def_rows[ln]["configuration"]["key"] for ln in def_rows if "configuration" in def_rows[ln]} == {
+        2: "DEF_HOST", 4: "DESTR_PROC_HOST", 5: "GENERIC_HOST",
+    }
+    named_rows = by_line(links, "named.ts")
+    assert {ln: named_rows[ln]["configuration"]["key"] for ln in named_rows if "configuration" in named_rows[ln]} == {
+        2: "NAMED_HOST", 4: "FROM_ENV",
+    }
+    assert "configuration" not in named_rows[5]
+
+    cjs_rows = by_line(links, "cjs.js")
+    assert {ln: cjs_rows[ln]["configuration"]["key"] for ln in cjs_rows if "configuration" in cjs_rows[ln]} == {
+        3: "CJS_HOST", 4: "CJS_ENV_HOST", 5: "INLINE_CJS_HOST",
+    }
+    assert all("configuration" not in cjs_rows[ln] for ln in (8, 12))
+    assert all("configuration" not in row for row in by_line(links, "refused.ts").values())
+    assert all(row["host"] is None for row in links["addresses"])
+    assert all(w not in json.dumps(links["addresses"]) for w in ("runner-canary", "127.0.0.1", "fallback", "API_TOKEN"))
+
+    # Unprefixed `'process'` is accepted only when SCIP certifies `@types/node`, never for an npm polyfill.
+    indexed_src = (
+        'import proc from "process";\n'
+        'import { env } from "process";\n'
+        'export const a = `http://${proc.env.BARE_PROC_HOST}/a`;\n'
+        'export const b = `http://${env.BARE_ENV_HOST}/a`;\n'
+        'export const c = `http://${proc.env.POLY_HOST}/a`;\n'
+    )
+    proc_mod = 'scip-typescript npm @types/node 22.19.8 `process.d.ts`/`"process"`/'
+    env_sym = "scip-typescript npm @types/node 22.19.8 `process.d.ts`/NodeJS/Process#env."
+    polyfill = "scip-typescript npm process 0.11.10 `index.js`/process."
+    occ = [
+        (3, "proc", 1, proc_mod, READ),
+        (4, "env", 1, env_sym, READ),
+        (5, "proc", 1, polyfill, READ),
+    ]
+    manifest = _write_indexed_project(tmp_path / "idx", "typescript", {"bare.ts": indexed_src}, {"bare.ts": occ}, TS_PREFIX)
+    address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
+    bare_rows = by_line(flows.cached_links(manifest, []), "bare.ts")
+    assert {ln: bare_rows[ln]["configuration"]["key"] for ln in bare_rows if "configuration" in bare_rows[ln]} == {
+        3: "BARE_PROC_HOST", 4: "BARE_ENV_HOST",
+    }
+    assert "configuration" not in bare_rows[5]
+
+
+def test_python_post_star_import_bindings_require_strict_order_and_clean_module(tmp_path, monkeypatch):
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "runner-canary.example")
+    files = {
+        "base.py": 'BASE_HOST = "base.example"\n',
+        "extra.py": 'EXTRA_HOST = "extra.example"\n',
+        "settings_render.py": (
+            'import os\n'
+            'from base import *\n'
+            '\n'
+            'RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")\n'
+            'STATIC_HOST = "render.shop.example"\n'
+            'if RENDER_EXTERNAL_HOSTNAME:\n'
+            '    CSRF_TRUSTED = [f"https://{RENDER_EXTERNAL_HOSTNAME}"]\n'
+            'DIRECT = f"https://{STATIC_HOST}/v1"\n'
+            'def inside_fn():\n'
+            '    return f"https://{STATIC_HOST}/v2"\n'
+        ),
+        "consumer.py": (
+            'from settings_render import STATIC_HOST\n'
+            'URL = f"https://{STATIC_HOST}/v3"\n'
+        ),
+        "before_star.py": (
+            'HOST = "before.example"\n'
+            'from base import *\n'
+            'URL = f"https://{HOST}/v1"\n'
+        ),
+        "late_star.py": (
+            'from base import *\n'
+            'HOST = "mid.example"\n'
+            'URL = f"https://{HOST}/v1"\n'
+            'if flag:\n'
+            '    from extra import *\n'
+        ),
+        "from_star.py": (
+            'from base import *\n'
+            'URL = f"https://{BASE_HOST}/v1"\n'
+        ),
+        "cond_after_star.py": (
+            'from base import *\n'
+            'if flag:\n'
+            '    HOST = "cond.example"\n'
+            '    URL = f"https://{HOST}/v1"\n'
+        ),
+        "exec_then_star.py": (
+            'exec("x = 1")\n'
+            'from base import *\n'
+            'HOST = "exec.example"\n'
+            'URL = f"https://{HOST}/v1"\n'
+        ),
+        "globals_then_star.py": (
+            'globals()["HOST"] = "x"\n'
+            'from base import *\n'
+            'HOST = "glob.example"\n'
+            'URL = f"https://{HOST}/v1"\n'
+        ),
+        "global_write.py": (
+            'from base import *\n'
+            'HOST = "glob2.example"\n'
+            'def mutate():\n'
+            '    global HOST\n'
+            '    HOST = "other.example"\n'
+            'URL = f"https://{HOST}/v1"\n'
+        ),
+        "reassigned.py": (
+            'from base import *\n'
+            'HOST = "a.example"\n'
+            'HOST = "b.example"\n'
+            'URL = f"https://{HOST}/v1"\n'
+        ),
+    }
+    env = "scip-python python python-stdlib 3.11 os/environ.environ."
+    occ = {"settings_render.py": [(4, "environ", 1, env, READ)]}
+    manifest = _write_indexed_project(tmp_path, "python", files, occ, PY_PREFIX)
+    address_sites.write(manifest, premap.load_record(manifest)["binding"]["inventory_digest"])
+    links = flows.cached_links(manifest, [])
+
+    render_rows = by_line(links, "settings_render.py")
+    assert render_rows[7]["host"] is None
+    assert render_rows[7]["configuration"] == {
+        "key": "RENDER_EXTERNAL_HOSTNAME", "file": "settings_render.py", "line": 4,
+    }
+    assert render_rows[8]["host"] == "render.shop.example"
+    assert render_rows[10]["host"] == "render.shop.example"
+    assert by_line(links, "consumer.py")[2]["host"] == "render.shop.example"
+
+    for refused in ("before_star.py", "late_star.py", "from_star.py", "cond_after_star.py",
+                    "exec_then_star.py", "globals_then_star.py", "global_write.py", "reassigned.py"):
+        rows = by_line(links, refused)
+        assert rows and all(r["host"] is None and "configuration" not in r for r in rows.values()), refused
+    assert "runner-canary" not in json.dumps(links["addresses"])

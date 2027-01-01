@@ -46,30 +46,192 @@ def _node_global(symbols):
     return value
 
 
-def _is_node_env(facts, tree, env) -> bool:
-    """Whether `env` is Node's `process.env`, certified by SCIP's `@types/node` global on `process`."""
-    env = flows._unwrapped(env)
-    if (tree.grammar not in ("javascript", "typescript", "tsx")
-            or env is None or env.type != "member_expression"
-            or flows._key_name(env.child_by_field_name("property"), tree) != "env"):
-        return False
-    root = env.child_by_field_name("object")
-    if root is None or root.type != "identifier" or entries._text(tree.source, root) != "process":
-        return False
-    at = (tree.file, *entries._at(root))
-    symbols = set(facts.occurrences.get(at, ()))
-    for read in facts.reads.get(at, ()):
-        # A longer member read starts at the same column and names its final property.
-        if read["parts"] != ["process"]:
-            continue
-        if read.get("binding_id") or read.get("target_id"):
+def _node_process_symbol(symbols) -> bool:
+    """SCIP `@types/node` proof for an unprefixed `import process from 'process'` / `* as process`."""
+    from daodan.core import protocol_stores
+
+    if _node_global(symbols):
+        return True
+    matched = False
+    for symbol in symbols:
+        key = protocol_stores._symbol_key(symbol)
+        if not key or key[:2] != ("npm", "@types/node") or len(key[2]) < 2:
             return False
-        symbols.update(read.get("external_symbols") or ())
-    return _node_global(symbols)
+        parent, (name, kind) = key[2][-2:]
+        if parent == ("process.d.ts", "namespace") and name in ('"process"', '"node:process"') and kind == "namespace":
+            matched = True
+        elif parent in (("globals.d.ts", "namespace"), ("global", "namespace")) and name == "process" and kind in (
+                "term", "namespace"):
+            if kind == "term":
+                matched = True
+        else:
+            return False
+    return matched
+
+
+def _node_env_symbol(symbols) -> bool:
+    """SCIP `@types/node` proof for an unprefixed `import { env } from 'process'`."""
+    from daodan.core import protocol_stores
+
+    matched = False
+    for symbol in symbols:
+        key = protocol_stores._symbol_key(symbol)
+        if not key or key[:2] != ("npm", "@types/node") or len(key[2]) < 2:
+            return False
+        parent, (name, kind) = key[2][-2:]
+        if parent != ("Process", "type") or name != "env" or kind != "term":
+            return False
+        matched = True
+    return matched
+
+
+def _lookup_js_binding(facts, file: str, scope: str, name: str) -> tuple[list[tuple] | None, str | None]:
+    """Lexical lookup skipping only TS generic type-parameter scopes, which bind no runtime values."""
+    from daodan.core.languages import semantic
+
+    while scope:
+        record = facts.resolver.scope_record(file, scope)
+        if record is None:
+            return None, "scope-missing"
+        if record.get("unresolved") and record.get("reason") != semantic.GENERIC_SCOPE_REASON:
+            return None, "scope-unresolved"
+        if found := facts.resolver.bindings_named(file, scope, name):
+            return found, None
+        scope = record.get("parent")
+    return None, "unbound-name"
+
+
+def _ident_scope_and_symbols(facts, tree, ident) -> tuple[str | None, set[str], bool]:
+    """Return `(scope, scip_symbols, has_local_read_target)` for a JS/TS identifier node."""
+    from daodan.core import edge_view
+
+    name = entries._text(tree.source, ident)
+    at = (tree.file, *entries._at(ident))
+    symbols = set(facts.occurrences.get(at, ()))
+    scopes: set[str] = set()
+    has_local_target = False
+    for read in facts.reads.get(at, ()):
+        parts = read.get("parts") or ()
+        if not parts or parts[0] != name:
+            continue
+        if scope := read.get("scope"):
+            scopes.add(scope)
+        if parts == [name]:
+            if edge_view.uncertainty(read):
+                return None, set(), True
+            if read.get("binding_id") or read.get("target_id"):
+                has_local_target = True
+            symbols.update(read.get("external_symbols") or ())
+    if len(scopes) != 1:
+        return None, set(), has_local_target
+    return next(iter(scopes)), symbols, has_local_target
+
+
+def _is_node_process_require(facts, tree, node) -> bool:
+    """Whether `node` is an unshadowed CommonJS `require('node:process')` call."""
+    from daodan.core import edge_view
+
+    node = flows._unwrapped(node)
+    if node is None or node.type != "call_expression" or node.has_error:
+        return False
+    callee = node.child_by_field_name("function")
+    if callee is None or callee.type != "identifier" or entries._text(tree.source, callee) != "require":
+        return False
+    calls = facts.calls_at.get((tree.file, *entries._at(callee)), ())
+    if not calls or any(c.get("target_id") or c.get("binding_id") or edge_view.uncertainty(c) for c in calls):
+        return False
+    scopes = {c.get("scope") for c in calls if c.get("scope")}
+    if len(scopes) != 1 or _lookup_js_binding(facts, tree.file, next(iter(scopes)), "require") != (None, "unbound-name"):
+        return False
+    args = flows._positional(node, tree)
+    if not args or len(args) != 1 or args[0] is None:
+        return False
+    return entries._string(args[0], tree.source, tree.grammar, exact=True) == "node:process"
+
+
+def _is_node_local_binding(facts, tree, decl_id: str, use_node, *, want_env: bool, depth: int) -> bool:
+    """Verify a unique, dominating local binding to Node's `process` or `process.env`."""
+    from daodan.core import address_bindings, semantic_store
+    from daodan.core.snapshot_store import _unpack
+
+    if depth >= 2:
+        return False
+    decl = facts.declarations.get(decl_id)
+    if decl is None or decl["kind"] != "binding" or decl["file"] != tree.file:
+        return False
+    row = facts.db.execute("SELECT status, payload FROM sem_coverage WHERE file=?", (tree.file,)).fetchone()
+    if row is None or row[0] not in semantic_store.READ or (_unpack(row[1]) or {}).get("unread"):
+        return False
+    scope_rec = facts.resolver.scope_record(tree.file, decl["scope"])
+    if scope_rec is None or scope_rec.get("unresolved"):
+        return False
+    if facts.resolver.bindings_named(tree.file, decl["scope"], decl["name"]) != [("declaration", decl["id"])]:
+        return False
+    if not address_bindings._dominates(tree, decl, tree, use_node):
+        return False
+    rhs = address_bindings._binding_rhs(tree, decl)
+    if rhs is None:
+        return False
+    if not want_env:
+        return rhs[0] == "direct" and _is_node_process(facts, tree, rhs[1], depth=depth + 1)
+    if rhs[0] == "destructured":
+        return rhs[2] == "env" and rhs[3] is None and _is_node_process(facts, tree, rhs[1], depth=depth + 1)
+    return _is_node_env(facts, tree, rhs[1], depth=depth + 1)
+
+
+def _is_node_process(facts, tree, root, *, depth: int = 0) -> bool:
+    """Whether `root` is Node's `process` via `@types/node` global, `node:process` import/require, or alias."""
+    root = flows._unwrapped(root)
+    if root is None or depth >= 2:
+        return False
+    if _is_node_process_require(facts, tree, root):
+        return True
+    if root.type != "identifier":
+        return False
+    name = entries._text(tree.source, root)
+    scope, symbols, has_local_target = _ident_scope_and_symbols(facts, tree, root)
+    if scope is None:
+        return False
+    found, reason = _lookup_js_binding(facts, tree.file, scope, name)
+    if found is None:
+        return reason == "unbound-name" and name == "process" and not has_local_target and _node_global(symbols)
+    if len(found) != 1:
+        return False
+    kind, val = found[0]
+    if kind == "import":
+        if val.get("type_only") or val.get("unresolved") or val.get("mode") not in ("namespace", "default"):
+            return False
+        mod = val.get("module")
+        return mod == "node:process" or (mod == "process" and _node_process_symbol(symbols))
+    return kind == "declaration" and _is_node_local_binding(facts, tree, val, root, want_env=False, depth=depth)
+
+
+def _is_node_env(facts, tree, env, *, depth: int = 0) -> bool:
+    """Whether `env` is Node's `process.env` via `@types/node` global, `node:process` import/require, or alias."""
+    env = flows._unwrapped(env)
+    if tree.grammar not in ("javascript", "typescript", "tsx") or env is None or depth >= 2:
+        return False
+    if env.type == "identifier":
+        scope, symbols, _ = _ident_scope_and_symbols(facts, tree, env)
+        if scope is None:
+            return False
+        found, _ = _lookup_js_binding(facts, tree.file, scope, entries._text(tree.source, env))
+        if not found or len(found) != 1:
+            return False
+        kind, val = found[0]
+        if kind == "import":
+            if val.get("type_only") or val.get("unresolved") or val.get("mode") != "named" or val.get("imported") != "env":
+                return False
+            mod = val.get("module")
+            return mod == "node:process" or (mod == "process" and _node_env_symbol(symbols))
+        return kind == "declaration" and _is_node_local_binding(facts, tree, val, env, want_env=True, depth=depth)
+    return (env.type == "member_expression"
+            and flows._key_name(env.child_by_field_name("property"), tree) == "env"
+            and _is_node_process(facts, tree, env.child_by_field_name("object"), depth=depth))
 
 
 def _node_key(facts, tree, value):
-    """Node's process.env keys have an index signature. Require SCIP's Node global at the root."""
+    """Node's process.env keys have an index signature. Require `@types/node` or explicit `node:process`."""
     if tree.grammar not in ("javascript", "typescript", "tsx") or value.type not in (
             "member_expression", "subscript_expression"):
         return None
