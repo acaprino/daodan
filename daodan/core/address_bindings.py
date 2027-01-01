@@ -1584,6 +1584,9 @@ class Bindings:
             base = tuple(_dedup_decls(decls, with_name=True))
             if arguments := list(self._arguments(tree, unresolved, authority, base_declarations=base)):
                 return {"arguments": arguments}
+        # A proven constant in a mixed authority remains useful even when its neighbour is unknown.
+        if decls:
+            return {"declarations": _dedup_decls(decls, with_name=True)}
         return None
 
     def clients(self):
@@ -1634,4 +1637,7 @@ def reached(rows, seen, followed, profile):
                 if declared is None or (profile in (None, declared) and (None in allowed or declared in allowed)):
                     sources.append(candidate)
             for source in sources or [{}]:
-                yield {**item, **source}
+                selected = {**item, **source}
+                if selected["host"]:
+                    selected.pop("registry_suffix", None)
+                yield selected

@@ -31,8 +31,12 @@ NOIR = {"endpoints": [  # the functions of `src/server.ts`, by line
 
 @pytest.fixture(scope="module")
 def links(tmp_path_factory):
+    return internal_routes(tmp_path_factory.mktemp("http-static"))
+
+
+def internal_routes(work):
     from daodan.core.entry_points import noir
-    manifest = read_project(tmp_path_factory.mktemp("http-static"), sources())
+    manifest = read_project(work, sources())
     with code_graph.Snapshot(manifest) as snap:
         index = code_graph.Index(snap.root)
         index.load(FIXTURE / "index.scip")
