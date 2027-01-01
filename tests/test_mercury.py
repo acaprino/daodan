@@ -389,6 +389,15 @@ def test_archive_has_no_external_manager_runtime_or_transitive_install(mercury_p
     ("uv.lock", "pypi", {"extraComplete": [1]}),
     ("uv.lock", "pypi", {"extraComplete": [True], "conditional": [[1, 2]]}),
     ("uv.lock", "pypi", {"conditional": [[True, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [["dev", 0, True]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [[False, 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [["prod", 1, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [[0, 0, -1]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [["test", 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": [42], "conditional": [[0, 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["https://reader:canary@example.org"], "conditional": [[0, 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x" * 1025], "conditional": [[0, 0, 0]]}),
+    ("Cargo.lock", "cargo", {"markers": ["x"]}),
     ("Cargo.lock", "cargo", {"extraComplete": [True]}),
     ("Gemfile.lock", "gem", {"conditional": [[0, 0]]}),
 ])
@@ -425,23 +434,106 @@ def test_only_a_reachable_broken_uv_extra_makes_a_gap(requested):
 def test_uv_markers_on_an_extra_follow_only_reachable_paths():
     lock = {"path": "uv.lock", "ecosystem": "pypi", "packages": [["web", "1"], ["maybe", "1"], ["leaf", "1"]],
             "roots": [[0, "prod"], [2, "dev"]], "extraComplete": [True], "edges": [[3, 1]],
-            "conditional": [[1, 2]]}
+            "markers": ["sys_platform == 'win32'"], "conditional": [[1, 2, 0]]}
     [inactive] = mercury.grouped_locks([lock], [])
     assert inactive["packages"][2] == ["leaf", "1", "dev"]
-    lock["conditional"].append([0, 3])
+    lock["conditional"].append([0, 3, 0])
     [conditional] = mercury.grouped_locks([lock], [])
     assert conditional["packages"] == [["web", "1", "prod"], ["maybe", "1"], ["leaf", "1"]]
 
 
 def test_uv_marked_ancestor_keeps_ordinary_groups_without_enabling_an_extra():
     lock = {"path": "uv.lock", "ecosystem": "pypi", "packages": [["web", "1"], ["api", "1"], ["log", "1"]],
-            "roots": [[0, "conditional:prod"], [2, "dev"]], "edges": [[0, 1], [1, 3], [3, 2]],
+            "roots": [[2, "dev"]], "edges": [[0, 1], [1, 3], [3, 2]],
+            "markers": ["sys_platform == 'win32'"], "conditional": [["prod", 0, 0]],
             "extraComplete": [True]}
     [row] = mercury.grouped_locks([lock], [])
     assert row["packages"] == [["web", "1", "prod"], ["api", "1", "prod"], ["log", "1"]]
-    lock.update(roots=[[0, "dev"]], edges=[[1, 3], [3, 2]], conditional=[[0, 1]])
+    lock.update(roots=[[0, "dev"]], edges=[[1, 3], [3, 2]], conditional=[[0, 1, 0]])
     [row] = mercury.grouped_locks([lock], [])
     assert row["packages"] == [["web", "1", "dev"], ["api", "1", "dev"], ["log", "1"]]
+
+
+@pytest.mark.parametrize("marker", ["", "not a marker", "extra == 'debug'", "sys_platform ~= 'a'",
+                                    "python_version < '3.10'", "platform_machine == 'mips'"])
+def test_unknown_uv_marker_cannot_prove_development_only(marker, monkeypatch):
+    import packaging.markers
+    monkeypatch.setattr(packaging.markers, "default_environment", lambda: pytest.fail("read the host"))
+    lock = {"path": "uv.lock", "packages": [["api", "1"], ["log", "1"]], "roots": [[1, "dev"]],
+            "markers": [marker], "conditional": [["prod", 0, 0]], "edges": [[0, 1]]}
+    [universal] = mercury.grouped_locks([lock], [])
+    assert universal["packages"] == [["api", "1", "prod"], ["log", "1", "prod", "dev"]]
+    target = {"uv.lock": {"sys_platform": "linux", "extra": "other"}}
+    assert mercury.targeted_lock(universal, target)["packages"] == [["api", "1"], ["log", "1"]]
+
+
+def test_uv_only_conditional_roots_and_broken_extras_depend_on_the_target():
+    lock = {"path": "uv.lock", "packages": [["log", "1"]], "extraComplete": [False],
+            "markers": ["sys_platform == 'win32'", "'linux' == sys_platform"],
+            "conditional": [["prod", 1, 0], ["dev", 0, 1]]}
+    [universal] = mercury.grouped_locks([lock], [])
+    assert universal["packages"] == [["log", "1"]]
+    assert mercury.targeted_lock(universal, {"uv.lock": {"sys_platform": "linux"}})["packages"] == [["log", "1", "dev"]]
+    assert mercury.targeted_lock(universal, {"uv.lock": {"sys_platform": "win32"}})["packages"] == [["log", "1"]]
+
+
+def test_uv_platforms_select_paths_for_the_recorded_interpreter_only(real_stack, tmp_path, database):
+    lock = """version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [
+    { name = "api", version = "1", marker = "sys_platform == 'win32'" },
+    { name = "api", version = "2", extra = ["trace"], marker = "sys_platform == 'linux'" },
+]
+[package.dev-dependencies]
+test = [{ name = "our-lib" }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "legacy" }]
+[[package]]
+name = "api"
+version = "2"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+trace = [{ name = "our-lib", marker = "python_full_version >= '3.12.1' and platform_machine == 'x86_64'" }]
+[[package]]
+name = "legacy"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[[package]]
+name = "our-lib"
+version = "1.9"
+source = { registry = "https://pypi.org/simple" }
+"""
+    _, facts = recognize(tmp_path, {"shop/uv.lock": lock})
+    before = json.dumps(facts)
+
+    def scopes(path, **target):
+        environment = {"source": "scip-python", "uv_targets": {path: target}}
+        report = scan.report(database, {"modules": []}, facts, environment)
+        releases = {(row["name"], row["version"]): row.get("scope") for row in report["components"]}
+        assert len(releases) == 4
+        sites = [site for row in report["components"] for site in row["evidence"]]
+        assert all(site["kind"] == "locked" for site in sites)
+        assert all(("target" in site) == (path == "shop/uv.lock") for site in sites)
+        assert report["findings"] and all(hit.get("scope") == releases["our-lib", "1.9"]
+                                          for hit in report["findings"])
+        return releases
+
+    linux = dict(sys_platform="linux", platform_machine="x86_64", python_full_version="3.12.1")
+    assert scopes("shop/uv.lock", **linux) == {
+        ("api", "1"): None, ("api", "2"): ["runtime"], ("legacy", "1"): None, ("our-lib", "1.9"): ["runtime", "dev"]}
+    assert scopes("shop/uv.lock", sys_platform="win32") == {
+        ("api", "1"): ["runtime"], ("api", "2"): None, ("legacy", "1"): ["runtime"], ("our-lib", "1.9"): ["dev"]}
+    assert scopes("shop/uv.lock", **{**linux, "python_full_version": "3.12.0"})["our-lib", "1.9"] == ["dev"]
+    assert scopes("shop/uv.lock", sys_platform="linux")["our-lib", "1.9"] is None
+    assert scopes("other/uv.lock", **linux) == {
+        ("api", "1"): ["runtime"], ("api", "2"): ["runtime"], ("legacy", "1"): ["runtime"], ("our-lib", "1.9"): None}
+    assert json.dumps(facts) == before
 
 
 def test_two_cargo_aliases_in_one_crate_reach_only_the_requested_release():

@@ -312,8 +312,10 @@ def indexed_dependencies(manifest: Path) -> tuple[dict | None, list[dict], bool]
         references = [{**row, "source": usable[row["language"]]["engine"]}
                       for row in external if row["language"] in usable]
         entry = usable.get("python", {})
-        packages = entry.get("indexer", {}).get("installed_packages")
-        environment = {"source": entry["engine"], "packages": packages} if packages else None
+        indexer = entry.get("indexer", {})
+        packages, targets = indexer.get("installed_packages"), indexer.get("uv_targets")
+        environment = ({"source": entry["engine"], "packages": packages or {},
+                        **({"uv_targets": targets} if targets else {})} if packages or targets else None)
         return environment, references, missing
     except (OSError, ValueError, KeyError, TypeError):
         return None, [], True

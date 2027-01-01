@@ -140,7 +140,7 @@ def valid_crate(value):
     return _token(TOOL, value)
 
 
-GRAPH_FIELDS = ("edges", "roots", "partial", "extraComplete", "conditional")
+GRAPH_FIELDS = ("edges", "roots", "partial", "extraComplete", "conditional", "markers")
 
 
 def valid_graph(row, ecosystem):
@@ -150,7 +150,7 @@ def valid_graph(row, ecosystem):
     if file not in expected or ecosystem != expected[file] or type(row.get("partial", False)) is not bool:
         return False
 
-    if file != "uv.lock" and ("extraComplete" in row or "conditional" in row):
+    if file != "uv.lock" and any(field in row for field in ("extraComplete", "conditional", "markers")):
         return False
     extras = row.get("extraComplete", [])
     if not isinstance(extras, list) or not all(type(flag) is bool for flag in extras):
@@ -162,17 +162,25 @@ def valid_graph(row, ecosystem):
 
     def root(value):
         if file == "uv.lock":
-            return value in ("prod", "dev", "conditional:prod", "conditional:dev")
+            return value in ("prod", "dev")
         if file == "Cargo.lock":
             return isinstance(value, str) and value.startswith("cargo:") and valid_crate(value[6:])
         return value == "gem"
 
-    for key, check in (("edges", index), ("conditional", index), ("roots", root)):
+    for key, check in (("edges", index), ("roots", root)):
         items = row.get(key, [])
         if not isinstance(items, list) or not all(isinstance(pair, list) and len(pair) == 2 and
                                                   index(pair[0]) and check(pair[1]) for pair in items):
             return False
-    return True
+    markers = row.get("markers", [])
+    if not isinstance(markers, list) or not all(
+            isinstance(text, str) and len(text) <= 1024 and (not text or text.isprintable())
+            and not any(char in text for char in ":/@?#\\") for text in markers):
+        return False
+    links = row.get("conditional", [])
+    return isinstance(links, list) and all(
+        isinstance(link, list) and len(link) == 3 and (index(link[0]) or root(link[0]))
+        and index(link[1]) and type(link[2]) is int and 0 <= link[2] < len(markers) for link in links)
 
 
 def _uses(edges, roots):
@@ -186,38 +194,60 @@ def _uses(edges, roots):
             for group, seeds in starts.items()}
 
 
-def _uv_uses(lock):
-    """Keep ordinary groups across platforms. Activating an extra requires an unmarked path."""
-    roots, edges = lock["roots"], lock.get("edges", ())
-    conditional = lock.get("conditional", ())
-    if not conditional and all(group in ("dev", "prod") for _, group in roots):
-        return _uses(edges, roots)
-    all_edges = [*edges, *conditional]
-    all_roots = [(target, group.removeprefix("conditional:")) for target, group in roots]
-    if not lock.get("extraComplete"):
-        return _uses(all_edges, all_roots)
-    # Ordinary paths end at package indices. An extra can enter through a marked
-    # ancestor, even when its immediate request does not carry a marker.
-    size = len(lock["packages"])
-    uses = _uses(((a, b) for a, b in all_edges if a < size and b < size),
-                 ((target, group) for target, group in all_roots if target < size))
-    certain = _uses(edges, ((target, group) for target, group in roots if group in ("dev", "prod")))
-    for group, reached in certain.items():
-        uses.setdefault(group, set()).update(reached)
-    possible = _uses(all_edges, ((target, group) for target, group in all_roots if group == "prod"))
+def _uv_paths(graph, size, target=None):
+    """Definite paths and their upper bound. An unresolved ancestor guards all its descendants."""
+    roots, edges = list(graph.get("roots", ())), list(graph.get("edges", ()))
+    maybe_roots, maybe_edges = [], []
+    active = [versions.python_marker(text, target) if target else None for text in graph.get("markers", ())]
+    for source, dest, marker in graph.get("conditional", ()):
+        if active[marker] is False:
+            continue
+        if isinstance(source, str):
+            (roots if active[marker] else maybe_roots).append((dest, source))
+        else:
+            (edges if active[marker] else maybe_edges).append((source, dest))
+    uses = _uses(edges, roots)
+    if not maybe_roots and not maybe_edges:
+        return uses, uses
+    roots.extend(maybe_roots)
+    edges.extend(maybe_edges)
+    possible = _uses(edges, roots)
+    if not target:
+        # A universal inventory includes ordinary dependencies for all platforms.
+        # Extras still need an explicit path free of unresolved markers.
+        ordinary = _uses(((a, b) for a, b in edges if a < size and b < size),
+                         ((dest, group) for dest, group in roots if dest < size))
+        for group, reached in ordinary.items():
+            uses.setdefault(group, set()).update(reached)
     uses["unknown"] = possible.get("prod", set()) - uses.get("prod", set())
-    return uses
+    return uses, possible
 
 
-def incomplete_extra(lock):
+def incomplete_extra(lock, possible=None):
     """Only a broken extra reached from a uv root makes the file partial."""
     flags = lock.get("extraComplete", ())
     if all(flags):
         return False
-    paths = _uses([*lock.get("edges", ()), *lock.get("conditional", ())],
-                  ((target, "any") for target, _ in lock.get("roots", ())))
-    return any(not complete and vertex in paths.get("any", ())
+    if possible is None:
+        _, possible = _uv_paths(lock, len(lock["packages"]))
+    return any(not complete and any(vertex in reached for reached in possible.values())
                for vertex, complete in enumerate(flags, len(lock["packages"])))
+
+
+def _uv_packages(lock, target=None):
+    uses, possible = _uv_paths(lock, len(lock["packages"]), target)
+    partial = lock.get("partial") or incomplete_extra(lock, possible)
+    return [[*pkg[:2], *_groups(uses, index, partial)] for index, pkg in enumerate(lock["packages"])]
+
+
+def targeted_lock(lock, targets):
+    """Specialize only the graph whose file the indexer read. Keep every locked release."""
+    if (graph := lock.get("uv_graph")) and (target := versions.python_environment(targets.get(lock["path"]))):
+        label = " ".join(target[key] for key in ("sys_platform", "platform_machine", "implementation_name",
+                                                 "python_full_version") if key in target)
+        return {**lock, "packages": _uv_packages({**graph, "packages": lock["packages"]}, target),
+                "target": label}
+    return lock
 
 
 def _groups(uses, key, partial):
@@ -292,9 +322,12 @@ def grouped_locks(locks, declarations):
     result = []
     for lock in locks:
         row = {key: value for key, value in lock.items() if key != "origins" and key not in GRAPH_FIELDS}
-        if lock.get("roots"):
-            uses = _uv_uses(lock) if PurePosixPath(lock["path"]).name == "uv.lock" else _uses(
-                lock.get("edges", ()), seeds(lock))
+        if PurePosixPath(lock["path"]).name == "uv.lock" and (lock.get("roots") or lock.get("conditional")):
+            row["packages"] = _uv_packages(lock)
+            if lock.get("conditional"):
+                row["uv_graph"] = {key: lock[key] for key in GRAPH_FIELDS if key in lock}
+        elif lock.get("roots"):
+            uses = _uses(lock.get("edges", ()), seeds(lock))
             row["packages"] = [[*pkg, *_groups(uses, index, lock.get("partial"))]
                                for index, pkg in enumerate(lock["packages"])]
         result.append(row)

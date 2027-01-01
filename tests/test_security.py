@@ -1168,6 +1168,22 @@ def test_a_python_lockfile_answers_for_every_marker_and_never_for_a_requirements
                 ("1.10", ["runtime"], [None, ">=1.10"]), ("1.9", ["runtime"], [None, "<1.10"])]
 
 
+def test_an_inactive_python_declaration_does_not_restore_the_group_of_a_filtered_uv_path(local):
+    marker = "sys_platform == 'win32'"
+    request = {"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "marker": marker,
+               "declared_in": "app/pyproject.toml", "group": "project.dependencies"}
+    lock = _lockfile("app/uv.lock", "1.9", ecosystem="pypi", name="our-lib", groups=["prod", "dev"])
+    lock["uv_graph"] = {"roots": [[0, "dev"]], "markers": [marker], "conditional": [["prod", 0, 0]]}
+    facts = {"packages": [request], "lockfiles": [lock]}
+    for platform, expected in (("linux", ["dev"]), ("win32", ["runtime", "dev"])):
+        environment = {"source": "scip-python", "uv_targets": {"app/uv.lock": {"sys_platform": platform}}}
+        report = scan.report(local, {"modules": []}, facts, environment)
+        [release] = report["components"]
+        assert release["scope"] == expected
+        assert {site["kind"] for site in release["evidence"]} == {"declared", "locked"}
+        assert all(hit["scope"] == expected for hit in report["findings"])
+
+
 def test_a_locked_release_of_a_private_registry_is_not_checked_as_the_public_one(local):
     facts = {"packages": [{"ecosystem": "npm", "name": "@scope/example", "version": "^2", "declared_in": "package.json"}],
              "lockfiles": [{**_lockfile("yarn.lock", "2.1.0"), "ignored": 3}],
@@ -1316,6 +1332,10 @@ def test_python_installations_come_from_the_bound_index_without_route_cache(monk
     monkeypatch.setattr(engine_pass, "from_source", lambda *args: True)
     assert engine_pass.indexed_dependencies(manifest) == (
         {"source": "scip-python", "packages": {".": {"our-lib": "1.9"}}}, [], False)
+    targets = {"uv.lock": {"sys_platform": "linux"}}
+    entry["indexer"] = {"uv_targets": targets}
+    assert engine_pass.indexed_dependencies(manifest) == (
+        {"source": "scip-python", "packages": {}, "uv_targets": targets}, [], False)
     monkeypatch.setattr(engine_pass, "from_source", lambda *args: False)
     assert engine_pass.indexed_dependencies(manifest) == (None, [], True)
 

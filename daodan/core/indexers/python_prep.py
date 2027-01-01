@@ -201,26 +201,35 @@ def _packages(venv: Path) -> list[dict]:
     return out
 
 
-def _venv_python_version(venv: Path) -> str | None:
-    """Return the Python version of `venv` without importing site modules."""
+def _venv_python(venv: Path, markers: bool) -> tuple[str | None, dict]:
+    """Ask the selected Python, isolated from the project and site modules, using Daodan's staged packaging."""
     py = venv / "bin" / "python"
     if py.is_file():
+        probe = "import platform; print(platform.python_version())"
+        if markers:
+            probe = ("import json, sys; sys.path.insert(0, sys.argv[1]); "
+                     "from packaging.markers import prepare_environment; "
+                     "print(json.dumps(prepare_environment(context='requirement')))")
         try:
             done = subprocess.run(
-                [str(py), "-I", "-S", "-c", "import platform; print(platform.python_version())"],
+                [str(py), "-I", "-S", "-c", probe, str(Path(__file__).parent)],
                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
             )
             if done.returncode == 0 and done.stdout.strip():
-                return done.stdout.strip()
-        except (subprocess.TimeoutExpired, OSError):
+                if not markers:
+                    return done.stdout.strip(), {}
+                target = json.loads(done.stdout)
+                if isinstance(target, dict) and target.get("python_full_version"):
+                    return target["python_full_version"], target
+        except (subprocess.TimeoutExpired, OSError, ValueError):
             pass
     cfg = venv / "pyvenv.cfg"
     if cfg.is_file():
         for line in cfg.read_text(encoding="utf-8", errors="replace").splitlines():
             key, sep, value = line.partition("=")
             if sep and key.strip() in ("version", "version_info") and value.strip():
-                return value.strip().split()[0]
-    return None
+                return value.strip().split()[0], {}
+    return None, {}
 
 
 def prepare(
@@ -258,6 +267,7 @@ def prepare(
     target_py = python_version or "python3"
     packages: list[dict] = []
     ran_python: str | None = platform.python_version()
+    target = {}
     try:
         try:
             made = subprocess.run(
@@ -308,10 +318,12 @@ def prepare(
                         _install(req, timeout=600)
                 _inert(venv)
             packages = _packages(venv)
-            ran_python = _venv_python_version(venv) or ran_python
+            actual, target = _venv_python(venv, any(Path(rel).name == "uv.lock" for rel in manifests))
+            ran_python = actual or ran_python
     finally:
         meta = {
             "python": ran_python,
+            **({"marker_environment": target} if target and not python_unavailable else {}),
             "requirements": requirements,
             "packages": {pkg["name"]: pkg["version"] for pkg in packages},
             "failed": failed,
