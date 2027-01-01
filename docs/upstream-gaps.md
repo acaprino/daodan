@@ -81,6 +81,30 @@ shadowed receivers and defaults supply no destination. The [reader suite](https:
 uses `sites=unit`. See the [whole repository checks](../benchmarks/service-hosts/repositories.md)
 for the separate question of deployment and caller evidence.
 
+**Cross-file bindings, Compose sequence/nested contexts and independent 30-repo validation · 31 December 2026 – 1 January 2027.**
+On Daodan `7a66b788a` (Windows `windows-2025`, Python `3.13.17`, Tree-sitter Python `0.25.0`, Kiri `0.3.2`,
+`scip-python@0.6.8`, `scip-typescript@0.6.2`, `scip-go`, `scip-java`, `rust-analyzer`):
+- **Reader & regression evidence:** [Mercury `sites=all`](https://github.com/acaprino/daodan/actions/runs/53053279479)
+  passed (`372` unit tests + `128` subtests, `113` registry/stack tests, `47/47` labelled/synthetic sites).
+  [Holdout + indexed](https://github.com/acaprino/daodan/actions/runs/53047141677) passed `12/12` holdout and `5/5` indexed.
+  On the [9-repository regression](../benchmarks/service-hosts/repositories.md#regression-after-step-8-cross-file-consolidation--31-december-2026)
+  ([run 53047144872](https://github.com/acaprino/daodan/actions/runs/53047144872),
+  [run 53047409045](https://github.com/acaprino/daodan/actions/runs/53047409045),
+  [run 53053279934](https://github.com/acaprino/daodan/actions/runs/53053279934)),
+  all `5/5` fresh-index repositories (`0/3 -> 3/3` cross-file imports) and `3/3` partial-index diagnostics
+  completed with `0` wrong attributions.
+- **Independent 30-repository validation (frozen product `7a66b788a`, 4,935 files, 8 languages):**
+  [`benchmarks/service-hosts/validation30.md`](../benchmarks/service-hosts/validation30.md)
+  ([runs 53055251684–53055284950 & 53059641405](https://github.com/acaprino/daodan/actions/runs/53055251684))
+  measured `17` fresh/syntax-only (`15` complete, `2` incomplete), `11` partial-index kept separate
+  (`10` complete, `1` incomplete), `2` unmeasured infra, and **`0` false positives** across all 30.
+- **Observed limits (unchanged in frozen product):**
+  1. Wildcard Python imports (`from .settings import *`) mark module scope unresolved (`#16 django-helpdesk`).
+  2. Anonymous callback callers (`test(..., async () => ...)`) produce direct edges on `<module>` but are not yet matched in `address_bindings._arguments` (`#19 nostr-tools`).
+  3. Explicit `import * as process from 'node:process'` namespace imports are not yet recognized as Node's env global (`#14 lobehub`, compounded by npm `ERESOLVE`).
+  4. Structural SCIP limits: binary `index.scip` withheld by container `.env` scrubbing when a committed `.env` holds common ASCII tokens (`FSDS` `.env:POSTGRES_USER`); upstream dependency `restore_failed` (`10/30`); Rust `proc_macro_not_built` (`1/30`); GOPATH Go without `go.mod` (`scip-go` unavailable) and buildless Java (`scip-java` unavailable).
+  Project runtime versions and live network traffic remain **unverified**.
+
 ### Next.js
 
 **Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that

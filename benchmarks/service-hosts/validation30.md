@@ -99,6 +99,88 @@ Use **Real containers on Windows** (`windows-containers.yml`) with `host_context
 - `benchmarks/service-hosts/validation30.py::test_protocol`
 - `benchmarks/service-hosts/validation30.py -k "test_validation[1] or ..."` (or batched slices).
 
-## Measurement results
+## Measurement results · 31 December 2026 – 1 January 2027
 
-*Pending execution on the frozen product commit.*
+Product code frozen at [`7a66b788a`](https://github.com/acaprino/daodan/commit/7a66b788a);
+cohort and expectations frozen before execution at [`80c46f58b`](https://github.com/acaprino/daodan/commit/80c46f58b).
+Zero edits to `daodan/` were made during measurement. Case 20 (`nlf/dlite`) originally failed its
+checkout assertion (`172 == 171`) because `git ls-files -z` includes one gitlink commit alongside
+171 blobs; only its `files` pin was corrected (`171 -> 172` at [`f51807514`](https://github.com/acaprino/daodan/commit/f51807514))
+at the exact same commit, blob, and label, and only Case 20 was re-run. During Batch 1,
+`test_protocol` failed on a missing `"gaps": []` key in its own synthetic 2-hop mock dict (fixed
+after measurement without altering scorer logic or expectations).
+
+**GitHub Actions runs (Windows Kiri 0.3.2, real SCIP indexers, no AI, no Step 7):**
+- Batch 1 (`test_protocol`, `#1`–`#5`): [53055251684](https://github.com/acaprino/daodan/actions/runs/53055251684)
+- Batch 2 (`#6`–`#10`): [53055258580](https://github.com/acaprino/daodan/actions/runs/53055258580)
+- Batch 3 (`#11`–`#15`): [53055265074](https://github.com/acaprino/daodan/actions/runs/53055265074)
+- Batch 4 (`#16`–`#20`, `#20` checkout pin mismatch): [53055271830](https://github.com/acaprino/daodan/actions/runs/53055271830)
+- Batch 5 (`#21`–`#25`): [53055278462](https://github.com/acaprino/daodan/actions/runs/53055278462)
+- Batch 6 (`#26`–`#30`): [53055284950](https://github.com/acaprino/daodan/actions/runs/53055284950)
+- Single retry `#20` (`nlf/dlite`, same commit `d0ee08c3`): [53059641405](https://github.com/acaprino/daodan/actions/runs/53059641405)
+
+### Ten-metric scorecard (mutually exclusive buckets)
+
+| Metric | Fresh / syntax-only (`n=17`) | Partial index (`n=11`, separate) | Unmeasured infra (`n=2`, separate) |
+|---|---:|---:|---:|
+| **Addresses identified** | 17 / 17 | 11 / 11 | 2 / 2 |
+| **Hosts reconstructed** | 2 / 3 | 4 / 4 | 2 / 2 *(syntax only)* |
+| **Env variables identified** | 6 / 7 | 7 / 8 | 0 / 0 |
+| **Configurations linked / safely abstained** | 3 / 3 | 5 / 5 | 0 / 0 |
+| **Cross-file imports resolved** | 3 / 3 | 2 / 2 | 0 / 0 |
+| **Callers attributed** | 0 / 1 | 4 / 4 | 0 / 0 |
+| **Correctly left unresolved** | 14 / 14 | 8 / 8 | 0 / 0 |
+| **False positives (repos)** | **0** | **0** | **0** |
+| **False negatives (repos)** | 2 (`#16`, `#19`) | 1 (`#14`) | 0 *(2 unindexed)* |
+| **Verdicts (`complete` / `incomplete` / `unmeasured` / `wrong`)** | 15 / 2 / 0 / 0 | 10 / 1 / 0 / 0 | 0 / 0 / 2 / 0 |
+
+### Per-repository outcomes
+
+| # | Repository | Bucket | Verdict | Index status | Index gaps | Notes |
+|---|---|---|---|---|---|---|
+| 1 | `AdguardTeam/PopupBlocker` | `measured_fresh` | `complete` | `fresh` | — | Cross-file named export constant `popupblocker.adguard.com` |
+| 2 | `VJBots/VJ-File-Store` | `partial_index` | `complete` | `partial` | `restore_failed` | Cross-file Python `environ.get` (`SHORTLINK_URL`) |
+| 3 | `Coding-Coach/find-a-mentor` | `measured_fresh` | `complete` | `fresh` | `restore_failed` | Default-imported nested config (`AUTH0_DOMAIN`) |
+| 4 | `jetbridge/sst-prisma` | `measured_fresh` | `complete` | `fresh` | — | Cross-file TS env import (`WEB_DOMAIN`) |
+| 5 | `sorry-cypress/sorry-cypress` | `partial_index` | `complete` | `partial` | `restore_failed` | Cross-file TS env import + `\|\|` fallback kept open |
+| 6 | `zendesk/sunshine-conversations-shoplifter` | `measured_fresh` | `complete` | `fresh` | `dependency_check_unavailable` | JS CJS `ZENDESK_DOMAIN`; fallback & `.env.example` not promoted |
+| 7 | `nageswar307/Agentic_RAG_POC` | `partial_index` | `complete` | `partial` | `restore_failed` | Compose `enhanced-rag-api` → `PHOENIX_HOST=host.docker.internal` |
+| 8 | `ErTasselli/OpenTerminal` | `measured_fresh` | `complete` | `fresh` | `dependency_check_unavailable` | `API_HOST` with dynamic port; ambiguous `.` Compose abstained |
+| 9 | `paulpierre/RasaGPT` | `partial_index` | `complete` | `partial` | `restore_failed` | `NGROK_HOST` with dynamic port; fallback & `.env` not promoted |
+| 10 | `brunolm/ts-react-redux-startup` | `partial_index` | `complete` | `partial` | `restore_failed` | `VIRTUAL_HOST`; legacy Compose v1 anchors/image not linked |
+| 11 | `Barnie-Corps/barniebot` | `measured_fresh` | `complete` | `fresh` | `dependency_check_unavailable` | `OLLAMA_HOST` with dynamic port + `\|\|` + `.env.example` |
+| 12 | `dimfeld/ergo` | `partial_index` | `complete` | `partial` | `generation_failed`, `manifest_unreadable`, `restore_failed` | Rust+SvelteKit `API_HOST` with dynamic port |
+| 13 | `minglyubyte/mlops-weather-forecasting` | `partial_index` | `complete` | `partial` | `restore_failed` | Python `os.environ.get('EC2_TRACKING_SERVER_HOST')` |
+| 14 | `lobehub/sd-webui-lobe-theme` | `partial_index` | `incomplete` | `partial` | `restore_failed` | FN `missing_env_key`: `import * as process from 'node:process'` + npm `ERESOLVE` |
+| 15 | `Molunerfinn/PicGo` | `measured_fresh` | `complete` | `fresh` | — | JS partial R2 authority (`PICGO_ENV_S3_ACCOUNT_ID`) |
+| 16 | `django-helpdesk/django-helpdesk` | `measured_fresh` | `incomplete` | `fresh` | `toolchain_unavailable` | FN `missing_env_key`: `from .settings import *` marks module scope unresolved |
+| 17 | `steveyeow/Feynman` | `partial_index` | `complete` | `partial` | `dependency_check_unavailable`, `restore_failed` | Static caller `sources.py:199` → `en.wikipedia.org`; `main.py:4145` open |
+| 18 | `EdwardBetts/osm-wikidata` | `partial_index` | `complete` | `partial` | `restore_failed` | Both 2-hop callers (`:107`, `:122` via `:96`) → `en.wikipedia.org` |
+| 19 | `nbd-wtf/nostr-tools` | `measured_fresh` | `incomplete` | `fresh` | — | FN `missing_caller_host`: direct edge traced, call is inside anonymous test callback (`scope != 'module'`) |
+| 20 | `nlf/dlite` | `unmeasured_infra` | `unmeasured` | `missing` (`go: unavailable`) | — | GOPATH Go without `go.mod` (`scip-go` unavailable); syntax layer found `api.github.com` |
+| 21 | `PolinaMarkacheva/Java_Homeworks` | `unmeasured_infra` | `unmeasured` | `missing` | — | Buildless Java (`scip-java` unavailable); syntax layer found `dummy-json.mock.beeceptor.com` |
+| 22 | `vazw/siamstr` | `partial_index` | `complete` | `partial` | `dependency_check_unavailable`, `proc_macro_not_built` | Rust literal `relay.siamdev.cc` |
+| 23 | `piratebayproxy/UnblockedPiratebayClean` | `measured_fresh` | `complete` | `syntax_only` | — | PHP literal `apibay.org` |
+| 24 | `psi-4ward/psitransfer` | `measured_fresh` | `complete` | `fresh` | `dependency_check_unavailable` | Mutated CJS `config` safely abstained |
+| 25 | `kawarimidoll/bluestream` | `measured_fresh` | `complete` | `fresh` | — | Ternary branch safely abstained |
+| 26 | `codeacme17/examor` | `measured_fresh` | `complete` | `fresh` | `alias_ambiguous`, `manifest_unread`, `restore_failed` | Boolean env ternary safely abstained (no `DOCKER` host key) |
+| 27 | `funmaker/Hybooru` | `measured_fresh` | `complete` | `fresh` | `dependency_check_unavailable` | Reassigned `let host` + ternary safely abstained |
+| 28 | `algolia/firestore-algolia-search` | `measured_fresh` | `complete` | `fresh` | `dependency_check_unavailable` | Multi-part runtime calls safely abstained |
+| 29 | `assetnote/react2shell-scanner` | `measured_fresh` | `complete` | `fresh` | — | Reassigned Python param safely abstained |
+| 30 | `shaicoleman/aws-ruby-examples` | `measured_fresh` | `complete` | `syntax_only` | — | Ruby interpolated `@bucket` safely abstained |
+
+### Diagnosed false negatives and structural SCIP limits
+
+1. **`#16` (`from .settings import *`)**: `semantic.py` marks the module scope `unresolved` on
+   wildcard imports, so `Bindings._verified_binding` refuses even an unconditional module assignment
+   written below the star import.
+2. **`#19` (`nip05.test.ts:66`)**: `flows.py` maps calls inside anonymous callbacks (`test(..., async () => ...)`)
+   to `file::<module>`, so the edge and trace succeeded (`edge: true, traced: true`), while
+   `address_bindings._arguments` only mapped `caller is None` to `<module>` when `scope == "module"`.
+3. **`#14` (`import * as process from 'node:process'`)**: `address_links._node_env` matches global
+   Node `process` occurrences and did not recognize an explicit `node:process` namespace import
+   (compounded by npm `ERESOLVE` restore failure).
+4. **Structural SCIP indexing limits**: 11/30 repositories produced `partial` indices (10 due to
+   upstream `restore_failed` — lockfile drift, missing Python wheels, npm peer conflicts; 1 due to
+   Rust `proc_macro_not_built`), and 2/30 had no applicable SCIP unit (GOPATH Go without `go.mod`,
+   buildless Java). Importantly, zero false positives occurred under partial indices.

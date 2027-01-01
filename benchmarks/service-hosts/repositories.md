@@ -154,3 +154,19 @@ It does not establish that the address was used or that all addresses in a tree 
 read. The next independent check should target imported bindings, especially aliasing,
 re-exports, multiple possible declarations and shadowing. Keep these nine cases for
 regression checks only.
+
+## Regression after Step 8 cross-file consolidation · 31 December 2026
+
+At [`f38dcef96`](https://github.com/acaprino/daodan/commit/f38dcef96) and
+[`7a66b788a`](https://github.com/acaprino/daodan/commit/7a66b788a) (frozen labels, pins and scorer unchanged):
+
+- **Main run (`WHOLE`, 9 repositories):** [53047144872](https://github.com/acaprino/daodan/actions/runs/53047144872) —
+  **5 of 5 measurable complete** (up from 2 of 5), **0 incomplete**, **0 wrong attributions**, **4 unmeasured** (same 4 upstream/index blocks).
+  All three imported configuration cases (`#4 esp32_rc_cars`, `#5 ticktick-obsidian`, `#6 astro-vanilla-ts`) moved from `incomplete` to `complete` (`3/3`, up from `0/3`), while `#2 Prova-DevOps` and `#7 wikigame` stayed `complete`.
+- **Partial-index diagnostics (`DIAGNOSTIC`, `#3`, `#8`, `#9`):**
+  [53047409045](https://github.com/acaprino/daodan/actions/runs/53047409045) moved `#3 Task-App` from
+  `{'read': False, 'profiles': 0}` to `{'read': True, 'profiles': 0}` (dynamic port + Compose list syntax) and kept `#8` and `#9` `complete`.
+  After adding unique nearest Compose build-context specificity with an ancestor-conflict guard (`7a66b788a`),
+  [53053279934](https://github.com/acaprino/daodan/actions/runs/53053279934) verified **`DIAGNOSTIC 3 complete {'read': True, 'profiles': 1}`** (`3/3` partial-index controls complete) and surfaced the exact root cause of `#1 FSDS`:
+  `scip-python output withheld: out/index.scip holds the value of .env:POSTGRES_USER, which Daodan keeps nowhere: the output is not kept`.
+- **Independent 30-repository validation cohort:** recorded separately in [`validation30.md`](validation30.md).

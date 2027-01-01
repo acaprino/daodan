@@ -404,7 +404,7 @@ def test_protocol():
         {"type": "chiama", "origin": "diretto", "from": "w.py::outer", "to": "w.py::mid", "site": "w.py:30"},
         {"type": "chiama", "origin": "diretto", "from": "w.py::mid", "to": "w.py::run", "site": "w.py:20"},
     ]
-    res_c = score_case(caller_case, {"record": {"sites": [csite]}, "links": {"addresses": [crow], "edges": cedges},
+    res_c = score_case(caller_case, {"record": {"sites": [csite]}, "links": {"addresses": [crow], "edges": cedges, "gaps": []},
                                      "index_status": "fresh", "index_states": {"python": "fresh"}, "index_gaps": []})
     assert res_c["verdict"] == "complete" and res_c["callers_attributed"] == 1 and res_c["host_reconstructed"] is True
 
