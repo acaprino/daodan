@@ -1026,3 +1026,13 @@ and imported-definition fixtures passed. This measures line selection alone.
 a parameter even if Step 8 cannot determine its value. Include those coordinates only
 for unambiguous public authority holes. Keep the same scorers, annotations and exclusions.
 Require no lost nearby proof, no owner change and no changes to any host or edge.
+
+### Lexical replay · 1 January 2027
+
+After merging #315, [Mercury at `781037862`](https://github.com/acaprino/daodan/actions/runs/53137775780)
+passed 385 tests and 128 subtests, 113 registry/stack checks and 51 benchmark cases.
+Same 16 exclusions, 4 packets, 0 owner changes and 0 lost nearby proofs. Nearby stayed at
+1/4. The graph reached **2/4 complete** (7 and 9). The callback parameter at 158 shares
+a line with its inputs. This does not resolve either host. Case 8 still lacks caller lines
+74 and 104. Case 13 lacks the distant Python binding at 60 without the index. Keep this
+as partial evidence. Wrapper, internal route, suffix and exact-host results were unchanged.
