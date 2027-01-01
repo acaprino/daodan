@@ -122,7 +122,8 @@ export async function readDeclarations(
             lineCounter: counter,
             logLevel: 'silent',
           })) {
-            if (doc.errors.length === 0) configurationSignals(doc, { path: relative, counter, declare });
+            if (doc.errors.length === 0)
+              configurationSignals(doc, { path: relative, counter, declare });
           }
         }
       } catch {
