@@ -152,6 +152,25 @@ They have no enclosing function. Only functions reached by the trace contribute 
 An address alone cannot establish that the service was used, identify an internal route or confirm a
 network connection. The HTTP client and wrapper readers retain responsibility for route edges.
 
+**Example.** A shop adds a tenant label to `api.telegram.org`. The catalog names that exact
+suffix. The flow shows Telegram as a candidate for the suffix and leaves the destination
+unresolved. If two entries share the suffix, the flow lists both candidates.
+
+`registry_suffix` is separate from `services`. Only one variable label followed by a dot and
+the entire fixed catalog host qualifies. A proven full host in a caller or profile takes precedence.
+No suffix adds a call, service or route.
+
+**Example.** The shop's refund and payment functions call one builder. Payment reads a key
+with different live and test settings. The evidence shows both profile references under payment
+and keeps the refund argument separate.
+
+`address_links.contexts` renders unresolved rows on demand, outside the persisted links.
+It checks each file against the snapshot, masks the whole text before selecting the use
+and three lines on either side, and adds proven definitions, parameter and call locations.
+A configuration contributes the key and deployment coordinates. A failed check withholds
+the packet. The [cold comparison](../../../benchmarks/service-hosts/README.md#cold-step-8-comparison--1-january-2027)
+measures line coverage without a model.
+
 ### Contract departures
 
 - **An input the step does not declare.** `AssembleGraph.INPUTS` does not name `premap`; `flows.link_facts` reads
