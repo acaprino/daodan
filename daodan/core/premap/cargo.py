@@ -46,7 +46,7 @@ from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v3", "cargo-system-deps-v2")
+              "cargo-package-origins-v3", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1")
 SERVICE = ".service"  # a systemd unit (`_service_words`)
 PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
                  "rust": register.sources("rust"), None: f"*{SERVICE}"}

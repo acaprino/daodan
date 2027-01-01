@@ -34,6 +34,27 @@ def test_native_dependencies_keep_their_own_version_request(tool, pin):
     assert f"DAODAN-MISSING {tool}@latest" not in setup["argv"][2]
 
 
+def test_cargo_minimums_do_not_pin_the_toolchain_of_other_workspaces():
+    stated = [{"tool": "rust", "version": "1.77.2", "declared_in": "legacy/Cargo.toml"},
+              {"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml#L6"}]
+    assert preparation.requests(stated) == []
+    assert preparation.toolchains(stated) == preparation.toolchains([], required=("rust",))
+    for declarations in (stated, stated[::-1]):
+        assert container_runner.plan("cargo", [], declarations) == container_runner.plan("cargo", [])
+    assert [item["version"] for item in stated] == ["1.77.2", "1.85"]
+
+
+@pytest.mark.parametrize(("site", "version"), [
+    ("rust-toolchain", "stable"), ("rust-toolchain.toml", "1.85.1"), (".tool-versions", "1.86.0"),
+])
+def test_cargo_minimum_keeps_an_explicit_project_rust_request(site, version):
+    request = {"tool": "rust", "version": version, "declared_in": site}
+    minimum = {"tool": "rust", "version": "1.77.2", "declared_in": "member/Cargo.toml"}
+    for stated in ([minimum, request], [request, minimum]):
+        assert preparation.requests(stated) == [request]
+        assert container_runner.plan("cargo", [], stated) == container_runner.plan("cargo", [], [request])
+
+
 def test_arm_uses_only_official_release_identifiers():
     assert native_tools.arm_release("16.2.rel1") and native_tools.arm_release("13.2.Rel1")
     for bad in ("12.2.mpacbti-bet1", "15.3.rc1", "16.2.rel", "16.2.rel1-rc", "16.2.rel1/other"):
