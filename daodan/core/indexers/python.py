@@ -79,6 +79,7 @@ VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 PYRIGHT = "1.1.414"  # pyright on npm: the checker's pass (`python_unbound.py`)
 UNBOUND = Path(__file__).with_name("python_unbound.py")
 PREP = Path(__file__).with_name("python_prep.py")
+PROTOCOLS = Path(__file__).with_name("python_protocols.js")
 # Why the index names nothing at a member, by what the checker says of it (`python_unbound.py`).
 UNBOUND_CAUSES = {"Any": "a member the checker types Any (a dynamic attribute, `__getattr__`): only execution knows it",
                   "Unknown": "a member of a value the checker types Unknown: only execution knows it",
@@ -104,7 +105,10 @@ PYTHON_REGISTRIES = ("pypi.org", "files.pythonhosted.org")
 INSTALL = (
     f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
     f" @sourcegraph/scip-python@{VERSION} pyright@{PYRIGHT} ; }} >&2\n"
-    f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}"
+    f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}\n"
+    # A repair it still lacks. Where it does not go in, scip-python runs as published (`STILL` bounds what it costs).
+    f"{T}/node/bin/node {IN}/python_protocols.js"
+    f" {T}/npm/lib/node_modules/@sourcegraph/scip-python/dist/pyright-internal.js >&2"
 )
 # Seconds a project's run may take: its preparation, uv's work inside it (less, so that the environment is always
 # described, `python_prep.py`), its execution, and the checker's pass inside that, which comes after the index.
@@ -786,7 +790,7 @@ def _boxed(
             }
         except (OSError, ValueError) as error:
             raise container.Gap(str(error), "check the network and free disk space") from error
-        carried[f"{IN}/python_unbound.py"] = UNBOUND
+        carried |= {f"{IN}/{script.name}": script for script in (UNBOUND, PROTOCOLS)}
         configured = work_dir / f"pyrightconfig-{number}.json"
         held["config"] = _pyright_config(
             here, configured, unit.get("source_roots") or (), unit.get("unit_roots") or ()

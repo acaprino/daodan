@@ -939,6 +939,68 @@ def test_a_file_whose_types_scip_python_never_ends_is_read_again_without_the_pac
     assert done.returncode == 3 and done.stdout.count("1 / 3") == 1 and "DAODAN_STUBS_AWAY" not in done.stdout, done
 
 
+# `assignClassToProtocol` as the published scip-python 0.6.8 has it in dist/pyright-internal.js, with what it takes from
+# the rest of the file: a type is a name and its arguments, and `e` compares a class with a protocol member by member.
+PUBLISHED = r"""
+const r={maxTypeRecursionCount:32,isTypeSame:(a,b)=>a.name===b.name&&a.args===b.args},l=[];
+exports.assign=function(e,t,n,c,p,d,u,y,m){var g;const h=0!=(1&u);if(m>r.maxTypeRecursionCount)return!0;if(m++,l.some((e=>(0,r.isTypeSame)(e.srcType,n)&&(0,r.isTypeSame)(e.destType,t))))return!h;if(!h&&!y&&0===t.details.typeParameters.length&&0===n.details.typeParameters.length&&(null===(g=n.details.compatibleProtocols)||void 0===g?void 0:g.has(t.details.fullName)))return!0;l.push({srcType:n,destType:t});let f=!0;try{f=e(t,n,m)}catch(e){throw l.pop(),e}return l.pop(),f&&!y&&0===t.details.typeParameters.length&&0===n.details.typeParameters.length&&(n.details.compatibleProtocols||(n.details.compatibleProtocols=new Set),n.details.compatibleProtocols.add(t.details.fullName)),f},exports.other=function(){};
+"""
+ASKED = r"""
+const { assign } = require(process.argv[1]);
+const made = (name) => { const details = { fullName: name, typeParameters: ['T'] }; return (args) => ({ name, args, details }); };
+const array = made('numpy.ndarray'), sequence = made('numpy._NestedSequence'), closed = made('shop.Closed');
+let asked = 0;
+// An overload of an array's `__getitem__` for each shape, and each asks the same of every other shape.
+const shapes = (t, n, depth) => {
+  asked++;
+  return [0, 1, 2, 3, 4, 5, 6, 7].every((shape) => assign(shapes, sequence(shape), array(shape), undefined, undefined, undefined, 0, false, depth));
+};
+const count = (ask) => { const before = asked; const answer = ask(); return [answer, asked - before]; };
+const no = () => { asked++; return false; }, yes = () => { asked++; return true; };
+const one = (e, { said, filled, flags = 0, itself = false, args = 9 } = {}) =>
+  count(() => assign(e, closed(0), array(args), said, filled, undefined, flags, itself, 0));
+console.log(JSON.stringify({
+  shapes: count(() => assign(shapes, sequence(0), array(0), undefined, undefined, undefined, 0, false, 0)),
+  refused: [one(no), one(no), one(no, { said: {} })],
+  other: [one(yes, { flags: 2 }), one(yes, { itself: true }), one(yes, { args: 10 })],
+  known: [one(no, { args: 10 }), one(yes, { args: 10, filled: {} })],
+  same: [one(yes, { flags: 1 }), one(yes, { flags: 1 })],
+}));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="the script runs on Node")
+def test_scip_python_remembers_what_it_found_of_a_protocol(tmp_path):
+    """The repair Pyright released in 1.1.317 (`python_protocols.js`): two generic classes that ask of each other are
+    compared once each, where the published file compares them in every order. What the answer depends on is asked
+    again: other arguments or flags, the words for a diagnostic, the type variables a caller wants filled."""
+    def asked(file: Path) -> dict:
+        done = subprocess.run(["node", "-e", ASKED, str(file)], capture_output=True, text=True, timeout=120)
+        assert done.returncode == 0, done.stderr
+        return json.loads(done.stdout)
+
+    def repaired(file: Path):
+        return subprocess.run(["node", str(python.PROTOCOLS), str(file)], capture_output=True, text=True, timeout=120)
+
+    file = tmp_path / "pyright-internal.js"
+    file.write_text(PUBLISHED, encoding="utf-8")
+    answer, times = asked(file)["shapes"]
+    assert answer is True and times > 10_000
+    done = repaired(file)
+    assert done.returncode == 0, done.stderr
+    assert asked(file) == {
+        "shapes": [True, 8],
+        "refused": [[False, 1], [False, 0], [False, 1]],
+        "other": [[True, 1], [True, 1], [True, 1]],
+        "known": [[True, 0], [True, 1]],
+        "same": [[True, 1], [True, 1]]}
+    # Another release, or a file repaired already: it stays as it is, and the run goes on with it.
+    text = file.read_text(encoding="utf-8")
+    done = repaired(file)
+    assert done.returncode == 1 and "stays as published" in done.stderr and file.read_text(encoding="utf-8") == text
+    assert python.INSTALL.splitlines()[-1].startswith(f"{T}/node/bin/node {IN}/python_protocols.js ")
+
+
 # ---------------------------------------------------------------- Python
 
 PROJECTS = [{"root": "lib", "name": "lib", "manifests": []}, {"root": "svc", "name": "svc", "manifests": []}]
@@ -1159,6 +1221,7 @@ def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which
     assert "github.com" in asked["registries"] and "pypi.org" in asked["registries"]
     inputs = asked["inputs"]
     assert inputs[f"{IN}/python_unbound.py"] == python.UNBOUND
+    assert inputs[f"{IN}/python_protocols.js"] == python.PROTOCOLS
     assert inputs[f"{IN}/python_prep.py"] == python.PREP
     assert (work / "scip-python-0.unbound.jsonl").read_text(encoding="utf-8") == unbound  # beside its index
 
