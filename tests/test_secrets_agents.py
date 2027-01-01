@@ -7,8 +7,8 @@ matches the command answers `deny` (https://code.claude.com/docs/en/hooks.md, "P
 included (https://code.claude.com/docs/en/hooks-guide.md, "Hooks and permission modes"); a hook's `ask` is not among the
 prompts that mode keeps (https://code.claude.com/docs/en/permission-modes.md, "Actions no mode auto-approves"). A Codex
 agent file cannot set sandbox or approvals, which are the session's; it can turn capabilities off
-(https://learn.chatgpt.com/docs/agent-configuration/subagents.md). Only these configuration fields are read here, never
-a brief.
+(https://learn.chatgpt.com/docs/agent-configuration/subagents.md). Google Antigravity supports a subagent tool list and
+command execution policy (https://antigravity.google/docs/subagents/). These tests read only configuration fields.
 """
 from __future__ import annotations
 
@@ -42,9 +42,9 @@ DECISIONS = {
 }
 
 
-def front_matter(name: str) -> dict:
-    # The YAML between the file's first two `---` lines, as Claude Code reads it: a fixed delimiter, then PyYAML.
-    first, header, _ = (ROOT / ".claude" / "agents" / f"{name}.md").read_text(encoding="utf-8").split("---\n", 2)
+def front_matter(name: str, folder: str = ".claude") -> dict:
+    """Load only the agent's YAML configuration."""
+    first, header, _ = (ROOT / folder / "agents" / f"{name}.md").read_text(encoding="utf-8").split("---\n", 2)
     assert first == "", f"{name}.md does not start with its front matter"
     return yaml.safe_load(header)
 
@@ -116,3 +116,19 @@ def test_the_hooks_refuse_each_form_of_a_refused_command_and_no_allowed_one(name
 def test_codex_turns_off_the_apps_and_plugins_whose_calls_pass_the_sandbox(name):
     profile = tomllib.loads((ROOT / ".codex" / "agents" / f"{name}.toml").read_text(encoding="utf-8"))
     assert profile["features"] == {"apps": False, "plugins": False}
+
+
+@pytest.mark.parametrize("name", (*AGENTS, "startup-skills", "planner-cards"))
+def test_antigravity_catalog_profiles_are_subagents_with_explicit_tools(name):
+    profile = front_matter(name, ".agents")
+    assert profile["name"] == name
+    assert profile["description"].strip()
+    assert profile["subagent"] is True
+    assert profile["mainAgent"] is False
+    assert profile["commandExecutionPolicy"] == "sandbox"
+    assert profile["excludeDefaultComponents"] is True
+    assert set(profile["tools"]) == {
+        "read_file", "edit_file", "write_file", "search_web", "run_command", "send_message",
+    }
+    assert not profile.get("mcpServers")
+    assert not profile.get("plugins")

@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 ---
 
 Read the root [AGENTS.md](../../AGENTS.md) and the [startup skill register](../../docs/reference/startup-skills.md).
-This is the shared brief for Claude and Codex. Work on the requested source or both active sources.
+Work on the requested source or both active sources.
 A review returns a report. Change files only when asked to record a review or adopt an update.
 
 1. Read the adopted commit and paths in [NOTICE.txt](../../daodan/core/delegated_tasks/NOTICE.txt),

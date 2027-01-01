@@ -20,11 +20,20 @@ want a report or an update. These profiles run on request. They do not schedule 
 | [planner-cards](../.claude/agents/planner-cards.md) | Recheck Daodan's [pytest card](reference/planner-cards.md) against the official pytest documentation. |
 | [reference-intake](../.claude/agents/reference-intake.md) | Review a [reference case](reference/reference-corpus.md) against its pinned project commit. |
 
-The first four have profiles in both Claude Code and Codex. The instructions live in
-[.claude/agents](../.claude/agents). Each [Codex profile](../.codex/agents) points to the same brief
-and inherits the session's permissions in a trusted project. `reference-intake` has a Claude profile only.
+The first four have profiles in Claude Code, Codex and Google Antigravity. The [Codex profiles](../.codex/agents)
+and [Antigravity subagents](../.agents/agents) use the instructions after the YAML header in
+[.claude/agents](../.claude/agents). `reference-intake` has a Claude profile only.
 For direct maintenance, follow the relevant [catalog brief](../AGENTS.md#agenti-locali-per-i-cataloghi).
 For corpus work, follow the [reference intake rules](../AGENTS.md#corpus-di-riferimento-examples).
+
+**Example.** Open Daodan in a trusted Google Antigravity workspace and ask “Delegate a read-only review of
+Renovate and OSV-SCALIBR to `stack-catalog`.” In the CLI, open `/agents` to see the delegated task.
+The parent receives the report and handles any publication.
+
+Codex inherits the session's permissions in a trusted project. Antigravity [discovers](https://antigravity.google/docs/customization-discovery/)
+the four profiles as [subagents](https://antigravity.google/docs/subagents/) only. They request sandboxed
+commands and list the tools they need explicitly. The parent session sets the permission limits.
+Claude's command hooks apply only in Claude Code.
 
 ## Nothing is built on the developer's machine
 

@@ -233,6 +233,16 @@ The remaining [build tool cards](reference/build-tools/README.md#capability-matr
 The [selection tests](../tests/test_toolchain_defaults.py) exercise version requests independently of installation.
 For these gaps, capture the tool's version in the same folder and run as the measured operation, then link the result.
 
+### Google Antigravity catalog subagents
+
+**1 January 2027 · Daodan base `501d4885c` · source evidence.** The four [maintenance profiles](development.md#local-agents)
+target the [workspace subagent format](https://antigravity.google/docs/subagents/) documented for
+[Antigravity CLI 1.6.7 and App 2.43.1](https://antigravity.google/docs/changelog/) in a trusted checkout.
+Run `pytest tests/test_secrets_agents.py -k antigravity` on Linux to check the declared tool limits and sandbox
+policy. Discovery, delegation and permission enforcement in the actual clients remain **unverified**.
+Repeat the [delegation example](development.md#local-agents) in each client and record its version,
+the selected agent and the returned report.
+
 ### Maintaining version support
 
 **Example.** A new Next.js release changes how build workers are counted. Review the build rule
