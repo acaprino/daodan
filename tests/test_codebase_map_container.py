@@ -1886,20 +1886,24 @@ class FakeEngineTest(unittest.TestCase):
 
     def test_the_time_a_connection_waits_for_the_person_is_not_the_analyzers(self):
         """The wait is counted apart (`StageTime.waited`), so the phase's time leaves the analyzer's without it."""
-        box = f"daodan-{os.urandom(6).hex()}"
-        container.checked(container.cli(self.engine, "create", "--name", box, "fake/runtime:1", "sleep", "2"), "create")
-        until = time.monotonic() + 3
-        with self.analyzer(600) as clock, (self.scratch / "waited.log").open("wb") as handle:
-            self.assertEqual(container.attached(self.engine, box, handle, 1, lambda: time.monotonic() < until), 0)
-        self.assertGreater(clock.waited, 0)
-        clock.add("execute", clock.waited + 10, "exited", 0, clock.waited)
-        self.assertAlmostEqual(clock.left, 590)
+        attached = container.attached
+
+        def held(engine, box, handle, limit, _paused=None):
+            until = time.monotonic() + 3  # a connection waits longer than the command
+            return attached(engine, box, handle, limit, lambda: time.monotonic() < until)
+        with self.analyzer(600) as clock, mock.patch.object(container, "attached", held):
+            result = self.run_operation(["sleep", "2"], timeout=1)
+        self.assertEqual((result["state"], self.cut_gaps(result)), ("done", []))
+        [row] = clock.phases
+        self.assertGreater(row["waited"], 1)
+        self.assertGreater(row["seconds"], row["waited"])
+        self.assertAlmostEqual(clock.left, 600 - row["seconds"] + row["waited"], delta=0.2)
 
     def test_a_phase_an_analyzer_loses_to_its_time_limit_is_a_gap_that_names_its_log(self):
         """Every phase of the run is on the analyzer's record with its time, and a line of the engine log says it even
         where the stage itself is stopped later. Outside an analyzer (an observation) nothing changes."""
         said = io.StringIO()
-        with self.analyzer(600) as clock, contextlib.redirect_stdout(said):
+        with self.analyzer(600) as clock, contextlib.redirect_stderr(said):
             result = self.run_operation(["sleep", "30"], prepare=["exit", "0"], timeout=2)
         self.assertEqual((result["state"], result["cause"]), ("timeout", "execute: cut off at its time limit (2 s)"))
         [gap] = self.cut_gaps(result)
@@ -1951,7 +1955,8 @@ class FakeEngineTest(unittest.TestCase):
             result = self.run_operation(["sleep", "30"], timeout=2, outputs=["/out"])
         self.assertEqual(result["state"], "failed")
         self.assertTrue(result["cause"].startswith("execute: cut off at its time limit (2 s); "), result["cause"])
-        self.assertEqual(len(self.cut_gaps(result)), 1)
+        # The gap says the limit alone: a copy's error can quote what the run wrote.
+        self.assertEqual([gap["detail"] for gap in self.cut_gaps(result)], ["execute: cut off at its time limit (2 s)"])
 
     def test_a_container_that_prints_without_end_fills_its_log_to_the_cap_and_no_further(self):
         """`attached`: the log holds `LOG_CAP` bytes and the mark that it is cut; the rest is read, so the container
@@ -2068,6 +2073,24 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual((self.out / "window.txt").read_text(), "Till")
         [kept] = [gap["detail"] for gap in result["gaps"] if gap["kind"] == "execution_not_repeated"]
         self.assertIn("1.0 GB of memory free; the container's limit is 16.0 GB", kept)
+
+    def test_a_second_run_with_less_time_than_the_first_took_is_not_started(self):
+        """You allowed a host after the indexer, six minutes at work, had given up on it. With four minutes left the
+        second run would be cut and take the first index with it: the first stays, and the gap makes it partial."""
+        for seconds, runs in ((600, 1), (720, 2)):
+            with self.subTest(seconds=seconds), self.analyzer(seconds) as clock, \
+                    mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+                def ran(*_args, **_options):
+                    clock.add("execute", 360, "exited", 0)
+                    return {"state": "done", "exit_code": 0, "outputs": [], "again": True}
+                with mock.patch.object(container, "run_once", side_effect=ran) as once:
+                    result = container.run_in_container(self.project, ["index"], image="fake/runtime:1",
+                                                        out_dir=self.out, engine=self.engine)
+                self.assertEqual((result["state"], once.call_count), ("done", runs))
+                kept = [gap["detail"] for gap in result.get("gaps") or () if gap["kind"] == "execution_not_repeated"]
+                self.assertEqual(len(kept), 2 - runs)
+                for detail in kept:
+                    self.assertIn("240 s of the analyzer's time left, and the first run took 360 s", detail)
 
     def test_in_the_app_a_tool_that_gave_up_waiting_runs_once_more_after_the_yes_and_after_a_no_is_denied(self):
         """A tool whose own timeout gave up the held connection (`@@daodan-gone`): the run waits, once ended, for the

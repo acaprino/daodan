@@ -934,7 +934,8 @@ def test_what_scip_python_cannot_evaluate_is_read_again_without_the_packages_stu
     assert "it does not end the types of one file" in done.stdout and not (out / "index.scip").exists()
     # Counterexamples, with one run alone: a long one that goes on saying where it is, one the memory ended, and an
     # error where no package has a stub.
-    done, out, runs, away = played("slow", 'for file in 1 2 3 4; do echo "$file / 3"; sleep 0.5; done; echo whole > "$out"')
+    done, out, runs, away = played("slow", 'for file in $(seq 20); do echo "$file / 3"; sleep 0.1; done; '
+                                            'echo whole > "$out"')
     assert (done.returncode, runs, away, (out / "index.scip").read_text()) == (0, 1, [], "whole\n"), done
     for name, code, typed in (("memory", 134, True), ("untyped", 3, False)):
         done, out, runs, away = played(name, f'echo "1 / 3"; exit {code}', typed)
@@ -972,6 +973,11 @@ def test_a_python_project_whose_container_cannot_start_costs_no_other_its_index(
     project = _projects(sandbox, {"lib": gone, "svc": gone})
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
     assert (result["state"], result["reason"], result["install"]) == ("unavailable", cause, "start it again")
+    # One that ran and was cut has a cause of its own: the analyzer was there.
+    project = _projects(sandbox, {"lib": Container(codes=(0, None)), "svc": gone})
+    result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
+    assert result["state"] == "failed" and "install" not in result
+    assert [run["cause"] for run in result["runs"]] == ["execution: cut off at its time limit (60 s)", cause]
 
 
 def test_a_python_run_cut_at_its_time_limit_gives_its_index_when_it_was_written_and_its_cause_when_not(sandbox):
@@ -1022,7 +1028,7 @@ def test_an_index_made_without_the_packages_stubs_is_partial_and_says_why(sandbo
 @pytest.mark.parametrize("said, state, how", [
     ("", "done", []), ("DAODAN_UNBOUND 1\n", "done", ["ended with code 1"]),
     ("DAODAN_UNBOUND 124\n", "done", ["was stopped after 900 s"]),
-    ("DAODAN_UNBOUND 137\n", "done", ["was stopped after 900 s"]), ("", "timeout", ["was stopped with its container"]),
+    ("DAODAN_UNBOUND 137\n", "done", ["was killed (code 137)"]), ("", "timeout", ["was stopped with its container"]),
     ("DAODAN_UNBOUND 124\n", "timeout", ["was stopped after 900 s"]),
     ("the project prints DAODAN_UNBOUND 7\n", "done", [])])
 def test_the_checkers_pass_that_did_not_end_well_is_one_gap_with_how(said, state, how):

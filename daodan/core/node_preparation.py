@@ -253,7 +253,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
             container.append_record(out_dir / container.RECORD_NAME, {**made, "preparation": lock.name})
             if made.get("outcome") != "exited" or made.get("exit_code") != 0:
                 raise container.Gap(made.get("cause") or f"the {made['phase']} phase of the Node restore failed",
-                                     f"see {Path(made['log']).name}")
+                                     f"see {Path(made['log']).name}" if "log" in made else "analyze again")
         row = container.phase(engine, "node-restore", image=image, network=network, command=["sh", "-ec", script],
                               env=env, limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir,
                               volumes=mounts, flags=container.RESTORE, log="node-restore", paused=paused)
@@ -285,12 +285,13 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
         gaps = [*preparation.log_gaps(log), *denied, *closed]
         if allowed_late:
-            gaps.append({"kind": "restore_failed", "path": ".", "detail":
+            gaps.append({"kind": "execution_not_repeated", "path": ".", "detail":
                          "a host was approved after the restore had stopped waiting for it; analyze again"})
         if asked and (beside := container.BESIDE.get()):
             beside[3].asked.extend(asked)
         # A partial install, one with unapproved hosts or one whose log cannot be read stays local to this consumer.
-        if not (gaps or asked or cut) and log != container.WITHHELD and container.LOG_CUT.decode() not in log:
+        unread = container.WITHHELD in log or container.LOG_CUT.decode() in log
+        if not (gaps or asked or cut or unread):
             ready.write_text(token, encoding="ascii")
         finished = True
     finally:

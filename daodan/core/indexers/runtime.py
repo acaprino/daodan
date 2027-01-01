@@ -14,7 +14,6 @@ from __future__ import annotations
 import contextlib
 import http.client
 import os
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -158,10 +157,13 @@ def clear(work_dir: Path, name: str) -> None:
 
 def checker_gaps(checker: str, said: str, state: str, path: str, seconds: int) -> list[dict]:
     """A `checker_not_run` gap where the `checker`'s pass over an index that is there did not end well: its own exit
-    code (the script's `DAODAN_UNBOUND <code>` in `said`, GNU timeout's after `seconds`), or none where the time limit
-    of its container came first (`state`). The index stands: what it says of a member without a name has no cause."""
-    ended = [f"was stopped after {seconds} s" if code in ("124", "137") else f"ended with code {code}"
-             for code in re.findall(r"^DAODAN_UNBOUND (\d+)", said, re.M)]
+    code (the script's `DAODAN_UNBOUND <code>` in `said`), 124 where GNU timeout stopped it after `seconds`, or none
+    where the time limit of its container came first (`state`). 137 is a kill, by that timeout or by the kernel: the
+    gap of the memory, where there is one, says which. The index stands: what it says of a member without a name has
+    no cause."""
+    codes = [line.removeprefix("DAODAN_UNBOUND ") for line in said.splitlines() if line.startswith("DAODAN_UNBOUND ")]
+    known = {"124": f"was stopped after {seconds} s", "137": "was killed (code 137)"}
+    ended = [known.get(code, f"ended with code {code}") for code in codes if code.isdigit()]
     if state == "timeout" and not ended:
         ended = ["was stopped with its container"]
     return [{"kind": "checker_not_run", "path": path,

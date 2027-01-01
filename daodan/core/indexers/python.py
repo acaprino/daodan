@@ -720,18 +720,18 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
             leased = stack.enter_context(container.lease(engine))
         except container.Gap as gap:
             leased = gap
-        runs, refusal = [], None
+        runs, refusals = [], []
         for number, unit in enumerate(units):
             if clock := container.STAGE_TIME.get():
                 clock.unit(len(units) - number)
             try:
                 runs.append(_boxed(leased, project_dir, unit, number, work_dir, environment, declared_hosts))
             except runtime.Unavailable as error:  # this project's alone: the others' indexes stand
-                refusal = refusal or error
+                refusals.append(error)
                 runs.append({"prefix": unit["root"], "index": None, "returncode": None, "seconds": 0, "peak_mb": None,
                              "stdout_tail": "", "stderr_tail": error.reason, "cause": error.reason, "gaps": []})
-    if refusal and not any(run["index"] for run in runs):
-        return runtime.refused("scip-python", VERSION, refusal)
+    if refusals and len(refusals) == len(runs):  # one that ran says its own cause, also without an index
+        return runtime.refused("scip-python", VERSION, refusals[0])
     return _outcome(runs, units)
 
 

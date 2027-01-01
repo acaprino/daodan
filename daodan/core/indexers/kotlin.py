@@ -393,13 +393,13 @@ def finish(work_dir: Path, result: dict, runs: list[dict], out: Path) -> dict:
         if ended.get("configs", 0) == 0 else None
     forward = Path(work_dir) / "index-forward.scip"
     run = next((run for run in reversed(own) if run["step"] == "index"), {})
-    run.update(prefix="", index=str(forward), index_bytes=written.stat().st_size,
-               reverse_relationships_dropped=forward_only(written, forward))
-    # An index a failed step left is read, and the failure is said: what it did not compile is not in it.
-    gaps = [{"kind": "build_failed", "detail": f"{item['step']} exited with code {item['returncode']}: "
-             + " ".join((item.get("stderr_tail") or "").split())[-400:]}
-            for item in own if item["step"] in ("index", "kotlin", "aggregate") and item.get("returncode")
-            and (item["step"] != "index" or item is run)]  # the build as declared: `jvm.edited` says it
+    try:
+        dropped = forward_only(written, forward)
+    except ValueError as error:  # this build's alone: a step that failed may leave half of a file
+        return jvm.failed({**result, "cause": str(error)}, runs)
+    run.update(prefix="", index=str(forward), index_bytes=written.stat().st_size, reverse_relationships_dropped=dropped)
+    gaps = jvm.broken([item for item in own if item["step"] in ("kotlin", "aggregate")  # an index a failed step left
+                       or item is run])  # the last build's: of the build as declared, `jvm.edited` says it
     session = [item for item in own if item["step"] in SESSION]
     lost = [{"kind": "analysis_failed", "detail": f"{SESSION[item['step']]} exited with code "
              f"{item['returncode']}, the edges across compile tasks stay uncertain: "
@@ -441,7 +441,7 @@ def _drop_reverse_relationships(symbol_info, scip_pb2) -> int:
 def forward_only(source: Path, out: Path) -> int:
     """Write `source` without the aggregator's reverse relationships; returns how many were dropped."""
     from daodan.core import scip_pb2
-    parsed = scip_pb2.Index.FromString(Path(source).read_bytes())
+    parsed = code_graph.read_index(source)
     total = 0
     for document in parsed.documents:
         for info in document.symbols:

@@ -30,7 +30,6 @@ import bisect
 import collections
 import json
 import posixpath
-import re
 from pathlib import Path
 
 from daodan.core import preparation
@@ -91,11 +90,11 @@ def gaps(report: dict, said: str = "") -> list[dict]:
     """An `analysis_failed` gap where the script ended with an error (`generate`, in `said`): no Vue component is in
     the index. A `component_import_unresolved` gap for the imports of a Vue component the program's TypeScript
     resolves to nothing, with the files that hold them and the module resolution."""
-    ended = re.search(r"^DAODAN_COMPONENTS (\d+)", said, re.M)  # a line of a log, which has no grammar
+    ended = next((line for line in said.splitlines() if line.startswith("DAODAN_COMPONENTS ")), None)
     if ended:
         return [{"kind": "analysis_failed", "path": ".",
-                 "detail": f"the components' TypeScript could not be generated (code {ended[1]}): the index holds no "
-                           ".vue file"}]
+                 "detail": f"the components' TypeScript could not be generated (code {ended.split()[-1]}): the index "
+                           "holds no .vue file"}]
     found = report.get("unresolved") or {}
     if not found:
         return []

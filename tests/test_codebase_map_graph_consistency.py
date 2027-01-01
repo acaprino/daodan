@@ -165,7 +165,7 @@ def test_a_store_that_cannot_be_written_keeps_the_index_for_the_next_analysis(tm
         stage = run_stage()
     assert not stage["available"] and "database or disk is full" in stage["reason"]
     assert [(row["phase"], row["outcome"]) for row in stage["phases"]] == [("graph", "done"), ("store", "failed")]
-    said = [line.split(" ")[2:4] for line in capsys.readouterr().out.splitlines() if line.startswith("engine stage: ")]
+    said = [line.split(" ")[2:4] for line in capsys.readouterr().err.splitlines() if line.startswith("engine stage: ")]
     assert said == [["graph", "started"], ["graph", "done"], ["store", "started"], ["store", "failed"]]
     monkeypatch.setattr(python, "index", Mock(side_effect=AssertionError("the index was kept")))
     stage = run_stage()
@@ -215,6 +215,7 @@ def test_a_host_nobody_decided_about_makes_the_language_partial_and_the_phases_s
 @pytest.mark.parametrize("kind, partial", [
     ("time_limit_reached", True), ("output_withheld", True), ("proxy_connections_full", True),
     ("python_unavailable", True), ("local_dependency_refused", True), ("malicious_dependency_refused", True),
+    ("execution_not_repeated", True),
     ("build_edited", False), ("component_import_unresolved", False)])
 def test_a_gap_that_took_something_from_the_index_makes_it_partial(kind, partial):
     assert engine_pass._incomplete_reason({"gaps": [{"kind": kind, "detail": "why"}]}) == ("why" if partial else None)

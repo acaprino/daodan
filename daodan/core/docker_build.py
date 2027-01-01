@@ -395,9 +395,10 @@ def origin(plan: dict, path: str) -> str | None:
 def rewritten(index: Path, plan: dict, out: Path) -> int:
     """The SCIP index at `index`, of documents relative to the build's folder, written to `out` with each
     document named as the checkout's file a COPY brought there (`origin`) and those the steps wrote left out;
-    every other field as it was. The number of documents kept."""
+    every other field as it was. The number of documents kept; a ValueError for a file that cannot be read."""
+    from daodan.core import code_graph
     from daodan.core import scip_pb2
-    parsed = scip_pb2.Index.FromString(Path(index).read_bytes())
+    parsed = code_graph.read_index(index)
     kept = []
     for document in parsed.documents:
         checkout = origin(plan, posixpath.join(plan["workdir"], document.relative_path))

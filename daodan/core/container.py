@@ -237,10 +237,14 @@ class StageTime:
     def keep(self, seconds: float) -> None:
         """A preparation starts: what its execution may take (`seconds`) stays out of its reach, up to half of the
         unit's time. 0 once the execution starts."""
-        self.kept = min(seconds, max(self.left - self.others, 0.0) / 2)
+        self.kept = min(seconds, max(self.rest(), 0.0) / 2)
+
+    def rest(self) -> float:
+        """What the unit at work has left."""
+        return self.left - self.others
 
     def allow(self, seconds: float) -> float:
-        return min(seconds, self.left - self.others - self.kept)
+        return min(seconds, self.rest() - self.kept)
 
     def add(self, phase: str, seconds: float, outcome: str, exit_code: int | None = None, waited: float = 0.0) -> None:
         """A phase ended: its time leaves the analyzer's, and a line of the engine log, which outlives a stage ended
@@ -250,7 +254,7 @@ class StageTime:
                **({"exit_code": exit_code} if exit_code else {}), **({"waited": round(waited, 1)} if waited else {})}
         if len(self.phases) < self.KEPT:
             self.phases.append(row)
-        print(f"engine stage: {phase} {outcome} after {seconds:.1f} s", flush=True)
+        print(f"engine stage: {phase} {outcome} after {seconds:.1f} s", file=sys.stderr, flush=True)
 
 
 def phase_listener():
@@ -1979,7 +1983,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
-    waited, cut = clock.waited if clock else 0.0, bool(clock and timeout <= 0)
+    waited = clock.waited if clock else 0.0
+    cut = f"{name}: not started, the {clock.seconds:g} s of the analyzer are spent" if clock and timeout <= 0 else ""
     report, read_status, status_phases = PHASE_REPORT.get() or (None, None, ("execute",))
     active = RUN_OUTPUT.get()
     private = bool(active and active.private)  # its chunks wait for the check; any other run's go as they come
@@ -1989,7 +1994,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         # An exchange is a private driver's; a run with no check of its output (`RUN_OUTPUT`) says nothing of it.
         hold_phase(box, name, private or active is None or exchange is not None)
         if cut:
-            raise RuntimeError(f"{name}: not started, the {clock.seconds:g} s of the analyzer are spent")
+            raise RuntimeError(cut)
         checked(cli(engine, *args, image, *command, **private_input), "create")
         if copy is not None:
             with (copy() if callable(copy) else copy.open("rb")) as handle:
@@ -2010,7 +2015,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                     cli(engine, "kill", box, timeout=10)
                 row["exit_code"], row["outcome"] = None, "timeout"
                 if clock:  # in an observation the run's own limit says it (`tests_timeout`)
-                    cut, row["cause"] = True, f"{name}: cut off at its time limit ({timeout:.0f} s)"
+                    cut = row["cause"] = f"{name}: cut off at its time limit ({timeout:.0f} s)"
         if row.get("outcome") in ("exited", "timeout") and _memory_kill(engine, box):
             row["cause"] = (f"{name}: the kernel killed a process at the container's memory limit "
                             f"({limits['memory'] / 2**30:g} GiB)")
@@ -2040,7 +2045,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                       clock.waited - waited)
     if cut and active:
         # Whatever the adapter keeps of a phase that was cut, the language is partial (`engine_pass`).
-        active.gaps.append({"kind": "time_limit_reached", "path": f"{log or name}.log", "detail": row["cause"],
+        active.gaps.append({"kind": "time_limit_reached", "path": f"{log or name}.log", "detail": cut,
                             "remedy": f"see {log or name}.log for what was under way; a new analysis tries again"})
     if active:
         if row.get("log") and pending.is_file():
@@ -3066,15 +3071,20 @@ def enough_memory(memory: int) -> None:
                   "close programs or lower the memory limit")
 
 
-def goes_again(result: dict, memory: int) -> bool:
-    """Whether the run of `result` goes once more (`again`). A host without `memory` for the second run keeps the result
-    of the first, with a gap that says so.
+def goes_again(result: dict, memory: int, took: float = 0.0) -> bool:
+    """Whether the run of `result` goes once more (`again`). A host without `memory` for the second run, or an analyzer
+    with less time left than the first one `took` (`StageTime`), keeps the result of the first, with a gap that says so.
 
     **Example.** The till showed its window while a request for the shop's prices waited, and you allowed the host. By then
     another program has the PC's memory: Daodan keeps the window it saw."""
     if not result.pop("again", False):
         return False
     try:
+        # shortcut: a second run that needs more time than the first is cut and its result is the one, keep the first
+        # run's outputs and logs beside it when that is seen
+        if (clock := STAGE_TIME.get()) and clock.rest() < took:
+            raise Gap(f"{max(clock.rest(), 0):.0f} s of the analyzer's time left, and the first run took {took:.0f} s",
+                      "analyze again")
         enough_memory(memory)
     except Gap as gap:
         result.setdefault("gaps", []).append({
@@ -3110,9 +3120,11 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options
     stopped = False
+    clock = STAGE_TIME.get()
+    before = clock.left if clock else 0.0
     try:
         result = run_once(project, command, **first_options)
-        if goes_again(result, options["memory"]):
+        if goes_again(result, options["memory"], before - clock.left if clock else 0.0):
             out_dir = Path(options["out_dir"]).resolve()
             for folder in ([out_dir, out_dir / "checks"] if options.get("before_start") else [out_dir]):
                 for path in options.get("outputs") or ():

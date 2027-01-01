@@ -86,11 +86,14 @@ def same_range(index) -> dict[tuple[str, str], bool]:
 
 # Under Maven the modules' Kotlin is indexed too (`jvm.MAVEN_KOTLIN`), so a call from Java to a Kotlin member
 # ends where the same index defines it, as it does under Gradle, where scip-java indexes both. scip-java runs
-# the build tool it is told (`jvm.tool_line`); a folder Gradle and Maven both build is built by each in turn.
+# the build tool it is told (`jvm.tool_line`); a folder Gradle and Maven both build is built by each in turn. The
+# index with the Kotlin takes the place of the Java one only once it is whole.
 PREPARE = r'''maven() { [ -f pom.xml ] && [ "${DAODAN_TOOL:-maven}" = maven ]; }
 kotlin_too() {
   maven && maven_kotlin "$(mktemp -d)" \
-    && step aggregate-kotlin "$SCIP_JAVA" aggregate --output "$OUT/index.scip" "$MAVEN_TARGETROOT"
+    && step aggregate-kotlin "$SCIP_JAVA" aggregate --output "$OUT/with-kotlin.scip" "$MAVEN_TARGETROOT" \
+    && mv "$OUT/with-kotlin.scip" "$OUT/index.scip"
+  rm -f "$OUT/with-kotlin.scip"
   [ -s "$OUT/index.scip" ]
 }
 if scip_index && [ -s "$OUT/index.scip" ]; then kotlin_too; exit; fi
@@ -337,11 +340,14 @@ def finish(project_dir: Path, work_dir: Path, result: dict, runs: list[dict], ou
     indexed = [run for run in own if run["step"] == "index"]
     if indexed:
         indexed[-1]["index_bytes"] = default.stat().st_size
-    same = forward is not None and same_occurrences(project_dir, default, forward)
+    try:
+        same = forward is not None and same_occurrences(project_dir, default, forward)
+    except ValueError:  # one cannot be read: the default one is the index, and the graph says it where that is the one
+        same = False
     for run in own:
         if run["step"] == "aggregate":
             run["same_occurrences"] = same
-    stopped, gaps = jvm.cut(result), []
+    stopped, gaps = jvm.cut(result), jvm.broken([run for run in own if run["step"] in ("kotlin", "aggregate-kotlin")])
     unended = stopped if ended.get("aggregate", 0) is None else None
     # Without an equal forward index the default one is read, and its implementations include the inverses:
     # a call on a method then also reaches its parent and siblings. Said as a gap, never silent.

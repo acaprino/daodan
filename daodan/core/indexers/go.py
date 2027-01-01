@@ -701,7 +701,6 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
     `go.sum` the steps resolved (`go get` resolves at run time); one without an index has the Dockerfile as its
     prefix, which names it in its gap. Also `{file: why}` for the files whose stage is not reproduced or did not run,
     and the gaps of a step that failed and of a stage that did not run to its end."""
-    from google.protobuf.message import DecodeError
     from daodan.core import docker_build
     from daodan.core import preparation
     outside = [rel for rel in files if code_graph.owner(rel, roots) is None]
@@ -755,8 +754,8 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
         if result.get("exit_code") == 0 and written.is_file():
             try:
                 kept = docker_build.rewritten(written, plan, index)
-            except (DecodeError, ValueError) as error:
-                unread = f"cannot read its SCIP index: {error}"
+            except ValueError as error:
+                unread = str(error)
         resolved = {name: (out_dir / "out" / "resolved" / name).read_text(encoding="utf-8", errors="replace")
                     for name in ("go.mod", "go.sum") if (out_dir / "out" / "resolved" / name).is_file()}
         execute = out_dir / "execute.log"

@@ -1653,10 +1653,12 @@ def test_a_maven_build_gets_its_kotlin_from_the_analysis_indexer():
 BASH = shutil.which("bash") if os.name != "nt" else None
 
 
-def _phase(tmp_path: Path, body: str, tool: str, index_code: int, files=("pom.xml", "build.gradle.kts")):
+def _phase(tmp_path: Path, body: str, tool: str, index_code: int, files=("pom.xml", "build.gradle.kts"),
+           aggregate_code: int = 0):
     """`body` run by bash in a folder holding `files`, with the head's names stubbed: what it hands scip-java,
-    `java` and `maven_kotlin` is recorded; scip-java exits `index_code`, writing an index when it succeeds. The
-    phase's temporary folder is the test's own (`$TMPDIR`)."""
+    `java` and `maven_kotlin` is recorded; scip-java's `index` exits `index_code`, writing an index when it succeeds,
+    and its `aggregate` exits `aggregate_code` after it wrote its own. The phase's temporary folder is the test's own
+    (`$TMPDIR`)."""
     work, out, calls, temporary = tmp_path / "work", tmp_path / "out", tmp_path / "calls", tmp_path / "tmp"
     work.mkdir(parents=True)
     out.mkdir()
@@ -1665,7 +1667,8 @@ def _phase(tmp_path: Path, body: str, tool: str, index_code: int, files=("pom.xm
         (work / name).write_text("", encoding="utf-8")
     scip = tmp_path / "scip-java"
     scip.write_text(f'#!/bin/sh\necho "scip-java $*" >> {calls}\n'
-                    + (f'echo index > "{out}/index.scip"\n' if not index_code else "") + f"exit {index_code}\n",
+                    + f'[ "$1" = aggregate ] && {{ echo aggregate > "$3"; exit {aggregate_code}; }}\n'
+                    + ('echo index > "$3"\n' if not index_code else "") + f"exit {index_code}\n",
                     encoding="utf-8")
     scip.chmod(0o755)
     head = (f"DAODAN_TOOL={tool}\nOUT={out}\nWORK={work}\nTMPDIR={temporary}\nSCIP_JAVA={scip}\n"
@@ -1926,6 +1929,32 @@ def test_without_an_equal_forward_index_the_contract_declares_the_inverse_implem
     assert gap["kind"] == "implementations_both_ways" and "aggregate" in gap["detail"]
 
 
+def test_a_maven_build_whose_kotlin_did_not_join_the_index_keeps_its_java_and_says_so(tmp_path):
+    """scip-java indexes the shop's Java, and the step that adds the Kotlin of its modules fails: the Java index is read
+    and the gap keeps the language partial, as a call to a Kotlin member ends nowhere."""
+    out, work = tmp_path / "out", tmp_path / "work"
+    out.mkdir()
+    work.mkdir()
+    (out / "index.scip").write_bytes(b"x")
+    for failed in ("kotlin", "aggregate-kotlin"):
+        runs = [{"step": "index", "returncode": 0, "seconds": 9.0},
+                {"step": failed, "returncode": 1, "seconds": 1.0, "stderr_tail": "No space left on device"}]
+        part = java.finish(tmp_path, work, {"state": "done"}, runs, out)
+        assert part["indexes"] == [[str(work / "index.scip"), ""]]
+        [gap] = [gap for gap in part["gaps"] if gap["kind"] == "build_failed"]
+        assert gap["detail"] == f"{failed} exited with code 1: No space left on device"
+        (out / "index.scip").write_bytes(b"x")  # `finish` moves it
+
+
+@unittest.skipUnless(BASH, "the phase scripts are bash, run in the Linux container")
+def test_the_java_index_gives_way_to_the_one_with_the_kotlin_only_once_that_is_whole(tmp_path):
+    for code, kept in ((0, "aggregate"), (1, "index")):
+        folder = tmp_path / str(code)
+        assert _phase(folder, java.PREPARE, "maven", 0, files=("pom.xml",), aggregate_code=code)[0] == 0
+        assert [(file.name, file.read_text(encoding="utf-8").strip()) for file in (folder / "out").iterdir()] == [
+            ("index.scip", kept)]
+
+
 def test_under_maven_the_java_index_also_holds_the_kotlin_of_its_modules():
     """A Java call to a Kotlin member ends where the same index defines it: Java's build indexes the modules'
     Kotlin as Kotlin's does (`jvm.MAVEN_KOTLIN`), from the same source folders of the pre-map."""
@@ -2005,6 +2034,11 @@ def test_a_kotlin_index_from_a_build_that_ended_in_error_says_so(tmp_path):
     part = kotlin.finish(work, {"state": "done"}, runs, out)
     [gap] = part["gaps"]
     assert gap["kind"] == "build_failed" and "Build failed" in gap["detail"]
+    # Half of a file is no index: this build's cause, and the other builds' indexes stand.
+    (out / "index.scip").write_bytes(b"\x12\xff")
+    part = kotlin.finish(work, {"state": "done"}, runs, out)
+    assert (part["state"], part["indexes"]) == ("failed", [])
+    assert "cannot read SCIP index scip-java-0.scip" in part["reason"] and "Build failed" in part["reason"]
 
 
 # The Kotlin Analysis API's answers in `refine`: an index and answers written by hand, two compile tasks.

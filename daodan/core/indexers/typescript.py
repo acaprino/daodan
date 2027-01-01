@@ -111,7 +111,7 @@ INDEXER = f"{preparation.T}/npm/lib/node_modules/@sourcegraph/scip-typescript"  
 # An error in a configuration as TypeScript prints it, with its place, `web/tsconfig.json(1,31): error TS6053: …`, or
 # without one. A log line has no grammar to read it with.
 CONFIG_ERROR = re.compile(r"^(?:(.+?)\(\d+,\d+\): )?error (TS\d+: .+)$", re.M)
-NO_FILE = re.compile(r"TS5083: Cannot read file '/work/([^']+)'")
+NO_FILE = "TS5083: Cannot read file '/work/"
 NODE_TYPES = "scip-typescript npm @types/node "  # the symbols of the Node types, before their version
 # A member name's nodes, and the cause of one the index names with a local it defines nowhere (`classify`).
 MEMBERS = ("property_identifier", "private_property_identifier", "shorthand_property_identifier_pattern")
@@ -502,8 +502,7 @@ def _unread(said: str, extensions) -> list[dict]:
         holders[extended].append((here, command))
     gaps = []
     for stated, message in dict.fromkeys(CONFIG_ERROR.findall(said)):
-        absent = NO_FILE.match(message)
-        rel = absent[1] if absent else None
+        rel = message.removeprefix(NO_FILE).split("'")[0] if message.startswith(NO_FILE) else None
         gaps += [{"kind": "config_not_generated", "path": here, "file": rel, "detail": f"{here} extends {rel}, which "
                   + (f"`{command}` did not write in the preparation" if command
                      else "the snapshot does not hold and no install step wrote")}

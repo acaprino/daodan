@@ -1,4 +1,5 @@
-# Temporary: the graph of a program on one line, before and after the change (removed before the pull request).
+# Temporary: the tests of the review's findings on the code before them, and the one-line program with one old cost at a
+# time (removed before the pull request).
 name: Probe
 on:
   push:
@@ -7,19 +8,33 @@ on:
 permissions:
   contents: read
 jobs:
-  graph:
+  before:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pytest pytest-timeout hypothesis==6.177.1 "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-          git checkout -q HEAD~1 -- daodan/core/code_graph.py daodan/core/edge_grading.py
-          "$RUNNER_TEMP/venv/bin/pytest" -q -rP tests/test_codebase_map_code_graph.py -k "one_line or is_converted" --timeout 900 || true
-          git checkout -q HEAD -- daodan/core/code_graph.py daodan/core/edge_grading.py
-          "$RUNNER_TEMP/venv/bin/pytest" -q -rP tests/test_codebase_map_code_graph.py -k "one_line or is_converted" --timeout 900
-          "$RUNNER_TEMP/venv/bin/pytest" -q tests/test_codebase_map_code_graph.py tests/test_codebase_map_resolve_edges.py --timeout 900
+          one() { "$RUNNER_TEMP/venv/bin/pytest" -q -rP tests/test_codebase_map_code_graph.py -k "one_line" --timeout 900 | grep -E "seconds:|passed|failed|^E  " || true; }
+          echo "== as it is"; one
+          python3 - <<'PY'
+          p = "daodan/core/code_graph.py"; s = open(p).read()
+          old = "        before = bisect.bisect_right(starts, (line, column))\n        return before > 0 and (line, column) < ends[before - 1]\n"
+          assert s.count(old) == 1
+          open(p, "w").write(s.replace(old, "        return any(a <= (line, column) < b for a, b in zip(starts, ends))\n"))
+          PY
+          echo "== every call of the line compared"; one
+          git checkout -q HEAD -- daodan
+          python3 - <<'PY'
+          p = "daodan/core/code_graph.py"; s = open(p).read()
+          assert s.count('_wide(text, unit == "utf-16", skipped > 0)') == 2
+          open(p, "w").write(s.replace('_wide(text, unit == "utf-16", skipped > 0)', '_wide(text[1:] if skipped else text, unit == "utf-16", False)'))
+          PY
+          echo "== a new string for each column of a marked line"; one
+          git checkout -q 7e242558 -- daodan
+          echo "== the tests of the findings on the code before them"
+          "$RUNNER_TEMP/venv/bin/pytest" -q --timeout 900 tests/test_codebase_map_code_graph.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_container.py tests/test_codebase_map_shared_node.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_indexers_jvm.py tests/test_codebase_map_patterns.py | tail -60 || true

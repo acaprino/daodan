@@ -573,6 +573,13 @@ def came_back(result: dict, runs: list[dict]) -> bool:
         run.get("phase") == "execute" and run["step"] != "jdk" for run in runs))
 
 
+def broken(runs: list[dict]) -> list[dict]:
+    """A `build_failed` gap for each step of `runs` that ended with an error, with the end of what it printed: the
+    index is read, and what that step did not compile is not in it."""
+    return [{"kind": "build_failed", "detail": f"{run['step']} exited with code {run['returncode']}: "
+             + " ".join((run.get("stderr_tail") or "").split())[-400:]} for run in runs if run.get("returncode")]
+
+
 def failed(result: dict, runs: list[dict]) -> dict:
     """No index: the cause the run gives, why where `run` knows it (`ungenerated`), with the output tail of its
     last step. An execution `cut` while it copied the index had one, which did not come back whole."""

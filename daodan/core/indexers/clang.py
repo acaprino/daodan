@@ -979,6 +979,10 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     given = {"toolchains": toolchains, "declared": declared, "engine": engine, "memory": memory, "cpus": cpus,
              "timeout": timeout, "packages": packages}
     contract, gaps = _run(project_dir, work_dir, chosen, restored, states=states, **given)
+    # A run that gave no report says its cause of every unit: a stage that indexes one (`_docker`) leaves the others'.
+    contract.setdefault("units", [*states, *(
+        {"root": unit["root"], "build": unit.get("build", "cmake"), "state": contract["state"],
+         "cause": contract["reason"]} for unit in chosen)])
     again, said = approved(contract.get("units") or (), egress.name(project_dir))
     gaps += said
     if again:  # the roots whose downloads the user allows: configured again, through the proxy
@@ -1342,7 +1346,13 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
         if rel:
             compiled[rel] += 1
     written, target = out_dir / "out" / "index.scip", work_dir / f"scip-clang-docker-{len(indexes)}.scip"
-    if done and written.is_file() and docker_build.rewritten(written, plan, target):
+    kept, unread = 0, ""
+    if done and written.is_file():
+        try:
+            kept = docker_build.rewritten(written, plan, target)
+        except ValueError as error:  # a scip-clang killed as it wrote the index
+            unread = str(error)
+    if kept:
         indexes.append([str(target), ""])
         causes = []
         if code:
@@ -1358,7 +1368,7 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
     said = f"; {result['cause']}" if result.get("cause") else ""  # the engine's own words
     return {"state": "failed", "cause": f"scip-clang in its Dockerfile's build stage wrote no index of the checkout's "
                                         f"files (exit code {result.get('exit_code')}{said}): "
-                                        f"{docker_build.last_line(logs['execute']).strip()}"}
+                                        f"{unread or docker_build.last_line(logs['execute']).strip()}"}
 
 
 def _not_read(result: dict, unit: dict, back: Path) -> str | None:
@@ -1398,10 +1408,10 @@ def _contract(result: dict, back: Path, work_dir: Path, states: list[dict], chos
                          "seconds": step["seconds"], "peak_mb": data.get("peak_mb"), "stderr_tail": step["tail"],
                          **({"diagnostics": step["diagnostics"]} if "diagnostics" in step else {})})
             if unit.get("state") == "indexed" and step.get("returncode") != 0:
-                ended = "timed out" if step.get("returncode") is None else f"exited with code {step['returncode']}"
+                how = "timed out" if step.get("returncode") is None else f"exited with code {step['returncode']}"
                 kind = "analysis_failed" if step["step"] == "index" else "build_failed"
                 step_gaps.append({"kind": kind, "path": unit["root"],
-                                  "detail": f"{unit['root']}: {step['step']} {ended}"})
+                                  "detail": f"{unit['root']}: {step['step']} {how}"})
         states.append({key: unit[key] for key in ("root", "build", "state", "kind", "cause", "fetched", "error")
                        if key in unit})
         compiled.update(unit["compiled"])

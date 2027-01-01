@@ -304,12 +304,12 @@ class _Wide(NamedTuple):
 
 
 @functools.lru_cache(maxsize=4096)
-def _wide(text: str, utf16: bool) -> _Wide:
+def _wide(text: str, utf16: bool, marked: bool) -> _Wide:
     """Read once for a line, so that each of its columns is a bisection: a bundle is one line of a megabyte that holds
-    every occurrence of its file."""
+    every occurrence of its file. `marked`: the file's mark, before its first character, is no part of the line."""
     found = _Wide(*(array.array("Q") for _ in range(4)), 0, 0)
     units = size = 0  # what the characters read so far add to one unit and one byte each
-    for at, char in enumerate(text):
+    for at, char in enumerate(itertools.islice(text, marked, None)):
         if char > "\x7f":
             found.unit_start.append(at + units)
             found.byte_start.append(at + size)
@@ -317,7 +317,8 @@ def _wide(text: str, utf16: bool) -> _Wide:
             size += len(char.encode("utf-8")) - 1
             found.unit_end.append(at + units + 1)
             found.byte_end.append(at + size + 1)
-    return found._replace(units=len(text) + units, bytes=len(text) + size)
+    length = len(text) - marked
+    return found._replace(units=length + units, bytes=length + size)
 
 
 class Occurrence(NamedTuple):
@@ -357,6 +358,7 @@ class Index:
         self.repeated = collections.Counter()
         self.unknown = collections.Counter()
         self.sources: list[tuple[Path, str]] = []  # the index files loaded, with their prefix
+        self.outside: set[str] = set()  # the symbols documents outside the checkout define
         self._lines: dict[str, list[str]] = {}
         self._trees: dict = {}
 
@@ -392,10 +394,14 @@ class Index:
         if prefix and ((self.root / prefix / rel).is_file() or not (self.root / rel).is_file()):
             rel = f"{prefix}/{rel}"
         # The index is a tool's output over the project's files: a path it names is read (`line`, `tree`) only inside
-        # the checkout. A document outside it is no file of the snapshot, so nothing the map could show is lost.
+        # the checkout. A document outside it is no file of the snapshot: of it only the symbols it defines stay, whose
+        # calls end outside (`Traversal._undefined`).
         try:
             confinement.safe_subpath(self.root, rel, check_links=False)
         except confinement.ConfinementError:
+            self.outside.update(item.symbol for item in document.occurrences if item.symbol_roles & 1)
+            for item in document.symbols:
+                self._information(item, rel)
             return
         self.repeated[rel] += 1
         self.units[rel] = UNITS.get(document.position_encoding, "utf-16")
@@ -489,7 +495,7 @@ class Index:
         if unit == "utf-8" or text.isascii():
             return column
         skipped = 3 if line == 1 and text.startswith(BOM) else 0  # the mark's bytes
-        wide = _wide(text[1:] if skipped else text, unit == "utf-16")
+        wide = _wide(text, unit == "utf-16", skipped > 0)
         before = bisect.bisect_left(wide.unit_start, column)
         if before:  # a column inside a pair of units is the character's end
             column = wide.byte_end[before - 1] + max(0, column - wide.unit_end[before - 1])
@@ -502,7 +508,7 @@ class Index:
         if unit == "utf-8" or text.isascii():
             return column
         skipped = 3 if line == 1 and text.startswith(BOM) else 0
-        wide, column = _wide(text[1:] if skipped else text, unit == "utf-16"), max(0, column - skipped)
+        wide, column = _wide(text, unit == "utf-16", skipped > 0), max(0, column - skipped)
         before = bisect.bisect_left(wide.byte_start, column)
         if before and column < wide.byte_end[before - 1]:  # inside a character: where it starts
             return wide.unit_start[before - 1]
@@ -1074,6 +1080,8 @@ class Traversal:
             return End("external", key, None, package_name(stated))
         if isinstance(stated, str) and stated not in ("project", "value"):  # the adapter's cause of a dead end
             return End("dead-end", key, None, stated)
+        if key in self.index.outside:
+            return End("external", key, None, f"{package_name(key)} (outside the snapshot)")
         parts = split_symbol(_global(key))
         if parts is None:
             return End("dead-end", key, None, "dangling-local")

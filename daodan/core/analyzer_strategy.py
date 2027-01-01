@@ -30,7 +30,7 @@ INCOMPLETE_GAP_KINDS = frozenset({
     "proc_macros_not_expanded", "workspace_failure", "build_failed", "analysis_failed",
     "implementations_both_ways", "manifest_unread", "manifest_unreadable", "scip_records_withheld",
     "time_limit_reached", "library_types_unread", "output_withheld", "proxy_connections_full", "python_unavailable",
-    "local_dependency_refused", "malicious_dependency_refused",
+    "local_dependency_refused", "malicious_dependency_refused", "execution_not_repeated",
 })
 
 

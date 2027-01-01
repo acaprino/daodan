@@ -501,7 +501,7 @@ def test_an_index_that_does_not_decode_costs_its_own_run_alone(tmp_path, monkeyp
      document("main.go", []), "execute: cut off at its time limit (1800 s)"),
     ({"state": "gap", "cause": "no registry answers", "remedy": "try again"}, None, "no registry answers"),
     ({"state": "done", "exit_code": 1}, document("main.go", []), "exit code 1"),
-    ({"state": "done", "exit_code": 0}, UNREADABLE, "cannot read its SCIP index")])
+    ({"state": "done", "exit_code": 0}, UNREADABLE, "cannot read SCIP index")])
 def test_a_dockerfile_s_stage_without_a_finished_index_is_said_and_the_next_one_still_runs(tmp_path, monkeypatch,
                                                                                          outcome, data, cause):
     """A shop whose `mail` and `cart` services have no go.mod: only their Dockerfiles build them. scip-go does not

@@ -306,7 +306,21 @@ def test_a_restore_cut_within_an_analyzer_s_time_leaves_what_it_installed_to_tha
         container_runner.runner(manifest, fake)(TSC)
 
 
-@pytest.mark.parametrize("log", [container.WITHHELD, "added 3 packages\n" + container.LOG_CUT.decode()])
+def test_a_seed_whose_phase_had_no_time_to_start_is_a_gap_that_names_no_log(tmp_path, monkeypatch, engine):
+    """The analyzer's time ended before the copy got its owner: that phase never ran, so it has no log to name."""
+    fake, volumes, _phases = engine
+    _project, manifest = _node_project(tmp_path)
+    original, spent = container.phase, "own: not started, the 600 s of the analyzer are spent"
+    monkeypatch.setattr(container, "phase", lambda engine, name, **options: {
+        "phase": name, "outcome": "failed", "exit_code": None, "cause": spent} if name == "own" else original(
+            engine, name, **options))
+    with node_preparation.analysis(), pytest.raises(container.Gap) as raised:
+        container_runner.runner(manifest, fake)(TSC)
+    assert (raised.value.cause, raised.value.remedy) == (spent, "analyze again") and not volumes
+
+
+@pytest.mark.parametrize("log", [container.WITHHELD, "added 3 packages\n" + container.WITHHELD,
+                                 "added 3 packages\n" + container.LOG_CUT.decode()])
 def test_a_restore_whose_log_cannot_be_read_whole_is_not_shared(log, tmp_path, monkeypatch, engine):
     """Its log would say a package that failed: withheld for a value it holds, or cut at Daodan's limit, it proves no
     whole install, so no other consumer takes it as one."""
@@ -366,9 +380,9 @@ def test_a_host_allowed_after_the_restore_stopped_waiting_is_a_gap_and_the_next_
     with node_preparation.analysis():
         first, = container_runner.runner(manifest, fake)(TSC)
         second, = container_runner.runner(manifest, fake)(TSC)
-        assert [gap["detail"] for gap in first["gaps"] if gap["kind"] == "restore_failed"] == [
+        assert [gap["detail"] for gap in first["gaps"] if gap["kind"] == "execution_not_repeated"] == [
             "a host was approved after the restore had stopped waiting for it; analyze again"]
-        assert not [gap for gap in second.get("gaps") or () if gap["kind"] == "restore_failed"]
+        assert not [gap for gap in second.get("gaps") or () if gap["kind"] == "execution_not_repeated"]
         assert _restores(phases) == 2
 
 
