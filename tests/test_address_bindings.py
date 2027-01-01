@@ -1432,3 +1432,22 @@ const home = 'https://shop.example/';
 
     monkeypatch.setattr(secret_mask, "mask_prompt", unavailable)
     assert address_links.contexts(manifest, links) == []
+
+
+def test_graph_context_limits_lexical_evidence_to_the_authority(tmp_path):
+    from daodan.core import address_links
+
+    links = lexical_links(tmp_path, FILE, """def url(
+    tenant,
+    path,
+):
+    # The parameters are outside the window.
+    pass
+    pass
+    return f"https://{tenant}.api.telegram.org/{path}"
+""")
+    packet, = address_links.contexts(tmp_path / "out" / "manifest.sqlite", links)
+    assert {item["line"] for item in packet["lines"] if item["text"]} == {2, 5, 6, 7, 8}
+    assert packet["site"]["function"] == f"{FILE}::url"
+    (tmp_path / "proj" / FILE).write_text("changed", encoding="utf-8")
+    assert address_links.contexts(tmp_path / "out" / "manifest.sqlite", links) == []

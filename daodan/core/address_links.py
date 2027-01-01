@@ -450,6 +450,23 @@ def collect(manifest, facts, references):
     return list({repr(row): row for row in rows}.values())
 
 
+def _lexical_lines(sites):
+    """Step 6 can locate a parameter declaration even when no caller supplied a provable value."""
+    if len(sites) != 1:
+        return
+    site, = sites
+    pattern = site["pattern"]
+    if not pattern or site.get("computed_user") or len(site["parts"]) != pattern.count(address_sites.HOLE):
+        return
+    url = urlsplit(pattern)
+    if not url.scheme or not url.hostname:
+        return
+    for part in site["parts"][:url.hostname.count(address_sites.HOLE)]:
+        for ref in part:
+            if "line" in ref and not secret_mask.named_credential(ref["name"], "x"):
+                yield ref["file"], ref["line"]
+
+
 def contexts(manifest, links):
     """Render unresolved Step 8 evidence on demand. Never put source lines in flow-links.json."""
     from functools import lru_cache
@@ -464,15 +481,23 @@ def contexts(manifest, links):
         if not record:
             return []
         hidden = defaultdict(set)
+        locations = defaultdict(list)
         for site in record["sites"]:
+            locations[site["file"], site["line"], site["column"]].append(site)
             if not site["pattern"] or site.get("computed_user"):
                 hidden[site["file"]].update(range(site["line"], site["end_line"] + 1))
 
         @lru_cache(maxsize=8)
         def source(file):
-            if address_settings.format_of(file) == "private":
+            kind = address_settings.format_of(file)
+            if kind == "private":
                 raise ValueError("private source")
-            text = inventory.text(file, cache=False)
+            if kind == "example":
+                text = secret_mask.example_text(inventory.root, file, inventory.hash(file))
+                if text is None:
+                    raise ValueError("withheld example")
+            else:
+                text = inventory.text(file, cache=False)
             masked = secret_mask.mask_prompt(text, file)
             if masked.count("\n") != text.count("\n"):
                 raise ValueError("source coordinates changed")
@@ -486,7 +511,7 @@ def contexts(manifest, links):
                     lines.append({"file": file, "line": line, "text": text[line - 1]})
             return lines
 
-        def evidence(row, shared):
+        def evidence(row, shared, *, use=False):
             group = {k: row[k] for k in ("caller", "chain", "parameter", "parameters", "configuration") if k in row}
             if "profiles" in row:
                 group["profiles"] = [choice["source"] for choice in row["profiles"]]
@@ -495,6 +520,8 @@ def contexts(manifest, links):
                 refs.extend(row.get(key, ()))
             points = {(r["file"], r["line"]) for r in refs if "line" in r}
             points.update((r["file"], r["default_line"]) for r in refs if "default_line" in r)
+            if use:
+                points.update(_lexical_lines(locations[row["file"], row["line"], row["column"]]))
             group["lines"] = excerpt(points - shared)
             return group
 
@@ -505,7 +532,7 @@ def contexts(manifest, links):
             try:
                 site = {k: row[k] for k in ("file", "line", "column", "function")}
                 window = {(site["file"], i) for i in range(site["line"] - 3, site["line"] + 4)}
-                packet = {"site": site, **evidence(row, window)}
+                packet = {"site": site, **evidence(row, window, use=True)}
                 packet["lines"] = excerpt(window) + packet["lines"]
                 shared = {(item["file"], item["line"]) for item in packet["lines"]}
                 if "arguments" in row:
