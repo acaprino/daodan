@@ -201,5 +201,5 @@ The longest silence on whole packages, each with its requirements installed:
 | sqlalchemy ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 258 | 83 | 11 s | The whole index |
 
 Daodan waits 180 seconds, more than five times the longest. The second run reads the packages' sources and needs more
-memory. In the run of the other two packages, sympy found less of it free: the container got 5 GB, Node's heap ended at 399 of
-sympy's files, and the package had no index, with that cause.
+memory. In the run of the other two packages sympy found less of it free: the container got 5 GB, Node's heap ended at
+399 of its files, and it had no index, with that cause.
