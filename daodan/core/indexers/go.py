@@ -735,7 +735,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
         return {"indexes": [], "runs": [], "indexer": code_graph.indexer("scip-go", VERSION, []), **boxed}
     built, docker_reasons, gaps = _docker(project_dir, work_dir, files, roots, docker)
     runs, constraints, gaps = [*boxed["runs"], *built], boxed["constraints"], [*boxed["gaps"], *gaps]
-    found = runtime.outcome("scip-go", VERSION, runs) if runs else runtime.refused(
+    found = runtime.outcome("scip-go", VERSION, runs, gaps=gaps) if runs else runtime.refused(
         "scip-go", VERSION, runtime.Unavailable("no Go module of the pre-map holds a Go file: no module to index",
                                                 "none: the Go files keep their static facts"))
     return {**found, **({"no_unit": True} if not runs and not roots else {}),  # `configs` is for `tasks`

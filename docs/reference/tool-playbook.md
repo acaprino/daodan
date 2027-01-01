@@ -247,6 +247,23 @@ An earlier fixture used `os/environ.` and passed [simulated index checks](https:
 Check the grade inside the log. Repeat `benchmarks/service-hosts/indexed.py::test_mapping_index`
 on **Real containers on Windows** when updating the indexer or its symbol table.
 
+**Example.** A Python shop commits a `.env` file with `POSTGRES_USER=postgres`. `scip-python`
+exits `0` and writes `out/index.scip`, whose protobuf strings contain `postgres` from third-party
+symbols. Container scrubbing withholds `out/index.scip` (`output_withheld`).
+
+In `daodan/core/indexers/runtime.py`, `outcome()` must receive the indexer's top-level `gaps`
+list (for `python.py`, `typescript.py`, `go.py`, and `rust.py`) because `python._outcome()` pops
+`run["gaps"]` before calling `runtime.outcome()`. Without passing `gaps`, a withheld index was
+misreported as `"scip-python wrote no index (exit code 0)"` (seen on `hungnguyen0508/FSDS` in
+[run 53047144872](https://github.com/acaprino/daodan/actions/runs/53047144872), fixed in `7a66b788a`
+and verified in [run 53053279934](https://github.com/acaprino/daodan/actions/runs/53053279934)).
+Never relax secret scrubbing to recover an index; surface `output_withheld` directly in `reason`.
+For Compose environment matching in Step 8 (`address_settings.py` + `address_bindings.py`), cover
+both mapping and `- KEY=VALUE` sequence syntax (never bare `- KEY`), select only a unique nearest
+build context with no conflicting declaration for that key in a broader enclosing context, and
+include `address_settings.py` source text in `address_sites._reader_digest()`. Repeat
+`sites=unit:test_address_bindings` after any change.
+
 **Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
 shows the page that answered and marks the module `not_verified`, with the failed test beside it.
 

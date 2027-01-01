@@ -625,7 +625,7 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
     """The runs' contract, with the gaps of their environments (`gaps`) and the folders they read (`configs`)."""
     from daodan.core.indexers import runtime
     gaps = [gap for run in runs for gap in run.pop("gaps")]
-    outcome = runtime.outcome("scip-python", VERSION, runs)
+    outcome = runtime.outcome("scip-python", VERSION, runs, gaps=gaps)
     # Preserve the classifier inputs with the index when the work directory is removed.
     outcome["sidecars"] = [str(file) for path, _ in outcome["indexes"]
                            for file in _sidecars(Path(path)).values() if file.is_file()]

@@ -237,10 +237,21 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
   in Python e le chiamate dirette dal modulo. Per `process.env` richiede la prova del simbolo
   globale di Node. [Regole e misure sui casi già noti](../../benchmarks/service-hosts/README.md#general-binding-rules).
 - [x] Il passo 8 collega la chiave pubblica di un lettore d'ambiente indicizzato alla dichiarazione
-  letterale in `services.<unità>.environment` se concordano il modello del passo 4, il contesto
-  di build e il profilo. Con più candidati la chiave resta irrisolta. Il filtro del profilo si
-  conserva riaprendo la mappa. [Prova](https://github.com/acaprino/daodan/actions/runs/52932208942)
+  letterale in `services.<unità>.environment` (mappa o elenco `- CHIAVE=VALORE`) se concordano il
+  modello del passo 4, il contesto di build univoco più vicino (senza conflitto con un contesto
+  padre che dichiari la stessa chiave) e il profilo. Con più candidati la chiave resta irrisolta.
+  Il filtro del profilo si conserva riaprendo la mappa. [Prova](https://github.com/acaprino/daodan/actions/runs/52932208942)
   in `7c776370c` e [varianti](https://github.com/acaprino/daodan/actions/runs/52932468472) in `07c81f24b`.
+- [x] Il passo 8 risolve importazioni cross-file (dirette, alias, default, namespace, re-export,
+  CommonJS `require`/`module.exports`, configurazioni centralizzate non mutate, catene di assegnazioni,
+  fallback logici `||`/`??`/`or` senza promuovere il fallback a host, porte dinamiche nell'autorità e
+  catene di chiamanti fino a 4 salti verificate in `reached()`).
+  [Unit suite e siti](https://github.com/acaprino/daodan/actions/runs/53053279479) (`7a66b788a`: 372 test
+  + 128 sottocasi, 47/47 siti), [regressione 9 repository](../../benchmarks/service-hosts/repositories.md#regression-after-step-8-cross-file-consolidation--31-december-2026)
+  (5/5 misurabili completi, importazioni `0/3 -> 3/3`, 3/3 controlli su indice parziale completi, 0 errori)
+  e [validazione indipendente su 30 repository nuovi](../../benchmarks/service-hosts/validation30.md)
+  (4.935 file, 0 falsi positivi; `15/17` freschi/syntax-only completi, `10/11` su indice parziale separati,
+  `2` non misurabili per assenza di build/modulo SCIP).
 
 - [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).

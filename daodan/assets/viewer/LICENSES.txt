@@ -1,4 +1,4 @@
-@acaprino/sigrid 0.0.80 (MIT)
+@acaprino/sigrid 0.0.82 (MIT)
 
 MIT License
 

@@ -67,13 +67,26 @@ direct edge appears in the trace.
 source strings. An indexed HTTP client's URL argument and an indexed environment read establish
 which key the code requests. Looking up an arbitrary function with the same spelling gives no proof.
 
-[`address_bindings.py`](../../../daodan/core/address_bindings.py) follows unambiguous declarations and
-one direct caller through the existing edge view. A parameter needs an exact lexical binding or an
-indexed parameter read. Python's `inspect.Signature.bind` matches syntax nodes to parameters
-by position or name without importing the project. Python, JavaScript and TypeScript can supply
-literal defaults for omitted arguments. Each alternative in `arguments` belongs to one call.
-The trace selects only direct, certain edges it traversed. A slash at the start
-of a path argument can close the authority even if a later path segment is computed.
+**Example.** The shop defines `PAY_HOST = os.getenv("PAY_HOST") or "sandbox.example"` in
+`config.py` and imports it into `checkout.py` to build `http://{PAY_HOST}:{PORT}/pay`.
+Daodan follows the import, records `PAY_HOST` and its declaration line in `config.py`, ignores
+the dynamic port when checking the host, and leaves the host open unless Compose assigns it.
+If another module mutates a shared config object (`Object.assign(config, ...)` or
+`config.host = ...`), Daodan abstains instead of keeping its initial literal.
+
+[`address_bindings.py`](../../../daodan/core/address_bindings.py) follows unambiguous cross-file
+declarations (direct, aliased, default, namespace and CommonJS `require`/`module.exports`
+imports, named/wildcard/namespace re-exports, unmutated object/dict/class members, constant
+concatenation and template chains, destructured `process.env`, and logical fallbacks `||`,
+`??`, `or` without promoting fallbacks to hosts) and up to four hops of direct callers through
+the existing edge view. A parameter needs an exact lexical binding or an indexed parameter read.
+Python's `inspect.Signature.bind` matches syntax nodes to parameters by position or name without
+importing the project. Python, JavaScript and TypeScript can supply literal defaults for omitted
+arguments. Each alternative in `arguments` belongs to one call chain, and the trace selects only
+direct, certain edges it traversed end to end. A slash at the start of a path argument can close
+the authority even if a later path segment is computed, and a dynamic port (`:${PORT}`) is split
+from the host template while userinfo (`@`), extra colons and credential-named port variables
+still leave the authority open.
 
 **Example.** The shop passes `build("eu", ...options)`. The prefix is known even if the
 options are computed. With `build(...options, "eu")` the prefix could be another argument.
@@ -82,12 +95,17 @@ Python calls with unpacking or conflicting keywords are left open.
 **Example.** The shop's live and test profiles set different hosts for the same service. Both
 profiles appear even when their functions and calls coincide. Selecting test in a saved flow
 shows the test address. Two services with the same build context in that profile leave the host open.
+When a root service uses `build: .` and a frontend service uses `build: ./frontend`, a file inside
+`frontend/` uses the narrower `./frontend` context as long as that nearest context is unique and no
+enclosing context also declares the same key.
 
-For Compose the join requires the Step 4 image start, its build context covering the file that
-reads the key, and a literal `services.<unit>.environment` mapping in the snapshot. When profiles
-are declared, their service and value must also agree. Each matching `source` gives file, line,
-unit and optional profile. The trace keeps the checked host and exact catalog matches.
-The deployment remains conditional. Nothing here proves that a profile ran.
+For Compose the join requires the Step 4 image start, its unique nearest build context covering the
+file that reads the key (with no conflicting declaration for that key in a broader enclosing
+context), and a literal `services.<unit>.environment` mapping or `- KEY=VALUE` sequence entry in
+the snapshot (bare `- KEY` passthroughs never supply a literal host). When profiles are declared,
+their service and value must also agree. Each matching `source` gives file, line, unit and optional
+profile. The trace keeps the checked host and exact catalog matches. The deployment remains
+conditional. Nothing here proves that a profile ran.
 
 **Example.** The shop's help text says `Read https://docs.example.org/start. Or ask @shop`. The flow shows the host
 `docs.example.org`. A string with two addresses gives two rows at the same position, each with its own host and grade.

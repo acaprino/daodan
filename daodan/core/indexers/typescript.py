@@ -738,7 +738,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     if runs and runs[-1]["phase"] == "execute":
         runs[-1].update(index=str(output) if output.is_file() else None,
                         index_bytes=output.stat().st_size if output.is_file() else 0)
-    out = runtime.outcome("scip-typescript", VERSION, runs)
+    out = runtime.outcome("scip-typescript", VERSION, runs, gaps=gaps)
     # On the indexer's record, which the stage's report and each language's store entry carry.
     out["indexer"]["types"] = re.findall(r"DAODAN-TYPES-ADDED (\S+)", prepared)
     if report.get("tools"):
