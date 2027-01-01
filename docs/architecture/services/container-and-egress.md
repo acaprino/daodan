@@ -256,7 +256,7 @@ Symbols are in `container.py` unless another module is named.
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
     output and reports `execution_not_repeated`. It does the same where the PC no longer has the memory
-    for a second run (`goes_again`).
+    for a second run, or an analyzer has less time left than the first one took (`goes_again`).
 
 **Example.** A late approval without memory. The till showed its window while a request for the shop's prices still
 waited, and you allowed the host. By then another program has the PC's memory. Daodan keeps the window it saw and says

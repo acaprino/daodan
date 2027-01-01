@@ -112,7 +112,7 @@ runs in Daodan's container, never on the host.
 3. **One stage** (`index_stage`). The adapter takes the project's structure from the pre-map (`module.structure`).
    Before an indexer that builds starts, every host the project declares passes `egress.preflight`; then the stage
    acquires the container engine and runs `module.index` within [the analyzer's time](#time-and-phases). Every
-   adapter reads an index only when [its own indexer ended](#what-a-cut-or-failed-run-leaves). The stage publishes
+   adapter follows [one rule for what it reads](#what-a-cut-or-failed-run-leaves). The stage publishes
    the cache only after the graph passes validation and the store is written. Any gap of `INCOMPLETE_GAP_KINDS`
    (`analyzer_strategy.py`) makes its languages `partial`: they are shown, never cached, and asked again. A snapshot
    replaced while the indexer worked ends the stage: its index describes other files.
@@ -143,9 +143,10 @@ runs in Daodan's container, never on the host.
 #### Time and phases
 
 One analyzer has four hours in its containers (`engine_pass.TIME_LIMIT`, `container.StageTime`), beside each phase's own
-limit. Each unit still to do gets an equal part of what is left, and a preparation leaves time for its execution. The
-seconds a connection waits for the person are not counted. Reading the index and writing the graph happen outside the
-containers and are measured, not limited.
+limit. Where each unit has container runs of its own (Python projects, Java and Kotlin builds), each one still to do gets
+an equal part of what is left, and its preparation leaves time for its execution. Where the units share one run (Go, Rust,
+C#, C and C++), they take the time in order. The seconds a connection waits for the person are not counted. Reading the
+index and writing the graph happen outside the containers and are measured, not limited.
 
 **Example.** The shop has two Python services. The first asks for a package from a host that never answers. Its install
 is cut, its files are indexed with what was installed, and the second service keeps its own half of the time. The map
@@ -163,7 +164,7 @@ A run ends in one of four ways, and the adapters follow
 
 | Run | What is read |
 |---|---|
-| `done`: the script ended, with any exit code | The index of each indexer that ended well. C and C++ also keep the index of a scip-clang that ended with an error code, with an `analysis_failed` gap |
+| `done`: the script ended, with any exit code | The index of each indexer that ended well. C and C++ also keep the index of a scip-clang that ended with an error code, with an `analysis_failed` gap, and Kotlin that of a build that ended with an error, with a `build_failed` gap |
 | `timeout`: the container was cut | The index of each indexer that had ended with code 0 before the cut |
 | `failed`: the preparation, the engine or the copy of the outputs failed | Nothing: a file may be half copied |
 | `gap`: the engine cannot run | Nothing |
@@ -172,6 +173,9 @@ One index that cannot be read, or one document outside the checkout, costs only 
 
 **Example.** The shop has three Go modules, and the analysis is cut while scip-go works on `tools`. The calls of the two
 finished modules stay on the map, Go is `partial`, and a gap says that `tools` was cut off at its time limit.
+
+**Example.** The shop's Maven build has Java and Kotlin. Its Java is indexed, and the step that adds the Kotlin runs out of
+disk. The Java calls stay on the map, and a `build_failed` gap says that the calls into the Kotlin are missing.
 
 **Example.** scip-dotnet finishes the shop's solution, but the disk fills while the results are copied out. Daodan reads
 none of them and says that the copy failed.

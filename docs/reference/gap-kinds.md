@@ -478,7 +478,7 @@ did not see them. Run the tests again to refresh them.
 | --- | --- | --- | --- | --- |
 | `gateway_open` | container | `daodan/core/container.py` | the engine cannot isolate the host from the run's network | update Daodan: its engine must be Kiri 0.3.0 or later |
 | `link_outside` | container | `daodan/core/container.py` | a path traverses a symbolic link or junction: left out of the copy | |
-| `execution_not_repeated` | container | `daodan/core/container.py` | network approval arrived after a request stopped waiting, and the execution had already begun or the memory for a second run was no longer free. The first result was kept | |
+| `execution_not_repeated` | container | `daodan/core/container.py`, `daodan/core/node_preparation.py` | network approval arrived after a request stopped waiting, and the execution or the Node restore was not repeated: it had already begun, the memory for a second run was no longer free, or the analyzer had less time left than the first run took. The first result was kept, and in step 5 its language is `partial` | analyze again |
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
 | `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host: at port 443 where its name leads to no public address, at port 80 for a plain HTTP request that is not an apt archive's file | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |

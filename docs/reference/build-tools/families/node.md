@@ -237,7 +237,8 @@ Execution (limit 3 hours), behind the run's proxy:
 
 ```sh
 /daodan/state/tools/node/bin/node /daodan/state/scip-typescript/typescript_config.js /work <scip-typescript>
-NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node <scip-typescript> index --cwd /work --output /daodan/out/index.scip --no-progress-bar
+NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node <scip-typescript> index --cwd /work --output /daodan/out.part/index.scip --no-progress-bar
+mv /daodan/out.part/index.scip /daodan/out/index.scip   # only after exit code 0
 NODE_OPTIONS=--max-old-space-size=<heap> timeout -k 30 900 /daodan/state/tools/node/bin/node /daodan/state/scip-typescript/typescript_unbound.js /work <scip-typescript> > /daodan/out/unbound.jsonl
 ```
 

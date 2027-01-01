@@ -14,9 +14,9 @@ scipy 1.18.1 overflows the stack with any numpy, on `scipy.signal.get_window` fo
 error.
 
 scip-python has no option to skip a file or to bound a type check, and the file it leaves when it stops is cut. Daodan's
-limits stopped it after half an hour, and Python had no index at all.
+limit stopped it after 50 minutes, and Python had no index at all.
 
-**Example.** The shop's `stats.py` calls `np.mean(prices)`. Before, its Python step took 35 minutes and gave nothing,
+**Example.** The shop's `stats.py` calls `np.mean(prices)`. Before, its Python step took 50 minutes and gave nothing,
 and the calls between the shop's own files were lost with it.
 
 ## Decision

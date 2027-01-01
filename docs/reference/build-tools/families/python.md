@@ -170,8 +170,10 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
 scip-python prints where it is between two files. After 180 seconds without a line (`STILL`) it is inside the types of
 one file and has no option to leave them. Daodan then stops it and runs it once more with the `.pyi` files of the
 installed packages moved away, as it does after an error of scip-python's own. A kill by the memory limit is not run
-again. Pyright then reads the packages' sources, so their modules, classes and functions keep their names. The stubs
-come back before the checker's pass
+again. Pyright then reads the packages' sources: the functions written in Python keep their names, and a package with
+compiled modules, such as numpy, loses part of its own
+([measured](../../../../benchmarks/scip-indexing/README.md#python-the-types-that-never-end)). The stubs come back before
+the checker's pass
 ([decision](../../../adr/2027-01-01-index-python-again-without-package-stubs-when-scip-python-does-not-end.md)).
 
 **Example.** The shop's `stats.py` calls `np.mean(prices)` on numpy 2.6.0, and scip-python never ends that file. Three

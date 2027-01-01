@@ -92,7 +92,8 @@ def _index(project: Path, work: Path, version: str) -> tuple[dict, list[dict]]:
     """The indexer's contract of `project` on that Python, and its gaps. Each host it asks for is allowed once."""
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
         pytest.skip("use the Windows Kiri workflow")
-    unit = {"root": "", "manifests": ["requirements.txt"], "python": {"version": version, "declared_in": "the benchmark"}}
+    unit = {"root": "", "manifests": ["requirements.txt"],
+            "python": {"version": version, "declared_in": "the benchmark"}}
     with egress.analysis(str(project), allow_all_hosts=True):
         try:
             result = python.index(project, work, units=[unit])

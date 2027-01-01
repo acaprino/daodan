@@ -48,8 +48,8 @@ INCOMPLETE_GAP_KINDS = analyzer_strategy.INCOMPLETE_GAP_KINDS
 MEMORY_REMEDY = "close programs, then start the analysis again: the analyzers that are done are not run again"
 
 # Seconds one analyzer may work in its containers, over all its units, folders and repeated runs
-# (`container.StageTime`). It is what the longest single run may take by its own limits (`indexers.typescript`: an hour
-# to prepare, three to index): a project of one unit keeps the limits of its phases, one of twenty has a bound.
+# (`container.StageTime`). It is what one run of scip-typescript may take (`indexers.typescript`: an hour to prepare,
+# three to index). Go's and Rust's own limits grow with the modules, and here they have a bound.
 TIME_LIMIT = 4 * 3600
 
 STEP = "link_calls"  # the pipeline step whose events the pass emits (`pipeline.LinkCalls`)

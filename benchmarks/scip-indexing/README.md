@@ -13,7 +13,9 @@ part of an analyzer fails or runs out of time?
 | The pass and one process for each analyzer | [`daodan/core/engine_pass.py`](../../daodan/core/engine_pass.py) |
 | One container run: its phases, limits and outputs | [`daodan/core/container.py`](../../daodan/core/container.py) |
 | The indexers | [`daodan/core/indexers/`](../../daodan/core/indexers/) |
-| The replay | [`replay.py`](replay.py), started by [`windows-containers.yml`](../../.github/workflows/windows-containers.yml) |
+| The replay of a real project | [`replay.py`](replay.py), started by [`windows-containers.yml`](../../.github/workflows/windows-containers.yml) |
+| What scip-python ends, by package version | [`packages.py`](packages.py), started by the same workflow |
+| The graph of a program on one long line | `test_a_program_on_one_line_gives_the_same_graph_in_the_same_time` in [`test_codebase_map_code_graph.py`](../../tests/test_codebase_map_code_graph.py) |
 
 ## Method
 
@@ -29,7 +31,7 @@ time limit ends has then already said what it was doing.
 | `EVENT` | An analyzer started, opened a phase or ended, from the analysis's own journal |
 | `PHASE` | A phase ended: its outcome, exit code and seconds, from the run's own record |
 | `BOX`, `WORK`, `OUT` | The container's figures, the processes that worked since the last look, what the indexer has written |
-| `ENGINE`, `GAP`, `INDEX` | What the step reports at the end |
+| `ENGINE`, `GAP`, `INDEX` | What the step reports at the end. `phases` of `ENGINE` is the field of `engine-report.json`: each phase with its seconds and outcome, then `graph` and `store`, Daodan's own work |
 | `STACK` | In `test_where`: where the analyzer's own Python process is, every 30 seconds |
 | `DENSE` | In `test_where`: the files with the most references on one line |
 
@@ -45,6 +47,14 @@ is for finding a cause and never for a score.
 **Example.** The shop's API restores 200 packages in 4 minutes, and its indexer writes the index in 1. A third program
 then asks the type checker about every member of every file. If the container ends during that last part, the lines show a
 finished `index.scip` beside a process that is still working: the index was there, and the time went elsewhere.
+
+`packages.py` gives Daodan's own Python indexer small programs on exact versions of numpy and scipy, and whole published
+packages. It says which versions end, what the index names of them, and how long scip-python stays silent while it goes
+on. A version whose behaviour changes fails its case.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f tests=benchmarks/scip-indexing/packages.py
+```
 
 ## Decision rule
 

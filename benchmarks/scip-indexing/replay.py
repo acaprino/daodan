@@ -236,7 +236,7 @@ def replay(tmp_path, monkeypatch, number, where=False):
         changed = git(project, "status", "--porcelain", "--untracked-files=all")
     for name, engine in result.get("engines", {}).items():
         print("ENGINE", number, name, json.dumps({key: engine[key] for key in (
-            "available", "reason", "seconds", "memory_exhausted", "coverage") if key in engine}), flush=True)
+            "available", "reason", "seconds", "phases", "memory_exhausted", "coverage") if key in engine}), flush=True)
         for gap in container._checked_output(engine.get("gaps", []), None, []) or ():
             print("GAP", number, name, json.dumps({key: str(gap[key])[:600] for key in (
                 "kind", "path", "language", "detail") if key in gap}), flush=True)

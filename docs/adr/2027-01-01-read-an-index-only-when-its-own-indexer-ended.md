@@ -23,8 +23,11 @@ beside them lies the first half of a third file. The map should keep the two, an
   counts as such a run.
 - A file that comes back and cannot be decoded, or a document outside the checkout, costs only itself
   (`GraphBatch.unread`, `code_graph.Index`).
-- One exception: a scip-clang that ended by itself with an error code, in a container that was not cut, has indexed the
-  translation units it could. Its index is read with an `analysis_failed` gap.
+- Two exceptions, each for a run that was not cut, whose index holds what the tool could compile. A scip-clang that
+  ended by itself with an error code is read with an `analysis_failed` gap. The index scip-java leaves of a build that
+  ended with an error is read for Kotlin with a `build_failed` gap.
+- A step that adds to an index writes its own file, which takes the index's place only once the step ended well. The
+  Java index of a Maven build stays when adding its Kotlin fails, with a `build_failed` gap.
 - An incomplete result is `partial`, is never promoted to the cache of complete indexes, and is asked again at the next
   analysis. The kinds that make it so are in one list, `analyzer_strategy.INCOMPLETE_GAP_KINDS`. That file is part of
   each graph's fingerprint, so a kind added there judges the stored graphs again.
