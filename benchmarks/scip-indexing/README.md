@@ -114,6 +114,21 @@ expectation of its label.
 | 24 | 905 s | partial | complete | [53169651221](https://github.com/acaprino/daodan/actions/runs/53169651221) |
 | 13 | 377 s | fresh | complete | [53169628466](https://github.com/acaprino/daodan/actions/runs/53169628466) |
 
+### The other indexers
+
+Projects of `examples/` in containers, on the repaired code. They have no «before»: they show that each indexer ends and
+that what is missing has its cause.
+
+| Project | Step 5 | Fresh | Not fresh |
+| --- | ---: | --- | --- |
+| klaxon ([run](https://github.com/acaprino/daodan/actions/runs/53177401445)) | 385 s | Kotlin, Java, JavaScript | |
+| tinyxml2 ([run](https://github.com/acaprino/daodan/actions/runs/53177403732)) | 195 s | C++, Python, JavaScript, stylesheets | |
+| fd ([run](https://github.com/acaprino/daodan/actions/runs/53178929966)) | 116 s | Rust | |
+| cjson ([run](https://github.com/acaprino/daodan/actions/runs/53178932313)) | 92 s | Python | C, `partial`: two makefiles of the tests Unity carries compile nothing |
+| bank-of-anthos ([run](https://github.com/acaprino/daodan/actions/runs/53174867831)) | 262 s | Java, JavaScript, stylesheets | Python, `partial`: a pinned package has no wheel |
+| microservices-demo ([run](https://github.com/acaprino/daodan/actions/runs/53174872373)) | 551 s | Go, JavaScript, stylesheets | C#, `partial`: MSBuild's messages on a test project. Python, `partial`: two services pin different versions of protobuf. Java, `unavailable`: its build asks for JDK 21, and only a Dockerfile names a version, which Daodan does not resolve |
+| kuvasz ([run](https://github.com/acaprino/daodan/actions/runs/53174870134)) | 365 s | Python, JavaScript, stylesheets | Java and Kotlin, `failed`: a plugin of its Gradle build asks for the `.git` folder, which the copy in the container leaves out |
+
 ### A program on one line
 
 Case 22 holds its built frontend: files of 158 KB with one line of 16,900 references. Its indexers had ended after
@@ -182,9 +197,9 @@ The longest silence on whole packages, each with its requirements installed:
 | Package | Files | Seconds | Longest silence | End |
 | --- | ---: | ---: | ---: | --- |
 | pandas ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 1,440 | 531 | 33 s | The whole index |
-| sympy ([run](https://github.com/acaprino/daodan/actions/runs/53174865662)) | 1,532 | 456 | 15 s | The first run overflows the stack on files that use scipy. The second gives the whole index, with 6.6 GB |
+| sympy ([first](https://github.com/acaprino/daodan/actions/runs/53174865662), [again](https://github.com/acaprino/daodan/actions/runs/53177756556)) | 1,532 | 456 and 930 | 22 s | The first run overflows the stack on files that use scipy. The second gives the whole index, with 6.6 and 7.2 GB |
 | sqlalchemy ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 258 | 83 | 11 s | The whole index |
 
 Daodan waits 180 seconds, more than five times the longest. The second run reads the packages' sources and needs more
-memory. In the earlier of the two runs the machine had less free: the container got 5 GB, Node's heap ended at 399 of
+memory. In the run of the other two packages, sympy found less of it free: the container got 5 GB, Node's heap ended at 399 of
 sympy's files, and the package had no index, with that cause.

@@ -45,7 +45,7 @@ and the calls between the shop's own files were lost with it.
 
 - Such a project waits three minutes for each of its Python projects, at every analysis.
 - A value whose type only a stub states has no name in that index, and the gap says so.
-- The second run reads the packages' sources, which takes more memory: sympy's 1,532 files needed 6.6 GB, and with 5 GB
+- The second run reads the packages' sources, which takes more memory: sympy's 1,532 files took 6.6 GB, and with 5 GB
   they had no index.
 - A file that is slow for another reason, for more than three minutes, loses the stubs too. None was seen.
 
