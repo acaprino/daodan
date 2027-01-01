@@ -85,7 +85,7 @@ runs in Daodan's container, never on the host.
 | Order | `NAME` | Adapter | Tool | `MIN_FREE` |
 |---|---|---|---|---|
 | 1 | `stylesheet` | `indexers/css.py`, `css_*.py`, `css_engines/` | Sass, Less, Stylus, Tailwind, `css-tree` | 1536 MiB |
-| 2 | `scip-python` | `indexers/python.py`, `python_prep.py`, `python_unbound.py` | `@sourcegraph/scip-python` `0.6.8` with Pyright `1.1.414` | 1920 MiB |
+| 2 | `scip-python` | `indexers/python.py`, `python_prep.py`, `python_unbound.py` | `scip-python` `0.6.8`, [from the owner's fork](../../adr/2027-01-01-install-scip-python-from-the-owners-fork.md), with Pyright `1.1.414` | 1920 MiB |
 | 3 | `scip-clang` | `indexers/clang.py`, `clang_run.py` | `scip-clang` `v0.4.1` | 2 GiB |
 | 4 | `scip-java` | `indexers/java.py`, `jvm.py` | `scip-java` `0.14.2` | 2 GiB |
 | 5 | `scip-typescript` | `indexers/typescript.py`, `components.py`, `typescript_config.js`, `typescript_unbound.js` | `scip-typescript` `0.6.2` (TypeScript, JavaScript, Vue, Svelte) | 3 GiB |

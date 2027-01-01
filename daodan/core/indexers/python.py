@@ -6,7 +6,7 @@ container engine Python is `unavailable`, and nothing is downloaded.
 
 For each Python project it is given (`units`; the whole checkout when none is), preparation runs behind Daodan's
 egress proxy (after `egress.preflight` on any declared hosts): unpacks Daodan's pinned Node and uv
-(`preparation.setup`), installs `@sourcegraph/scip-python` and `pyright` without install scripts, and builds an
+(`preparation.setup`), installs scip-python (`PACKAGE`) and `pyright` without install scripts, and builds an
 inert wheel-only virtualenv inside the container (`python_prep.py`: `--only-binary :all:`, `.pth` import lines and
 `sitecustomize` removed) from the manifests its unit states (`manifests`), on the Python the unit's folder states
 first (`python`) when available. When a caller hands an explicit prebuilt `environment`, its site-packages are
@@ -17,9 +17,9 @@ through `NODE_OPTIONS`), as for the TypeScript and stylesheet indexers; no CPU c
 aborts (exit 134, in the run's cause); past the container's limit the kernel kills it (`memory_limit_reached`).
 
 scip-python prints where it is between two files. Silent for `STILL` seconds, it is inside one file's types and is
-stopped: the Pyright it carries has no end for some generic classes of a package (numpy 2.6.0). After that, or after an
-error of its own, it runs once more in the same container without the type stubs (`.pyi`) of the installed packages, and
-its index is partial (`library_types_unread`).
+stopped: the Pyright it carries can have no end for the generic classes of a package. After that, or after an error of
+its own (scipy 1.18.1 with numpy 2.6.0), it runs once more in the same container without the type stubs (`.pyi`) of the
+installed packages, and its index is partial (`library_types_unread`).
 
 The container gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src` where
 it holds a package, unless the project declares a Pyright configuration. A file outside every project has no
@@ -77,7 +77,12 @@ from daodan.core import engine_tools, preparation
 from daodan.core.paths import inside
 from daodan.formats import register
 
-VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
+# scip-python's release 0.6.8 and one repair it lacks (sourcegraph/scip-python#260): the commit of the owner's fork, and
+# the package its workflow built from it. npm gives what the package depends on. `docs/upstream-gaps.md` says when it goes.
+COMMIT = "0b3effba027c5a5c52cad84c316ee79cfc0deb3f"
+PACKAGE = ("https://github.com/acaprino/scip-python/releases/download/daodan-0.6.8-1/sourcegraph-scip-python-0.6.8.tgz",
+           "337025ce7167b217714f20ca4829a1b7a43aa88eb26e66daa76e0f100643fed7", "scip-python.tgz")
+VERSION = f"0.6.8+daodan.{COMMIT[:12]}"  # the version the index states
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
 # language server's hover: `Any`, `Unknown`, `bound`, `UNBOUND_CAUSES`); scip-python embeds its Pyright and exposes
 # no hover or type of a member, only the index.
@@ -108,7 +113,7 @@ T, IN, STATE, OUT = preparation.T, preparation.IN, preparation.STATE, "/daodan/o
 PYTHON_REGISTRIES = ("pypi.org", "files.pythonhosted.org")
 INSTALL = (
     f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
-    f" @sourcegraph/scip-python@{VERSION} pyright@{PYRIGHT} ; }} >&2\n"
+    f" {IN}/{PACKAGE[2]} pyright@{PYRIGHT} ; }} >&2\n"
     f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}"
 )
 # Seconds a project's run may take: its preparation, uv's work inside it (less, so that the environment is always
@@ -116,7 +121,7 @@ INSTALL = (
 PREPARE, INSTALLING, EXECUTE, CHECK = 1800, 240, 3000, 900
 # Seconds scip-python may print nothing. It prints where it is whenever ten seconds went by, but only between two files
 # (`Program.analyze`, its `openFilesTimeInMs`): a silence is one file's types. No option of it or of Pyright ends that.
-# The longest silence of a run that ends was 33 s, on packages of 1,500 files (`benchmarks/scip-indexing`).
+# The longest silence of a run that ends was 35 s, on packages of 1,500 files (`benchmarks/scip-indexing`).
 STILL = 180
 # The container's execute script: $1 the project's name, $2 its version, $3 its folder.
 # Uses the wheel-only venv built during preparation, else an explicitly carried `/daodan/env` on python3.
@@ -789,7 +794,7 @@ def _boxed(
         try:
             carried: dict[str, Path] = {
                 f"{IN}/{asset}": preparation.fetched(url, digest, asset)
-                for url, digest, asset in (*needs["files"], *chains["files"])
+                for url, digest, asset in (PACKAGE, *needs["files"], *chains["files"])
             }
         except (OSError, ValueError) as error:
             raise container.Gap(str(error), "check the network and free disk space") from error
@@ -860,7 +865,7 @@ def _boxed(
         tail = " | ".join(line.strip() for line in prep_text.splitlines() if line.strip() and "DAODAN-MISSING" not in line)[-400:]
         raise runtime.Unavailable(
             f"scip-python {VERSION} could not be installed in the container{f': {tail}' if tail else ''}",
-            "check the network: Daodan installs scip-python from the npm registry",
+            "check the network: what scip-python depends on comes from the npm registry",
         )
 
     log = out / "execute.log"

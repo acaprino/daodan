@@ -522,7 +522,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
    release in the intersection of folder ranges (including `uv.lock`'s workspace range); conflicting ranges ->
    `python_unavailable`; suites needing different Python versions run in separate containers. Within one module, checks,
    linked CI steps and starts share one venv (`/daodan/state/venvs/<16hex>`).
-4. **Indexing & recording:** step 5 (`scip-python@0.6.8` + `pyright@1.1.414`, min 2 GiB, Node heap **4/5 of container
+4. **Indexing & recording:** step 5 (`scip-python` 0.6.8 from the owner's fork + `pyright@1.1.414`, min 2 GiB, Node heap **4/5 of container
    memory** #181) installs wheels only (`--only-binary :all:`) and neutralizes `.pth`/`sitecustomize`/`usercustomize`
    (`_inert`). Step 7 (`dynamic-record-python`) uses `sys.monitoring` via `PYTHONPATH` `sitecustomize.py` (requires
    Python `>= 3.12`; brings `pytest 9.1.1` if absent -> `runner_brought`). `WORKERS` sets `PYTHON_CPU_COUNT`,
@@ -563,9 +563,11 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   [the contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool), and `uv` gives none.
 - **`scip-python` that never ended, and one that overflowed (1 January 2027).** Three projects of `evidence30` spent
   over half an hour in one file's types and had no Python index. They got numpy 2.6.0, four days old, because their
-  version is open or has no wheel: the old Pyright inside scip-python 0.6.8 compares its array types without an end. With scipy 1.18.1 it
-  overflows its stack instead, with numpy 2.5.5 too. A longer limit changes nothing. Daodan stops a run that is silent
-  for three minutes and [reads the project again without the packages' stubs](build-tools/families/python.md#the-index-step-5).
+  version is open or has no wheel: the old Pyright inside scip-python 0.6.8 compares its array types without an end.
+  With scipy 1.18.1 it overflows its stack instead. A longer limit changes nothing. Daodan installs
+  [a fork with the repair](../adr/2027-01-01-install-scip-python-from-the-owners-fork.md). A run that is still silent for three
+  minutes, or ends with an error (scipy with numpy 2.6.0), is followed by
+  [one without the packages' stubs](build-tools/families/python.md#the-index-step-5).
   To find such a file, `benchmarks/scip-indexing/replay.py::test_where` asks the stuck Node process what it is
   evaluating. At each release of scip-python, or of numpy and scipy, run `benchmarks/scip-indexing/packages.py`.
 - **A pytest plugin that stopped the tests it counts (25 December 2026).** Named in `PYTEST_PLUGINS`, it made pytest fail

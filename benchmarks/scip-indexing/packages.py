@@ -59,7 +59,7 @@ from scipy.spatial.distance import squareform
 def groups(distances):
     return fcluster(linkage(squareform(distances), "average"), t=0.5, criterion="distance")
 """}
-SILENT, BROKE = f"with no end after {python.STILL} s", "ended with an error (code 1)"
+BROKE = "ended with an error (code 1)"
 # The program, its Python, what it installs, the package whose names are counted, and why the first run does not end.
 CASES = [
     ("page", "3.12", "numpy==1.26.4 pandas==2.3.3", "numpy", None),
@@ -67,20 +67,19 @@ CASES = [
     *(("page", "3.13", f"numpy=={version} pandas==3.1.2", "numpy", None)
       for version in ("2.1.3", "2.2.6", "2.3.5", "2.4.6", "2.5.5")),
     ("roots", "3.13", "numpy==2.6.0", "numpy", None),
-    ("page", "3.13", "numpy==2.6.0 pandas==3.1.2", "numpy", SILENT),
-    ("mean", "3.15", "numpy==2.6.0", "numpy", SILENT),
-    *((program, "3.13", f"numpy=={version} scipy==1.18.1", "scipy", BROKE)
-      for program in ("window", "linkage") for version in ("2.5.5", "2.6.0")),
+    ("page", "3.13", "numpy==2.6.0 pandas==3.1.2", "numpy", None),
+    ("mean", "3.15", "numpy==2.6.0", "numpy", None),
+    *((program, "3.13", f"numpy=={version} scipy==1.18.1", "scipy", why)
+      for program in ("window", "linkage") for version, why in (("2.5.5", None), ("2.6.0", BROKE))),
 ]
 FILES = "https://files.pythonhosted.org/packages/"
 # A package, its wheel read as the project, and why its first run does not end. What it needs is installed beside it.
-# The second run of sympy needs more memory than the first: with 5 GB in the container it has no index.
 PACKAGES = [
     ("pandas", "74/7e/2bfa9e23353796bd3a2bae1056916de6bcf03eeef7f1dde9d01964d36f22/"
                "pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
      "8b019b0f4875226840cd5ccaed037214f3498f11a28429b62e0d484686ca194f", None),
     ("sympy", "a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
-     "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", BROKE),
+     "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", None),
     ("sqlalchemy", "1d/b2/f7d6a749946b0e032f322f2fa8088084717b5a1aa75432bd9496f2f58518/"
                    "sqlalchemy-2.1.10-py3-none-any.whl",
      "36e0fa81c6913ea27d3d7785a9ee93e3d136563cb70b24b87286de3cd37cf12c", None),

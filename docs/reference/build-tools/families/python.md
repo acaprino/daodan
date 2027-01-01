@@ -148,15 +148,16 @@ check the range.
 
 ## The index (step 5)
 
-The analyzer is `scip-python` (`daodan/core/indexers/python.py`): `@sourcegraph/scip-python` `0.6.8` (`VERSION`) with
-a second Pyright, `1.1.414` (`PYRIGHT`), for the checker's pass. It declares `NEEDS_CONTAINER = True`: everything
+The analyzer is `scip-python` (`daodan/core/indexers/python.py`): release `0.6.8` with one repair, from the owner's fork
+(`PACKAGE`, [decision](../../../adr/2027-01-01-install-scip-python-from-the-owners-fork.md)), and a second
+Pyright, `1.1.414` (`PYRIGHT`), for the checker's pass. It declares `NEEDS_CONTAINER = True`: everything
 below runs in Daodan's container, and without a container engine Python is `unavailable`. Nothing of the project runs
 on the host in this step ([Run project code only in Daodan's container](../../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
 
 One run per outermost Python project (`premap.python_runs`), in two phases of the same container:
 
-1. **Preparation**, behind the egress proxy. It unpacks Daodan's Node and uv, installs `scip-python` and `pyright`
-   from npm with `--ignore-scripts`, then runs `python_prep.py`. That script builds a wheel-only environment in
+1. **Preparation**, behind the egress proxy. It unpacks Daodan's Node and uv, installs with npm and `--ignore-scripts`
+   the package of `scip-python` the host downloaded and checked, and `pyright`, then runs `python_prep.py`. That script builds a wheel-only environment in
    `/daodan/state/venv` from the manifests the unit states: uv never builds a source distribution
    (`--only-binary :all:`), and `.pth` import lines, `sitecustomize` and `usercustomize` are removed (`_inert`). It
    writes the installed distributions, read from their `.dist-info` records, for scip-python.
@@ -176,9 +177,9 @@ compiled modules, such as numpy, loses part of its own
 the checker's pass
 ([decision](../../../adr/2027-01-01-index-python-again-without-package-stubs-when-scip-python-does-not-end.md)).
 
-**Example.** The shop's `stats.py` calls `np.mean(prices)` on numpy 2.6.0, and scip-python never ends that file. Three
-minutes later it starts again without numpy's stubs and ends in seconds. The call still leads to numpy's `mean`, Python
-is `partial`, and `library_types_unread` says why. With numpy 2.5 the first run ends and nothing of this happens.
+**Example.** The shop's `filters.py` calls scipy's `get_window` with numpy 2.6.0, and scip-python ends with an error. It
+starts again without the packages' stubs and ends in seconds. The call still leads to scipy's function, Python is
+`partial`, and `library_types_unread` says why. With numpy 2.5 the first run ends and nothing of this happens.
 
 The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
 (`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables),
