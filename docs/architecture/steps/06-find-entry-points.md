@@ -102,6 +102,17 @@ The local record is `address-sites.json` beside the manifest. Its receipt, inven
 and reader digest must still match on reuse. The reader digest covers the reader's own code, the grammar mapping,
 string queries, settings reader version, resolver version, secret mask schema and record size limit (64 MiB).
 The `address_sites` product exposes only the candidate and gap counts.
+
+**Example.** The shop builds a hostname with a region argument. The full scan can ask the
+[private address task](../../../daodan/core/delegated_tasks/README.md#the-addresses-task) to
+interpret this site. It sends a masked window of three lines on each side and relevant evidence
+with local line numbers. It groups caller arguments separately. A remote engine can see those
+excerpts. Changed, private or unmaskable evidence is withheld. The fast scan skips the request.
+
+The response identifies the target, usage context, host set, HTTP method and path, source kinds,
+any configuration key and citations. Unsupported fields, repeated site answers and missing
+citations leave gaps. No provider text is used as a diagnostic. Static candidates survive an
+unavailable engine or a failed review.
 Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points),
 one gap for each cause.
 The [benchmark](../../../benchmarks/service-hosts/README.md#i1-candidate-sites) checks the new sites and the

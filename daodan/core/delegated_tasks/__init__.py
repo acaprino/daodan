@@ -48,6 +48,9 @@ class Task:
     auxiliary: dict | None = None
     settled: tuple[str, ...] = ()  # gap kinds of a private record that no new run removes (a budget's), so not stale
 
+    # A partial batch can hide a second, malformed answer to the same question.
+    atomic_reply: bool = False
+
     def accepts(self, given: dict) -> bool:
         from jsonschema import Draft202012Validator
         return isinstance(given, dict) and (self.input_schema is None or
@@ -283,7 +286,7 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         if ended == "done":
             output, dropped = well_formed(made["answer"], schema)
             failed.extend(dropped)
-            return output
+            return None if dropped and task.atomic_reply else output
         if ended == "unreachable":
             down.append(True)
             if not task.private:

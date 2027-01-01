@@ -4,7 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `compose_services`, `hosts` and `stack_review`.
+([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `compose_services`, `addresses`, `hosts` and `stack_review`.
 See the [task protocol](../../../docs/architecture/services/ai-task-protocol.md) for the division of
 responsibilities and examples of a single question and a follow-up.
 
@@ -15,7 +15,7 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | Field | Value |
 | --- | --- |
 | `schema` | `daodan/box/v1` |
-| `box` | `commands`, `runnable`, `compose_services`, `hosts` or `stack_review` |
+| `box` | `commands`, `runnable`, `compose_services`, `addresses`, `hosts` or `stack_review` |
 | `version` | `Task.version`. The reader treats another version as `missing`. |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
@@ -90,6 +90,18 @@ digest covers the record schema, the task's name and version, a digest of the in
 setting. A `failed` record is never fresh, nor is a `ran` one with a call that failed (`box_engine_failed`) or a unit
 no call answered (`box_modules_unanswered`). A `stub` is kept and becomes stale once a setting is there.
 A private `ran` record also becomes stale on any gap outside the task's `settled` list.
+
+## The `addresses` task
+
+Step 6 asks this private task during a full analysis with a configured engine. Use
+`daodan delegate addresses <manifest.sqlite> --input` to inspect the numbered excerpts locally.
+Reusing a review requires the same verified site inventory, edge store, task version and engine setting.
+`address-judgements.json` keeps accepted fields and source coordinates. It omits the excerpts.
+A rejected citation leaves a gap. Full scans without an engine record `box_engine_unavailable`.
+A fast scan makes no request.
+
+**Example.** A method receives two arguments from different callers. Both domains can be cited
+in the answer. Neither becomes a destination shared by all callers.
 
 ## The `hosts` task
 
@@ -282,7 +294,7 @@ record is `compose-services-box.json`. What it asks, when, and what is dropped a
 ## Commands
 
 ```sh
-daodan delegate <commands|runnable|compose_services|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
+daodan delegate <commands|runnable|compose_services|addresses|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
 
 daodan delegate commands <manifest.sqlite>            # the record, asked of the set engine and written beside it
 daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
@@ -314,7 +326,7 @@ JSON on standard output, and 2 with the cause on standard error for an unreadabl
   A unit with no valid answer is named in `box_modules_unanswered`, and the record is asked again on the next run.
   The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
-  (`runnable`), `tests/test_box_compose_services.py` (`compose_services`), `tests/test_box_hosts.py` (`hosts`),
+  (`runnable`), `tests/test_box_compose_services.py` (`compose_services`), `tests/test_box_hosts.py` (`hosts` and `addresses`),
   `tests/test_box_stack_review.py` (`stack_review`), `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
   the evidence index holds the snapshot's files only (`box_evidence_partial`).
