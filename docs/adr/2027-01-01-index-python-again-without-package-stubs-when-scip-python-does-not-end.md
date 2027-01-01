@@ -22,7 +22,7 @@ and the calls between the shop's own files were lost with it.
 ## Decision
 
 - scip-python prints where it is between two files. A run that prints nothing for 180 seconds is inside one file's
-  types, and it is stopped. The longest silence measured on a run that ends is 21 seconds.
+  types, and it is stopped. The longest silence measured on a run that ends is 33 seconds.
 - After such a stop, or after an error of scip-python's own, it runs once more in the same container with the `.pyi`
   files of the installed packages moved away. Pyright then reads the packages' sources.
 - The result is `partial`, with the gap `library_types_unread`. It never enters the cache of complete indexes.
@@ -45,6 +45,8 @@ and the calls between the shop's own files were lost with it.
 
 - Such a project waits three minutes for each of its Python projects, at every analysis.
 - A value whose type only a stub states has no name in that index, and the gap says so.
+- The second run reads the packages' sources, which takes more memory: sympy's 1,532 files needed 6.6 GB, and with 5 GB
+  they had no index.
 - A file that is slow for another reason, for more than three minutes, loses the stubs too. None was seen.
 
 ## Evidence

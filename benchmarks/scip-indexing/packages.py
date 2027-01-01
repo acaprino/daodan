@@ -73,13 +73,14 @@ CASES = [
       for program in ("window", "linkage") for version in ("2.5.5", "2.6.0")),
 ]
 FILES = "https://files.pythonhosted.org/packages/"
-# A package, its wheel read as the project, and why it has no index. What it needs is installed beside it.
+# A package, its wheel read as the project, and why its first run does not end. What it needs is installed beside it.
+# The second run of sympy needs more memory than the first: with 5 GB in the container it has no index.
 PACKAGES = [
     ("pandas", "74/7e/2bfa9e23353796bd3a2bae1056916de6bcf03eeef7f1dde9d01964d36f22/"
                "pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
      "8b019b0f4875226840cd5ccaed037214f3498f11a28429b62e0d484686ca194f", None),
     ("sympy", "a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
-     "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", "JavaScript heap out of memory"),
+     "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", BROKE),
     ("sqlalchemy", "1d/b2/f7d6a749946b0e032f322f2fa8088084717b5a1aa75432bd9496f2f58518/"
                    "sqlalchemy-2.1.10-py3-none-any.whl",
      "36e0fa81c6913ea27d3d7785a9ee93e3d136563cb70b24b87286de3cd37cf12c", None),
@@ -159,5 +160,6 @@ def test_silence(tmp_path, monkeypatch, name, wheel, digest, why):
         before = (int(found[1]), found[2]) if found else None
     print("PACKAGE", name, f"{run['seconds']:.0f}s", run["peak_mb"], "MB", len(list(project.rglob("*.py"))), "files",
           len(index.documents), "indexed, silent", longest, "code", run["returncode"], _why(gaps), flush=True)
-    assert bool(index.documents) == (why is None) and (why or "") in run["stderr_tail"], result
+    assert index.documents, result.get("reason")
+    assert len(_why(gaps)) == (why is not None) and all(why in detail for detail in _why(gaps)), gaps
     assert 0 < longest[0] * 4 < python.STILL, longest

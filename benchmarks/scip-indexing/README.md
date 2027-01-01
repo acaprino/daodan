@@ -140,18 +140,26 @@ function that compares a class with a protocol (`assignClassToProtocol`). All th
 for four days: 3 and 21 leave its version open, and the 1.26.4 that 24 asks for has no wheel for Python 3.15. The memory
 stayed near 1 GB and the downloads had ended.
 
-Small programs of ours, on `ubuntu-latest` with Python 3.13, measured the limits of it
+`packages.py` gives Daodan's own indexer small programs on exact versions
+([run](https://github.com/acaprino/daodan/actions/runs/53174865662), on `26aed367`, Python 3.13 where no other is
+named). The seconds are of the whole container run, with the restore:
+
+| Installed | The program | Seconds | Names of the package | How it ends |
+| --- | --- | ---: | ---: | --- |
+| numpy 1.26.4 and 2.0.2 on Python 3.12, 2.1.3, 2.2.6, 2.3.5, 2.4.6 | `np.mean`, `np.max` and a pandas filter on a page | 22 to 34 | 13 | The first run ends |
+| numpy 2.5.5 | The same | 27 | 15 | The first run ends |
+| numpy 2.6.0 | The same | 211 | 6 | Silent for 180 s, then the second run |
+| numpy 2.6.0 on Python 3.15 | `np.mean`, `np.max` | 203 | 3 | Silent for 180 s, then the second run |
+| numpy 2.6.0 | `np.sqrt`, `np.dot`, `np.argsort`, slices | 23 | 4 | The first run ends |
+| scipy 1.18.1 with numpy 2.5.5 or 2.6.0 | `scipy.signal.get_window` | 28 | 3 | The first run overflows the stack, then the second |
+| scipy 1.18.1 with numpy 2.5.5 or 2.6.0 | `scipy.cluster.hierarchy.linkage` | 27 | 10 | The first run overflows the stack, then the second |
+
+The choice of the second run came from trials of scip-python alone, on `ubuntu-latest`
 ([first](https://github.com/acaprino/daodan/actions/runs/53160357994),
 [second](https://github.com/acaprino/daodan/actions/runs/53161344126),
 [third](https://github.com/acaprino/daodan/actions/runs/53164132071),
-[fourth](https://github.com/acaprino/daodan/actions/runs/53164387922)):
-
-| Installed | The program | scip-python 0.6.8 as published |
-| --- | --- | --- |
-| numpy 1.26.4, 2.0.2, 2.1.3, 2.2.6, 2.3.5, 2.4.6, 2.5.5 | `np.mean`, `np.max`, a pandas filter, a page of all three | Ends in 2 to 8 seconds |
-| numpy 2.6.0, on Python 3.13 and 3.15 | The same | Never ends: stopped after 60 seconds |
-| numpy 2.6.0 | `np.sqrt`, `np.dot`, `np.argsort`, slices | Ends |
-| scipy 1.18.1 with numpy 2.5.5 or 2.6.0 | `scipy.signal.get_window`, `scipy.cluster.hierarchy.linkage` | Overflows the stack and ends with code 1 |
+[fourth](https://github.com/acaprino/daodan/actions/runs/53164387922)).
+Their script is not kept, and their counts include every name.
 
 What a second run keeps, on the page of all three with numpy 2.6.0. The reference is the same page with numpy 2.5.5:
 74 names, 15 of them numpy's.
@@ -169,13 +177,14 @@ both with numpy 2.6.0, so the repair alone would not replace the second run.
 The repair was tried on a copy of the published file and is not in Daodan. It leaves the index of
 sqlalchemy (286,266 occurrences) and pandas (1,128,573) identical.
 
-The longest silence of the published file on whole packages, each with its requirements installed:
+The longest silence on whole packages, each with its requirements installed:
 
 | Package | Files | Seconds | Longest silence | End |
 | --- | ---: | ---: | ---: | --- |
-| pandas | 1,440 | 479 | 18 s | The whole index |
-| sympy | 1,532 | 456 | 21 s | Code 1, a stack overflow on two files that use scipy, with 312 files in the index |
-| sqlalchemy | 258 | 64 | 11 s | The whole index |
+| pandas ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 1,440 | 531 | 33 s | The whole index |
+| sympy ([run](https://github.com/acaprino/daodan/actions/runs/53174865662)) | 1,532 | 456 | 15 s | The first run overflows the stack on files that use scipy. The second gives the whole index, with 6.6 GB |
+| sqlalchemy ([run](https://github.com/acaprino/daodan/actions/runs/53169180210)) | 258 | 83 | 11 s | The whole index |
 
-Daodan waits 180 seconds, more than eight times the longest. sympy is what the second run after an error is for: with
-the repaired file the same package gives 1,532 files.
+Daodan waits 180 seconds, more than five times the longest. The second run reads the packages' sources and needs more
+memory. In the earlier of the two runs the machine had less free: the container got 5 GB, Node's heap ended at 399 of
+sympy's files, and the package had no index, with that cause.
