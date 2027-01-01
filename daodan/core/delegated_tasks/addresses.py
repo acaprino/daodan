@@ -49,7 +49,7 @@ def given(manifest: Path) -> dict:
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
         facts = flows.Facts(store, db, view)
-        rows = address_links.collect(manifest, facts, view["references"])
+        rows = address_links.collect(manifest, facts, view["references"], per_site=True)
     packets = address_links.contexts(manifest, {"addresses": rows}, all_sites=True)
     sites = []
     for packet in packets:
@@ -132,7 +132,8 @@ def check(data, output, project=None):
     counts = Counter(item["site"] for item in output["reviews"] if item)
     proposals, reasons = [], Counter()
     for item in output["reviews"]:
-        if not item or counts[item["site"]] != 1:
+        if (not item or type(item.get("site")) is not int or not 1 <= item["site"] <= len(data["sites"])
+                or counts[item["site"]] != 1):
             reasons["duplicate or unknown site"] += 1
             continue
         row = data["sites"][item["site"] - 1]

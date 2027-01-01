@@ -406,7 +406,7 @@ def _inference(bindings, tree, pattern, holes):
     return proof
 
 
-def collect(manifest, facts, references):
+def collect(manifest, facts, references, *, per_site=False):
     """An address belongs to its original file, position and function even without a known service."""
     if not address_sites.path(manifest).is_file():
         return []
@@ -449,7 +449,13 @@ def collect(manifest, facts, references):
         rows.append({**row, "host": host, "grade": grade, "services": sorted(registry.get(host, ()))})
     rows.extend(bindings.clients())
     # A text that names several pages of one host gives the same row for each.
-    return list({repr(row): row for row in rows}.values())
+    if per_site:
+        return rows
+    unique = {}
+    for row in rows:
+        identity = repr({key: value for key, value in row.items() if key != "nth"})
+        unique.setdefault(identity, row)
+    return list(unique.values())
 
 
 def _lexical_lines(sites):

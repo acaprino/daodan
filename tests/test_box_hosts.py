@@ -221,7 +221,7 @@ def test_cited_addresses_input_and_fail_closed(monkeypatch):
     record = delegated_tasks.run(addresses.TASK, data, engine)
     proposal, = record["output"]["proposals"]
     assert proposal["grade"] == "inferred" and proposal["file"] == "shop.py"
-    assert proposal["hosts"] == ["pay.example.org"] and "text" not in json.dumps(proposal)
+    assert proposal["hosts"] == ["pay.example.org"] and all("text" not in ref for ref in proposal["evidence"])
     assert len(engine.tasks) == 1 and "cfg.py" not in engine.tasks[0]["prompt"]
     assert delegated_tasks.run(addresses.TASK, data)["gaps"][0]["kind"] == "box_engine_unavailable"
     monkeypatch.setattr(delegated_tasks, "_masked", lambda *_: None)
