@@ -314,3 +314,14 @@ def test_cited_addresses_mixed_template_needs_both_labels():
         record = delegated_tasks.run(addresses.TASK, data, Said(json.dumps({"reviews": [
             cited(hosts=both, citations=citations)]})))
         assert bool(record["output"]["proposals"]) == accepted
+
+
+def test_cited_addresses_malformed_duplicates_and_separate_callers():
+    from daodan.core.delegated_tasks import addresses
+    data = evidence()
+    data["sites"][0]["callers"] = [[2], [1, 2]]
+    assert addresses.TASK.accepts(data)
+    assert addresses.questions(data)[0]["callers"] == [[2], [1, 2]]
+    record = delegated_tasks.run(addresses.TASK, data, Said(json.dumps({"reviews": [cited(), {"site": 1}]})))
+    assert not (record.get("output") or {}).get("proposals")
+    assert record["gaps"]
