@@ -1,0 +1,2900 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "bank-of-anthos",
+  "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "3acf2494aaef627477de201f4ed733aa909d599cebf167a387cce8fbfbaf3e99",
+   "premap": "e64ec95c6f2ffd2a186060c1b3196e52c02cc48beaf253b8693a489b662fc476",
+   "stack": "400e71cc598c74dd514f69862ea82932e461c2e77b07868b8cf1456fe3a87624",
+   "technologies": "3dd8807441e2b67a69327c6c801ea520cf6f9c0a5de9cc812fa58ed0bb6ce318"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 1,
+    "model_partial": 6
+   },
+   "premap": {
+    "ci_not_read": 3,
+    "code_outside_units": 3,
+    "host_denied": 1,
+    "manifest_unreadable": 1,
+    "model_partial": 6,
+    "no_analyzer": 5,
+    "profile_mechanism_not_supported": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "api.github.com",
+    "port": "443",
+    "tool": "renovate"
+   },
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "clients3.google.com",
+    "port": "80",
+    "tool": "profiles"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "maven-central.storage-download.googleapis.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 256.845,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.037,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.302,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.246,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 6.937,
+    "state": "ran"
+   },
+   "maven@3.10.0": {
+    "seconds": 54.757,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.311,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.217,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 19.455,
+    "state": "ran"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.357,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.507,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 108.814,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 21.044,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/GoogleCloudPlatform/bank-of-anthos",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 471.0,
+   "snapshot": 8.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "balancereader",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "src/ledger/balancereader/pom.xml",
+   "provenance": "build",
+   "root": "src/ledger/balancereader",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "balancereader",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 21,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "bank-of-anthos",
+   "kind": "maven-module",
+   "languages": [
+    "javascript",
+    "python",
+    "sql"
+   ],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "bank-of-anthos",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ci-cd-pipeline",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf",
+   "provenance": "build",
+   "root": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ci-cd-pipeline",
+   "used_by": [
+    "tf-multienv-cicd-anthos-autopilot"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": true,
+   "id": "contacts",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "src/accounts/contacts/pyproject.toml",
+   "provenance": "build",
+   "root": "src/accounts/contacts",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "contacts",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": true,
+   "id": "frontend",
+   "kind": "python-project",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "src/frontend/pyproject.toml",
+   "provenance": "build",
+   "root": "src/frontend",
+   "source_files": 24,
+   "surfaces": [],
+   "unit": "frontend",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "ledgermonolith",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "src/ledgermonolith/pom.xml",
+   "provenance": "build",
+   "root": "src/ledgermonolith",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "ledgermonolith",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "ledgerwriter",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "src/ledger/ledgerwriter/pom.xml",
+   "provenance": "build",
+   "root": "src/ledger/ledgerwriter",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "ledgerwriter",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "loadgenerator",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "src/loadgenerator/pyproject.toml",
+   "provenance": "build",
+   "root": "src/loadgenerator",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "loadgenerator",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tf-anthos-gke",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "iac/tf-anthos-gke/acm.tf",
+   "provenance": "build",
+   "root": "iac/tf-anthos-gke",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tf-anthos-gke",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tf-multienv-cicd-anthos-autopilot",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "iac/tf-multienv-cicd-anthos-autopilot/apis.tf",
+   "provenance": "build",
+   "root": "iac/tf-multienv-cicd-anthos-autopilot",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tf-multienv-cicd-anthos-autopilot",
+   "used_by": [],
+   "uses": [
+    "ci-cd-pipeline"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "transactionhistory",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "src/ledger/transactionhistory/pom.xml",
+   "provenance": "build",
+   "root": "src/ledger/transactionhistory",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "transactionhistory",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": true,
+   "id": "userservice",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "src/accounts/userservice/pyproject.toml",
+   "provenance": "build",
+   "root": "src/accounts/userservice",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "userservice",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "balancereader",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "io.lettuce:lettuce-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-log4j2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.auth0:java-jwt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:libraries-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter-trace"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-stackdriver"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "jackson": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 5
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "bank-of-anthos",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/auth"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/setup-gcloud"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 7
+     },
+     "cypressci": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 3
+     },
+     "gcp": {
+      "package/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "istio": {
+      "source/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "kubernetes": {
+      "file/declared": 40
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ci-cd-pipeline",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
+      "package/declared": 5
+     },
+     "gcp.artifactregistry": {
+      "package/declared": 1
+     },
+     "gcp.cloudbuild": {
+      "package/declared": 1
+     },
+     "gcp.gcs": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "contacts",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pylint"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "gunicorn",
+      "name": "gunicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "postgresql",
+      "name": "psycopg2-binary"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "sqlalchemy",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "attrs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "bleach"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cachetools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-cloud-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-cloud-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "importlib-metadata"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "more-itertools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-exporter-gcp-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-propagator-gcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "py"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pycryptodome"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pytz"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "rsa"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "wcwidth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "webencodings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "wrapt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "zipp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "astroid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dill"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-status"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "isort"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mccabe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mypy-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-wsgi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-resourcedetector-gcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomlkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "gunicorn": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 5
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "sqlalchemy": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "frontend",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pylint"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "gunicorn",
+      "name": "gunicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-exporter-gcp-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-propagator-gcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "astroid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dill"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-status"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "isort"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mccabe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mypy-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-wsgi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-resourcedetector-gcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomlkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bootstrap": {
+      "package/declared": 2
+     },
+     "css": {
+      "extension/declared": 2
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "gunicorn": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jquery": {
+      "package/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 6
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ledgermonolith",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "io.lettuce:lettuce-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-log4j2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.auth0:java-jwt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:libraries-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter-trace"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "hibernate": {
+      "package/declared": 1
+     },
+     "jackson": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ledgerwriter",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "io.lettuce:lettuce-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-log4j2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.auth0:java-jwt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:libraries-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter-trace"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-stackdriver"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "jackson": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 5
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 6
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "loadgenerator",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "locust",
+      "name": "locust"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "bidict"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "brotli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "configargparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-cors"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-login"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "gevent"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "geventhttpclient"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "msgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-engineio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-socketio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pywin32"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyzmq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "simple-websocket"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websocket-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wsproto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zope-event"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zope-interface"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 2
+     },
+     "locust": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tf-anthos-gke",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tf-multienv-cicd-anthos-autopilot",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
+      "package/declared": 9
+     },
+     "gcp.artifactregistry": {
+      "package/declared": 1
+     },
+     "gcp.cloudbuild": {
+      "package/declared": 1
+     },
+     "gcp.gce": {
+      "package/declared": 4
+     },
+     "gcp.gcs": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "transactionhistory",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "io.lettuce:lettuce-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-log4j2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.auth0:java-jwt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:libraries-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter-trace"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-stackdriver"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "jackson": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 5
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "userservice",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pylint"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "gunicorn",
+      "name": "gunicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "postgresql",
+      "name": "psycopg2-binary"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "sqlalchemy",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "attrs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "bleach"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cachetools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-cloud-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "google-cloud-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "importlib-metadata"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "more-itertools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-exporter-gcp-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-instrumentation-sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-propagator-gcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "py"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pycryptodome"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pytz"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "rsa"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "wcwidth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "webencodings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "wrapt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "zipp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "astroid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dill"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-status"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "isort"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mccabe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mypy-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-wsgi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-resourcedetector-gcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomlkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "gunicorn": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "kubernetes": {
+      "file/declared": 5
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "sqlalchemy": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 2,
+   "omission": 2,
+   "scope": 78
+  },
+  "technologies": [
+   "bash",
+   "bootstrap",
+   "click",
+   "css",
+   "cypressci",
+   "docker",
+   "flask",
+   "gcp",
+   "gcp.artifactregistry",
+   "gcp.cloudbuild",
+   "gcp.gce",
+   "gcp.gcs",
+   "github.actions",
+   "googlefonts",
+   "grpc",
+   "gunicorn",
+   "hibernate",
+   "istio",
+   "jackson",
+   "java",
+   "javascript",
+   "jinja",
+   "jquery",
+   "junit-jupiter",
+   "kubernetes",
+   "locust",
+   "make",
+   "maven",
+   "maven-central",
+   "mockito",
+   "postgresql",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "redis",
+   "renovate",
+   "requests",
+   "spring-boot",
+   "spring-data-jpa",
+   "spring-mvc",
+   "sqlalchemy",
+   "terraform",
+   "uv"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "28134fe1e3cba11ad36ca3b7eb7c43ccd68f69c99494d810450765a8a6b67b2e",
+    "declared_in": "src/ledger/transactionhistory/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "src/ledger/transactionhistory",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "305fd91fe9f8fde3204defda3dbbb2c0913e1dfc496e02f950de02f300527ec0",
+    "declared_in": "src/ledger/ledgerwriter/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "src/ledger/ledgerwriter",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "38f901231094ef3700ab786b4d034ac291ff688befa35642dd15674a7f4e6a9f",
+    "declared_in": "src/ledger/balancereader/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "src/ledger/balancereader",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a44260819ddf57a228b762fdc51071a04644524d6bc4eb1cff29912de1e8380a",
+    "declared_in": "src/ledgermonolith/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "src/ledgermonolith",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/ui-tests/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".github/workflows/ui-tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/accounts/accounts-db/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/accounts/accounts-db",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/accounts/contacts/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/accounts/contacts",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/accounts/userservice/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/accounts/userservice",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/frontend/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/frontend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/ledger/ledger-db/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/ledger/ledger-db",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/loadgenerator/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/loadgenerator",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

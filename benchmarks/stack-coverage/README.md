@@ -1,5 +1,125 @@
 # D03 · Stack Analyzer coverage, 2026-12-20
 
+## Directory evidence
+
+**Example.** A shop has `.circleci/config.yml`. The scanner reports the directory. An inventory file
+proves that directory exists, but an empty file there gives no proof of a functioning CI pipeline.
+
+Run `gh workflow run stack-analyzer.yml --ref develop -f folders=all`. For a missed case replace
+`all` with its name. [The comparison](folders.py) uses one real inventory and scan per commit in
+`examples/*/source.json`, without a model or running project code. Each `FOLDER_RESULT` gives the
+case, commit and technology IDs with directory signs. For each pair, the first value gives its
+status without those signs (`absent`, `mentioned` or `declared`). The second says whether the
+[independent references](../step4-baseline/README.md) name the ID. Count a pair once per project.
+Blocked cases remain separate. Review missing confirmations against the pinned source before
+calling them false positives. A repository's host alone does not establish an application integration.
+Keep folder-only matches as mentions unless the evidence identifies a declaration in a file.
+
+[30 December 2026](https://github.com/acaprino/daodan/actions/runs/52849554964), Daodan `fd166e539`,
+Stack Analyzer `1.27.6-daodan.33` on Node `22.23.4`. All 254 cases completed. 235 projects had a
+directory sign. 165 gained at least one previously absent ID. These counts measure placed signs,
+not the recall of the scanner.
+
+| Technology | Already declared | Already mentioned | Newly mentioned | New IDs named in the reference |
+|---|---:|---:|---:|---:|
+| GitHub | 8 | 62 | 163 | 127 |
+| CircleCI | 1 | 0 | 3 | 3 |
+| SourceHut Builds | 0 | 0 | 1 | 1 |
+| SonarLint | 0 | 0 | 1 | 0 |
+| Storybook | 9 | 0 | 0 | 0 |
+| Total | 18 | 62 | 168 | 131 |
+
+For the other 37 new pairs, inspect the Git tree at each `source.json` commit. Of the 36 GitHub
+cases, 34 contain workflow YAML under `.github/workflows/`. `fiber-go-template` and `tap-adql-sandbox`
+both contain `.github/FUNDING.yml`. In `quarkus-super-heroes` the
+[SonarLint configuration](https://github.com/quarkusio/quarkus-super-heroes/blob/f2404b0510d03d26238f476fe755e297040ba1c2/.sonarlint/connectedMode.json)
+names a project key. No new mention was contradicted at the level of repository configuration.
+Service usage and actual execution are unverified. Declaring the folders would have promoted 230
+pairs, 225 of them GitHub. All projects in this corpus are hosted on GitHub.
+
+The [nested-directory check](https://github.com/acaprino/daodan/actions/runs/52850110955)
+on `b5eb114ea` covers two same-named ancestors sharing a file. Keeping their full paths
+distinguishes the sites without changing the project and technology counting unit.
+
+## What Daodan's copy loses
+
+**Example.** A shop keeps its code templates in `.hygen/`, and one of them is a `package.json` that names React. The
+scanner alone finds React there. Daodan does not enter that folder, because no criterion of
+[the register](../../daodan/formats/data/file-criteria.json) names it, so the sign is lost. A Dockerfile in `.docker/` is
+read: the module of the Dockerfiles names that folder.
+
+The same command also runs the scanner alone on each checkout. `handoff` counts its signs and declarations, and those
+missing from its answer on Daodan's copy, by reason. `uncollected` must be empty: it names a file of a kind the register
+lacks, and the case then fails.
+
+[30 December 2026](https://github.com/acaprino/daodan/actions/runs/52863539251), Daodan `64a439dc`, Stack Analyzer
+`1.27.6-daodan.34` on Node `22.23.4`, all 254 cases. The third row leaves out the 12 signs `flame` lost in `.docker/`, the
+only case that lost any there: [run again](https://github.com/acaprino/daodan/actions/runs/52866272209) on Daodan
+`99506ea2`, which enters that folder, it loses none of them.
+
+| Signs and declarations | Count |
+|---|---:|
+| Given by the scanner alone | 85,693 |
+| Lost in documentation and generated files, left out on purpose | 2,984 |
+| Lost in 29 folders that start with a dot and no criterion names, in 29 projects | 191 |
+| Lost on a folder without a collected file, a committed `dist/`, a link or a binary | 123 |
+| Lost because the register lacks the kind of file | 0 |
+
+Of the 191, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
+one that says how a project runs.
+
+## Releases of the lockfiles
+
+**Example.** The shop's `web/yarn.lock` holds `vue` `3.5.22`. Here it counts as one file of `yarn.lock` with one release
+and no group. The shop's `package-lock.json` was written by npm 11. It is not counted, because Step 4 reads it.
+
+The table was measured before Mercury. Since `1.27.6-daodan.38` Mercury's own readers take `yarn.lock`, `bun.lock` and
+`pnpm-lock.yaml` 9, so a new run counts only the other files. Those readers have their own
+[comparison](../dependency-check/lockfiles/README.md).
+
+The same command counts what OSV-SCALIBR's readers give for the
+[lockfiles](../../docs/architecture/steps/03-recognize-stack.md#lockfiles). In the `lockfiles` of each `FOLDER_RESULT`,
+`names` gives for each name of a file how many there are, their releases, those with a group and the entries left out.
+`unread` names the files that were not read whole, with the reason, and `empty` those that gave nothing.
+
+[31 December 2026](https://github.com/acaprino/daodan/actions/runs/52985939914), Daodan `bf072c0c7`, Stack Analyzer
+`1.27.6-daodan.36` on Node `22.23.4`, all 254 cases.
+
+| Lockfile | Projects | Files | Releases | With a group | Entries left out |
+|---|---:|---:|---:|---:|---:|
+| `pnpm-lock.yaml` | 36 | 49 | 46,671 | 46,671 | 14 |
+| `Cargo.lock` | 38 | 52 | 22,318 | 0 | 0 |
+| `yarn.lock` | 21 | 27 | 22,139 | 0 | 0 |
+| `uv.lock` | 28 | 34 | 3,690 | 0 | 0 |
+| `bun.lock` | 8 | 11 | 3,190 | 0 | 0 |
+| `Gemfile.lock` | 9 | 11 | 1,475 | 0 | 1 |
+| `package-lock.json`, format 1 | 1 | 1 | 1,421 | 1,421 | 0 |
+| `packages.lock.json` | 3 | 24 | 1,367 | 0 | 47 |
+| `composer.lock` | 4 | 4 | 802 | 802 | 0 |
+| `pubspec.lock` | 2 | 3 | 455 | 5 | 4 |
+| `mix.lock` | 4 | 4 | 433 | 0 | 15 |
+| `Podfile.lock` | 5 | 7 | 401 | 0 | 0 |
+| `poetry.lock` | 3 | 3 | 215 | 165 | 0 |
+| `buildscript-gradle.lockfile` | 1 | 1 | 153 | 0 | 0 |
+| `pdm.lock` | 1 | 4 | 115 | 52 | 0 |
+| `Package.resolved` | 9 | 11 | 64 | 0 | 6 |
+| `pylock.toml` | 1 | 1 | 10 | 0 | 0 |
+| `stack.yaml.lock` | 1 | 1 | 10 | 0 | 0 |
+| `packages.config` | 1 | 1 | 5 | 0 | 0 |
+| Total | 141 | 249 | 104,934 | 49,116 | 87 |
+
+- **Not read whole:** the `pnpm-lock.yaml` of `sveltekit-realworld`, which has the key `devalue@5.8.1` twice (`invalid`).
+- **Gave nothing:** the `pnpm-lock.yaml` at the root of `polar`, where only pnpm 11 itself is locked, its
+  `dev/cli/uv.lock`, the `cabal.project.freeze` of `postgrest` and one of the two `yarn.lock` of `bootzooka`.
+- **Not in these projects:** `Manifest.toml`, `Pipfile.lock`, `conan.lock`, `gems.locked`, `gradle.lockfile`,
+  `npm-shrinkwrap.json` of npm 6, `paket.lock`, `rebar.lock`, `renv.lock` and `pylock.<name>.toml`. Only the sample of the
+  [reader test](../../mercury/src/lockfiles.test.ts) proves these readers.
+
+The table says how much the readers find. It does not prove that each release is the right one: the samples of the test
+do that, one for each file name.
+
+## Catalogue coverage
+
 For D03.2b, see the [four Kiri observations and attribution decisions](ownership.md) and the
 [comparison by site](module-comparison.json). The additional 12 controls have a separate denominator.
 For D03.2c, see the [image registries in the services list](registries.md).
@@ -122,8 +242,8 @@ facets. Confirm the command before changing the rule. Docker Hub and GHCR can co
 
 1. **Clojure and file admission.** [Three archived real cases](../tool-coverage/results/clojure-stack.json)
    report a missing Clojure ID. They are outside the 238 and are not added to Biff's count. The
-   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, absent from the
-   [format list](../../daodan/formats/data/file-formats.json). Biff has `dev/tasks.clj` and
+   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, which step 1 did not collect at the
+   audited revision. It does [since 30 December 2026](../../daodan/formats/data/file-criteria.json). Biff has `dev/tasks.clj` and
    [`deps.edn`](https://clojure.org/reference/deps_edn). A generic EDN file is the negative. Check
    step 1 before changing step 3. Scala, Lua, Ada, CoffeeScript, GLSL, Haskell and Perl have comparable
    static gaps. The Clojure and sbt models at step 4 can still run.
@@ -223,8 +343,9 @@ reviewed sources. The remaining 4,063 unresolved labels occur in one to four pro
 singletons. Their names alone cannot establish the publisher. Package lookups, project roles and
 unreviewed aliases are leads only. No present-day precision or recall is claimed.
 
-Before any rule change, freeze positive and negative sites on independent pins and record the expected
-ID, path, line, strength, module and downstream reader. Require reproduction on multiple projects and
-preservation of the nearby negatives. Compare actual `stack.json` at step 3 separately from step 4
+This audit required reproduction on multiple projects. For a new investigation, freeze positive and
+negative sites and record the expected ID, path, line, strength, module and downstream reader. A single
+project can expose a general mechanism. Compare actual `stack.json` at step 3 separately from step 4
 assignments. Follow the [stack-catalog profile](../../.claude/agents/stack-catalog.md) for a future change,
-including the dependency and credential reviews. Real-tool evidence requires a separate authorized Modal run.
+including the dependency and credential reviews. Fresh evidence from real tools requires an explicit owner
+request and a [GitHub Actions run](../../docs/development.md#real-proofs).

@@ -65,11 +65,13 @@ from daodan.core import app_view  # noqa: E402
 from daodan.core import commands  # noqa: E402
 from daodan.core import commit_changes  # noqa: E402
 from daodan.core import confinement  # noqa: E402
+from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
+from daodan.core import machine  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
@@ -91,7 +93,8 @@ LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # w
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
 STALE_MAP = "the recorded map still has stale or incomplete records"  # `viewer/app/notices.ts` words this one
-FINAL = ("fresh", "partial", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
+FINAL = ("fresh", "partial", "unavailable", "failed", "off", "stopped")  # the pass's states that change no more by themselves
+STOPPED = "the person turned the Linux machine off"  # the cause of the step it ends: `viewer/app/plan.ts` words it
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
 APP_API_KEY_ENV = "DAODAN_APP_API_KEY"  # child-process memory variable carrying the App's configured remote key
@@ -186,6 +189,7 @@ class App:
         self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
+        self.machine = machine.Machine()  # Daodan's Linux machine, for its page
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._wake, self._version = threading.Condition(), 0  # wakes SSE listeners on state changes or shutdown
         self._catalog_rev = self._commands_rev = 0
@@ -450,7 +454,10 @@ class App:
                                 manifest_path = resolve_run_snapshot(
                                     run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
                                 )
-                                graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
+                                cards = graph_consolidation.consolidate_cards(manifest_path, engine=built_engine,
+                                                                             cancelled=self._stop.is_set)
+                                for gap in cards.get("gaps") or ():
+                                    print(f"daodan: consolidate_cards: {gap['detail']}", file=sys.stderr)
                             except Exception as error:  # noqa: BLE001 - cards never block recording the project file
                                 print(f"daodan: consolidate_cards skipped: {type(error).__name__}: {error}",
                                       file=sys.stderr)
@@ -762,6 +769,55 @@ class App:
         self._start(service.index(run_id, run_commands="chosen" if enabled else "none", again=True)["engine"])
         return self.state({})
 
+    def machine_state(self, query: dict) -> dict:
+        """Daodan's Linux machine as it is now (`machine.Machine.read`), read when its page asks: never with the state,
+        which the stream reads all the time. `analysis`: whether it is the selected run's analysis that holds it."""
+        return {**self.machine.read(), "analysis": self._analysing()}
+
+    def machine_log(self, query: dict) -> dict:
+        return self.machine.log(str(query.get("name") or ""))
+
+    def machine_start(self, body: dict) -> dict:
+        try:
+            self.machine.start()
+        except container.Gap as gap:
+            raise ValueError(f"{gap.cause}: {gap.remedy}") from gap
+        return self.machine_state({})
+
+    def machine_stop(self, body: dict) -> dict:
+        """Turn the machine off, and first the selected run's analysis with it: its run stays the selected one, so
+        «Rianalizza» starts it again (`MapService.stop` would close the run). An analysis that does not end keeps nothing
+        on: the machine goes off all the same, and then the person reads why."""
+        left = None
+        if self._analysing():
+            ended = engine_pass.stop_pass(self._manifest(self.service, self.context), STOPPED)
+            left = ended["reason"] if ended["state"] == "running" else None
+            self._notify()
+        try:
+            self.machine.stop()
+        except container.Gap as gap:
+            raise ValueError(f"{gap.cause}: {gap.remedy}") from gap
+        if left:
+            raise ValueError(left)
+        return self.machine_state({})
+
+    @staticmethod
+    def _manifest(service: MapService, context: dict) -> Path:
+        run = service.root / "runs" / context["run_id"]
+        return resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+
+    def _analysing(self) -> bool:
+        """Whether the analysis of the selected run is running."""
+        with self._lock:
+            service, context = self.service, self.context
+        if service is None or context is None or not context.get("path"):
+            return False
+        try:
+            last = engine_pass.pass_state(self._manifest(service, context))
+        except (ValueError, OSError):
+            return False
+        return last is not None and last["state"] == "running"
+
     def foresee(self, body: dict) -> dict:
         """What each start lacks with the choices in view and not sent (`plan.foresee`): `choices` as `run` takes them,
         `typed` the names of the values written and not sent. Nothing is kept and nothing runs."""
@@ -891,6 +947,8 @@ class App:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0 or should_stop() or self._stop.is_set():
                     return
+                if found and found["run_events"]["pipeline"].get("has_more"):
+                    continue  # a page of the journal a turn: the rest is there already
                 with self._wake:
                     if self._version == version and not self._stop.is_set():
                         self._wake.wait(min(TURN, remaining))
@@ -1050,6 +1108,13 @@ class App:
         except Exception as error:  # noqa: BLE001 - the page reads why the graph was not recorded
             with self._lock:
                 self.recorded = {"state": "failed", "rev": None, "cause": _cause(error)}
+
+    def _keep(self, context: dict, result: dict) -> dict:
+        """Record the graph with what the person asked the engine for, before `result` says it ended: the page reads the
+        graph again at a new revision. While a pass is followed, its end records it."""
+        if result["state"] in ("done", "incomplete") and self.context is context and self._following is None:
+            self._record(context)
+        return result
 
     def _opened(self, path: Path, write: bool = False):
         """The project file at `path` (`project_file.open_project`), closed when the block ends."""
@@ -1876,7 +1941,7 @@ class App:
         the service answers and writes the rules through the flows tool; at its end the service says what they link.
         Rules recorded before are the service's already: no engine is asked again."""
         service, run = self._active()
-        refused = []
+        context, refused = self.context, []
         unfinished = self.linked["cause"] if self.linked["state"] == "done" else None
 
         def start():
@@ -1893,7 +1958,7 @@ class App:
             task = {"prompt": LINKS.format(run=run, rounds=ROUNDS, format=needs["format"],
                                            technologies=json.dumps(technologies, ensure_ascii=False),
                                            shapes=json.dumps(needs.get("shapes", {}), ensure_ascii=False))}
-            return task, _refusals(refused), ended
+            return task, _refusals(refused), lambda outcome: self._keep(context, ended(outcome))
 
         def ended(outcome):
             why = _why(outcome, refused, "rules")
@@ -1910,7 +1975,7 @@ class App:
         the link rules first when the run has none; at its end the service says the recorded map's nodes and flows
         and what its coverage leaves out. Reuse fresh maps and revisit stale or incomplete records once per call."""
         service, run = self._active()
-        refused = []
+        context, refused = self.context, []
         running = {"state": "running", "cause": None}
 
         from daodan.core.flow_questions import Review
@@ -1933,11 +1998,14 @@ class App:
                 with self._lock:
                     running["discovery"] = review.counts
             if prompt:
-                return {"prompt": prompt}, _refusals(refused), finish
+                return {"prompt": prompt}, _refusals(refused), kept
             if (not needs_review and not needs_structure(recorded)
                     and (review.counts.get("count") or recorded.get("status") == "ok")):
                 return finish({"state": "done", "cause": None}, recorded)
-            return {"prompt": structural_prompt(recorded)}, _refusals(refused), finish
+            return {"prompt": structural_prompt(recorded)}, _refusals(refused), kept
+
+        def kept(outcome):
+            return self._keep(context, finish(outcome))
 
         def structural_prompt(recorded):
             needs_review = recorded.get("needs_review")
@@ -2109,11 +2177,13 @@ class App:
                   "/api/app/project/object": self.project_object, "/api/app/project/records": self.project_records,
                   "/api/app/project/network": self.project_network,
                   "/api/app/engine/harnesses": self.engine_harnesses,
-                  "/api/app/dialogue": self.dialogue}
+                  "/api/app/dialogue": self.dialogue,
+                  "/api/app/machine": self.machine_state, "/api/app/machine/log": self.machine_log}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
                    "/api/app/dialogue": self.dialogue_reply, "/api/app/vault": self.open_vault,
                    "/api/app/run": self.run, "/api/app/foresee": self.foresee,
+                   "/api/app/machine/start": self.machine_start, "/api/app/machine/stop": self.machine_stop,
                    "/api/app/start-file/remove": lambda body: self.start_file(None, body),
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
@@ -2134,6 +2204,7 @@ class App:
         self._stop.set()
         self._notify()
         self.marks.close()
+        self.machine.close()
 
 
 def _held_input() -> int:

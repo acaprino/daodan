@@ -15,8 +15,10 @@ dalle attività di quella wave.
 ## Che cosa giudichi
 
 1. **Il criterio, parte per parte.** Per ogni parte: la prova che la soddisfa (file, test, corsa) oppure che cosa
-   manca. Una parte che chiede una corsa a pagamento resta `da-corsa` finché `corsa` non porta un esito verde:
-   scrivi un solo comando che prova tutte le parti di quel tipo, come in `docs/development.md`, «Modal».
+   manca. Una parte che chiede una prova vera resta `da-corsa` finché `corsa` non porta un esito verde:
+   scrivi un solo comando che prova tutte le parti di quel tipo, come in `docs/development.md`, «Real proofs». Se la
+   prova esiste solo come script Modal (`docs/backlog.md`, sezione 8), la parte `manca` e fra le `domande` va se
+   convertire lo script.
 2. **Le attività.** Ogni attività della wave è `fatta` oppure `parcheggiata` con la causa, contando le `chiusure`
    ricevute. Elenca quelle che non lo sono.
 3. **I rilievi parcheggiati.** Per quelli nati in questa wave: la stessa causa è ricomparsa in un altro progetto?

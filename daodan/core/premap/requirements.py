@@ -4,9 +4,9 @@ A requirements file is a `.txt` or `.in` whose name holds `requirements`, or one
 (it belongs to the folder above). A folder whose only Python manifest is a requirements file is a
 `python-project` unit, without a name, its manifest `requirements.in`, else `requirements.txt`, else the first
 by name; a requirements file beside a `pyproject.toml` or below a Python unit adds to that unit and makes no
-other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (a `.in` is read
-from disk, as the snapshot does not hold it; one not read, or a URL, is a `manifest_partial` gap), `-c` constraints to
-none; `-e` and bare local paths
+other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (a `.in` of any
+name is read from disk, as the snapshot holds only one named as above; one not read, or a URL, is a `manifest_partial`
+gap), `-c` constraints to none; `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
@@ -37,6 +37,7 @@ from daodan.core.paths import inside
 
 NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
+PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
 
@@ -229,8 +230,9 @@ def _parse(text: str) -> dict:
 
 
 def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
-    """A `.in` file's text, read from disk in a folder the snapshot holds (the snapshot does not inventory `.in`);
-    None when there is no such file, or when it is a link or cannot be read, which is a gap of its own."""
+    """A `.in` file's text, read from disk in a folder the snapshot holds (the snapshot does not hold every
+    `.in` an include or a header names); None when there is no such file, or when it is a link or cannot be read,
+    which is a gap of its own."""
     from daodan.core import confinement
     try:
         text = disk_text(context, rel)

@@ -30,9 +30,11 @@ from daodan.core.engine_tools import free_memory, node_environment
 from daodan.core.edge_store import default_edge_store, read_edge_store
 from daodan.core.parser_identity import BACKENDS
 from daodan.core.tree_scope import program
+from daodan.formats import register
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PACKAGE_ROOT = SCRIPT_DIR.parents[1]
+PROJECT_FILES = {None: register.BUILD_FILES}  # what a run's cache key names (`_inputs`)
 
 
 # What a stage's diagnostics say when it ran out of memory, in lower case.
@@ -44,7 +46,7 @@ INCOMPLETE_GAP_KINDS = frozenset({
     "build_not_indexed", "memory_limit_reached", "toolchain_unavailable", "generation_failed",
     "config_not_generated", "build_script_failed", "proc_macro_not_built", "build_scripts_not_run",
     "proc_macros_not_expanded", "workspace_failure", "build_failed", "analysis_failed",
-    "implementations_both_ways", "manifest_unread", "manifest_unreadable",
+    "implementations_both_ways", "manifest_unread", "manifest_unreadable", "scip_records_withheld",
 })
 
 # What to do for a stage that did not start, or ended, for want of memory.
@@ -310,8 +312,10 @@ def indexed_dependencies(manifest: Path) -> tuple[dict | None, list[dict], bool]
         references = [{**row, "source": usable[row["language"]]["engine"]}
                       for row in external if row["language"] in usable]
         entry = usable.get("python", {})
-        packages = entry.get("indexer", {}).get("installed_packages")
-        environment = {"source": entry["engine"], "packages": packages} if packages else None
+        indexer = entry.get("indexer", {})
+        packages, targets = indexer.get("installed_packages"), indexer.get("uv_targets")
+        environment = ({"source": entry["engine"], "packages": packages or {},
+                        **({"uv_targets": targets} if targets else {})} if packages or targets else None)
         return environment, references, missing
     except (OSError, ValueError, KeyError, TypeError):
         return None, [], True
@@ -734,6 +738,18 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
         return _index_stage(spec, manifest, project_root, out)
 
 
+def _phases_said(spec: EngineSpec, manifest: Path):
+    """While an analyzer works in its container, each phase it opens is a `progress` event of the step (`Bus.within`),
+    and so is how far its tool is, where the tool says it. How much it downloads and works is the container's own
+    figures, the same for every tool (`machine.Machine.read`). The stage is a process of its own, so it writes
+    the run's journal itself. Only Daodan's own markers are read (`module_runtime.Progress`), never the output."""
+    from daodan.core import container
+    from daodan.core.dynamic import module_runtime
+    from daodan.core.pipeline import events
+    bus = events.Bus(Path(manifest).with_name(events.JOURNAL))
+    return container.phase_reporting(module_runtime.Progress([], bus.within(STEP, spec.name)))
+
+
 def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path | None) -> dict:
     from daodan.core import code_graph
     from daodan.core import premap
@@ -777,7 +793,8 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
             directory = tempfile.TemporaryDirectory(prefix=f"daodan-{spec.name}-", ignore_cleanup_errors=True)
             work = Path(stack.enter_context(directory))
             try:
-                result = strategy.index(Path(project_root), work, **options)
+                with _phases_said(spec, manifest):
+                    result = strategy.index(Path(project_root), work, **options)
             except (ValueError, OSError) as error:  # an adapter may decode its index before the graph reads it
                 return {"available": False, "engine": spec.name, "reason": str(error)}
         if not isinstance(result, dict) or not isinstance(result.get("indexer", {}), dict):
@@ -1012,6 +1029,9 @@ def _not_indexed(result: dict, roots) -> list[dict]:
     says is not said twice. `code_graph.module_runs` runs first at the checkout's root whatever it holds: where no
     manifest is there (`roots`), that run's failure is no loss."""
     said, gaps = result.get("reason") or "", []
+    withheld = [gap["detail"] for gap in result.get("gaps") or ()
+                if gap.get("kind") == "output_withheld" and gap.get("detail")
+                and (not gap.get("path") or gap["path"].endswith(".scip"))]
     named = [*(result.get("builds") or ()), *(result.get("units") or ())]
     for item in named:
         cause = item.get("reason") or item.get("cause") or "no index"
@@ -1020,6 +1040,12 @@ def _not_indexed(result: dict, roots) -> list[dict]:
                          "detail": f"{item['root'] or '.'}: {item['state']}: {cause}"})
     for run in () if named else result.get("runs") or ():
         if "index" not in run or run["index"] or (not run.get("prefix") and roots and "" not in roots):
+            continue
+        if run.get("returncode") == 0 and withheld:
+            if any(detail in said for detail in withheld):
+                continue
+            gaps.append({"kind": "build_not_indexed", "path": run.get("prefix") or "", "state": "failed",
+                         "detail": f"{run.get('prefix') or '.'}: output withheld: {withheld[0][:300]}"})
             continue
         tail = (run.get("stderr_tail") or run.get("stdout_tail") or "").strip().splitlines()
         if tail and tail[-1] in said:

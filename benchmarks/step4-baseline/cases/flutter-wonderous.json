@@ -1,0 +1,595 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "flutter-wonderous",
+  "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "726c39625210fdb52d82842e4984aa5446a7d38039b4618bf6d0f414cd50130b",
+   "premap": "f99d1127a72740c2de0aae790a1878b622608dd30d4911a4ed8450e40e0868ef",
+   "stack": "c8ecd40bd33359fd89b458140528197a3da2d91d604c5fd413086b365e137bdb",
+   "technologies": "4ddc1e40af46dfcc650971d136c6dd40ca80bcd68da8d9544560a518590f71bf"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 3,
+    "model_partial": 2,
+    "model_unit_missing": 1,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 6,
+    "model_failed": 3,
+    "model_partial": 2,
+    "model_unit_missing": 1,
+    "no_analyzer": 4,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 83.74,
+    "state": "ran"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 55.135,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.254,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.292,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 82.606,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/gskinnerTeam/flutter-wonderous-app",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 222.8,
+   "snapshot": 4.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pub"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "android",
+    "flutter",
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "wonders",
+   "kind": "dart-package",
+   "languages": [
+    "c",
+    "cpp",
+    "html",
+    "kotlin",
+    "python"
+   ],
+   "manifest": "pubspec.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 21,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "wonders",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "wonders",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "flutter",
+      "name": "subosito/flutter-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flutter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "wlixcc/SFTP-Deploy-Action"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.flutter.flutter-gradle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.flutter.flutter-gradle-plugin:dev.flutter.flutter-gradle-plugin.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.flutter.flutter-plugin-loader"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "collection"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "dependency_validator"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "desktop_window"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "drop_cap_text"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "equatable"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "extra_alignments"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flextras"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_animate"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_circular_text"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_displaymode"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_lints"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_localizations"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_native_splash"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_staggered_grid_view"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "flutter_svg"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "gap"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "get_it"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "get_it_mixin"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "go_router"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "google_maps_flutter"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "home_widget"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "http"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "icons_launcher"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "image"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "image_fade"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "internet_connection_checker"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "intl"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "package_info_plus"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "particle_field"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "path_provider"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "pointer_interceptor"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "provider"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "rnd"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "shared_preferences"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "sized_context"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "smooth_page_indicator"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "unsplash_client"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "url_launcher"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "webview_flutter"
+     },
+     {
+      "ecosystem": "pub",
+      "name": "youtube_player_iframe"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 3
+     },
+     "cocoapods": {
+      "file/declared": 2
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "dart": {
+      "extension/declared": 41,
+      "file/declared": 1
+     },
+     "flutter": {
+      "package/declared": 2,
+      "source/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "gradle": {
+      "file/declared": 2
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     },
+     "objectivec": {
+      "source/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "swift": {
+      "extension/declared": 4
+     },
+     "swiftui": {
+      "source/declared": 5
+     },
+     "uikit": {
+      "source/declared": 1
+     },
+     "xcode": {
+      "file/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 5
+  },
+  "technologies": [
+   "android",
+   "c",
+   "cmake",
+   "cocoapods",
+   "cplusplus",
+   "dart",
+   "flutter",
+   "github.actions",
+   "gradle",
+   "ios",
+   "kotlin",
+   "objectivec",
+   "python",
+   "swift",
+   "swiftui",
+   "uikit",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "android"
+   ]
+  }
+ }
+}

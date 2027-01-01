@@ -1,0 +1,2150 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "locust",
+  "commit": "e390185d51d815bc2443967c329b96cd78b60b14",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "7e565d0da85674ce50e6f43ff61519a538b831f18c8b92bdbed215763c5c8f51",
+   "premap": "d5867e561c6b6401d13267bc26d1e191c1ddaa21d14409abefafc4eb51f69399",
+   "stack": "0a38929d24a7b5f13e4d2a3a363a3cb363d7dfacbb125cf68be8cff0a1289cba",
+   "technologies": "0183e57b0c11da169e0b0675f5e274bac539e688ec4de2bd271d3ebdbdf50115"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 12,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "model_partial": 12,
+    "no_analyzer": 5,
+    "toolchain_unavailable": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 173.237,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 5.308,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 5.305,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.013,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 36.265,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3+yarn": {
+    "seconds": 19.645,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.108,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.017,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 82.078,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.019,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 105.588,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 8.237,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 14.627,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/locustio/locust",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 451.2,
+   "snapshot": 14.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "aws",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "examples/terraform/aws/data_subnet.tf",
+   "provenance": "build",
+   "root": "examples/terraform/aws",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "aws",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 50,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [
+    "flask",
+    "sphinx"
+   ],
+   "has_tool_start": true,
+   "id": "locust",
+   "kind": "npm-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 156,
+   "surfaces": [],
+   "unit": "locust@.@npm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 50,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "flask",
+    "sphinx"
+   ],
+   "has_tool_start": true,
+   "id": "locust@.",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 156,
+   "surfaces": [],
+   "unit": "locust@.@python",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 14,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "locust-ui",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "locust/webui/package.json",
+   "provenance": "build",
+   "root": "locust/webui",
+   "source_files": 154,
+   "surfaces": [],
+   "unit": "locust-ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "master",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "examples/docker-compose/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "master",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "worker",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "examples/docker-compose/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "worker",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "aws",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "locust",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "borales/actions-yarn"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "hatch-vcs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.build",
+      "id": "hatch",
+      "name": "hatch"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.build",
+      "name": "hatch-vcs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dns",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "mongodb",
+      "name": "pymongo"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "Sphinx-Substitution-Extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "alabaster"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "babel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "docutils"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "imagesize"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "readthedocs-sphinx-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "snowballstemmer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-markdown-builder"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-prompt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-rtd-theme"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-applehelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-devhelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-googleanalytics"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-htmlhelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-jsmath"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-qthelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-serializinghtml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "name": "types-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "name": "typos"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.milvus",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.mqtt",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.pymongo",
+      "id": "mongodb",
+      "name": "pymongo"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.qdrant",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.release",
+      "name": "twine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pyquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "retry"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "socketio",
+      "name": "python-socketio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Flask-Cors"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Flask-Login"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "configargparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "gevent"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "geventhttpclient"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "msgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "psutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-engineio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pywin32"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyzmq"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "typing_extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dns",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.milvus",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mqtt",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qdrant",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "pyquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "retry"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "retry"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "hatch": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "milvusdb": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 9,
+      "package/declared": 2
+     },
+     "qdrant": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "socketio": {
+      "package/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "locust-ui",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialui",
+      "name": "@mui/material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "muiicons",
+      "name": "@mui/icons-material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@reduxjs/toolkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vitejs/plugin-react-swc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "echarts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-error-boundary"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "terser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vite-plugin-checker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vite-plugin-dts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vite-plugin-singlefile"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vite-tsconfig-paths"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-unused-imports"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vitest-webgl-canvas-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "materialui",
+      "name": "@mui/material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "muiicons",
+      "name": "@mui/icons-material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@emotion/styled"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 35
+     },
+     "materialui": {
+      "package/declared": 1
+     },
+     "muiicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 46,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "locust@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "borales/actions-yarn"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "hatch-vcs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.build",
+      "id": "hatch",
+      "name": "hatch"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.build",
+      "name": "hatch-vcs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dns",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "mongodb",
+      "name": "pymongo"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "Sphinx-Substitution-Extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "alabaster"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "babel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "docutils"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "imagesize"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "readthedocs-sphinx-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "snowballstemmer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-markdown-builder"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-prompt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-rtd-theme"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-applehelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-devhelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-googleanalytics"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-htmlhelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-jsmath"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-qthelp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-serializinghtml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "name": "types-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.lint",
+      "name": "typos"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.milvus",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.mqtt",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.otel",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.pymongo",
+      "id": "mongodb",
+      "name": "pymongo"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.qdrant",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.release",
+      "name": "twine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pyquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "retry"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "socketio",
+      "name": "python-socketio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Flask-Cors"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Flask-Login"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "configargparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "gevent"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "geventhttpclient"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "msgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "psutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-engineio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pywin32"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyzmq"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "typing_extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dns",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.milvus",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mqtt",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.otel",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qdrant",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "pyquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.hatch.envs.hatch-test.dependencies",
+      "name": "retry"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "milvusdb",
+      "name": "pymilvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "retry"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "hatch": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "milvusdb": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 9,
+      "package/declared": 2
+     },
+     "qdrant": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "socketio": {
+      "package/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "master",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "worker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 34,
+   "omission": 2,
+   "scope": 13
+  },
+  "technologies": [
+   "dependabot",
+   "docker",
+   "eslint",
+   "flask",
+   "github.actions",
+   "hatch",
+   "hatchling",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "make",
+   "materialui",
+   "milvusdb",
+   "mongodb",
+   "muiicons",
+   "mypy",
+   "nodejs",
+   "npm-run-all",
+   "postgresql",
+   "pre-commit",
+   "prettier",
+   "pypi",
+   "pytest",
+   "python",
+   "qdrant",
+   "react",
+   "react-dom",
+   "requests",
+   "rollup",
+   "ruff",
+   "socketio",
+   "sphinx",
+   "testinglibrary",
+   "typescript",
+   "uv",
+   "vite",
+   "vitest",
+   "yarn"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8d3792d15aca045c134ba8ed36cd484a853e7217346a48daa9713b3c9a08d3e5",
+    "declared_in": "locust/webui/package.json#scripts.dev",
+    "image": false,
+    "line": 18,
+    "mode": "dev",
+    "program": "yarn",
+    "root": "locust/webui",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f56ac27d8778279b9bade089ee5e2b929c5bc67fbe5ec5a47a2fbb4cda126b29",
+    "declared_in": "pyproject.toml#project.scripts.locust",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "locust",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/tests.yml#jobs.test_docker_image.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

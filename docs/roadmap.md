@@ -1,48 +1,99 @@
 # Roadmap di Daodan
 
-[← Indice](README.md#find-a-topic) · [Tecnologie supportate](technology-support.md) · [Interfacce e dispositivi](technology-support.md#interfaces-and-devices) · [Lavoro aperto](technology-support.md#open-work)
+[← Indice](README.md#find-a-topic) · [Stato dei filoni](#stato-generale-dei-filoni) · [Tecnologie supportate](technology-support.md) · [Backlog](backlog.md)
 
-**Quali dipendenze Daodan riconosce, esegue e verifica?** La [matrice di copertura](plans/copertura-dipendenze.md)
-elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano.
+**Priorità del 28 dicembre 2026 · Migliorare le quattro richieste IA del passo 4.**
+Abbiamo misurato come il modello riconosce le interfacce e quali moduli si possono avviare.
+Restano da completare il confronto sulle tecnologie di ogni modulo (`stack_review`) e quello
+sui servizi a cui si collega (`hosts`). Le [prove del passo 4](#come-misurare-il-passo-4)
+distinguono ciò che trovano gli strumenti da ciò che aggiunge il modello.
 
-**Che cosa manca al prodotto minimo, e in che ordine?** Il [piano attivo](plans/prodotto-minimo/README.md)
-segue 114 attività: le 63 del prodotto minimo (62 completate, inclusa la [corsa di misura della candidata D28.6](../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026) e il [rilancio mirato `DR-D28` del 25 dicembre](../benchmarks/minimum-product/README.md#dr-d28-targeted-recheck-at-b01b7dc80-25-december-2026) che ha chiuso tutti i rilievi `R-0017`–`R-0023`; **D28.5 porta la versione a `0.1.0` su `develop` per la pre-release e la PR verso `main`**) e le 51 successive, di cui una parcheggiata. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
-riporta le prove raccolte, le dipendenze e le decisioni.
-Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il commit del 21 dicembre e si ripete sulla release del prodotto minimo con il driver automatico della finestra Windows ripristinato in `release.yml` (DR-D30).
-I cancelli di W0, W1, W2, W3 ([D07.9](../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)) e W4 sono tutti **passati** al giro 121 (`b01b7dc80`): `5/5` progetti del pilota completati senza timeout (`3/15` suite passate e `1/6` avvio verificato `ready`, `lldap` `170/5` Callgrind, `paperless-ngx` `3.996` pytest su Python `3.14.6`), `45/45` mappe dei moduli (`319/329` unità, `588/786` legami), `9/10` chiamate dirette, `8/20` osservate, `13/20` unione W4 con `0/20` false certezze, e `2/2` flussi web guidati con controlli negativi.
-La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, le sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue) DR-D24–DR-D30 (tutte decise il 24 dicembre) e la corsa unica di candidatura [D28.6](plans/prodotto-minimo/piano.md#59a--d286--misurare-la-candidata-al-rilascio).
+**Rinviati insieme** i [moduli semantici](../benchmarks/semantic-modules/README.md)
+e le nuove prove sulla [sintesi IA del passo 8](../benchmarks/map-synthesis/README.md).
+Li riprenderemo dopo aver consolidato i passi 1–8. Il [passo 8 attuale](architecture/steps/08-assemble-graph.md)
+continua ad assemblare il grafo e, nelle analisi complete con un profilo IA, a produrre la mappa e le schede.
 
-Per gli altri filoni lo stato si legge nella tabella qui sotto: ogni riga rimanda alla specifica, al piano e
-alla decisione del filone, che non ripetono lo stato. Ciò che è differito o ritirato sta nel
-[backlog](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.
+## IA nei nove passi
 
-Codice, build, test e interfacce del progetto analizzato girano esclusivamente nel
-[container di Daodan](overview/safety-model.md#in-the-container). Le superfici che Daodan non esegue ancora
-(Android, Windows nativo) sono descritte nel [backlog](backlog.md#4-superfici-differite-ex-ondata-11).
+**Esempio.** Cedar dichiara una libreria che può servire sia al negozio sia ai test. L’indice mostra quale
+file la usa. Per capire se il negozio contatta un servizio esterno servono anche la chiamata e la
+configurazione che ne determina la destinazione.
+
+I [passi 1–3, 5 e 9](adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+usano solo strumenti. Senza profilo IA Daodan prosegue con gli strumenti anche negli altri passi.
+Il [catalogo delle chiamate](architecture/services/ai-touchpoints.md#inventory) descrive i dati
+inviati e il [protocollo](architecture/services/ai-task-protocol.md) specifica i controlli sulle risposte.
+
+| Passo | Cosa fa il modello oggi | Cosa resta da verificare |
+| --- | --- | --- |
+| [4 · Moduli e interfacce](architecture/steps/04-find-modules.md) | Riconosce interfacce, classifica i moduli e indica quale modulo avvia ogni servizio Compose. `stack_review` e `hosts` si chiedono a parte. | [Confronti sulle quattro richieste](#come-misurare-il-passo-4). Per [Compose](../benchmarks/service-modules/README.md) resta la prova sui dati del container. |
+| [6 · Punti di ingresso](architecture/steps/06-find-entry-points.md) | Classifica gli ingressi ambigui e propone regole che Daodan controlla. | Contare gli ingressi corretti aggiunti e i falsi positivi. |
+| [7 · Avvio e osservazione](architecture/steps/07-run-and-observe.md) | Propone comandi e correzioni. La persona sceglie quali eseguire in Kiri. | Nei [confronti del pilota](../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026) nessun obiettivo guadagnato o perso. La [scelta del prossimo gesto](#esplorazione-dinamica) si prova a parte. |
+| [8 · Grafo e schede](architecture/steps/08-assemble-graph.md) | Propone regole di collegamento, ricostruisce flussi e scrive schede con riferimenti al codice. | La [prima misura](../benchmarks/map-synthesis/README.md#result) distingue schede, mappa e collegamenti. Resta la [valutazione su riferimenti indipendenti](../benchmarks/blind-discovery/README.md#decision-rule). |
+
+### Come misurare il passo 4
+
+**Esempio.** Cedar contiene un negozio web, un pannello di amministrazione e un’API. Se il modello
+riconosce solo il negozio, il [piano conserva il pannello](adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md).
+Riconoscere il pannello e riuscire ad aprirlo sono due risultati distinti. Il secondo si verifica al passo 7.
+
+La [decisione sulle quattro integrazioni](adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+le mantiene tutte. Per ciascuna si confrontano dati e formulazioni a parità di progetto e revisione.
+Rispetto ai [soli strumenti](../benchmarks/step4-baseline/README.md) contiamo risultati recuperati e persi,
+falsi positivi, risposte mancanti, stabilità tra ripetizioni, tempi e token. Registriamo il costo quando è disponibile.
+
+| Richiesta | Stato e prossima prova |
+| --- | --- |
+| **Tecnologie per modulo** · `stack_review` | [Janura, 28 dicembre 2026](../benchmarks/step4-value/README.md#janura-bd-results) · 8 coppie complete su 9. A parità di domande, con il sorgente si passa da 84 a 86 ruoli corretti su 144. La regola senza IA arriva a 117. La variante con il sorgente introduce 6 contestazioni errate e resta fuori. La prossima prova cambia solo il testo della domanda. |
+| **Destinazioni delle chiamate** · `hosts` | Con le configurazioni scelte a mano, Janura ha riconosciuto destinazione e uso in [7 casi su 7 per tre volte](../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add) il 27 dicembre 2026. Resta da verificare se il grafo trova da solo la configurazione giusta per ciascun chiamante e distingue le [rotte interne](plans/indirizzi-e-connessioni.md). |
+| **Interfacce** · `daodan.ui` | [Misurata sui dati del container](../benchmarks/step4-value/README.md#in-the-container) il 27 dicembre 2026. Su 40 interfacce gli strumenti ne trovano 8, con Janura diventano 34, 33 e 35. In due prove il modello scambia 35 esempi di una libreria per interfacce. |
+| **Ruolo e avviabilità** · `runnable` | Nella stessa misura il modello classifica bene l’87–89% dei 226 moduli e conserva nel piano 49 dei 51 avviabili in tutte e tre le prove. La richiesta sul tipo resta invariata. |
+
+## Esplorazione dinamica
+
+**Esempio.** Un pannello si apre solo dopo la scelta del negozio. Per attribuire un guadagno alla guida IA
+occorre osservare il passaggio alla schermata successiva e il codice che il percorso scritto non aveva raggiunto.
+
+Nell’analisi ordinaria il passo 7 segue uno script. Nel [confronto su tre app](../benchmarks/ui-vision/generalization.md)
+il pianificatore non ha interpellato il modello. In una [prova visiva separata](../benchmarks/ui-vision/window-sequence.md)
+due clic hanno raggiunto una nuova funzione Python. Manca il confronto alla pari.
+
+1. **D22.2** confronta script, pianificatore locale e guida IA. Servono funzioni aggiuntive verificate su almeno due app
+   senza perdite di copertura o sicurezza. Le [prove da trasferire su GitHub Actions](backlog.md#8-prove-che-aspettano-la-conversione-da-modal) restano in attesa.
+2. **D22.3** decide per piattaforma quale guida adottare, in base ai [risultati di W7](plans/prodotto-minimo/piano.md#w7--funzioni-con-il-modello).
+3. **D22.4** integra nel passo 7 la sola guida approvata, inizialmente disattivata ([W9](plans/prodotto-minimo/piano.md#w9--esploratori-ui-completi-e-intake-degli-strumenti)).
 
 ## Stato generale dei filoni
 
-| Filone | Stato | Riferimento |
-| --- | --- | --- |
-| Inventario, gestori, strumenti di build, osservatori e avvisi di sicurezza | Copertura diversa per fase. Il passo 9 confronta npm, PyPI e crates.io e mostra anche i componenti esclusi dal confronto. Estensione analizzata e pianificata in nove fasi; ogni tecnologia nuova valuta la sua copertura di sicurezza come criterio di completamento ([regola](../AGENTS.md)) | [Stato, lacune e priorità](plans/copertura-dipendenze.md), [analisi del motore SCA](plans/analisi-motore-sca.md) |
-| Mappa statica, moduli e stack per modulo | In uso | [Pipeline in nove passi](specs/pipeline-contract.md) |
-| Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [Passo 5](architecture/steps/05-link-calls.md) · [Passo 7](architecture/steps/07-run-and-observe.md) |
-| Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso. Il passo 8 fornisce al modello i dati della scansione e li aggiorna dopo la verifica delle regole. Resta da misurare l’effetto sui flussi verificati | [Passo 8](architecture/steps/08-assemble-graph.md) · [W7, contesto e prove](plans/prodotto-minimo/piano.md#69--d203--confrontare-la-mappa-generata-con-due-riferimenti-indipendenti) |
-| Revisione dei 238 progetti di riferimento dai sorgenti originali | Revisione statica conclusa sui 238 casi, con controllo incrociato, terzo passaggio e verifiche L1–L4. Le schede documentano le lacune residue | [Esiti per progetto](plans/revisione-corpus.md) |
-| Guida del progetto e decisioni di review | Proposta. Guida navigabile da grafo, flussi e schede, spiegazione Mxplain per singolo finding e cronologia delle scelte | [Specifica](specs/proposed/guida-e-review.md) · [Piano](plans/guida-e-review.md) |
-| Ricetta di avvio: stato di ogni avvio prima dell'esecuzione, confrontato con l'esito | PR 1A, prima misura, PR 1B, stato nell’App, fase 4 (Kubernetes) e file mancanti dall’App fatti. Da confermare la fase 3, Dockerfile e Compose | [Piano](plans/ricetta-avvio.md) · [Specifica](specs/module-preparation-and-start.md#the-start-recipe) |
-| Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [Passo 7](architecture/steps/07-run-and-observe.md) |
-| Esplorazione guidata delle UI nel passo 7 | Sperimentale. Su web e Tk, con un modello simulato, il registratore in Kiri ha collegato tre pressioni alle tre funzioni Python attese. Nell’analisi ordinaria il passo 7 segue uno script. | [Prova in Kiri](../benchmarks/ui-vision/step7.md#results) · [Prove con modelli reali](research/prompt-ui-tools.md#controllo-del-ciclo-mcp) · [Integrazione](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) |
-| Mappa del flusso UI/UX, una lente del grafo globale: schermate osservate come nodi propri, stati come nodi solo se superano la misura di D29.2, azioni come frecce con la loro prova, collegati a codice, servizi e dati | Pianificata in W10, dopo il prodotto minimo. Serve a capire il flusso, non a progettarlo: si guarda soltanto e mostra la foto di ogni schermata. Antidraw e FigCraft sono riferimenti per l'esperienza d'uso. La vista resta nell'App con i componenti di Sigrid | [Modello, D29.1](plans/prodotto-minimo/piano.md#99--d291--definire-il-modello-della-mappa-del-flusso-applicativo) · [Tela e valutazione di Antidraw, D29.3](plans/prodotto-minimo/piano.md#104--d293--aprire-la-mappa-del-flusso-in-una-tela-nellapp) |
-| Riconoscimento di interfacce e comandi di build, test e avvio | Il registro associa le tecnologie ai tipi di interfaccia. Il passo 4 raccoglie i comandi dichiarati. Con un profilo IA configurato il modello pianifica i comandi nel passo 7. W3 verifica la base. Nel pilota il piano del modello non ha recuperato né perso obiettivi in tre coppie di corse; W7 decide se resta nel profilo. | [Catalogo UI](reference/stack-catalog.md#interfaces) · [Passo 4](architecture/steps/04-find-modules.md) · [Piano dell'avvio guidato dal modello](plans/avvio-guidato-dal-modello.md) · [Criterio per W3 e W7](plans/prodotto-minimo/piano.md#scoperta-dei-comandi-e-verifica-degli-esiti) |
-| Esecuzione dinamica delle interfacce `web` e `webview` | In uso con Playwright per Chromium ed Electron e con WebKitGTK per Tauri. | [Superfici attive del passo 7](architecture/steps/07-run-and-observe.md#active-surfaces) |
-| ZAP come proxy passivo in Kiri nella VM Linux | Nessuna superficie offre ancora la scelta di acquisire: Daodan legge le evidenze salvate. Verificati recupero della VM su casi sintetici, copie dei file previsti, query mascherate in errori e log, file del driver malformati, puntatori delle evidenze, conteggio degli scambi per visita e consegna al solo revisore del gestore. Il percorso isolato è collegato nel launcher per ogni app web, immagine o processo: in Kiri su Modal Flask ed Express, con e senza un servizio, arrivano a copertura completa con le funzioni lato server intatte, il canary non trova nulla e quattro guasti indotti non danno mai un'analisi pulita. Restano aperti la scelta nell'App e in MCP, le autorizzazioni dei servizi, i percorsi sensibili e il testo libero nei rapporti e il confronto sul campione di Z0 | [Specifica](specs/proposed/zap-passive-scan.md), [piano di implementazione](plans/zap-passive-scan.md) |
-| Analisi white-hat: attacchi controllati all'app avviata in Kiri | Da fare dopo il prodotto minimo, nella wave W8. Prima di scrivere codice proprio si valutano due strumenti con agenti LLM, Decepticon e ARTEX. La nota propone di provare prima Decepticon. Nessuno dei due è stato provato | [Attività D30.1](plans/prodotto-minimo/piano.md#86--d301--definire-perimetro-e-regole-dingaggio-dellanalisi-white-hat) · [Confronto fra i due](research/review-whitehat-tools.md#confronto) |
-| Accessi e credenziali per ogni adattatore | In uso nell'App: la conversazione chiede le variabili che mancano a un avvio e l'utente e la password di un login web, e una cassaforte con password li conserva. Il login è provato su pagine di prova in un browser vero, non ancora su un progetto in Kiri. Proposti, fuori dal piano attivo: prima la via del progetto (sessione dai test Playwright, ambiente della CI) e le lacune degli altri strati, come `secret_not_given` | [Decisione](adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) · [Specifica](specs/proposed/access-and-credentials.md) |
-| Indirizzi e connessioni: dove il codice si collega a un servizio | Proposto. Prerequisito di Kiri verificato il 15 dicembre: due progetti si autenticano leggendo il file autorizzato. Il prossimo lavoro è la misura I0 | [Decisione](adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) · [Piano](plans/indirizzi-e-connessioni.md) · [Misure](../benchmarks/service-hosts/README.md) |
-| Indagine dei percorsi incerti con un LLM | L'estrattore `flows.investigate` è nel codice e `codebase_map_trace` lo restituisce con `uncertain=true`. Nessun benchmark ha misurato che cosa ne fa un LLM | [Specifica](specs/proposed/uncertain-paths.md) |
-| Revisione dello stack con l'IA nel passo 4 | Nel codice: senza un motore configurato scrive uno stub. Il benchmark non ha stabilito un miglioramento con la regola dichiarata | [Specifica](specs/proposed/stack-review.md) · [Misura](../benchmarks/stack-review/README.md#result) |
-| Review per proprietà | Proposta. Si costruisce solo se le cause del benchmark lo chiedono | [Specifica](specs/proposed/review-by-property.md) · [Misura](../benchmarks/review-recall/README.md) |
-| Stream dal vivo dell'esplorazione nell'App | Proposta del 18 dicembre, da approvare. Nessun codice scritto | [Specifica](specs/proposed/stream-live-esplorazione.md) |
-| Desktop Linux, Android e Windows nativo | Desktop Linux attivo sugli avvii compatibili. La disponibilità dei controlli dipende dal toolkit. Android e Windows restano differiti. | [Lettori desktop](architecture/services/desktop-windows.md#readers) · [Piattaforme future](plans/esplorazione-ui-guidata-dall-ai.md#il-ponte-su-ogni-piattaforma) · [Superfici differite](backlog.md#4-superfici-differite-ex-ondata-11) |
-| Mappa del sistema a fine di ogni analisi, con il giro del modello sui resti | In uso: l'App, a fine passaggio, trova i legami e chiede la mappa al modello (`app._follow`); il plugin manda `system-mapper` a fine analisi | [Dove entra un modello](architecture/services/ai-touchpoints.md) |
+Il [prodotto minimo](plans/prodotto-minimo/README.md) è stato rilasciato con la [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0).
+Le [prove della release](../benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026)
+e il [registro](plans/prodotto-minimo/ciclo/registro.json) conservano esiti, limiti e decisioni per attività.
+
+### Analisi e copertura
+
+| Filone | Stato e riferimento |
+| --- | --- |
+| Moduli, stack e connessioni | [Mappa tecnica in uso](specs/pipeline-contract.md). Per le integrazioni IA vedi [passo 4](#come-misurare-il-passo-4), [tecnologie per modulo](../daodan/core/delegated_tasks/README.md#the-stack_review-task) e [indirizzi e connessioni](plans/indirizzi-e-connessioni.md). |
+| Compatibilità delle versioni | [Registro manuale](upstream-gaps.md#version-support) e prima misura su Next.js 14–16. Restano consultazione nell’App, altre tecnologie e aggiornamenti automatici ([piano](plans/compatibilita-versioni.md)). |
+| Dipendenze e avvisi | Il passo 9 confronta npm, PyPI e crates.io e mostra anche gli esclusi. La [matrice di copertura](plans/copertura-dipendenze.md) distingue le lacune per fase. |
+| Progetti di riferimento | [Revisione statica](plans/revisione-corpus.md) conclusa sui 238 casi presenti il 23 dicembre 2026. Le schede conservano le lacune per progetto. |
+| Percorsi incerti | `codebase_map_trace` con `uncertain=true` offre il sottografo al modello. [Uso da misurare](specs/proposed/uncertain-paths.md). |
+
+### Preparazione e avvio
+
+| Filone | Stato e riferimento |
+| --- | --- |
+| Comandi e ricetta di avvio | Il passo 4 raccoglie le dichiarazioni, il 7 pianifica l’esecuzione. Resta da confermare la fase Dockerfile e Compose della [ricetta](plans/ricetta-avvio.md). Vedi [comandi e CI](plans/strumenti-comandi-e-ci.md). |
+| Accessi e credenziali | L’App chiede le variabili mancanti e le credenziali web. Login provato in browser su pagine di prova. Resta la prova su un progetto in Kiri ([specifica](specs/proposed/access-and-credentials.md)). |
+| Avanzamento | La pagina usa il conteggio più preciso che lo strumento comunica. Restano [lettori e fasi senza conteggio](specs/proposed/avanzamento-degli-strumenti.md). |
+| Interfacce web e desktop | [Web e webview](architecture/steps/07-run-and-observe.md#active-surfaces) in uso. Su Linux si sono aperte [13 finestre su 17](../benchmarks/window-starts/README.md#real-projects-from-the-source-to-the-window). Restano Flutter, i limiti dei [lettori desktop](architecture/services/desktop-windows.md#readers) e le [piattaforme differite](backlog.md#4-superfici-differite-ex-ondata-11). |
+| Osservazione | Proposti il registro dettagliato delle chiamate e [lo stream nell’App](specs/proposed/stream-live-esplorazione.md). Per i gesti vedi [esplorazione dinamica](#esplorazione-dinamica). |
+
+### Mappa e revisione
+
+| Filone | Stato e riferimento |
+| --- | --- |
+| Mappa delle schermate | [Pianificata in W10](plans/prodotto-minimo/piano.md#99--d291--definire-il-modello-della-mappa-del-flusso-applicativo). Mostrerà schermate, azioni osservate e legami con codice, servizi e dati. |
+| Guida e decisioni di review | [Proposte](specs/proposed/guida-e-review.md). La [review per proprietà](specs/proposed/review-by-property.md) dipende dalle cause emerse nel [benchmark](../benchmarks/review-recall/README.md). |
+| Acquisizione passiva con ZAP | Daodan legge le prove salvate. Restano scelta esplicita nell’App e in MCP, autorizzazioni e protezione dei rapporti ([piano](plans/zap-passive-scan.md)). |
+| Analisi white-hat | [Perimetro da decidere in W8](plans/prodotto-minimo/piano.md#86--d301--definire-perimetro-e-regole-dingaggio-dellanalisi-white-hat). |

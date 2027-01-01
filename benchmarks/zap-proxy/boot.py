@@ -62,7 +62,7 @@ def trial(step, result):
 
 if __name__ == "__main__":
     if os.environ.get("KIRI_BOOT_TRIAL") != "1" or Path(__file__) != Path("/opt/probe/boot.py"):
-        raise SystemExit("use modal_boot.py")
+        raise SystemExit("the boot trial requires the isolated benchmark VM")
     data = {}
     with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet):
         trial(sys.argv[1], data)

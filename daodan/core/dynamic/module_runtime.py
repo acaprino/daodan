@@ -4,19 +4,22 @@ from __future__ import annotations
 import posixpath
 import shlex
 import string
+import time
 from pathlib import Path
 
-from daodan.core import confinement, preparation, test_runners
+from daodan.core import confinement, preparation, test_runners, tool_progress
 from daodan.core.commands import GRADES
 from daodan.core.paths import inside
 from daodan.core.preparation.base import folder
 from daodan.core.preparation import node_runtime
+from daodan.core.tool_progress import count as _count
 
 TEST_TIMEOUT = 900
 TIMED_OUT = 124  # the status `timeout` (coreutils) gives when the command did not end in time
 # The script's own status lines, read word by word (`module_mark`, `version_mark`, `environment_failed`): a line of
 # a log has no grammar to parse, and each word is bounded before it is believed.
 MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"
+COUNT = tool_progress.MARK.encode() + b" "
 STEPS = ("build", "test", "start")
 # A command may finish or stay alive without serving HTTP. A required check can leave any start unverified.
 STARTED = ("ready", "completed", "running", "not_verified")
@@ -60,12 +63,13 @@ def _site(test):
     return dynamic.slot(test), dynamic.source(test), test.get("declared_in")
 
 
-def _declarations(tests, selected):
+def _declarations(record, selected):
     """Match the arguments too. Two Python wrappers can have the same interpreter invocation."""
     from daodan.core.dynamic import python
+    from daodan.core.premap import nextest
 
     matched, unresolved = {}, []
-    for test in tests:
+    for test in record.get("tests") or ():
         site = _site(test)
         allowed = selected.get(site)
         if not allowed:
@@ -73,6 +77,8 @@ def _declarations(tests, selected):
         argv = tuple(test.get("argv") or ())
         if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER):
             argv = tuple(python.invocation(test)["argv"])
+        if argv and argv not in allowed and test_runners.starts_nextest(argv):
+            argv = tuple(nextest.observed(record, test)[0] or argv)
         if argv and argv not in allowed:
             continue
         key = site, argv
@@ -88,6 +94,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
     """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
     from daodan.core import dynamic
     from daodan.core.dynamic import javascript, jvm, python
+    from daodan.core.premap import nextest
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
@@ -113,20 +120,25 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
 
     declarations, unresolved = record.get("tests") or [], []
     if choices is not None:
-        declarations, unresolved = _declarations(declarations, selected)
+        declarations, unresolved = _declarations(record, selected)
 
     found = {}
     for test in declarations:
         if posixpath.normpath(test.get("root") or ".") != root:
             continue
-        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
+        argv, runner = test.get("argv"), test.get("runner")
+        if argv and (runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(argv)):
+            argv, runner = nextest.observed(record, test)[0], test_runners.RUST_RUNNER
+            if argv is None:
+                continue  # no command of `cargo test` runs it, and the container has no nextest
+        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test),
+                       "runner": dynamic.slot(test)[1], "argv": argv}
         if test.get("grade") == GRADES["assistant"] and not any(
                 dynamic._same(choice, alternative) for choice in choices or ()):
             continue
         path = test.get("declared_in") or ""
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
-        argv = test.get("argv")
         if argv and test.get("runner") == test_runners.DJANGO_RUNNER:
             inv = python.invocation(test)
             if not inv.get("script"):
@@ -142,7 +154,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
             javascript._browser_args({"root": root, "declared_in": path, "argv": test.get("argv")}, read_project)
             if test.get("runner") == "playwright" else []
         )
-        row = {"root": root, "path": path, "runner": test.get("runner"), "argv": argv,
+        row = {"root": root, "path": path, "runner": runner, "argv": argv,
                **({"deps": test["deps"]} if test.get("deps") else {}),
                **({"script": script} if script and not test.get("argv") else {}),
                **({"browser_args": browser_args} if browser_args else {})}
@@ -153,10 +165,12 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
             if choices is not None and _site(run) not in selected:
                 continue
             path = run.get("declared_in") or run["root"] or "."
+            # The suites of cargo-nextest take the place of the row that Cargo's own answer leaves without a command.
+            instead = not run.get("declared_in") or run.get("runner") == test_runners.RUST_RUNNER
             for key, entry in tuple(found.items()):
                 if (not entry["argv"] and entry["runner"] == run["runner"]
                         and entry["root"] == posixpath.normpath(run["root"] or ".")
-                        and (not run.get("declared_in") or path == entry["path"])):
+                        and (instead or path == entry["path"])):
                     path = entry["path"]
                     del found[key]
             found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],
@@ -245,9 +259,21 @@ def package_manager(scope: dict) -> str:
     return manager if manager in ("pnpm", "yarn", "bun") else "npm"
 
 
+# The clock probe starts no worker pool and needs no CPU or heap setting. The enclosing module's
+# shape limits the process. A cgroup kill appears in runner.memory_gap through the existing counters.
+# GNU date in the pinned preparation image and the gateway share the Kiri VM clock.
+CONTACT_BEGIN = 'daodan_begin=$(/usr/bin/date +%s%3N)'
+
+
+def contact_end(phase: str) -> str:
+    return f'echo "DAODAN-CONTACT-${{daodan_contact:-}} {phase} $daodan_begin $(/usr/bin/date +%s%3N)"'
+
+
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
     """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
     tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
+    from daodan.core.dynamic import python
+
     lines = []
     for index, test in enumerate(one.get("verify") or ()):
         argv = test.get("argv")
@@ -257,25 +283,29 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> l
             preparation.TECHNOLOGIES.values(), {**test, "argv": argv}
         )) is not None:
             argv = rewritten
-        command = shlex.join(argv) if argv else "exit 127"
+        command = shlex.join(python.counted(argv) or argv) if argv else "exit 127"
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = f"timeout -k 30 {TEST_TIMEOUT} {screen}sh -c {shlex.quote(command)}"
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")
+        log = f"{out}/verify-{number}-{index}.log"
+        node = (f' NODE_OPTIONS="--require {preparation.IN}/{tool_progress.NODE_NAME}${{NODE_OPTIONS:+ $NODE_OPTIONS}}"'
+                if test.get("runner") in tool_progress.NODE_RUNNERS else "")
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
-            f"( cd {cwd} && {node_runtime.prefix(scope)}{line} )"
-            f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
+            tool_progress.watch(number, test.get("runner"), log, argv or (), cwd),
+            CONTACT_BEGIN,
+            f"( cd {cwd} && export"
+            f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}"{node}'
+            f" && {preparation.dotnet.counted(argv or ())}{node_runtime.prefix(scope)}{line} )"
+            f" > {log} 2>&1; t=$?",
+            contact_end("test"),
+            tool_progress.UNWATCH,
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',
         ]
     return lines
-
-
-def _count(word: str, digits: int = 5) -> int | None:
-    """The number a word of a status line states, None unless it is one to `digits` ASCII digits."""
-    return int(word) if word.isascii() and word.isdigit() and len(word) <= digits else None
 
 
 def module_mark(line: str) -> tuple[int, str, int | None, int | None] | None:
@@ -392,47 +422,75 @@ def versions(log: str, number: int) -> dict:
 
 class Progress:
     """Translate only Daodan's bounded status markers into `report(phase, **data)`: the phase and its data, no
-    sentence (the words are the interface's, `viewer/app/notices.ts`). Raw container output stays in the run log."""
+    sentence (the words are the interface's, `viewer/app/notices.ts`). Raw container output stays in the run log.
+    How far the tool of the phase is (`tool_progress.mark`) is the same phase again, with `unit`, `done` and, where the
+    tool knows it, `total`: the last value of what came, at most once in `COUNTED` seconds, whoever printed it. When the
+    count ends inside the phase, `unit` is None once."""
+
+    COUNTED = 1  # the script says one every `tool_progress.EVERY` seconds: faster is a project that prints the line
 
     def __init__(self, apps: list[dict], report):
         self.apps = {one.get("_index", index): one for index, one in enumerate(apps)}
         self.report = report
         self.pending = b""
         self.kills: int | None = None  # the kernel's count at the last memory mark (`memory_mark`)
+        self.opened: tuple[str, dict] = ("", {})  # the phase under way
+        self.counted, self.counting = float("-inf"), False
+
+    def _open(self, phase: str, **data) -> None:
+        self.opened, self.counting = (phase, data), False
+        self.report(phase, **data)
+
+    def _far(self, run: int, how: dict) -> None:
+        """The phase under way again, with how far the tool of `run` is, or that it says it no more."""
+        now = time.monotonic()
+        if (now - self.counted < self.COUNTED if how else not self.counting) or (self.apps and run not in self.apps):
+            return
+        self.counted, self.counting = now if how else self.counted, bool(how)
+        phase, data = self.opened
+        root = {"root": self.apps[run]["root"] or "."} if self.apps and how else {}  # the next suite may count nothing
+        self.report(phase, **{**root, **data, **(how or {"unit": None})})
 
     def __call__(self, phase: str, chunk: bytes | None) -> None:
         if chunk is None:
-            self.pending = b""
-            if phase in PHASES:
-                self.report(phase)
+            # The two phases that make a container are its preparation, said once: what the last one did is over.
+            phase = "prepare" if phase in ("own", "tools") else phase
+            said = self.opened == (phase, {}) and not self.counting
+            self.pending, self.opened, self.counting = b"", (phase, {}), False
+            if phase in PHASES and not said:
+                self._open(phase)
             return
         if phase not in ("prepare", "execute"):
             return
         *lines, self.pending = (self.pending + chunk).split(b"\n")
         self.pending = self.pending[-256:]
+        far = None
         for line in lines:
+            if line.startswith(COUNT):
+                far = tool_progress.mark(line.decode("ascii", errors="replace")) or far
+                continue
             if phase == "prepare":
                 if operation := PREPARATION.get(line):
-                    self.report(operation)
+                    self._open(operation)
                 continue
             status = line.decode("ascii", errors="replace")
             if version := version_mark(status):
                 if one := self.apps.get(version[0]):
                     root = one["root"] or "."
-                    self.report("version", root=root, tool=version[1], version=version[2])
+                    self._open("version", root=root, tool=version[1], version=version[2])
                 continue
             if (failed := environment_failed(status)) is not None:
                 if one := self.apps.get(failed):
                     root = one["root"] or "."
-                    self.report("environment_failed", root=root)
+                    self._open("environment_failed", root=root)
                 continue
             if mark := memory_mark(status):
                 number, step, index, count = mark
                 one = self.apps.get(number)
                 if one and self.kills is not None and count > self.kills:
                     tests = one.get("verify") or ()
-                    self.report("memory", root=one["root"] or ".", during=step,
-                                **({"path": tests[index]["path"]} if index is not None and index < len(tests) else {}))
+                    self._open("memory", root=one["root"] or ".", during=step,
+                               **({"path": tests[index]["path"]} if index is not None and index < len(tests) else {}))
                 self.kills = count
                 continue
             module = module_mark(status)
@@ -441,8 +499,11 @@ class Progress:
                 continue
             root, (_, step, index, code) = one["root"] or ".", module
             if step != "test":
-                self.report(step, root=root)
+                self._open(step, root=root)
             elif index is not None and index < len(one.get("verify") or ()):
                 test = one["verify"][index]
                 outcome = "no_tests" if code == 5 and quits_empty(test) else OUTCOMES.get(code, "failed")
-                self.report("test", root=root, path=test["path"], outcome=outcome)
+                self._open("test", root=root, path=test["path"], outcome=outcome)
+            far = None
+        if far:
+            self._far(*far)

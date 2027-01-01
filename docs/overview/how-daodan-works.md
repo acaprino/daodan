@@ -133,8 +133,8 @@ The architecture index lists [where the code departs from these rules](../archit
   ([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)); the full list is in
   [Platforms without a container](../architecture/services/container-and-egress.md#platforms-without-a-container).
   There, the container side of steps 4–7 ends in gaps that say so, and the rest of the analysis runs.
-- **Models are off by default.** With an [engine configured](getting-started.md), a model can review hosts and
-  technologies, identify UI targets in step 4 and propose commands in step 7. Without an engine the analysis
+- **Models are off by default.** With an [engine configured](getting-started.md), a model can classify
+  the modules, say which one each Compose service starts and identify UI targets in step 4, and propose commands in step 7. Without an engine the analysis
   continues. UI detection records the gap `ui_model_unavailable`. See [AI touchpoints](../architecture/services/ai-touchpoints.md)
   for the inputs and results of each task.
 - **Observation uses saved choices or the preselection.** [Skip tests and apps](safety-model.md#what-runs-by-default)
@@ -176,8 +176,8 @@ Nothing is indexed yet. Every later step needs one file list with known language
 
 | Substep | What it does |
 |---|---|
-| **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …) but those Git tracks a file in and Linguist does not call vendored, dot folders except `.config`, `.github`, `.maestro` and `.mise` (`READ_DOT_DIRECTORIES`), and links, which it never follows. |
-| **1.2 · Name environment files** | No file is left out because its name suggests a secret. `daodan.secrets` says by name alone which files are environment files (such as `.env`, `.env.*` and `*.env`), so that one with no known extension, such as `.env.local`, still gets its row, with no language ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). |
+| **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …) but those Git tracks a file in and Linguist does not call vendored, dot folders except those a reader or a scanner rule asks for, such as `.github`, `.config` and `.devcontainer` (`READ_DOT_DIRECTORIES`), and links, which it never follows. |
+| **1.2 · Keep the files somebody needs** | One register, `file-criteria.json`, says which files get a row and who needs each kind: the readers of Daodan (`Cargo.lock`, `gradlew`, `*.py`) and Stack Analyzer (`nginx.conf`, a Haskell `.hs`). It is written from what each of them declares, so a file two of them need is named once ([ADR](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)). A file nothing of Daodan's parses gets its row with no language. No file is left out because its name suggests a secret: environment files such as `.env.local` get their row too ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). |
 | **1.3 · Detect languages** | Maps extensions to languages and settles ambiguous ones by content (`.ts`, `.sql`, `.h`). |
 | **1.4 · Mark exclusions and unread files** | Lists vendored, generated, documentation and binary files under `excluded`, a note for later steps (step 2 still reads them). Counts under `unread` the files no reader reads. |
 | **1.5 · Save the inventory** | Hashes each file (SHA-256) and writes its row. A file over 20 MB or that cannot be read gets no row and is listed as a gap (`file_too_large`, `file_unreadable`). |
@@ -229,14 +229,14 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
   nothing of the project.
 - **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`stack-analyzer/`](../../stack-analyzer/README.md),
   `daodan/data/service-registry.json`).
-- **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), and `tools`, the build
-  tools.
+- **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), `tools`, the build
+  tools, and `lockfiles`, the exact releases that the lockfiles record.
 - **On failure:** records the gap `checker_failed` and goes on; steps 4 and 6 then run every source.
 
 | Substep | What it does |
 |---|---|
 | **3.1 · Check freshness** | Reuses a verified `stack.json` for the same inventory, registry, recognizer version and archive hash. |
-| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. |
+| **3.2 · Scan the files** | Runs `stack-analyser` on a temporary copy of the files the inventory keeps, each checked against its inventory hash. It reads the lockfiles too, with its own readers and [OSV-SCALIBR's](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md): each release and, where the lockfile says it, whether production or only development needs it. |
 | **3.3 · Scan service hosts** | Looks in the syntax trees, and in JSON and YAML values, for the hosts of known external services and records them as `mentioned`, never `declared`. |
 | **3.4 · Name and save** | Maps each id through the service registry (name, category, type, site, mark; the ids of category `tool` are the `tools`) and writes `stack.json`. |
 
@@ -244,6 +244,7 @@ In `shop/`:
 - Declared: `pnpm`, `nodejs`, `typescript`, `nextjs`, `react`, `uv`, `python`, `fastapi`, `sqlalchemy`, `pytest`,
   `docker`.
 - Declared service: `postgresql`, from `docker-compose.yml`.
+- Releases: those of `pnpm-lock.yaml` and `api/uv.lock`, before anything is installed.
 
 ---
 
@@ -297,10 +298,10 @@ packages and the test and start commands. Step 4 asks the build tools for them
 - **Output:** `premap.json`, the pre-map: what the build tools say about the project (units, toolchains, package
   graphs, commands, profiles, CI services) before any call is resolved. `modules.json` holds the module structure,
   `technologies.json` the stack of each module, and `ui.json` the interfaces `daodan.ui` detects (a stub without a
-  model). [Host and stack reviews](../architecture/steps/04-find-modules.md#contract) write separate records
-  in `hosts-box.json` and `stack-review-box.json`.
+  model). `runnable-box.json` holds [what a model says each module is](../architecture/steps/04-find-modules.md#contract), and
+  `compose-services-box.json` [which module each Compose service starts](../architecture/steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services).
 - **On failure:** the run stops when the module graph or the pre-map fails. It records the cause and goes on when
-  `technologies.json` or `ui.json` fails.
+  `technologies.json`, `ui.json` or a question to the model fails.
 
 | Substep | Where | What it does |
 |---|---|---|
@@ -314,7 +315,7 @@ packages and the test and start commands. Step 4 asks the build tools for them
 In `shop/`:
 - Module `web`: kind `npm-package`, start command `pnpm run dev` on the surface `web`, stack Next.js, React,
   TypeScript.
-- Module `api`: kind `python-package`, the package graph of `uv.lock`, test command `pytest`, stack FastAPI,
+- Module `api`: kind `python-package`, the registries of `uv.lock`, test command `pytest`, stack FastAPI,
   SQLAlchemy.
 
 ---
@@ -379,7 +380,7 @@ each entry to a function of the snapshot
 | **6.5 · UI and handler queries** | Host | Not run by the step: when the links are made (step 8, and every later read of the flows), `entries.py` reads JSX, Vue, Svelte and decorator handlers from the syntax trees with the queries of `entry-queries.json`, takes the template events Angular's and Astro's own compilers read, and unites Noir's routes with the frameworks' (`entry_points.one_entry`). |
 
 In `shop/`:
-- `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
+- Next.js's own list of routes and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
 - Noir and `binder.py` bind `POST /orders` to `api/orders/service.py::create_order`.
 
 ---
@@ -449,7 +450,7 @@ In `shop/`:
 
 ## Step 9 of 9 · `check_dependencies` · dependency security
 
-Daodan checks the releases selected in the build model, npm lockfiles and installed packages recorded by Kiri
+Daodan checks the releases selected in the build model, the lockfiles and installed packages recorded by Kiri
 or the Python indexer. The check also uses external packages identified at indexed reference sites.
 A test run is optional. For example, if Kiri recorded `lib-ciao@20.1.7` and `latest`
 now points to `20.1.8`, the report still checks the installed `20.1.7`. A declaration such as `^20.1.0` alone

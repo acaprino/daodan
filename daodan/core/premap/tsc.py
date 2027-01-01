@@ -35,6 +35,9 @@ MODEL_FACETS = ("units", "builds")
 CLI = ("npx", "--no", "--", "tsc")
 OWNERS = (("project.json", "nx-project"), ("deno.json", "deno-project"), ("deno.jsonc", "deno-project"),
           ("package.json", "npm-package"))
+PROJECT_FILES = {"typescript": "tsconfig*.json", **{
+    technology: [name for name, kind in OWNERS if kind == owner] for technology, owner in (
+        ("nxjs", "nx-project"), ("deno", "deno-project"), ("npm", "npm-package"))}}
 # The folder TypeScript resolves each tsconfig's `paths` from (`getPathsBasePath`: `baseUrl`, else the folder of the
 # file whose `paths` its precedence keeps along `extends`), from the root: `--showConfig` prints no internal option.
 # Its TypeScript is the one `tsc` runs, the project's first, Daodan's after; no file list is read.

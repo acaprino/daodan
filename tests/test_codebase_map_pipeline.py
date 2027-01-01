@@ -515,7 +515,7 @@ def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp
     manifest = _scanned_snapshot(tmp_path)
     seen = []
 
-    def fail(_manifest):
+    def fail(_manifest, **_options):
         raise RuntimeError("private diagnostic")
 
     for name in ("consolidate_links", "consolidate_system_map", "consolidate_cards"):
@@ -527,6 +527,20 @@ def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp
     assert all(w["level"] == "warning" and w["data"]["cause"] == "RuntimeError" and w["data"]["remedy"]
                for w in warnings)
     assert "private diagnostic" not in str(seen)
+
+
+def test_a_model_call_that_failed_is_a_gap_of_its_step_and_leaves_the_graph_verdict_alone(tmp_path, monkeypatch):
+    from daodan.core import graph_consolidation
+    manifest = _scanned_snapshot(tmp_path)
+    verdict = pipeline.run(manifest, start="assemble_graph")["assemble_graph"]["assembly"]["state"]
+    gap = {"kind": "box_engine_failed", "detail": "HTTP 503", "remedy": "check the profile"}
+    for name in ("classify_entry_shapes", "consolidate_links", "consolidate_system_map", "consolidate_cards"):
+        monkeypatch.setattr(graph_consolidation, name, lambda _manifest, **_options: {"state": "failed", "gaps": [gap]})
+    seen = []
+    result = pipeline.run(manifest, listeners=[seen.append], start="find_entry_points")
+    said = [event["step"] for event in seen if event["kind"] == "gap" and event["data"]["gap"] == gap]
+    assert said == ["find_entry_points"] + ["assemble_graph"] * 3
+    assert result["assemble_graph"]["assembly"]["state"] == verdict
 
 
 def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
@@ -668,7 +682,7 @@ def test_the_pipeline_declares_its_steps_in_one_place():
     # Routes still work without edges. Desktop entries use them when available.
     assert "entry_points" not in pipeline.FindModules.OUTPUTS + pipeline.LinkCalls.INPUTS
     assert (pipeline.FindEntryPoints.INPUTS, pipeline.FindEntryPoints.OUTPUTS) == (
-        ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points",))
+        ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points", "address_sites"))
     # the reading is `read_project`'s alone (the owner's decision of 24 November 2026): the pipeline is given the snapshot
     assert pipeline.INPUTS == ("inventory", "snapshot")
 
@@ -841,8 +855,8 @@ def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_f
         result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points", discovery_only=True)
     assert "failed" not in result["find_modules"] and "failed" not in result["find_entry_points"]
     assert found.call_count == 1
-    assert [tool for tool, _ in asked] == ["renovate", "go", "noir"]
-    assert [given for _, given in asked] == [engine, None, None]
+    assert [tool for tool, _ in asked] == ["go", "noir"]
+    assert [given for _, given in asked] == [engine, None]
     ran = [*premap.load_record(manifest)["sources"], *entry_points.read_record(manifest)["sources"]]
     assert not [s for s in ran if s["state"] == "not_run"]
     sources = {e["data"]["phase"] for e in seen if e["kind"] == "progress" and e["step"] in ("find_modules", "find_entry_points")}
@@ -864,10 +878,10 @@ def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_a
     assert "failed" not in result["find_modules"] and found.call_count == 1  # once for the pre-map and the entry points
     record, found = premap.load_record(manifest), entry_points.read_record(manifest)
     model = [s for s in (*record["sources"], *found["sources"]) if s["state"] not in ("ran", "not_needed")]
-    assert {s["source"].split("@")[0] for s in model} == {"renovate", "go", "noir"}
+    assert {s["source"].split("@")[0] for s in model} == {"go", "noir"}
     assert {s["state"] for s in model} == {"not_run"}
     named = [g for g in (*record["gaps"], *found["gaps"]) if g["kind"] == "model_not_run"]
-    assert len(named) == 3 and all(gap.cause in g["detail"] and g["remedy"] == gap.remedy for g in named)
+    assert len(named) == 2 and all(gap.cause in g["detail"] and g["remedy"] == gap.remedy for g in named)
     assert sum(1 for e in seen if e["kind"] == "gap" and gap.cause in e["message"]) == len(named)
     assert premap.state(manifest, runner=lambda commands: [])["state"] == "stale"  # retried once one answers
 

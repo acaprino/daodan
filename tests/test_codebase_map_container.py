@@ -1971,6 +1971,21 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(all(call[-2:] == ["exit", "1"] for call in self.ran()), self.ran())
         self.assertFalse(any(g["kind"] == "execution_not_repeated" for g in result.get("gaps", ())))
 
+    def test_a_second_run_without_its_memory_leaves_the_result_and_the_outputs_of_the_first(self):
+        (self.state / "refused.log").write_text('@@daodan-asked {"host":"git.example.com","port":"443"}\n'
+                                                '@@daodan-gone {"host":"git.example.com","port":"443"}\n')
+        free = mock.Mock(side_effect=[64 * 2**30, 64 * 2**30, 2**30])  # sized, started, and not free any more
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1), \
+                mock.patch.object(container, "free_memory", free):
+            person = self.answering("once")
+            result = container.run_in_container(self.project, ["emit", "/out/window.txt", "Till"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, outputs=["/out/window.txt"])
+            person.join(30)
+        self.assertEqual((result["state"], len(self.ran())), ("done", 1), result)
+        self.assertEqual((self.out / "window.txt").read_text(), "Till")
+        [kept] = [gap["detail"] for gap in result["gaps"] if gap["kind"] == "execution_not_repeated"]
+        self.assertIn("1.0 GB of memory free; the container's limit is 16.0 GB", kept)
+
     def test_in_the_app_a_tool_that_gave_up_waiting_runs_once_more_after_the_yes_and_after_a_no_is_denied(self):
         """A tool whose own timeout gave up the held connection (`@@daodan-gone`): the run waits, once ended, for the
         answer; after "once" it runs once more, with the host open from the start (`run_in_container`), its outputs
@@ -2134,7 +2149,7 @@ class FakeEngineTest(unittest.TestCase):
 
     def test_a_blind_command_s_streams_reach_its_reader_as_printed_and_its_log_is_checked(self):
         """A run with no private value brings its commands' streams back as printed: they are what Daodan's readers
-        parse. `premap.renovate` reads each CI workflow as a line of compact JSON, and a job's `DATABASE_URL` is what
+        parse. `premap.mercury_ci` reads each CI workflow as a line of compact JSON, and a job's `DATABASE_URL` is what
         its tests then get beside the CI's own database: the password in the URL stays as the project wrote it there,
         and the JSON whole. What the run itself says is checked all the same (`RunOutput`), and a reader's gaps where
         the pre-map keeps them (`premap._run`)."""
@@ -2160,7 +2175,7 @@ class FakeEngineTest(unittest.TestCase):
 
         with mock.patch.object(container, "attached", print_token), \
                 mock.patch.object(container, "free_memory", return_value=64 * 2**30):
-            result = container.run_commands(self.project, [{"tool": "renovate", "argv": ["sh", "-c", "true"]}],
+            result = container.run_commands(self.project, [{"tool": "mercury", "argv": ["sh", "-c", "true"]}],
                                             image="fake/runtime:1", out_dir=self.out, engine=self.engine)
         self.assertEqual(result["state"], "done", result)
         self.assertEqual(result["results"], [{"returncode": 0, "stdout": stdout, "stderr": stderr}])
@@ -2198,18 +2213,60 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(result["state"], "done", result)
         self.assertEqual(opened, [True])
         self.assertEqual(len(result["results"]), len(commands))
-        for phase, call in zip(("prepare", "execute"), self.ran(), strict=True):
+        self.assertEqual(len(self.ran()), 2)
+        for call in self.ran():
             box = call[call.index("--name") + 1]
             filesystem = self.state / "containers" / box / "fs"
             self.assertEqual(call[-6:-2], ["sh", "-c", container.SCRIPT_VERIFY, "sh"])
             path, digest = call[-2:]
-            self.assertTrue(path.startswith(f"{container.STATE}/commands/"))
-            self.assertTrue(path.endswith(f"/{phase}.sh"))
+            self.assertEqual(path, f"{container.STATE}/commands/{digest}.sh")
             script = (filesystem / path.lstrip("/")).read_text(encoding="utf-8")
             self.assertEqual(script.count("env printf"), 140)
             self.assertGreater(len(script.encode("utf-8")), 128 * 1024)
             self.assertEqual(digest, hashlib.sha256(script.encode("utf-8")).hexdigest())
             self.assertEqual((filesystem / container.STATE.lstrip("/") / "in/tool.txt").read_bytes(), b"caller input")
+
+    def test_no_script_of_a_run_is_longer_than_a_command_line_takes(self):
+        """Four services on the JVM repeat their setup in one script of over 42,000 characters: Windows takes 32,767."""
+        def script(name: str) -> str:
+            return f"echo {name}\n" * container.SCRIPT_ARG_CAP
+
+        result = self.run_operation(["bash", "-c", script("start")], prepare=["sh", "-c", script("prepare")],
+                                    before_start=["bash", "-c", script("checks")])
+        self.assertEqual((result["state"], result["exit_code"]), ("done", 0), result)
+        self.assertEqual(len(self.ran()), 3)
+        for call, shell, name in zip(self.ran(), ("sh", "bash", "bash"), ("prepare", "checks", "start")):
+            self.assertLess(len(subprocess.list2cmdline(call)), 2 * container.SCRIPT_ARG_CAP)
+            self.assertEqual(call[-6:-2], [shell, "-c", container.SCRIPT_VERIFY, shell])
+            box = self.state / "containers" / call[call.index("--name") + 1]
+            self.assertEqual((box / "fs" / call[-2].lstrip("/")).read_text(encoding="utf-8"), script(name))
+
+    def test_a_script_the_preparation_changed_ends_the_run_with_its_cause(self):
+        long = ["sh", "-c", "true\n" * container.SCRIPT_ARG_CAP]
+        for command, cause in ((long, "could not verify the staged execution script; see execute.log"),
+                               (["sh", "-c", "exit 125"], None)):  # the tool's own code
+            with self.subTest(cause=cause), \
+                    mock.patch.object(container, "attached", side_effect=[0, container.SCRIPT_REFUSED]):
+                result = self.run_operation(command, prepare=["prepare"])
+                self.assertEqual((result["state"], result.get("cause"), result["exit_code"]),
+                                 ("failed" if cause else "done", cause, container.SCRIPT_REFUSED))
+
+    @unittest.skipIf(os.name == "nt", "a POSIX shell runs the script")
+    def test_a_staged_script_runs_as_on_the_command_line_and_only_with_its_hash(self):
+        body = 'set -u\ntrap "echo left" EXIT\necho "$0 $#"\ncat\ncat <<\'END\'\nwritten\nEND\nexit 3\n\n'
+        for shell in filter(shutil.which, ("sh", "bash")):
+            files: dict[str, Path] = {}
+            argv = container.staged([shell, "-c", body + "#" * container.SCRIPT_ARG_CAP], self.scratch, files)
+            [(path, file)] = files.items()
+            argv[argv.index(path)] = str(file)
+            for script, code, said in ((argv, 3, f"{shell} 0\ngiven\nwritten\nleft\n"),
+                                       ([shell, "-c", body], 3, f"{shell} 0\ngiven\nwritten\nleft\n")):
+                done = subprocess.run(script, input="given\n", capture_output=True, text=True)
+                self.assertEqual((done.returncode, done.stdout, done.stderr), (code, said, ""))
+            file.write_text("echo changed\n", encoding="utf-8")
+            done = subprocess.run(argv, input="given\n", capture_output=True, text=True)
+            self.assertEqual((done.returncode, done.stdout), (container.SCRIPT_REFUSED, ""))
+            self.assertIn("could not verify the staged command script", done.stderr)
 
     def test_a_command_outside_the_copy_or_with_an_unknown_phase_is_refused(self):
         for command in ({"argv": ["ls"], "cwd": "../elsewhere"}, {"argv": ["ls"], "cwd": "/etc"},
@@ -2807,7 +2864,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="daodan-staged-command-") as scratch:
             project, out = Path(scratch) / "project", Path(scratch) / "out"
             project.mkdir()
-            rewrite = (f"for file in {container.STATE}/commands/*/execute.sh; do "
+            rewrite = (f"for file in {container.STATE}/commands/*.sh; do "
                        "printf 'exit 0\\n' > \"$file\" || exit 1; done")
             commands = [{"argv": ["sh", "-c", rewrite], "phase": "prepare"},
                         *({"argv": ["printf", "%s", "word " * 500]} for _ in range(8))]

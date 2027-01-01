@@ -188,7 +188,7 @@ terms in the [glossary](../concepts/glossary.md).
 Daodan's own model engines are off by default. Without an engine, UI detection in step 4 writes a
 stub `ui.json` with the gap `ui_model_unavailable`. Delegated tasks such as stack review and command
 discovery also record stubs. The analysis can continue using evidence from source and tools
-([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 Every model call goes through the Mukade command-line tool. Vago finds the coding-agent harnesses installed on the
 machine ([ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)). The Windows zip
@@ -209,7 +209,8 @@ over the shared `DAODAN_TASK` setting.
 | Work | Setting | Kept |
 |---|---|---|
 | The App: questions, and the link rules and system map it writes after each fresh analysis | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. `DAODAN_ENGINE` and the `DAODAN_API_*` variables, where set, take precedence over the saved setting. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
-| Step 4 review of hosts and module technologies | `DAODAN_TASK_HOSTS` and `DAODAN_TASK_STACK_REVIEW` | Process environment |
+| Step 4 classification of the modules | `DAODAN_TASK_RUNNABLE` | Process environment |
+| Step 4 module that each Compose service starts | `DAODAN_TASK_COMPOSE_SERVICES` | Process environment |
 | Step 4 UI detection (`ui.json`) | `DAODAN_UI_ENGINE` or the [UI model settings](../architecture/services/ai-touchpoints.md) | Process environment |
 | Step 7 command discovery | `DAODAN_TASK_COMMANDS` | Process environment |
 

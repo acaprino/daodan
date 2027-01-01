@@ -42,13 +42,14 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import graph_algorithms, manifest_syntax, preparation
+from daodan.core.preparation import system_packages
 from daodan.core.languages import _treesitter
-from daodan.core.premap import command_nodes, meson
+from daodan.core.premap import command_nodes, desktop_entries, linked_windows, meson
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v4",)
+CACHE_KEYS = ("cmake-file-api-projects-v6", "linked-windows-v1", "configure-packages-v2")
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -60,6 +61,7 @@ CTEST = "ctest.json"  # the name of CTest's listing (`ctest --show-only=json-v1`
 SEPARATOR = "\x1e"  # starts the line naming each reply file in the command's output
 PREP = preparation.STATE + "/prep"  # per top folder, what its preparation wrote: `init.cmake`
 SCRIPT = ('b=$(mktemp -d) && q="$b/.cmake/api/v1" && mkdir -p "$q/query" && : > "$q/query/codemodel-v2" && : > "$q/query/cache-v2"'
+          ' && : > "$q/query/configureLog-v1"'  # where a configure that fails leaves its log (`configure_packages.events`)
           f' && i="{PREP}/$2/init.cmake" && if [ -f "$i" ]; then set -- "$1" -C "$i"; else set -- "$1"; fi'
           ' && p="$1" && shift && cmake "$@" -S . -B "$b" ${p:+--preset "$p"} >&2 && cd "$q/reply"'
           ' && for f in *.json; do printf "\\036%s\\n" "$f"; cat "$f"; done'
@@ -122,6 +124,12 @@ GRAPHS = {
 }
 PROFILES = "profiles"  # the folder Conan's documentation keeps a project's profiles in
 PRESETS = "CMakePresets.json"
+# A `.cmake` file is a module CMake includes or a toolchain file a preset names. A Conan profile has any name.
+PROJECT_FILES = {
+    "cmake": (FILE, PRESETS, "CMakeUserPresets.json", "*.cmake"),
+    None: (*(name for _, names, _ in MANAGERS for name in names), "vcpkg-configuration.json", "conan.lock",
+           f"{PROFILES}/"),
+}
 STANDARDS = {"C": "c", "CXX": "c++"}  # a compile group's language, as a toolchain
 
 
@@ -184,11 +192,14 @@ def _options_off(files: dict) -> list[str]:
 
 
 def _site(graph: dict, index, top: str, rel) -> tuple[str | None, int | None]:
-    """The file and line of a backtrace node of the File API's or CTest's `backtraceGraph`: the call that declares."""
-    if index is None or not graph.get("nodes"):
-        return None, None
-    node = graph["nodes"][index]
-    return rel(graph["files"][node["file"]], top), node.get("line")
+    """The file and line of a backtrace node of the File API's or CTest's `backtraceGraph`: the call that declares, the
+    innermost in a file of the project. Qt's `qt_add_executable` calls `add_executable` in a file of Qt's own."""
+    while index is not None and graph.get("nodes"):
+        node = graph["nodes"][index]
+        if where := rel(graph["files"][node["file"]], top):
+            return where, node.get("line")
+        index = node.get("parent")
+    return None, None
 
 
 def _declared(top: str, files: dict, configuration: dict, folders: list, reached: dict, rel) -> tuple[dict, list]:
@@ -217,16 +228,19 @@ def _declared(top: str, files: dict, configuration: dict, folders: list, reached
         artifact = target["artifacts"][0]["path"]
         if any(program == artifact or program.endswith("/" + artifact) for program in programs):
             continue  # a test's program: CTest runs it
-        pending.append((folder, site, target["name"], line, artifact))
+        fragments = [one["fragment"] for one in (target.get("link") or {}).get("commandFragments") or ()
+                     if one["role"] == "libraries"]
+        pending.append((folder, site, target["name"], line, artifact, linked_windows.surface(
+            [word for fragment in fragments for word in shlex.split(fragment)], site)))
         folders_built.add(folder)
     site_counts: dict[str, int] = {}
-    for _, site, _, _, _ in pending:
+    for _, site, *_ in pending:
         site_counts[site] = site_counts.get(site, 0) + 1
-    for folder, site, target_name, line, artifact in pending:
+    for folder, site, target_name, line, artifact, window in pending:
         declared_in = f"{site}#{target_name}" if site_counts[site] > 1 else site
         starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": declared_in,
                        **({"line": line} if line else {}), "port": None, "needs_build": True,
-                       "argv": [posixpath.join(build_folder(top), artifact)]})
+                       "argv": [posixpath.join(build_folder(top), artifact)], **window})
     graph = listed.get("backtraceGraph") or {}
     for test in tested:
         where, line = _site(graph, test.get("backtrace"), top, rel)
@@ -367,6 +381,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
             gaps.append({"kind": "model_partial", "path": rel,
                          "detail": f"Could not identify nested CMake projects: {error}",
                          "remedy": "Check CMake syntax and grammar availability before rerunning the scan."})
+    opened = desktop_entries.programs(context.inventory)
     for top in tops:
         manager, choice = _manager(context, top)
         if manager:  # its resolution printed after it, whose failure leaves the restore its own (`_graph`)
@@ -376,7 +391,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                         "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]], "graph": manager[0],
                         **({"choice": choice} if choice else {})})
         out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", "", _key(top)], "cwd": top, "env": {},
-                    "phase": "execute"})
+                    "phase": "execute", **desktop_entries.opens(opened, top)})
         if posixpath.join(top, PRESETS).removeprefix("./") in context.inventory.headers:
             needs = _compilers(context, top, gaps)
             out.append({"tool": "cmake", "argv": ["sh", "-c", LISTED, "presets", _key(top)], "cwd": top, "env": {},
@@ -403,6 +418,18 @@ def replies(stdout: str) -> dict[str, dict]:
         except ValueError:
             continue
     return out
+
+
+def kept(before: str, after: str) -> str:
+    """The answer `after` of `LISTED`, on an image with more packages than `before`'s, with the answer `before` of each
+    preset that configured there and does not any more: one that finds a toolkit can ask for what the image lacks."""
+    def status(group: str) -> str:
+        return group.split("\n", 2)[1]
+
+    first = {group.partition("\n")[0]: group for group in before.split(GROUP)[1:] if status(group) == "0"}
+    head, *groups = after.split(GROUP)
+    return GROUP.join([head, *(group if status(group) == "0" else first.get(group.partition("\n")[0], group)
+                               for group in groups)])
 
 
 def _listed(command: NativeCommand, result: CommandResult, gaps: list) -> list[tuple]:
@@ -457,7 +484,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         index = next((files[n] for n in sorted(files) if n.startswith("index-")), None)
         entry = next((o for o in (index or {}).get("objects", []) if o.get("kind") == "codemodel"), None)
         if entry is None or entry.get("jsonFile") not in files:
-            gaps.append({"kind": "model_failed", "path": top, **variant,
+            gaps.append({"kind": "model_failed", "path": top, **variant, **system_packages.installed(result),
                          "detail": f"cmake configure: {_error(result['stderr'])}",
                          "remedy": "Check the CMake diagnostics and rerun configure in the container."})
             continue
@@ -476,7 +503,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     children.setdefault(top, set()).add(member)
             minimum = (directory.get("minimumCMakeVersion") or {}).get("string")
             toolchain = {"tool": "cmake", "version": minimum,
-                         "declared_in": posixpath.join(folder, FILE).removeprefix("./") + "#cmake_minimum_required"}
+                         "declared_in": posixpath.join(folder, FILE).removeprefix("./") + f"#{preparation.cmake.MINIMUM}"}
             if minimum and directory["source"] == "." and toolchain not in toolchains:
                 toolchains.append(toolchain)
         for project in configuration.get("projects") or [{}]:
@@ -524,8 +551,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 "name": target["name"], "kind": "cmake-target", "root": folder,
                 "manifest": posixpath.join(folder, FILE).removeprefix("./"),
                 "source_roots": sorted({_folder(s) for s in sources}),
-                "depends_on": sorted({names[d["id"]] for key in LINKS for d in target.get(key, [])
-                                      if d["id"] in names and d["id"] != ref["id"]}),
+                "depends_on": sorted({names[to] for key in LINKS for to in (d.get("id") for d in target.get(key, []))
+                                      if to in names and to != ref["id"]}),  # a plain library (`-lm`) has no `id`
                 "config": config})
             if preset:
                 unit["config"].setdefault("presets", []).append(preset)
@@ -534,6 +561,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if not variant:
             found, said = _declared(top, files, configuration, folders, reached, rel)
             gaps += said
+            if result.get("packages"):
+                found |= system_packages.lacked(top, result["packages"], posixpath.join(top, FILE).removeprefix("./"),
+                                                "CMake", found)
             for facet, items in found.items():
                 declared.setdefault(facet, []).extend(items)
     failed = {g["path"] for g in gaps}

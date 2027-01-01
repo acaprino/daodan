@@ -1,9 +1,7 @@
 """Start one image of a pinned project as a person does in the App: with the file its manifests take from a Secret, the
 values they leave to choose, then the variables of `--set`. The first try whose page answers ends the measure.
 
-    uv run --with 'modal[api-proxy-support]' modal run tests/modal_engine_pytest.py \
-        --command "python -B benchmarks/start-recipe/supplied.py bank-of-anthos src/frontend publickey \
-                   extras/jwt/jwt-secret.yaml jwtRS256.key.pub --set ENABLE_TRACING=false" --fetch receipt.json
+The original worker tested bank-of-anthos, src/frontend with ENABLE_TRACING=false.
 
 `publickey` is the name of the file in the container, `extras/jwt/jwt-secret.yaml` the project's demo Secret and
 `jwtRS256.key.pub` its key. The project is fetched at the commit of its reference and read as in `kubernetes-starts`. The
@@ -92,7 +90,7 @@ def main() -> None:
     import yaml
 
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot
-    from daodan.core.premap import compose, dockerfile, profiles, renovate
+    from daodan.core.premap import compose, dockerfile, mercury_ci, mercury_ci_files, mercury_yarn, profiles, mercury_manifests
     from real_build_tools import checkout_source
 
     pin = json.loads((HERE.parents[1] / "examples" / args.case / "source.json").read_text(encoding="utf-8"))
@@ -108,7 +106,8 @@ def main() -> None:
         try:
             with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=True):
                 record = premap.write(manifest, runner=container_runner.runner(manifest),
-                                      sources=(profiles.FILES_READER, renovate, compose, profiles, dockerfile))
+                                      sources=(profiles.FILES_READER, mercury_ci_files, mercury_ci, mercury_yarn,
+                                               mercury_manifests, compose, profiles, dockerfile))
                 report.update(measured(record, project, args.root, args.name, data,
                                        dict(one.split("=", 1) for one in args.set), Path(folder) / "tries"))
                 report["network"] = egress.answered(str(project))

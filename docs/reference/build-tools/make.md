@@ -57,6 +57,13 @@ Step 4, in a folder with `Makefile.in` and the project's own `configure`:
 Step 7: the preparation runs `if [ -x ./configure ]; then ./configure; else sh ./configure; fi` in such a folder; the
 execution runs the node's call, `make <target>`.
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[No option](https://www.gnu.org/software/make/manual/html_node/Options-Summary.html) says how far `make` is. Counting the
+commands of a dry run would be Daodan's estimate, and with recursive makefiles it does not match what runs.
+
 ## Code
 
 - [`daodan/core/premap/make.py`](../../../daodan/core/premap/make.py): the model source, the database parser, units

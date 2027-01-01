@@ -4,7 +4,7 @@
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
 > **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
-> [configured AI profiles across non-mechanical steps](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md),
+> [configured AI profiles across non-mechanical steps](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md),
 > [code gathers, the model judges, a person confirms](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
 > [no edge from a model](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) ·
 > **Related:** [Secrets and masking](secrets-and-masking.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) ·
@@ -13,6 +13,7 @@
 ## Responsibility
 
 This page is the single inventory of every place where a model is called or where a model's output enters the map.
+Use the [task protocol](ai-task-protocol.md) to decide when to ask, define the exchange and check the reply.
 A **model** here is a language model (remote or local), the local embedding model, or an AI assistant that reaches
 Daodan over MCP or a plugin. Parsers, compilers, build tools and call-resolution analyzers are not models; "build
 model" and "evidence model" are data models.
@@ -58,8 +59,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
   `preselected` overrides the selection for the pass. Passing `none` skips tests and apps for the pass.
   [Command discovery and build tools](../../overview/safety-model.md#what-runs-by-default) can still run.
-- **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
-  (`_runtime_engine`).
+- **Engine inside a step.** `ui_context.ensure` (`_runtime_engine`) and the questions of `FindModules.TASKS`
+  (`delegated_tasks.ensure`), called by `find_modules`, resolve their own engine.
 - **Silent empty answer.** A UI model answer with no valid target and no `ui_model_error` gap is stored as `ran` with
   no targets (`daodan.ui.detect`).
 
@@ -68,7 +69,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 ### Engine adapters
 
 `daodan/core/engines.py` gives one call: `engine.run(task, say, cancelled)` returns `{state, text, session, cause}`,
-`state` one of `done`, `failed`, `cancelled`. `task` holds `prompt` and optionally `system`, `tools`, `mcp`, `cwd`,
+`state` one of `done`, `failed`, `cancelled`, with `truncated`, `timeout` or `unreachable` where they apply and
+`attempts`: for each Mukade process its elapsed `ms`, the usage its reply gives and why it was tried again. `task` holds `prompt` and optionally `system`, `tools`, `mcp`, `cwd`,
 `schema`, `schema_name`. `engines.configured` builds the engine of a setting and refuses a setting that names none.
 
 - **Role boundary.** A *harness* is a local coding-agent command line (`MUKADE_HARNESSES`: `claude_code`, `codex`,
@@ -92,7 +94,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   `http(s)` host, local ones included (`network_guard.validate_url`): model endpoints are outside the container's
   egress proxy. A task with no MCP server is retried once after a timeout when it sets `retry_on_timeout` or
   `retry_on_transient`, and with the second also after a transport error or HTTP 408, 409, 429 or 5xx
-  (`_remote_retry_cause`); a second failure of that kind marks the outcome `unreachable`.
+  (`_remote_retry_cause`); a second failure of that kind marks the outcome `unreachable`. Every structured call sets
+  `retry_on_transient` (`delegated_tasks.turn`).
 - **Harness** (`MukadeHarness`, `DECODES = False`). It runs `mukade ask <harness> - --json --timeout --cwd <folder>`,
   with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
   `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
@@ -143,10 +146,11 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 |---|---|---|---|---|---|
 | Registry records written by a model | shipped `daodan/data/registry-additions.json`, records `by: model` | nothing of the project | `type`, `name`, `kind`, `site` of registry entries (`registry_build.apply_additions`) | `registry_build.check` (shape only) | always present: shipped data |
 | Engine probe | `App.probe` → `engines.probe` | a fixed sentence with a random word, nothing of the project | `{engine, reachable, tools, detail}`, not kept | the word is in the answer | refused: no engine to try |
-| Host review | `find_modules` → `hosts.ensure`, `daodan delegate hosts` | masked, numbered catalogue sites from the verified scan | `hosts-box.json` | schema and in-batch site citations, no free text or new signs | stub, no calls |
-| Stack review | `find_modules` → `stack_review.ensure` (`CALLS = 64`, guidance on), `daodan delegate stack_review` | masked, numbered questions and sites of one module from the verified Step 4 records | `stack-review-box.json`: proposals overlaid by `technologies.runtime_stack` and `visual.build_envelope` (`status: inferred`, `provenance: model`) | schema, then `stack_review.check`: the question's own citations and the sites each decision needs | stub, no calls |
+| Host review | On request only: `daodan delegate hosts` | masked, numbered catalogue sites from the verified scan | `hosts-box.json`, which no view reads | schema and in-batch site citations, no free text or new signs | stub, no calls |
+| Stack review | On request only: `daodan delegate stack_review` (`CALLS = 64`, guidance on) | masked, numbered questions and sites of one module from the verified Step 4 records | `stack-review-box.json`, which no view reads | schema, then `stack_review.check`: the question's own citations and the sites each decision needs | stub, no calls |
 | [UI detection](#ui-detection-model) | `find_modules` → `ui_context.ensure`; standalone `daodan ui detect` | masked packet of at most 20,000 characters | `ui.json`: targets and proposed starts | `--schema`, `daodan/ui/validate.py` | stub record, gap `ui_model_unavailable` |
 | `runnable` task | `find_modules` → `runnable.ensure` (reused by `module_commands.ensure`), `daodan delegate runnable` | masked module rows | `runnable-box.json`: module category, kind, surfaces, `runnable` and description overlaid on `runtime_stack`, MCP, pre-map view and `visual.build_envelope` | schema, then `runnable.check` | stub record, `box_engine_unavailable` |
+| `compose_services` task | `find_modules` → `compose_services.ensure`, `daodan delegate compose_services` | masked list of the modules and the Compose services, with the repository's name at its origin, or its folder's name where it has none | `compose-services-box.json`: the module each service starts, which `visual.build_envelope` draws as `on` | schema, then `compose_services.check` | stub record, `box_engine_unavailable`. With an engine and no Compose service, no call |
 | Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |
 | [Command discovery](#command-discovery-task) | `run_and_observe` → `RunAndObserve.discover_commands` when `variant: "commands"`; `daodan delegate commands` | masked unit headers and files | `commands-box.json` | schema, then `commands.check` | stub record, gap `box_engine_unavailable` |
 | [Module planner](#module-planner-variant) | `run_and_observe` → `RunAndObserve.discover_commands` by default whenever an engine is configured, and post-Kiri `module_commands.revise` on failed modules | masked evidence of one module (`FILES:` operational index included), Daodan's base plan, registered guidance, masked Kiri failure report | the planner record: a plan per module | schema, then `module_commands.check` | not selected: the setting names no engine |
@@ -175,11 +179,28 @@ no engine: the assistant that drives them is the model.
 
 ### UI detection model
 
-`ui_context.ensure` builds a context packet from the snapshot and runs `daodan.ui.detect`. An engine is used when one
-of three is set (`_runtime_engine`): `DAODAN_UI_ENGINE` (any engine setting as JSON), `DAODAN_UI_MODEL_URL` (a
-loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file the person supplies
-(`ui_runtime.py`, llama.cpp release `b12924`, verified by SHA-256). With none, the record is a stub
-([decision](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+`ui_context.ensure` builds a context packet from the snapshot and runs `daodan.ui.detect`. The engine is the
+first one set, in this order (`_engine_choice`): `DAODAN_UI_ENGINE` (any engine setting as JSON),
+`DAODAN_UI_MODEL_URL` (a loopback OpenAI-compatible server), a managed `llama-server` with a GGUF file the person
+supplies (`ui_runtime.py`, llama.cpp release `b12924`, verified by SHA-256), then the general `DAODAN_PROFILE` or
+`DAODAN_ENGINE`. With none, the record is a stub
+([decision](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
+
+**When the answer is asked again.** `ui.json` is reused while its `inputs_digest` matches. The digest covers the files
+of the project, the module graph, the stack and technology records, and the engine (`_engine_identity`):
+
+- a setting without its `api_key`, or an address and its model, both without the user, password and query of a URL;
+- for a GGUF file, its declared SHA-256 or its path, size and date. Nothing is started to read them.
+
+So a new key for the same engine asks nothing, and no secret enters the record or the digest. With AI off the record
+becomes a stub. A fast scan asks nothing and keeps an answer that is still valid for the configured engine.
+
+**Example.** The shop was analyzed with a small local model, which found the storefront and missed the admin panel.
+You point `DAODAN_UI_MODEL_URL` at a larger one and analyze again, with no change to the code. Daodan asks the new
+model, and the panel can appear. A third analysis with the same model reuses that answer.
+
+**Limit.** The key holds what the setting says. When a remote endpoint starts to serve another model under the same
+name, nothing changes in the setting and the old answer is reused.
 
 - **In:** `compact_prompt(packet)`, masked by `llm_orchestrator.mask_prompt`; the task carries no tools.
 - **Out:** `ui.json` with `state` `ran` or `stub`. A target that ran gives proposed starts (`by: assistant`,
@@ -205,10 +226,15 @@ input, calls, output and checks. See [`commands.py`](../../../daodan/core/delega
   `proposed_by: daodan.box.commands`.
 
 The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`category`, `kind`, `surfaces`,
-`runnable`, `description`). In `daodan/` the command line asks it (`daodan delegate runnable <manifest>`, which
-calls `runnable.ensure`), and so does the [module planner](#module-planner-variant) when the `commands` setting
-selects it (`module_commands.ensure`). `visual.py` overlays a record that ran and reports an unreadable or
-incompatible file as a gap.
+`runnable`, `description`). Step 4 asks it (`FindModules.run`), and so do the command line
+(`daodan delegate runnable <manifest>`) and the [module planner](#module-planner-variant) when the `commands` setting
+selects it (`module_commands.ensure`): all call `runnable.ensure`. `visual.py` overlays a record that ran and reports an
+unreadable or incompatible file as a gap.
+
+The `compose_services` task (`compose_services.py`, `VERSION = 1`) says which module of the project each Compose service
+starts, or that the service is somebody else's product. Step 4 asks it after `runnable`, once for the whole project.
+[Its contract and examples](../steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services) are in
+the step's page.
 
 ### Module planner variant
 
@@ -217,7 +243,9 @@ incompatible file as a gap.
 
 - **Selected** by default whenever an engine is configured for `commands` and `variant` is not `"commands"` (`module_commands.enabled`).
   `script_discovery.assist` then calls `module_commands.ensure` in place of `commands.ensure`.
-- **In:** for each unit `runnable.units` keeps, and the system unit, its masked evidence and Daodan's base plan,
+- **In:** for each unit `runnable.units` keeps (every module but those whose `runnable: false` comes with a complete
+  classification that agrees, [example](../../../daodan/core/delegated_tasks/README.md#the-runnable-task)), and the
+  system unit, its masked evidence and Daodan's base plan,
   at most `CALL_CHARS = 60_000` characters a call.
 - **Guidance** is registered, reviewed text only. Nothing of the checkout supplies it. `skills` chooses it:
 
@@ -241,14 +269,50 @@ snapshot evidence (so every profile—`remote`, `claude_code`, `codex` and `--no
 across App, CLI and MCP):
 
 1. **Step 6 (`classify_entry_shapes`)** classifies unknown syntax entry shapes (`flow_questions.page`) into
-   `flow-rules.json` (`ingresso` rules with `source: modello`).
+   `flow-rules.json` (`ingresso` rules with `source: modello`, under `model_rules`).
 2. **Step 8 (`consolidate_links`, before `AssembleGraph.routes`)** proposes `flow-rules.json` from the masked system
    brief, route gaps and up to four requested snapshot files, checks them with `flows.validate_rules` and
-   `flows.cached_links`, and writes `project_rules: true` before `AssembleGraph.routes` computes the route union.
+   `flows.cached_links`, and writes them under `model_rules` with `project_rules: true` before `AssembleGraph.routes`
+   computes the route union.
 3. **Step 8 (`consolidate_system_map` and `consolidate_cards`, after `AssembleGraph.routes`)** reviews bounded event
    paths (`flow_paths.record`), records `system-map.json` (`system_map.record`), writes line-by-line verified Flow
    Cards (`flow-cards.json`, checked by `flows.check_card`) and upserts Meta-Code symbol cards (`cards.sqlite`, checked
    by `card_store.validate_card` and bound to snapshot digests by `semantic_store.upsert_meta_cards`).
+
+An object the schema leaves open (a rule, a node, a flow) declares `additionalProperties: true`, and Daodan's own validator
+checks it. Without it a provider that decodes to the schema lets the model write only `{}`.
+
+**Example.** The model finds that the shop's `api.post` calls a route. With `{"type": "object"}` its rule arrives as `{}` and
+adds nothing. With `additionalProperties: true` it arrives whole, and `flows.validate_rules` accepts or refuses it.
+
+What these calls add to the map, and how much of it is false, is in [map-synthesis](../../../benchmarks/map-synthesis/README.md#result).
+
+A call that gives no usable answer leaves a [`box_*` gap](#gaps) that names the request and its cause, as a `gap`
+event of the step and in the consolidation's `gaps`. The map and the cards end `failed` when no call was answered,
+else `ran` with what the answers gave. The link rules stay open (`project_rules: false`) after any such gap, so the
+next analysis asks again, and the rules an earlier pass wrote on the same inputs stay. The verdict on the static graph does not change. A
+provider that is down twice stops the other calls of that consolidation, and the next one tries it again.
+
+**Example.** The shop's provider answers HTTP 503 while Daodan writes the cards. Daodan tries once more, then sends no
+other card request. The person sees the graph without cards and this gap:
+`flow_cards: the provider answered HTTP 503, twice: no further call was sent`.
+
+<a id="when-the-link-rules-are-asked-again"></a>**When the link rules are asked again.** Settled rules are reused while
+their `inputs_digest` matches (`_rules_digest`): the files of the project, its technologies and routes, the question
+and the engine's setting (`flows`, `DAODAN_PROFILE` or `DAODAN_ENGINE`). At the start of steps 6 and 8
+(`_current_rules`):
+
+- on other inputs, the link rules of the model are dropped before the new question. If the call then fails, the links
+  of that analysis have none of them;
+- with AI off, all of `model_rules` is dropped, shapes included;
+- a fast scan drops them in the same way in step 8 and asks nothing;
+- [supplied rules](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for) always stay.
+
+A static edge or an observation of step 7 that changes with no change of a file or of a route does not ask again.
+
+**Example.** A model wrote that `apiPost` calls a route of the shop. You rename it `sendOrder` and analyze again. The old
+rule is dropped and Daodan asks for new ones. If the provider is down, the person sees the checkout without that link
+and the gap of the failed call, never a link drawn from the old rule.
 
 **Example.** A payment handler and a retry job both touch the same payment store. Once Daodan verifies the
 rules, the map request can show both entries next to that resource. The shared store alone establishes
@@ -286,14 +350,19 @@ through a rule says `rule: true`; the counts and the gap do not say that rules t
    `visual._link_relations` then emits a route link as `uncertain`, `observed` or `declared` when the edge says so,
    and as `confirmed` otherwise. A link that exists only because of a model-written rule is therefore `confirmed`
    with origin `dedotto` and `generators: ["model"]`: no person confirmed it, and the map says a model's rule gave
-   it. The file names no author for a rule, so a rule a person writes there counts as a model's.
+   it. A supplied rule can come from a person or from an assistant and the file does not say which, so it counts as a
+   model's too.
 2. **UI relations.** When `ui.json` has `state: ran`, `visual._ui_nodes` creates, for each target that has a
    surface, a kind and a technology, an `applicazione` node (provenance `ui`, status `inferred`) and a `dispositivo`
    node for its surface, joined by `contains` and `on` relations. When a module owns the target's `root`
    (`_module_for_root`), it also emits `uses` from the application to that module. The target and its root are the
-   model's answer: the three relations are `inferred` with `generators: ["model"]`.
+   model's answer: the three relations are `inferred` with `generators: ["model"]`. A folder the browser explored and
+   no target names gets its `applicazione` from the run (`generators: ["run"]`), with no device.
+3. **Compose services.** For each service of `compose-services-box.json` with a module, `visual.build_envelope` emits `on`
+   from that module to the service, `inferred` with `generators: ["model"]`. Its evidence is the service's own line,
+   because the Compose file does not name the module.
 
-Both follow the
+All follow the
 [decision](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 that every edge names its generators and is no more certain than the weaker of its two nodes.
 
@@ -314,14 +383,15 @@ No text leaves the machine and no secret check runs.
 |---|---|
 | `box_engine_unavailable`, `box_setting_invalid` | no engine is set for a delegated task (the record is a stub); its setting cannot be read |
 | `box_prompt_withheld` | The secret check could not read the text; the call is not sent |
-| `box_engine_failed` | the engine failed, was cancelled, or was unreachable twice (no further call of the task is sent) |
+| `box_engine_failed` | the engine failed, was cancelled, gave an answer Mukade says is cut (`truncated`: nothing of it is used, even when its first object is whole), or was unreachable twice (no further call of the task, or of the Step 6 or 8 consolidation, is sent) |
 | `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
-| `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
-| `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
+| `box_modules_dropped` | an answer of `runnable` or `compose_services` for something that is not in the list, or a second one for the same thing. For `compose_services` also a module that is not in the list, or one given to somebody else's product |
+| `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy, or says `false` with no classification; the model's words are kept, and its `false` does not take the module out of the plan |
+| `box_modules_unanswered` | a unit, a module or a Compose service no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
-| `ui_model_error` | the UI model call failed or its prompt could not be masked |
+| `ui_model_error` | the UI model call failed, its answer was cut, or its prompt could not be masked |
 | `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |
 | `routes-not-joined`, `routes-unavailable` | HTTP calls no single route answers; the links could not be computed |
 
@@ -332,8 +402,8 @@ Kinds are defined in the [gap-kind reference](../../reference/gap-kinds.md).
 - [04 · `find_modules`](../steps/04-find-modules.md) writes `ui.json` and merges module proposals;
   [07 · `run_and_observe`](../steps/07-run-and-observe.md) reads `commands-box.json` and `ui.json` when it plans;
   [08 · `assemble_graph`](../steps/08-assemble-graph.md) reads `flow-rules.json` for the route union.
-- [Views and project file](views-and-project-file.md) builds the envelope from `flow-links.json`, `ui.json` and
-  `runnable-box.json`, and writes `.daodan`.
+- [Views and project file](views-and-project-file.md) builds the envelope from `flow-links.json`, `ui.json`,
+  `runnable-box.json` and `compose-services-box.json`, and writes `.daodan`.
 - [Review](review.md) owns the `senior-review` workflow; [Secrets and masking](secrets-and-masking.md) owns the
   masking of every text named here.
 - [Configuration](../../reference/configuration.md) lists the environment variables; [MCP tools](../../reference/mcp-tools.md)

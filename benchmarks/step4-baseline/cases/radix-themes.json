@@ -1,0 +1,865 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "radix-themes",
+  "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "e3d754f21353cc7a822d163af7f6d62b98b2b6e4785b125149dfdb413beef502",
+   "premap": "5da2ca07b650b340c1a12578fa8fabe22e54b24b88864f167dedb2ddcb62a3e7",
+   "stack": "c1254379ba757c566c1ddc64120344b997cc3d04b4f097598c0b293f65f5ea11",
+   "technologies": "de026be16156f0d6152e2ce95ec0d1b049286b7fca6a3c498b51ecd819ff6124"
+  },
+  "gaps": {
+   "modules": {},
+   "premap": {},
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.035,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.252,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.327,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 40.356,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "npm@pnpm": {
+    "seconds": 25.362,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 85.054,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 76.681,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 34.048,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/radix-ui/themes",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 262.7,
+   "snapshot": 6.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "radix-ui-themes",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/radix-ui-themes/package.json",
+   "provenance": "build",
+   "root": "packages/radix-ui-themes",
+   "source_files": 309,
+   "surfaces": [],
+   "unit": "@radix-ui/themes",
+   "used_by": [
+    "playground"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "monorepo",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "monorepo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "playground",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "apps/playground/package.json",
+   "provenance": "build",
+   "root": "apps/playground",
+   "source_files": 107,
+   "surfaces": [],
+   "unit": "playground",
+   "used_by": [],
+   "uses": [
+    "@radix-ui/themes"
+   ]
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "monorepo",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "turborepo",
+      "name": "turbo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "string-width"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "turborepo": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "playground",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixicons",
+      "name": "@radix-ui/react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "radix-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-use"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "seedrandom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-next"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 3
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 83
+     },
+     "nextjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "radixicons": {
+      "package/declared": 1
+     },
+     "radixui": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 85,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "radix-ui-themes",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "radix-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@radix-ui/colors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-remove-scroll-bar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "radixui",
+      "name": "radix-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-combine-duplicated-selectors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-custom-media"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-discard-empty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-nesting"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 6
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "radixui": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 3,
+   "scope": 20
+  },
+  "technologies": [
+   "css",
+   "esbuild",
+   "eslint",
+   "github.actions",
+   "javascript",
+   "jsx",
+   "nextjs",
+   "nodejs",
+   "nvm",
+   "playwright",
+   "pnpm",
+   "postcss",
+   "prettier",
+   "radixicons",
+   "radixui",
+   "react",
+   "react-dom",
+   "stylelint",
+   "turborepo",
+   "typescript"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "23f252092bd43bd78bc5dd86cbcac136566d1fecc511df7af509be5f0c302bcc",
+    "declared_in": "turbo.json#tasks.@radix-ui/themes#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/radix-ui-themes",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "726bce78067338ec419ae3a3d848585b52c0b0091eb60af37f8c1c6dd4e3c617",
+    "declared_in": "turbo.json#tasks.playground#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/playground",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "apps/playground/package.json#scripts.start",
+    "image": false,
+    "line": 8,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "apps/playground",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "apps/playground/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "apps/playground",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/radix-ui-themes/package.json#scripts.dev",
+    "image": false,
+    "line": 87,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/radix-ui-themes",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

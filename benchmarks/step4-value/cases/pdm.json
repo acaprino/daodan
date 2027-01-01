@@ -1,0 +1,781 @@
+{
+ "commit": "ce3973e925da47f16ad686c75a2082d81ac0984a",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/poetry-with-circular-dep/packages/child",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "child"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/test-monorepo/core",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "core"
+  },
+  {
+   "described": true,
+   "libraries": 5,
+   "root": "tests/fixtures/projects/demo",
+   "signal": false,
+   "technologies": [
+    "pdm",
+    "pytest",
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "demo@tests/fixtures/projects/demo"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/fixtures/projects/demo-#-with-hash",
+   "signal": false,
+   "technologies": [
+    "pytest",
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "demo@tests/fixtures/projects/demo-#-with-hash"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "tests/fixtures/projects/demo-failure",
+   "signal": false,
+   "technologies": [
+    "pytest",
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "demo@tests/fixtures/projects/demo-failure"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/fixtures/projects/demo-failure-no-dep",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "demo@tests/fixtures/projects/demo-failure-no-dep"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "tests/fixtures/projects/demo-prerelease",
+   "signal": false,
+   "technologies": [
+    "pytest",
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "demo@tests/fixtures/projects/demo-prerelease"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "tests/fixtures/projects/demo_extras",
+   "signal": false,
+   "technologies": [
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "demo-extras"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/demo-module",
+   "signal": false,
+   "technologies": [
+    "pdm",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "demo-module"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/demo-src-package",
+   "signal": false,
+   "technologies": [
+    "pdm",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "demo-package"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "tests/fixtures/projects/demo-combined-extras",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "demo-package-extra"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "tests/fixtures/projects/demo-package-has-dep-with-extras",
+   "signal": false,
+   "technologies": [
+    "pdm",
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "demo-package-has-dep-with-extras"
+  },
+  {
+   "described": true,
+   "libraries": 1,
+   "root": "src/pdm/cli/templates/default",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "example-package@src/pdm/cli/templates/default"
+  },
+  {
+   "described": true,
+   "libraries": 1,
+   "root": "src/pdm/cli/templates/minimal",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "example-package@src/pdm/cli/templates/minimal"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/flit-demo",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "flit-demo"
+  },
+  {
+   "described": false,
+   "libraries": 14,
+   "root": "tests/fixtures/projects/demo-package",
+   "signal": false,
+   "technologies": [
+    "click",
+    "flask",
+    "jinja",
+    "pdm",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "my-package"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "tests/fixtures/projects/test-setuptools",
+   "signal": true,
+   "technologies": [
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "mymodule"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/demo-parent-package/package-a",
+   "signal": false,
+   "technologies": [
+    "flask",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "package-a"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "tests/fixtures/projects/demo-parent-package/package-b",
+   "signal": false,
+   "technologies": [
+    "django",
+    "pdm",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "package-b"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/test-monorepo/package_a",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "package_a"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/test-monorepo/package_b",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "package_b"
+  },
+  {
+   "described": true,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/poetry-with-circular-dep",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "parent"
+  },
+  {
+   "described": true,
+   "libraries": 59,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "codecov",
+    "dependabot",
+    "github.actions",
+    "keyring",
+    "pdm",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "rich",
+    "setuptools",
+    "tox",
+    "zensical"
+   ],
+   "tool": "python",
+   "unit": "pdm"
+  },
+  {
+   "described": true,
+   "libraries": 12,
+   "root": "tests/fixtures",
+   "signal": true,
+   "technologies": [
+    "flask",
+    "mysql",
+    "pipenv",
+    "postgresql",
+    "python",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "poetry"
+  },
+  {
+   "described": true,
+   "libraries": 5,
+   "root": "tests/fixtures/projects/poetry-demo",
+   "signal": false,
+   "technologies": [
+    "pytest",
+    "pytest-cov",
+    "python",
+    "requests",
+    "sphinx"
+   ],
+   "tool": "python",
+   "unit": "poetry-demo"
+  },
+  {
+   "described": true,
+   "libraries": 3,
+   "root": "tests/fixtures/projects/test-hatch-static",
+   "signal": false,
+   "technologies": [
+    "click",
+    "hatchling",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "test-hatch"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "tests/fixtures/projects/test-monorepo",
+   "signal": false,
+   "technologies": [],
+   "tool": "python",
+   "unit": "test-monorepo"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/fixtures/projects/test-plugin",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "test-plugin"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests/fixtures/projects/test-plugin-pdm",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "test-plugin-pdm"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "demo-extras": [
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo-package-has-dep-with-extras": [
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo-#-with-hash": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo-failure": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo-prerelease": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "my-package": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "pypi:itsdangerous",
+     "omission"
+    ],
+    [
+     "pypi:markupsafe",
+     "omission"
+    ],
+    [
+     "pypi:werkzeug",
+     "omission"
+    ]
+   ],
+   "mymodule": [
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "package-a": [
+    [
+     "flask",
+     "scope"
+    ]
+   ],
+   "package-b": [
+    [
+     "django",
+     "scope"
+    ]
+   ],
+   "pdm": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "keyring",
+     "scope"
+    ],
+    [
+     "pdm",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "rich",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "zensical",
+     "scope"
+    ]
+   ],
+   "poetry": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "poetry-demo": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ],
+   "test-hatch": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "demo-extras": [
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo-package-has-dep-with-extras": [
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo-#-with-hash": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo-failure": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "demo@tests/fixtures/projects/demo-prerelease": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "my-package": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "pypi:itsdangerous",
+     "omission"
+    ],
+    [
+     "pypi:markupsafe",
+     "omission"
+    ],
+    [
+     "pypi:werkzeug",
+     "omission"
+    ]
+   ],
+   "mymodule": [
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "package-a": [
+    [
+     "flask",
+     "scope"
+    ]
+   ],
+   "package-b": [
+    [
+     "django",
+     "scope"
+    ]
+   ],
+   "pdm": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "keyring",
+     "scope"
+    ],
+    [
+     "pdm",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "rich",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "zensical",
+     "scope"
+    ]
+   ],
+   "poetry": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "poetry-demo": [
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ],
+   "test-hatch": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "click",
+  "codecov",
+  "dependabot",
+  "django",
+  "flask",
+  "github.actions",
+  "hatchling",
+  "jinja",
+  "keyring",
+  "mysql",
+  "pdm",
+  "pipenv",
+  "postgresql",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "requests",
+  "rich",
+  "setuptools",
+  "sphinx",
+  "tox",
+  "zensical"
+ ]
+}

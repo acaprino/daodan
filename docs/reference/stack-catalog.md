@@ -1,8 +1,8 @@
-# Stack Analyzer and UI catalog
+# Mercury and UI catalog
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.26` has [rules](../../stack-analyzer/src/rules/) for **1,363** of the **2,712** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Mercury `1.27.6-daodan.41` has [rules](../../mercury/src/rules/) for **1,378** of the **2,727** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**200 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**212 entries.** Mercury can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -487,17 +487,17 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **B** · Babel, Bash, Bazel, Biome JS, Bun, Bundler, Bytebase
 
-**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
+**C** · C, C#, C++, Capistrano, Capybara, Cargo, cargo-nextest, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, Concurrently, containerd, Create React App, CSS, Cypress
 
-**D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
+**D** · Dapr, Dart, dbt, Deno, Detox, Dev Containers, Docker, Docker Compose
 
 **E** · Elixir, Esbuild, Eslint
 
-**F** · Faker, fastlane, Fern, FFmpeg, Flyway, FsCheck
+**F** · Faker, fastlane, Fern, FFmpeg, Flyway, Foreman (Procfile), FsCheck
 
 **G** · Gatling, GLSL, GNU Autotools, GNU Make, goenv, Golang, GolangCI Lint, Gradle, Grafana K6, GraphiQL, Grunt, gulp, Gunicorn
 
-**H** · Haskell, Hatchling, Helm, Husky
+**H** · Haskell, Hatch, Hatchling, Helm, Honcho, Husky
 
 **I** · iOS
 
@@ -509,11 +509,11 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **M** · Maestro, Material for MkDocs, MATLAB, Maven, Meson, mise, Mix, Mocha, Mockito, MockK, MockServer, MSBuild, MSTest, mypy
 
-**N** · Nix, Node.js test runner, NodeJS, npm, NUnit, nvm, NX
+**N** · Nix, Node.js test runner, NodeJS, npm, npm-run-all, NUnit, nvm, NX
 
-**O** · oapi-codegen, Objective-C, OxLint
+**O** · oapi-codegen, Objective-C, Overmind, OxLint
 
-**P** · Pact, Parcel, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
+**P** · Pact, Parcel, PDM, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poe the Poet, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
 
 **Q** · Quinoa
 
@@ -521,13 +521,13 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **S** · Sass, sbt, Scala, ScalaTest, SCSS, setuptools, SharpFuzz, SonarLint, sqlc, SQLDelight, Storybook, Stylelint, Stylus, SWC, Swift, Swift Package Manager
 
-**T** · Task, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
+**T** · Task, Taskipy, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
 
 **U** · Ultracite, UnoCSS, uv, Uvicorn
 
 **V** · Vale, Visual Basic .NET, Vite, Vite+, Vitest, Vue, Vue SFC compiler
 
-**W** · Webpack, Webpack Encore, WireMock (`wiremock-java`)
+**W** · Webpack, Webpack Encore, Wireit, WireMock (`wiremock-java`)
 
 **X** · Xcode, XO, xUnit
 
@@ -537,7 +537,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Services
 
-**724 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**727 entries.** Mercury can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · 1Password
 
@@ -551,9 +551,9 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **E** · eID Easy, Elastic Cloud, Elasticsearch, Elevenlabs, Enable Banking, Envoy, Equinix, etcd, Event Store, Evernote, Expo.dev
 
-**F** · Facebook, FastAPI Cloud, Fastly, Fathom, Figma, Firebase, Firebase Analytics, Firebase Cloud Messaging, Firebase Firestore, Firecrawl, Firepit, flagd, Fluentd, Flyio, Formbricks, FoundationDB, Freshdesk, Friendly Captcha, Frontegg, Fusionauth
+**F** · Facebook, FastAPI Cloud, Fastly, Fathom, Figma, Firebase, Firebase Analytics, Firebase Cloud Messaging, Firebase Firestore, Firecrawl, Firepit, flagd, Fluentd, Flyio, Forgejo Actions, Formbricks, FoundationDB, Freshdesk, Friendly Captcha, Frontegg, Fusionauth
 
-**G** · GCP, Gemini AI, Ghost, GIPHY, Gitbook, Gitea, GitGuardian, GitHub, Github Actions, GitHub CodeQL, GitHub OAuth, Github Pages, Gitlab, Gitlab CI, GitLab OAuth, Gmail, GoCardless Bank Account Data, Google, Google Ads, Google Analytics, Google App Engine, Google Calendar, Google Chat, Google Compute, Google DNS, Google Docs, Google Drive, Google Earth Engine, Google Fonts, Google Forms, Google Keep, Google Kubernetes, Google Maps, Google Meet, Google OAuth, Google Pay, Google reCAPTCHA, Google Sheets, Google Slides, Google Tasks, Google Translate, Gotenberg, Grafana, Grafana LGTM, Gravatar, Graylog, GreenMail, Groq
+**G** · GCP, Gemini AI, Ghost, GIPHY, Gitbook, Gitea, Gitea Actions, GitGuardian, GitHub, Github Actions, GitHub CodeQL, GitHub OAuth, Github Pages, Gitlab, Gitlab CI, GitLab OAuth, Gmail, GoCardless Bank Account Data, Google, Google Ads, Google Analytics, Google App Engine, Google Calendar, Google Chat, Google Compute, Google DNS, Google Docs, Google Drive, Google Earth Engine, Google Fonts, Google Forms, Google Keep, Google Kubernetes, Google Maps, Google Meet, Google OAuth, Google Pay, Google reCAPTCHA, Google Sheets, Google Slides, Google Tasks, Google Translate, Gotenberg, Grafana, Grafana LGTM, Gravatar, Graylog, GreenMail, Groq
 
 **H** · H2, Hanko, HAProxy, hCaptcha, Healthchecks.io, Help Scout, HERE Maps, Heroku, Hetzner, Honeybadger, Honeycomb, Hostinger, Hotjar, HSQLDB, HTTPD, Huawei Cloud OBS, HubSpot, Hugging Face, HyperDX, Hypertune
 
@@ -577,7 +577,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **R** · RabbitMQ, Railway, Rarible, Razorpay, Read The Docs, ReadMe, Reddit, Redis, RelativeCI, remove.bg, Render, Replicate, Replit, Replit Database, Resend, RethinkDB, RevenueCat, Roboflow, Rocket.Chat, Rollbar
 
-**S** · Salesforce, Sanity, SAP, SAS, Sauce Labs, Scaleway, Scaleway Container, Scaleway Database, Scaleway DocumentDB, Scaleway Elastic Metal, Scaleway Function, Scaleway Kubernetes, Scaleway M&amp;Q, Scaleway Redis, Scaleway Secret Manager, Scaleway Storage, Schedules Direct, Scout APM, Segment, Selenium, Sendgrid, Sentry, ServiceNow, Shopify, Shortcut, Sign in with Apple, Signoz, Simple Analytics, SimpleFIN Bridge, SimpleSAMLphp, Sitecore, Sitecore XM cloud, Slack, SmartThings, Snowflake, Snyk, Solana, SonarCloud, SonarQube, Sonatype, SparkPost, Split, Splunk, Spotify, SQLite, Sqreen, Square, Squarespace, Storyblok, Strapi, Stripe, StyleCI, Stytch, Supabase, Supabase Auth, Supabase Functions, Supabase Postgres, Supabase Realtime, Supabase Storage, SuperTokens, SurrealDB, Swiftype
+**S** · Salesforce, Sanity, SAP, SAS, Sauce Labs, Scaleway, Scaleway Container, Scaleway Database, Scaleway DocumentDB, Scaleway Elastic Metal, Scaleway Function, Scaleway Kubernetes, Scaleway M&amp;Q, Scaleway Redis, Scaleway Secret Manager, Scaleway Storage, Schedules Direct, Scout APM, Segment, Selenium, Sendgrid, Sentry, ServiceNow, Shopify, Shortcut, Sign in with Apple, Signoz, Simple Analytics, SimpleFIN Bridge, SimpleSAMLphp, Sitecore, Sitecore XM cloud, Slack, SmartThings, Snowflake, Snyk, Solana, SonarCloud, SonarQube, Sonatype, SourceHut Builds, SparkPost, Split, Splunk, Spotify, SQLite, Sqreen, Square, Squarespace, Storyblok, Strapi, Stripe, StyleCI, Stytch, Supabase, Supabase Auth, Supabase Functions, Supabase Postgres, Supabase Realtime, Supabase Storage, SuperTokens, SurrealDB, Swiftype
 
 **T** · Tailscale, TDengine, TeamCity, Teamspeak, Telegraf, Telegram, Tencent Cloud, Tencent COS, Teradata, The Space Devs API, thirdweb, Ticketmaster, TiDB, Tigris, Tika, TimescaleDB, Tinybird, TMDb, Todoist, Traefik, TravisCI, Tray.ai, Trino, Truffle Security, Turso, Twenty CRM, Twilio, Twitch, Twitch OAuth, Typesense
 

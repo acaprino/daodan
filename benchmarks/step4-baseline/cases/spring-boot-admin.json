@@ -1,0 +1,4713 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.opsgenie.com",
+    "line": 103,
+    "path": "spring-boot-admin-server/src/test/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifierTest.java",
+    "tech": "opsgenie"
+   },
+   {
+    "host": "api.opsgenie.com",
+    "line": 52,
+    "path": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifier.java",
+    "tech": "opsgenie"
+   },
+   {
+    "host": "api.opsgenie.com",
+    "line": 85,
+    "path": "spring-boot-admin-server/src/test/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifierTest.java",
+    "tech": "opsgenie"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 44,
+    "path": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/TelegramNotifier.java",
+    "tech": "telegram"
+   },
+   {
+    "host": "events.pagerduty.com",
+    "line": 48,
+    "path": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/PagerdutyNotifier.java",
+    "tech": "pagerduty"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "spring-boot-admin",
+  "commit": "af1e29efb90ca3fbbcfefc773add48f714d2cbab",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "4f8f5212f30d723256dda19988ecdb6af63db268a470b3e77adce697dd11bcfa",
+   "premap": "ce5061edc70d294e0f490c7b664dde67ad22da887530d73528bdacc946b88504",
+   "stack": "35f45c6ee2302e5128b64fff3619f3160623c34d2aee54015ccd42717cd29820",
+   "technologies": "15b1782e2c88f60974886816b25186d62792835e29707cf22a2bb9203e60ec5f"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 8,
+    "model_failed": 1,
+    "model_partial": 7,
+    "model_unit_missing": 1,
+    "ownership_ambiguous": 2,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 8,
+    "model_failed": 1,
+    "model_partial": 7,
+    "model_unit_missing": 1,
+    "no_analyzer": 3,
+    "not_executed": 3,
+    "profile_mechanism_not_supported": 1,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "artifactory-oss.prod.netflix.net",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "repo.spring.io",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.021,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 136.187,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 5.96,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.023,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 53.33,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.021,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.052,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 37.231,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 25.156,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.028,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 70.874,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 121.883,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/codecentric/spring-boot-admin",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 451.8,
+   "snapshot": 18.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "admin",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "admin",
+   "used_by": [],
+   "uses": [
+    "eureka"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "config",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "config",
+   "used_by": [
+    "customers",
+    "customersui",
+    "stores"
+   ],
+   "uses": [
+    "eureka"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "consul",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "consul",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "customers",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "customers",
+   "used_by": [
+    "customersui"
+   ],
+   "uses": [
+    "config",
+    "rabbit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "customersui",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "customersui",
+   "used_by": [],
+   "uses": [
+    "config",
+    "customers",
+    "stores"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "eureka",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "eureka",
+   "used_by": [
+    "admin",
+    "config"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mongodb",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mongodb",
+   "used_by": [
+    "stores"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rabbit",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "rabbit",
+   "used_by": [
+    "customers",
+    "stores"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "docusaurus",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "site",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "spring-boot-admin-docs/src/site/package.json",
+   "provenance": "build",
+   "root": "spring-boot-admin-docs/src/site",
+   "source_files": 22,
+   "surfaces": [],
+   "unit": "site",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin",
+   "kind": "maven-module",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "spring-boot-admin",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-build",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "spring-boot-admin-build/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-build",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-boot-admin-build",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
+    "spring-mvc",
+    "spring-webflux"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-client",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-client/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-client",
+   "source_files": 51,
+   "surfaces": [],
+   "unit": "spring-boot-admin-client",
+   "used_by": [
+    "spring-boot-admin-starter-client"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-dependencies",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "spring-boot-admin-dependencies/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-dependencies",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-boot-admin-dependencies",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-docs",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "spring-boot-admin-docs/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-docs",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-boot-admin-docs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-e2e",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "spring-boot-admin-e2e/package.json",
+   "provenance": "build",
+   "root": "spring-boot-admin-e2e",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "spring-boot-admin-e2e",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-consul",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-consul",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-consul",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-starter-server"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "vue"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-sample-custom-ui",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "javascript",
+    "vue"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-custom-ui@spring-boot-admin-samples/spring-boot-admin-sample-custom-ui@maven",
+   "used_by": [
+    "spring-boot-admin-sample-servlet"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "vue"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-sample-custom-ui@spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "vue"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-custom-ui@spring-boot-admin-samples/spring-boot-admin-sample-custom-ui@npm",
+   "used_by": [
+    "spring-boot-admin-sample-servlet"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 10,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-cloud-netflix",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-eureka",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-eureka",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-eureka",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-starter-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-hazelcast",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-hazelcast",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-starter-client",
+    "spring-boot-admin-starter-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-mcp",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-mcp",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-mcp",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-starter-client",
+    "spring-boot-admin-starter-server",
+    "spring-boot-admin-starter-server-mcp"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-reactive",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-reactive",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-reactive",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-starter-client",
+    "spring-boot-admin-starter-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-cloud-config",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-servlet",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-servlet",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-sample-custom-ui",
+    "spring-boot-admin-starter-client",
+    "spring-boot-admin-starter-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-war",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-war",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-war",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-server",
+    "spring-boot-admin-server-ui",
+    "spring-boot-admin-starter-client"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-sample-zookeeper",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "spring-boot-admin-sample-zookeeper",
+   "used_by": [],
+   "uses": [
+    "spring-boot-admin-starter-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-samples",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-samples/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-samples",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "spring-boot-admin-samples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
+    "spring-mvc",
+    "spring-security",
+    "spring-webflux"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-server",
+   "kind": "maven-module",
+   "languages": [
+    "html",
+    "java"
+   ],
+   "manifest": "spring-boot-admin-server/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-server",
+   "source_files": 265,
+   "surfaces": [],
+   "unit": "spring-boot-admin-server",
+   "used_by": [
+    "spring-boot-admin-sample-war",
+    "spring-boot-admin-server-cloud",
+    "spring-boot-admin-server-mcp",
+    "spring-boot-admin-server-ui",
+    "spring-boot-admin-starter-server",
+    "spring-boot-admin-starter-server-mcp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-netflix",
+    "spring-security"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-server-cloud",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-server-cloud/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-server-cloud",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "spring-boot-admin-server-cloud",
+   "used_by": [
+    "spring-boot-admin-starter-server"
+   ],
+   "uses": [
+    "spring-boot-admin-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot"
+   ],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-server-mcp",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-boot-admin-server-mcp/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-server-mcp",
+   "source_files": 31,
+   "surfaces": [],
+   "unit": "spring-boot-admin-server-mcp",
+   "used_by": [
+    "spring-boot-admin-starter-server-mcp"
+   ],
+   "uses": [
+    "spring-boot-admin-server"
+   ]
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react",
+    "spring-boot",
+    "spring-mvc",
+    "spring-security",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-server-ui",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "spring-boot-admin-server-ui/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-server-ui",
+   "source_files": 463,
+   "surfaces": [],
+   "unit": "spring-boot-admin-server-ui@spring-boot-admin-server-ui@maven",
+   "used_by": [
+    "spring-boot-admin-sample-war",
+    "spring-boot-admin-starter-server"
+   ],
+   "uses": [
+    "spring-boot-admin-server"
+   ]
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react",
+    "spring-boot",
+    "spring-mvc",
+    "spring-security",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "spring-boot-admin-server-ui@spring-boot-admin-server-ui",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "spring-boot-admin-server-ui/package.json",
+   "provenance": "build",
+   "root": "spring-boot-admin-server-ui",
+   "source_files": 463,
+   "surfaces": [],
+   "unit": "spring-boot-admin-server-ui@spring-boot-admin-server-ui@npm",
+   "used_by": [
+    "spring-boot-admin-sample-war",
+    "spring-boot-admin-starter-server"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-starter-client",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "spring-boot-admin-starter-client/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-starter-client",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-boot-admin-starter-client",
+   "used_by": [
+    "spring-boot-admin-sample-hazelcast",
+    "spring-boot-admin-sample-mcp",
+    "spring-boot-admin-sample-reactive",
+    "spring-boot-admin-sample-servlet",
+    "spring-boot-admin-sample-war"
+   ],
+   "uses": [
+    "spring-boot-admin-client"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-starter-server",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "spring-boot-admin-starter-server/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-starter-server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-boot-admin-starter-server",
+   "used_by": [
+    "spring-boot-admin-sample-consul",
+    "spring-boot-admin-sample-eureka",
+    "spring-boot-admin-sample-hazelcast",
+    "spring-boot-admin-sample-mcp",
+    "spring-boot-admin-sample-reactive",
+    "spring-boot-admin-sample-servlet",
+    "spring-boot-admin-sample-zookeeper"
+   ],
+   "uses": [
+    "spring-boot-admin-server",
+    "spring-boot-admin-server-cloud",
+    "spring-boot-admin-server-ui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "spring-boot-admin-starter-server-mcp",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "spring-boot-admin-starter-server-mcp/pom.xml",
+   "provenance": "build",
+   "root": "spring-boot-admin-starter-server-mcp",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-boot-admin-starter-server-mcp",
+   "used_by": [
+    "spring-boot-admin-sample-mcp"
+   ],
+   "uses": [
+    "spring-boot-admin-server",
+    "spring-boot-admin-server-mcp"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "stores",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "stores",
+   "used_by": [
+    "customersui"
+   ],
+   "uses": [
+    "config",
+    "mongodb",
+    "rabbit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zookeeper",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zookeeper",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "opsgenie",
+   "pagerduty",
+   "telegram"
+  ],
+  "modules": [
+   {
+    "id": "admin",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "config",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "consul",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "customers",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "customersui",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "eureka",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mongodb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rabbit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "site",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "docusaurus",
+      "name": "@docusaurus/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/module-type-aliases"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/preset-classic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/theme-mermaid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/tsconfig"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iconify/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdx-js/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@signalwire/docusaurus-plugin-llms-txt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash.merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-html-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prism-react-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-multi-carousel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-deflist"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 20,
+    "technologies": {
+     "css": {
+      "extension/declared": 4
+     },
+     "docusaurus": {
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "JamesIves/github-pages-deploy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "getplumber/plumber"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github-community-projects/issue-metrics"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "returntocorp/semgrep"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sonatype",
+      "name": "org.sonatype.central:central-publishing-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.code.findbugs:jsr305"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.hazelcast:hazelcast"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.puppycrawl.tools:checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-dependencies",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-sample-custom-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-server-cloud"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-server-mcp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-server-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-starter-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-starter-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-starter-server-mcp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.spring.javaformat:spring-javaformat-checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.spring.javaformat:spring-javaformat-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-clean-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-dependency-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-deploy-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-enforcer-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-gpg-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-install-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-javadoc-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-source-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-war-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:build-helper-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:flatten-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:versions-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.cyclonedx:cyclonedx-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.eclipse.jetty:jetty-alpn-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-support-springboot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.rodnansol:spring-configuration-property-documenter-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.ai:spring-ai-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.wiremock:wiremock-standalone"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "pl.project13.maven:git-commit-id-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "codecov": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.pages": {
+      "package/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 4
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "sonatype": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-build",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.google.code.findbugs:jsr305"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.hazelcast:hazelcast"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-dependencies"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:build-helper-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:flatten-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.eclipse.jetty:jetty-alpn-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-support-springboot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-dependencies"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.wiremock:wiremock-standalone"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-client",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-autoconfigure-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-restclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webflux"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-web-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.wiremock:wiremock-standalone"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 7
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 9
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-webflux": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-dependencies",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:flatten-maven-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-docs",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.rodnansol:spring-configuration-property-documenter-maven-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-e2e",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-consul",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter-consul-discovery"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 4
+     },
+     "spring-boot-admin": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-custom-ui",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-static-copy"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-custom-ui@spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-static-copy"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-eureka",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 4
+     },
+     "spring-boot-admin": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-hazelcast",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-hazelcast"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.hazelcast:hazelcast"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 5
+     },
+     "spring-boot-admin": {
+      "package/declared": 2
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-mcp",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.ai:spring-ai-bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 1
+     },
+     "spring-boot-admin": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-reactive",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-devtools"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 4
+     },
+     "spring-boot-admin": {
+      "package/declared": 2
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-servlet",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hsqldb",
+      "name": "org.hsqldb:hsqldb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-mail"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-quartz"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.cyclonedx:cyclonedx-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-support-springboot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.session:spring-session-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.session:spring-session-jdbc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hsqldb": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 6
+     },
+     "spring-boot-admin": {
+      "package/declared": 2
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-war",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-tomcat"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-war-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 4
+     },
+     "spring-boot-admin": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-sample-zookeeper",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-context"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter-zookeeper-discovery"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 4
+     },
+     "spring-boot-admin": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     },
+     "zookeeper": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-samples",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot-admin",
+      "name": "de.codecentric:spring-boot-admin-starter-client"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot-admin",
+      "name": "de.codecentric:spring-boot-admin-starter-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.luben:zstd-jni"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-samples"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.netty:netty-tcnative-boringssl-static"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-javadoc-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.graalvm.buildtools:native-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.platform:junit-platform-launcher"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 1
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 2
+     },
+     "spring-boot": {
+      "package/declared": 1
+     },
+     "spring-boot-admin": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-server",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.testcontainers:testcontainers-junit-jupiter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-autoconfigure-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-hazelcast"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-mail"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-thymeleaf"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webflux"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.hazelcast:hazelcast"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.projectreactor.addons:reactor-extra"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.projectreactor:reactor-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.httpcomponents.client5:httpclient5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.eclipse.jetty:jetty-alpn-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.wiremock:wiremock-standalone"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tools.jackson.datatype:jackson-datatype-json-org"
+     }
+    ],
+    "mentioned": [
+     "opsgenie",
+     "pagerduty",
+     "telegram"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 39
+     },
+     "junit-jupiter": {
+      "package/declared": 2
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 12
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     },
+     "spring-webflux": {
+      "package/declared": 1
+     },
+     "testcontainers": {
+      "package/declared": 2
+     },
+     "thymeleaf": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-server-cloud",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-autoconfigure-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.code.findbugs:jsr305"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.projectreactor:reactor-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter-kubernetes-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-starter-kubernetes-fabric8"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tools.jackson.datatype:jackson-datatype-json-org"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 5
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 4
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-server-mcp",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-autoconfigure-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.projectreactor:reactor-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.ai:spring-ai-bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.ai:spring-ai-starter-mcp-server-webflux"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.wiremock:wiremock-standalone"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 4
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 3
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-server-ui",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-autoconfigure-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.code.findbugs:jsr305"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "chartjs",
+      "name": "chart.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-array"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-scale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-selection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-shape"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-time"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-svg-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-brands-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/vue-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "headlessui",
+      "name": "@headlessui/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "momentjs",
+      "name": "moment"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue-router",
+      "name": "vue-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fortawesome/free-regular-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primeuix/themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primevue/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stekoe/vue-toast-notificationcenter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/sanitize-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ansi_up"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autolinker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chartjs-adapter-moment"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cronstrue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "d3-axis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "d3-brush"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "event-source-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "iso8601-duration"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mitt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "popper.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pretty-bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "primelocale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "primevue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "resize-observer-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sanitize-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "v3-infinite-loading"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue3-click-away"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "d3js",
+      "name": "@types/d3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "storybook",
+      "name": "storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-docs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-links"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/vue3-vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@trivago/prettier-plugin-sort-imports"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/test-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "axios-mock-adapter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw-storybook-addon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-visualizer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "storybook-vue3-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-static-copy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-vue-devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "esbuild"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 87,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "chartjs": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 5
+     },
+     "d3js": {
+      "package/declared": 7
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 4
+     },
+     "headlessui": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 10
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "momentjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 5
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     },
+     "storybook": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 60,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 41
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-server-ui@spring-boot-admin-server-ui",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-autoconfigure-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.code.findbugs:jsr305"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "chartjs",
+      "name": "chart.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-array"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-scale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-selection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-shape"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3-time"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-svg-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-brands-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/vue-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "headlessui",
+      "name": "@headlessui/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "momentjs",
+      "name": "moment"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue-router",
+      "name": "vue-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fortawesome/free-regular-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primeuix/themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primevue/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stekoe/vue-toast-notificationcenter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/sanitize-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ansi_up"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autolinker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chartjs-adapter-moment"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cronstrue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "d3-axis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "d3-brush"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "event-source-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "iso8601-duration"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mitt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "popper.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pretty-bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "primelocale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "primevue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "resize-observer-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sanitize-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "v3-infinite-loading"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue3-click-away"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "d3js",
+      "name": "@types/d3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "storybook",
+      "name": "storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-docs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-links"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/vue3-vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@trivago/prettier-plugin-sort-imports"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/test-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "axios-mock-adapter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw-storybook-addon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-visualizer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "storybook-vue3-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-static-copy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-vue-devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "esbuild"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 87,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "chartjs": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 5
+     },
+     "d3js": {
+      "package/declared": 7
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 4
+     },
+     "headlessui": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 10
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "momentjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 5
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     },
+     "storybook": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 60,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 41
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-starter-client",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-starter-server",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-boot-admin-starter-server-mcp",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-build"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "stores",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "zookeeper",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "zookeeper": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 56,
+   "omission": 6,
+   "scope": 83
+  },
+  "technologies": [
+   "axios",
+   "bash",
+   "chartjs",
+   "codecov",
+   "css",
+   "d3js",
+   "docker",
+   "docker-compose",
+   "docusaurus",
+   "dotenv",
+   "eslint",
+   "fontawesome",
+   "github.actions",
+   "github.pages",
+   "headlessui",
+   "hsqldb",
+   "java",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "junit-jupiter",
+   "lombok",
+   "maven",
+   "maven-central",
+   "mockito",
+   "momentjs",
+   "nodejs",
+   "npm",
+   "nvm",
+   "playwright",
+   "prettier",
+   "rabbitmq",
+   "react",
+   "react-dom",
+   "renovate",
+   "sonatype",
+   "spring-boot",
+   "spring-boot-admin",
+   "spring-cloud-config",
+   "spring-cloud-netflix",
+   "spring-mvc",
+   "spring-security",
+   "spring-webflux",
+   "storybook",
+   "tailwind",
+   "testcontainers",
+   "testinglibrary",
+   "thymeleaf",
+   "typescript",
+   "vite",
+   "vitest",
+   "vue",
+   "vue-router",
+   "vuejs",
+   "zookeeper"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "spring-boot-admin-docs/src/site/package.json#scripts.start",
+    "image": false,
+    "line": 7,
+    "mode": "start",
+    "program": "npm",
+    "root": "spring-boot-admin-docs/src/site",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "561dae581eec2605c85bdcc8222c1b90e1ecb03df7335b5f2b46bd9ae5ccd494",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-mcp",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "746cc701aeebe265fe48da2f29a653559bd4ca26695a7187ae39ba53f2ab96f9",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-eureka",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7b28cae12ac81f1ac53019ade8d57b93de48fa7711a0d3bd64c796433df35d62",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-war",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "aaf208d083b9355f81d30e3e78f22ed44bd609e3a8afe8c669b36a356a82e9ee",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-consul",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b4f340ec3e8730169491c6cec811a36773e155b8d8a38656c903823802ae177c",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-reactive",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c994603d8f014bb6949cd6c63342b05e43b598af7558a44fe0916b65578554e8",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "spring-boot-admin-server-ui/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "spring-boot-admin-server-ui",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d392c365d4661aa9b12ef63a47409d547f957efb00fad0ffbf0f11a115fdcd04",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e1afb456f03cfa975d5f289964fe87e7b23985b48fbfa4a269b8b30f47fb8140",
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml#services.admin",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "spring-boot-admin-samples/spring-boot-admin-sample-eureka",
+    "service": "admin",
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

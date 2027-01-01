@@ -1,0 +1,1243 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 163,
+    "path": "release/release.py",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 184,
+    "path": "release/release.py",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1870,
+    "path": "mitmproxy/utils/emoji.py",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 63,
+    "path": "release/release.py",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "mitmproxy",
+  "commit": "046618526875cad96d23043bef78b3ffd422b033",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "32b2b8af6840dc6c2faccfe4bddfa1501d760a0b63b7b75c97624593ebde32e7",
+   "premap": "e2f3194a4e6f942f267deaf5840110d31df871e2e57769678d7591d76f96ce30",
+   "stack": "35faad1f02ffb67529d8526323a891173d10b21434ce59d3abab3d3d5424f33c",
+   "technologies": "e39d97c70b03e92fa32fe64e6034b21f815c1c5ab28f71240c04a123b9d7a07d"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 8
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 2,
+    "image_build_unstated": 1,
+    "model_failed": 1,
+    "model_partial": 8,
+    "no_analyzer": 4,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 158.138,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.069,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.231,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.263,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 28.803,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.235,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 21.843,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.266,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 100.893,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.023,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 12.082,
+    "state": "ran"
+   },
+   "tsc@6.0.3": {
+    "seconds": 72.146,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 15.424,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/mitmproxy/mitmproxy",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 412.8,
+   "snapshot": 60.3
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 31,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [
+    "flask",
+    "tornado"
+   ],
+   "has_tool_start": true,
+   "id": "mitmproxy",
+   "kind": "python-project",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 652,
+   "surfaces": [],
+   "unit": "mitmproxy@.",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "mitmproxy@web",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python",
+    "typescript"
+   ],
+   "manifest": "web/package.json",
+   "provenance": "build",
+   "root": "web",
+   "source_files": 243,
+   "surfaces": [],
+   "unit": "mitmproxy@web",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "mitmproxy",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "binutils",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "build-essential",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "ca-certificates",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest-build-provenance"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "apple-actions/import-codesign-certs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "autofix-ci/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/add-pr-ref-in-changelog"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows/.github/workflows/alls-green.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows/.github/workflows/python-build.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows/uv-sync"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.deploy",
+      "id": "aws",
+      "name": "awscli"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.deploy",
+      "name": "twine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "hypothesis"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "maturin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pdoc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pyinstaller"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pyinstaller-hooks-contrib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pytest-asyncio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pytest-timeout"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pytest-xdist"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "types-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "wheel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.ruff",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tox",
+      "name": "tox"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tox",
+      "name": "tox-uv"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "tornado",
+      "name": "tornado"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "Brotli"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "aioquic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "argon2-cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "asgiref"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "backports.zstd"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "h2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "hyperframe"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "kaitaistruct"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "ldap3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mitmproxy_rs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "publicsuffix2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyOpenSSL"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pydivert"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "ruamel.yaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "sortedcontainers"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urwid"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "wsproto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "backports.zstd"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydivert"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 4
+     },
+     "click": {
+      "package/declared": 1
+     },
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 3
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 3
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 59,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "tornado": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mitmproxy@web",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/theme-one-dark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@floating-ui/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@popperjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@reduxjs/toolkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@uiw/react-codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "less",
+      "name": "less"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/redux-mock-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "esbuild-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-fetch-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "redux-mock-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "through2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 44,
+    "technologies": {
+     "codemirror": {
+      "package/declared": 6
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 32
+     },
+     "less": {
+      "package/declared": 1
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 38,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 2,
+   "omission": 6,
+   "scope": 24
+  },
+  "technologies": [
+   "aws",
+   "bash",
+   "click",
+   "codecov",
+   "codemirror",
+   "css",
+   "dependabot",
+   "docker",
+   "eslint",
+   "flask",
+   "github.actions",
+   "javascript",
+   "jest",
+   "jsx",
+   "less",
+   "lodash",
+   "lucideicons",
+   "mypy",
+   "nodejs",
+   "npm",
+   "prettier",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "react",
+   "react-dom",
+   "requests",
+   "ruff",
+   "setuptools",
+   "testinglibrary",
+   "tornado",
+   "typescript",
+   "uv",
+   "vite"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "1be2178d7af924a3b11689186fc35fb9ed955381cdee5a15049f4f543550fa07",
+    "declared_in": "pyproject.toml#project.scripts.mitmweb",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "mitmweb",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3219774d73520fa579ff77edea8466653a130b44f9c08e7aed5cd590846eeab7",
+    "declared_in": "pyproject.toml#project.scripts.mitmproxy",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "mitmproxy",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "web/package.json#scripts.start",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "npm",
+    "root": "web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "86a77453eb6394affa802b4f32da3851ae9413653eb8a28d5a056853b5aacaa9",
+    "declared_in": "pyproject.toml#project.scripts.mitmdump",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "mitmdump",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/main.yml#jobs.test-docker.steps.2",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "release/docker",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

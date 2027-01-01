@@ -1,0 +1,415 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "solid-hackernews",
+  "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "d9166d320444d6bf1f8ae7cd01889b179bfb2e251a1a8ed629b0bcb179a0f18e",
+   "premap": "b2a8954820b8ca33c4eb065f827d69a273c10e4542c06630912eafff8cd263d6",
+   "stack": "04895398e769933875f957c3800022ee175e9dc5f0df1fe65d3f62677c6751b0",
+   "technologies": "fd23e45e8780460b576491252b5247a69ba574bcc64cef9816803a9abacc9a76"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 1
+   },
+   "premap": {
+    "model_failed": 1,
+    "test_script_placeholder": 1
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.017,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 44.881,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm@pnpm": {
+    "seconds": 20.441,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 57.771,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/solidjs/solid-hackernews",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 123.3,
+   "snapshot": 0.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "solidjs"
+   ],
+   "has_tool_start": true,
+   "id": "solid-hackernews",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "solid-hackernews",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "solid-hackernews",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "solidjs",
+      "name": "solid-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@solidjs/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "@cloudflare/kv-asset-handler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "wrangler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@open-wc/rollup-plugin-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-alias"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-node-resolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-replace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-preset-solid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-delete"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-terser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "serve"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "cloudflare": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "cloudflare.workers": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 8
+     },
+     "jsx": {
+      "extension/declared": 5
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "solidjs": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 5
+  },
+  "technologies": [
+   "babel",
+   "cloudflare",
+   "cloudflare.workers",
+   "css",
+   "javascript",
+   "jsx",
+   "nodejs",
+   "pnpm",
+   "rollup",
+   "solidjs"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 8,
+    "mode": "start",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

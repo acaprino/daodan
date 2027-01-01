@@ -1,0 +1,276 @@
+{
+ "commit": "07bcec2e1f4e835bc3a667c856dd444ec46b4611",
+ "mentioned": [
+  "listenbrainz",
+  "omdb",
+  "schedules-direct"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 335,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "aspnetcore",
+    "bash",
+    "csharp",
+    "css",
+    "devcontainers",
+    "dotnet",
+    "entity-framework-core",
+    "fscheck",
+    "github.actions",
+    "github.codeql",
+    "graylog",
+    "json-net",
+    "msbuild",
+    "nuget",
+    "pip",
+    "python",
+    "renovate",
+    "sharpfuzz",
+    "sqlite",
+    "tmdb",
+    "xunit"
+   ],
+   "tool": null,
+   "unit": "project"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "listenbrainz": 1,
+   "omdb": 1,
+   "schedules-direct": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "project": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "fscheck",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dotnet-sdk",
+     "omission"
+    ],
+    [
+     "github-actions:peter-evans/create-or-update-comment",
+     "omission"
+    ],
+    [
+     "github-actions:python",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "graylog",
+     "scope"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "nuget:AsyncKeyedLock",
+     "omission"
+    ],
+    [
+     "nuget:AutoFixture",
+     "omission"
+    ],
+    [
+     "nuget:AutoFixture.AutoMoq",
+     "omission"
+    ],
+    [
+     "nuget:AutoFixture.Xunit3",
+     "omission"
+    ],
+    [
+     "nuget:IDisposableAnalyzers",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.CodeAnalysis.BannedApiAnalyzers",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Http",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:Moq",
+     "omission"
+    ],
+    [
+     "nuget:SerilogAnalyzer",
+     "omission"
+    ],
+    [
+     "nuget:SmartAnalyzers.MultithreadingAnalyzer",
+     "omission"
+    ],
+    [
+     "nuget:StyleCop.Analyzers",
+     "omission"
+    ],
+    [
+     "nuget:UTF.Unknown",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.collector",
+     "omission"
+    ],
+    [
+     "nuget:xunit.runner.visualstudio",
+     "omission"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "sharpfuzz",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tmdb",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "project": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "fscheck",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "graylog",
+     "scope"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "sharpfuzz",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tmdb",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aspnetcore",
+  "bash",
+  "csharp",
+  "css",
+  "devcontainers",
+  "dotnet",
+  "entity-framework-core",
+  "fscheck",
+  "github.actions",
+  "github.codeql",
+  "graylog",
+  "json-net",
+  "msbuild",
+  "nuget",
+  "pip",
+  "python",
+  "renovate",
+  "sharpfuzz",
+  "sqlite",
+  "tmdb",
+  "xunit"
+ ]
+}

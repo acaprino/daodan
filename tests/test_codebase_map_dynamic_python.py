@@ -362,7 +362,9 @@ def test_an_empty_environment_is_made_for_tests_no_manifest_holds():
     planned, prepare, execute = scripts_of(tests, ["old/tox.ini", "old/test_a.py"])
     venv = preparation.python.venv(".daodan-0")
     assert f"uv venv -q --python python3 {venv}" in prepare
-    assert f"run 0 old {venv}/bin/python -m unittest" in execute
+    # with the reader that counts them in its place, or as it is where that does not answer for its help
+    assert (f"script 0 old {venv}/bin/python sh -c 'DYN_OUT= python -m daodan_progress --help \"$@\" 2> /dev/null"
+            " | grep -q -e unittest && exec python -m daodan_progress \"$@\"; exec python -m unittest \"$@\"' sh") in execute
     assert "pytest" not in prepare
 
 

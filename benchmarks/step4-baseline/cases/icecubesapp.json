@@ -1,0 +1,1123 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "icons.duckduckgo.com",
+    "line": 42,
+    "path": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift",
+    "tech": "duckduckgo-icons"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "icecubesapp",
+  "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "bad2f1de2c240c9629db843e8106824ecf0ae7d0774be66a46436d46a3c7d320",
+   "premap": "b0c4e50a5bc5a53f02809ef6efd4ea1927ca1d960a1867eabcd3043d274a6ed7",
+   "stack": "7eb242a7b315cc87e56d2da348262b33af93d14be91efe37841c6f7773f6547d",
+   "technologies": "964d6aca55f49239442d322062900dac13c14e3b759619e514c573a155b1ecc5"
+  },
+  "gaps": {
+   "modules": {},
+   "premap": {
+    "code_outside_units": 1,
+    "no_analyzer": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.336,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.018,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 60.84,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.028,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/Dimillian/IceCubesApp",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 61.8,
+   "snapshot": 2.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "account",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Account/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Account",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Account",
+   "used_by": [
+    "Explore",
+    "Lists"
+   ],
+   "uses": [
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient",
+    "StatusKit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "appaccount",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/AppAccount/Package.swift",
+   "provenance": "build",
+   "root": "Packages/AppAccount",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "AppAccount",
+   "used_by": [
+    "StatusKit"
+   ],
+   "uses": [
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "conversations",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Conversations/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Conversations",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Conversations",
+   "used_by": [],
+   "uses": [
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient",
+    "StatusKit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "designsystem",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/DesignSystem/Package.swift",
+   "provenance": "build",
+   "root": "Packages/DesignSystem",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "DesignSystem",
+   "used_by": [
+    "Account",
+    "AppAccount",
+    "Conversations",
+    "Explore",
+    "Lists",
+    "MediaUI",
+    "Notifications",
+    "StatusKit",
+    "Timeline"
+   ],
+   "uses": [
+    "Env",
+    "Models"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "env",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Env/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Env",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Env",
+   "used_by": [
+    "Account",
+    "AppAccount",
+    "Conversations",
+    "DesignSystem",
+    "Explore",
+    "Lists",
+    "Notifications",
+    "StatusKit",
+    "Timeline"
+   ],
+   "uses": [
+    "Models",
+    "NetworkClient"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "explore",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Explore/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Explore",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Explore",
+   "used_by": [],
+   "uses": [
+    "Account",
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient",
+    "StatusKit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "lists",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Lists/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Lists",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Lists",
+   "used_by": [],
+   "uses": [
+    "Account",
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "mediaui",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/MediaUI/Package.swift",
+   "provenance": "build",
+   "root": "Packages/MediaUI",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "MediaUI",
+   "used_by": [
+    "StatusKit"
+   ],
+   "uses": [
+    "DesignSystem",
+    "Models"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "models",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Models/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Models",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Models",
+   "used_by": [
+    "Account",
+    "AppAccount",
+    "Conversations",
+    "DesignSystem",
+    "Env",
+    "Explore",
+    "Lists",
+    "MediaUI",
+    "NetworkClient",
+    "Notifications",
+    "StatusKit",
+    "Timeline"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "networkclient",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/NetworkClient/Package.swift",
+   "provenance": "build",
+   "root": "Packages/NetworkClient",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "NetworkClient",
+   "used_by": [
+    "Account",
+    "AppAccount",
+    "Conversations",
+    "Env",
+    "Explore",
+    "Lists",
+    "Notifications",
+    "StatusKit",
+    "Timeline"
+   ],
+   "uses": [
+    "Models"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "notifications",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Notifications/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Notifications",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Notifications",
+   "used_by": [],
+   "uses": [
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient",
+    "StatusKit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "statuskit",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/StatusKit/Package.swift",
+   "provenance": "build",
+   "root": "Packages/StatusKit",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "StatusKit",
+   "used_by": [
+    "Account",
+    "Conversations",
+    "Explore",
+    "Notifications",
+    "Timeline"
+   ],
+   "uses": [
+    "AppAccount",
+    "DesignSystem",
+    "Env",
+    "MediaUI",
+    "Models",
+    "NetworkClient"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui"
+   ],
+   "has_tool_start": false,
+   "id": "timeline",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Packages/Timeline/Package.swift",
+   "provenance": "build",
+   "root": "Packages/Timeline",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Timeline",
+   "used_by": [],
+   "uses": [
+    "DesignSystem",
+    "Env",
+    "Models",
+    "NetworkClient",
+    "StatusKit"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "duckduckgo-icons"
+  ],
+  "modules": [
+   {
+    "id": "account",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "ButtonKit"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "Dean151/ButtonKit"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "WrappingHStack"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "dkk/WrappingHStack"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 16,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 40
+     }
+    }
+   },
+   {
+    "id": "appaccount",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 5
+     }
+    }
+   },
+   {
+    "id": "conversations",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 5
+     }
+    }
+   },
+   {
+    "id": "designsystem",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "Dimillian/EmojiText"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "EmojiText"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "Gifu"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "Nuke"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "kaishin/Gifu"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "kean/Nuke"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 27
+     },
+     "uikit": {
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "env",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "SwiftSDK"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "TelemetryDeck/SwiftSDK"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "evgenyneu/keychain-swift"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "keychain-swift"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 19
+     },
+     "uikit": {
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "explore",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 10
+     }
+    }
+   },
+   {
+    "id": "lists",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 5
+     }
+    }
+   },
+   {
+    "id": "mediaui",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 9
+     },
+     "uikit": {
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "models",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "SwiftSoup"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "scinfu/SwiftSoup"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 7
+     }
+    }
+   },
+   {
+    "id": "networkclient",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "notifications",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 14
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ruby"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "package/declared": 1
+     },
+     "swift": {
+      "extension/declared": 18
+     },
+     "swiftui": {
+      "source/declared": 46
+     },
+     "uikit": {
+      "source/declared": 4
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "statuskit",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "LRUCache"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "nicklockwood/LRUCache"
+     }
+    ],
+    "mentioned": [
+     "duckduckgo-icons"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 18,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 65
+     },
+     "uikit": {
+      "source/declared": 16
+     }
+    }
+   },
+   {
+    "id": "timeline",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "Bodega"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "mergesort/Bodega"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "siteline/swiftui-introspect"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "swiftui-introspect"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 14
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 33
+  },
+  "technologies": [
+   "bash",
+   "dependabot",
+   "github.actions",
+   "ios",
+   "javascript",
+   "ruby",
+   "swift",
+   "swiftpm",
+   "swiftui",
+   "uikit",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

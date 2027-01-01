@@ -1,4 +1,5 @@
 """The test suites on Modal: pytest in a Linux container over the working tree, nothing on this PC.
+Modal is no longer used: this launcher waits for its conversion (docs/backlog.md, section 8).
 
     python tests/modal_pytest.py tests/test_codebase_map_premap.py -q -k toolchains
     python tests/modal_pytest.py --shards 32 -q -n 2     # every suite under tests/, in 32 containers at once

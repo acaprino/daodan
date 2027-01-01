@@ -1,0 +1,128 @@
+{
+ "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 38,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "css",
+    "dependabot",
+    "electron",
+    "github.actions",
+    "husky",
+    "lodash",
+    "nodejs",
+    "npm",
+    "nvm",
+    "stylelint",
+    "typescript",
+    "xo"
+   ],
+   "tool": null,
+   "unit": "caprine"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "caprine": [
+    [
+     "electron",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "caprine": [
+    [
+     "electron",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "css",
+  "dependabot",
+  "electron",
+  "github.actions",
+  "husky",
+  "lodash",
+  "nodejs",
+  "npm",
+  "nvm",
+  "stylelint",
+  "typescript",
+  "xo"
+ ]
+}

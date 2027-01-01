@@ -96,12 +96,13 @@ import re
 import shlex
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from functools import cache
+from functools import cache, wraps
 from itertools import groupby
 from pathlib import Path
 
-from daodan.core import confinement, script_discovery
+from daodan.core import confinement, script_discovery, test_runners
 from daodan.core.analysis_services import ControlObserver, Observer, check_apps, check_stages, checked_plan, observer_registry
+from daodan.core.paths import is_dev_container_config
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -293,8 +294,12 @@ def source(entry: dict) -> str:
 
 def slot(entry: dict) -> tuple[str, str | None]:
     """The place a run or a `tests` entry fills: its folder, `.` the project's root (the pre-map names it `.` or the
-    empty path), and its runner, or the build tool that runs the tests."""
-    return posixpath.normpath(entry.get("root") or "."), entry.get("runner") or entry.get("tool")
+    empty path), and its runner, or the build tool that runs the tests. A suite of cargo-nextest fills `cargo test`'s,
+    which runs it (`dynamic.rust`). A build's wrapper fills its program's: `./mvnw test` and `mvn verify` are one build's."""
+    runner = entry.get("runner") or entry.get("tool")
+    if runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(entry.get("argv") or ()):
+        runner = test_runners.RUST_RUNNER
+    return posixpath.normpath(entry.get("root") or "."), test_runners.JVM_WRAPPERS.get(runner, runner)
 
 
 def declared(record: dict, runner: str, root: str) -> dict | None:
@@ -314,7 +319,7 @@ def arbitrary(record: dict) -> list[dict]:
              for name in (*getattr(module, "RUNNERS", ()), *getattr(module, "NOT_OBSERVED", ()),
                           getattr(module, "RUNNER", None))}
     return [test for test in record.get("tests") or () if isinstance(test.get("argv"), list)
-            and test.get("runner") and test["runner"] not in known]
+            and test.get("runner") and slot(test)[1] not in known]
 
 
 def scripted(record: dict, roots) -> list[dict]:
@@ -322,10 +327,12 @@ def scripted(record: dict, roots) -> list[dict]:
     its units, by exact folder as a start belongs to its module (`app.unit_root`): `{root, runner, argv, declared_in,
     script}`, the root as the observer names it. The runner is the entry's, so the run fills the entry's own slot: the
     tool's convention stays beside a command Daodan does not read."""
+    from daodan.core import test_runners
     held = {posixpath.normpath(root or "."): root for root in roots}
     return [{"root": held[slot(test)[0]], "runner": test["runner"], "argv": list(test["argv"]),
              "declared_in": test.get("declared_in"), "script": True}
-            for test in arbitrary(record) if slot(test)[0] in held]
+            for test in arbitrary(record)
+            if slot(test)[0] in held and test["runner"] not in test_runners.UNOBSERVED_RUNNERS]
 
 
 def offered(module, record: dict, files: list[str] = (), read=None, *, planner=None) -> list[dict]:
@@ -378,8 +385,16 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
 
 def _start_priority(entry: dict) -> tuple:
     """Ordering among `starts` of the same source: `start` before `dev`/`run`, native starts before container `image`
-    starts, and among `image` starts those with a declared port and Compose service first."""
+    starts, and among `image` starts those with a declared port and Compose service first. A Dev Container's command
+    comes after: it is written for the environment that file builds, which Daodan does not bring up. A start its source
+    states on a surface the step does not run (`app.ACTIVE`: a program for Windows) comes last; one Daodan infers
+    (`reaches`) keeps its place, because `ui.json` can say otherwise (`app.stated`)."""
+    from .app import ACTIVE
     mode = entry.get("mode")
+    if entry.get("surface") not in (None, *ACTIVE) and not entry.get("reaches"):
+        return (4, False, False)
+    if is_dev_container_config(str(entry.get("declared_in") or "").rpartition(":")[0]):
+        return (3, False, False)
     tier = 0 if mode in (None, "start") else 2 if mode == "image" else 1
     if tier != 2:
         return (tier, False, False)
@@ -618,7 +633,7 @@ def base(record: dict, found: dict[str, list[dict]]) -> dict:
     has the observer's, and says so in `why`. A test comes after the CI steps its job runs before it (`ci_steps`), in
     its folder: a step with APT packages is a packages item, and a ci_step too where its text runs more than the `:`
     that stands for the installation (`system_packages.extract`), as Kiri runs it; any other step a ci_step. A start
-    that needs a build comes after the build `app.plan` runs first (`app.builds_of`). By folder, then in
+    that needs a build comes after the build `app.plan` runs first (`app.build_of`). By folder, then in
     `module_commands.TYPES`' order; the same item once. `revision` is the identity of the whole plan
     (`module_commands.identity`, as `check`'s): a place that moves moves it."""
     from daodan.core import commands
@@ -642,14 +657,14 @@ def base(record: dict, found: dict[str, list[dict]]) -> dict:
                 plan.append(item("ci_step", one["root"], declared_in=step["declared_in"], has=step.get("run")))
         fact = next((fact for fact in facts if one["declared_in"] and fact.get("declared_in") == one["declared_in"]
                      and slot(fact) == slot(one)), None)
-        plan.append(item("test", one["root"], argv=one["argv"] if fact is None else fact["argv"], runner=one["runner"],
+        plan.append(item("test", one["root"], argv=one["argv"] if fact is None else fact["argv"],
+                         runner=(fact or one).get("runner") or one["runner"],
                          declared_in=one["declared_in"],
                          why=None if one["declared_in"] else f"the {one['runner']} convention"))
     own = {**record, "starts": declared(record.get("starts")), "builds": declared(record.get("builds"))}
-    builds = app.builds_of(own)
     for root, entry in app._picked(own, preselected(declared(found.get(APP)))).items():
         folder = slot(entry)[0]
-        if entry.get("needs_build") and (build := builds.get(root)):
+        if entry.get("needs_build") and (build := app.build_of(own, entry, root)):
             plan.append(item("command", folder, argv=build.get("argv"), declared_in=build.get("declared_in"),
                              mode=build.get("mode")))
         plan.append(item("start", folder, argv=entry.get("argv"), surface=entry.get("surface"), port=entry.get("port"),
@@ -1060,9 +1075,16 @@ def _service_gaps(started: list[dict], planned: list[dict], paths: dict, entry: 
 
 
 def _runnable_step(item: dict) -> dict:
-    """No proposal metadata or CI expressions are part of the command sent to Kiri."""
-    return {key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell", "packages")
+    """No proposal metadata or CI expressions are part of the command sent to Kiri. The packages a configure lacked are
+    one installation for every folder of its build, so its starts share a run."""
+    step = {key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell", "packages")
             if item.get(key)}
+    return {**step, "declared_in": item["site"], "cwd": "."} if item.get("needed") else step
+
+
+def needed_steps(record: dict) -> list[dict]:
+    """The installations of the packages a configure lacked (`system_packages.lacked`), as Kiri runs them."""
+    return [_runnable_step(item) for item in record.get("ci_steps") or () if item.get("needed")]
 
 
 def ci_steps(record: dict, runs: list[dict]) -> dict:
@@ -1083,7 +1105,8 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
     steps, seen, env, apart = [], set(), {}, set()
     linked = (item for item in record.get("ci_steps") or () if item.get("tests") in wanted and not item.get("optional"))
     for item in sorted(linked, key=_step_order):
-        identity = item["declared_in"], bool(item.get("test"))
+        # One line of the CI may install before its tests, lose an install and run them: a step, a gap and the tests.
+        identity = item["declared_in"], bool(item.get("test")), bool(item.get("cause"))
         if identity in seen:
             continue
         seen.add(identity)
@@ -1115,8 +1138,23 @@ JOB_ENV = "ci-job:"  # unbound CI settings are private, per-variable selections 
 
 
 def _step_order(item: dict) -> tuple:
-    where, _, number = item["declared_in"].rpartition(".steps.")
-    return where, int(number) if number.isdigit() else 0
+    from daodan.core.preparation import system_packages
+    from daodan.core.premap.mercury_readers import GITLAB
+
+    # An offer has a content digest for selection. Its place in the workflow is the cited step.
+    site = system_packages.citation(item)
+    if site.startswith(GITLAB + "#"):
+        # The reader emits each job's joined shell lines in order. Preserve that order across jobs.
+        return GITLAB, 0, 0
+    where, sep, rest = site.rpartition(".steps.")
+    if not sep:
+        where, sep, rest = site.rpartition("#tasks.")
+    if not sep:
+        if site.endswith("#packages"):
+            return site.removesuffix("#packages"), -1, 0
+        return site, 0, 0
+    first, _, second = rest.partition(".")
+    return where, (int(first) if first.isdigit() else 0), (int(second) if second.isdigit() else 0)
 
 
 def test_jobs(record: dict, fact: dict) -> set[str]:
@@ -1279,7 +1317,7 @@ def offers_step(item: dict, root: str, roots: dict) -> bool:
     """Only unbound system packages at the project root can be offered across folders."""
     owner = offer_root(item, roots)
     return owner == root or (owner == "." and bool(item.get("packages"))
-                             and not any(item.get(key) for key in ("tests", "project", "unresolved", "proposed_by")))
+                             and not any(item.get(key) for key in ("tests", "project", "needed", "unresolved", "proposed_by")))
 
 
 def _slot_steps(record, root, declared_in, roots):
@@ -1443,14 +1481,17 @@ def _pre_steps(at: CommandSlot) -> list[dict]:
         if item.get("test") or item.get("cause"):
             continue
         path, where = item["declared_in"], _folder_of(at, item)
-        # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
-        ours = where == at.root and (not item.get("optional") or kind == "starts" and bool(item.get("project")))
-        if kind == "tests" and (not declared_in or item.get("tests") != declared_in):
+        # an offer of a job that installs the project of this folder is a start's (`mercury_ci._installs_project`); the
+        # packages the folder's configure lacked are of every command of it (`system_packages.lacked`)
+        needed = bool(item.get("needed"))
+        ours = where == at.root and (not item.get("optional") or needed or kind == "starts" and bool(item.get("project")))
+        if kind == "tests" and not needed and (not declared_in or item.get("tests") != declared_in):
             ours = False
         found.append({
             "declared_in": path,
             **({"name": item["name"]} if item.get("name") else {}),
             **{key: item[key] for key in ("packages", "by", "grade", "proposed_by") if item.get(key)},
+            **({"cited": item["cited"]} if "cited" in item else {}),
             "cwd": item.get("cwd") or ".",
             "folder": where,
             "other_folder": where != at.root,
@@ -1642,7 +1683,8 @@ def _test_context(record, project, run, choices, all_user_values, tracked, suite
     resolved = resolve_env(bundle, record, user_values)
     ci = ci_steps(record, [run])
     if choice is None or "ci_steps" not in choice:
-        resolved["steps"] = ci["steps"]
+        needed = needed_steps(record)
+        resolved["steps"] = [*(step for step in resolved["steps"] if step in needed), *ci["steps"]]
     return resolved, [*ci["gaps"], *bundle.get("gaps", ())]
 
 
@@ -1658,8 +1700,8 @@ def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
             name = f" ({row['name']})" if row.get("name") else ""
             found.setdefault(("ci_step_incomplete", row["declared_in"], None), {
                 "kind": "ci_step_incomplete", "path": row["declared_in"],
-                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only GitHub's "
-                          f"runner reads: what it sets reaches no later step; {ran} ran without it"})
+                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only the CI's "
+                          f"own runner reads: what it sets reaches no later step; {ran} ran without it"})
         if row.get("outcome") == "exited" and row.get("exit_code") == 0 or (
                 row.get("outcome") == "not_run" and row["declared_in"] in started):
             continue
@@ -1688,12 +1730,14 @@ def _control_counts(tests: list[dict]) -> list[dict]:
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
 
 
-def _observe_tests(module: Observer, root, project, planned, services, context, output, engine):
+def _observe_tests(module: Observer, root, project, planned, services, context, output, engine, report=None):
     from daodan.core import container, egress
+    from . import module_runtime
 
     said = container.Said([], [], [])
     try:
-        with container.beside(services, **context) as said, egress.asking(module.NAME), egress.within(project):
+        with container.beside(services, **context) as said, egress.asking(module.NAME), egress.within(project), \
+                container.phase_reporting(module_runtime.Progress(planned["runs"], report) if report else None):
             result = module.observe(root, planned, output, engine)
     except Exception as error:  # noqa: BLE001 - a broken batch leaves its peers' observations intact
         cause = f"{type(error).__name__}: {error}"
@@ -1727,6 +1771,30 @@ def _batch_result(results: list) -> dict:
     return {**valid[0], "gaps": gaps} if valid else results[0]
 
 
+def with_contacts(run):
+    """The outer run owns fresh proxy evidence, including failed attempts and separate private copies."""
+    @wraps(run)
+    def observed(*args, **kwargs):
+        from daodan.core import container
+
+        if container.CONTACTS.get() is not None:
+            return run(*args, **kwargs)
+        report = {}
+        token = container.CONTACTS.set(report)
+        try:
+            result = run(*args, **kwargs)
+        finally:
+            container.CONTACTS.reset(token)
+        if report.get("contacts"):
+            report.setdefault("contact_gaps", []).append({
+                "kind": "contact_origin_unknown",
+                "detail": "The proxy observed connections without a verified project call site.",
+            })
+        return {**result, **report}
+    return observed
+
+
+@with_contacts
 def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
     """The step on the snapshot `manifest`, said on `bus` (`pipeline.events`): `{"languages": {language: outcome}}`.
     The default uses the saved choices, falling back to the preselection only when no choice exists.
@@ -1934,8 +2002,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 if "gap" in asked:
                     result = {"state": "gap", "cause": asked["gap"].cause, "remedy": asked["gap"].remedy}
             if result is None:
-                bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",
-                             message=f"{entry}: {len(retry)} runs of the tests in the container")
                 # Preserve raw outputs from each batch and attempt.
                 output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                 # One container for the runs of one environment that ask the same toolchains, whichever file says it.
@@ -1944,6 +2010,8 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                     (item["tool"], str(item["version"])) for item in planned["runs"][index].get("toolchains", ())}))]
                 attempt_results, batch_gaps = [], []
                 for indices in batches:
+                    bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",  # ends what the last one said
+                                 message=f"{entry}: {len(retry)} runs of the tests in the container")
                     batch = {**planned, "runs": [planned["runs"][i] for i in indices]}
                     context, _ = contexts[indices[0]]
                     declared = by_root[roots[indices[0]]]
@@ -1952,7 +2020,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                             say(gap["detail"], gap, entry)
                     current, said = _observe_tests(module, snapshot.root, project, batch, declared["services"], context,
                                                    output / f"batch-{indices[0]}" if len(batches) > 1 else output,
-                                                   asked.pop("engine", None))
+                                                   asked.pop("engine", None), bus.within(STEP, entry))
                     attempt_results.append(current)
                     if malformed(current):
                         continue
@@ -2206,7 +2274,9 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
 
     def report(phase, **data):
         """A phase of the modules' run with its data (`module_runtime.Progress`, `runner.run_and_observe`): the
-        interface writes the words."""
+        interface writes the words. How far a tool is belongs beside the step's count, not in the chronicle."""
+        if "unit" in data:
+            return bus.within(STEP, APP)(phase, **data)
         bus.emit("log", " ".join((phase, *([data["root"]] if data.get("root") else ()))), step=STEP, analyzer=APP,
                  phase=phase, **data)
 

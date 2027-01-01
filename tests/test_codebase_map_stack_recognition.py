@@ -1,7 +1,7 @@
 """The `stack` step, `daodan/core/stack_recognition.py`: stack-analyser on the files the snapshot keeps (the perimeter in,
 evidence out), before `find_modules` and without the pre-map's declarations.
 
-No test starts Node, reaches the network or runs Modal: `stack_analyser.run` is replaced in every one.
+Only tests with `real_stack` start the release. All others replace it.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_stack_recognition.py
 """
@@ -27,6 +27,7 @@ from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from daodan.formats import criteria, register  # noqa: E402
 
 PAYLOAD = ROOT / "tests/fixtures/stack/py-fastapi-compose.payload.json"
 
@@ -430,6 +431,7 @@ def test_partial_results_keep_only_catalogued_mentions_on_verified_files(tmp_pat
 @pytest.mark.parametrize("partial", [
     {"childs": [], "evidence": FORK["evidence"]},
     {**FORK, "mentions": [], "hostGaps": [{"path": "api/pay.py", "reason": "parser"}]},
+    {**FORK, "mentions": [], "lockfiles": [{"path": "api/requirements.txt", "packages": [], "reason": "parser"}]},
 ])
 def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_path, monkeypatch, partial):
     manifest = snapshot_of(tmp_path, FILES)
@@ -437,11 +439,53 @@ def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_pat
     monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: next(answers))
     incomplete = stack_recognition.ensure(manifest, REGISTRY)
     assert {e["id"] for e in incomplete["found"]} == {"redis", "python"}
-    assert any(g["kind"] in {"host_contract_missing", "host_values_unreadable"} for g in incomplete["gaps"])
+    assert any(g["kind"] in {"host_contract_missing", "host_values_unreadable", "lockfile_unreadable"}
+               for g in incomplete["gaps"])
     assert stack_recognition.ensure(manifest, REGISTRY) == incomplete
     complete = stack_recognition.ensure(manifest, REGISTRY, retry_failed=True)
     assert [s["line"] for e in complete["found"] if e["id"] == "stripe" for s in e["signs"]] == [2]
     assert stack_recognition.ensure(manifest, REGISTRY, retry_failed=True) == complete
+
+
+def test_a_lockfile_keeps_its_valid_releases_and_says_what_is_missing():
+    lock = {"path": "web/yarn.lock", "type": "npm", "packages": [["vue", "3.5.0"], ["vitest", "3.2.4", "dev"]], "ignored": 2,
+            "origins": {"": ["vitest"], "file:": ["local"], "https://npm.example.org": ["vue", "https://example.org/a.tgz", 1],
+                        "git+https://user:example-only@npm.example.org/forked.git": ["forked"]}}
+    origins = {"": ["vitest"], "file:": ["local"], "https://npm.example.org": ["vue", "forked"]}
+    bad = [None, {}, {**lock, "path": "../yarn.lock"}, {**lock, "path": 1}, {**lock, "packages": {}},
+           {**lock, "type": "unknown"}, {**lock, "type": None}, {**lock, "ignored": 0}, {**lock, "ignored": True},
+           {**lock, "reason": "/home/user/project"}, {**lock, "origins": ["vue"]}, {**lock, "origins": {"file:": "vue"}},
+           {**lock, "origins": {"ssh://\ud800.example.org": ["vue"]}}]
+    rows = [["serde", "1.0.228"], ["alone"], ["number", 1], ["blank", " "], "text",
+            ["private", "https://user:example-only@example.org/a.tgz"]]
+    payload = {**component(), "lockfiles": [
+        lock, {"path": "api/Cargo.lock", "type": "cargo", "packages": rows, "reason": "invalid"},
+        {"path": "uv.lock", "packages": [], "reason": "parser", "origins": {"file:": ["own"]}},
+        {"path": "Gemfile.lock", "packages": [], "ignored": 3},
+        {**lock, "path": "vendor/yarn.lock"}, *bad]}
+    files, lockfiles = {"web/yarn.lock", "api/Cargo.lock", "uv.lock", "Gemfile.lock", "vendor/yarn.lock"}, []
+    _, gaps = stack_recognition.found(payload, REGISTRY, files, ("vendor",), lockfiles=lockfiles)
+    assert lockfiles == [
+        {"path": "web/yarn.lock", "ecosystem": "npm", "packages": lock["packages"], "origins": origins, "ignored": 2},
+        {"path": "api/Cargo.lock", "ecosystem": "crates", "packages": rows[:1]}, {"path": "Gemfile.lock", "ignored": 3}]
+    assert gaps == [{"kind": "lockfile_unreadable", "path": "api/Cargo.lock", "reason": "invalid"},
+                    {"kind": "lockfile_unreadable", "path": "uv.lock", "reason": "parser"},
+                    {"kind": "evidence_malformed", "count": len(bad) + len(rows) - 1}]
+
+
+def test_a_lockfile_marked_as_generated_is_still_evidence():
+    """`*.lock linguist-generated` folds it in a diff. A folder that is generated as a whole stays out."""
+    left_out = stack_recognition._left_out({"excluded": [{"path": path, "why": "generated"} for path in (
+        "web/yarn.lock", "api/pylock.dev.toml", "api/client.py", "gen/")]})
+    assert left_out == ("api/client.py", "gen/")
+
+
+def test_the_lockfiles_are_among_those_the_scanner_reads(real_stack, tmp_path):
+    """Its inventory names them in the reader of no rule, beside the other files of the package managers."""
+    written = tmp_path / "inventory.json"
+    subprocess.run([stack_analyser.node(tmp_path), stack_analyser.cli(), "--inventory", written], check=True)
+    [reads] = [reader["reads"] for reader in json.loads(written.read_text(encoding="utf-8"))["readers"] if "tech" not in reader]
+    assert stack_recognition.LOCKFILES <= {name for name in reads if isinstance(name, str)}
 
 
 def test_an_untrusted_host_cannot_be_smuggled_in_as_a_declaration():
@@ -782,4 +826,295 @@ def test_found_ids_rejects_missing_or_empty_digest(tmp_path, monkeypatch):
     stack_recognition._publish(manifest, record)
     assert stack_recognition.found_ids(manifest, None) is None
     assert stack_recognition.found_ids(manifest, "") is None
+
+
+
+# ----------------------------------------- the snapshot records every file a rule of the release names by its name
+# A rule of Stack Analyzer that names a file fires only when the snapshot hands it that file. The names are the
+# release's own, in the register of step 1 (`daodan/formats/data/file-criteria.json`), never a list of Daodan's.
+# The register itself is tested in `test_file_criteria.py`.
+
+# One name each file-name expression of the release matches, with its folders where the expression reads them.
+SAMPLES = {
+    r"(?:^|\/)(?:\.devcontainer(?:\/[^/]+)?\/devcontainer\.json|(?<!\.devcontainer\/)\.devcontainer\.json)$":
+        ".devcontainer/devcontainer.json",
+    r"(?:^|\/)[^/]+\.xcodeproj\/project\.pbxproj$": "Shop.xcodeproj/project.pbxproj",
+    r"(?:^|\/)\.config\/nextest\.toml$": ".config/nextest.toml",
+    r"\.(?:cs|fs|vb)proj$": "Shop.fsproj",
+    r"^(?:.+\.)?Caddyfile$": "shop.Caddyfile",
+    r"^\.?justfile$": "JUSTFILE",
+    r"^\.codesandbox\/ci\.json$": ".codesandbox/ci.json",
+    r"^\.github\/dependabot\.ya?ml$": ".github/dependabot.yml",
+    r"^\.mocharc\.(?:[cm]?js|jsonc?|ya?ml)$": ".mocharc.cjs",
+    r"^cypress\.config\.(?:[cm]?[jt]s)$": "cypress.config.mts",
+    r"^tsconfig(?:\.[\w-]+)*\.json$": "tsconfig.app.json",
+}
+# Manager candidates supplement the technology rules above. Each file must reach Mercury even if
+# its contents never establish a declaration.
+MANAGER_FILES = [
+    ".mise.toml", "azure-pipelines.yml", "renovate.json5", "gradle/extra.toml", "helmfile.yaml",
+    ".github/workflows/build.yml", "composer.json", ".buildkite/test.yml", ".circleci/config.yml",
+    ".config/mise/conf.d/test.toml", ".copier-answers.yml", ".crow/test.yml", ".woodpecker/build.yaml",
+    "project/Dependencies.scala", "src/main/features/app.json", "tasks/main.yml", "library.bzl",
+    "web.container", "gradle/libs.versions.toml", "test.MODULE.bazel", "infra.bicep", "tool.cabal",
+    "build.cake", "app.html", "test.main.kts", "app.pom.xml", "spec.typ", "Formula/cli.rb",
+]
+
+
+# Exercise every folder selector, including the root-only rule for SourceHut.
+FOLDERS = {".builds", ".circleci", ".github", ".jekyll-cache", ".jenkins", ".lego", ".meteor", ".nango", ".sonarlint",
+           ".storybook", ".teamcity", ".terraform", ".vercel", ".vitepress", ".vuepress", "concourse-ci"}
+
+
+def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
+    """The loss of `tiny-rdm`, `geolibre` and `whisper-webui`: each holds an `nginx.conf` in a folder, nginx's rule names
+    that file, and the snapshot did not record it, so the release never saw it and nothing said so."""
+    from daodan.core.source_files import is_inventory_path
+
+    asked = [criterion for criterion, consumers in register.CRITERIA.items() if register.SCANNER in consumers]
+    expressions = {criterion for criterion in asked if register.is_expression(criterion)}
+    # a new expression of the release needs its sample here, and the sample is a file the snapshot records
+    assert {f"/{pattern}/" for pattern in SAMPLES} <= {criterion.rstrip("gimsuy") for criterion in expressions}
+    # The walk reaches every sample: a dot folder an expression names is one the walk enters (`.codesandbox`).
+    assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
+            } <= register.READ_DOT_DIRECTORIES
+    examples = [*SAMPLES.values(), *MANAGER_FILES, *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
+                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml",
+                "api/pylock.dev.toml"]
+    assert [criterion for criterion in expressions
+            if not any(Path(sample) in register.Criteria([criterion]) for sample in examples)] == []
+    for sample in ("docker/nginx.conf", "src/Orders.hs", *examples):
+        assert is_inventory_path(Path("/work/shop") / sample), sample
+    # a name is whole, and a kind nobody asks for stays out
+    for name in ("shop/my-nginx.conf", "shop/nginx.conf.bak", "shop/photo.heic", "shop/dependabot.yml.orig",
+                 "shop/redis.conf", "shop/Gemfile.lock.bak", "shop/requirements.pip.old", "shop/orders.pip"):
+        assert not is_inventory_path(Path(name)), name
+
+
+LOCK = "GEM\n  specs:\n    redis (5.1.0)\n\nDEPENDENCIES\n  redis\n"
+PAGE = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">\n'
+READER_FILES = {
+    "ruby/Gemfile.lock": LOCK, "gems/gems.locked": LOCK,
+    "beam/mix.lock": '%{"phoenix": {:hex, :phoenix, "1.7.15", []}}\n',
+    "ios/Package.resolved": '{"version":3,"pins":[{"identity":"firebase-ios-sdk","state":{"version":"10.1.0"}}]}',
+    "app/pubspec.lock": 'packages:\n  test: {source: hosted, dependency: direct dev, version: "1.25.0"}\n',
+    "lib/plugins.sbt": 'libraryDependencies += "org.example" % "shop" % "1.0"\n',
+    "api/requirements-dev.pip": "fastapi==0.99.0\n",
+    "math/sale.m": "function sale()\nend\n", "mobile/cart.m": "@interface Cart\n@end\n",
+    "ops/Dockerfile.dev": "FROM redis:7\n", "ops/Containerfile.ci": "FROM nginx:1\n",
+    "ops/shop.DOCKERFILE": "FROM postgres:15\n",
+    "pages/home.gohtml": PAGE, "templates/shop.TMPL": PAGE, "web/shop.jinja2": PAGE,
+}
+
+
+# Each folder with one file of its own kind, which no other criterion asks for: a Meteor project whose `.meteor/` holds only
+# `packages` was no Meteor project to Daodan.
+FOLDER_FILES = {f"{folder}/{name}": "shop\n" for folder, name in {
+    **dict.fromkeys(FOLDERS, "notes"), ".meteor": "packages", ".github": "CODEOWNERS", ".sonarlint": "shop.slconfig"}.items()}
+# Files a rule knows by their name, which Git calls binary. One is alone in its folder.
+BINARY_FILES = {"api/bun.lockb": "\0bun", "db/schema.sqlite": "SQLite format 3\0"}
+
+
+def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch):
+    wanted = {**READER_FILES, **FOLDER_FILES, **BINARY_FILES,
+              "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n", "api/pylock.dev.toml": 'lock-version = "1.0"\n'}
+    refused = {"docs/Dockerfile.dev": "FROM nginx\n", ".other/config.yml": "no\n",
+               ".daodan/config.yml": "no\n", "api/photo.heic": "no\n", "api/bin.m": "a\0b"}
+    manifest = inventory_of(tmp_path, wanted | refused)
+    received = {}
+
+    def scan(project, **kwargs):
+        received.update({p.relative_to(project).as_posix(): p.read_bytes()
+                         for p in project.rglob("*") if p.is_file()})
+        return component()
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["stack-analyser"]
+    assert received == {name: content.encode() for name, content in wanted.items()}
+
+
+def sites(payload):
+    """Each sign and declaration of the scanner's answer, with its path. `benchmarks/stack-coverage/folders.py` counts
+    them on real projects."""
+    found, pending = set(), [payload]
+    while pending:
+        component = pending.pop()
+        pending.extend(component["childs"])
+        for key in ("evidence", "declarations"):
+            found.update((row["path"].lstrip("/"), json.dumps(row, sort_keys=True)) for row in component.get(key, ()))
+    return found
+
+
+def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack, tmp_path, monkeypatch):
+    """Compare the release alone on a controlled fixture with the same release inside Daodan, before sign placement. What
+    the second loses is counted too: only what Daodan leaves out on purpose."""
+    left_out = {"docs/Dockerfile.dev": "FROM nginx:1\n", ".other/Dockerfile.dev": "FROM nginx:1\n"}
+    managed = {"app/.node-version": "22.1.0", "ops/Chart.yaml": "name: example",
+               "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}",
+               "api/uv.lock": """version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "api", extra = ["export"] }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+export = [{ name = "writer", marker = "sys_platform == 'linux'" }]
+[[package]]
+name = "writer"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+""",
+               "shop/package.json": '{"devDependencies":{"runner":"1"}}',
+               "shop/yarn.lock": ('# yarn lockfile v1\n\n"runner@1":\n  version "1.0.0"\n'
+                                  '  resolved "https://registry.yarnpkg.com/runner/-/runner-1.0.0.tgz"\n'
+                                  '  dependencies:\n    helper "2"\n\n"helper@2":\n  version "2.0.0"\n'
+                                  '  resolved "https://registry.yarnpkg.com/helper/-/helper-2.0.0.tgz"\n'),
+               "app/Chart.yaml.old": "name: ignored"}
+    manifest = inventory_of(tmp_path, READER_FILES | FOLDER_FILES | BINARY_FILES | left_out | managed)
+    run = stack_analyser.run
+    direct = run(tmp_path / "app", skip_dirs=(".git",))
+    staged = {}
+
+    def scan(project, **kwargs):
+        staged.update(run(project, **kwargs))
+        return staged
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    answer = stack_recognition.run(manifest)
+    assert answer["ran"] == ["stack-analyser"], answer["gaps"]
+
+    for source in (direct, staged):
+        candidates = {row["path"]: row["managers"] for row in source["managerFiles"]}
+        assert candidates["ops/Chart.yaml"] == ["helmv3"]
+        assert "app/Chart.yaml.old" not in candidates
+        assert {"path": "app/.node-version", "tool": "node", "version": "22.1.0"} in source["toolchains"]
+        assert any(lock["path"] == "app/pnpm-lock.yaml" for lock in source["nodeLocks"])
+        [uv] = [lock for lock in source["lockfiles"] if lock["path"] == "api/uv.lock"]
+        assert uv["extraComplete"] == [True] and uv["roots"] == [[0, "prod"], [2, "prod"]]
+        assert uv["markers"] == ["sys_platform == 'linux'"]
+        assert uv["conditional"] == [[2, 1, 0]]
+        [yarn] = [lock for lock in source["nodeLocks"] if lock["path"] == "shop/yarn.lock"]
+        assert yarn["roots"] == [{"from": ".", "group": "devDependencies", "name": "runner", "to": "runner@1.0.0"}]
+        assert yarn["edges"] == [{"from": "runner@1.0.0", "group": "dependencies", "name": "helper", "to": "helper@2.0.0"}]
+    assert not left_out.keys() & candidates.keys()
+    alone, inside = sites(direct), sites(staged)
+    assert (set(READER_FILES) | set(BINARY_FILES) | set(left_out) | FOLDERS) - {path for path, _ in alone} == set()
+    assert {path for path, _ in alone - inside} == set(left_out)
+    assert inside - alone == set()
+    placed = {sign["path"] for entry in answer["found"] for sign in entry["signs"] if sign["sign"] == "folder"}
+    assert placed == set(FOLDER_FILES)
+    assert not [gap for gap in answer["gaps"] if gap["kind"] == "evidence_outside_snapshot"]
+
+
+def test_folder_evidence_uses_the_first_verified_descendant_without_declaring_its_module():
+    assert stack_recognition.STACK_FOLDERS >= FOLDERS  # and the folders only a reader opens
+    assert {name for name in FOLDERS if name.startswith(".")} <= register.READ_DOT_DIRECTORIES
+    assert not {".git", ".daodan"} & register.READ_DOT_DIRECTORIES
+    item = evidence("circleci", "file", ".circleci", "/shop/.circleci")
+    files = {"shop/.circleci/a.yml", "shop/.circleci/b/config.yml", "shop/.circleci/z.yml", ".circleci/config.yml"}
+    found, gaps = stack_recognition.found(component(item, item), service_registry.load(), files, ("shop/.circleci/a.yml",))
+    assert not gaps
+    [entry] = found
+    assert entry["id"] == "circleci"
+    assert entry["signs"] == [{"sign": "folder", "value": "shop/.circleci", "path": "shop/.circleci/b/config.yml",
+                               "line": None, "source": "stack-analyser", "strength": "mentioned"}]
+    assert not technologies.module_declaration(entry["signs"][0])
+    assert stack_recognition.ids({"found": found, "checkers": [{"checker": "stack-analyser", "state": "ran"}]}) == []
+
+
+def test_folder_evidence_keeps_distinct_ancestors_of_the_same_file(tmp_path, monkeypatch):
+    child = ".github/shop/.github/workflows/ci.yml"
+    manifest = snapshot_of(tmp_path, {child: "{}\n"})
+    payload = component(evidence("github", "file", ".github", "/.github"),
+                        evidence("github", "file", ".github", "/.github/shop/.github"))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    record = technologies.derive(manifest, service_registry.load(), {"packages": [], "excluded": []})
+    assert record["technologies"] == []
+    [entry] = record["mentioned"]
+    assert entry["id"] == "github"
+    assert [(s["value"], s["path"]) for s in entry["signs"]] == [(".github", child), (".github/shop/.github", child)]
+
+
+@pytest.mark.parametrize("change", [
+    {"kind": "source"}, {"value": ".github"}, {"line": 1}, {"source": "another"},
+    {"path": "/.other", "value": ".other"}, {"path": "/../.circleci"}, {"path": "//.circleci"}, {},
+])
+def test_folder_evidence_cannot_borrow_another_path_or_an_excluded_file(change):
+    item = evidence("circleci", "file", ".circleci", "/.circleci") | change
+    files = {".other/config.yml", ".circleci-old/config.yml", "sub/.circleci/config.yml", ".circleci/private/a.yml"}
+    if change:
+        files.add(".circleci/config.yml")
+    found, gaps = stack_recognition.found(component(item), service_registry.load(), files, (".circleci/private/",))
+    assert not found
+    assert gaps == [{"kind": "evidence_outside_snapshot", "count": 1, "paths": [item["path"][1:]]}]
+
+
+def test_folder_evidence_does_not_replace_an_exact_file_match():
+    item = evidence("concourseci", "file", "concourse-ci", "/concourse-ci")
+    found, gaps = stack_recognition.found(component(item), registry({"id": "concourseci"}), {"concourse-ci"}, ())
+    assert not gaps
+    [sign] = found[0]["signs"]
+    assert sign["sign"] == "file" and sign["strength"] == "declared"
+
+
+def test_the_register_holds_what_the_release_asks_for(real_stack):
+    held = json.loads(register.CRITERIA_PATH.read_text(encoding="utf-8"))
+    assert criteria.check(held, inventory=stack_analyser.inventory_catalogue()) == []
+
+
+def test_the_real_tool_finds_the_technology_of_every_file_its_rules_name(real_stack, tmp_path):
+    """Every literal file name and every extension of the release's catalogue, each in a folder of its own: the
+    technology is found with a declared sign on that very file."""
+    files, wanted = {"README.md": "# shop\n"}, {}
+    for rule in stack_analyser.catalogue():
+        named = rule["files"] if isinstance(rule.get("files"), list) else []
+        for number, name in enumerate(named):
+            if not name.endswith("/") and (rule["tech"], name) != ("sourcehut", ".build.yml"):
+                wanted[f"named/{rule['tech']}.{number}/{name}"] = rule["tech"], "file"
+        for number, suffix in enumerate(rule.get("extensions") or ()):
+            wanted[f"suffix/{rule['tech']}.{number}/orders{suffix}"] = rule["tech"], "extension"
+    wanted[".build.yml"] = "sourcehut", "file"  # the one name the release reads at the root of the project only
+    assert len(wanted) > 300
+    answer = recognized(tmp_path, files | dict.fromkeys(wanted, "\n"))
+    signs = {(found["id"], sign["sign"], sign["path"]) for found in answer["found"] for sign in found["signs"]
+             if sign["strength"] == "declared"}
+    assert sorted(rel for rel, (tech, sign) in wanted.items() if (tech, sign, rel) not in signs) == []
+    assert not [gap for gap in answer["gaps"] if gap["kind"] == "evidence_outside_snapshot"]
+
+
+def test_the_real_tool_declares_a_file_beside_a_folder_of_the_same_rule(real_stack, tmp_path):
+    """The loss of a Terraform project outside Git: `.terraform/` comes before `main.tf` in the listing, and its name alone
+    is a mention. Every rule of the release that names a folder, with each file it names and each extension beside it."""
+    files, wanted = {}, {}
+    for rule in stack_analyser.catalogue():
+        named = rule["files"] if isinstance(rule.get("files"), list) else []
+        beside = [(name, "file") for name in named if not name.endswith("/") and f"{name}/" not in named]
+        beside += [(f"orders{suffix}", "extension") for suffix in rule.get("extensions") or ()]
+        for folder in (name for name in named if name.endswith("/")):
+            for number, (name, sign) in enumerate(beside):
+                home = "" if rule["tech"] == "sourcehut" else f"{rule['tech']}.{number}/"  # read at the root alone
+                files |= {f"{home}{folder}notes": "shop\n", f"{home}{name}": "\n"}
+                wanted[f"{home}{name}"] = rule["tech"], sign
+    assert {"terraform", "vercel", "nango", "circleci"} <= {tech for tech, _ in wanted.values()}
+    answer = recognized(tmp_path, files)
+    signs = {(found["id"], sign["sign"], sign["path"]) for found in answer["found"] for sign in found["signs"]
+             if sign["strength"] == "declared"}
+    assert sorted(rel for rel, (tech, sign) in wanted.items() if (tech, sign, rel) not in signs) == []
+
+
+def test_the_real_tool_finds_the_technology_of_every_file_name_expression(real_stack, tmp_path):
+    """One file per file-name expression of the release, where the expression reads its folders: a declared sign on it."""
+    wanted = {}
+    for rule in stack_analyser.catalogue():
+        if isinstance(rule.get("files"), dict):
+            wanted[SAMPLES[rule["files"]["pattern"]]] = rule["tech"]
+    assert len(wanted) == len(SAMPLES)
+    answer = recognized(tmp_path, {"README.md": "# shop\n"} | dict.fromkeys(wanted, "{}\n"))
+    signs = {(found["id"], sign["path"]) for found in answer["found"] for sign in found["signs"]
+             if sign["strength"] == "declared"}
+    assert sorted(rel for rel, tech in wanted.items() if (tech, rel) not in signs) == []
 

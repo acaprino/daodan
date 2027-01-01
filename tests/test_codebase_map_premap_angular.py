@@ -20,7 +20,7 @@ from daodan.core import preparation  # noqa: E402
 
 FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/angular-compiler/fixture"
 RECORDED = Path(__file__).parent / "fixtures/premap/angular"
-SOURCE = "angular@daodan/premap/v2"
+SOURCE = "angular@daodan/premap/v3"
 
 
 def project_files(**changes) -> dict[str, str | None]:
@@ -430,8 +430,8 @@ def test_a_file_belongs_to_the_nearest_package_json_that_declares_angular_even_w
 def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_recorded_answer(tmp_path):
     """`tests/fixtures/benchmarks/angular-compiler/results/pipeline-scan.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on the
     fixture, in Daodan's container (the packages restored from the lockfile, the script with no network): its state for the source,
-    its rows and its gaps are what the script's recorded answer gives here."""
-    scan = json.loads((FIXTURE.parent / "results/pipeline-scan.json").read_text(encoding="utf-8"))
+    its rows and its gaps are what the script's recorded answer gives here. The scan is of v2: v3 changes only how an error is quoted."""
+    scan = json.loads((FIXTURE.parent / "results/pipeline-scan.json").read_text(encoding="utf-8").replace("angular@daodan/premap/v2", SOURCE))
     record, gaps, manifest = read(tmp_path)
     assert scan["framework_entries"] == record["framework_entries"]
     key = lambda row: (row["site"], row["column"], row["shape"], row["event"], row["owner"], row["symbol"], row.get("gap"))

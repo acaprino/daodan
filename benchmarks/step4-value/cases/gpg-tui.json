@@ -1,0 +1,154 @@
+{
+ "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 40,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "codecov",
+    "crates-io",
+    "crossterm",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "mergify",
+    "ratatui",
+    "rust",
+    "serde"
+   ],
+   "tool": null,
+   "unit": "gpg-tui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gpg-tui": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "mergify",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gpg-tui": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "mergify",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "cargo",
+  "clap",
+  "codecov",
+  "crates-io",
+  "crossterm",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "mergify",
+  "ratatui",
+  "rust",
+  "serde"
+ ]
+}

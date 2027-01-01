@@ -37,7 +37,8 @@ from daodan.core.premap import meson  # noqa: E402
 from tests.fixtures.premap.recording import WORK, answered, require_container, run, unpack  # noqa: E402
 
 CORPUS = HERE.parents[1] / "benchmarks/project-model/fixtures"
-PACKAGES = ("gcc", "pkgconf", "zlib1g-dev")  # what the tests image lacks of Daodan's that the cases configure with
+# what the tests image lacks of Daodan's that the cases configure with
+PACKAGES = ("gcc", "pkgconf", "zlib1g-dev", "libgtk-4-dev")
 APT = 'apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
 
 

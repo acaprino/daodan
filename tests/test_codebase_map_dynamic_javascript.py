@@ -248,7 +248,7 @@ def test_bun_test_preserves_package_scripts_and_confirmed_commands():
 
 
 def test_a_runner_a_ci_step_starts_itself_is_a_gap_and_does_not_run():
-    """`vitest run` written in a CI step (`renovate._ci_tests`) is no package script: the observer runs those."""
+    """`vitest run` written in a CI step (`mercury_ci._ci_tests`) is no package script: the observer runs those."""
     ci = {"root": "v", "runner": "vitest", "argv": ["vitest", "run"], "source": "ci",
           "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1"}
     planned = observer.plan(record([ci, entry(".", "jest")], units=(".", "v")), [], None)
@@ -545,7 +545,7 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert any("npm ci" in arg and "for f in '.'" in arg for arg in shlex.split(prepare))
     assert set(preparation.NODE_REGISTRIES) <= set(given["registries"])
     # the execution: the declared script, the recorder preloaded, nothing of the project changed
-    assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
+    assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js' in execute
     assert "DYN_TEST_INSPECTOR=1" in execute and "DYN_TEST_INSPECTOR" not in prepare
     assert "DYN_ROOT=/work" in execute and "DYN_BABEL=/daodan/state/tools/npm/lib/node_modules/@babel/core" in execute
     assert "TURBO_ENV_MODE=loose" in execute  # Turborepo's tasks get the recorder's variables too
@@ -566,7 +566,7 @@ def test_the_recorder_opens_no_inspector_in_a_shared_service_namespace(tmp_path)
     with container.beside([{"name": "db", "image": "postgres"}], {}):
         observe(tmp_path, played)
     execute = played.given["command"][-1]
-    assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
+    assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js' in execute
     assert "DYN_TEST_INSPECTOR=0" in execute
 
 

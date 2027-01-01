@@ -1,0 +1,911 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "clap",
+  "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "e2d30f081ceb40012a50f5a9dacc4ee578c6bb928822219422ea79caf41dc1e9",
+   "premap": "3168f5820fb3bebc448948346484b8f037c97a6cdaa2c29d6588ec0cb3056ed0",
+   "stack": "316ab63a2439f42257f6c081106a93326975a2eb94448431f2500887ae6a79fd",
+   "technologies": "5acaeaeee7d97dd1c0662e031b259bad05dd7a81a0b80482e9d1165de821412e"
+  },
+  "gaps": {
+   "modules": {
+    "compose_not_read": 18,
+    "manifest_unreadable": 1,
+    "model_partial": 16
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "compose_not_read": 18,
+    "manifest_unreadable": 1,
+    "model_partial": 16,
+    "no_analyzer": 6
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 40.97,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.049,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 5.045,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 86.237,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.017,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/clap-rs/clap",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 133.3,
+   "snapshot": 14.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 14,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "clap",
+   "kind": "cargo-crate",
+   "languages": [
+    "python",
+    "rust"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 208,
+   "surfaces": [],
+   "unit": "clap",
+   "used_by": [
+    "clap_bench",
+    "clap_complete",
+    "clap_complete_nushell",
+    "clap_mangen"
+   ],
+   "uses": [
+    "clap_builder",
+    "clap_derive"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-bench",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_bench/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_bench",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "clap_bench",
+   "used_by": [],
+   "uses": [
+    "clap"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-builder",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_builder/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_builder",
+   "source_files": 57,
+   "surfaces": [],
+   "unit": "clap_builder",
+   "used_by": [
+    "clap"
+   ],
+   "uses": [
+    "clap_lex"
+   ]
+  },
+  {
+   "command_nodes_count": 16,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-complete",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_complete/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_complete",
+   "source_files": 32,
+   "surfaces": [],
+   "unit": "clap_complete",
+   "used_by": [
+    "clap_complete_nushell"
+   ],
+   "uses": [
+    "clap",
+    "clap_lex"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-complete-nushell",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_complete_nushell/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_complete_nushell",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "clap_complete_nushell",
+   "used_by": [],
+   "uses": [
+    "clap",
+    "clap_complete"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-derive",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_derive/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_derive",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "clap_derive",
+   "used_by": [
+    "clap"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-lex",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_lex/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_lex",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "clap_lex",
+   "used_by": [
+    "clap_builder",
+    "clap_complete"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "clap-mangen",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "clap_mangen/Cargo.toml",
+   "provenance": "build",
+   "root": "clap_mangen",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "clap_mangen",
+   "used_by": [],
+   "uses": [
+    "clap"
+   ]
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "clap",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "elvish",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "fish",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "zsh",
+      "optional": true
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "automod"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "clap-cargo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "rustversion"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "shlex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "snapbox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "trybuild"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "trycmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "EmbarkStudios/cargo-deny-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-code-coverage"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "citation-file-format/cffconvert-github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crate-ci/committed"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crate-ci/typos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ghcr.io/zizmorcore/zizmor"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "j178/prek-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "prek"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "zizmorcore/zizmor-action"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 99,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 8,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-bench",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "divan"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "lazy_static"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 33,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-builder",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anstream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anstyle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "backtrace"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strsim"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "terminal_size"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicase"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "color-print"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "snapbox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "static_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "unic-emoji-char"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 72,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-complete",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "completest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "completest-pty"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "is_executable"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "shlex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "automod"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "snapbox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "trycmd"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 84,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-complete-nushell",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "completest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "completest-nu"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "snapbox"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 62,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-derive",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anstyle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "heck"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "proc-macro2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pulldown-cmark"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quote"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syn"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 5,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-lex",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "automod"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 5,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clap-mangen",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "roff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "automod"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "snapbox"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 65,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 0
+  },
+  "technologies": [
+   "cargo",
+   "crates-io",
+   "github.actions",
+   "make",
+   "python",
+   "renovate",
+   "rust"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "1c41cc422ee9bf84af077cf1824a18b75faf74b4354c34fa73dea60d6bfc3dd0",
+    "declared_in": "src/bin/stdio-fixture.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

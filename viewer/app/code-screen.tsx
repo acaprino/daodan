@@ -114,7 +114,7 @@ function Start() {
   return <Column pad="lg" gap="xl">
     <Empty title="Scegli un file" description="Il sorgente si legge qui, alla riga che un’evidenza, un simbolo o un passo di un flusso indicano." />
     {entries.length > 0 && <Section title="Punti d’ingresso dei flussi" level={3} icon={<Icon name={FLOW_ICON} />} gap="xs">
-      <ItemList aria-label="Punti d’ingresso dei flussi">{entries.map(({ flow, site }) =>
+      <ItemList flush aria-label="Punti d’ingresso dei flussi">{entries.map(({ flow, site }) =>
         <ItemRow key={flow.ref} leading={<Icon name={FLOW_ICON} />} title={flow.name} description={`${flowLine(flow)} · ${flow.site}`}
           onClick={() => { model.selectFlow(flow.ref); at(site.file, site.line); }} />)}</ItemList>
     </Section>}

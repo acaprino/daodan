@@ -49,6 +49,71 @@ test('even a lost receipt closes the interval once', async () => {
 const button = (name, path) => ({ name, role: 'push button', path: ['tk', path] });
 const first = { apps: 1, by: 'tk', cut: false, controls: [button('Cancel', '.cancel'), button('Save', '.save')] };
 
+test('guided adapters: a stopped web press never becomes an executed click', async t => {
+  const { attach } = require('../daodan/core/dynamic/ui_buttons.cjs');
+  for (const [fault, status, events] of [
+    ['cap', 'blocked', 0], ['changed', 'stale', 0], ['lost', 'unknown', 1], ['ok', 'executed', 1],
+  ]) await t.test(fault, async () => {
+    let clicks = 0, disposed = 0, ref = 'save';
+    const target = {
+      isVisible: async () => true, isEnabled: async () => true, evaluate: async () => true,
+      async evaluateHandle() {
+        return { evaluate: async () => true, dispose: async () => { disposed++; } };
+      },
+      async click({ trial }) {
+        if (trial) return;
+        clicks++;
+        if (fault === 'lost') throw Error('lost receipt');
+      },
+    };
+    const empty = () => ({ count: async () => 0 });
+    const page = {
+      on() {}, off() {}, url: () => 'https://shop.invalid/', context: () => ({ pages: () => [page] }),
+      frames: () => [page], locator: empty, getByRole: empty, getByRef: () => target,
+      ariaSnapshotJSON: async () => [{ role: 'button', name: 'Save', ref }],
+    };
+    const session = attach(page, 'https://shop.invalid', new Set(['Save']), async () => false, async (_, dispatch) => {
+      if (fault === 'cap') return false;
+      if (fault === 'changed') ref = 'replacement';
+      return dispatch();
+    });
+    const command = { snapshot_id: (await session.observe()).snapshot_id, ref: 'r0' };
+    const result = await session.act(command);
+    assert.equal(result.status, status);
+    assert.equal(result.hit, status === 'executed' ? 'Save' : undefined);
+    assert.deepEqual(await session.act(command), { status: 'stale' });
+    assert.equal(clicks, events);
+    assert.equal(disposed, 1);
+    session.close();
+  });
+});
+
+test('guided adapters: only the desktop reader can rule out delivery after the last check', async t => {
+  for (const [fault, status, events] of [
+    ['cap', 'blocked', 0], ['refused', 'blocked', 0], ['changed', 'stale', 0],
+    ['lost', 'unknown', 1], ['lost next view', 'executed', 1],
+  ]) await t.test(fault, async () => {
+    const sent = [];
+    const read = async () => {
+      if (sent.length) throw Error('window closed');
+      return fault === 'changed' ? { ...first, controls: [] } : first;
+    };
+    const session = attach(first, read, async (target, proof) => {
+      if (fault === 'cap' || !await proof.current()) return false;
+      if (fault === 'refused') { proof.refused(); return false; }
+      sent.push(target.name);
+      if (fault === 'lost') throw Error('lost receipt');
+      return proof.delivered();
+    }, new Set(['Save']), async () => ({ events: [...sent] }));
+    const command = { snapshot_id: (await session.observe()).snapshot_id, ref: 'r0' };
+    const result = await session.press(command);
+    assert.equal(result.status, status);
+    if (status === 'executed') assert.deepEqual(result, { status, hit: 'Save', view: null });
+    assert.deepEqual(await session.press(command), { status: 'stale' });
+    assert.equal(sent.length, events);
+  });
+});
+
 async function windowRun(fault) {
   let reading = structuredClone(first), events = [], marks = 0, calls = 0;
   const recorder = { async mark() {

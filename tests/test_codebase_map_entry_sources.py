@@ -6,7 +6,7 @@ import pytest
 
 from test_codebase_map_container_runner import manifest_of, entry_points, premap
 from daodan.core import flows
-from daodan.core.premap import cargo, python_build, renovate
+from daodan.core.premap import cargo, mercury_ci, python_build
 from daodan.core.entry_points import nextjs, noir, react_router
 from daodan.core.entry_points.flow_entries import evidence
 
@@ -57,10 +57,9 @@ def test_failed_cargo_and_yaml_return_the_original_gaps_without_rerunning(tmp_pa
                                          "src/main.rs": "fn main() {}\n", workflow: "on: [\n"})
     def run(commands):
         return [{"root": "/work", **({"returncode": 1, "stdout": "", "stderr": "invalid Cargo manifest"}
-                if cmd["tool"] == "cargo" else {"returncode": 0, "stdout": "{}", "stderr": ""}
-                if cmd["argv"][0] == "renovate" else {"returncode": 0, "stdout": f"{workflow}\nnull\n",
+                if cmd["tool"] == "cargo" else {"returncode": 0, "stdout": f"{workflow}\nnull\n",
                  "stderr": f"{workflow}: YAMLParseError: expected a closing bracket"})} for cmd in commands]
-    record = premap.write(manifest, sources=(cargo, renovate), runner=run)
+    record = premap.write(manifest, sources=(cargo, mercury_ci), runner=run)
     failed = [g for g in record["gaps"] if g["kind"] == "model_failed"]
     assert {g["path"] for g in failed} == {".", workflow}
     for _ in range(2):
@@ -140,6 +139,7 @@ def test_the_entry_points_keep_direct_framework_declarations_even_when_the_stack
     """Only a change in effective sources invalidates the record."""
     from daodan.core import stack_recognition
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
+    from test_codebase_map_premap_nextjs import listed
     _, manifest = manifest_of(tmp_path, {"web/package.json": '{"dependencies": {"next": "15.0.0"}}\n'})
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
@@ -147,9 +147,8 @@ def test_the_entry_points_keep_direct_framework_declarations_even_when_the_stack
 
     def run(commands):
         asked.extend(command["tool"] for command in commands)
-        return [{"root": "/work", "returncode": 0,
-                 "stdout": '{"endpoints": []}' if command["tool"] == "noir" else "", "stderr": ""}
-                for command in commands]
+        return [{"root": "/work", **({"returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""} if command["tool"] == "noir"
+                                     else listed())} for command in commands]
 
     def stack(ids, inventory=digest, ran="ran", strength="declared"):
         stack_recognition._publish(manifest, {
@@ -203,7 +202,8 @@ def test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary(tmp_pa
     record = entry_points.read_record(manifest)
     assert record["declaration_gaps"]
     assert any("react-router-dom" in g["detail"] for g in record["declaration_gaps"])
-    assert result["find_entry_points"]["gaps"] == len(record["gaps"]) + len(record["declaration_gaps"])
+    assert result["find_entry_points"]["gaps"] == (len(record["gaps"]) + len(record["declaration_gaps"])
+                                                  + result["find_entry_points"]["address_sites"]["gaps"])
     emitted = [e["data"]["gap"] for e in seen if e["kind"] == "gap" and e["step"] == "find_entry_points"]
     for gap in record["declaration_gaps"]:
         assert gap in emitted
@@ -279,7 +279,7 @@ def test_entry_points_inputs_track_helper_scripts_and_queries(monkeypatch):
     assert isinstance(entry_points._READER_ROUTER, CatalogRouter)
     base = entry_points._inputs("d", "/root", "p", entry_points.SOURCES)
     real_read_bytes = Path.read_bytes
-    for name in ("angular_templates.mjs", "astro_templates.mjs", "nuxt_pages.mjs", "entry-queries.json"):
+    for name in ("angular_templates.mjs", "astro_templates.mjs", "next_routes.mjs", "nuxt_pages.mjs", "entry-queries.json"):
         monkeypatch.setattr(
             Path, "read_bytes",
             lambda self, target=name: b"modified" if self.name == target else real_read_bytes(self),

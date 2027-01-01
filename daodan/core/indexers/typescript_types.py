@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 
+PROJECT_FILES = {"npm": "package.json"}
 FIELDS = ("dependencies", "devDependencies", "optionalDependencies")
 LOCAL = ("workspace:", "file:", "link:", "portal:")  # a package of the project, not of a registry
 

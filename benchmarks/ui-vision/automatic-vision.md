@@ -77,8 +77,6 @@ ambiguous. The method cannot share an arbitrary new screen. Even a theme change 
 invalidate a grant. A native tree with some controls still needs independent evidence
 that the missing command can be reached visually on that particular app.
 
-The Modal entry point is `modal run benchmarks/ui-vision/modal_generalize.py --automatic`.
-The measurements above used the worker directly with `--automatic --offline` in an
-already prepared VM. The optional live mode requires explicit `--live openrouter-sonnet`
-and can incur model charges. The reader adds no package to the ordinary product or
-the project's dependency inventory.
+The measurements above used [the worker](generalize.py) with `--automatic --offline` in an already
+prepared VM. The [original launcher](README.md) is archived. The reader adds no package to the
+ordinary product or the project's dependency inventory.

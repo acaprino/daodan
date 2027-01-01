@@ -27,23 +27,27 @@ and [planned work on dependency security](../plans/prodotto-minimo/piano.md#09-s
 
 ## Implemented experiments
 
-[AI stack review](proposed/stack-review.md) can flag missing or conflicting technology assignments in step 4.
-With no engine it records a stub. Its [benchmark](../../benchmarks/stack-review/README.md#result)
-did not establish an improvement under the stated decision rule.
+| Available today | What is still being evaluated |
+|---|---|
+| [AI stack review](../../daodan/core/delegated_tasks/README.md#the-stack_review-task) flags possible assignment errors on request. | [Indexed references](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) help identify omissions. The [source excerpt variant](../../benchmarks/step4-value/README.md#janura-bd-results) missed the threshold for assigning roles. |
+| [Service addresses](../../daodan/core/delegated_tasks/README.md#the-hosts-task) can also be reviewed on request. | [Selecting configuration values](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add) for each caller without human hints. |
+| [Uncertain paths](proposed/uncertain-paths.md) are available through `codebase_map_trace` with `uncertain=true`. | Whether the alternatives and their evidence help a model explain the path. |
 
 ## Proposed
 
-Each proposal distinguishes current behaviour from work still under evaluation. A proposal says what Daodan
-would do. Its implementation plan, where there is one, is the page of the same name in [`docs/plans/`](../plans/),
-and its state is one row of the [roadmap](../roadmap.md#stato-generale-dei-filoni).
+The [roadmap](../roadmap.md) tracks priorities and results. The proposals below describe possible changes
+to the current contracts.
 
 | Proposal | Proposes |
 |---|---|
+| [AI in the pipeline](proposed/daodan-pipeline.md) | Select evidence for each AI task, validate its answers and pass the consolidated facts to later steps. Start with the project stack in step 3. |
+| [Daodan’s semantic model](proposed/daodan-semantico.md) | Explore the same graph through technical and functional views of structure and behavior. |
+| [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
-| [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |
-| [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
+| [Reviewing by property](proposed/review-by-property.md) | Ask for a verdict on each relation joined by a key if the benchmark warrants it. |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
 | [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today. [Implementation plan](../plans/zap-passive-scan.md) |
+| [Progress the tools declare](proposed/avanzamento-degli-strumenti.md) | The tools, steps and runs that do not say yet how far they are, and when to add them. The contract and the readers of the others are in the code |
 | [Live stream of the exploration](proposed/stream-live-esplorazione.md) | Show in the App the continuous video of the explored app's screen while the exploration works. The video never leaves the computer, is not sent to a model and is not kept |
 
 ---

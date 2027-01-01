@@ -1,0 +1,190 @@
+{
+ "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 73,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "android",
+    "bash",
+    "bottle",
+    "css",
+    "dependabot",
+    "github.actions",
+    "gradle",
+    "gtk",
+    "java",
+    "javascript",
+    "pre-commit",
+    "pyqt",
+    "pyside",
+    "pytest",
+    "python",
+    "pywebview",
+    "qtpy",
+    "ruff",
+    "setuptools"
+   ],
+   "tool": "python",
+   "unit": "pywebview"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "pywebview": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "bottle",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pyqt",
+     "scope"
+    ],
+    [
+     "pyside",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pywebview",
+     "scope"
+    ],
+    [
+     "qtpy",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "pywebview": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "bottle",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pyqt",
+     "scope"
+    ],
+    [
+     "pyside",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pywebview",
+     "scope"
+    ],
+    [
+     "qtpy",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview",
+   "desktop",
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "bash",
+  "bottle",
+  "css",
+  "dependabot",
+  "github.actions",
+  "gradle",
+  "gtk",
+  "java",
+  "javascript",
+  "pre-commit",
+  "pyqt",
+  "pyside",
+  "pytest",
+  "python",
+  "pywebview",
+  "qtpy",
+  "ruff",
+  "setuptools"
+ ]
+}

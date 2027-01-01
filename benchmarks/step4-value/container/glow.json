@@ -1,0 +1,98 @@
+{
+ "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 91,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "cobra",
+    "dependabot",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "task",
+    "viper"
+   ],
+   "tool": "go",
+   "unit": "charm.land/glow/v3"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "charm.land/glow/v3": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:charmbracelet/meta",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "viper",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "charm.land/glow/v3": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:charmbracelet/meta",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "viper",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cobra",
+  "dependabot",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "task",
+  "viper"
+ ]
+}

@@ -17,12 +17,9 @@ reference, with the official tools in Daodan's container. It starts no app and a
 the linked containers, the port, the names of the values given and of those left to the person. `unlinked` lists the
 images that belong to no start. No value is written.
 
-```
-uv run --with 'modal[api-proxy-support]' modal run tests/modal_engine_pytest.py \
-  --command "python benchmarks/kubernetes-starts/measure.py" --fetch benchmarks/kubernetes-starts/results/links.json
-```
-
-One VM worker, at most an hour. Names after `measure.py` limit the run to those projects.
+The [recorded run](results/links.json) used one VM worker with a one-hour limit.
+The original launcher awaits [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+Project names passed to `measure.py` restrict the sample.
 
 **Example.** The shop's `web` has no port of its own and its Deployment runs `web` behind port 8080. The result shows the
 start with `deployed: 8080`. If the reference of the shop said 3000, the link would be wrong, and one case is enough to

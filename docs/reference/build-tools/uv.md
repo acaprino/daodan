@@ -24,9 +24,10 @@ and to prepare dependencies when the project only supplies pip requirements.
 | --- | --- | --- | --- |
 | 2 `read_code` | Host | An interpreter of the Python the project states, with no packages, to parse a file in a syntax newer than Daodan's interpreter | The file's syntax tree |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `uv` source is enabled |
+| 3 `recognize_stack` | Host | Mercury reads the releases, roots, extras and conditional links of `uv.lock` | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
 | 4 `find_modules` | Host | Reads from `uv.lock` where each package comes from, extras and groups included | `package_origins` |
 | 4 `find_modules` | Container | Exports the lock and prints its tree, offline and without locking again | `units` (`python-project`) with `depends_on` and `registries`, `workspace` (`tool: "uv"`) |
-| 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
+| 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment and asks its interpreter for the PEP 508 environment | The environment `scip-python` reads and the target of each lock for [dependency groups](../../architecture/services/security.md) |
 | 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the [interpreter](families/python.md#which-interpreter) from the project's version file and the lock's range | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
 The host uses `tool.uv.workspace` patterns in a locked project to identify which manifests to defer.
@@ -82,6 +83,14 @@ Step 2, on the host, with `--no-config --cache-dir <Daodan's shared cache>/uv`:
 uv venv <shared cache>/python/<digest> --python <stated version>
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+uv says nothing to a program while it downloads or installs: its
+[command line](https://docs.astral.sh/uv/reference/cli/) has only `--no-progress`. `uv sync --dry-run --output-format json`
+lists the changes before, in a form uv calls experimental, and never how many are done.
+
 ## Code
 
 - [`daodan/core/premap/uv.py`](../../../daodan/core/premap/uv.py): the step 4 source `uv`.
@@ -96,8 +105,8 @@ uv venv <shared cache>/python/<digest> --python <stated version>
 
 ## Limits and known gaps
 
-- Step 4 states the local packages, their edges and the registries of the lock. It states no list of third-party
-  packages and no `package_graphs` for a `uv.lock`.
+- Step 4 states the local packages, their edges and the registries of the lock. The third-party releases come from
+  Step 3, without the package that asks for each one: there is no `package_graphs` for a `uv.lock`.
 - The edges between units come from `uv tree` alone: when it fails and the export succeeds, the units have no
   `depends_on`, and the folder carries a `model_failed` gap.
 - A lock that does not match its `pyproject.toml` fails `uv sync --locked`: `restore_failed`.

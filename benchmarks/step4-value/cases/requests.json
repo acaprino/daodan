@@ -1,0 +1,144 @@
+{
+ "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 45,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "dependabot",
+    "github.actions",
+    "github.codeql",
+    "make",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "requests",
+    "setuptools",
+    "sphinx",
+    "tox"
+   ],
+   "tool": "python",
+   "unit": "requests"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "requests": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "pypi:httpbin",
+     "omission"
+    ],
+    [
+     "pypi:pytest-httpbin",
+     "omission"
+    ],
+    [
+     "pypi:trustme",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "requests": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "pypi:httpbin",
+     "omission"
+    ],
+    [
+     "pypi:pytest-httpbin",
+     "omission"
+    ],
+    [
+     "pypi:trustme",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "github.actions",
+  "github.codeql",
+  "make",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "requests",
+  "setuptools",
+  "sphinx",
+  "tox"
+ ]
+}

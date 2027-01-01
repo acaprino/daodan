@@ -69,10 +69,11 @@ profile for a cart test. The app start and the other tests receive no such setti
   lifecycle for selected Compose services.
 
 - [CI prerequisites](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) come from
-  GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
-  require selection for the module. Kiri [checks each literal Ubuntu installation](../adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)
-  with `dpkg-query` before the restore. An incompatible release or a preceding shell command
-  can prevent moving an installation. The affected step carries the reason. Kiri retains the
+  GitHub, Forgejo and Gitea Actions, GitLab CI and SourceHut Builds. A linked setup step follows its test. Unlinked installations and model proposals
+  require selection for the module. Kiri [checks each literal Ubuntu installation](../adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md)
+  with dpkg before the restore, on Daodan's image whatever release the job names: the step's
+  name says the job's. A preceding shell command can prevent moving an installation. The affected
+  step carries the reason. Kiri retains the
   prepared image for execution. Other selected commands run with the CI steps after the restore.
   BuildKit can also [offer literal APT requests](../adr/2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md)
   from a Dockerfile `RUN` instruction at its build context. These always require selection.
@@ -91,8 +92,8 @@ profile for a cart test. The app start and the other tests receive no such setti
   preparation has 3600 s.
 - Node: each folder has its own scope (Node or Bun, package manager). A folder takes the nearest runtime declaration at
   or above it. The pnpm version comes from Corepack's `packageManager` declaration, else from an exact `engines.pnpm`,
-  and defaults to the latest stable release when neither declares a version
-  ([ADR](../adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)).
+  else from the lockfile: the newest release that reads its format
+  ([ADR](../adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)).
 - JVM: each build has one JDK, chosen from what the build states. The same JDK runs its build, its tests and its start.
   For Maven starts, preparation runs `mvn -B -DskipTests install` so multi-module reactors install sibling JARs into
   `$HOME/.m2` before `mvn -pl <module> spring-boot:run`.
@@ -212,7 +213,10 @@ instead, the report shows where it stopped and no evidence of tests running.
   `result` (state and versions). From the container's phases: `node-restore`, `node-generate`, `prepare`, `execute`.
   From the script's own bounded status lines only: the preparation's phases (`toolchains`, `dependencies`, `jvm`),
   and per module `version` (tool and version in use), `environment_failed`, `build`, `test` (path and outcome:
-  `running`, `passed`, `failed`, or `no_tests` for a code 5 that says no test ran), `start` and `memory`. Each module event carries the module's folder.
+  `running`, `passed`, `failed`, or `no_tests` for a code 5 that says no test ran), `start` and `memory`, and how far the
+  tool of a preparation, a build or a test is (`unit`, `done`, `total`), a `progress` event with `within` beside the
+  step's count ([contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool)). Each module event carries
+  the module's folder.
 - Versions are reported for `node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python` and `pip`.
 - Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
   `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record). The record carries the app's
@@ -507,7 +511,7 @@ in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
 | Status lines are believed only within their bounds | same file (`test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line`) |
 | The start uses the JDK of the preparation | same file (`test_java_start_uses_the_same_exact_jdk_as_preparation`) |
 | Own listener, two listeners, a server that answers 503 | same file (`test_verified_web_module_uses_its_own_listener_when_no_url_is_declared`, `test_verified_web_module_with_two_listeners_needs_an_explicit_address`) |
-| Real Kiri, each module with its own tools and passed tests (Modal only) | same file (`test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests`) |
+| Real Kiri, each module with its own tools and passed tests ([real proof](../development.md#real-proofs)) | same file (`test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests`) |
 | Toolchains and restores | `tests/test_codebase_map_preparation.py` |
 | The state of each start, its record, no value in it and no change to the run | `tests/test_start_recipe.py` |
 | Whether the predictions of the recipe hold | [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md) |

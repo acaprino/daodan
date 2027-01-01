@@ -54,8 +54,8 @@ program of it in `/daodan/state/tools/bin`
   `pnpm`, `yarn`, `npm`, `helm`, `ninja`. `MISE_HOSTS` records known endpoints. Further hosts require approval.
 - A whole or partial version (`EXACT`) and a name (`NAME`: `lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`) go to
   mise as written: mise turns a partial version into the newest release that starts with it, and a name into a release
-  through its own aliases. nvm's names that mise does not take become mise's for Node: `node` and `stable` are
-  `latest`, `lts/*` is `lts` (`node.NVM`).
+  through its own aliases. The names that mise does not take become mise's (`preparation.CHANNELS`). For Node, `node`,
+  `stable` and `current` are `latest`, and `lts/*` is `lts`. For Go, `stable`, as `actions/setup-go` writes it, is `latest`.
 - A range includes an x-range such as `20.x` (`versions.tool_request`). Its tool's official resolver turns it into
   one release in the container (`RESOLVERS`), and mise installs that release. For Node, npm, Bun and Deno, npm's semver,
   from the npm of Daodan's pinned Node, picks the newest release of `mise ls-remote <tool>` that satisfies every range
@@ -108,6 +108,13 @@ Step 7, before the modules run, then the node's call:
 export MISE_DATA_DIR=/daodan/state/tools/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false MISE_YES=1
 mise run <task>
 ```
+
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`terminal_progress`](https://mise.jdx.dev/configuration/settings.html) sends the percentage of an install to a terminal
+mise knows by name. Daodan's runs have no terminal, and `mise install` has no other form for programs.
 
 ## Code
 

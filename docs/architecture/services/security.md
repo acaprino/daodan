@@ -193,6 +193,130 @@ is separate from a package with the same name. Sites can include a manifest, lin
 and direct or transitive relationship. Displayable versions retain distributor epochs and port revisions.
 An arbitrary version string containing a private URL or local path is withheld.
 
+A lockfile gives releases without a container, in a site of kind `locked`. A request takes its release from the first of
+these that satisfies it: the packages installed for its folder, the graph of its module, and the lockfiles of its folder
+or of its workspace, when they give one release alone. The request is then one more site of that release, with its
+`requirement`. A request that nothing answers stays a component of its own. One with a marker or a platform does not take
+an installed package, which can be there for another request.
+
+**Example.** The shop asks for `@scope/example@^2`. Yarn selects `2.1.0` for the shop and `2.3.0` for a tool.
+Both satisfy `^2`. The inventory checks both and attaches the request to `2.1.0` alone. Its advisory includes
+the line of `package.json` that asked for it.
+
+Mercury matches the Yarn descriptor for each local name and dependency section in its own manifest.
+A missing or conflicting descriptor leaves the request open even when one transitive release would fit.
+An old lockfile in a known workspace member cannot override the workspace selection.
+
+**Example.** The shop and its test runner both ask for `paint@^1`. The shop's pnpm importer selects
+`1.1.0` and the runner requests `1.3.0` under the alias `ink`. The inventory shows each request beside
+its own release. If the shop changes its request without updating the lock, its new request stays open.
+
+In pnpm lockfile formats 5 and 6, step 4 matches the manifest, dependency section, local name and
+literal specifier. It checks the full package key including the peer context, then links to the release
+Mercury obtained from SCALIBR. A missing key, local link or patch cannot supply this link. The lockfile
+may still identify a release independently. A member's own pnpm lock takes priority even when the
+workspace uses format 9.
+
+**Example.** The shop moved from npm to pnpm and left behind a `package-lock.json` that holds `express 4.17.0`. Kiri
+installs `4.21.2` with pnpm, so the request takes that release. `4.17.0` stays in a row of its own, and it is checked too.
+Without Kiri nothing says which of the two lockfiles was left behind, so the request stays open.
+
+The lockfiles of npm, pnpm, Yarn, Bun, Cargo, uv, Poetry, PDM and Pipenv answer requests. Those of Python answer
+`pyproject.toml`, and the `setup.cfg` and `setup.py` beside it. `pylock.toml` answers only where Daodan read no other
+lockfile of the same `pyproject.toml`. `package-lock.json` also says which release npm puts at the place of the request:
+one that stands inside another package does not count. In the other ecosystems the releases are listed, and each request
+keeps a row of its own.
+
+**Example.** `uv export` wrote the shop's `pylock.toml` in spring, with `requests 2.31.0`. Today `uv.lock` holds `2.32.5`,
+and it is the one that answers `pyproject.toml`. The old release stays in the inventory, as the file says.
+
+The members of a workspace share the lockfile at its root. Only pnpm can give each member one of its own. Any other
+lockfile in the folder of a member of an npm, pnpm, Yarn or Bun workspace was left behind: it answers no request, and its
+releases stay in rows of their own.
+
+**Example.** `web` is a member of the shop's Yarn workspace, and an old `web/yarn.lock` was never deleted. Yarn does not
+read it, so the request of `web/package.json` takes its release from the `yarn.lock` at the root. The same holds for an
+old `web/package-lock.json`. In an npm workspace the package that `web` has not in its own folder is the one that npm
+installs at the root.
+
+A lockfile does not answer a request for something that it does not hold:
+
+- what builds the package (`[build-system] requires`) and the packages of a Hatch environment, which are installed apart;
+- a request of npm or Cargo without a version, because it asks for a repository, an address or a folder. There
+  `package-lock.json` still says what npm installs. Cargo's `workspace = true` is no such request: the `Cargo.toml` at the
+  root has its version;
+- a request that takes the package from another source than the lockfile's.
+
+**Example.** `pyproject.toml` asks for `hatchling>=1.25` under `[build-system]`, and a tool of the shop brings
+`hatchling 1.27.0` into `uv.lock`. The build does not use that copy. The request keeps a row of its own.
+
+The lockfiles of a Git submodule belong to another project. Their releases are left out, as its requests are.
+
+`scope` lists what the sites prove that a component is needed for.
+
+| Value | What proves it |
+|---|---|
+| `runtime` | The dependencies of a manifest, or the group `prod` of a lockfile |
+| `dev` | The development dependencies of a manifest, the group `dev` of a lockfile, or any group of `[dependency-groups]` or of Poetry but `main`. In `pubspec.lock` that group is of the direct packages of `dev_dependencies`, and does not exclude production |
+| `build` | What the build asks for, such as `[build-dependencies]` or `[build-system]` |
+| `optional` | An extra or an optional dependency |
+| `unknown` | Beside the others: something selects the release without saying who needs it, so production can need it too |
+
+A component has no `scope` when no site says what it is for. Neither the verdict nor the buckets depend on it: an advisory
+on a development package is reported as the others are, with its `scope`. The sections are read in the manifests of npm,
+Python, Cargo and Bundler. A dependency marked as optional inside `[dependencies]`, `[tool.poetry.dependencies]` or
+`peerDependencies` counts as `runtime`.
+
+**Example.** `pdm.lock` puts `requests` in `default` and in `dev`. Its scope is `runtime` and `dev`: a flaw there is a
+flaw in production. `pytest`, only in `dev`, never reaches the customers of the shop.
+
+**Example.** The shop's test crate and the web service select two versions of `api` in `Cargo.lock`.
+Both use the same release of `common`. Its advisory shows both production and development.
+Only the test version uses `mock`, so that release shows development.
+
+**Example.** The shop uses `api` and its tests ask for `api[debug]`. The debug extra requests
+`storage[trace]`, which needs a logger. Both the logger and its dependencies show development in
+the inventory and on advisories. An extra that no dependency requests contributes no group.
+
+In `uv.lock`, Mercury links an explicit `extra` to the corresponding `optional-dependencies` of the selected
+package. Each extra has a separate vertex so a use of the base package cannot activate it. Local workspace
+members can supply extras without becoming public packages.
+
+**Example.** The shop's service requests a logging library only on Windows. The tests request it on
+every platform. With a Linux index, the advisory shows development and the evidence names the Linux
+interpreter in Kiri. With a Windows target, the same advisory would show both uses.
+
+The [Python index](../steps/05-link-calls.md) records the marker environment of the interpreter that
+prepared each lock. The inventory follows matching paths in Mercury's recorded graph. The App shows
+the target on the lock evidence. A conditional declaration remains visible without overriding those paths.
+All releases remain eligible for the same advisory checks, even when no path applies. The target describes
+the indexed environment. The production deployment and the test runner can use other interpreters.
+
+**Example.** The shop's lock asks for a debug extra only on an ARM machine. A scan without an index
+lists the release, but the extra cannot establish a group. If the machine type is missing from an
+otherwise known target, a possible production path prevents a development-only claim.
+
+Without a matching index, ordinary dependencies keep the groups declared across platforms. An extra
+requires a path without unresolved markers. A broken optional branch affects a target only when a
+root can reach it. Extras chosen solely by a command line remain unverified.
+
+**Example.** The shop's Gemfile gets the group of a tool from an environment variable. Daodan leaves
+its transitive dependencies without a scope unless another path establishes their use. RubyGems
+releases still show as `unsupported_ecosystem` in the inventory.
+
+A lockfile speaks for its own project: the folder where it stands with those below it, up to another lockfile or Python
+environment, and in npm the workspace.
+
+**Example.** `api/poetry.lock` holds `rich` in `dev`. The scripts in `tools/` have an environment of their own, no lockfile
+and the same release of `rich`. The scope is `dev` and `unknown`: nothing says what the scripts need it for.
+
+One Python environment can hold several projects. A lockfile speaks for all of it only when each of its manifests has a
+lockfile in its folder or above.
+
+**Example.** The shop has a `requirements.txt` at its root, and the tests in `e2e/` are a Poetry project whose lockfile
+holds `requests` in `dev`. Kiri installs both in one environment. The scope of `requests` is `dev` and `unknown`:
+`requirements.txt` can need it in production.
+
 The four disjoint buckets in `coverage` sum to `total`.
 
 | Bucket | Meaning |
@@ -227,12 +351,18 @@ and in the folders above it, nearest first. In each place, the first of these th
    nearest folder that holds a catalog says which manager reads it: `packageManager` comes before the lockfile. The
    entry is the nearest one that this manager has. Another manager's is read only when it has none;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
-   (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
+   (`==`). For a package that a lockfile holds without an address (`?`) the settings answer. Another lockfile of the
+   folder answers for it only when it holds the package too, with its address. In an npm project one in a folder above
+   never does;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
    replaces the registries set above: a lockfile above can still name the package.
 
 npm, PyPI and crates.io are the public registries, with the hosts in
 [`package-managers.json`](../../../daodan/data/package-managers.json).
+
+**Example.** The shop moved from PDM to uv and left `pdm.lock` behind. `pyproject.toml` names a private index for every
+package. Both lockfiles hold `requests`: `pdm.lock` writes no address, and `uv.lock` takes it from PyPI. Daodan compares
+it with the advisories of PyPI. A package that only `pdm.lock` holds has the private index, and is not compared.
 
 An installed or a referenced package does not say which file selects it. For an installed Python package the files that
 its environment installs decide. For the others the nearest folder where a file selects the package decides, then the
@@ -291,7 +421,7 @@ A source that nothing records leaves its packages public. These are not recorded
   environment variable, and one that a Dockerfile, a script or a pipeline gives on the command line;
 - the registries of `.npmrc` when the container does not run, because npm reads them there, and a change inside
   `.npmrc` alone, until another file of the snapshot changes or a new analysis starts;
-- the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;
+- the registries of `uv.toml`, `Pipfile`, `.yarnrc` and `bunfig.toml` where no text lockfile writes them;
 - the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
   gives under another key, without an npm lockfile, or that a catalog asks only as `owner/repository`;
 - the entry that a catalog takes from another one with YAML's merge key (`<<`);
@@ -330,7 +460,7 @@ release is affected, not that somebody can attack the shop.
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
+| `locked` | The releases of a lockfile, with the group that needs each one where the file says it. For npm 7 and later, the packages table in npm-shrinkwrap.json or package-lock.json, in that order. For the [other lockfiles](../steps/03-recognize-stack.md#lockfiles), what Step 3 read. In npm, PyPI and crates.io a release of [another source](#packages-from-another-source) stays in the inventory with its origin. The project's own packages are skipped. `ignored_lock_entries` counts the entries that the reader gives and Daodan does not list, such as one of a Git repository without an exact version. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
 **Example.** The `releases` row. The project asks for Node 18.20.4, whose support has ended. The report lists it among
@@ -433,15 +563,15 @@ before offering a paid mirror. Enabling access controls alone grants no redistri
 
 ## Verification
 
-Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
-The live source and signed transfer test opts in through `DAODAN_SECURITY_LIVE=1` inside the test container.
+Run the focused tests with `python -B -m pytest tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q`.
+The live source and signed transfer test opts in: `DAODAN_SECURITY_LIVE=1 python -B -m pytest tests/test_security.py -k live -q`.
 It only downloads public data and transfers the resulting feeds to a second cache over loopback.
 
-For the live npm restore and tag check, run
-`modal run tests/modal_pytest.py --command "env DAODAN_NPM_LIVE=1 python -B -m pytest -q tests/test_npm_installed.py"`.
+For the live npm restore and tag check, run `DAODAN_NPM_LIVE=1 python -B -m pytest tests/test_npm_installed.py -q`.
 It uses a synthetic manifest and disables lifecycle scripts.
 
-To verify a restore inside the actual Kiri VM on Modal, run
-`modal run tests/modal_engine_pytest.py --smoke PREMAP --args 'tests/test_codebase_map_container_runner.py -k "npm-installed or kiri_resolves_a_node_channel" -q'`.
+To verify a restore inside the actual Kiri, start a [real proof](../../development.md#real-proofs) with
+`tests=tests/test_codebase_map_container_runner.py -k "npm-installed or kiri_resolves_a_node_channel"`
+([last run](https://github.com/acaprino/daodan/actions/runs/51945946469), 26 December 2026: both pass).
 The channel test records any one-analysis network decisions. The differential test in
 `tests/test_versions.py` compares 394 npm requests with 384 releases using the semver in the pinned npm.

@@ -60,7 +60,7 @@ def _snapshot(tmp_path, repository, commit, subfolder):
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                    reason="requires Daodan's container engine on Modal")
+                    reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 @JVM_CASES
 def test_real_jvm_build_tool(tmp_path, monkeypatch, adapter, repository, commit, subfolder, kind, build_file, argv,
                              phase):
@@ -180,7 +180,7 @@ CRYPTOGRAPHY = ("norkator/cryptography", "d5dd097447f36fc6b17b201b7be05cb739df62
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                    reason="requires Daodan's container engine on Modal")
+                    reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 def test_real_ant_target_that_runs_junit_is_observed_by_the_jvm_recorder(tmp_path):
     """Ant's model names `Cryptography`, whose own tasks run `<junit fork="yes">`; the dynamic step runs
     `ant Cryptography` as written, Ant's forks under the JVM agent, and places the calls its tests made."""
@@ -211,7 +211,7 @@ SCALA_JAVA8 = ("scala/scala-java8-compat", "689ce22553e81f5302c9eb25ee543bc96314
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                    reason="requires Daodan's container engine on Modal")
+                    reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 def test_real_sbt_model_and_jvm_agent_observe(tmp_path):
     """scala/scala-java8-compat: `premap.sbt` emits units, builds, tests and command_files; Step 7 (`dynamic/jvm.py`)
     runs `update Test/compile` in `prepare`, then executes `testOnly scala.compat.java8.FutureConvertersTest` offline

@@ -33,7 +33,7 @@ from daodan.core import delegated_tasks, preparation
 from daodan.core.delegated_tasks import commands, module_graph
 from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
-from daodan.formats import detection
+from daodan.formats import detection, register as file_formats
 
 VERSION = 17  # Only preparation resolves runtime versions. Older plans allowed a toolchain action.
 VARIANT = "module_commands"
@@ -51,6 +51,14 @@ DETAIL_CHARS = 1_200  # of a gap's detail in a report: the command and the last 
 ROUNDS = 3  # the correction rounds of a batch, before a person confirms another (the owner's rule, 13 December 2026)
 WAITING = ("host_denied", "approval_required")  # a run with one waits for the person: the model never sees a host
 WITHHELD = "log_withheld"  # a log the secret check could not read is not sent, nor are the gaps' details
+# Prose and what a person writes to run the project. Every other name here comes from the module that reads the file.
+PROJECT_FILES = {
+    "bash": ("*.sh", "*.bash"),
+    None: ("*.md", "*.markdown", "*.mdown", "*.rst", "*.rest", "*.adoc", "*.asciidoc", "*.org", "*.rdoc", "*.textile",
+           "*.txt", "/^readme[^./]*$/i", "INSTALL", "*.zsh", "*.fish", "*.bat", "*.cmd", "*.ps1",
+           "/(?:^|/)(?:bin|docker|scripts)/[^./]+$/", ".vscode/launch.json", ".vscode/tasks.json", ".gitlab/",
+           ".codesandbox/", ".maestro/"),
+}
 SKILL_MODES = ("both", "repository", "off", "method", "technology")  # `both`, all the guidance, is the default
 SKILL_CHARS = 2_000  # included in CALL_CHARS, never extra calls
 # Reviewed adaptations, pinned in NOTICE.txt. Kiri owns execution, approval and readiness.
@@ -94,16 +102,24 @@ EVIDENCE = {
     "stack.json found": "UNIT",  # its technologies, through `technologies.json`, and its desktop toolkit imports
     "stack.json tools": "gap: it chooses the pre-map's readers, whose facts are FOUND and NODES",
     "stack.json gaps": _GAPS,
+    "stack.json manager_files": _NOT + "file candidates before extraction",
+    "stack.json toolchains": _PART + "UNIT through the pre-map's tools",
+    "stack.json packages": _PART + "UNIT through the pre-map's declared libraries",
+    "stack.json host_hints": _NOT + "host candidates used by the network policy",
+    "stack.json package_source": _MADE,
+    "stack.json node_lockfiles": _NOT + "lock selections used by dependency checks",
     **dict.fromkeys(("stack.json schema", "stack.json inputs_digest", "stack.json inventory_digest", "stack.json ran",
                      "stack.json checkers"), _MADE),
     # step 4, `premap`: the facets of `premap.IDENTITY`
     "premap.json excluded": _NOT + "the paths the snapshot leaves out",
+    "premap.json node_lockfiles": _NOT + "lock selections and origins without installation evidence",
     "premap.json node_installations": _NOT + "the installed Node trees, which a start reads in the container",
     "premap.json node_declarations": _NOT + "the Node dependencies the lockfiles hold",
     "premap.json units": "UNIT",  # through the module graph: kind, manifest, folder
     "premap.json workspace": _NOT + "the workspace a unit belongs to; its manifest's commands are NODES",
     "premap.json toolchains": "UNIT",  # `tools`, through the module graph's toolchains
     "premap.json tests": "FOUND",
+    "premap.json test_profiles": _NOT + "the profiles of cargo-nextest; a suite's command or the CI's variables name its own",
     "premap.json prepares": "FOUND",
     "premap.json starts": _PART + "FOUND for commands, BASE and IMAGE for the selected container starts",
     "premap.json builds": "FOUND",
@@ -125,6 +141,7 @@ EVIDENCE = {
     "premap.json packages": _PART + "UNIT's libraries, through technologies.json: the first 20, and no Docker image",
     "premap.json package_graphs": _NOT + "the resolved dependency graphs",
     "premap.json package_origins": _NOT + "the registry, repository or path each package comes from",
+    "premap.json lockfiles": _NOT + "the releases the lockfiles record, with their groups",
     "premap.json gaps": _GAPS,
     "premap.json superseded": _GAPS,
     **dict.fromkeys(("premap.json schema", "premap.json binding", "premap.json egress", "premap.json inputs_digest",
@@ -188,6 +205,7 @@ EVIDENCE = {
     # step 6, `entry_points`: the facets of `entry_points.IDENTITY`
     "entry-points.json noir_entries": _NOT + "the HTTP routes Noir finds: a route is no start (`commands.entries`)",
     "entry-points.json framework_entries": _PART + "ENTRY has the entries that start something; a route is no start",
+    "entry-points.json tool_versions": _NOT + "the versions of a framework's tool in a folder; UNIT has the toolchains",
     "entry-points.json gaps": _GAPS,
     "entry-points.json declared_entries": _PART + "ENTRY uses the step 4 declarations behind these rows",
     "entry-points.json declaration_gaps": _GAPS,
@@ -546,7 +564,7 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
     for rel, body in files:
         document = body is True
         first = document and (posixpath.dirname(rel) or ".") == folders[0]
-        body = text(rel) if document else body
+        body = commands._safe(rel, text(rel) if document else body)
         if document and body is None:
             continue
         block = f"=== {rel} ===\n{commands._numbered(body)}" if body is not None else f"ENV: {rel} {UNREAD}\n"
@@ -571,18 +589,18 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions; `untested` on a job Daodan runs
     that runs no test the pre-map reads, which may test with a command no reader knows), each file not given whole by path
     and size and one with no verdict; all of it within `room` characters, the lines past it a count (`+N`). The same
-    for every unit: no rule says which jobs serve which module, the model reads them. The files are those Renovate
-    reads (`renovate.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
+    for every unit: no rule says which jobs serve which module, the model reads them. The files are those Mercury
+    reads (`mercury_ci_files.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
     jobs past the room and `unread` the files the snapshot cannot read, which gaps name."""
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci_files
 
     jobs = [job for job in record.get("ci_jobs") or () if isinstance(job, dict) and job.get("declared_in")]
     judged = {job["declared_in"].partition("#")[0] for job in jobs}
     blocks, lines, whole, left, unread, listed = [], [], [], [], [], {}
     room -= len("CI:\n +99999\n")  # the list's header, and the count of its lines past the room
     bounded = room >= 0  # else not even the count fits: the CI gives nothing, and every name is left
-    for rel in sorted({*judged, *filter(renovate.ci_file, files)}):
-        body = text(rel)
+    for rel in sorted({*judged, *filter(mercury_ci_files.ci_file, files)}):
+        body = commands._safe(rel, text(rel))
         block = None if body is None else f"=== {rel} ===\n{commands._numbered(body)}"
         if block is not None and len(block) <= room:
             room -= len(block)
@@ -614,7 +632,10 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
 
 
 _SHARED_OPERATIONAL_DIRS = frozenset({
-    ".vscode", ".devcontainer", ".builds", ".circleci", ".buildkite", ".github", ".gitlab", "docker", "scripts", "bin",
+    # what a module of Daodan reads, not every folder the scanner looks for: `.meteor` says nothing on how to run
+    *(file_formats.dot_folders(criterion for criterion, consumers in file_formats.CRITERIA.items()
+                               if consumers.keys() - {file_formats.SCANNER}) - {".mvn"}),
+    "concourse-ci", "docker", "scripts", "bin",
 })
 
 
@@ -624,6 +645,7 @@ def _operational_files(
     above: list[str],
     parsed_code: set[str],
     covered: set[str],
+    unread_ci: dict[str, int] = (),
 ) -> dict[str, int]:
     """Non-source operational files of the unit and shared repo-level operational folders (`.bat`, `.cmd`, `.ps1`,
     extensionless scripts, `.vscode/launch.json` & `tasks.json`, `.devcontainer/*`, `Dockerfile*`, `*.service`,
@@ -631,17 +653,19 @@ def _operational_files(
     from daodan import secrets
 
     above_set = set(above)
+    unread_map = dict(unread_ci)
     candidates: dict[str, int] = {}
-    for rel, size in shared_root.items():
-        folder = posixpath.dirname(rel) or "."
-        top = rel.split("/", 1)[0]
-        if folder in above_set or top in _SHARED_OPERATIONAL_DIRS:
-            candidates[rel] = size
+    for source in (shared_root, unread_map):
+        for rel, size in source.items():
+            folder = posixpath.dirname(rel) or "."
+            top = rel.split("/", 1)[0]
+            if folder in above_set or top in _SHARED_OPERATIONAL_DIRS:
+                candidates[rel] = size
     candidates.update(owned)
     return {
         rel: candidates[rel]
         for rel in sorted(candidates)
-        if rel not in parsed_code and rel not in covered and not secrets.is_env_file(rel)
+        if (rel not in parsed_code or rel in unread_map) and rel not in covered and not secrets.is_env_file(rel)
     }
 
 
@@ -749,7 +773,7 @@ def _evidence(one: dict, text) -> list[str]:
     lines = []
     for cited in (one.get("evidence") or ())[:2]:
         if isinstance(cited, dict) and isinstance(cited.get("line"), int):
-            body = commands._lines(text(cited.get("path")) or "")
+            body = commands._lines(commands._safe(cited.get("path"), text(cited.get("path"))) or "")
             if 0 < cited["line"] <= len(body):
                 said = body[cited["line"] - 1].strip()[:module_graph.LINE_CHARS]
                 lines.append(f"{cited['path']}:{cited['line']}| {said}")
@@ -864,7 +888,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         if "" in selected or has_system and (index.get("") or entries.get("") or loose or placed.get("")):
             modules[""] = SYSTEM_UNIT
         names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
+        from daodan.core.premap import mercury_ci_files
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
+        unread_ci = {rel: size for rel, size in sizes.items() if mercury_ci_files.unread_ci_file(rel)}
         parsed_code = {rel for rel, hdr in store.iter_file_headers_only() if hdr.get("language") is not None}
         documents: dict[str, list[str]] = {}
         for rel in sorted(filter(_prose, project.files)):
@@ -948,7 +974,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
                 *ci["whole"],
                 *ci["listed"],
             }
-            op_files = _operational_files(owned, index.get("", {}), above, parsed_code, covered)
+            op_files = _operational_files(owned, index.get("", {}), above, parsed_code, covered, unread_ci)
             shown_ops = dict(list(op_files.items())[:commands.FACT_ITEMS])
             if shown_ops:
                 text += "\nFILES:" + "".join(f"\n {rel} {size}" for rel, size in shown_ops.items())
@@ -1031,7 +1057,7 @@ def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
     room, blocks, notes, given = CALL_CHARS - len(unit["text"]) - commands.FOUND_CHARS, [], [], {}
     for one in requests:
         path, whole = one["path"], unit["readable"].get(one["path"])
-        body = None if whole is None else text(path)
+        body = None if whole is None else commands._safe(path, text(path))
         if body is None:
             notes.append(f"{path!r} is no file this module's text offers to read")
             continue
@@ -1393,7 +1419,7 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
     folder in its unit's plan needs the build of the nearest one (`needs_build`) and names it (`built_by`): the
     `declared_in` of the record's build of the same words, else of the one added; none where the person set the
     folder's build or that `declared_in` names another build of the folder too (the project file's), and
-    `app.builds_of` gives it. `app.plan` runs the build a chosen start names; a start with no command before it names
+    `app.build_of` gives it. `app.plan` runs the build a chosen start names; a start with no command before it names
     none and needs what the record's start of its words in its folder needs (`commands._proposed`), else no build.
     Restores, CI steps, services and environment names add no entries. Toolchains come from the project."""
     output = task_record.get("output") if isinstance(task_record, dict) and task_record.get("state") == "ran" else None
@@ -1412,7 +1438,7 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
             if kind == "prepares":
                 if one["id"] not in based:
                     commands._installation(out, installs, {**one, "argv": ["apt-get", "install", *one["names"]],
-                                                           "declared_in": named})
+                                                           "declared_in": named, "cited": bool(one.get("declared_in"))})
                 continue
             if kind is None or not one["argv"]:  # a test or a start with no words is a base line's
                 continue

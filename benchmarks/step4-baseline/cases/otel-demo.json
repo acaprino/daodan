@@ -1,0 +1,8034 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "otel-demo",
+  "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "83298d83cf15e57740810888c5db97614331c77eebaf2f3add750dbeefa261f7",
+   "premap": "2c73388acd114e56f3b709a0c65109434bbaea67669a6a87fb425370fbb6ba7b",
+   "stack": "fcc8c568dc09ea130c8d23a786c794c03610a3a49e4c20da4f9fa8f7d853610d",
+   "technologies": "0bac2e627e9f0c957b59112e07d3c7bb28a17b4f28f1845af1f98248d1fd2b69"
+  },
+  "gaps": {
+   "modules": {
+    "build_command_missing": 1,
+    "compose_not_read": 11,
+    "dependency_check_unavailable": 8,
+    "manifest_partial": 1,
+    "manifest_unreadable": 2,
+    "model_failed": 4,
+    "model_partial": 1,
+    "ownership_ambiguous": 2
+   },
+   "premap": {
+    "build_command_missing": 1,
+    "code_outside_units": 4,
+    "compose_not_read": 11,
+    "dependency_check_unavailable": 8,
+    "image_build_unstated": 9,
+    "manifest_partial": 1,
+    "manifest_unreadable": 2,
+    "model_failed": 4,
+    "model_partial": 1,
+    "no_analyzer": 9,
+    "not_executed": 2,
+    "toolchain_unavailable": 6
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "cdn.cypress.io",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "download.cypress.io",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 139.764,
+    "state": "ran"
+   },
+   "cargo@1.99.1": {
+    "seconds": 35.663,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 79.543,
+    "state": "ran"
+   },
+   "compose@5.6.1": {
+    "seconds": 6.842,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.04,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 28.241,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 27.386,
+    "state": "ran"
+   },
+   "gradle@9.9.0": {
+    "seconds": 94.932,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.464,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 4.77,
+    "state": "ran"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.511,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.037,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 76.936,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm@12.2.3": {
+    "seconds": 25.669,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.397,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 82.097,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.427,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 181.395,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 12.826,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/open-telemetry/opentelemetry-demo",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 799.0,
+   "snapshot": 13.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "accounting",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/accounting/Accounting.csproj",
+   "provenance": "build",
+   "root": "src/accounting",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "Accounting",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "accounting@src/accounting",
+   "kind": "dotnet-workspace",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/accounting/Accounting.slnx",
+   "provenance": "build",
+   "root": "src/accounting",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "accounting",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ad",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ad",
+   "used_by": [
+    "frontend"
+   ],
+   "uses": [
+    "flagd",
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aiohttp",
+    "fastapi",
+    "fastmcp",
+    "starlette"
+   ],
+   "has_tool_start": false,
+   "id": "agent",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/agent",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "astronomy-db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "astronomy-db",
+   "used_by": [
+    "product-catalog"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cart",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cart@.",
+   "used_by": [
+    "cart.tests",
+    "checkout",
+    "frontend"
+   ],
+   "uses": [
+    "flagd",
+    "otel-collector",
+    "valkey-cart"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cart@src/cart",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "src/cart/cart.slnx",
+   "provenance": "build",
+   "root": "src/cart",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cart@src/cart",
+   "used_by": [
+    "cart.tests",
+    "checkout",
+    "frontend"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "cart@src/cart/src",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/cart/src/cart.csproj",
+   "provenance": "build",
+   "root": "src/cart/src",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "cart@src/cart/src",
+   "used_by": [
+    "cart.tests",
+    "checkout",
+    "frontend"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": false,
+   "id": "cart-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/cart/tests/cart.tests.csproj",
+   "provenance": "build",
+   "root": "src/cart/tests",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "cart.tests",
+   "used_by": [],
+   "uses": [
+    "cart"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "fastapi",
+    "gradio",
+    "starlette"
+   ],
+   "has_tool_start": false,
+   "id": "chatbot",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/chatbot",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "chatbot",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "checkout",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "checkout",
+   "used_by": [
+    "frontend"
+   ],
+   "uses": [
+    "cart",
+    "currency",
+    "email",
+    "flagd",
+    "otel-collector",
+    "payment",
+    "product-catalog",
+    "shipping"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "currency",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "currency",
+   "used_by": [
+    "checkout",
+    "frontend"
+   ],
+   "uses": [
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "bundler"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "sinatra"
+   ],
+   "has_tool_start": true,
+   "id": "email",
+   "kind": "ruby-bundle",
+   "languages": [
+    "html"
+   ],
+   "manifest": "src/email/Gemfile",
+   "provenance": "build",
+   "root": "src/email",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "email@src/email",
+   "used_by": [
+    "checkout"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "email@.",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "email@.",
+   "used_by": [
+    "checkout"
+   ],
+   "uses": [
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "flagd",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "flagd",
+   "used_by": [
+    "ad",
+    "cart",
+    "checkout",
+    "flagd-ui",
+    "frontend",
+    "load-generator",
+    "payment",
+    "product-catalog",
+    "recommendation",
+    "shipping"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "flagd-ui@.",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "flagd-ui",
+   "used_by": [
+    "frontend-proxy"
+   ],
+   "uses": [
+    "flagd",
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "mix"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "exunit",
+    "phoenix",
+    "phoenix-liveview"
+   ],
+   "has_tool_start": true,
+   "id": "flagd-ui",
+   "kind": "mix-project",
+   "languages": [
+    "css",
+    "javascript"
+   ],
+   "manifest": "src/flagd-ui/mix.exs",
+   "provenance": "build",
+   "root": "src/flagd-ui",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "flagd_ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "fraud-detection",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "src/fraud-detection/build.gradle.kts",
+   "provenance": "build",
+   "root": "src/fraud-detection",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "fraud-detection",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "frontend",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "frontend@.",
+   "used_by": [
+    "frontend-proxy",
+    "load-generator"
+   ],
+   "uses": [
+    "ad",
+    "cart",
+    "checkout",
+    "currency",
+    "flagd",
+    "image-provider",
+    "otel-collector",
+    "product-catalog",
+    "quote",
+    "recommendation",
+    "shipping"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "frontend@src/frontend",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "src/frontend/package.json",
+   "provenance": "build",
+   "root": "src/frontend",
+   "source_files": 112,
+   "surfaces": [],
+   "unit": "frontend@src/frontend",
+   "used_by": [
+    "frontend-proxy",
+    "load-generator"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "frontend-proxy",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "frontend-proxy",
+   "used_by": [],
+   "uses": [
+    "flagd-ui",
+    "frontend",
+    "load-generator",
+    "telemetry-docs"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "github-com-open-telemetry-opentelemetry-demo-src-checkout",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "src/checkout/go.mod",
+   "provenance": "build",
+   "root": "src/checkout",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "github-com-open-telemetry-opentelemetry-specification-internal-tools",
+   "kind": "go-module",
+   "languages": [
+    "go",
+    "python"
+   ],
+   "manifest": "internal/tools/go.mod",
+   "provenance": "build",
+   "root": "internal/tools",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "github-com-opentelemetry-opentelemetry-demo-src-product-catalog",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "src/product-catalog/go.mod",
+   "provenance": "build",
+   "root": "src/product-catalog",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "image-provider",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "image-provider",
+   "used_by": [
+    "frontend"
+   ],
+   "uses": [
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "load-generator",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "load-generator@.",
+   "used_by": [
+    "frontend-proxy"
+   ],
+   "uses": [
+    "flagd",
+    "frontend"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": true,
+   "id": "load-generator@src/load-generator",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/load-generator",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "load-generator@src/load-generator",
+   "used_by": [
+    "frontend-proxy"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aiohttp",
+    "fastapi",
+    "fastmcp",
+    "starlette"
+   ],
+   "has_tool_start": false,
+   "id": "mcp",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/mcp",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "mcp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 73,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 89,
+   "frameworks": [
+    "mkdocs"
+   ],
+   "has_tool_start": true,
+   "id": "opentelemetry-demo",
+   "kind": "npm-package",
+   "languages": [
+    "cpp",
+    "html",
+    "python",
+    "sql"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 22,
+   "surfaces": [],
+   "unit": "opentelemetry-demo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "opentelemetry-demo-ad",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "src/ad/build.gradle",
+   "provenance": "build",
+   "root": "src/ad",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "opentelemetry-demo-ad",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "spring-boot"
+   ],
+   "has_tool_start": true,
+   "id": "opentelemetry-demo-recommendation",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "src/recommendation/build.gradle",
+   "provenance": "build",
+   "root": "src/recommendation",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "opentelemetry-demo-recommendation",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "composer"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "slim"
+   ],
+   "has_tool_start": true,
+   "id": "openteletry-demo-quote",
+   "kind": "composer-package",
+   "languages": [],
+   "manifest": "src/quote/composer.json",
+   "provenance": "build",
+   "root": "src/quote",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "openteletry-demo/quote",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "otel-collector",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "otel-collector",
+   "used_by": [
+    "ad",
+    "cart",
+    "checkout",
+    "currency",
+    "email",
+    "flagd-ui",
+    "frontend",
+    "image-provider",
+    "payment",
+    "product-catalog",
+    "quote",
+    "recommendation",
+    "shipping"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "payment",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "payment@.",
+   "used_by": [
+    "checkout"
+   ],
+   "uses": [
+    "flagd",
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "payment@src/payment",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "src/payment/package.json",
+   "provenance": "build",
+   "root": "src/payment",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "payment@src/payment",
+   "used_by": [
+    "checkout"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "product-catalog",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "product-catalog",
+   "used_by": [
+    "checkout",
+    "frontend",
+    "recommendation"
+   ],
+   "uses": [
+    "astronomy-db",
+    "flagd",
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "quote",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "quote",
+   "used_by": [
+    "frontend"
+   ],
+   "uses": [
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bundler"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [
+    "expojs",
+    "react",
+    "react-native"
+   ],
+   "has_tool_start": true,
+   "id": "react-native-app",
+   "kind": "ruby-bundle",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "src/react-native-app/Gemfile",
+   "provenance": "build",
+   "root": "src/react-native-app",
+   "source_files": 36,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "react-native-app@src/react-native-app@bundler",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "expojs",
+    "react",
+    "react-native"
+   ],
+   "has_tool_start": true,
+   "id": "react-native-app@src/react-native-app",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "src/react-native-app/package.json",
+   "provenance": "build",
+   "root": "src/react-native-app",
+   "source_files": 36,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "react-native-app@src/react-native-app@npm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "recommendation",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "recommendation",
+   "used_by": [
+    "frontend"
+   ],
+   "uses": [
+    "flagd",
+    "otel-collector",
+    "product-catalog"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "shipping",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "shipping@.",
+   "used_by": [
+    "checkout",
+    "frontend"
+   ],
+   "uses": [
+    "flagd",
+    "otel-collector"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [
+    "actixweb"
+   ],
+   "has_tool_start": true,
+   "id": "shipping@src/shipping",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "src/shipping/Cargo.toml",
+   "provenance": "build",
+   "root": "src/shipping",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "shipping@src/shipping",
+   "used_by": [
+    "checkout",
+    "frontend"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "telemetry",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "test/telemetry",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "telemetry",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "telemetry-docs",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "telemetry-docs",
+   "used_by": [
+    "frontend-proxy"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "valkey-cart",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "valkey-cart",
+   "used_by": [
+    "cart"
+   ],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "accounting",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "apache_kafka",
+      "name": "Confluent.Kafka"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "EFCore.NamingConventions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Protobuf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.Azure.Containers.Tools.Targets"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.AutoInstrumentation"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "apache_kafka": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "accounting@src/accounting",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "apache_kafka",
+      "name": "Confluent.Kafka"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "EFCore.NamingConventions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Protobuf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.Azure.Containers.Tools.Targets"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.AutoInstrumentation"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "apache_kafka": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ad",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "agent",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "aiohttp",
+      "name": "aiohttp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "fastmcp",
+      "name": "fastmcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jsonschema",
+      "name": "jsonschema"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "keyring",
+      "name": "keyring"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain-corporate",
+      "name": "langsmith"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mcp",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "openai",
+      "name": "langchain-openai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "openai",
+      "name": "openai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "rich",
+      "name": "rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "starlette",
+      "name": "starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiofile"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiohappyeyeballs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiohttp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiosignal"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-doc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-types"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "asgiref"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "attrs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "authlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "beartype"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cachebox"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cachetools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "caio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cbor2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cuid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cyclopts"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "deprecated"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "docstring-parser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "email-validator"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "exceptiongroup"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastmcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastmcp-slim"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "frozenlist"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "griffelib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx-sse"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "inflection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jaraco-classes"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jaraco-context"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jaraco-functools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jeepney"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jiter"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "joserfc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonpatch"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonpointer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonref"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonschema-path"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonschema-specifications"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-mcp-adapters"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-openai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-protocol"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-checkpoint"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-prebuilt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdurl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mmh3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "more-itertools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "multidict"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openapi-pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-flagd-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-flagd-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-hooks-opentelemetry"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-provider-flagd"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-http-transport"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-agno"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-alephalpha"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-anthropic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-asgi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-bedrock"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-chromadb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-cohere"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-crewai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-groq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-haystack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-lancedb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-litellm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-llamaindex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-logging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-marqo"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-milvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-mistralai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-openai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-openai-agents"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-pinecone"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-qdrant"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-replicate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-sagemaker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-threading"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-together"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-transformers"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-vertexai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-voyageai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-watsonx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-weaviate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-writer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-proto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions-ai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "orjson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ormsgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "panzi-json-logic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathable"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "propcache"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "py-key-value-aio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-settings"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-multipart"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "referencing"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests-toolbelt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rich-rst"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rpds-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "secretstorage"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sniffio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sse-starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tenacity"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tiktoken"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "traceloop-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "truststore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-inspection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uncalled-for"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uuid-utils"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "vcrpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchfiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websockets"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "xxhash"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "yarl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zstandard"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 187,
+    "technologies": {
+     "aiohttp": {
+      "package/declared": 1
+     },
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "fastmcp": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "jsonschema": {
+      "package/declared": 1
+     },
+     "keyring": {
+      "package/declared": 1
+     },
+     "langchain": {
+      "package/declared": 1
+     },
+     "langchain-corporate": {
+      "package/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "openai": {
+      "package/declared": 2
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "rich": {
+      "package/declared": 1
+     },
+     "starlette": {
+      "package/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "astronomy-db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cart",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cart-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.Net.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cart@src/cart",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "cart@src/cart/src",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.Net.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.GrpcNetClient"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Runtime"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "redis",
+      "name": "StackExchange.Redis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.AspNetCore.HealthChecks"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenFeature"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenFeature.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenFeature.Providers.Flagd"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.Instrumentation.Process"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.OpAmp.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.Resources.Container"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.Resources.Host"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 3
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 6
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chatbot",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "gradio",
+      "name": "gradio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "huggingface",
+      "name": "huggingface-hub"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pandas",
+      "name": "pandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "rich",
+      "name": "rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "starlette",
+      "name": "starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "typer",
+      "name": "typer"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-doc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-types"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "audioop-lts"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "brotli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "filelock"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fsspec"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "gradio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "gradio-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "groovy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "hf-gradio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "hf-xet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdurl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-http-transport"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-opamp-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-proto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "orjson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydub"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dateutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-multipart"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytz"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "safehttpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "semantic-version"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "shellingham"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomlkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tqdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "truststore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-inspection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzdata"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websocket-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "gradio": {
+      "package/declared": 1,
+      "source/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "huggingface": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "pandas": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "rich": {
+      "package/declared": 1
+     },
+     "starlette": {
+      "package/declared": 1
+     },
+     "typer": {
+      "package/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "checkout",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "currency",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "email",
+    "libraries": [
+     {
+      "ecosystem": "rubygems",
+      "id": "opentelemetry",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "sinatra",
+      "name": "sinatra"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "google-protobuf"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "net-smtp"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "openfeature-flagd-provider"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "openfeature-sdk"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-common"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-exporter-otlp"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-exporter-otlp-logs"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-exporter-otlp-metrics"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-instrumentation-all"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-logs-sdk"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "opentelemetry-metrics-sdk"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ostruct"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "pony"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "puma"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rackup"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bundler": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "sinatra": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "email@.",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flagd",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flagd-ui",
+    "libraries": [
+     {
+      "ecosystem": "hex",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "phoenix",
+      "name": "phoenix"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "phoenix-liveview",
+      "name": "phoenix_live_view"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "tailwind",
+      "name": "tailwind"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "bandit"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "credo"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "dns_cluster"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "floki"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "gettext"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "heroicons"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "jason"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lazy_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "opentelemetry"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "opentelemetry_api"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "opentelemetry_bandit"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "opentelemetry_exporter"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "opentelemetry_phoenix"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_live_dashboard"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_live_reload"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "req"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "swoosh"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "telemetry_metrics"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "telemetry_poller"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "elixir": {
+      "extension/declared": 13,
+      "file/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "exunit": {
+      "source/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "mix": {
+      "file/declared": 1
+     },
+     "phoenix": {
+      "package/declared": 1
+     },
+     "phoenix-liveview": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flagd-ui@.",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "fraud-detection",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "apache_kafka",
+      "name": "org.apache.kafka:kafka-clients"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "flagd",
+      "name": "dev.openfeature.contrib.providers:flagd"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "grpc",
+      "name": "io.grpc:grpc-netty"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "grpc",
+      "name": "io.grpc:grpc-stub"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-test",
+      "name": "org.jetbrains.kotlin:kotlin-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:com.google.protobuf.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:protobuf-java"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.api.grpc:proto-google-common-protos"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf:protobuf-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf:protoc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow:com.gradleup.shadow.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.openfeature:sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:protoc-gen-grpc-java"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-extension-annotations"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.annotation:javax.annotation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-script-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "apache_kafka": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flagd": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 2
+     },
+     "junit-jupiter": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 2
+     },
+     "kotlin-test": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "frontend",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "frontend-proxy",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "frontend@src/frontend",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "@grpc/grpc-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/sdk-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/semantic-conventions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pino",
+      "name": "pino"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "@bufbuild/protobuf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "styled-components",
+      "name": "styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@openfeature/flagd-provider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@openfeature/flagd-web-provider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@openfeature/react-sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/auto-instrumentations-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/auto-instrumentations-web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/context-zone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-logs-otlp-grpc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-metrics-otlp-grpc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-trace-otlp-grpc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-trace-otlp-http"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/opentelemetry-browser-detector"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resource-detector-alibaba-cloud"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resource-detector-aws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resource-detector-container"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resource-detector-gcp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resources"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/sdk-logs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/sdk-metrics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/sdk-trace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookies-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "currency-symbol-map"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dotenv-expand"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cypressci",
+      "name": "cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-proto"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 51,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "cypressci": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "jsx": {
+      "extension/declared": 25
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 4
+     },
+     "pino": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "styled-components": {
+      "package/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 39,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-open-telemetry-opentelemetry-demo-src-checkout",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "id": "flagd",
+      "name": "github.com/open-feature/go-sdk-contrib/providers/flagd"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc",
+      "name": "google.golang.org/grpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/log"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/sdk"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/sdk/log"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/sdk/metric"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/trace"
+     },
+     {
+      "ecosystem": "go",
+      "id": "protobuf",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "buf.build/gen/go/open-feature/flagd/connectrpc/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "buf.build/gen/go/open-feature/flagd/grpc/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "buf.build/gen/go/open-feature/flagd/protocolbuffers/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "connectrpc.com/connect"
+     },
+     {
+      "ecosystem": "go",
+      "name": "connectrpc.com/connect/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "connectrpc.com/otelconnect"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/IBM/sarama"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cenkalti/backoff/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/xxhash/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/diegoholiveira/jsonlogic/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/eapache/go-resiliency"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/felixge/httpsnoop"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fsnotify/fsnotify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fxamacker/cbor/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logr/logr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logr/stdr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/grpc-ecosystem/grpc-gateway/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-immutable-radix"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-memdb"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/golang-lru"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/golang-lru/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jcmturner/aescts/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jcmturner/dnsutils/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jcmturner/gofork"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jcmturner/gokrb5/v8"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jcmturner/rpc/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/compress"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/flagd-schemas"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/flagd/core"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/go-sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/go-sdk-contrib/hooks/open-telemetry"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pierrec/lz4/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rcrowley/go-metrics"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/santhosh-tekuri/jsonschema/v6"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/twmb/murmur3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/x448/float16"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/auto/sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/bridges/otelslog"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/runtime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/metric"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/proto/otlp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/mock"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/multierr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/zap"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/exp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/genproto/googleapis/api"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/genproto/googleapis/rpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/grpc/cmd/protoc-gen-go-grpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 2
+     },
+     "flagd": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 4,
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 9
+     },
+     "protobuf": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-open-telemetry-opentelemetry-specification-internal-tools",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "github.com/client9/misspell"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/addlicense"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-opentelemetry-opentelemetry-demo-src-product-catalog",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "id": "flagd",
+      "name": "github.com/open-feature/go-sdk-contrib/providers/flagd"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc",
+      "name": "google.golang.org/grpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/log"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/metric"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/sdk"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/trace"
+     },
+     {
+      "ecosystem": "go",
+      "id": "protobuf",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "buf.build/gen/go/open-feature/flagd/connectrpc/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "buf.build/gen/go/open-feature/flagd/grpc/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "buf.build/gen/go/open-feature/flagd/protocolbuffers/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "connectrpc.com/connect"
+     },
+     {
+      "ecosystem": "go",
+      "name": "connectrpc.com/connect/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "connectrpc.com/otelconnect"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/XSAM/otelsql"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cenkalti/backoff/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cenkalti/backoff/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/xxhash/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/diegoholiveira/jsonlogic/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/elastic/proxy-connect-dialer-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fsnotify/fsnotify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fxamacker/cbor/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logr/logr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logr/stdr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/grpc-ecosystem/grpc-gateway/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-immutable-radix"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-memdb"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/golang-lru"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/golang-lru/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lib/pq"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/flagd-schemas"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/flagd/core"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/go-sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-feature/go-sdk-contrib/hooks/open-telemetry"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/open-telemetry/opamp-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/santhosh-tekuri/jsonschema/v6"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/twmb/murmur3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/x448/float16"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/auto/sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/bridges/otelslog"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/runtime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/otelconf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/propagators/autoprop"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/propagators/aws"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/propagators/b3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/propagators/jaeger"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/propagators/ot"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/stdout/stdoutlog"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/stdout/stdoutmetric"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/exporters/stdout/stdouttrace"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/sdk/log"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/otel/sdk/metric"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/proto/otlp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/mock"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/multierr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/zap"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.yaml.in/yaml/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/exp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/genproto/googleapis/api"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/genproto/googleapis/rpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/grpc/cmd/protoc-gen-go-grpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 2
+     },
+     "flagd": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 2,
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 5
+     },
+     "protobuf": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "image-provider",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "load-generator",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "load-generator@src/load-generator",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "locust",
+      "name": "locust"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "playwright",
+      "name": "playwright"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "socketio",
+      "name": "python-socketio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "bidict"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "brotli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "configargparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-cors"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-login"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "gevent"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "geventhttpclient"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "locust-plugins"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "msgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-hooks-opentelemetry"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-provider-ofrep"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openfeature-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-logging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-system-metrics"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-proto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyee"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-engineio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-json-logger"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyzmq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "simple-websocket"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websocket-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wsproto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zope-event"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zope-interface"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 67,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "locust": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "socketio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mcp",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "aiohttp",
+      "name": "aiohttp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "fastmcp",
+      "name": "fastmcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jsonschema",
+      "name": "jsonschema"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "keyring",
+      "name": "keyring"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain-corporate",
+      "name": "langsmith"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mcp",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "rich",
+      "name": "rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "starlette",
+      "name": "starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiofile"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiohappyeyeballs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiosignal"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-doc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-types"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "attrs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "authlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "beartype"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cachetools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "caio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cuid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cyclopts"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "deprecated"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "docstring-parser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "email-validator"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "exceptiongroup"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastmcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastmcp-slim"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "frozenlist"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "griffelib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx-sse"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "inflection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jaraco-classes"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jaraco-context"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jaraco-functools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jeepney"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "joserfc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonpatch"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonpointer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonref"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonschema-path"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonschema-specifications"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-protocol"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-checkpoint"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-prebuilt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdurl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "more-itertools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "multidict"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openapi-pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-http-transport"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-agno"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-alephalpha"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-anthropic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-bedrock"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-chromadb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-cohere"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-crewai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-groq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-haystack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-lancedb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-litellm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-llamaindex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-logging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-marqo"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-milvus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-mistralai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-openai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-openai-agents"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-pinecone"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-qdrant"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-replicate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-sagemaker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-threading"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-together"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-transformers"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-vertexai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-voyageai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-watsonx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-weaviate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-writer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-proto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions-ai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-util-http"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "orjson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ormsgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathable"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "propcache"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "py-key-value-aio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-settings"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-multipart"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "referencing"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests-toolbelt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rich-rst"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rpds-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "secretstorage"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sniffio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sse-starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tenacity"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "traceloop-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "truststore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-inspection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uncalled-for"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uuid-utils"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchfiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websockets"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "xxhash"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "yarl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zstandard"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 166,
+    "technologies": {
+     "aiohttp": {
+      "package/declared": 1
+     },
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "fastmcp": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "jsonschema": {
+      "package/declared": 1
+     },
+     "keyring": {
+      "package/declared": 1
+     },
+     "langchain": {
+      "package/declared": 1
+     },
+     "langchain-corporate": {
+      "package/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "rich": {
+      "package/declared": 1
+     },
+     "starlette": {
+      "package/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "opentelemetry-demo",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dyladan/component-owners"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "elixir-lang/elixir"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlang/otp"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlef/setup-beam"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "fossas/fossa-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions/wrapper-validation"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lycheeverse/lychee-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "open-telemetry/shared-workflows"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "open-telemetry/shared-workflows/.github/workflows/chloggen.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "open-telemetry/shared-workflows/.github/workflows/first-time-pr.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "open-telemetry/shared-workflows/.github/workflows/scorecard.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "open-telemetry/shared-workflows/.github/workflows/zizmor.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdownlint-cli"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "babel"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "backrefs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ghp-import"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mergedeep"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-get-deps"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-material-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "paginate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathspec"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pymdown-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dateutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyyaml-env-tag"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzdata"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchdog"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "apache_kafka": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "click": {
+      "package/declared": 1
+     },
+     "cmake": {
+      "file/declared": 2
+     },
+     "cplusplus": {
+      "extension/declared": 3
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 14,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 6
+     },
+     "envoy": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 19
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "golang": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mkdocs": {
+      "package/declared": 2
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "nginx": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "opensearch": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "opentelemetry-demo-ad",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "flagd",
+      "name": "dev.openfeature.contrib.providers:flagd"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "grpc",
+      "name": "io.grpc:grpc-stub"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "prometheus",
+      "name": "io.prometheus:prometheus-metrics-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "prometheus",
+      "name": "io.prometheus:prometheus-metrics-exporter-httpserver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:com.google.protobuf.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:protobuf-java"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.versions"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.versions:com.github.ben-manes.versions.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.sherter.google-java-format"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.sherter.google-java-format:com.github.sherter.google-java-format.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.api.grpc:proto-google-common-protos"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf:protoc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.openfeature:sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "googleJavaFormat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-netty-shaded"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:protoc-gen-grpc-java"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.annotation:javax.annotation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "flagd": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "jackson": {
+      "package/declared": 2
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "prometheus": {
+      "package/declared": 2
+     },
+     "protobuf": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "opentelemetry-demo-recommendation",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "flagd",
+      "name": "dev.openfeature.contrib.providers:flagd"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "grpc",
+      "name": "io.grpc:grpc-stub"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-grpc-server-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:com.google.protobuf.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:protobuf-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:org.springframework.boot.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-grpc-client"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-grpc-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf:protoc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.openfeature.contrib.hooks:otel"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.openfeature:sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:protoc-gen-grpc-java"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-grpc-1.6"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-sdk-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.annotation:javax.annotation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.platform:junit-platform-launcher"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-dependencies",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "flagd": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 2
+     },
+     "spring-boot": {
+      "package/declared": 4
+     }
+    }
+   },
+   {
+    "id": "openteletry-demo-quote",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "opentelemetry",
+      "name": "open-telemetry/sdk"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "slim",
+      "name": "slim/slim"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "monolog/monolog"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "open-telemetry/api"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "open-telemetry/detector-container"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "open-telemetry/exporter-otlp"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "open-telemetry/opentelemetry-auto-slim"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "open-telemetry/opentelemetry-logger-monolog"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "php-di/php-di"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "php-di/slim-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "react/http"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "slim/psr7"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "php": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "slim": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "otel-collector",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "payment",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "payment@src/payment",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "@grpc/grpc-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "@grpc/proto-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/semantic-conventions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pino",
+      "name": "pino"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@openfeature/flagd-provider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@openfeature/server-sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "grpc-js-health-check"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simple-card-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@opentelemetry/auto-instrumentations-node"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 11,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 2
+     },
+     "pino": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "product-catalog",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "quote",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "react-native-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expo-router",
+      "name": "expo-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expojs",
+      "name": "expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/semantic-conventions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-native",
+      "name": "react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo/vector-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-trace-otlp-http"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation-xml-http-request"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resources"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/sdk-trace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-async-storage/async-storage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-constants"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-linking"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-web-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-device-info"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-get-random-values"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-reanimated"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-safe-area-context"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-screens"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-toast-message"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-worklets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-native-get-random-values"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-proto"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "decode-uri-component"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "cocoapods"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nkf"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 40,
+    "technologies": {
+     "bundler": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "expo-router": {
+      "package/declared": 1
+     },
+     "expojs": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 9
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 3
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "react-native": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "file/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 15,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "react-native-app@src/react-native-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expo-router",
+      "name": "expo-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expojs",
+      "name": "expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/semantic-conventions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-native",
+      "name": "react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo/vector-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-trace-otlp-http"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation-xml-http-request"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resources"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/sdk-trace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-async-storage/async-storage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-constants"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-linking"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-web-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-device-info"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-get-random-values"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-reanimated"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-safe-area-context"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-screens"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-toast-message"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-worklets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-native-get-random-values"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-proto"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "decode-uri-component"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "cocoapods"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nkf"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 40,
+    "technologies": {
+     "bundler": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "expo-router": {
+      "package/declared": 1
+     },
+     "expojs": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 9
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 3
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "react-native": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "file/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 15,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "recommendation",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "shipping",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "shipping@src/shipping",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "actixweb",
+      "name": "actix-web"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "flagd",
+      "name": "open-feature-flagd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "tonic"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "opentelemetry"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "awc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "open-feature"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-appender-tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-instrumentation-actix-web"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-otlp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-resource-detectors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry_sdk"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 307,
+    "technologies": {
+     "actixweb": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flagd": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "telemetry",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 11,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "telemetry-docs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "valkey-cart",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 28,
+   "omission": 54,
+   "scope": 163
+  },
+  "technologies": [
+   "actixweb",
+   "aiohttp",
+   "apache_kafka",
+   "aspnetcore",
+   "bash",
+   "bundler",
+   "cargo",
+   "click",
+   "cmake",
+   "cplusplus",
+   "crates-io",
+   "csharp",
+   "css",
+   "cypressci",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "dotenv",
+   "dotnet",
+   "elixir",
+   "entity-framework-core",
+   "envoy",
+   "esbuild",
+   "eslint",
+   "expo-router",
+   "expojs",
+   "exunit",
+   "fastapi",
+   "fastmcp",
+   "flagd",
+   "flask",
+   "github.actions",
+   "github.codeql",
+   "golang",
+   "googlefonts",
+   "gradio",
+   "gradle",
+   "grpc",
+   "httpx",
+   "huggingface",
+   "jackson",
+   "java",
+   "javascript",
+   "jinja",
+   "jsonschema",
+   "jsx",
+   "junit-jupiter",
+   "keyring",
+   "kotlin",
+   "kotlin-test",
+   "langchain",
+   "langchain-corporate",
+   "locust",
+   "make",
+   "mcp",
+   "mix",
+   "mkdocs",
+   "mkdocs-material",
+   "mockito",
+   "msbuild",
+   "nextjs",
+   "nginx",
+   "nodejs",
+   "npm",
+   "nuget",
+   "numpy",
+   "openai",
+   "opensearch",
+   "opentelemetry",
+   "pandas",
+   "phoenix",
+   "phoenix-liveview",
+   "php",
+   "phpcomposer",
+   "pillow",
+   "pino",
+   "pip",
+   "playwright",
+   "postgresql",
+   "prometheus",
+   "protobuf",
+   "pydantic",
+   "pytest",
+   "python",
+   "pyyaml",
+   "react",
+   "react-dom",
+   "react-hook-form",
+   "react-native",
+   "redis",
+   "requests",
+   "rich",
+   "ruby",
+   "rust",
+   "serde",
+   "sinatra",
+   "slim",
+   "socketio",
+   "spring-boot",
+   "starlette",
+   "styled-components",
+   "tailwind",
+   "tanstackquery",
+   "tracing",
+   "typer",
+   "typescript",
+   "uvicorn",
+   "xunit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "420a2c31912fe123af48dd24cc7b8ac3b30dded0f043a8edbe6817c06b37c681",
+    "declared_in": "src/cart/src/cart.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/cart/src",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "src/frontend/package.json#scripts.start",
+    "image": false,
+    "line": 8,
+    "mode": "start",
+    "program": "npm",
+    "root": "src/frontend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "src/payment/package.json#scripts.start",
+    "image": false,
+    "line": 7,
+    "mode": "start",
+    "program": "npm",
+    "root": "src/payment",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "src/react-native-app/package.json#scripts.start",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "npm",
+    "root": "src/react-native-app",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "578338cc322324b7a68877a44b29497ea22b99e25140866cd694d707898e6ecf",
+    "declared_in": "src/shipping/src/healthcheck.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "src/shipping",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "98d7a430a1268889282350856d8d296fddfdeacb26262c7ed4d6b49acfe6bbd1",
+    "declared_in": "src/accounting/Accounting.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/accounting",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b504fd28eb83b4d2da11f847c01a882080ed45ceefbb03f54c29f30d5a907dc9",
+    "declared_in": "src/recommendation/build.gradle#plugins.org.springframework.boot",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "gradle",
+    "root": "src/recommendation",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ca1fa2803b2db172b3e17924de46e0b98d3d3a235ef2b544ab4604ac31847c0b",
+    "declared_in": "src/ad/build.gradle#plugins.application",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "gradle",
+    "root": "src/ad",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ca1fa2803b2db172b3e17924de46e0b98d3d3a235ef2b544ab4604ac31847c0b",
+    "declared_in": "src/fraud-detection/build.gradle.kts#plugins.application",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "gradle",
+    "root": "src/fraud-detection",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "src/frontend/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "npm",
+    "root": "src/frontend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "src/checkout/go.mod#github.com/open-telemetry/opentelemetry-demo/src/checkout",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "src/checkout",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "src/product-catalog/go.mod#github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "src/product-catalog",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d540d23dd8267cea1621d2417128e08e5da710276eadfb23ecdcd499d1378e8c",
+    "declared_in": "src/shipping/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "src/shipping",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.ad",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "ad",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.cart",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "cart",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.checkout",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "checkout",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.currency",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "currency",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.email",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "email",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.flagd-ui",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "flagd-ui",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.frontend",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "frontend",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.frontend-proxy",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "frontend-proxy",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.image-provider",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "image-provider",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.load-generator",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "load-generator",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.payment",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "payment",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.product-catalog",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "product-catalog",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.quote",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "quote",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.recommendation",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "recommendation",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.shipping",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "shipping",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.telemetry-docs",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "telemetry-docs",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/kafka/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/kafka",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/opamp-server/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/opamp-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/opensearch/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/opensearch",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "src/react-native-app/android.Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "src/react-native-app",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "test/telemetry/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "test/telemetry",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   "src/react-native-app": [
+    "android"
+   ]
+  }
+ }
+}

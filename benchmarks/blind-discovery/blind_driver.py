@@ -1,4 +1,4 @@
-"""Runs inside the Modal sandboxes of `modal_blind.py`, in two steps that the launcher starts one after the other.
+"""Prepare in Kiri and run model sessions in a separate environment. See the README for the historical setup.
 
 `prepare`, with no key in its environment: the project of `/work/real/source.json` at its pinned commit, the run and
 Daodan's pipeline with the project's commands (`run_commands="preselected"`), in Daodan's container on its Kiri
@@ -6,13 +6,13 @@ Daodan's pipeline with the project's commands (`run_commands="preselected"`), in
 `--dangerously-allow-all-hosts` (`pipeline.run(..., allow_all_hosts=True)`): «once» for each public host, «no» for the
 user's own network, for this analysis only, recorded in the journal (AGENTS.md, «Approvazioni di rete nei test Kiri»).
 
-`sessions`, in the sandbox that holds the `daodan-llm` secret and never runs the project's code, on the prepared run
-the launcher carried there: for each endpoint profile, on a fresh copy of the run, Daodan's App (`daodan.core.app.App`)
+`sessions`, in the sandbox that holds the model key and never runs the project's code.
+For each endpoint profile, on a fresh copy of the prepared run, Daodan's App (`daodan.core.app.App`)
 finds the links and then maps the system, as `App._follow` chains them after a pass, through the remote engine
 (`MukadeRemote`) and Daodan's MCP server.
 
-Both write under `/work`; the launcher scores `/work/blind-output.json` on its own machine against
-`examples/<case>/system.json`, which never enters a sandbox.
+Both write under `/work`. Score `/work/blind-output.json` separately with `score_blind.py`
+against `examples/<case>/system.json`, which never enters a sandbox.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ import shutil
 import sys
 import time
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,7 @@ sys.path[:0] = [str(REPO), str(REPO / "tests")]
 
 from daodan.core import app as launcher  # noqa: E402
 from daodan.core import container  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import flows  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
@@ -202,7 +204,13 @@ def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str,
     print(f"ENDPOINT_DONE endpoint={endpoint} links={links['state']} mapped={(mapped or {}).get('state')} "
           f"rules={len(rules)} nodes={len(recorded.get('nodes', []))} flows={len(recorded.get('flows', []))}",
           flush=True)
+    # The map only shows selected links. Keep the whole set attributable to rules for independent review.
+    model_edges = None
+    if links["state"] == "done" and not links["timed_out"]:
+        model_edges = [edge for edge in flows.cached_links(manifest, rules)["edges"]
+                       if "model" in edge_view.generators(edge)]
     return {"model": endpoint, "links": links, "mapped": mapped, "rules_count": len(rules),
+            "model_edges": model_edges,
             "rules": json.loads(rules_file.read_text(encoding="utf-8")) if rules_file.is_file() else None,
             "map": recorded}
 
@@ -218,6 +226,8 @@ def sessions(work: Path, endpoints: list[str], seconds: float) -> dict[str, Any]
     finally:
         engines.configured = configured
     output = {
+        "date": datetime.now(UTC).date().isoformat(),
+        "daodan": os.environ.get("GITHUB_SHA"),
         "source": prepared["source"],
         "run_commands": prepared["run_commands"],
         "prep": {key: value for key, value in prepared.items() if key not in ("files", "source", "run_commands")},
@@ -372,6 +382,14 @@ def test_links_closed_at_their_time_leave_the_map_unstarted(tmp_path, monkeypatc
     monkeypatch.setattr(engines, "configured", engines.configured)  # `_session` wraps it; undone after the test
     done = _session(tmp_path, "openrouter-qwen4-35b", 1, engines.configured)
     assert done["links"]["timed_out"] and done["mapped"] is None and started == []
+    assert done["model_edges"] is None
+
+    told["timed_out"] = False
+    edges = [{"origin": "dedotto"}, {"rule": True, "site": "a.py:1"},
+             {"rule": True, "site": "a.py:2", "confidence": "observed"}]
+    monkeypatch.setattr(flows, "cached_links", lambda manifest, rules: {"edges": edges})
+    done = _session(tmp_path, "openrouter-qwen4-35b", 1, engines.configured)
+    assert done["model_edges"] == edges[1:]
 
 
 if __name__ == "__main__":

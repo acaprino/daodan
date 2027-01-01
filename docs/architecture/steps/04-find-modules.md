@@ -34,23 +34,30 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (`stack.json`); the project's `codebase-modules.json` and the proposals ledger `proposals.json` beside the snapshot, when present |
-| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json`, `runnable-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
+| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `runnable-box.json`, `compose-services-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container_runner`). Host readers execute nothing ([ADR](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)) |
-| **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `runnable` or `ui.json` is a non-blocking gap or warning |
-| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, `stack-review-box.json`, `runnable-box.json` and `ui.json`. |
+| **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `runnable`, `compose_services` or `ui.json` is a non-blocking gap or warning |
+| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, `runnable-box.json`, `compose-services-box.json` and `ui.json`. |
 
-After host review, [stack review](../../specs/proposed/stack-review.md) (`CALLS = 64`) records suggested corrections
-in `stack-review-box.json` and `runnable` classifies each module's category, kind, surfaces, `runnable` flag and
-description in `runnable-box.json`. Read-time views (`technologies.runtime_stack`, `MapService.modules`,
-`app_view.premap`, `visual.build_envelope`) consolidate `hosts`, `stack_review`, `runnable` and `ui.json` with
-`provenance: "model"` (`status: "inferred"` for suggested cataloged technologies) without overwriting raw
-`technologies.json` declarations read by Step 9 security. Without an engine each task records a stub.
+`runnable` classifies each module's category, kind, surfaces, `runnable` flag and description in `runnable-box.json`.
+Read-time views (`technologies.runtime_stack`, `MapService.modules`, `app_view.premap`, `visual.build_envelope`)
+consolidate `runnable` and `ui.json` with `provenance: "model"` without overwriting raw `technologies.json`
+declarations read by Step 9 security. Without an engine each task records a stub. The step does not ask `hosts` or
+[`stack_review`](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task), which run only on request with `daodan delegate`
+([ADR](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 
 **Example.** `shop-api` configures Redis in two Python files without declaring a Redis client in `pyproject.toml`.
-`stack_review` suggests `redis` (`decision: "suggest"`), and `runnable` classifies `shop-api` as a runnable `service`.
-The map shows `shop-api` with its role and an `inferred` link to `Redis`, while `technologies.json` and Step 9
-dependency checks keep only the packages `pyproject.toml` and `uv.lock` actually declare. See the
+`runnable` classifies `shop-api` as a runnable `service`, and the map shows it with that role. No model suggests Redis:
+`technologies.json` and Step 9 dependency checks keep only the packages `pyproject.toml` and `uv.lock` declare. See the
 [data model](../../concepts/data-model.md) for the records and their readers.
+
+`compose_services` says [which module each Compose service starts](#which-module-each-compose-service-starts-compose_services),
+or that the service is somebody else's product, in `compose-services-box.json`. The map draws the answer as a relation,
+runs on (`on`), from the module to the service. No module is removed. A project without a Compose service costs no call.
+
+**Example.** The shop's `compose.yaml` has `admin`, with the image `example/shop-admin`, and `db`, with `postgres:16`.
+The model answers that `admin` starts the module `shop-admin` and that `db` is somebody else's product. The map draws a
+line from `shop-admin` to `admin`, «1 esecuzione su · proposta dell’IA», and `db` stays a service of its own.
 
 ### Pre-map ownership and recovery
 
@@ -78,8 +85,8 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
   source of `premap.SOURCES` looks for its own manifests whatever Step 3 recognized (CMake, Meson, Bazel, Make,
   autotools, sbt, .NET among them). The contract asks for one owner per fact
   ([`pipeline-contract.md`](../../specs/pipeline-contract.md#principles)).
-- **Engine inside a step.** `ui_context.ensure` resolves its own model engine (`ui_context._runtime_engine`), while
-  the contract says a step knows no model engine.
+- **Engine inside a step.** `ui_context.ensure` (`ui_context._runtime_engine`) and the questions of `FindModules.TASKS`
+  (`delegated_tasks.ensure`) resolve their own model engine, while the contract says a step knows no model engine.
 
 ## Mechanics
 
@@ -108,30 +115,37 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    units, scripts and declared toolchains from the manifests.
 4. **Model sources.** A source with `commands(context)` returns command specifications as data; the runner executes
    them in the container and `read` turns the output into facts. The split is on `commands`, not on `RANK`
-   (`renovate` has `RANK = "reader"` and runs commands). They run in `SOURCES`' order; each sees the join of what the
+   (`mercury-yarn` has `RANK = "reader"` and runs commands). They run in `SOURCES`' order; each sees the join of what the
    earlier ones stated (`Context.stated`), and the toolchains stated so far go to the runner. A command the memory
    limit of its run killed (exit 137 outside `timeout`, or no exit status) is also a `model_failed` gap of its
    source, on its folder, whose cause names that limit in GB; where the kill ended the run's shell, only the first
    command without a status has it, as the ones after it never started. Where the run had the most memory a pre-map
    run gets (`container.MEMORY`, 16 GB), its remedy says the tool needs more, not to free memory. A run whose
    commands do not end in their 1800 seconds (`container_runner.SECONDS`) is the source's `source_failed` gap, which
-   names those seconds. Among the commands:
+   names those seconds. A configure of CMake or Meson that fails, but a preset's, runs once more, in a second container where
+   Daodan installs the [system packages it lacks](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks).
+   One that passes does so where no configure of the same tool builds a program that a menu entry opens.
+   Among the commands:
    `npm query`, `tsc --showConfig`, `cargo metadata`, `go`, a Gradle init script, `mvn help:effective-pom`, `sbt`,
    `dotnet msbuild`, the CMake file API, `meson introspect`, `bazel query`, `make -pnk`, `zig build --list-steps`,
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend
-   (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
+   (`dockerfile.VERSION`). The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
-   Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
+   The `mercury-ci-files` reader reports recognized pipelines outside the supported set from the snapshot.
+   In the container, `mercury-ci` reads GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut
+   manifests. It retains each external action ref and associates literal setup versions with their steps.
+   A separate `mercury-yarn` command reads registry origins and checks local paths before any restore.
+   Both use Mercury's verified archive. Project bot settings cannot disable extraction or request outbound access.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
-   expression records a reason to skip replay. GitLab variable substitution supports a single pass over
+   expression records a reason to skip replay. Its commands before the statement with the expression are still read for
+   the tests they run. GitLab variable substitution supports a single pass over
    `$NAME`, `${NAME}` and `$$`. Other forms and unknown variables remain marked as computed. A service image that
    names an unknown variable gives a `model_partial` gap and no service.
-   For constraints inferred by Renovate, the JSON, TOML or YAML parser must confirm the same value in a
-   toolchain declaration field. Mentions in comments and descriptions supply no version. An unsupported
-   format or unreadable file produces a `toolchain_undeclared` gap.
+   Mercury takes constraints from explicit declaration fields. Comments, descriptions and
+   lockfile format numbers supply no runtime version. Malformed files have a gap at the affected path.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
-   `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
+   `toolchains`, `tests`, `test_profiles`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
    `workflow_triggers`, `compose`, `ci_builds`, `ci_jobs`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to
@@ -144,6 +158,10 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    **Example.** Daodan's own reader finds the name `shop` in a build file, and the build tool, asked in the
    container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really
    makes. The record keeps `shop` too, under `conflicts`, with the source that said it.
+
+   After the join, `premap.desktop_entries` puts a start on the `desktop` surface where a desktop entry of the project
+   runs its program alone, outside a terminal ([example](../services/desktop-windows.md#the-path-of-one-app)). It adds
+   no start.
 
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
@@ -165,12 +183,10 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    An npm lock location supplies a resolution. It cannot prove which of two differently constrained
    requests is satisfied or whether the package was installed. An installed tree supplies
    `installed_libraries`. An observed reference is evidence from the index or a run.
-9. **Host review.** The [delegated task](../../../daodan/core/delegated_tasks/README.md#the-hosts-task) can
-   classify literal mentions and safe dynamic candidates from this scan. The model sees only the
-   catalogue pair, basis, path, line and site number. It can abstain. A proposal remains separate
-   from declarations, configuration and observed use. Missing or partial host reviews leave the build
-   model current. A cache hit returns only a review bound to the current technology inputs and settings.
-   An explicit `daodan delegate hosts` can retry the review independently.
+9. **Questions on the modules** (`FindModules.TASKS`). `runnable` asks what each module is, for the plan of step 7 and
+   the views (above). `compose_services` asks which module each Compose service starts, for the map
+   ([below](#which-module-each-compose-service-starts-compose_services)). Each has its own record. A failed or partial
+   answer leaves the build model current.
 10. **UI detection.** `ui_context.ensure` caches `ui.json` (below).
 
 ### Fast scan
@@ -182,7 +198,10 @@ on read while retaining the technology input digest. Changed packages still inva
 
 `pipeline.initial_map` uses `fast_scan=True` for the App, MCP, refresh and the default
 `snapshot write`. The CLI's standalone `--no-engine` keeps tool-backed discovery
-because it schedules no follow-up pass. With `fast_scan=True` the step gets `runner=None`. The
+because it schedules no follow-up pass. With `fast_scan=True` the step gets `runner=None` and makes no Step 4 model
+calls under shared engine settings (`DAODAN_TASK`, `DAODAN_PROFILE`, `DAODAN_ENGINE`), writing or keeping stubs (while
+preserving any fresh `ran` records from an earlier full pass) unless a task-specific `DAODAN_TASK_<NAME>` or UI engine
+variable explicitly asks for that task. The
 readers run, each model source with commands for the project records `not_run`, and the map opens.
 A `model_not_run` gap with the cause `deferred` explains the deferral and gives its remedy; the plan keeps the source's
 action `pending`, and `premap.state` counts these sources in `pending_sources`.
@@ -220,6 +239,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
+| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json` | Nothing: the official CLI is not run |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
 A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit
@@ -257,8 +277,30 @@ Where a unit's packages come from is its `registries`. The facet `package_origin
 a row for a folder, or for a requirements file, with the origin of each package that a lockfile, the manager's own model
 or a declared URL names (`file:` for a path). `@scope/` stands for an npm scope, `*` for every package when a
 configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry.
-A package that an npm lockfile holds without an address has `?` ([origins.py](../../../daodan/core/premap/origins.py)).
+`?` stands for a package that a lockfile holds without an address, and that no other lockfile of the folder holds with one:
+only the settings can say its registry, and `==` does not speak of it
+([origins.py](../../../daodan/core/premap/origins.py)).
+The origins of `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are the ones that
+[Step 3 read](03-recognize-stack.md#lockfiles).
 Of two origins of one name, the one that is not public stays.
+A lockfile is read also where its `package.json` or `pyproject.toml` is missing or no parser can read it.
+
+**Example.** The shop moved from npm to Yarn and left its `package-lock.json`, which takes every package from npm (`==`).
+`yarn.lock` holds `@shop/ui` without an address, and `.yarnrc.yml` gives the scope `@shop` a private registry. `@shop/ui`
+has `?`, so the dependency check takes the registry from `.yarnrc.yml` and never compares the package with the public one.
+
+**Example.** The shop's service and test runner both require the same version of a library. Daodan follows
+each path and shows production and development together. Another version with no path stays unclassified.
+
+[Mercury's bridge](../../../daodan/core/mercury.py) follows each group from the roots of one lockfile with
+`graph_algorithms.reachable`. Yarn descriptors and Bun slots preserve the selected package until after the walk.
+uv supplies the local project's groups. Cargo and Bundler use the corresponding manifest declarations.
+A missing link prevents a development-only claim. The [format table](../../upstream-gaps.md#lockfile-readers)
+lists the limits of each reader.
+
+The facet `lockfiles` has the releases that each lockfile records, with the groups derived from
+[Step 3 evidence](03-recognize-stack.md#lockfiles). It says what the project asks to install. A graph in `package_graphs`
+is the answer of the project's own tool, and neither one is an installation.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
@@ -339,13 +381,52 @@ meanings, the table of `unit_key` forms and the edge kinds are in [Modules](../.
 are [Preserve technical module identity across nested builds](../../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md)
 and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md).
 
+### Which module each Compose service starts (`compose_services`)
+
+| Aspect | Value |
+|---|---|
+| **Purpose** | Compose says which image or which folder a service runs, and no tool says which module of the project that is. [`compose_services`](../../../daodan/core/delegated_tasks/compose_services.py) asks a model ([ADR](../../adr/2026-12-28-ask-a-model-which-module-each-compose-service-starts.md)) |
+| **Input** | `given`: the repository's name at its origin, else its folder's name. The modules the build tools declare, numbered, each with its kind, folder, manifest, count of source files and whether a start is known. The Compose services, numbered, each with its image or its build folder and Dockerfile, the first 160 characters of its command, its Compose file and the services it waits for. No source file. A value from an environment file stays its variable, except a boolean word and a number of at most five digits, which Compose needs for ports. The words of a command pass the secret check one by one and together, before the cut. A service that only a CI step starts has no command here, because Compose writes in it the values of the step's environment |
+| **Calls** | One, with all the modules and all the services. Services that do not fit in 24,000 characters go in more calls, each with all the modules. The services always have room for 12,000 characters, so with many modules a call is longer. With no Compose service, none |
+| **Answer** | For each service, `whose` (`project` or `others`) and `module`: a number of the list, or 0 where no module of the list is what it starts |
+| **Checks** | `check` drops an answer for a service that is not in the list, a second one for the same service, one whose module is not in the list and one that gives a module to somebody else's product (`box_modules_dropped`). A service left without an answer is told (`box_modules_unanswered`), and the next analysis asks again |
+| **Asked again** | When the modules, the services, the project's name, the engine or the version of the task change, a call failed or a service has no answer |
+| **Effect** | `visual.build_envelope` draws `on` from the module to the service: `inferred`, `generators: ["model"]`, with the service's own line as evidence. A service of others, or one that starts no module of the list, gets no relation. No module, command or plan changes |
+| **Measured** | [40 projects, 183 services, three times](../../../benchmarks/service-modules/README.md#result), on the Janura model on 28 December 2026: right on 172, 171 and 168. The better of the two rules without a model is right on 162 |
+| **Tests** | [`tests/test_box_compose_services.py`](../../../tests/test_box_compose_services.py), with recorded answers |
+
+For the shop of the [contract](#contract), after the fixed instructions (`compose_services.SYSTEM`), the model receives this
+text and answers with this JSON:
+
+```text
+Project: example/shop
+
+## Modules
+[1] shop-admin: npm-package, folder admin, admin/package.json, 4 source files, starts a program
+[2] shop-api: python-project, folder api, api/pyproject.toml, 12 source files
+
+## Services
+[3] admin: image example/shop-admin, in compose.yaml, waits for [4]
+[4] db: image postgres:16, in compose.yaml
+```
+
+```json
+{"services": [{"service": 3, "whose": "project", "module": 1}, {"service": 4, "whose": "others", "module": 0}]}
+```
+
+**Example.** The shop publishes one image, `example/shop`, that holds the API and a worker. The service `jobs` runs it with
+the command `python -m worker`, and the model answers the module `shop-worker`. If it answers number 40 and the list ends
+at 12, Daodan drops the answer. `box_modules_dropped` says why, `box_modules_unanswered` names `jobs`, and on the
+map `jobs` stays without the relation.
+
 ### The `ui.json` record
 
 `ui.json` holds what [`daodan.ui`](../../../daodan/ui/README.md) detects of the project's user interfaces: `state`
 (`ran` or `stub`), `stack`, `targets`, `gaps` and `inputs_digest`. The detector reads a packet of the records of
 Steps 1 to 4 and hash-verified file snippets; nothing executes. No model is pinned by default
 (`ui_runtime.GGUF_ASSET` is `None`); how a person configures one, the guards and the provenance are in
-[AI touchpoints](../services/ai-touchpoints.md#ui-detection-model). `pipeline.plan`, the dynamic step and `visual`
+[AI touchpoints](../services/ai-touchpoints.md#ui-detection-model). `inputs_digest` covers those records and the engine:
+changing either asks again. `pipeline.plan`, the dynamic step and `visual`
 read the record; `script_discovery` turns its targets into start proposals (`ui_context.merge_proposed_starts`).
 
 ## Gaps
@@ -374,8 +455,9 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `modules_unreadable`, `proposal_superseded` | `codebase-modules.json` cannot be read; a proposal the project declares itself |
 | | `ownership_ambiguous` | Files whose folder several build modules claim equally |
 | `technologies.json` | `signs_kept` | The scanner failed. Retained signs require an existing file in scope. A host mention also requires the same stack input digest and a matching version and catalogue pair |
+| `runnable-box.json`, `compose-services-box.json` | the `box_*` kinds | An answer, or a part of it, that is missing or was dropped ([list](../../reference/gap-kinds.md)) |
 | `ui.json` | `ui_model_unavailable`, `ui_runtime_error` | No model is configured (`stub`, no targets); the configured engine could not be built |
-| | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |
+| | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command cannot be built or was refused, and the target is kept without it |
 
 **Example.** One folder holds a `composer.json` and a `pyproject.toml`, so two modules start in the same place. Daodan
 gives files to modules by folder, so it lists `main.py` under both, and `ownership_ambiguous` gives the two names. A

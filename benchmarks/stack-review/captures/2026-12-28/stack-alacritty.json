@@ -1,0 +1,5537 @@
+{
+  "A": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          },
+          {
+            "count": 1,
+            "kind": "not_executed",
+            "paths": [
+              "alacritty/build.rs"
+            ]
+          }
+        ],
+        "module": "alacritty",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "clap",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "tempfile-rust",
+            "component": false,
+            "evidence": [
+              4
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              5
+            ],
+            "id": 5,
+            "issue": "scope"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package clap; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 28,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 38,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 39,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package tempfile; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 42,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 5,
+            "kind": "declaration",
+            "line": 78,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "scope"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 14,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config-derive",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 2,
+            "kind": "host_values_unreadable",
+            "paths": [
+              "alacritty_terminal/tests/ref/history/grid.json",
+              "alacritty_terminal/tests/ref/row_reset/grid.json"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-terminal",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 2,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dev-dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 51,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "command_origin_missing",
+            "paths": [
+              "Makefile"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".builds",
+              ".github"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:macos",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "B": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          },
+          {
+            "count": 1,
+            "kind": "not_executed",
+            "paths": [
+              "alacritty/build.rs"
+            ]
+          }
+        ],
+        "module": "alacritty",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "clap",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "tempfile-rust",
+            "component": false,
+            "evidence": [
+              4
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              5
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:copypasta",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:crossfont",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:glutin",
+            "component": true,
+            "evidence": [
+              10,
+              11
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:home",
+            "component": true,
+            "evidence": [
+              12,
+              13
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:libc",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 10,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:log",
+            "component": true,
+            "evidence": [
+              16,
+              17
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:notify",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:polling",
+            "component": true,
+            "evidence": [
+              20,
+              21
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:serde_yaml",
+            "component": true,
+            "evidence": [
+              22,
+              23
+            ],
+            "id": 14,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:signal-hook",
+            "component": true,
+            "evidence": [
+              24,
+              25
+            ],
+            "id": 15,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              26,
+              27
+            ],
+            "id": 16,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml_edit",
+            "component": true,
+            "evidence": [
+              28,
+              29
+            ],
+            "id": 17,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:unicode-width",
+            "component": true,
+            "evidence": [
+              30,
+              31
+            ],
+            "id": 18,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:winit",
+            "component": true,
+            "evidence": [
+              32,
+              33
+            ],
+            "id": 19,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:gl_generator",
+            "component": true,
+            "evidence": [
+              34,
+              35
+            ],
+            "id": 20,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:clap_complete",
+            "component": true,
+            "evidence": [
+              36,
+              37
+            ],
+            "id": 21,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:xdg",
+            "component": true,
+            "evidence": [
+              38,
+              39
+            ],
+            "id": 22,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:png",
+            "component": true,
+            "evidence": [
+              40,
+              41
+            ],
+            "id": 23,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package clap; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 28,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 38,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 39,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package tempfile; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 42,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 5,
+            "kind": "declaration",
+            "line": 78,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package copypasta; group dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 29,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package copypasta",
+            "id": 7,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/clipboard.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package crossfont; group dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 30,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package crossfont",
+            "id": 9,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/font.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package glutin; group dependencies",
+            "id": 10,
+            "kind": "declaration",
+            "line": 31,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package glutin",
+            "id": 11,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/display/damage.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package home; group dependencies",
+            "id": 12,
+            "kind": "declaration",
+            "line": 32,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home",
+            "id": 13,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package libc; group dependencies",
+            "id": 14,
+            "kind": "declaration",
+            "line": 33,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc",
+            "id": 15,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/daemon.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package log; group dependencies",
+            "id": 16,
+            "kind": "declaration",
+            "line": 34,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log",
+            "id": 17,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package notify; group dependencies",
+            "id": 18,
+            "kind": "declaration",
+            "line": 35,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package notify",
+            "id": 19,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/monitor.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package polling; group dependencies",
+            "id": 20,
+            "kind": "declaration",
+            "line": 37,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package polling",
+            "id": 21,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/polling/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_yaml; group dependencies",
+            "id": 22,
+            "kind": "declaration",
+            "line": 40,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package serde_yaml",
+            "id": 23,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package signal-hook; group dependencies",
+            "id": 24,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package signal-hook",
+            "id": 25,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/polling/signal.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dependencies",
+            "id": 26,
+            "kind": "declaration",
+            "line": 43,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml",
+            "id": 27,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml_edit; group dependencies",
+            "id": 28,
+            "kind": "declaration",
+            "line": 44,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml_edit",
+            "id": 29,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/migrate/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package unicode-width; group dependencies",
+            "id": 30,
+            "kind": "declaration",
+            "line": 45,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width",
+            "id": 31,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/ui_config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package winit; group dependencies",
+            "id": 32,
+            "kind": "declaration",
+            "line": 46,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package winit",
+            "id": 33,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/bindings.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package gl_generator; group build-dependencies",
+            "id": 34,
+            "kind": "declaration",
+            "line": 49,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package gl_generator",
+            "id": 35,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/build.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package clap_complete; group dev-dependencies",
+            "id": 36,
+            "kind": "declaration",
+            "line": 52,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package clap_complete",
+            "id": 37,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package xdg; group dependencies; target cfg(not(windows))",
+            "id": 38,
+            "kind": "declaration",
+            "line": 55,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package xdg",
+            "id": 39,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package png; group dependencies; target cfg(not(target_os = \"macos\"))",
+            "id": 40,
+            "kind": "declaration",
+            "line": 58,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package png",
+            "id": 41,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/display/window.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 14,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 15,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml",
+            "id": 4,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config/src/lib.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config-derive",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:proc-macro2",
+            "component": true,
+            "evidence": [
+              2,
+              3
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:syn",
+            "component": true,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:log",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 5,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package proc-macro2; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 16,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package proc-macro2",
+            "id": 3,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/src/config_deserialize/de_enum.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package syn; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 18,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package syn",
+            "id": 5,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/src/config_deserialize/de_enum.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package log; group dev-dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 25,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log",
+            "id": 7,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/tests/config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dev-dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 27,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml",
+            "id": 9,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/tests/config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 2,
+            "kind": "host_values_unreadable",
+            "paths": [
+              "alacritty_terminal/tests/ref/history/grid.json",
+              "alacritty_terminal/tests/ref/row_reset/grid.json"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-terminal",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:arrayvec",
+            "component": true,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:base64",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:regex-automata",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:unicode-width",
+            "component": true,
+            "evidence": [
+              10,
+              11
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:vte",
+            "component": true,
+            "evidence": [
+              12,
+              13
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:home",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:libc",
+            "component": true,
+            "evidence": [
+              16,
+              17
+            ],
+            "id": 10,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:polling",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:rustix-openpty",
+            "component": true,
+            "evidence": [
+              20,
+              21
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:rustix",
+            "component": true,
+            "evidence": [
+              22,
+              23
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:signal-hook",
+            "component": true,
+            "evidence": [
+              24,
+              25
+            ],
+            "id": 14,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 2,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dev-dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 51,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package arrayvec; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 18,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package arrayvec",
+            "id": 5,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/cell.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package base64; group dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package base64",
+            "id": 7,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package regex-automata; group dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 23,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package regex-automata",
+            "id": 9,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/search.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package unicode-width; group dependencies",
+            "id": 10,
+            "kind": "declaration",
+            "line": 24,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width",
+            "id": 11,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package vte; group dependencies",
+            "id": 12,
+            "kind": "declaration",
+            "line": 25,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package vte",
+            "id": 13,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package home; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 14,
+            "kind": "declaration",
+            "line": 29,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home",
+            "id": 15,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package libc; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 16,
+            "kind": "declaration",
+            "line": 30,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc",
+            "id": 17,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package polling; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 18,
+            "kind": "declaration",
+            "line": 31,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package polling",
+            "id": 19,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package rustix-openpty; group dependencies; target cfg(unix)",
+            "id": 20,
+            "kind": "declaration",
+            "line": 34,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package rustix-openpty",
+            "id": 21,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package rustix; group dependencies; target cfg(unix)",
+            "id": 22,
+            "kind": "declaration",
+            "line": 35,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package rustix",
+            "id": 23,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package signal-hook; group dependencies; target cfg(unix)",
+            "id": 24,
+            "kind": "declaration",
+            "line": 36,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package signal-hook",
+            "id": 25,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "command_origin_missing",
+            "paths": [
+              "Makefile"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".builds",
+              ".github"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:macos",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "C": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          },
+          {
+            "count": 1,
+            "kind": "not_executed",
+            "paths": [
+              "alacritty/build.rs"
+            ]
+          }
+        ],
+        "module": "alacritty",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "clap",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "tempfile-rust",
+            "component": false,
+            "evidence": [
+              4
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              5
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:copypasta",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:crossfont",
+            "component": true,
+            "evidence": [
+              8,
+              9,
+              10
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:glutin",
+            "component": true,
+            "evidence": [
+              11,
+              12,
+              13
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:home",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:libc",
+            "component": true,
+            "evidence": [
+              16,
+              17,
+              18
+            ],
+            "id": 10,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:log",
+            "component": true,
+            "evidence": [
+              19,
+              20,
+              21
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:notify",
+            "component": true,
+            "evidence": [
+              22,
+              23
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:polling",
+            "component": true,
+            "evidence": [
+              24,
+              25
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:serde_yaml",
+            "component": true,
+            "evidence": [
+              26,
+              27
+            ],
+            "id": 14,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:signal-hook",
+            "component": true,
+            "evidence": [
+              28,
+              29
+            ],
+            "id": 15,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              30,
+              31,
+              32
+            ],
+            "id": 16,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml_edit",
+            "component": true,
+            "evidence": [
+              33,
+              34
+            ],
+            "id": 17,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:unicode-width",
+            "component": true,
+            "evidence": [
+              35,
+              36,
+              37
+            ],
+            "id": 18,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:winit",
+            "component": true,
+            "evidence": [
+              38,
+              39,
+              40
+            ],
+            "id": 19,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package clap; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 28,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 38,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 39,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package tempfile; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 42,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 5,
+            "kind": "declaration",
+            "line": 78,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package copypasta; group dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 29,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package copypasta; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 3 calls",
+            "id": 7,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/clipboard.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package crossfont; group dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 30,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package crossfont",
+            "id": 9,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/font.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package crossfont; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 2 calls",
+            "id": 10,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/event.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package glutin; group dependencies",
+            "id": 11,
+            "kind": "declaration",
+            "line": 31,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package glutin",
+            "id": 12,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/display/damage.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package glutin; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 2 calls",
+            "id": 13,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/event.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package home; group dependencies",
+            "id": 14,
+            "kind": "declaration",
+            "line": 32,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home; entry point avvio di un processo alacritty/src/main.rs::main is in this file",
+            "id": 15,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/main.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package libc; group dependencies",
+            "id": 16,
+            "kind": "declaration",
+            "line": 33,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc",
+            "id": 17,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/daemon.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 3 calls",
+            "id": 18,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/polling/signal.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package log; group dependencies",
+            "id": 19,
+            "kind": "declaration",
+            "line": 34,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log",
+            "id": 20,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/debug.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log; entry point avvio di un processo alacritty/src/main.rs::main is in this file",
+            "id": 21,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/main.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package notify; group dependencies",
+            "id": 22,
+            "kind": "declaration",
+            "line": 35,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package notify; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 2 calls",
+            "id": 23,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/monitor.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package polling; group dependencies",
+            "id": 24,
+            "kind": "declaration",
+            "line": 37,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package polling; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 2 calls",
+            "id": 25,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/polling/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_yaml; group dependencies",
+            "id": 26,
+            "kind": "declaration",
+            "line": 40,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package serde_yaml; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 2 calls",
+            "id": 27,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package signal-hook; group dependencies",
+            "id": 28,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package signal-hook; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 3 calls",
+            "id": 29,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/polling/signal.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dependencies",
+            "id": 30,
+            "kind": "declaration",
+            "line": 43,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 1 calls",
+            "id": 31,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml",
+            "id": 32,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/bindings.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml_edit; group dependencies",
+            "id": 33,
+            "kind": "declaration",
+            "line": 44,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml_edit; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 1 calls",
+            "id": 34,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/migrate/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package unicode-width; group dependencies",
+            "id": 35,
+            "kind": "declaration",
+            "line": 45,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 3 calls",
+            "id": 36,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/ui_config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width",
+            "id": 37,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/display/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package winit; group dependencies",
+            "id": 38,
+            "kind": "declaration",
+            "line": 46,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package winit",
+            "id": 39,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/config/bindings.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package winit; entry point avvio di un processo alacritty/src/main.rs::main is in this file",
+            "id": 40,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty/src/main.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 14,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 15,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml",
+            "id": 4,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config/src/lib.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config-derive",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:proc-macro2",
+            "component": true,
+            "evidence": [
+              2,
+              3
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:syn",
+            "component": true,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:log",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 5,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package proc-macro2; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 16,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package proc-macro2",
+            "id": 3,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/src/config_deserialize/de_enum.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package syn; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 18,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package syn",
+            "id": 5,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/src/config_deserialize/de_enum.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package log; group dev-dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 25,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log; a test file",
+            "id": 7,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/tests/config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dev-dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 27,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml; a test file",
+            "id": 9,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_config_derive/tests/config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 2,
+            "kind": "host_values_unreadable",
+            "paths": [
+              "alacritty_terminal/tests/ref/history/grid.json",
+              "alacritty_terminal/tests/ref/row_reset/grid.json"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-terminal",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:arrayvec",
+            "component": true,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:base64",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:regex-automata",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:unicode-width",
+            "component": true,
+            "evidence": [
+              10,
+              11
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:vte",
+            "component": true,
+            "evidence": [
+              12,
+              13,
+              14
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:home",
+            "component": true,
+            "evidence": [
+              15,
+              16,
+              17
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:libc",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 10,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:polling",
+            "component": true,
+            "evidence": [
+              20,
+              21
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:rustix-openpty",
+            "component": true,
+            "evidence": [
+              22,
+              23
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:rustix",
+            "component": true,
+            "evidence": [
+              24,
+              25
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:signal-hook",
+            "component": true,
+            "evidence": [
+              26,
+              27
+            ],
+            "id": 14,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 2,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dev-dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 51,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package arrayvec; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 18,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package arrayvec",
+            "id": 5,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/cell.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package base64; group dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package base64",
+            "id": 7,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package regex-automata; group dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 23,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package regex-automata",
+            "id": 9,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/search.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package unicode-width; group dependencies",
+            "id": 10,
+            "kind": "declaration",
+            "line": 24,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width",
+            "id": 11,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package vte; group dependencies",
+            "id": 12,
+            "kind": "declaration",
+            "line": 25,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package vte",
+            "id": 13,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package vte; a test file",
+            "id": 14,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/tests/ref.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package home; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 15,
+            "kind": "declaration",
+            "line": 29,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home; entry point avvio di un processo alacritty/src/main.rs::main reaches this file in 2 calls",
+            "id": 16,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home",
+            "id": 17,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package libc; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 18,
+            "kind": "declaration",
+            "line": 30,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc",
+            "id": 19,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package polling; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 20,
+            "kind": "declaration",
+            "line": 31,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package polling",
+            "id": 21,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package rustix-openpty; group dependencies; target cfg(unix)",
+            "id": 22,
+            "kind": "declaration",
+            "line": 34,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package rustix-openpty",
+            "id": 23,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package rustix; group dependencies; target cfg(unix)",
+            "id": 24,
+            "kind": "declaration",
+            "line": 35,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package rustix",
+            "id": 25,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package signal-hook; group dependencies; target cfg(unix)",
+            "id": 26,
+            "kind": "declaration",
+            "line": 36,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package signal-hook",
+            "id": 27,
+            "kind": "source",
+            "line": null,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "command_origin_missing",
+            "paths": [
+              "Makefile"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".builds",
+              ".github"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:macos",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "detail": "4 questions left out by the budget of 64 calls of 12000 characters",
+        "kind": "box_stack_review_questions_skipped"
+      }
+    ],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "D": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          },
+          {
+            "count": 1,
+            "kind": "not_executed",
+            "paths": [
+              "alacritty/build.rs"
+            ]
+          }
+        ],
+        "module": "alacritty",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "clap",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              2,
+              3
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              4
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "tempfile-rust",
+            "component": false,
+            "evidence": [
+              5,
+              6
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              7
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:copypasta",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:crossfont",
+            "component": true,
+            "evidence": [
+              10,
+              11
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:glutin",
+            "component": true,
+            "evidence": [
+              12,
+              13
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package clap; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 28,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 38,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package serde_json; source:\n763:         )\n764:         .unwrap();\n766:         let serialized = serde_json::to_value(&config).unwrap();\n767:         assert_eq!(\n768:             serialized[\"keyboard\"][\"bindings\"],\n769:             serde_json::json!([",
+            "id": 3,
+            "kind": "source",
+            "line": 766,
+            "path": "alacritty/src/config/ui_config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 39,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package tempfile; group dependencies",
+            "id": 5,
+            "kind": "declaration",
+            "line": 42,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package tempfile; source:\n236:         );\n237:     } else if !options.dry_run {\n238:         // Atomically replace the configuration file.\n239:         let tmp = NamedTempFile::new_in(path.parent().unwrap())\n240:             .map_err(|err| format!(\"could not create temporary file: {err}\"))?;\n241:         fs::write(tmp.path(), toml).map_err(|err| format!(\"filesystem error: {err}\"))?;\n242:         tmp.persist(path).map_err(|err| format!(\"atomic replacement failed: {err}\"))?;",
+            "id": 6,
+            "kind": "source",
+            "line": 239,
+            "path": "alacritty/src/migrate/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 7,
+            "kind": "declaration",
+            "line": 78,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package copypasta; group dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 29,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package copypasta; source:\n23:             #[cfg(all(feature = \"wayland\", not(any(target_os = \"macos\", windows))))]\n24:             RawDisplayHandle::Wayland(display) => {\n25:                 let (selection, clipboard) = unsafe {\n26:                     wayland_clipboard::create_clipboards_from_external(display.display.as_ptr())\n27:                 };\n28:                 Self { clipboard: Box::new(clipboard), selection: Some(Box::new(selection)) }\n29:             },",
+            "id": 9,
+            "kind": "source",
+            "line": 26,
+            "path": "alacritty/src/clipboard.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package crossfont; group dependencies",
+            "id": 10,
+            "kind": "declaration",
+            "line": 30,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package crossfont; source:\n135: impl Default for Size {\n136:     fn default() -> Self {\n137:         Self(FontSize::new(11.25))\n138:     }\n139: }",
+            "id": 11,
+            "kind": "source",
+            "line": 137,
+            "path": "alacritty/src/config/font.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package glutin; group dependencies",
+            "id": 12,
+            "kind": "declaration",
+            "line": 31,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package glutin; source:\n177:         height: i32,\n178:     ) {\n179:         let y = viewport_y_to_damage_y(size_info, y, height);\n180:         self.rects.push(Rect { x, y, width, height });\n181:     }\n183:     fn reset(&mut self, num_lines: usize, num_cols: usize) {",
+            "id": 13,
+            "kind": "source",
+            "line": 180,
+            "path": "alacritty/src/display/damage.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          },
+          {
+            "count": 1,
+            "kind": "not_executed",
+            "paths": [
+              "alacritty/build.rs"
+            ]
+          }
+        ],
+        "module": "alacritty",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "crates:home",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:libc",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:log",
+            "component": true,
+            "evidence": [
+              5,
+              6
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:notify",
+            "component": true,
+            "evidence": [
+              7,
+              8
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:polling",
+            "component": true,
+            "evidence": [
+              9,
+              10
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:serde_yaml",
+            "component": true,
+            "evidence": [
+              11,
+              12
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:signal-hook",
+            "component": true,
+            "evidence": [
+              13,
+              14
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              15,
+              16
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package home; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 32,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home; source:\n319:     let mut import_path = import_path.into();\n321:     // Resolve paths relative to user's home directory.\n322:     if let (Ok(stripped), Some(home_dir)) = (import_path.strip_prefix(\"~/\"), home::home_dir()) {\n323:         import_path = home_dir.join(stripped);\n324:     }",
+            "id": 2,
+            "kind": "source",
+            "line": 322,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package libc; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 33,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc; source:\n89:                 // either, we're fine on systems compatible with POSIX.1-2017, which should be\n90:                 // enough for a long while. If this ever becomes a problem in the future, we should\n91:                 // be able to switch to `_Fork`.\n92:                 match libc::fork() {\n93:                     -1 => return Err(io::Error::last_os_error()),\n94:                     0 => (),\n95:                     _ => libc::_exit(0),",
+            "id": 4,
+            "kind": "source",
+            "line": 92,
+            "path": "alacritty/src/daemon.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package log; group dependencies",
+            "id": 5,
+            "kind": "declaration",
+            "line": 34,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log; source:\n102:         config.debug.ref_test |= self.ref_test;\n104:         if config.debug.print_events {\n105:             config.debug.log_level = max(config.debug.log_level, LevelFilter::Info);\n106:         }\n108:         // Replace CLI options.",
+            "id": 6,
+            "kind": "source",
+            "line": 105,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package notify; group dependencies",
+            "id": 7,
+            "kind": "declaration",
+            "line": 35,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package notify; source:\n59:         // The Duration argument is a debouncing period.\n60:         let (tx, rx) = mpsc::channel();\n61:         let mut watcher = match RecommendedWatcher::new(\n62:             tx.clone(),\n63:             Config::default().with_poll_interval(FALLBACK_POLLING_TIMEOUT),\n64:         ) {",
+            "id": 8,
+            "kind": "source",
+            "line": 61,
+            "path": "alacritty/src/config/monitor.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package polling; group dependencies",
+            "id": 9,
+            "kind": "declaration",
+            "line": 37,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package polling; source:\n41:         options: &Options,\n42:         event_proxy: EventLoopProxy<Event>,\n43:     ) -> Result<IoListenerHandle, IoError> {\n44:         let poller = Poller::new()?;\n45:         let events = Events::new();\n47:         // Create socket listener for IPC messages.",
+            "id": 10,
+            "kind": "source",
+            "line": 44,
+            "path": "alacritty/src/polling/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_yaml; group dependencies",
+            "id": 11,
+            "kind": "declaration",
+            "line": 40,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package serde_yaml; source:\n68:             Error::Io(err) => err.source(),\n69:             Error::Toml(err) => err.source(),\n70:             Error::TomlSe(err) => err.source(),\n71:             Error::Yaml(err) => err.source(),\n72:         }\n73:     }\n74: }",
+            "id": 12,
+            "kind": "source",
+            "line": 71,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package signal-hook; group dependencies",
+            "id": 13,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package signal-hook; source:\n18: impl SignalListener {\n19:     pub fn new(event_proxy: EventLoopProxy<Event>) -> Result<Self, IoError> {\n20:         let (pipe, write) = UnixStream::pair()?;\n21:         pipe::register(SIGINT, write.try_clone()?)?;\n22:         pipe::register(SIGTERM, write)?;\n23:         Ok(Self { event_proxy, pipe })\n24:     }",
+            "id": 14,
+            "kind": "source",
+            "line": 21,
+            "path": "alacritty/src/polling/signal.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dependencies",
+            "id": 15,
+            "kind": "declaration",
+            "line": 43,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml; source:\n364:         let mut config_options = Vec::new();\n366:         for option in options {\n367:             let parsed = match toml::from_str(option) {\n368:                 Ok(parsed) => parsed,\n369:                 Err(err) => {\n370:                     eprintln!(\"Ignoring invalid CLI option '{option}': {err}\");",
+            "id": 16,
+            "kind": "source",
+            "line": 367,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          },
+          {
+            "count": 1,
+            "kind": "not_executed",
+            "paths": [
+              "alacritty/build.rs"
+            ]
+          }
+        ],
+        "module": "alacritty",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "crates:toml_edit",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:unicode-width",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:winit",
+            "component": true,
+            "evidence": [
+              5,
+              6
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:gl_generator",
+            "component": true,
+            "evidence": [
+              7,
+              8
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:clap_complete",
+            "component": true,
+            "evidence": [
+              9,
+              10
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:xdg",
+            "component": true,
+            "evidence": [
+              11,
+              12
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:png",
+            "component": true,
+            "evidence": [
+              13,
+              14
+            ],
+            "id": 7,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package toml_edit; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 44,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml_edit; source:\n134:     recursion_limit: usize,\n135: ) -> Result<(), String> {\n136:     // Check if any imports need to be processed.\n137:     let imports = match document\n138:         .get(\"general\")\n139:         .and_then(|general| general.get(\"import\"))\n140:         .and_then(|import| import.as_array())",
+            "id": 2,
+            "kind": "source",
+            "line": 137,
+            "path": "alacritty/src/migrate/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package unicode-width; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 45,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width; source:\n324:         let mut character_count = 0;\n325:         for character in value.chars() {\n326:             if character.width() != Some(1) {\n327:                 return Err(D::Error::custom(\"characters must be of width 1\"));\n328:             }\n329:             character_count += 1;",
+            "id": 4,
+            "kind": "source",
+            "line": 326,
+            "path": "alacritty/src/config/ui_config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package winit; group dependencies",
+            "id": 5,
+            "kind": "declaration",
+            "line": 46,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package winit; source:\n673:     {\n674:         let value = SerdeValue::deserialize(deserializer)?;\n675:         match u32::deserialize(value.clone()) {\n676:             Ok(scancode) => Ok(BindingKey::Scancode(PhysicalKey::from_scancode(scancode))),\n677:             Err(_) => {\n678:                 let keycode = String::deserialize(value.clone()).map_err(D::Error::custom)?;\n679:                 let (key, location) = if keycode.chars().count() == 1 {",
+            "id": 6,
+            "kind": "source",
+            "line": 676,
+            "path": "alacritty/src/config/bindings.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package gl_generator; group build-dependencies",
+            "id": 7,
+            "kind": "declaration",
+            "line": 49,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package gl_generator; source:\n15:     let dest = env::var(\"OUT_DIR\").unwrap();\n16:     let mut file = File::create(Path::new(&dest).join(\"gl_bindings.rs\")).unwrap();\n18:     Registry::new(Api::Gl, (3, 3), Profile::Core, Fallbacks::All, [\n19:         \"GL_ARB_blend_func_extended\",\n20:         \"GL_KHR_robustness\",\n21:         \"GL_KHR_debug\",",
+            "id": 8,
+            "kind": "source",
+            "line": 18,
+            "path": "alacritty/build.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package clap_complete; group dev-dependencies",
+            "id": 9,
+            "kind": "declaration",
+            "line": 52,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package clap_complete; source:\n540:         let mut clap = Options::command();\n542:         for (shell, file) in &[\n543:             (Shell::Bash, \"alacritty.bash\"),\n544:             (Shell::Fish, \"alacritty.fish\"),\n545:             (Shell::Zsh, \"_alacritty\"),\n546:         ] {",
+            "id": 10,
+            "kind": "source",
+            "line": 543,
+            "path": "alacritty/src/cli.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package xdg; group dependencies; target cfg(not(windows))",
+            "id": 11,
+            "kind": "declaration",
+            "line": 55,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package xdg; source:\n374:     let file_name = format!(\"alacritty.{suffix}\");\n376:     // Try using XDG location by default.\n377:     xdg::BaseDirectories::with_prefix(\"alacritty\")\n378:         .find_config_file(&file_name)\n379:         .or_else(|| xdg::BaseDirectories::new().find_config_file(&file_name))\n380:         .or_else(|| {",
+            "id": 12,
+            "kind": "source",
+            "line": 377,
+            "path": "alacritty/src/config/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package png; group dependencies; target cfg(not(target_os = \"macos\"))",
+            "id": 13,
+            "kind": "declaration",
+            "line": 58,
+            "path": "alacritty/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package png; source:\n295:     ) -> WindowAttributes {\n296:         #[cfg(feature = \"x11\")]\n297:         let icon = {\n298:             let mut decoder = Decoder::new(Cursor::new(WINDOW_ICON));\n299:             decoder.set_transformations(png::Transformations::normalize_to_color8());\n300:             let mut reader = decoder.read_info().expect(\"invalid embedded icon\");\n301:             let mut buf = vec![0; reader.output_buffer_size()];",
+            "id": 14,
+            "kind": "source",
+            "line": 298,
+            "path": "alacritty/src/display/window.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 14,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 15,
+            "path": "alacritty_config/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml; source:\n91:         let mut subject: Option<ReplaceOption> = None;\n93:         let value: Value = toml::from_str(\"a=1\").unwrap();\n94:         SerdeReplace::replace(&mut subject, value).unwrap();\n96:         let value: Value = toml::from_str(\"b=2\").unwrap();",
+            "id": 4,
+            "kind": "source",
+            "line": 93,
+            "path": "alacritty_config/src/lib.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-config-derive",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:proc-macro2",
+            "component": true,
+            "evidence": [
+              2,
+              3
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:syn",
+            "component": true,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:log",
+            "component": true,
+            "evidence": [
+              6,
+              7
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:toml",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 5,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dev-dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package proc-macro2; group dependencies",
+            "id": 2,
+            "kind": "declaration",
+            "line": 16,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package proc-macro2; source:\n10:     let visitor = format_ident!(\"{}Visitor\", ident);\n12:     // Create match arm streams and get a list with all available values.\n13:     let mut match_arms_stream = TokenStream2::new();\n14:     let mut available_values = String::from(\"one of \");\n15:     for variant in data_enum.variants.iter().filter(|variant| {\n16:         // Skip deserialization for `#[config(skip)]` fields.",
+            "id": 3,
+            "kind": "source",
+            "line": 13,
+            "path": "alacritty_config_derive/src/config_deserialize/de_enum.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package syn; group dependencies",
+            "id": 4,
+            "kind": "declaration",
+            "line": 18,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package syn; source:\n12:     // Create match arm streams and get a list with all available values.\n13:     let mut match_arms_stream = TokenStream2::new();\n14:     let mut available_values = String::from(\"one of \");\n15:     for variant in data_enum.variants.iter().filter(|variant| {\n16:         // Skip deserialization for `#[config(skip)]` fields.\n17:         variant.attrs.iter().all(|attr| {\n18:             let is_skip = |meta: ParseNestedMeta| {",
+            "id": 5,
+            "kind": "source",
+            "line": 15,
+            "path": "alacritty_config_derive/src/config_deserialize/de_enum.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package log; group dev-dependencies",
+            "id": 6,
+            "kind": "declaration",
+            "line": 25,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package log; source:\n86:     static LOGGER: OnceLock<Logger> = OnceLock::new();\n87:     let logger = LOGGER.get_or_init(Logger::default);\n89:     log::set_logger(logger).unwrap();\n90:     log::set_max_level(log::LevelFilter::Warn);\n92:     let test: Test = toml::from_str(",
+            "id": 7,
+            "kind": "source",
+            "line": 89,
+            "path": "alacritty_config_derive/tests/config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package toml; group dev-dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 27,
+            "path": "alacritty_config_derive/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package toml; source:\n89:     log::set_logger(logger).unwrap();\n90:     log::set_max_level(log::LevelFilter::Warn);\n92:     let test: Test = toml::from_str(\n93:         r#\"\n94:         field1 = 3\n95:         field3 = 32",
+            "id": 9,
+            "kind": "source",
+            "line": 92,
+            "path": "alacritty_config_derive/tests/config.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 2,
+            "kind": "host_values_unreadable",
+            "paths": [
+              "alacritty_terminal/tests/ref/history/grid.json",
+              "alacritty_terminal/tests/ref/row_reset/grid.json"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-terminal",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "serde",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "windows-rs",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "serde-json",
+            "component": false,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:arrayvec",
+            "component": true,
+            "evidence": [
+              5,
+              6
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:base64",
+            "component": true,
+            "evidence": [
+              7,
+              8
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:regex-automata",
+            "component": true,
+            "evidence": [
+              9,
+              10
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:unicode-width",
+            "component": true,
+            "evidence": [
+              11,
+              12
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:vte",
+            "component": true,
+            "evidence": [
+              13,
+              14
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package serde; group dependencies",
+            "id": 1,
+            "kind": "declaration",
+            "line": 26,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+            "id": 2,
+            "kind": "declaration",
+            "line": 41,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package serde_json; group dev-dependencies",
+            "id": 3,
+            "kind": "declaration",
+            "line": 51,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package serde_json; source:\n2740:     #[cfg(feature = \"serde\")]\n2741:     fn grid_serde() {\n2742:         let grid: Grid<Cell> = Grid::new(24, 80, 0);\n2743:         let serialized = serde_json::to_string(&grid).expect(\"ser\");\n2744:         let deserialized = serde_json::from_str::<Grid<Cell>>(&serialized).expect(\"de\");\n2746:         assert_eq!(deserialized, grid);",
+            "id": 4,
+            "kind": "source",
+            "line": 2743,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package arrayvec; group dependencies",
+            "id": 5,
+            "kind": "declaration",
+            "line": 18,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package arrayvec; source:\n163:     /// Zerowidth characters stored in this cell.\n164:     #[inline]\n165:     pub fn zerowidth(&self) -> Option<&[char]> {\n166:         self.extra.as_ref().map(|extra| extra.zerowidth.as_slice())\n167:     }\n169:     /// Write a new zerowidth character to this cell.",
+            "id": 6,
+            "kind": "source",
+            "line": 166,
+            "path": "alacritty_terminal/src/term/cell.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package base64; group dependencies",
+            "id": 7,
+            "kind": "declaration",
+            "line": 19,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package base64; source:\n1714:             _ => return,\n1715:         };\n1717:         if let Ok(bytes) = Base64.decode(base64) {\n1718:             if let Ok(text) = String::from_utf8(bytes) {\n1719:                 self.event_proxy.send_event(Event::ClipboardStore(clipboard_type, text));\n1720:             }",
+            "id": 8,
+            "kind": "source",
+            "line": 1717,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package regex-automata; group dependencies",
+            "id": 9,
+            "kind": "declaration",
+            "line": 23,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package regex-automata; source:\n37:         // Bounds are based on Regex's meta engine:\n38:         // https://github.com/rust-lang/regex/blob/061ee815ef2c44101dba7b0b124600fcb03c1912/regex-automata/src/meta/wrap\n39:         let has_uppercase = search.chars().any(|c| c.is_uppercase());\n40:         let syntax_config = SyntaxConfig::new().case_insensitive(!has_uppercase);\n41:         let config =\n42:             Config::new().minimum_cache_clear_count(Some(3)).minimum_bytes_per_state(Some(10));\n43:         let max_size = config.get_cache_capacity();",
+            "id": 10,
+            "kind": "source",
+            "line": 40,
+            "path": "alacritty_terminal/src/term/search.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package unicode-width; group dependencies",
+            "id": 11,
+            "kind": "declaration",
+            "line": 24,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package unicode-width; source:\n1061:     #[inline(never)]\n1062:     fn input(&mut self, c: char) {\n1063:         // Number of cells the char will occupy.\n1064:         let width = match c.width() {\n1065:             Some(width) => width,\n1066:             None => return,\n1067:         };",
+            "id": 12,
+            "kind": "source",
+            "line": 1064,
+            "path": "alacritty_terminal/src/term/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package vte; group dependencies",
+            "id": 13,
+            "kind": "declaration",
+            "line": 25,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package vte; source:\n151:             }\n153:             // Parse the incoming bytes.\n154:             state.parser.advance(&mut **terminal, &buf[..unprocessed]);\n156:             processed += unprocessed;\n157:             unprocessed = 0;",
+            "id": 14,
+            "kind": "source",
+            "line": 154,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 2,
+            "kind": "host_values_unreadable",
+            "paths": [
+              "alacritty_terminal/tests/ref/history/grid.json",
+              "alacritty_terminal/tests/ref/row_reset/grid.json"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "alacritty-terminal",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "crates:home",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:libc",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:polling",
+            "component": true,
+            "evidence": [
+              5,
+              6
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:rustix-openpty",
+            "component": true,
+            "evidence": [
+              7,
+              8
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:rustix",
+            "component": true,
+            "evidence": [
+              9,
+              10
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "crates:signal-hook",
+            "component": true,
+            "evidence": [
+              11,
+              12
+            ],
+            "id": 6,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "crates package home; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 1,
+            "kind": "declaration",
+            "line": 29,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package home; source:\n128:     if let Some(dir) = env::var_os(\"TERMINFO\") {\n129:         check_path!(PathBuf::from(&dir));\n130:     } else if let Some(home) = home::home_dir() {\n131:         check_path!(home.join(\".terminfo\"));\n132:     }",
+            "id": 2,
+            "kind": "source",
+            "line": 130,
+            "path": "alacritty_terminal/src/tty/mod.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package libc; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 3,
+            "kind": "declaration",
+            "line": 30,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package libc; source:\n286:                                     // This sucks, but checking the process is either racy or\n287:                                     // blocking.\n288:                                     #[cfg(target_os = \"linux\")]\n289:                                     if err.raw_os_error() == Some(libc::EIO) {\n290:                                         continue;\n291:                                     }",
+            "id": 4,
+            "kind": "source",
+            "line": 289,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package polling; group dependencies; target cfg(not(target_family = \"wasm\"))",
+            "id": 5,
+            "kind": "declaration",
+            "line": 31,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package polling; source:\n68:         ref_test: bool,\n69:     ) -> io::Result<EventLoop<T, U>> {\n70:         let (tx, rx) = mpsc::channel();\n71:         let poll = Poller::new()?.into();\n72:         Ok(EventLoop {\n73:             poll,\n74:             pty,",
+            "id": 6,
+            "kind": "source",
+            "line": 71,
+            "path": "alacritty_terminal/src/event_loop.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package rustix-openpty; group dependencies; target cfg(unix)",
+            "id": 7,
+            "kind": "declaration",
+            "line": 34,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package rustix-openpty; source:\n194: /// Create a new TTY and return a handle to interact with it.\n195: pub fn new(config: &Options, window_size: WindowSize, window_id: u64) -> Result<Pty> {\n196:     let pty = openpty(None, Some(&window_size.to_winsize()))?;\n197:     let (master, slave) = (pty.controller, pty.user);\n198:     from_fd(config, window_id, master, slave)\n199: }",
+            "id": 8,
+            "kind": "source",
+            "line": 196,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package rustix; group dependencies; target cfg(unix)",
+            "id": 9,
+            "kind": "declaration",
+            "line": 35,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package rustix; source:\n204:     let slave_fd = slave.as_raw_fd();\n206:     #[cfg(any(target_os = \"linux\", target_os = \"macos\"))]\n207:     if let Ok(mut termios) = termios::tcgetattr(&master) {\n208:         // Set character encoding to UTF-8.\n209:         termios.input_modes.set(InputModes::IUTF8, true);\n210:         let _ = termios::tcsetattr(&master, OptionalActions::Now, &termios);",
+            "id": 10,
+            "kind": "source",
+            "line": 207,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "crates package signal-hook; group dependencies; target cfg(unix)",
+            "id": 11,
+            "kind": "declaration",
+            "line": 36,
+            "path": "alacritty_terminal/Cargo.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-rust@2026-11-09 reference to crates package signal-hook; source:\n280:         let (sender, recv) = UnixStream::pair()?;\n282:         // Register the recv end of the pipe for SIGCHLD.\n283:         let sig_id = signal_pipe::register(sigconsts::SIGCHLD, sender)?;\n284:         recv.set_nonblocking(true)?;\n285:         (recv, sig_id)\n286:     };",
+            "id": 12,
+            "kind": "source",
+            "line": 283,
+            "path": "alacritty_terminal/src/tty/unix.rs",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "command_origin_missing",
+            "paths": [
+              "Makefile"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".builds",
+              ".github"
+            ]
+          },
+          {
+            "count": 4,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:macos",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/ci.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package macos",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/release.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "case": "alacritty",
+  "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+  "index": "fresh",
+  "modules": {
+    "alacritty": {
+      "libraries": [
+        [
+          "",
+          "crates",
+          "ahash"
+        ],
+        [
+          "",
+          "crates",
+          "bitflags"
+        ],
+        [
+          "",
+          "crates",
+          "clap_complete"
+        ],
+        [
+          "",
+          "crates",
+          "copypasta"
+        ],
+        [
+          "",
+          "crates",
+          "crossfont"
+        ],
+        [
+          "",
+          "crates",
+          "dirs"
+        ],
+        [
+          "",
+          "crates",
+          "embed-resource"
+        ],
+        [
+          "",
+          "crates",
+          "gl_generator"
+        ],
+        [
+          "",
+          "crates",
+          "glutin"
+        ],
+        [
+          "",
+          "crates",
+          "home"
+        ],
+        [
+          "",
+          "crates",
+          "libc"
+        ],
+        [
+          "",
+          "crates",
+          "log"
+        ],
+        [
+          "",
+          "crates",
+          "notify"
+        ],
+        [
+          "",
+          "crates",
+          "objc2"
+        ],
+        [
+          "",
+          "crates",
+          "objc2-app-kit"
+        ],
+        [
+          "",
+          "crates",
+          "objc2-foundation"
+        ],
+        [
+          "",
+          "crates",
+          "parking_lot"
+        ],
+        [
+          "",
+          "crates",
+          "png"
+        ],
+        [
+          "",
+          "crates",
+          "polling"
+        ],
+        [
+          "",
+          "crates",
+          "serde_yaml"
+        ],
+        [
+          "",
+          "crates",
+          "signal-hook"
+        ],
+        [
+          "",
+          "crates",
+          "toml"
+        ],
+        [
+          "",
+          "crates",
+          "toml_edit"
+        ],
+        [
+          "",
+          "crates",
+          "unicode-width"
+        ],
+        [
+          "",
+          "crates",
+          "winit"
+        ],
+        [
+          "",
+          "crates",
+          "xdg"
+        ],
+        [
+          "clap",
+          "crates",
+          "clap"
+        ],
+        [
+          "serde",
+          "crates",
+          "serde"
+        ],
+        [
+          "serde-json",
+          "crates",
+          "serde_json"
+        ],
+        [
+          "tempfile-rust",
+          "crates",
+          "tempfile"
+        ],
+        [
+          "windows-rs",
+          "crates",
+          "windows-sys"
+        ]
+      ],
+      "paths": [
+        "alacritty"
+      ],
+      "technologies": [
+        "cargo",
+        "clap",
+        "rust",
+        "serde",
+        "serde-json",
+        "tempfile-rust",
+        "windows-rs"
+      ]
+    },
+    "alacritty-config": {
+      "libraries": [
+        [
+          "",
+          "crates",
+          "log"
+        ],
+        [
+          "",
+          "crates",
+          "toml"
+        ],
+        [
+          "serde",
+          "crates",
+          "serde"
+        ]
+      ],
+      "paths": [
+        "alacritty_config"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "serde"
+      ]
+    },
+    "alacritty-config-derive": {
+      "libraries": [
+        [
+          "",
+          "crates",
+          "log"
+        ],
+        [
+          "",
+          "crates",
+          "proc-macro2"
+        ],
+        [
+          "",
+          "crates",
+          "quote"
+        ],
+        [
+          "",
+          "crates",
+          "syn"
+        ],
+        [
+          "",
+          "crates",
+          "toml"
+        ],
+        [
+          "serde",
+          "crates",
+          "serde"
+        ]
+      ],
+      "paths": [
+        "alacritty_config_derive"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "serde"
+      ]
+    },
+    "alacritty-terminal": {
+      "libraries": [
+        [
+          "",
+          "crates",
+          "arrayvec"
+        ],
+        [
+          "",
+          "crates",
+          "base64"
+        ],
+        [
+          "",
+          "crates",
+          "bitflags"
+        ],
+        [
+          "",
+          "crates",
+          "home"
+        ],
+        [
+          "",
+          "crates",
+          "libc"
+        ],
+        [
+          "",
+          "crates",
+          "log"
+        ],
+        [
+          "",
+          "crates",
+          "miow"
+        ],
+        [
+          "",
+          "crates",
+          "parking_lot"
+        ],
+        [
+          "",
+          "crates",
+          "piper"
+        ],
+        [
+          "",
+          "crates",
+          "polling"
+        ],
+        [
+          "",
+          "crates",
+          "regex-automata"
+        ],
+        [
+          "",
+          "crates",
+          "rustix"
+        ],
+        [
+          "",
+          "crates",
+          "rustix-openpty"
+        ],
+        [
+          "",
+          "crates",
+          "signal-hook"
+        ],
+        [
+          "",
+          "crates",
+          "unicode-width"
+        ],
+        [
+          "",
+          "crates",
+          "vte"
+        ],
+        [
+          "serde",
+          "crates",
+          "serde"
+        ],
+        [
+          "serde-json",
+          "crates",
+          "serde_json"
+        ],
+        [
+          "windows-rs",
+          "crates",
+          "windows-sys"
+        ]
+      ],
+      "paths": [
+        "alacritty_terminal"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "serde",
+        "serde-json",
+        "windows-rs"
+      ]
+    },
+    "project": {
+      "libraries": [
+        [
+          "",
+          "apt",
+          "cmake"
+        ],
+        [
+          "",
+          "apt",
+          "libfontconfig1-dev"
+        ],
+        [
+          "",
+          "apt",
+          "libfreetype6-dev"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-xfixes0-dev"
+        ],
+        [
+          "",
+          "apt",
+          "libxkbcommon-dev"
+        ],
+        [
+          "",
+          "apt",
+          "pkg-config"
+        ],
+        [
+          "",
+          "apt",
+          "python3"
+        ],
+        [
+          "",
+          "apt",
+          "scdoc"
+        ],
+        [
+          "",
+          "crates",
+          "toml"
+        ],
+        [
+          "",
+          "crates",
+          "toml_edit"
+        ],
+        [
+          "",
+          "github-actions",
+          "actions/checkout"
+        ],
+        [
+          "",
+          "github-actions",
+          "macos"
+        ],
+        [
+          "",
+          "github-actions",
+          "ubuntu"
+        ]
+      ],
+      "paths": [
+        "."
+      ],
+      "technologies": [
+        "bash",
+        "cargo",
+        "crates-io",
+        "github.actions",
+        "make",
+        "rust"
+      ]
+    }
+  },
+  "network": [
+    {
+      "host": "github.com",
+      "reply": "once"
+    },
+    {
+      "host": "codeload.github.com",
+      "reply": "once"
+    },
+    {
+      "host": "objects.githubusercontent.com",
+      "reply": "once"
+    },
+    {
+      "host": "release-assets.githubusercontent.com",
+      "reply": "once"
+    }
+  ]
+}

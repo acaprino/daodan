@@ -19,7 +19,7 @@ def write(root, path, **pkg):
 
 def observe(root, roots):
     if not shutil.which("npm"):
-        pytest.skip("needs Node and npm in Modal")
+        pytest.skip("needs Node and npm")
     npm = Path(shutil.which("npm")).resolve().parents[1]
     helper = Path(source.__file__).with_suffix(".cjs")
     inputs = root / "roots.json"
@@ -53,7 +53,7 @@ def test_workspace_ownership_alias_transitives_and_no_execution(tmp_path):
     assert [(row["name"], row["version"]) for row in b] == [("lib-ciao", "19.0.0")]
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_NPM_LIVE") != "1", reason="public npm in Modal only")
+@pytest.mark.skipif(os.environ.get("DAODAN_NPM_LIVE") != "1", reason="set DAODAN_NPM_LIVE=1 to ask the public npm")
 def test_public_dist_tag_is_independent_of_installed_version(tmp_path):
     write(tmp_path, ".", name="project", dependencies={"semver": "latest"})
     entry = {"version": "6.0.0", "resolved": "https://registry.npmjs.org/semver/-/semver-6.0.0.tgz"}

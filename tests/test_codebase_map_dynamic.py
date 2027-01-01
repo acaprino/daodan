@@ -810,14 +810,14 @@ def test_the_base_plan_reads_the_tests_by_their_content_whatever_order_a_stated_
 
     first = based(record)
     assert [(one["runner"], one["why"], one["rests_on"]) for one in first["plan"]] == [
-        ("gradlew", "the gradlew convention", None), ("mvn", "the mvn convention", None)]
+        ("gradle", "the gradle convention", None), ("mvn", "the mvn convention", None)]
     commands.set(str(tmp_path), {"kind": "tests", "root": ".", "argv": ["./gradlew", "test"], "runner": "gradlew"},
                  "user")
     stated = commands.merged(record, str(tmp_path))
     proposed = box.merged(record, {"state": "ran", "output": {"commands": [
         {"kind": "tests", "root": ".", "argv": ["./gradlew", "check"], "runner": "gradlew"}]}})
     for given in (stated, proposed):
-        assert [one["runner"] for one in dynamic.offered(jvm, given, files, read)][1:] == ["mvn", "gradlew"]
+        assert [one["runner"] for one in dynamic.offered(jvm, given, files, read)][1:] == ["mvn", "gradle"]
         assert based(given) == first
 
 
@@ -1115,6 +1115,22 @@ def test_a_completed_zero_edge_suite_runs_again_if_its_producer_changes(tmp_path
             assert again == {**first, "work": again["work"]} and cold.called and not warm.called and stub.observe.call_count == 2
         finally:
             execution_cache.recorder_fingerprint.cache_clear()
+
+
+@pytest.mark.parametrize("program", ["callgrind.py", "callgrind_run.py", "callgrind_sites.py"])
+def test_a_change_of_what_native_code_is_recorded_with_records_it_again(monkeypatch, program):
+    """`callgrind_run.py` says which failure is the recorder's: an outcome kept by an earlier rule is not one of the new."""
+    from daodan.core.dynamic import execution_cache
+    read = Path.read_bytes
+    names = ("daodan.core.dynamic.rust", "daodan.core.dynamic.clang")
+    try:
+        before = [execution_cache.recorder_fingerprint(name) for name in names]
+        execution_cache.recorder_fingerprint.cache_clear()
+        monkeypatch.setattr(Path, "read_bytes", lambda path: read(path) + (b"# another rule" if path.name == program else b""))
+        after = [execution_cache.recorder_fingerprint(name) for name in names]
+    finally:
+        execution_cache.recorder_fingerprint.cache_clear()
+    assert all(old != new for old, new in zip(before, after))
 
 
 def test_one_successful_suite_is_reused_with_evidence_in_only_one_of_its_languages(tmp_path):
@@ -1557,18 +1573,25 @@ def test_suites_that_ask_different_pythons_are_all_offered_and_each_runs_in_a_co
     record = {"tests": [{"root": root, "runner": "pytest", "declared_in": f"{root}/requirements.txt"} for root in "abc"],
               "toolchains": [{"tool": "python", "version": version, "declared_in": f"{root}/.python-version"}
                              for root, version in (("a", "3.12"), ("b", "3.13"), ("c", "3.13"))]}
+    def observe(root, batch, out, engine):
+        container.phase_listener()("execute", None)
+        return {"state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]}
+
     stub = fake({})
     stub.plan = python.plan
-    stub.observe = mock.Mock(side_effect=lambda root, batch, out, engine: {
-        "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]})
+    stub.observe = mock.Mock(side_effect=observe)
     with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest, run_commands="none")
         offered = dynamic.offered_of(manifest)
         assert [one["root"] for one in offered[stub.NAME]] == ["a", "b", "c"]
         commands.choose(str(project.resolve()), dynamic.all_commands(offered, offered[stub.NAME]))
-        result, _, _ = step(manifest, run_commands="chosen")
+        result, seen, _ = step(manifest, run_commands="chosen")
     assert result["outcome"] == "total"
+    # The step's own count before each container: until the second one opens a phase, nothing says that the first one works.
+    said = [event["data"] for event in seen if event["kind"] == "progress" and event.get("analyzer") == stub.NAME]
+    assert [data.get("phase") or data["within"] for data in said] == [
+        "plan", "tests", {"phase": "execute"}, "tests", {"phase": "execute"}, "join"]
     assert [[(run["root"], [item["version"] for item in run.get("toolchains", ())]) for run in call.args[1]["runs"]]
             for call in stub.observe.call_args_list] == [[("a", ["3.12"])], [("b", ["3.13"]), ("c", ["3.13"])]]
 

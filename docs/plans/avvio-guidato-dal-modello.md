@@ -1,21 +1,17 @@
-# Piano: ambiente e avvio dei moduli pianificati dal modello, corretti dal rapporto di Kiri
+# Pianificazione e correzione degli avvii in Kiri
 
-**Stato al 20 dicembre 2026** · Il proprietario ha approvato F0, M e F1. Il resto è approvato alle tre invarianti
-qui sotto, ora scritte anche nell'ADR.
-L'[ADR](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
-motiva la scelta ed è accettato (17 dicembre 2026, decisione del proprietario). I percorsi sono relativi a
-`daodan/core/`.
+**Piano del 20 dicembre 2026.** Il proprietario ha approvato F0, M e F1 e ha vincolato il resto
+alle tre condizioni sotto. Le stime e le caselle descrivono quella revisione.
+Per la procedura in uso consulta il [passo 7](../architecture/steps/07-run-and-observe.md)
+e la [decisione sulla pianificazione](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md).
+I percorsi sono relativi a `daodan/core/`.
 
-**La direzione.** Il codice statico raccoglie le evidenze senza scartare. Il modello costruisce il piano di ambiente e
-avvio di ogni modulo. La persona approva il testo esatto. Kiri esegue e riporta gli errori, voce per voce. Il modello
-corregge il piano, entro un bilancio.
+Il modello propone un piano a partire dalle dichiarazioni del progetto. La persona approva il testo
+esatto. Daodan sceglie le versioni degli strumenti. Kiri esegue il piano e riporta gli errori per voce.
 
-**Perché oggi non succede.** Il compito `commands` esiste già e riceve parte del pre-map. È spento per default.
-`merged` ignora lo stato che il modello risponde, salvo saltare un'installazione confermata: una correzione arriva
-all'App solo come un'altra proposta accanto all'originale, e la differenza fra convalidare, correggere e aggiungere non
-ha lettori (`delegated_tasks/commands.py:640-678`, `752-807`). Il compito gira una volta, prima di eseguire qualsiasi
-cosa, e nessun esito di Kiri torna mai a lui (`pipeline/__init__.py:285-301`). Il lavoro vero lo fanno regole scritte
-a mano sulla forma dei workflow.
+Nelle [tre ripetizioni del 23 dicembre](../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)
+Janura non ha guadagnato né perso obiettivi verificati. In dieci visite su quindici è rimasto
+il piano di base. Per estendere il confronto servono risposte complete e confrontabili.
 
 **Tre invarianti (il proprietario, 13 dicembre).** Valgono per ogni fase dopo F1.
 
@@ -23,43 +19,14 @@ a mano sulla forma dei workflow.
 2. Il modello non può ridefinire che cosa significa aver avuto successo.
 3. Ogni revisione si confronta con la precedente e con il piano di base.
 
-## 1. La revisione è ancora valida su develop
+## 1. Revisione iniziale
 
-La revisione indipendente del 13 dicembre è stata fatta su `988a39e5`. Il rapporto e le 146 riproduzioni stanno nei
-file del progetto Daodan (`daodan-review/`), fuori dal repository; la fase F0 porta nel repository, invertite, le
-riproduzioni dei rilievi che corregge. Gli id (C01.1, C02.1…) sono quelli del rapporto.
-
-Verifica a `ca66dcc4` (105 commit dopo), in due modi indipendenti.
-
-1. **Le 146 riproduzioni rieseguite su Modal** contro develop: 145 passano, cioè il difetto c'è ancora. Una
-   (`test_R3_B_6`) fallisce solo perché l'elenco `RETRIED` ora ha due voci in più (`passive_scan_not_started` e
-   `passive_scan_not_finished`, dal lavoro su ZAP); le asserzioni sul difetto, prima di quella, passano ancora.
-2. **Lettura del codice**: sei revisori, uno per gruppo di rilievi, ciascuno seguito da un verificatore che ha provato a
-   confutarlo. Nessun verdetto confutato.
-
-**Esito: i sei P1 e le sette correzioni minime sono tutti ancora validi.** Il codice coinvolto è identico, spostato di
-poche righe. Le correzioni della sezione 9 del rapporto valgono come scritte, con i numeri di riga nuovi.
-
-| Rilievo | Gravità | Stato | Dove sta ora |
-|---|---|---|---|
-| C01.1 Il filtro di piattaforma scarta servizi, test, Compose e build dei job non provati Ubuntu | P1 | Valido | `premap/renovate.py:297-299`, usi a 308, 342, 347, 482, 488, 505, 509; GitLab 850, 948 |
-| C02.1 Un nome APT non installabile chiude la preparazione di tutti i passi | P1 | Valido | `container.py:2373` (`exit 71`), `exit_code=71` forzato a 2455-2457, ritorno anticipato a 2460-2463 |
-| C03.1 La fusione del pre-map stacca i passi CI dalla loro suite | P1 | Valido | `premap/__init__.py:766` (accanto a `npm_lock.attach`); ripiego `"."` in `dynamic/__init__.py:965, 998` |
-| C03.2 Il primo comando di uno strumento di build diventa la suite | P1 | Valido | `premap/renovate.py:461-472`, nessuna guardia su `$` |
-| C09.1 Il cancello di test eredita i rifiuti dell'osservatore Python | P1 | Valido | `dynamic/python.py:160, 210-213`; `dynamic/module_runtime.py:129-131, 189` |
-| C09.2 Ciò che un passo CI lascia fuori da `/work` si perde in silenzio | P1 | Valido | `preparation/__init__.py:147-151`; `container.py:1739-1741`; nessun `GITHUB_ENV` in `daodan/` |
-| C03.4 La suite si riconosce solo col runner come prima parola | P2, correzione minima | Valido | `premap/renovate.py:446-449, 461-472`; `python_tests.runner` e `npm_tests._program` esistono ma `renovate` non li usa |
-| C06.1 La scelta salvata nomina posizioni, non contenuti | P2, correzione minima | Valido | `dynamic/__init__.py:320-328`; `preparation/system_packages.py:136` |
-| C10.2 Uscita 0 con zero test vale «superati» | P2, correzione minima | Valido | `dynamic/python.py:437-449`; `dynamic/module_runtime.py:245-257` (solo il codice d'uscita) |
-
-Tre dei sei P1 stanno nelle regole di legame del lettore CI (C01.1, C03.1, C03.2). Gli altri tre stanno nell'esecuzione
-di Kiri e nel cancello di test, e vanno corretti in ogni caso. Anche la metà LLM è com'era (C05.1, C05.2, C05.3, C05.9)
-e le prove della funzione non misurano ancora l'esito (C07.1, C07.4).
-
-**Che cosa è cambiato intorno.** Il passo dinamico ora non esegue nulla per default
-([ADR sulle scelte di esecuzione](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md)): la
-«corsa predefinita» della revisione oggi è il Sì dell'App (`dynamic.all_commands`) o `preselected` da MCP e riga di
-comando. I difetti restano gli stessi. C02.1 e C05.9 ora colpiscono anche il Sì dell'App, non solo MCP.
+La revisione indipendente del 13 dicembre su `988a39e5` ha prodotto 146 riproduzioni.
+A `ca66dcc4` ne sono riuscite 145. In `test_R3_B_6` era cambiato l’elenco `RETRIED`.
+Sei revisori e altrettanti verificatori hanno confermato i sei P1 e le sette correzioni minime.
+La [tabella originale](https://github.com/acaprino/daodan/blob/bd836ebc9b9d836d649ec955ede5a2f369e98580/docs/plans/avvio-guidato-dal-modello.md#1-la-revisione-è-ancora-valida-su-develop)
+riporta le posizioni nel codice di allora. I codici C01.1, C02.1 e successivi rimandano al rapporto
+`daodan-review/` conservato fuori dal repository. La fase F0 conserva i test di regressione.
 
 ## 2. Che cosa resta del piano di correzione
 
@@ -71,8 +38,9 @@ comando. I difetti restano gli stessi. C02.1 e C05.9 ora colpiscono anche il Sì
 
 ## 3. Fasi
 
-Le stime valgono per chi conosce il codice: codice e test, non l'attesa di CI e Modal. Nulla si compila su questa
-macchina; le prove con Kiri o con un modello reale girano su Modal con il gateway di test (`janura-bench`).
+Le stime valgono per chi conosce il codice: codice e test, non l'attesa di CI e delle corse. Nulla si compila su questa
+macchina; le prove con Kiri o con un modello reale seguono [Real proofs](../development.md#real-proofs), con il gateway di
+test (`janura-bench`). Il pilota e il corpus aspettano la loro [conversione](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 | Fase | Dipende da | Stima | Risultato verificabile |
 |---|---|---|---|
@@ -80,14 +48,14 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 | M · Regola di decisione | Nessuna | Mezza giornata | Commit con le soglie e la clausola di rimozione, prima di ogni corsa |
 | F1 · Evidenze per modulo | F0 | 2-3 giorni | Un test elenca i campi dei record dei passi 3-6 e trova per ciascuno una voce o una lacuna |
 | F2 · Il modello pianifica | F1, M | 3-4 giorni | Un piano per modulo, con citazioni controllate, su una fixture di `benchmarks/module-runtime` |
-| F2.2 · Correzione nel benchmark | F2 | 1 giorno | Il ciclo ha i suoi test sul motore finto; la corsa su Modal dà i tre bracci |
+| F2.2 · Correzione nel benchmark | F2 | 1 giorno | Il ciclo ha i suoi test sul motore finto; la corsa dà i tre bracci |
 | F2.1 · Schede tecnologiche | F2.2, P | Da stimare dopo P | Un quarto braccio con la sua regola di decisione scritta prima |
-| P · Prova pilota | F2.2 | 1 giorno più Modal | Base, modello e modello corretto su cinque repository, prima di investire in F3 e F4 |
+| P · Prova pilota | F2.2 | 1 giorno più la corsa | Base, modello e modello corretto su cinque repository, prima di investire in F3 e F4 |
 | F3 · La persona approva piano, obiettivi e perimetro | P | 3-4 giorni | Un test del viewer: ogni voce mostra testo, evidenza e host; l'approvazione copre piano, obiettivi e perimetro |
-| F4 · Correzione | F0, F3 | 3-4 giorni | Un piano sbagliato a mano viene corretto su Modal; un test del viewer copre la conferma dopo tre giri |
-| F5 · Misura e decisione | F4 | 2 giorni più Modal | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande, tre ripetizioni |
+| F4 · Correzione | F0, F3 | 3-4 giorni | Un piano sbagliato a mano viene corretto in una prova vera; un test del viewer copre la conferma dopo tre giri |
+| F5 · Misura e decisione | F4 | 2 giorni più la corsa | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande, tre ripetizioni |
 
-Totale: 18-24 giorni di sviluppo, attese di CI e Modal escluse. Persistenza, invalidazione del riuso, autorizzazioni e
+Totale: 18-24 giorni di sviluppo, attese di CI e delle corse escluse. Persistenza, invalidazione del riuso, autorizzazioni e
 ripresa di un'analisi interrotta pesano su F0, F3 e F4.
 
 ### F0 · Prerequisiti e rapporto per voce
@@ -195,7 +163,7 @@ l'approvazione di obiettivi e perimetro e il rinnovo dei blocchi restano F3 e F4
       metodo, non il codice: quelle skill danno al modello una shell, e qui solo Kiri esegue.
 - [x] Il blocco (`benchmarks/module-runtime/correction.py`): al più tre giri, si riesegue solo ciò che è fallito, e
       finisce prima quando un modulo fallisce due volte allo stesso modo o il modello risponde gli stessi piani.
-- [ ] La corsa su Modal dei cinque progetti della prova pilota, con `planner=true` e `correct=3`.
+- [ ] La corsa dei cinque progetti della prova pilota, con `planner=true` e `correct=3`.
 
 Limiti, da decidere dopo la misura: una correzione non legge altri file (una chiamata sola, dentro B); le suite dei
 moduli senza avvio e i test degli stage di un Dockerfile non si correggono; ogni giro risponde di nuovo agli host.
@@ -326,7 +294,7 @@ usa gli stessi obiettivi e le soglie già fissate in M.
 
 ### F5 · Misura e decisione
 
-- [ ] La corsa del corpus su Modal: piano di base, modello senza correzione, modello con correzione; modello piccolo e
+- [ ] La corsa del corpus: piano di base, modello senza correzione, modello con correzione; modello piccolo e
       grande con `janura-bench`; tre ripetizioni; obiettivi fissati prima. Le richieste di rete si approvano una volta
       per analisi.
 - [ ] Se la regola passa: con un motore configurato l'App offre per default il piano del modello; le regole di legame

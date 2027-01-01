@@ -8,11 +8,8 @@ observers' tests and the app's exploration (`explore.cjs`) run in Daodan's conta
 gives back one row per project: the counts of `observed-controls.json` (`presses`, `screens`), the gaps of
 `run_and_observe` and the network questions asked; this side adds the expected causes and the decision (`decide`).
 
-    modal run benchmarks/ui-flows-auth/modal_measure.py
-    modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,healthchecks --parallel 2
-    modal run benchmarks/ui-flows-auth/modal_measure.py --layout   # the trial of `layout.md`: its projects, twice
-
-Each run costs a VM per project (4 CPU, 16 GiB, at most two hours). Standard library plus modal.
+The historical worker used one VM per project (4 CPU, 16 GiB, at most two hours).
+See README.md and layout.md for the saved comparisons.
 """
 from __future__ import annotations
 

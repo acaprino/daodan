@@ -299,6 +299,15 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             relation(edge["kind"], by_id[edge["source"]], by_id[edge["target"]], edge.get("status", "confirmed"),
                      counts={edge["kind"]: edge.get("evidence_total", len(edge.get("evidence", [])))},
                      evidence=[{"path": site.get("path"), "line": site.get("line")} for site in edge.get("evidence", [])[:20]])
+    # A module runs on the Compose service the model says starts it. The proof is the service's: Compose names no module.
+    from daodan.core.delegated_tasks import compose_services
+    started = compose_services.recorded(manifest)
+    if started.get("state") == "missing" and compose_services.path(manifest).exists():
+        gaps.append({"refs": [], "reason": f"{compose_services.FILE}: unreadable or incompatible version"})
+    for one in (started.get("output") or {}).get("services") or ():
+        if isinstance(one, dict) and one.get("id") in by_id and one.get("module") in by_id:
+            relation("on", by_id[one["module"]], by_id[one["id"]], "inferred", generators=["model"],
+                     evidence=list(entities[by_id[one["id"]]]["evidence"]))
 
     for unit in stack.get("modules", stack["units"]):
         if unit["id"] in by_id:
@@ -388,60 +397,6 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             relation("uses", by_id[unit["id"]], f"technology:{ident}", counts={"uses": 1},
                      evidence=[{"path": site["path"], "line": site.get("line")}])
 
-    # Consolidate verified Step 4 `stack_review` proposals (`origin: "model"`, `status: "inferred"`):
-    # - `support` and `challenge` record per-module technology scope/review metadata;
-    # - `suggest` on a cataloged framework, tool or service adds an inferred node and `uses` edge with cited sites.
-    from daodan.core.delegated_tasks import stack_review as stack_review_task
-    stack_rev = stack_review_task.recorded(manifest)
-    if stack_rev and stack_rev.get("state") == "ran":
-        review_by = {
-            "origin": "model",
-            "producer": stack_review_task.NAME,
-            **({"version": str(stack_rev["version"])} if type(stack_rev.get("version")) in (int, str) else {}),
-            **({"model": stack_rev["model"]} if isinstance(stack_rev.get("model"), str) and stack_rev["model"] else {}),
-        }
-        reg_by_id = {entry["id"]: entry for entry in service_registry.load()["entries"]}
-        has_tech_group = bool(built)
-        for prop in (stack_rev.get("output") or {}).get("proposals") or ():
-            if not isinstance(prop, dict):
-                continue
-            mod_id, cand, decision = prop.get("module"), prop.get("candidate"), prop.get("decision")
-            if mod_id not in by_id or not isinstance(cand, str):
-                continue
-            mod_ent = entities[by_id[mod_id]]
-            cited_ev = [{"path": s["path"], "line": s.get("line")}
-                        for s in prop.get("cited") or () if isinstance(s, dict) and s.get("path")][:20]
-            if decision in ("support", "challenge"):
-                revs = mod_ent.setdefault("technology_reviews", {})
-                revs[cand] = {"decision": decision, "scope": prop.get("scope") or "unknown", "provenance": "model"}
-                fp = mod_ent.setdefault("field_provenance", {})
-                fp.setdefault("technology_reviews", dict(review_by))
-            elif decision == "suggest" and not prop.get("component") and cand in reg_by_id:
-                reg_item = reg_by_id[cand]
-                cat = reg_item.get("category")
-                if cat == "service":
-                    sref = f"external:{cand}"
-                    if sref not in entities:
-                        entity(sref, "external", reg_item["name"], location="external", node_type=reg_item.get("type"),
-                               site=reg_item.get("site"), mark=cand if cand in marked else None,
-                               provenance="model", version_producer=review_by, status="inferred",
-                               generators=["model"], evidence=cited_ev)
-                    relation("uses", by_id[mod_id], sref, "inferred", generators=["model"],
-                             counts={"uses": max(1, len(cited_ev))}, evidence=cited_ev)
-                elif cat in TECHNOLOGY_CATEGORIES:
-                    tref = f"technology:{cand}"
-                    if tref not in entities:
-                        entity(tref, "technology", reg_item["name"], location="external", node_type=reg_item.get("type"),
-                               provenance="model", status="inferred", version_producer=review_by,
-                               generators=["model"], mark=cand if cand in marked else None, evidence=cited_ev)
-                        memberships.append({"member": tref, "group": TECHNOLOGIES, "view": "logical"})
-                        if not has_tech_group:
-                            entity(TECHNOLOGIES, "group", "Tecnologie", location="internal",
-                                   description="Framework, librerie e strumenti dello stack")
-                            has_tech_group = True
-                    relation("uses", by_id[mod_id], tref, "inferred", generators=["model"],
-                             counts={"uses": max(1, len(cited_ev))}, evidence=cited_ev)
-
     # Memberships: a file belongs to every logical module that holds it; build and virtual units are physical groups.
     for module in graph.get("modules", []):
         ref = by_id[module["id"]]
@@ -519,7 +474,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
-    from daodan.core.delegated_tasks import runnable as runnable_task, stack_review as stack_review_task
+    from daodan.core.delegated_tasks import compose_services, runnable as runnable_task
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -534,8 +489,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
             manifest.with_name("system-map.json"), manifest.with_name("flow-cards.json"),
-            runnable_task.path(manifest), stack_review_task.path(manifest),
-            card_store.default_cards_path(manifest)]
+            runnable_task.path(manifest), compose_services.path(manifest), card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:
@@ -743,9 +697,11 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             variants: list[dict] = []
         else:
             flow = flows.trace(links, entry["symbol"], "from", index=trace_adj)
-            flow_profiles = sorted({edge["profile"] for edge in flow["edges"] if edge.get("profile")})
+            flow_profiles = {edge["profile"] for edge in flow["edges"] if edge.get("profile")}
+            flow_profiles.update(row["source"]["profile"] for row in flow.get("addresses", ())
+                                 if row.get("source", {}).get("profile"))
             variants = []
-            for prof in flow_profiles:
+            for prof in sorted(flow_profiles):
                 padj = profile_adj.get(prof)
                 if padj is None:
                     padj = profile_adj[prof] = flows.trace_index(links, profile=prof)
@@ -780,6 +736,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         else:
             steps = [step_row(edge) for edge in flow["edges"]]
             flow_nodes = sorted({ref(node) for node in flow["nodes"]})
+        visible = set(flow_nodes)
+        addresses = [row for row in flow.get("addresses", ()) if "symbol:" + row["function"] in visible]
         divs = profile_flows.divergences(steps) if variants else []
         # A rule classifies the entry. Each step retains its own independent evidence and generators.
         source = entry.get("source")
@@ -808,6 +766,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     **card_meta,
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
+                    **({"addresses": addresses} if addresses else {}),
                     **({"variants": variants} if variants else {}),
                     **({"divergences": divs} if divs else {}),
                     "gaps": flow_evidence.trace_gaps(flow)})
@@ -884,11 +843,16 @@ def _collect_screens(
     framework_pages: list[dict],
     observed_apps: list[dict],
     page_keys: dict[str, str],
+    taken: frozenset[str] = frozenset(),
 ) -> dict[str, dict]:
     """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes).
     A pressed control whose press navigated to another page of the app is a move of its screen to that page's (`moves`:
-    the target's key and the control); a page reached only that way (the exploration's cap) is a screen all the same."""
+    the target's key and the control); a page reached only that way (the exploration's cap) is a screen all the same.
+    The files under the folders `taken` are another application's: they give no screen here."""
     screens: dict[str, dict] = {}
+
+    def owned(path: str) -> bool:
+        return _under_root(path, root) and not any(_under_root(path, one) for one in taken)
 
     def bucket(key: str, name: str, status: str) -> dict:
         screen = screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(),
@@ -904,7 +868,7 @@ def _collect_screens(
 
     for row in framework_pages:
         site = _site(str(row.get("site") or ""))
-        if not row.get("page") or not site["path"] or not _under_root(site["path"], root):
+        if not row.get("page") or not site["path"] or not owned(site["path"]):
             continue
         page_path = str(row.get("path") or site["path"])
         scr = bucket(f"route:{page_path}", page_path, "confirmed")
@@ -950,7 +914,7 @@ def _collect_screens(
             or entry_ent.get("node_type") == "schermata"
             or any(step.get("type") == "attiva" for step in flow.get("steps") or ())
         )
-        if not is_ui or not rel_path or not _under_root(rel_path, root):
+        if not is_ui or not rel_path or not owned(rel_path):
             continue
         scr = bucket(f"file:{rel_path}", PurePosixPath(rel_path).stem or rel_path, "confirmed")
         add_evidence(scr, site if site["path"] else {"path": rel_path, "line": None})
@@ -959,7 +923,7 @@ def _collect_screens(
             scr["handlers"].add(entry_ref)
 
     for ent in list(entities.values()):
-        if ent.get("type") == "symbol" and ent.get("node_type") == "schermata" and ent.get("path") and _under_root(ent["path"], root):
+        if ent.get("type") == "symbol" and ent.get("node_type") == "schermata" and ent.get("path") and owned(ent["path"]):
             scr = bucket(f"file:{ent['path']}", ent.get("name") or PurePosixPath(ent["path"]).stem, "confirmed")
             add_evidence(scr, {"path": ent["path"], "line": (ent.get("lines") or [None])[0]})
             scr["handlers"].add(ent["ref"])
@@ -980,10 +944,10 @@ def _ui_nodes(
     gaps: list | None = None,
 ) -> None:
     """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`; the
-    observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Without a `ui.json` that ran,
-    each folder the browser explored on that snapshot is an application all the same, with no device (the exploration
-    does not record its surface). A press that navigated is an `attiva` relation, `observed`, from its screen to the
-    page's, one per control name and event (`docs/concepts/map-model.md`, «The `attiva` edge»). What exists only
+    observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Each folder the browser
+    explored on that snapshot and no target of a `ui.json` that ran names is an application all the same, with no device
+    (the exploration does not record its surface). A press that navigated is an `attiva` relation, `observed`, from
+    its screen to the page's, one per control name and event (`docs/concepts/map-model.md`, «The `attiva` edge»). What exists only
     because a target names it (its device, the module it uses, a screen with no page behind it) is `inferred` and says
     who gave the target (`generators`): the UI model, or the run that explored the folder."""
     from daodan.core import entry_points, observed_entries, ui_context
@@ -998,15 +962,15 @@ def _ui_nodes(
         targets = [t for t in ui_record.get("targets") or ()
                    if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")]
     else:
-        targets = [{"root": one.get("root")} for one in observed_apps]
-    who = ["model"] if ui_record.get("state") == "ran" else ["run"]
+        targets = []
+    named = frozenset(posixpath.normpath(str(t.get("root") or ".")) for t in targets)
+    targets += [{"root": one.get("root")} for one in observed_apps
+                if posixpath.normpath(str(one.get("root") or ".")) not in named]
     observed = {"producer": "observed_entries"}
-    source = observed
-    if ui_record.get("state") == "ran":
-        source = {"producer": ui_context.PROPOSED_BY}
-        model = ui_record.get("model")
-        if isinstance(model, str) and model:
-            source["model"] = model
+    proposed = {"producer": ui_context.PROPOSED_BY}
+    model = ui_record.get("model")
+    if isinstance(model, str) and model:
+        proposed["model"] = model
     if not targets:
         return
     try:
@@ -1018,6 +982,8 @@ def _ui_nodes(
         str(t.get(field) or "") for field in ("surface", "kind", "technology", "name"))))
     for target in ordered:
         root = posixpath.normpath(str(target.get("root") or "."))
+        by_model = bool(target.get("surface"))
+        who, source = (["model"], proposed) if by_model else (["run"], observed)
         surface, ui_kind, tech = (str(target[field]) if target.get(field) else None
                                   for field in ("surface", "kind", "technology"))
         mod_ref = _module_for_root(graph, by_id, root)
@@ -1043,7 +1009,8 @@ def _ui_nodes(
         if mod_ref:
             relation("uses", app_ref, mod_ref, "inferred", generators=who)
 
-        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps, page_keys)
+        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps, page_keys,
+                                   frozenset() if by_model else named)
         # Only the fallback screen comes from the target. Real screens have their own route or browser evidence.
         fallback = not screens
         if fallback:

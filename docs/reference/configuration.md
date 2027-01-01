@@ -74,13 +74,13 @@ The reasoning effort and the harness's executable, root and target have no varia
 
 ### Delegated tasks
 
-A delegated task is a question Daodan asks a model: `commands` at the start of `run_and_observe`, and `runnable` only
-on request (`daodan delegate runnable`)
+A delegated task is a question Daodan asks a model: `runnable` and `compose_services` in `find_modules`, `commands` at
+the start of `run_and_observe`, `hosts` and `stack_review` only on request (`daodan delegate`)
 (`TASKS` in `daodan/core/delegated_tasks/__init__.py`). See [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 | Variable | Meaning | Values and default |
 | --- | --- | --- |
-| `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE`, `DAODAN_TASK_HOSTS`, `DAODAN_TASK_STACK_REVIEW` | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
+| `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE`, `DAODAN_TASK_COMPOSE_SERVICES`, `DAODAN_TASK_HOSTS`, `DAODAN_TASK_STACK_REVIEW` (the last two only for `daodan delegate`) | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
 | `DAODAN_TASK` | The engine of every task that has no setting of its own | The same JSON object |
 
 Read by `delegated_tasks.raw_setting` in this order: `DAODAN_TASK_<NAME>`, `DAODAN_TASK`. With none, the task's
@@ -158,6 +158,8 @@ These are not configuration: Daodan sets them when it starts a process and reads
 | `DAODAN_TESTS` | `daodan/core/dynamic/jvm.py` | `daodan/core/dynamic/jvm_record/tests.gradle` | The file that receives the Gradle test tasks to run |
 | `DAODAN_RAISE`, `DAODAN_TOOL`, `DAODAN_MODULES` | `daodan/core/indexers/jvm.py` | the JVM index scripts (`indexers/jvm.py`, `java.py`, `kotlin.py`), `daodan/core/dynamic/jvm.py` | Whether language levels may be raised, the build tool, and the modules with their source folders |
 | `DAODAN_JDK`, `DAODAN_JAVA`, `DAODAN_JAVA_EXACT`, `DAODAN_ROOT`, `DAODAN_OUT` | `daodan/core/preparation/jvm.py` | the JVM phase script of the same module, `indexers/clang.py` (`DAODAN_ROOT`) | The JDK, the folder of the build, and where a phase writes |
+| `DAODAN_RUN` | `daodan/core/preparation/jvm.py`, `daodan/core/dynamic/jvm.py` | the JVM phase script of the former (`step`) | The number of the module or of the run the script builds. Unset, it is `0` |
+| `DAODAN_PROGRESS` | `daodan/core/tool_progress.py`, in a container and only while a tool that is watched runs | `daodan/core/dynamic/python_progress.py`, `javascript_progress.cjs`, the Gradle init script of `daodan/core/preparation/jvm.py`, the classes of `daodan/core/preparation/jvm_progress/`, the logger of `daodan/core/preparation/dotnet_progress/` | The file where a reader beside the tool writes [how far it is](../architecture/analysis-playbook.md#report-the-progress-of-a-tool). Unset, the reader does nothing |
 | `DAODAN_WORK` | nothing in the product: only the readers exist | the JVM and C# phase scripts (`preparation/jvm.py`, `indexers/csharp.py`) | Where a phase finds the checkout. Unset, it is `/work` |
 | `DAODAN_RESTORE_FAILURE` | `daodan/core/preparation/base.py`, `daodan/core/preparation/node.py` | the restore command lines | The marker file a failed restore touches |
 | `DAODAN_COPY` | nothing in the product: only the reader exists | `daodan/core/premap/dockerfile_stages.go` | The folder of the checkout's copy that the Dockerfile reader reads. Unset, it is `/work` |
@@ -256,13 +258,12 @@ None of these is read by the product. Each is read under `tests/` or `.github/`.
 
 | Variable | Read by | Meaning |
 | --- | --- | --- |
-| `MODAL_TASK_ID` | many tests under `tests/` | Set by Modal inside its containers: a test that needs the real tools runs only there |
-| `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | the `modal` client | The Modal account's token, in the environment of the cloud session or the computer that starts a run; no workflow starts one |
-| `DAODAN_CONTAINER_SMOKE`, `DAODAN_PREMAP_SMOKE`, `DAODAN_BUILD_TOOLS_SMOKE`, `DAODAN_MODULE_RUNTIME_SMOKE`, `DAODAN_INDEXER_SMOKE`, `DAODAN_JVM_SMOKE`, `DAODAN_CLANG_SMOKE`, `DAODAN_ZIG_SMOKE` | tests under `tests/` | `1` runs the tests that start a real container engine or a real indexer |
+| `MODAL_TASK_ID` | many tests under `tests/` | Set by Modal, which is no longer used, inside its containers: the tests that wait for it are skipped until their [conversion](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal) |
+| `DAODAN_CONTAINER_SMOKE`, `DAODAN_PREMAP_SMOKE`, `DAODAN_BUILD_TOOLS_SMOKE`, `DAODAN_MODULE_RUNTIME_SMOKE`, `DAODAN_INDEXER_SMOKE`, `DAODAN_JVM_SMOKE`, `DAODAN_CLANG_SMOKE`, `DAODAN_ZIG_SMOKE` | tests under `tests/` | `1` runs the tests that start a real container engine or a real indexer. In a [real proof](../development.md#real-proofs) every one is set |
 | `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `JANURA_LLM_API_KEY` and a real `mukade`, runs the tests that call a model |
 | `DAODAN_LIVE_LLAMA_TEST` | `tests/test_ui_pipeline_and_runner.py` | `1` runs the download of the pinned `llama-server` |
 | `DAODAN_WHEEL` | `tests/test_daodan_package.py`, set in `.github/release.json` | The wheel the package test installs |
-| `DAODAN_STACK_ANALYSER` | `tests/test_codebase_map_host_programs.py` | A real stack-analyser release to test against |
+| `DAODAN_STACK_ANALYSER` | `tests/conftest.py`, `tests/test_codebase_map_host_programs.py`, `tests/test_codebase_map_dynamic_app.py` | The real stack-analyser release to test against: the path that `python -B -c "from daodan.core.stack_analyser import cli; print(cli())"` installs and prints |
 | `DAODAN_ASM_JAR` | `tests/test_codebase_map_dynamic_jvm.py` | The ASM jar of the JVM recorder's test |
 | `DAODAN_TEST_BABEL` | `tests/test_codebase_map_dynamic_javascript.py` | The folder of a `@babel/core` for the recorder's test |
 | `DAODAN_FOLDER`, `DAODAN_SCRIPTS` | `tests/fixtures/benchmarks/project-model/` | A local folder to add as a case, and the scripts a benchmark round uploads |

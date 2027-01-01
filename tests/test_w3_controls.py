@@ -11,7 +11,7 @@ from daodan.core.dynamic import app
 from test_codebase_map_dynamic_app import ELECTRON, TAURI, start
 from test_codebase_map_dynamic_javascript import write
 
-pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>Control fixture</title>
 <button onclick="document.getElementById('result').hidden=false;

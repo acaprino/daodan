@@ -24,8 +24,8 @@ from daodan.core.premap import command_nodes, compose, dockerfile  # noqa: E402
 FIXTURES = ROOT / "tests/fixtures/premap/dockerfile"
 
 
-def context(*files):
-    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=lambda rel: ""), stated={})
+def context(*files, root=FIXTURES):
+    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=lambda rel: ""), stated={}, root=root)
 
 
 def command(rel, args="{}"):
@@ -231,18 +231,26 @@ def test_a_build_argument_without_a_value_stays_unset_and_a_given_one_is_expande
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": None}] and arg["line"] == 26
 
 
-def test_a_dockerfile_no_one_builds_is_no_start_where_its_folder_lacks_a_source_it_copies():
+def test_a_dockerfile_no_one_builds_is_no_start_where_its_folder_lacks_a_source_it_copies(tmp_path):
     """robot-shop's dispatch copies `*.go`: with them in its folder it is a start; without them `docker build` of
-    the folder would stop at the COPY, so it is a gap naming the line and the source, and the fact stays."""
+    the folder would stop at the COPY, so it is a gap naming the line and the source, and the fact stays. A source the
+    inventory does not record, a picture, is found on disk."""
     answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
     run = [{"returncode": 0, "stdout": answer, "stderr": ""}]
     held = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")], run)
     assert [start["declared_in"] for start in held["facts"]["starts"]] == ["dispatch/Dockerfile"]
-    lacking = dockerfile.read(context("dispatch/Dockerfile", "main.go"), [command("dispatch/Dockerfile")], run)
+    lacking = dockerfile.read(context("dispatch/Dockerfile", "main.go", root=tmp_path), [command("dispatch/Dockerfile")], run)
     assert "starts" not in lacking["facts"] and lacking["facts"]["docker_builds"][0]["context"] == "dispatch"
     [gap] = lacking["gaps"]
     assert gap["kind"] == "image_build_unstated" and gap["path"] == "dispatch/Dockerfile"
     assert "line 5 copies *.go, which dispatch does not hold" in gap["detail"]
+    picture = json.dumps({"stages": [{"name": "", "base": "nginx:1.29", "base_stage": None, "line": 1, "commands": [
+        {"kind": "COPY", "line": 2, "sources": ["logo.png"], "dest": "/usr/share/nginx/html/"}]}]})
+    (tmp_path / "web").mkdir()
+    (tmp_path / "web/logo.png").write_bytes(b"\x89PNG")
+    shown = dockerfile.read(context("web/Dockerfile", root=tmp_path), [command("web/Dockerfile")],
+                            [{"returncode": 0, "stdout": picture, "stderr": ""}])
+    assert [start["declared_in"] for start in shown["facts"]["starts"]] == ["web/Dockerfile"] and not shown.get("gaps")
 
 
 def test_a_dockerignore_that_leaves_out_most_of_a_large_checkout_is_read_in_a_moment():
@@ -457,12 +465,12 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
 
 
 def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buildx_to_read():
-    """Renovate's reading of a workflow states each `docker` command a step runs (Compose's aside), past the variables
+    """Mercury's reading of a workflow states each `docker` command a step runs (Compose's aside), past the variables
     it sets and `sudo` (`compose.programs`), and a `docker/build-push-action` step as the `docker buildx build` its
     inputs give; one with a word the shell or the CI computes has `computed`, and so does one in a folder the CI
     computes, with that `folder`. `command -v docker` looks Docker up and runs nothing. Which builds, and what, is
     Buildx's to say."""
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci
     doc = {"jobs": {
         "test": {"steps": [
             {"uses": "actions/checkout@v4"},
@@ -475,7 +483,7 @@ def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buil
             {"run": "docker build --target test .", "working-directory": "${{ matrix.dir }}"},
         ]}}}
     step = ".github/workflows/t.yml#jobs.test.steps."
-    assert renovate._ci_builds(".github/workflows/t.yml", doc) == [
+    assert mercury_ci._ci_builds(".github/workflows/t.yml", doc) == [
         {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "runtime", "."]},
         {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "test", "."]},
         {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "lint", "."]},

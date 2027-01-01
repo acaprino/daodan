@@ -25,9 +25,9 @@ a module runs is the model's word alone. `check` only keeps the answer in shape:
 module of the project and a second one for the same module dropped, contradictions against `module_taxonomy` flagged as
 `box_module_inconsistent` without overwriting the model's words, and modules left without an answer told. Where there
 is no judgement the module stays in the step after this one (`units`): every module where the record did not run,
-and each module the model did not answer. `registry` is the modules with all
-that is known of each: the row and the model's words, joined by id as they are read; the file kept is the task's
-record (`FILE`, `ensure`), fresh while the rows are (`state`).
+each module the model did not answer, and each one whose `runnable: false` has no complete classification that agrees
+with it. `registry` is the modules with all that is known of each: the row and the model's words, joined by id as they
+are read; the file kept is the task's record (`FILE`, `ensure`), fresh while the rows are (`state`).
 """
 from __future__ import annotations
 
@@ -236,7 +236,8 @@ def check(given: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
             continue
         seen.add(one["unit"])
         kept.append({"id": ids[one["unit"]], **one})
-        if one.get("category") is not None or one.get("kind") is not None or one.get("surfaces"):
+        if one.get("category") is not None or one.get("kind") is not None or one.get("surfaces") \
+                or one["runnable"] is False:
             issues = validate_module_classification(one)
             if issues:
                 gaps.append(delegated_tasks.gap(
@@ -268,11 +269,15 @@ def _said(record: dict | None) -> dict:
 
 
 def units(given: dict, record: dict | None) -> list[str]:
-    """The units to keep when the selection is applied: every module but the ones the model said do not run. What is not
-    known stays in: a record that did not run, a module with no answer. The module at the project's root may be
-    out: the commands written in the folders above a module are for the step after this one to read."""
+    """The units to keep when the selection is applied: every module but the ones the model said do not run, with a
+    classification that agrees (`validate_module_classification`, whose issues `check` tells). What is not known stays
+    in: a record that did not run, a module with no answer, a `false` its own classification contradicts or leaves
+    open. The module at the project's root may be out: the commands written in the folders above a module are for the
+    step after this one to read."""
     said = _said(record)
-    return [row["unit"] for row in given.get("modules") or () if said.get(row["id"], {}).get("runnable") is not False]
+    return [row["unit"] for row in given.get("modules") or ()
+            if (verdict := said.get(row["id"], {})).get("runnable") is not False
+            or validate_module_classification(verdict)]
 
 
 def registry(given: dict, record: dict | None) -> list[dict]:

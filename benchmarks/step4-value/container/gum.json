@@ -1,0 +1,54 @@
+{
+ "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 59,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dependabot",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "nix"
+   ],
+   "tool": "go",
+   "unit": "charm.land/gum/v2"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "charm.land/gum/v2": [
+    [
+     "github-actions:charmbracelet/meta",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "charm.land/gum/v2": [
+    [
+     "github-actions:charmbracelet/meta",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "nix"
+ ]
+}

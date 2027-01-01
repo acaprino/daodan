@@ -24,10 +24,19 @@ POM and MSBuild XML share one Expat reader for element locations. A comment that
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `maven` source is enabled |
 | 4 `find_modules` | host (`jvm-files`), container (`maven`, phase `prepare`) | the effective POM of each top folder that holds a `pom.xml`: inheritance and interpolation resolved, profiles activated as their `activation` says | `units` of kind `maven-module` named `groupId:artifactId` (source folders, reactor dependencies, repositories' origins, `compile_excludes`), a `maven` `workspace`, `packages`, `starts` |
 | 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers); Maven's Kotlin is indexed after the build by the Kotlin Analysis API indexer scip-java ships, module by module | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-answers.jsonl` |
-| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `test` phase under the agent; a start by `spring-boot:run` or `exec:java` | observed call sites, test counts, running apps |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `test` phase under the agent; a start by `spring-boot:run`, `javafx:run` or `exec:java` | observed call sites, test counts, running apps |
 
-A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `exec-maven-plugin` with a
-`mainClass` in its configuration (`STARTS`; the first wins). The entry has no port and needs no build first.
+A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `javafx-maven-plugin` or
+`exec-maven-plugin` with a `mainClass` (`STARTS`; the first wins). The `mainClass` is the one a command line uses: the
+plugin's own configuration, or that of its execution `default-cli`. The entry has no port and needs no build first.
+
+## Programs with a window
+
+`javafx-maven-plugin` runs a JavaFX application, so its start is on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). The preparation installs the GTK, OpenGL, X11 and font libraries JavaFX needs.
+
+**Example.** The shop's `till` configures the plugin with `mainClass` `shop.till.Main`. Daodan runs
+`mvn -pl com.shop:till javafx:run` on a private screen and waits for its window.
 
 ## Fast scan
 
@@ -82,6 +91,7 @@ Step 7, starts (`argv` of the `starts` entry; `-f` only when the reactor is not 
 ```sh
 mvn -B -DskipTests install
 mvn [-f <reactor>] -pl <groupId:artifactId> spring-boot:run
+mvn [-f <reactor>] -pl <groupId:artifactId> javafx:run
 mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ```
 
@@ -89,10 +99,40 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 `mvn -B -DskipTests install` so `shop-common`'s JAR reaches `$HOME/.m2/repository`, and `mvn -f .. -pl com.shop:shop-web spring-boot:run`
 resolves it locally offline instead of querying Maven Central.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in steps 5 and 7.
+
+A [core extension](https://maven.apache.org/guides/mini/guide-using-extensions.html) in the `lib/ext` of the Maven that
+Daodan runs hears each module of the build end
+([`AbstractEventSpy`](https://maven.apache.org/examples/maven-3-lifecycle-extensions.html)). The unit is `modules`, and a
+module that failed or was skipped has ended too. A build of one module has no such count. There the extension adds
+[the listener of the JUnit Platform](../languages.md#progress-of-the-tools-without-a-card) to the class path of the tests
+([`additionalClasspathElements`](https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html)), and the unit is
+`tests`. The total is missing where Surefire runs the tests in more than one plan of the Platform, and the page says how
+many have ended so far. It does so for the tests that failed and are tried again (`rerunFailingTestsCount`) and, since
+[3.6.1](https://maven.apache.org/surefire/index.html), for each class of a project that has only JUnit 3 and 4.
+
+It says nothing of:
+
+- the tests of a build with more modules, whose count is of the modules;
+- the tests of a module that Surefire or Failsafe runs in more than one JVM (`forkCount`, `reuseForks`, `forkMode`), or
+  whose project sets `additionalClasspathElements` itself;
+- the tests that run without the Platform: TestNG, and JUnit 3 and 4 with no Vintage engine, on a Surefire before
+  [3.6.0](https://maven.apache.org/surefire/maven-surefire-plugin/whats-new-3-6-x.html);
+- the downloads: Maven gives the bytes of one file at a time and no total;
+- a Maven that a build or a test starts: the count under way is of the one that started it.
+
+**Example.** The shop's reactor has four modules. `web` needs `till`, and `till` does not compile: the page still goes to
+«4 di 4 moduli, 100%», because the failed module and the skipped one have ended. `billing` is one module with 60 tests:
+the page says «Sta lavorando» while Maven compiles, then «14 di 60 test, 23%». Were they in JUnit 4, with today's
+Surefire, it would say «14 test finora».
+
 ## Code
 
 - `daodan/core/premap/maven.py`, `daodan/core/premap/jvm_files.py`
-- `daodan/core/preparation/jvm.py`, `daodan/core/container_runner.py` (`TOOLS["maven"]`)
+- `daodan/core/preparation/jvm.py` (`MAVEN_READER`, the progress, with the classes of `preparation/jvm_progress/`),
+  `daodan/core/container_runner.py` (`TOOLS["maven"]`)
 - `daodan/core/indexers/jvm.py` (`MAVEN_KOTLIN`, `SCIP_INDEX`), `java.py`, `kotlin.py`
 - `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/runner.py`
 
@@ -119,4 +159,5 @@ resolves it locally offline instead of querying Maven Central.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`
+- `tests/test_tool_progress.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

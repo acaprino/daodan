@@ -39,8 +39,8 @@ A server that asks for a subcommand gets the one its systemd service runs it wit
   [any launch file](2026-12-18-take-programmatic-commands-from-four-sources.md).
 - Nothing else of the service is taken. Its `Environment` can hold a secret, and its user and folders are those of an
   installed system. What the program then asks for is the person's to give, as for any start.
-- The snapshot records `.service` files (`documents` of `daodan/formats/data/file-formats.json`), as it does the
-  other configuration files.
+- The snapshot records `.service` files, as it does the other configuration files
+  ([ADR](2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
 
 Decision rule, written before the measure. The five projects of the
 [W3 pilot](../../benchmarks/minimum-product/pilot.md) run without a model. The reader stays if the server that printed
@@ -82,8 +82,8 @@ no start. The reader stays.
 - A service that starts the program through another one (`env`, `sh -c`) is not seen, whatever its word.
 - A service is matched by the program's name alone. A binary installed under another name gets no word, and two
   packages with a binary of the same name get the same one.
-- `_display` sees only `winit`. A window opened with another toolkit has the service's start first, and the person
-  can choose the other.
+- A window Daodan does not see ([the limits](2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md#consequences))
+  has the service's start first, and the person can choose the other.
 - A program that needs two words (`server start`) gets the first. No `.service` file of the corpus has two.
 
 ## Evidence

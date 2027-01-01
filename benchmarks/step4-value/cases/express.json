@@ -1,0 +1,124 @@
+{
+ "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 63,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "coveralls",
+    "dependabot",
+    "eslint",
+    "github.actions",
+    "github.codeql",
+    "javascript",
+    "marked",
+    "mochajs",
+    "nodejs"
+   ],
+   "tool": null,
+   "unit": "express"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "express": [
+    [
+     "coveralls",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "mochajs",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "express": [
+    [
+     "coveralls",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "mochajs",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "coveralls",
+  "dependabot",
+  "eslint",
+  "github.actions",
+  "github.codeql",
+  "javascript",
+  "marked",
+  "mochajs",
+  "nodejs"
+ ]
+}

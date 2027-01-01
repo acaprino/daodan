@@ -1,0 +1,40 @@
+{
+ "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 4,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cmake",
+    "cplusplus",
+    "github.actions",
+    "make",
+    "meson",
+    "python"
+   ],
+   "tool": null,
+   "unit": "tinyxml2"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "cmake",
+  "cplusplus",
+  "github.actions",
+  "make",
+  "meson",
+  "python"
+ ]
+}

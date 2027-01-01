@@ -1,0 +1,1093 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 7,
+    "path": "cli/clone-repo.js",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "rn-template-obytes",
+  "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "8ee7535f655a6c939414bda14ef50179ef5c16dbb34bef786357882036d5a37f",
+   "premap": "837bd8f22f8cdcafc94914d8816ff5ff8436a710a30c91b8fe2dfdd017f22dcf",
+   "stack": "9edf5c95a70838d7cc14d0dd9158871db4e0da9f699a750485a06d5c22946775",
+   "technologies": "6f36d607530dc9a5710dda5c240aced846174eaf064e9b0c7198ca00e7d4e645"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 5
+   },
+   "premap": {
+    "generation_failed": 2,
+    "model_partial": 5,
+    "no_analyzer": 1,
+    "not_executed": 1,
+    "restore_failed": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.183,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 113.442,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "npm@pnpm": {
+    "seconds": 34.52,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 92.601,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 103.62,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/obytes/react-native-template-obytes",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 344.9,
+   "snapshot": 2.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "create-obytes-app",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "cli/package.json",
+   "provenance": "build",
+   "root": "cli",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "create-obytes-app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 38,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 22,
+   "frameworks": [
+    "expojs",
+    "react",
+    "react-native"
+   ],
+   "has_tool_start": true,
+   "id": "obytesapp",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 100,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "obytesapp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ossified-orbit",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "docs/package.json",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "ossified-orbit",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "create-obytes-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "consola"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fs-extra"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "obytesapp",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "MishaKav/jest-coverage-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "calibreapp/image-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "eas-cli"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "expo/expo-github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/gradle-build-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "marocchino/sticky-pull-request-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mobile-dev-inc/action-maestro-cloud"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ncipollo/release-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reactivecircus/android-emulator-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reviewdog/action-eslint"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reviewdog/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expo-router",
+      "name": "expo-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expojs",
+      "name": "expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "i18next",
+      "name": "i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-native",
+      "name": "react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zustand",
+      "name": "zustand"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo-google-fonts/inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo/metro-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@gorhom/bottom-sheet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/flash-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/zod-form-adapter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "app-icon-badge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-constants"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-crypto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-dev-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-linking"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-localization"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-status-bar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-system-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash.memoize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "moti"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-error-boundary"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-edge-to-edge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-flash-message"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-gesture-handler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-keyboard-controller"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-mmkv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-nitro-modules"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-reanimated"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-restart"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-safe-area-context"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-screens"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-svg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-url-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-worklets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-query-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-variants"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uniwind"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/config-conventional"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lint-staged",
+      "name": "lint-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@antfu/eslint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@dev-plugins/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint-react/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@expo/config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/i18n-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/invariant"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash.memoize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-module-resolver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-better-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-i18n-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-testing-library"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-unicorn"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-junit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "np"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "commitlint": {
+      "package/declared": 2
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "expo-router": {
+      "package/declared": 1
+     },
+     "expojs": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 13
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "i18next": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 20
+     },
+     "lint-staged": {
+      "package/declared": 1
+     },
+     "maestro": {
+      "file/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-native": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 22,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     },
+     "zustand": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ossified-orbit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 7,
+   "scope": 20
+  },
+  "technologies": [
+   "axios",
+   "babel",
+   "bash",
+   "commitlint",
+   "css",
+   "dotenv",
+   "eslint",
+   "expo-router",
+   "expojs",
+   "github.actions",
+   "husky",
+   "i18next",
+   "javascript",
+   "jest",
+   "jsx",
+   "lint-staged",
+   "maestro",
+   "nodejs",
+   "pnpm",
+   "react",
+   "react-dom",
+   "react-native",
+   "tailwind",
+   "tanstackquery",
+   "testinglibrary",
+   "typescript",
+   "zod",
+   "zustand"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "cli/package.json#scripts.start",
+    "image": false,
+    "line": 12,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "cli",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "docs/package.json#scripts.start",
+    "image": false,
+    "line": 7,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "docs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 12,
+    "mode": "start",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "docs/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "docs",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "android"
+   ]
+  }
+ }
+}

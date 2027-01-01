@@ -1,0 +1,94 @@
+{
+ "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 15,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "cloudflare",
+    "cloudflare.workers",
+    "css",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "pnpm",
+    "rollup",
+    "solidjs"
+   ],
+   "tool": null,
+   "unit": "solid-hackernews"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "solid-hackernews": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "solidjs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "solid-hackernews": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "solidjs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "babel",
+  "cloudflare",
+  "cloudflare.workers",
+  "css",
+  "javascript",
+  "jsx",
+  "nodejs",
+  "pnpm",
+  "rollup",
+  "solidjs"
+ ]
+}

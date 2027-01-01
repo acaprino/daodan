@@ -108,11 +108,9 @@ python -I -B "$bench/module_comparison.py" --base "$base/fast.json" --extra-base
   --native "$bench/module-comparison.json" --out "$fixed/module-comparison.json"
 ```
 
-Only with a **new owner request**, a new Kiri measurement would use the command below in Cloud.
-It creates four separate VMs with 4 CPUs and 16 GiB each, once per project, with a one-hour limit.
-Pass the resulting `$out/native/<daodan-commit>` directory as `--native`. The public host approvals
-recorded under `network` are one-time permissions, never proof of application traffic.
-
-```sh
-uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/stack-coverage/modal_owners.py --out "$out/native"
-```
+The [retired launcher at `c3f116eca`](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/stack-coverage/modal_owners.py)
+ran [the Kiri driver](module_owners.py) in a separate VM for each of the four projects with 4 CPUs,
+16 GiB and a one-hour limit. For a fresh measurement, the driver needs a GitHub Actions workflow
+and an explicit owner request. The comparison accepts a directory of per-project results as
+`--native`. The public host approvals under `network` apply once to the analysis and prove no
+application traffic.

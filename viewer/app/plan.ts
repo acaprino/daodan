@@ -5,7 +5,7 @@ import type { BadgeTone, IconName } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
 import { gapDescription, number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
-import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
+import { MEMORY_REMEDY, memoryWords, modulePhase, passAlert, passWord, toolCount, withinWords } from './notices.ts';
 import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
 import { complete, ctx, isOpenedFile, pass, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -19,7 +19,7 @@ const WHAT: Record<string, string> = {
   list_files: 'Trova tutti i file del progetto e riconosce il linguaggio di ognuno.',
   read_code: 'Legge i file di codice e ne ricava funzioni, classi, import e chiamate.',
   recognize_stack: 'Riconosce framework, librerie, servizi e strumenti, e dove sono usati.',
-  find_modules: 'Ricava i moduli e le loro dipendenze dagli strumenti di build.',
+  find_modules: 'Ricava i moduli e le loro dipendenze dagli strumenti di build, e i comandi per provare e avviare il progetto.',
   find_entry_points: 'Trova da dove parte il programma: rotte, comandi, attività pianificate.',
   link_calls: 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.',
   run_and_observe: 'Esegue test e app nel container e registra le chiamate reali.',
@@ -35,6 +35,7 @@ const STATUS: Record<PlanStep['state'], PathStatus> = { pending: 'todo', running
 export const UP_TO_DATE = 'Già aggiornata';
 // A skipped step is up to date, unless it says why it ran nothing (`run_and_observe` with no command chosen): then it was left out.
 export const LEFT_OUT = 'Saltata';
+const NOT_RUN = 'Non eseguita';  // as well as what still waited when the analysis ended
 const SAID: Record<PlanStep['state'], string> = { pending: 'In attesa', running: 'In corso', done: 'Completata', failed: 'Non riuscita', skipped: UP_TO_DATE };
 const TONE: Record<PathStatus, BadgeTone | undefined> = { error: 'danger', running: 'info', done: 'success', skipped: 'success', todo: undefined };
 
@@ -48,14 +49,19 @@ export function duration(from: string | undefined, to: string | undefined, now: 
   return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
 }
 
+// The person turned the Linux machine off (`STOPPED` of daodan/core/app.py): what was under way did not fail by itself.
+export const turnedOff = ({ cause }: Pick<PlanStep, 'cause'>) => cause === 'the analysis was stopped: the person turned the Linux machine off';
+export const STOPPED = 'Fermata';
 const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'memory'>) =>
-  (entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
+  (turnedOff(entry) ? ['Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».']
+    : entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
 
 // A step that ended says how its actions did: all of them, some, or none.
 const PARTLY = 'Completata in parte';
 const OUTCOME = { total: 'Esito totale', partial: 'Esito parziale', none: 'Esito nullo' };
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
-  if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: 'Non eseguita', why: 'Analisi dinamica disattivata.', tone: undefined };
+  if (turnedOff(step)) return { status: 'todo', said: STOPPED, why: cause(step), tone: 'warning' };
+  if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: NOT_RUN, why: 'Analisi dinamica disattivata.', tone: undefined };
   if (step.state === 'done' && step.security) {
     const { state, findings, registry } = step.security;
     if (state === 'unavailable') return { status: 'done', said: 'Verifica non disponibile', why: '', tone: 'warning' };
@@ -88,13 +94,15 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
   const progress = s.server?.run?.progress;
   return (planOf(s)?.steps ?? []).map((step): StepRow => {
     const { title, what } = wordsOf(step.id);
-    const hasProgress = step.state === 'running' && progress?.step === step.id && Boolean(progress.total);
+    // Once its counted actions are over, what a step still does is not in the count: it is under way with no number.
+    const hasProgress = step.state === 'running' && progress?.step === step.id && progress.done < progress.total;
     const count = hasProgress && progress ? `${progress.done}/${progress.total}` : '';
     const stepProgress = hasProgress && progress ? Math.max(0, Math.min(100, Math.round(100 * progress.done / progress.total))) : undefined;
     const far = count ? ` · ${count}` : '';
     const left = step.state === 'skipped' && Boolean(step.cause), plain = STATUS[step.state] ?? 'todo';
     const { status, said, why, tone } = ended(step, planOf(s)?.actions ?? []) ?? {
-      status: plain, said: left ? LEFT_OUT : SAID[step.state], why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
+      status: plain, said: left ? LEFT_OUT : step.state === 'pending' && complete(s) ? NOT_RUN : SAID[step.state],
+      why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
     };
     return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), brief: said + far, said, why, tone,
       count, progress: stepProgress, time: step.started_at && (step.ended_at || step.state === 'running') ? duration(step.started_at, step.ended_at, now) : '' };
@@ -157,7 +165,8 @@ export type ActionRow = {
 export function actionRow(action: PlanAction): ActionRow {
   const adapter = action.id.startsWith(action.step + ':') ? action.id.slice(action.step.length + 1) : '';
   const tools = action.tools?.length ? action.tools.join(', ') : adapter;
-  const [state, tone] = action.state === 'skipped' && action.cause ? ['Non eseguita', undefined] as const
+  const [state, tone] = action.state === 'skipped' && action.cause ? [NOT_RUN, undefined] as const
+    : turnedOff(action) ? [STOPPED, 'warning'] as const
     : action.state === 'done' && action.outcome === 'partial' ? [PARTLY, 'warning'] as const
     : action.state === 'done' && action.outcome === 'none' ? [OUTCOME.none, 'danger'] as const
     : ACTION_STATE[action.state] ?? [action.state, undefined];
@@ -179,13 +188,21 @@ export function actionRow(action: PlanAction): ActionRow {
 }
 export const actionsOf = (s: Run, step: string): ActionRow[] => (planOf(s)?.actions ?? []).filter(action => action.step === step).map(actionRow);
 
-// The action under way, and how far it is where the run's progress is of its step.
-export function currentAction(s: Run): { action: ActionRow; done: number; total: number } | null {
-  const running = planOf(s)?.actions.find(action => action.state === 'running');
-  if (!running) return null;
-  const progress = s.server?.run?.progress;
-  if (!progress || progress.step !== running.step || !progress.total) return { action: actionRow(running), done: 0, total: 0 };
-  return { action: actionRow(running), done: progress.done, total: progress.total };
+// What a step under way does now, and how far it is at the finest level there is: what its tool counts in the container (`said`), else no
+// number. The step's own count is of its actions (`planSteps`), so it is none of theirs. Whether the container works or stands still is
+// said beside it, whatever the level (`machineWork`). A phase of the modules' run is said in place of the action, of which there is one
+// for each app.
+export type UnderWay = { title: string; percent: number | null; said?: string; phase?: { title: string; since: string } };
+export function underWay(s: Run & Pick<Snapshot, 'events'>, step: string): UnderWay | null {
+  if (!planSteps(s).some(row => row.id === step && row.status === 'running')) return null;
+  const last = s.server?.run?.progress, progress = last?.step === step ? last : null, within = progress?.within, actions = planOf(s)?.actions ?? [];
+  // A tool that asked for a host keeps its container while the person has not answered: its action is the one the progress names.
+  const action = actions.find(one => one.step === step && one.state === 'running')
+    ?? actions.find(one => one.state === 'awaiting_approval' && one.id === `${step}:${progress?.analyzer}`);
+  const started = step === 'run_and_observe' ? modulePhase(s, within?.root) : undefined;
+  const title = started || (action && actionRow(action).title);
+  if (!title) return null;
+  return { title, ...((within && toolCount(within)) ?? { percent: null }), ...(within && !started && { phase: withinWords(within, step) }) };
 }
 
 // What the run says it does not know: the plan's gaps, why a step or an action failed or cannot be done, the pass of the graph of the
@@ -218,18 +235,18 @@ export function planCount(s: Run): string {
   const rows = planSteps(s);
   return `${finished(rows)} di ${rows.length} passi completati`;
 }
-// How far the plan is: its steps done, and the part of the one under way the progress says.
+// How far the plan is: its steps done, and the part of the one under way the progress says, which is never the whole of it.
 export function planPercent(s: Run): number {
   const rows = planSteps(s), progress = s.server?.run?.progress;
   if (!ctx(s) || !rows.length) return 0;
   const running = rows.find(row => row.status === 'running');
-  const part = running && progress?.step === running.id && progress.total ? progress.done / progress.total : 0;
+  const part = running && progress?.step === running.id && progress.total ? Math.min(progress.done, progress.total - 1) / progress.total : 0;
   return Math.round(100 * (finished(rows) + part) / rows.length);
 }
 
 const PHASE: Record<string, string> = {
   fresh: 'Analisi completata', partial: 'Analisi completata in parte', unavailable: 'Analisi completata in parte',
-  failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento',
+  failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento', stopped: 'Analisi fermata',
 };
 // The step under way by its title, else how the run ended.
 export function planPhase(s: Run): string {
@@ -242,6 +259,7 @@ const working = (s: Run) => !isOpenedFile(s) && (!complete(s) || planSteps(s).so
 export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null && working(s));
 // Coverage is shared by the status row and the desktop notice. A finished plan can still have gaps.
 function outcome(s: Run & Partial<Pick<Snapshot, 'graph'>>) {
+  if (pass(s).state === 'stopped') return 'Analisi fermata';
   if ((passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error')) return 'Analisi incompleta';
   if (planOf(s)?.steps.some(step => step.state === 'done' && (step.security?.findings || step.security?.registry)))
     return 'Analisi completata con avvisi sulle dipendenze';
@@ -272,6 +290,7 @@ export function statusOf(s: Run & Pick<Snapshot, 'serverError' | 'graph'>): { st
   if (isOpenedFile(s)) return { state: 'File aperto', tone: 'success', text: ctx(s)!.opened_file ?? '', percent: null };
   if (working(s)) return { state: 'Analisi in corso', tone: 'info', text: planPhase(s), percent: planPercent(s) };
   const end = outcome(s);
+  if (end === 'Analisi fermata') return { state: end, tone: 'warning', text: 'Per rifarla premi «Rianalizza»', percent: null };
   if (end === 'Analisi incompleta') return { state: end, tone: 'warning', text: passAlert(s) ? planPhase(s) : 'Un passo non è riuscito', percent: null };
   return { state: 'Contesto pronto', tone: end === 'Analisi completata' ? 'success' : 'warning', text: end, percent: null };
 }

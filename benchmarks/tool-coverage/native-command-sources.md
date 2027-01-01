@@ -14,8 +14,8 @@ and [Model monorepo tasks with the project's own Nx and Turborepo](../../docs/ad
 
 ## Method
 
-Each source runs its official tool in Daodan's container on Modal, on public repositories at pinned commits, and the
-test compares the nodes with what the project declares.
+Each source ran its official tool in Daodan's container on public repositories at pinned commits. The
+[historical comparison](README.md#shared-corpus-and-reproduction) checked the nodes against project declarations.
 
 | Tool | What Daodan asks the tool | Test |
 | --- | --- | --- |
@@ -26,11 +26,6 @@ test compares the nodes with what the project declares.
 | Turborepo | `turbo run <tasks...> --dry=json` on the tasks `turbo.json` declares ([reference](https://turborepo.dev/docs/reference/run#--dry--dry-run)) | the same |
 | npm with Webpack | the scripts of `package.json`; a script that calls `webpack` is a declared command | [`tests/test_webpack_commands.py`](../../tests/test_webpack_commands.py) |
 | Zig | `zig build --list-steps` ([zig-build-steps.md](zig-build-steps.md)) | [`tests/test_zig_build_steps.py`](../../tests/test_zig_build_steps.py) |
-
-```sh
-modal run tests/modal_engine_pytest.py --smoke PREMAP --args "tests/test_webpack_commands.py -q"
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_clojure_aliases.py -q" --report benchmarks/tool-coverage/results/clojure-integration.json
-```
 
 ## Decision rule
 

@@ -1,6 +1,6 @@
 """Where a source says a project's dependencies come from: the origin of each URL it states (a unit's `registries`,
 the hosts the preparation reaches), the packages each one gives (the facts `package_origins`, by folder or requirements
-file), and the files that state them which the snapshot does not hold."""
+file), and the text of a file that states them, read from disk."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,9 @@ from daodan.core import ecosystems, python_manifests
 
 EVERY = "*"  # in `package_origins`, every package that no other key names: a registry a configuration sets
 LOCKED = "=="  # in `package_origins`, every package that no other key names: a lockfile takes it from the public registry
-UNSAID = "?"  # in `package_origins`, a package that such a lockfile holds without its registry: the settings say it
+# In `package_origins`, a package that a lockfile holds without its registry, beside some of the public one or where the
+# settings always say it. Another lockfile of the folder answers for it only when it holds the package too.
+UNSAID = "?"
 PYPI = "https://pypi.org"
 LOCAL = "file:"  # in `package_origins`, a package taken from a path: no registry gives it
 CRATES_INDEX = "https://github.com/rust-lang/crates.io-index"  # what Cargo calls crates.io, whatever protocol it uses
@@ -97,8 +99,8 @@ def requirement(text) -> tuple[str, str | None] | None:
 
 
 def disk_text(context, rel: str) -> str | None:
-    """`rel`'s text, a file the snapshot does not hold (a `.in` requirements file), read from disk in a folder the
-    snapshot holds; None when there is no such file."""
+    """`rel`'s text, read from disk in a folder the snapshot holds: the snapshot can lack the file (a `.in` requirements
+    file with a name of its own, which another one includes). None when there is no such file."""
     from daodan.core import confinement
     folder = rel.rsplit("/", 1)[0] if "/" in rel else "."
     path = Path(context.root) / rel

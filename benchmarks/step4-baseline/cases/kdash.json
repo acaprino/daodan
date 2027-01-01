@@ -1,0 +1,619 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "kdash",
+  "commit": "975b0f4221e2488638ae614a2ab9b383f33474fc",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "f78b616e7fc125bfb0732310369bc7e2aca8d3da110711f4b42bb99985f4d95d",
+   "premap": "033152099cbc40c77bddc5116c43f19c1b3d898fbbd134ea4643c141b4346cfa",
+   "stack": "ee1ae4f2ac2cb92fb34bda7f970b2cc639cbf9e663848602b7111ab2cf795c02",
+   "technologies": "4bcba0f9be8f4269e6fceaad5ea049e27de6aa9185ce1a7abd15cdf521467401"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 1,
+    "model_partial": 35
+   },
+   "premap": {
+    "code_outside_units": 5,
+    "manifest_unreadable": 1,
+    "model_partial": 35,
+    "no_analyzer": 4
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 193.644,
+    "state": "ran"
+   },
+   "cargo@1.99.1": {
+    "seconds": 49.934,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.256,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 5.26,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.104,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.518,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 114.868,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/kdash-rs/kdash",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 366.3,
+   "snapshot": 10.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 21,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 13,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "kdash",
+   "kind": "cargo-crate",
+   "languages": [
+    "python",
+    "rust"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 64,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "kdash",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "kdash",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "bats",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "shellcheck",
+      "optional": true
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "kubernetes",
+      "name": "k8s-openapi"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "backtrace"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "copypasta"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "glob-match"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "human-panic"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "kube"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "kubectl-view-allocations"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl-probe"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde-saphyr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "simplelog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syntect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "textwrap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "cargo-husky"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "coveralls",
+      "name": "coverallsapp/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "taiki-e/setup-cross-toolchain-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 456,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "coveralls": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "kubernetes": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 5
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 7,
+   "scope": 9
+  },
+  "technologies": [
+   "bash",
+   "cargo",
+   "clap",
+   "coveralls",
+   "crates-io",
+   "crossterm",
+   "dependabot",
+   "docker",
+   "github.actions",
+   "kubernetes",
+   "make",
+   "python",
+   "ratatui",
+   "rust",
+   "serde",
+   "serde-json",
+   "tokio"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "0cff41446b2060b45c38afeb448374025b2172d54d929fa640e5c221153e0d3c",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/cd.yml#jobs.publish-docker-image.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "tui"
+   ]
+  }
+ }
+}

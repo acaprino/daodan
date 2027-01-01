@@ -1,6 +1,7 @@
 """The stack step supplies package facts, including declarations outside its technology catalogue."""
 import json
 from collections import Counter
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -161,6 +162,190 @@ def test_real_stack_contributes_packages_once_at_the_right_site(real_stack, tmp_
     scan.assert_not_called()
 
 
+def test_real_lockfiles_answer_the_requests_and_say_what_needs_each_release(real_stack, tmp_path):
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {
+        "web/package.json": '{"name":"web","dependencies":{"acme-ui":"^1.0.0","vue":"^3.5.0"},'
+                            '"devDependencies":{"vitest":"^3.2.0"}}',
+        "web/yarn.lock": """# yarn lockfile v1
+
+
+acme-ui@^1.0.0:
+  version "1.2.0"
+  resolved "https://user:example-only@npm.example.org/acme-ui/-/acme-ui-1.2.0.tgz#0123"
+
+picocolors@^1.0.0:
+  version "1.1.1"
+  resolved "https://registry.yarnpkg.com/picocolors/-/picocolors-1.1.1.tgz#0123"
+
+vitest@^3.2.0:
+  version "3.2.4"
+  resolved "https://registry.yarnpkg.com/vitest/-/vitest-3.2.4.tgz#0123"
+
+vue@^3.5.0:
+  version "3.5.22"
+  resolved "https://registry.yarnpkg.com/vue/-/vue-3.5.22.tgz#0123"
+""",
+        "jobs/Pipfile": """[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+[packages]
+acme-lib = {version = "*", index = "acme"}
+rich = "*"
+""",
+        "jobs/Pipfile.lock": json.dumps({
+            "_meta": {"sources": [{"name": "pypi", "url": "https://pypi.org/simple"},
+                                  {"name": "acme", "url": "https://pypi.example.org/simple"}]},
+            "default": {"acme-lib": {"version": "==1.0.0", "index": "acme"}, "rich": {"version": "==14.2.0", "index": "pypi"}},
+            "develop": {"rich": {"version": "==14.2.0", "index": "pypi"}}}),
+        "old/package.json": '{"name":"old","dependencies":{"express":"^4.0.0"},"devDependencies":{"mocha":"^11.0.0"}}',
+        "old/package-lock.json": json.dumps({"lockfileVersion": 1, "dependencies": {
+            "express": {"version": "4.21.2"}, "mocha": {"version": "11.7.4", "dev": True}}}),
+        "api/pyproject.toml": """[project]
+name = "api"
+version = "0.1.0"
+dependencies = ["requests>=2"]
+[dependency-groups]
+dev = ["pytest>=9"]
+""",
+        "api/uv.lock": """version = 1
+[[package]]
+name = "api"
+version = "0.1.0"
+source = { editable = "." }
+[[package]]
+name = "pytest"
+version = "8.4.2"
+source = { registry = "https://pypi.org/simple" }
+[[package]]
+name = "requests"
+version = "2.32.5"
+source = { registry = "https://pypi.org/simple" }
+""",
+        "broken/uv.lock": "[[package",
+    })
+    stack = stack_recognition.ensure(manifest)
+    assert [gap for gap in stack["gaps"] if gap["kind"] == "lockfile_unreadable"] == [
+        {"kind": "lockfile_unreadable", "path": "broken/uv.lock", "reason": "invalid"}]
+    facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
+    # Mercury reads Yarn's by itself, and SCALIBR's readers the others, npm 6 included.
+    assert sorted(row["path"] for row in facts["lockfiles"]) == ["api/uv.lock", "jobs/Pipfile.lock", "old/package-lock.json"]
+    assert [row["path"] for row in facts["node_lockfiles"]] == ["web/yarn.lock"]
+    assert not [gap for gap in facts["gaps"] if gap["kind"] == "lock_format_unsupported"]
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert {(row["name"], row.get("version") or row.get("requirement"), row.get("origin")): row.get("scope") for row in rows} == {
+        # Two private packages, which the public registries can have under the same names. The project itself is not one.
+        ("acme-ui", "1.2.0", "https://npm.example.org"): ["runtime"],
+        ("acme-lib", "1.0.0", "https://pypi.example.org"): ["runtime"],
+        ("rich", "14.2.0", None): ["runtime", "dev"],  # Pipenv writes it once for each use
+        ("express", "4.21.2", None): ["runtime"], ("mocha", "11.7.4", None): ["dev"],
+        ("picocolors", "1.1.1", None): None, ("vue", "3.5.22", None): ["runtime"],
+        ("vitest", "3.2.4", None): ["dev"],  # its Yarn descriptor is reachable only from devDependencies
+        ("requests", "2.32.5", None): ["runtime"],
+        ("pytest", "8.4.2", None): None, ("pytest", ">=9", None): ["dev"]}  # the lockfile is older than the request
+
+
+def test_the_lockfiles_of_a_folder_say_together_where_its_packages_come_from():
+    """A package of the public registry needs no name, and what the lockfile does not say is left to the settings."""
+    rows = [{"path": "api/Pipfile.lock", "ecosystem": "pypi", "packages": [["requests", "2.32.5"]],
+             "origins": {"https://pypi.org": ["requests"], "https://pypi.example.org": ["Acme_Lib"]}},
+            {"path": "api/pylock.toml", "ecosystem": "pypi", "packages": [["requests", "2.32.5"]],
+             "origins": {"https://pypi.org": ["requests"], "file:": ["shared"], "": ["rich"]}},
+            {"path": "yarn.lock", "ecosystem": "npm", "packages": [["vue", "3.5.0"]], "ignored": 1,
+             "origins": {"": ["vue"], "https://github.com": ["forked"]}},
+            {"path": "Gemfile.lock", "ignored": 3}]
+    stack = {"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "lockfiles": rows}
+    facts = premap.stack_packages.run(SimpleNamespace(stack=stack))["facts"]
+    assert facts["package_origins"] == [
+        {"ecosystem": "pypi", "path": "api", "origins": {
+            "==": "https://pypi.org", "acme-lib": "https://pypi.example.org", "rich": "?", "shared": "file:"}},
+        {"ecosystem": "npm", "path": ".", "origins": {"forked": "https://github.com", "vue": "?"}}]
+    assert facts["lockfiles"] == [{key: row[key] for key in row if key != "origins"} for row in rows]
+
+
+NPM_LEFT = {"package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {"node_modules/vue": {
+    "version": "3.5.10", "resolved": "https://registry.npmjs.org/vue/-/vue-3.5.10.tgz"}}})}
+PDM_LEFT = {"Pipfile.lock": json.dumps({"_meta": {"sources": [{"name": "pypi", "url": "https://pypi.org/simple"}]},
+                                        "default": {"requests": {"version": "==2.31.0", "index": "pypi"}}})}
+
+
+@pytest.mark.parametrize("files", [
+    {**NPM_LEFT, ".yarnrc.yml": "npmScopes:\n  acme:\n    npmRegistryServer: https://npm.acme.example\n", "yarn.lock": """__metadata:
+  version: 8
+
+"@acme/ui@npm:^1.0.0":
+  version: 1.2.0
+  resolution: "@acme/ui@npm:1.2.0"
+  linkType: hard
+"""},
+    {**NPM_LEFT, "pnpm-workspace.yaml": 'registries:\n  "@acme": https://npm.acme.example\n', "pnpm-lock.yaml": """lockfileVersion: '9.0'
+
+packages:
+
+  '@acme/ui@1.2.0':
+    resolution: {integrity: sha512-aa}
+"""},
+    {**PDM_LEFT, "pyproject.toml": '[[tool.pdm.source]]\nname = "acme"\nurl = "https://pypi.acme.example/simple"\n',
+     "pdm.lock": '[[package]]\nname = "acme-lib"\nversion = "1.0.0"\ngroups = ["default"]\n'}], ids=["yarn", "pnpm", "pdm"])
+def test_a_lockfile_left_behind_does_not_say_where_the_packages_of_the_other_come_from(real_stack, tmp_path, files):
+    """It names the public registry. The lockfile in use holds a private package, whose registry only the settings say."""
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {"package.json": "{}", **files})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert {row["name"]: row.get("origin") for row in rows} in (
+        {"@acme/ui": "https://npm.acme.example", "vue": None}, {"acme-lib": "https://pypi.acme.example", "requests": None})
+
+
+@pytest.mark.parametrize("files", [
+    {**NPM_LEFT, "pnpm-workspace.yaml": "registries:\n  default: https://npm.acme.example\n", "pnpm-lock.yaml": """lockfileVersion: '9.0'
+
+packages:
+
+  vue@3.5.0:
+    resolution: {integrity: sha512-aa}
+"""},
+    {**PDM_LEFT, "pyproject.toml": '[[tool.pdm.source]]\nname = "acme"\nurl = "https://pypi.acme.example/simple"\n',
+     "pdm.lock": '[[package]]\nname = "requests"\nversion = "2.32.5"\ngroups = ["default"]\n'}], ids=["npm", "pdm"])
+def test_of_two_lockfiles_that_hold_a_package_the_one_that_writes_its_address_says_where_it_comes_from(
+        real_stack, tmp_path, files):
+    """The settings give a private registry to every package, and one of the lockfiles names the public one. With the
+    settings' word nobody would look for the advisories of its release."""
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {"package.json": "{}", **files})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.npm_lock, premap.python_build, premap.stack_packages))
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert sorted((row["name"], row["version"], row.get("origin")) for row in rows) in (
+        [("vue", "3.5.0", None), ("vue", "3.5.10", None)], [("requests", "2.31.0", None), ("requests", "2.32.5", None)])
+
+
+def test_a_public_package_beside_a_private_index_stays_public(real_stack, tmp_path):
+    """uv.lock writes both, and step 4 reads them there: the settings do not decide."""
+    from daodan.security import inventory
+
+    manifest = snapshot_of(tmp_path, {
+        "pyproject.toml": '[[tool.uv.index]]\nname = "acme"\nurl = "https://pypi.acme.example/simple"\n',
+        "uv.lock": """version = 1
+[[package]]
+name = "acme-lib"
+version = "1.0.0"
+source = { registry = "https://pypi.acme.example/simple" }
+[[package]]
+name = "requests"
+version = "2.32.5"
+source = { registry = "https://pypi.org/simple" }
+"""})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.python_build, premap.stack_packages))
+    rows = [one.describe() for one in inventory.components({"modules": []}, facts, None, Counter())]
+    assert {row["name"]: row.get("origin") for row in rows} == {"acme-lib": "https://pypi.acme.example", "requests": None}
+
+
 @pytest.mark.parametrize("target,release,matched", [
     ("@scope/real", "2.1.0", True), ("@scope/real", "1.5.0", False), ("other", "2.1.0", False)])
 def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path, monkeypatch, target, release, matched):
@@ -187,8 +372,8 @@ def test_npm_alias_checks_the_requested_package_and_version(real_stack, tmp_path
     assert rows[-1]["resolved_version"] == release
     for modules in ([], [unit]):
         evidence = list(inventory.inventory({"modules": modules}, facts, None, Counter()))
-        assert [(name, version) for _, name, version, site in evidence if site["kind"] == "declared"] == (
-            [] if matched else [("@scope/real", "^2")])
+        assert [(name, version, site.get("requirement")) for _, name, version, site in evidence
+                if site["kind"] == "declared"] == [("@scope/real", *(("2.1.0", "^2") if matched else ("^2", None)))]
 
 
 def test_alias_groups_and_distinct_import_names_survive_the_merge(real_stack, tmp_path):
@@ -209,18 +394,11 @@ def test_catalog_alias_keeps_the_request_and_the_member_that_runs_the_cli(real_s
     from daodan.core.snapshot_store import open_snapshot
 
     member = "web/package.json"
-    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}'})
+    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}',
+                                      catalog: "catalog:\n  cli: 'npm:@react-router/dev@^7'\n",
+                                      "package.json": json.dumps({"packageManager": manager + "@1.0.0"})})
     stack_recognition.ensure(manifest)
-    report = {"repositories": {"local": {"packageFiles": {"npm": [
-        {"packageFile": catalog, "deps": [{"depName": "cli", "currentValue": "^7",
-            "currentRawValue": "npm:@react-router/dev@^7", "depType": f"{manager}.catalog.default"}]},
-        {"packageFile": member, "deps": [{"depName": "cli", "currentValue": "catalog:"}]},
-    ]}}}}
-
-    def replay(commands):
-        return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""} for _ in commands]
-
-    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages, premap.renovate), runner=replay)
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages))
     [request] = facts["packages"]
     assert (request["name"], request["package_name"], request["version"]) == ("cli", "@react-router/dev", "^7")
     assert request["declared_in"] == catalog and request["used_in"] == [member + "#L1"]

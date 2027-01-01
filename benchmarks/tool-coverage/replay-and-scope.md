@@ -6,22 +6,18 @@ Can the whole measure on real projects be replayed with one set of commands, and
 
 ## Component
 
-The test launchers `tests/modal_engine_pytest.py` (with Daodan's engine on Modal) and `tests/modal_pytest.py`, and the
-test files of the four pages they replay:
+The tests for the four families are listed under
 [task runners and containers](task-runners-and-containers.md), [compiled languages](compiled-languages.md),
 [JVM and .NET](jvm-and-dotnet.md), [JavaScript and Python](javascript-and-python.md).
 
 ## Method
 
-```sh
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_native_task_tools.py tests/test_real_compiled_build_tools.py tests/test_real_jvm_build_tools.py tests/test_real_package_build_tools.py tests/test_real_extra_build_tools.py tests/test_real_monorepo_build_tools.py tests/test_clojure_aliases.py -k "not real_clojure_stack and not real_nx_stack and not real_jvm_stack" -q' --report benchmarks/tool-coverage/results/replay.json
-modal run tests/modal_engine_pytest.py --smoke ZIG --args "tests/test_zig_build_steps.py -q" --report benchmarks/tool-coverage/results/zig-replay.json
-modal run tests/modal_pytest.py --args 'tests/test_real_jvm_build_tools.py tests/test_real_monorepo_build_tools.py tests/test_clojure_aliases.py -k "real_jvm_stack or real_nx_stack or real_clojure_stack" -q'
-```
+The [historical setup](README.md#shared-corpus-and-reproduction) grouped the cases by prerequisites.
+Revision `c3f116eca` preserves the exact selections.
 
-The first command replays the cases that need the engine, the second the Zig cases, the third the stack-recognition
-cases, which need no engine. `--report` writes the results file: repository, commit, folder, command, exit code and
-evidence of each case.
+1. The container group covered the four families, excluding the three stack checks below.
+2. The [Zig suite](../../tests/test_zig_build_steps.py) used a separate toolchain.
+3. Stack recognition covered `real_clojure_stack`, `real_nx_stack` and `real_jvm_stack` without starting a project.
 
 ## Decision rule
 
@@ -36,7 +32,7 @@ evidence of each case.
 ## Result
 
 No committed results file holds a whole replay: `results/replay.json` and `results/zig-replay.json` are not in the
-folder. The current result of each case is in the results file its page names.
+folder. Each page links the individual results it reports.
 
 One case covers the transport of long commands: a long script is staged as a file verified by SHA-256
 ([ADR](../../docs/adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)), and the Task case runs

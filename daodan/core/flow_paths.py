@@ -385,7 +385,7 @@ def recover(manifest):
         rules = update["rules"]
         if not isinstance(rules, dict) or rules.get("schema") != flows.RULES_SCHEMA or not isinstance(rules.get("rules"), list):
             raise ValueError("invalid rules in pending flow decision")
-        flows.validate_rules(rules["rules"], recorded=True)
+        flows.recorded_rules(rules)
         if "map" in update and (not isinstance(update["map"], dict) or update["map"].get("schema") != system_map.SCHEMA):
             raise ValueError("invalid map in pending flow decision")
         if "review" in update:

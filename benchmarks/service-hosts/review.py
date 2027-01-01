@@ -1,4 +1,4 @@
-"""Replay only the attested site coordinates in the isolated Modal worker. No project downloads."""
+"""Replay only the attested site coordinates in the isolated model worker. No project downloads."""
 import json
 from pathlib import Path
 import time

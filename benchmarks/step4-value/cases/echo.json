@@ -1,0 +1,94 @@
+{
+ "commit": "59aacddc4a13904b8a80a76f1ec838c495b5feca",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 12,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "make",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "echo"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "echo": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache/restore",
+     "omission"
+    ],
+    [
+     "github-actions:actions/cache/save",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "echo": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache/restore",
+     "omission"
+    ],
+    [
+     "github-actions:actions/cache/save",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "make",
+  "testify"
+ ]
+}

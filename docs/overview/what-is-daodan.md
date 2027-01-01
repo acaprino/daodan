@@ -94,7 +94,7 @@ Read the first column for the facts and the other two to find out how Daodan est
 
 | Fact | Established by | Step |
 |---|---|---|
-| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | Next.js's own `next typegen`, then the binder | 6 |
+| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | The list of routes `next build` itself starts from, then the binder | 6 |
 | At line 11, `POST` calls `fetch("/orders", {method: "POST"})`, an HTTP call | The TypeScript compiler's SCIP indexer, and the table `daodan/data/http-clients.json` | 5 |
 | `POST /orders` is answered by `api/orders/service.py::create_order` | OWASP Noir, then the binder | 6 |
 | The call and the route form one link, joined on method and path | The link join | 8 |
@@ -128,7 +128,7 @@ services that call each other over HTTP with a signed token, two databases and a
 - **Not a model's guess at the architecture.** Facts come from tools. A model is used only when you configure one, and
   it writes link rules, names, descriptions and proposed commands. Daodan checks each of these before it stores them.
   A model writes no edge directly
-  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the two cases where
+  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the cases where
   its output decides an edge, and how the edge says so, are in the [safety model](safety-model.md)). A command a model
   proposes runs only after a person confirms it
   ([ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).

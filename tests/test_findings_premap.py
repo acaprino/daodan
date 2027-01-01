@@ -243,7 +243,7 @@ def test_an_apt_package_is_not_a_use_of_a_module_with_its_name(tmp_path):
     import subprocess
     from daodan.core import modules
     from daodan.core.delegated_tasks import runnable
-    from daodan.core.premap import renovate
+    from daodan.core.premap import mercury_ci
     app = tmp_path / "app"
     for rel, text in {"api/pyproject.toml": '[project]\nname = "api"\n', "graphviz/package.json": '{"name":"graphviz"}',
                       "package.json": '{"name":"root"}', CI: "jobs: {}\n"}.items():
@@ -258,9 +258,9 @@ def test_an_apt_package_is_not_a_use_of_a_module_with_its_name(tmp_path):
     doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
         {"daodanUbuntu": True, "run": "apt install graphviz"},
         {"daodanUbuntu": True, "run": "pytest", "working-directory": "api"}]}}}
-    facts, _ = renovate._workflows({"returncode": 0, "stdout": f"{CI}\n{json.dumps(doc)}\n", "stderr": ""},
+    facts, _ = mercury_ci._workflows({"returncode": 0, "stdout": f"{CI}\n{json.dumps(doc)}\n", "stderr": ""},
                                    lambda _: None, [suite])
-    joined = premap.join([{"source": premap.label(renovate), "rank": renovate.RANK,
+    joined = premap.join([{"source": premap.label(mercury_ci), "rank": mercury_ci.RANK,
                            "facts": {"tests": [suite], **facts}}])
     joined.update(inputs_digest="scan", sources=[], gaps=[], units=[
         {"kind": "npm-package", "root": ".", "name": "root", "manifest": "package.json"},

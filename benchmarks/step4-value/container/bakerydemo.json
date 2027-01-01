@@ -1,0 +1,435 @@
+{
+ "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "app"
+  },
+  {
+   "described": false,
+   "libraries": 37,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "boto3",
+    "css",
+    "django",
+    "docker",
+    "docker-compose",
+    "elasticsearch",
+    "eslint",
+    "gcp",
+    "gcp.gcs",
+    "github.actions",
+    "javascript",
+    "make",
+    "nodejs",
+    "npm",
+    "nvm",
+    "postgresql",
+    "prettier",
+    "python",
+    "redis",
+    "ruff",
+    "stylelint",
+    "wagtail"
+   ],
+   "tool": "npm",
+   "unit": "bakerydemo"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "postgresql"
+   ],
+   "tool": "docker-compose",
+   "unit": "db"
+  },
+  {
+   "described": false,
+   "libraries": 37,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "boto3",
+    "css",
+    "django",
+    "docker",
+    "docker-compose",
+    "elasticsearch",
+    "eslint",
+    "gcp",
+    "gcp.gcs",
+    "github.actions",
+    "javascript",
+    "make",
+    "nodejs",
+    "npm",
+    "nvm",
+    "postgresql",
+    "prettier",
+    "python",
+    "redis",
+    "ruff",
+    "stylelint",
+    "wagtail"
+   ],
+   "tool": "python",
+   "unit": "project"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "redis"
+   ],
+   "tool": "docker-compose",
+   "unit": "redis"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "bakerydemo": [
+    [
+     "boto3",
+     "conflict"
+    ],
+    [
+     "django",
+     "conflict"
+    ],
+    [
+     "elasticsearch",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "gcp",
+     "conflict"
+    ],
+    [
+     "gcp.gcs",
+     "conflict"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "prettier",
+     "conflict"
+    ],
+    [
+     "python",
+     "conflict"
+    ],
+    [
+     "redis",
+     "conflict"
+    ],
+    [
+     "ruff",
+     "conflict"
+    ],
+    [
+     "stylelint",
+     "conflict"
+    ],
+    [
+     "wagtail",
+     "conflict"
+    ]
+   ],
+   "db": [
+    [
+     "postgresql",
+     "conflict"
+    ]
+   ],
+   "project": [
+    [
+     "boto3",
+     "conflict"
+    ],
+    [
+     "django",
+     "conflict"
+    ],
+    [
+     "elasticsearch",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "gcp",
+     "conflict"
+    ],
+    [
+     "gcp.gcs",
+     "conflict"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "prettier",
+     "conflict"
+    ],
+    [
+     "python",
+     "conflict"
+    ],
+    [
+     "redis",
+     "conflict"
+    ],
+    [
+     "ruff",
+     "conflict"
+    ],
+    [
+     "stylelint",
+     "conflict"
+    ],
+    [
+     "wagtail",
+     "conflict"
+    ]
+   ],
+   "redis": [
+    [
+     "redis",
+     "conflict"
+    ]
+   ]
+  },
+  "sent": {
+   "bakerydemo": [
+    [
+     "boto3",
+     "conflict"
+    ],
+    [
+     "django",
+     "conflict"
+    ],
+    [
+     "elasticsearch",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "gcp",
+     "conflict"
+    ],
+    [
+     "gcp.gcs",
+     "conflict"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "prettier",
+     "conflict"
+    ],
+    [
+     "python",
+     "conflict"
+    ],
+    [
+     "redis",
+     "conflict"
+    ],
+    [
+     "ruff",
+     "conflict"
+    ],
+    [
+     "stylelint",
+     "conflict"
+    ],
+    [
+     "wagtail",
+     "conflict"
+    ]
+   ],
+   "db": [
+    [
+     "postgresql",
+     "conflict"
+    ]
+   ],
+   "project": [
+    [
+     "boto3",
+     "conflict"
+    ],
+    [
+     "django",
+     "conflict"
+    ],
+    [
+     "elasticsearch",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "gcp",
+     "conflict"
+    ],
+    [
+     "gcp.gcs",
+     "conflict"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "prettier",
+     "conflict"
+    ],
+    [
+     "python",
+     "conflict"
+    ],
+    [
+     "redis",
+     "conflict"
+    ],
+    [
+     "ruff",
+     "conflict"
+    ],
+    [
+     "stylelint",
+     "conflict"
+    ],
+    [
+     "wagtail",
+     "conflict"
+    ]
+   ],
+   "redis": [
+    [
+     "redis",
+     "conflict"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "boto3",
+  "css",
+  "django",
+  "docker",
+  "docker-compose",
+  "elasticsearch",
+  "eslint",
+  "gcp",
+  "gcp.gcs",
+  "github.actions",
+  "javascript",
+  "make",
+  "nodejs",
+  "npm",
+  "nvm",
+  "postgresql",
+  "prettier",
+  "python",
+  "redis",
+  "ruff",
+  "stylelint",
+  "wagtail"
+ ]
+}

@@ -15,6 +15,7 @@ from daodan.core import confinement, source_files
 from daodan.core.manifest_syntax import tree
 
 NAME, VERSION, RANK = "gitmodules", "daodan/premap/v2", "reader"
+PROJECT_FILES = {None: ".gitmodules"}
 
 
 def _paths(text: str) -> dict[str, str | None]:

@@ -1,4 +1,4 @@
-"""Worker limits in both phases. Run the native probes on Modal with modal_engine_pytest.py --smoke WORKERS."""
+"""Worker limits in both phases. The native probes run in a real container."""
 import ctypes
 import os
 import subprocess
@@ -12,7 +12,7 @@ from daodan.core import container, engine_tools, node_preparation, preparation
 from daodan.core.dynamic import module_runtime, runner
 
 GIB = 2**30
-in_kiri = pytest.mark.skipif(os.environ.get("DAODAN_WORKERS_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+in_kiri = pytest.mark.skipif(os.environ.get("DAODAN_WORKERS_SMOKE") != "1", reason="set DAODAN_WORKERS_SMOKE=1 to run a real container")
 
 
 @pytest.mark.parametrize("free,least,workers,limit", [(16, 3, 4, 16), (6, 6, 2, 6), (3, 3, 1, 3), (2, 3, 1, 3)])

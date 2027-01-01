@@ -26,7 +26,7 @@ Family: [C and C++](families/c-cpp.md).
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/autotools.py`) | starts a `bin_PROGRAMS` program: `autoreconf` and `configure` in the preparation, `make` and the program in the execution | the outcome of the start |
 
 A `configure.ac` below another one makes no unit: the outer configure configures it (`AC_CONFIG_SUBDIRS`). The
-snapshot does not hold `configure.ac`, so it is looked for on disk, in a folder the snapshot holds, as the
+snapshot leaves out a linked `configure.ac`, so the file is looked for on disk, in a folder the snapshot holds, as the
 preparation looks for it, and never read: a link counts as the file. The container's copy keeps a link inside the
 project and leaves out one outside it (`link_outside`). A `Makefile.am` or `Makefile.in` of an Autotools build belongs to this source, not to [GNU Make](make.md).
 
@@ -59,16 +59,24 @@ Step 7, tests (`<b>` is `/daodan/state/build/autotools-<key>`; `<valgrind>` is t
 
 ```sh
 autoreconf -fi && mkdir -p <b> && ( cd <b> && /work/<root>/configure CFLAGS="-g -O0" CXXFLAGS="-g -O0" ) \
-  && make -C <b> -j "$(nproc)" all && <valgrind> make -C <b> check
+  && make -j "$DAODAN_CPUS" -C <b> all && <valgrind> make -C <b> check
 ```
 
 Step 7, start of a program:
 
 ```sh
 autoreconf -fi && mkdir -p <b> && ( cd <b> && /work/<root>/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' )   # preparation
-make -C <b> -j2 all                                                                                       # execution
+make -j "$DAODAN_CPUS" -C <b> all                                                                         # execution
 <b>/<program>
 ```
+
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+Only for `make check` of an Automake project: the parallel test harness writes one
+[`.trs` file](https://www.gnu.org/software/automake/manual/html_node/Log-files-generation-and-test-results-recording.html)
+as each test script ends, with no total. `autoreconf`, `configure` and `make` say nothing to a program.
 
 ## Code
 

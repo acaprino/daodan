@@ -330,7 +330,7 @@ class MapService:
                  "snapshot/engine-report.json", "snapshot/engine-pass.log",
                  "snapshot/stack.json", "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
                  "snapshot/premap.json", "snapshot/security.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
-                 "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json",
+                 "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json", "snapshot/address-sites.json",
                  "snapshot/system-map.json", "snapshot/flow-cards.json", "snapshot/discovery-budget.json",
                  "snapshot/brief-runtime-yaml.json",
                  "snapshot/trace-cards.sqlite", "snapshot/entry-reviews.sqlite", "snapshot/flow-decision-pending.json",
@@ -390,12 +390,28 @@ class MapService:
 
     @staticmethod
     def _progress(recorded):
-        """The analysis's last `progress` event, so a client shows a percentage without reading every event."""
-        last = next((item for item in reversed(recorded) if item.get("kind") == "progress"), None)
-        if last is None:
-            return None
-        return {"at": last.get("at"), "step": last.get("step"), "analyzer": last.get("analyzer"),
-                **last.get("data", {}), "message": str(last.get("message", ""))[:MAX_MESSAGE]}
+        """The analysis's last count of a step (a `progress` event), so a client shows a percentage without reading every
+        event; `within`, what the action under way has said since of its own phase (`Bus.within`): the phase, `at` when it
+        opened, how far its tool was at last and when that count `moved`. A module's phases are in the chronicle (`log`),
+        its tool's count here."""
+        opened = last = None
+        for item in reversed(recorded):
+            kind, data = item.get("kind"), item.get("data", {})
+            said = data.get("within") if kind == "progress" else data if kind == "log" and data.get("phase") else None
+            if said:
+                if opened is None:
+                    last = last or {**said, **({"moved": item.get("at")} if said.get("unit") else {})}
+                    opened = item if "unit" not in said else None
+                continue
+            if kind != "progress":
+                continue
+            within = {}
+            if last and (last.get("unit") or (opened or {}).get("kind") == "progress"):
+                within["within"] = {"at": (opened or {}).get("at"),
+                                    **{key: value for key, value in last.items() if value is not None}}
+            return {"at": item.get("at"), "step": item.get("step"), "analyzer": item.get("analyzer"), **data,
+                    "message": str(item.get("message", ""))[:MAX_MESSAGE], **within}
+        return None
 
     def _engine(self, state, manifest, *, repair, run_commands=None, again=False):
         """The run's engine store, repaired when asked (`again`: also when its pass is over), its dynamic step running
@@ -826,8 +842,6 @@ class MapService:
             if module is None:
                 return {"run_id": run_id, "schema": record["schema"], "technologies": record["technologies"],
                         "modules": record["modules"], "units": record["units"],
-                        **({"host_review": record["host_review"]} if "host_review" in record else {}),
-                        **({"stack_review": record["stack_review"]} if "stack_review" in record else {}),
                         "configured_services": record["configured_services"]}
             key = module_graph.slug(module)
             found = next(
@@ -923,17 +937,13 @@ class MapService:
             stored = _json(recorded) if recorded.is_file() else {}
             if stored and (stored.get("schema") != flow_model.RULES_SCHEMA or not isinstance(stored.get("rules"), list)):
                 raise ValueError("unrecognized flow rules schema")
-            saved_rules = flow_model.validate_rules(stored["rules"], recorded=True) if stored else []
+            saved_rules = flow_model.recorded_rules(stored) if stored else []
             classified = flow_questions.answered(manifest.path, saved_rules, shape_answers) if shape_answers is not None else []
             ready = rules is not None or bool(stored and stored.get("project_rules", True))
-            if rules is not None:
-                # Updating the route/store rules preserves previously classified shapes.
-                replaced = {(r.get("reader"), r.get("shape")) for r in rules}
-                saved_rules = [r for r in saved_rules if "shape" in r and (r["reader"], r["shape"]) not in replaced] + rules
             rule_update = None
             if rules is not None or classified:
-                saved_rules = flow_model.validate_rules([*saved_rules, *classified], recorded=True)
-                proposed = {"schema": flow_model.RULES_SCHEMA, "rules": saved_rules, "project_rules": ready}
+                proposed = flow_model.supplied(stored, rules, classified)
+                saved_rules = flow_model.recorded_rules(proposed)
                 if proposed != stored:
                     if trace_decision is not None:
                         rule_update = proposed
@@ -1054,6 +1064,9 @@ class MapService:
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
         flow["edges"] = flow["edges"][:limit]
+        if flow.get("addresses"):
+            flow["address_count"] = len(flow["addresses"])
+            flow["addresses"] = flow["addresses"][:limit]
         return flow
 
     def trace(self, run_id, start, direction="from", level="codice", limit=100, uncertain=False):

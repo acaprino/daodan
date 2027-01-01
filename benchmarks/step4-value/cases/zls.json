@@ -1,0 +1,66 @@
+{
+ "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 7,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "github.actions",
+    "nix",
+    "zig"
+   ],
+   "tool": "zig",
+   "unit": "zls"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "zls": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:mlugg/setup-zig",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "zls": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:mlugg/setup-zig",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "github.actions",
+  "nix",
+  "zig"
+ ]
+}

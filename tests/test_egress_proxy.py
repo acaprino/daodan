@@ -1,6 +1,6 @@
 """Tests for the standalone, zero-dependency `daodan.core.egress_proxy` module.
 
-    modal run tests/modal_pytest.py --args "tests/test_egress_proxy.py -q"
+    python -B -m pytest -q tests/test_egress_proxy.py
 """
 from __future__ import annotations
 
@@ -483,6 +483,19 @@ def test_a_tls_client_told_nothing_reaches_an_allowed_host_and_checks_the_server
         {"host": "no.example", "port": "443"}, {"host": "ok.example.evil.example", "port": "443"}]
 
 
+def test_established_contacts_keep_repetitions_without_request_data(https_site):
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1", out=output) as proxy:
+        for _ in range(2):
+            fetch_https(proxy.tls_port, https_site, "ok.example")
+        with pytest.raises(ssl.SSLError):
+            fetch_https(proxy.tls_port, https_site, "no.example")
+    log = output.getvalue()
+    assert egress_proxy.parse_events(log, egress_proxy.MARK_ALLOWED) == [{"host": "ok.example", "port": "443"}] * 2
+    assert egress_proxy.parse_events(log) == [{"host": "no.example", "port": "443"}]
+    assert "/x" not in log
+
+
 def test_an_allowed_name_that_leads_to_no_public_address_is_refused(monkeypatch):
     monkeypatch.setattr(egress_proxy, "connect_public", lambda host, port, timeout=30.0: None)
     output = io.StringIO()
@@ -638,6 +651,7 @@ def test_a_host_nobody_decided_is_held_in_its_own_protocol_until_the_answer(http
         said(output, egress_proxy.MARK_ASKED + '{"host": "ok.example", "port": "443"}')
         time.sleep(1)
         assert https_site.reached == [] and answers == []  # held: nothing looked up, nothing sent on
+        assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ALLOWED) == []
         (tmp_path / egress_proxy.answer_filename("ok.example")).write_text("allow", encoding="ascii")
         waiting.join(timeout=10)
         assert answers and answers[0].endswith(b"hello")
@@ -646,6 +660,8 @@ def test_a_host_nobody_decided_is_held_in_its_own_protocol_until_the_answer(http
             said(output, egress_proxy.MARK_ASKED + '{"host": "gone.example", "port": "443"}')
         said(output, egress_proxy.MARK_GONE + '{"host": "gone.example", "port": "443"}')
     assert https_site.reached == [("ok.example", 443)]
+    assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ALLOWED) == [
+        {"host": "ok.example", "port": "443"}]
     assert egress_proxy.parse_events(output.getvalue()) == [{"host": "no.example", "port": "443"}]
     assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED) == [
         {"host": "ok.example", "port": "443"}, {"host": "gone.example", "port": "443"}]

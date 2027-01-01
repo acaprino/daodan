@@ -1,0 +1,100 @@
+{
+ "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 29,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "azure.ci",
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "mstest",
+    "nuget",
+    "winui"
+   ],
+   "tool": null,
+   "unit": "winui-gallery"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "winui-gallery": [
+    [
+     "mstest",
+     "scope"
+    ],
+    [
+     "nuget:MSTest.TestAdapter",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.CodeAnalysis.CSharp",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.SDK.BuildTools.MSIX",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.WindowsAppSDK",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "winui-gallery": [
+    [
+     "mstest",
+     "scope"
+    ],
+    [
+     "nuget:MSTest.TestAdapter",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.CodeAnalysis.CSharp",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.SDK.BuildTools.MSIX",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.WindowsAppSDK",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "azure.ci",
+  "csharp",
+  "dotnet",
+  "msbuild",
+  "mstest",
+  "nuget",
+  "winui"
+ ]
+}

@@ -1,0 +1,522 @@
+{
+ "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 13,
+   "root": "packages/configurator",
+   "signal": false,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "nodejs",
+    "postcss",
+    "tailwind",
+    "typescript",
+    "vitest",
+    "vuejs"
+   ],
+   "tool": "pnpm",
+   "unit": "configurator"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": ".github/actions/metrics-report",
+   "signal": true,
+   "technologies": [
+    "esbuild",
+    "github",
+    "javascript",
+    "nodejs",
+    "rollup"
+   ],
+   "tool": "pnpm",
+   "unit": "metrics-report"
+  },
+  {
+   "described": false,
+   "libraries": 17,
+   "root": "packages/next",
+   "signal": false,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "postcss",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "next"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "packages/plugin-core",
+   "signal": false,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "nodejs",
+    "tailwind",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "plugin-core"
+  },
+  {
+   "described": false,
+   "libraries": 30,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "eslint",
+    "github.actions",
+    "github.codeql",
+    "javascript",
+    "nodejs",
+    "pnpm",
+    "prettier",
+    "renovate",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "tailwind-merge@."
+  },
+  {
+   "described": false,
+   "libraries": 19,
+   "root": "packages/tailwind-merge",
+   "signal": false,
+   "technologies": [
+    "babel",
+    "eslint",
+    "javascript",
+    "nodejs",
+    "rollup",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "tailwind-merge@packages/tailwind-merge"
+  },
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "packages/vite",
+   "signal": false,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "nodejs",
+    "postcss",
+    "tailwind",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "vite"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "configurator": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "metrics-report": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ]
+   ],
+   "next": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "plugin-core": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "tailwind-merge@.": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "tailwind-merge@packages/tailwind-merge": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "vite": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "configurator": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "metrics-report": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ]
+   ],
+   "next": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "plugin-core": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "tailwind-merge@.": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "tailwind-merge@packages/tailwind-merge": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "vite": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "babel",
+  "css",
+  "esbuild",
+  "eslint",
+  "github",
+  "github.actions",
+  "github.codeql",
+  "javascript",
+  "jsx",
+  "nextjs",
+  "nodejs",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "react",
+  "react-dom",
+  "renovate",
+  "rollup",
+  "tailwind",
+  "typescript",
+  "vite",
+  "vitest",
+  "vuejs"
+ ]
+}

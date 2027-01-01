@@ -9,6 +9,9 @@ Handles the generic container lifecycle extracted from `daodan.core.dynamic.app`
 - structured log mark and outcome parsing (`build_failed`, `app_not_started`, `not_ready`,
   `port_not_declared`, `app_not_stopped`, `ready`).
 
+Contact markers read the VM clock only. The existing shape() grant and specialist worker limits
+size each process; memory_gap() reports kernel kills at that limit.
+
 Free of Playwright, Chromium, and UI surface classification logic so non-UI services and future
 surface pilots reuse the exact same container execution engine.
 """
@@ -27,10 +30,10 @@ from daodan.core.analysis_services import StageResult
 
 from daodan import secrets
 from daodan.core import container
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.preparation import node_runtime, pkgconfig
 from daodan.core.preparation.base import OUT, folder
-from daodan.core.dynamic import module_runtime
+from daodan.core.dynamic import module_runtime, with_contacts
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 WINDOW_PROBE = Path(__file__).with_name("window_probe.py").resolve()
@@ -117,7 +120,7 @@ def stated_toolchains(record: dict, one: dict) -> list[dict]:
     for name in tuple(required):
         required.update(getattr(preparation.TECHNOLOGIES.get(name), "PROJECT_MANAGERS", ()))
     root = posixpath.normpath(one.get("root") or ".")
-    for item in preparation.base.nearest_toolchains(record.get("toolchains") or (), root, required):
+    for item in preparation.base.nearest_toolchains(preparation.requests(record.get("toolchains")), root, required):
         if item not in found:
             found.append(item)
     return found
@@ -266,12 +269,13 @@ def build_scripts(
                      for line in preparation.base.after_prepare_lines(technology, planned["apps"], own)]
 
     prepare = [
-        "set -u", f'mkdir -p {T}/bin "$HOME"', pkgconfig.SETUP, "echo 'DAODAN-PREPARE toolchains'",
+        "set -u", module_runtime.CONTACT_BEGIN, f'mkdir -p {T}/bin "$HOME"', pkgconfig.SETUP, "echo 'DAODAN-PREPARE toolchains'",
         *preparation.setup(["node"])["lines"], *own["setup"],
         *tc["lines"], *runtime.get("lines", ()), *extra_prepare, "cd /work || exit 70",
         *(["echo 'DAODAN-PREPARE dependencies'"] if restores or corepack or own["lines"] else []),
         *restores, *corepack, *own["lines"],
         *(["echo 'DAODAN-PREPARE jvm'"] if own["jvm"] else []), *own["jvm"], *after_prepare, *extra_after_prepare,
+        module_runtime.contact_end("install"),
     ]
     technologies = [line for technology in preparation.TECHNOLOGIES.values()
                     for line in preparation.base.execute_lines(technology, planned["apps"])]
@@ -280,6 +284,9 @@ def build_scripts(
         *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
         module_runtime.CPUS_LINE,
+        tool_progress.FUNCTIONS,
+        *([tool_progress.python_module(f"{IN}/{tool_progress.PYTHON.name}")]
+          if any(one.get("verify") for one in planned["apps"]) else ()),
     ]
     # A passive process app is served once more after the execution, by this same script in a phase of its own with
     # `DAODAN_SERVE=<n>` (`passive_run`): there it runs its module's lines, its build and its start alone.
@@ -317,10 +324,15 @@ def build_scripts(
             command = f"{node_env}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
             if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
+            log = f"{OUT}/build-{number}.log"
             execute += [
                 'if [ "$c" = 0 ]; then',
                 f"echo 'DAODAN-MODULE {number} build -'",
-                f"( cd {cwd} && {command} ) > {OUT}/build-{number}.log 2>&1; c=$?",
+                tool_progress.watch(number, one["build"]["runner"], log, one["build"].get("argv") or (), cwd),
+                module_runtime.CONTACT_BEGIN,
+                f"( cd {cwd} && {command} ) > {log} 2>&1; c=$?",
+                module_runtime.contact_end("build"),
+                tool_progress.UNWATCH,
                 module_runtime.memory_line(number, "build"),
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
                 "fi",
@@ -339,10 +351,10 @@ def build_scripts(
         window_probe = "DAODAN_READY_WINDOW=1 " if driver == DRIVER and by_window(one) else ""
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
-            f"{node_env}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
+            f"DAODAN_CONTACT_TAG=${{daodan_contact:-}} {node_env}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
             f" {screen}{T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
-            f" > {OUT}/driver-{number}.log 2>&1"
+            f" 3>&1 > {OUT}/driver-{number}.log 2>&1"
         )
         if one.get("passive"):  # its visit runs after the execution, behind ZAP, in a phase of its own (`passive_run`)
             line = f"echo 'DAODAN-PASSIVE {number}'"
@@ -843,6 +855,7 @@ def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> Stag
     return {"runs": runs, "gaps": gaps}
 
 
+@with_contacts
 def run_processes(
     project: Path,
     planned: dict,
@@ -1026,6 +1039,9 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
+                **({f"{IN}/{tool_progress.PYTHON.name}": tool_progress.PYTHON,
+                    f"{IN}/{tool_progress.NODE_NAME}": tool_progress.NODE}
+                   if any(one.get("verify") for one in run_plan["apps"]) else {}),
                 **({f"{IN}/{file.name}": file for file in (WINDOW_PROBE, WINDOW_READER, WINDOW_TK)}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
@@ -1072,7 +1088,7 @@ def run_processes(
                     container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
                 return container.run_in_container(
                     project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir,
-                    prepare=["sh", "-c", prepare],
+                    prepare=["sh", "-c", prepare], contact_phases=True,
                     outputs=opts.get("outputs", [OUT]),
                     replay_execution=opts.get("replay_execution", True),
                     **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),

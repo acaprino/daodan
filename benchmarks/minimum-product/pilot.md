@@ -1,5 +1,9 @@
 # Five-project Linux pilot and the separate call panel
 
+**Historical record.** The [release scorecard](README.md#d285--release-010-scorecard-25-december-2026)
+includes the 25 December rechecks. The [original commands](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/minimum-product/pilot.md)
+document the retired runner. New trials follow [Real proofs](../../docs/development.md#real-proofs).
+
 ## Baseline at a6e1af6b8
 
 Use the [frozen D07.1 commands and counting rules](../module-runtime/README.md#d071--base-pilot-targets-before-execution).
@@ -97,8 +101,8 @@ The five startup results above contribute no automatic call credit.
 
 ### Counting observed calls (D07.4)
 
-Run `modal run benchmarks/minimum-product/modal_gate.py --observed --out /path/to/results`
-on a clean revision. Each of the ten pinned projects gets a fresh Kiri VM.
+The [observation driver](observed_calls.py) used a fresh Kiri VM for each of the ten
+pinned projects on a clean revision. The [release record](README.md#method) identifies the retired launcher.
 Use the production observer plans for the labelled languages, including conventional
 test commands, with the default CI steps. Record the batch, observer, execution
 status, exit codes, gaps and number of recorded sites. A failed suite may still
@@ -116,10 +120,8 @@ In the [first call panel](https://modal.com/apps/alfio-caprino/main/ap-jU6IS427v
 at 51e151a4e, eight VMs returned their records. The output stream
 was reset on Atuin after 3,083 VM seconds and GeoLibre after 3,216.
 Those are missing receipts, with four labels still in the denominator.
-For long builds poll the same Modal execution before opening its result
-stream. Keep the existing limits and never start another VM implicitly.
-Collect only the two lost records with `--observed --only atuin,geolibre`
-and account for both attempts.
+For long builds the worker polled the same execution before opening its result
+stream. Only the two lost records were requested again, keeping both attempts.
 
 ## First repetition at 6c1c14d1f (D07.4)
 
@@ -160,7 +162,7 @@ same verification settings and a successful interaction, as the
 [frozen D07.1 rule](../module-runtime/README.md#d071--base-pilot-targets-before-execution) asks of every desktop launch. A selection hint,
 successful compilation, live process or window alone earns no credit.
 Report a failed check separately.
-Run `python benchmarks/module-runtime/pilot.py --groups base-1 --only alacritty,neovide --out runs/rust-window`.
+The Rust window comparison used the `base-1` profile for Alacritty and Neovide.
 Neovide is an independent control, outside the five-project denominator.
 
 The [Neovide control](https://modal.com/apps/alfio-caprino/main/ap-t5A1TFNuefzKXDSFj8E3jO)
@@ -447,10 +449,6 @@ at `7c1df4cbe` it did not start. The counts of the tests that ran are the same t
 The five VMs took 2,892.2 seconds, 2,772.6 of them in Kiri, against 2,959.8 and 2,711.6 of the
 [control](#d074--control-without-a-model). One run per project gives no speed trend, and no invoice was available.
 
-```sh
-uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder> --groups base-1
-```
-
 ## D07.4 · Independent comparison of the saved starts
 
 The [replay](test_pilot_comparison.py) checks both repeats against the original baseline
@@ -474,10 +472,6 @@ ready, but the window lacks an interaction in these runs. The [W3 pilot target](
 requires each of the five projects to meet its applicable objectives. All five still have
 at least one outstanding objective.
 
-```sh
-modal run tests/modal_pytest.py --args 'benchmarks/minimum-product/test_pilot_comparison.py -q'
-```
-
 ### Supplementary desktop check
 
 The original `base-1` runs use `explore=false`. A passive window reading cannot establish
@@ -485,10 +479,6 @@ a successful interaction. Keep the same pins, suite checks and model settings fo
 observed windows. Enable exploration only in this separate check. Require an action and
 a response in the same visit. Seeing a control or losing a window cannot prove success.
 No receipt from this check changes the original counts.
-
-```sh
-KIRI_EXPLORE=1 uv run --no-project --with 'modal[api-proxy-support]' python -B benchmarks/module-runtime/pilot.py --out <folder> --groups base-1 --only normcap,alacritty
-```
 
 [Run at `948be8406`](https://modal.com/apps/alfio-caprino/main/ap-0Ojns12csiZRJOJcT1jE08) · [Two receipts](results/pilot-2026-12-22-desktop.json)
 
@@ -510,15 +500,8 @@ verified module. The supplementary run shows why a window alone would overstate 
 Daodan retains the first three presses and stops before sending the fourth. A recorded call
 shows work during the press, but only a check of the result can prove what changed on screen.
 
-Use the [desktop check](#supplementary-desktop-check) settings at `0363a98e6` with two workers.
-The extra projects require the corpus runner.
-
-```sh
-KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=1 KIRI_PILOT_REPEAT=1 KIRI_READERS=1 \
-  KIRI_CORPUS_ENDPOINT=base KIRI_CORPUS_LLM=0 KIRI_PLANNER=0 KIRI_SKILLS=off KIRI_CORRECT=0 \
-  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
-  --only normcap,alacritty,neovide,fluent-m3u8,ctk-theme-builder --parallel 2 --out runs/desktop.json
-```
+At `0363a98e6` the corpus runner used two workers and the
+[desktop check](#supplementary-desktop-check) settings for all five projects.
 
 Run the [explicit starts](../module-runtime/README.md#checking-one-start-on-its-own) separately
 with `--execute --explore`. They omit the module checks. Keep each visit independent.
@@ -703,7 +686,7 @@ original run IDs and 30 targets.
 | TinyXML2 | Direct | `StringEqual` 731 | 1 |
 | TinyXML2 | Dispatch | `Accept` 787 | 5 |
 
-Use `modal run benchmarks/minimum-product/modal_gate.py --observed --out <directory>`.
+The [observation driver](observed_calls.py) collected the panel.
 Eight VM measurements total 909 s. The Cloud client disconnected before the two longest
 jobs ended. The original VM events show exit 137 after 3,480 s each, 78 stdout bytes and
 no returned trace. These two timings cover the driver alone. The total recorded duration
@@ -729,13 +712,8 @@ at `51e151a4e` took 198.2. Both reproduced the same failure. These checks isolat
 restore problem shared by both revisions. They cannot establish which test would have
 reached the lost target. Keep the project's dependency policy intact.
 
-```sh
-KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1 KIRI_PILOT_REPEAT=1 \
-  KIRI_CORPUS_ENDPOINT=base KIRI_CORPUS_LLM=0 KIRI_PLANNER=0 KIRI_SKILLS=off KIRI_CORRECT=0 \
-  modal run benchmarks/module-runtime/modal_corpus.py --only ardalis-cleanarchitecture \
-  --parallel 1 --out <private-file>
-```
-
+Both controls ran Ardalis alone with one worker, verification and one-time approvals.
+Exploration, model calls, the planner, skills and correction were off.
 
 ## D19.3 on 23 December 2026
 
@@ -988,15 +966,17 @@ On Healthchecks both visits above recorded the gap on `docker/docker-compose.yml
 The web image answered HTTP 400. The [standalone observer](../module-runtime/observer_suites.py)
 tried the selected Django suite. The installation in `coverage.yml#jobs.test.steps.2`
 requests APT packages for Ubuntu 26.04, while Kiri prepares Ubuntu 24.04.
-The [APT rule](../../docs/adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)
-skipped that step, including [installation of coverage](../../examples/healthchecks/commands.json#L194-L217).
+The APT rule of those runs skipped that step, including
+[installation of coverage](../../examples/healthchecks/commands.json#L194-L217). The
+[rule now in force](../../docs/adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md)
+runs it on the image. No pilot run has measured it yet.
 The next step exited 127 with no test process. Restoring that executable alone would
 leave the image check unresolved.
 
 On 23 December the [Full Stack FastAPI control](https://modal.com/apps/alfio-caprino/main/ap-4u3zl59sldKSrd9hI7r2xK)
 used Daodan `591b552d1` and the [same checkout as on 11 December](../ui-flows-auth/measure.json#L465-L588).
-Run the [corpus driver](../module-runtime/modal_corpus.py) with `--only full-stack-fastapi --parallel 1`,
-verification on, exploration and the planner off. It took 438.3 VM seconds and eight one-time
+The control ran Full Stack FastAPI alone with one worker, verification on, exploration
+and the planner off. It took 438.3 VM seconds and eight one-time
 approvals. Of five declarations, the three selected starts needed a Bun version missing from
 the plan. Neither image was attempted. The separate backend pytest invocation stopped before
 testing with exit 4. The older image gap remains unconfirmed on this run.
@@ -1068,10 +1048,8 @@ has its [row in the register](../../docs/upstream-gaps.md#register-of-forks-and-
   `SourceFileLoader.load_module`, which that version does not have. The browser tests of the same project got 3.14.6,
   and the same lock installs there.
 
-  Corrected after this run, not measured again: the recorder now installs a release of the range in the project's
-  `uv.lock`, for `>=3.11` the 3.14.6 of the pinned uv's list. The range admits 3.15 too, so it will pick that again
-  when the pinned uv lists it. The suite had 142 failures on 3.12, so starting it again does not by itself add a passed
-  objective.
+  The first fix still allowed Python 3.15.3 in the candidate run. See the
+  [backend recheck](#paperless-ngx-backend-failures-criterion-2) for the later result.
 
 **Decision.** The rule of the first ADR, written before the run, asks for three things. The server got past its usage,
 and no ready start was lost. The third fails by its letter, since a suite that had passed is gone. The reader adds no
@@ -1082,7 +1060,9 @@ start had taken 487 seconds. The [replay](test_pilot_comparison.py) compares the
 
 ## D07.9 · Classification of the 21 pilot targets and candidate run profile
 
-**Example.** In the sample shop, the shipping check fails because it queries a live courier sandbox declared only in one CI script. Because no second project in the pilot shares that cause, it stays a declared gap (`casi: 1`) without project-specific code.
+**Example.** In the sample shop, the shipping check fails because it needs a live courier sandbox.
+The pilot tagged the failure `casi: 1`. Since 26 December, a single case can justify a general
+fix when it reveals a documented mechanism that applies to other projects.
 
 All 21 frozen targets of [D07.1](../module-runtime/README.md#d071--base-pilot-targets-before-execution) (15 test objectives and 6 launch objectives across the five pinned repositories) are classified below from the saved records at [`6b2966fe0`](results/pilot-2026-12-24-base.jsonl), cross-checked against [`a0b26b36f`](results/pilot-2026-12-23-catalogue-base.jsonl) and [`da98aa101` active desktop](results/pilot-2026-12-23-recheck-desktop.json), without running a new full pilot.
 
@@ -1092,14 +1072,14 @@ All 21 frozen targets of [D07.1](../module-runtime/README.md#d071--base-pilot-ta
 | ---: | --- | --- | --- | --- | --- | --- |
 | T1 | NormCap | Suite `5` or `10` (`pyproject.toml#tool.pytest.ini_options`) | Failed (`exit 1`: 398 passed, 3 failed, 13 skipped on Python 3.14.6) | Desktop screenshot portal (`org.freedesktop.portal.Screenshot`) unavailable under headless Xvfb in Kiri (`casi: 1`) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`normcap.apps[0].tests[0]`) |
 | T2 | Healthchecks | Django suite `1` or `2` (`coverage.yml#jobs.test.steps.3`) | Not started (`exit 127` in standalone observer; `not_run` in Compose image) | `coverage.yml#jobs.test.steps.2` requests Ubuntu 26.04 APT packages, skipped on Kiri's fixed Ubuntu 24.04 image (`DR-D1`), leaving `coverage` absent (`casi: 1`, checked against Wger and NetBox) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`healthchecks.other_tests[0].runs[0]`) |
-| T3 | Paperless-ngx | Backend pytest `3` or `4` (`pyproject.toml#tool.pytest`) | Not started at `6b2966fe0` (`exit 4`); failed at `a0b26b36f` (`exit 1`: 3,995 passed, 142 failed, 13 skipped, 1 error) | Exit 4 at `6b2966fe0`: Python 3.15.3 picked outside `uv.lock` range (`hiredis` 3.3.0 `load_module`), fixed after the run in PR #220 (picks 3.14.6). The 142/143 failures on Python 3.12 are **not readable from the two ends of the log** (only `services_unreachable` / `ci_step_not_run` survive in public records; `casi: 1`) | Regression (startup on 3.15.3, fixed in PR #220; to confirm on candidate) / This project only (`casi: 1`) | `pilot-2026-12-24-base.jsonl` & `pilot-2026-12-23-catalogue-base.jsonl` (`paperless-ngx.other_tests[0]`) |
+| T3 | Paperless-ngx | Backend pytest `3` or `4` (`pyproject.toml#tool.pytest`) | Failed to start at `6b2966fe0` (exit 4). At `a0b26b36f`, 3,995 passed, 142 failed, 13 skipped and 1 error (exit 1) | Python 3.15.3 lacks `load_module`, which `hiredis` 3.3.0 needs. The older logs omit the failed assertions. | Startup regression resolved on [25 December](#paperless-ngx-backend-failures-criterion-2). Suite still failing (`casi: 1`) | `pilot-2026-12-24-base.jsonl` & `pilot-2026-12-23-catalogue-base.jsonl` (`paperless-ngx.other_tests[0]`) |
 | T4 | Paperless-ngx | Angular unit suite `16` or `28` (`angular.json` / `package.json#scripts.test`) | **Passed** (`exit 0`: 189/189 suites, 1,785/1,785 tests; two runs counted once) | — | Reached | `pilot-2026-12-24-base.jsonl` (`paperless-ngx.apps[0].tests[0..1]`) |
 | T5 | Paperless-ngx | Playwright browser suite `17` or `29` (`src-ui/package.json#scripts.e2e`) | **Passed** (`exit 0`: 31 Playwright tests) | — | Reached | `pilot-2026-12-24-base.jsonl` (`paperless-ngx.apps[0].tests[2]`) |
 | T6 | Alacritty | Workspace suite `1` or `2` (`Cargo.toml` `cargo test --release`) | **Passed** (`exit 0`: 267 tests in 68 s) | — | Reached | `pilot-2026-12-24-base.jsonl` (`alacritty.other_tests[0].runs[0]`) |
 | T7 | Alacritty | Terminal suite `4` (`.github/workflows/ci.yml:21` `cargo test -p alacritty_terminal --no-default-features`) | Not in plan at `6b2966fe0` (had passed 132 tests at `a0b26b36f`) | Declared only in `.github/workflows/ci.yml`, whose matrix resolves exclusively to Windows and macOS (`daodanUbuntu = false` since `e7bbd476`; Linux CI is in `.builds/linux.yml`) | Outside section 1.1 Linux CI scope (written decision below) | `pilot-2026-12-24-base.jsonl` vs `pilot-2026-12-23-catalogue-base.jsonl` (`alacritty`) |
 | T8 | Alacritty | Wayland feature suite `5` (`.builds/linux.yml:47`) | Not in `base-1` plan (passes 82 tests under explicit Cargo selection) | Declared in SourceHut `.builds/linux.yml`, outside the four programmatic command sources | Kept for model or explicit selection (22 Dec decision) | `pilot-2026-12-24-base.jsonl` (`alacritty.planned`) |
 | T9 | Alacritty | X11 feature suite `6` (`.builds/linux.yml:50`) | Not in `base-1` plan (passes 82 tests under explicit Cargo selection) | Declared in SourceHut `.builds/linux.yml`, outside the four programmatic command sources | Kept for model or explicit selection (22 Dec decision) | `pilot-2026-12-24-base.jsonl` (`alacritty.planned`) |
-| T10 | LLDAP | Cargo workspace `3` with `4`–`11` (`cargo test --workspace --no-fail-fast`) | Failed (`exit 101` in 525 s: 170 passed, 5 failed across workspace) | Server integration tests time out under workspace-wide Callgrind instrumentation (`service_incomplete`, `tests_failed`; `casi: 1`) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`lldap.other_tests[0].runs[0]`) |
+| T10 | LLDAP | Cargo workspace `3` with `4`–`11` (`cargo test --workspace --no-fail-fast`) | Failed (`exit 101` in 525 s: 170 passed, 5 failed across workspace) | Server integration tests time out under workspace-wide Callgrind instrumentation (`service_incomplete`, `tests_failed`; `casi: 1`). Since 26 December they [run once more at normal speed](../recording-time/README.md#result) and pass | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`lldap.other_tests[0].runs[0]`) |
 | T11 | LLDAP | Server check `12` (`docker-build-static.yml:224` `bin/lldap healthcheck`) | Not planned / not run | Project-specific shell step inside Docker build CI workflow against a pre-started server (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
 | T12 | LLDAP | LDAP query `13` (`docker-build-static.yml:358`, port 3890) | Not planned / not run | Project-specific `ldapsearch` CI step against a bootstrapped server with `$LDAP_BIND_PASSWORD` (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
 | T13 | LLDAP | LDAP query `14` (`docker-build-static.yml:455`, port 3891) | Not planned / not run | Project-specific TLS/LDAPS `ldapsearch` CI step (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
@@ -1112,15 +1092,15 @@ All 21 frozen targets of [D07.1](../module-runtime/README.md#d071--base-pilot-ta
 | L5 | Alacritty | Terminal window launch `7` or `33` (`alacritty/src/main.rs`) | Observed (`state: ready` in 11 s, X11 window open, `controls: 0`), not verified under D07.1 | OpenGL/winit terminal canvas exposes zero AT-SPI accessibility controls in both passive and active desktop visits, while D07.1 requires a recorded interaction (`casi: 1`) | Environment or observer limit (outside toolkit UI scope) | `pilot-2026-12-24-base.jsonl` (`alacritty.apps[0]`) & `pilot-2026-12-23-recheck-desktop.json` |
 | L6 | LLDAP | Server launch `17`–`31` (`example_configs/lldap.service` `cargo run --bin lldap -- run` & `Dockerfile`) | Not started (`exit 1` on `lldap.service`; `image_build_failed` `exit 2` on `Dockerfile`) | `lldap -- run` gets past usage and stops asking for `LLDAP_JWT_SECRET` (now requested in App dialogue; HTTP 200 with temporary secret); `Dockerfile` stops at `gpg --recv-keys` (`casi: 1`, registered in `docs/upstream-gaps.md`) | Needs the person | `pilot-2026-12-24-base.jsonl` (`lldap.apps[0,2]`) |
 
-**Common defects across two projects: zero.** Every open non-perimetric failure belongs to a single project (`casi: 1`) and receives no project-specific code.
+**No defect recurred across two projects.** The `casi: 1` label records the sample size.
 
 ### Paperless-ngx backend failures (criterion 2)
 
-On `6b2966fe0` (`pilot-2026-12-24-base.jsonl`), `pyproject.toml#tool.pytest` exited 4 before collection because `daodan/core/dynamic/python.py` selected Python 3.15.3 and `hiredis` 3.3.0 failed to build; PR #220 fixed interpreter selection from `uv.lock` (`3.14.6`). For the 142–143 test failures observed on Python 3.12 (`pilot-2026-12-23-catalogue-base.jsonl`), the individual failing assertions are **non leggibile dai due capi del log** (only `services_unreachable`, `ci_step_not_run` and `tests_failed` survive in the saved records). Single-project command ready for an on-request recheck (covered by the candidate run `D28.6`, or standalone if needed):
-
-```sh
-uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --only paperless-ngx --out runs/d079-paperless
-```
+The [23 December logs](results/pilot-2026-12-23-catalogue-base.jsonl) omit the individual
+assertions behind the 142–143 failures on Python 3.12. On [24 December](results/pilot-2026-12-24-base.jsonl),
+`hiredis` 3.3.0 failed to build on Python 3.15.3 and pytest exited 4 before collection.
+The candidate still selected 3.15.3 after PR #220. The [25 December recheck](results/pilot-2026-12-25-dr-d28.jsonl)
+ran on Python 3.14.6 with 3,996 passed, 141 failed and 13 skipped.
 
 ### Written decisions on the two lost objectives (criterion 3)
 
@@ -1129,21 +1109,13 @@ uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.
 
 ### Candidate run profile (criterion 5, for D28.6)
 
-The candidate run `D28.6` measures a single frozen `develop` commit with green Verify using:
+The `D28.6` pilot used a single frozen `develop` commit with green Verify.
 
 1. **Automatic five-project profile (`base-1`, identical to the 13 historical base records):**
    - `verify=True`, `discovery=False`, `planner=False`, `explore=False`, `automatic_approvals=True`, `skills="off"`, `correct=0`, `memory_gb=None`, `repetition=1`, pins from `benchmarks/module-runtime/pilot-targets.tsv`.
-   - Command:
-     ```sh
-     uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --out <candidate-dir>/pilot
-     ```
-2. **Separate active desktop visit (outside the passive `base-1` totals):**
-   - `KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0` on `alacritty,normcap`, keeping desktop interaction counts separate from `base-1`:
-     ```sh
-     KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0 \
-       uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-runtime/modal_corpus.py \
-       --only alacritty,normcap --parallel 2 --out <candidate-dir>/pilot-desktop.json
-     ```
+2. **Separate active desktop visit.** Two workers ran Alacritty and NormCap with
+   `KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0`.
+   Desktop interactions counted separately from `base-1`.
 3. **Tool versions in the projected record:** `module_runtime.VERSION_TOOLS`, `preparation/{python,node,jvm,rust}.version_lines`, `dynamic.rust` (`versions.txt`) and `pilot_evidence.project` now retain `versions` (`node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python`, `pip`, `uv`, `rustc`, `cargo`) on `apps`, `python` / `python_request` / `versions` on `other_tests[].runs[]`, and `declared_toolchains` on each projected project row.
 
 ## D28.6 · Candidate pilot and 20-call measurement at `fa44b825f` on 24 December 2026

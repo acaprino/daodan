@@ -1,0 +1,136 @@
+{
+ "commit": "509975043a0ac3965d1e72235a569063033e5703",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 88,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "appveyor",
+    "bash",
+    "c",
+    "codecov",
+    "deepsource",
+    "dependabot",
+    "devcontainers",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "jsdelivr",
+    "just",
+    "make",
+    "nix",
+    "testify",
+    "travisci"
+   ],
+   "tool": "go",
+   "unit": "github.com/jesseduffield/lazygit"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 4
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "github.com/jesseduffield/lazygit": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "github.com/jesseduffield/lazygit": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "appveyor",
+  "bash",
+  "c",
+  "codecov",
+  "deepsource",
+  "dependabot",
+  "devcontainers",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "jsdelivr",
+  "just",
+  "make",
+  "nix",
+  "testify",
+  "travisci"
+ ]
+}

@@ -9,10 +9,10 @@ does not read it? The restore is `corepack pnpm install`, and Corepack reads onl
 ## Component
 
 `pnpm` in `daodan/core/preparation/node.py`, which picks the pnpm of a restore folder: a Corepack declaration first,
-then an exact `engines.pnpm`, then the lockfile format (`pnpm_lock_version`) through the table `PNPM_LOCKS`. The
+then an exact `engines.pnpm`, then the lockfile format (`pnpm_lock_version`) through the table `PNPM_LINES`. The
 decision is in
-[Choose the pnpm version from Corepack, then `engines`, then the lockfile](../../docs/adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md);
-the row of `PNPM_LOCKS`, with when it is removed, is in the register of
+[Let the lockfile format bound a pnpm the project does not declare](../../docs/adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md);
+the row of `PNPM_LINES`, with when it is removed, is in the register of
 [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
 
 ## Method
@@ -34,8 +34,8 @@ python benchmarks/pnpm-version/count.py
 
 It writes [`results.json`](results.json).
 
-Measure in the container: `modal run benchmarks/ui-flows-auth/modal_measure.py --only solid-hackernews`, started
-when the owner asks for it, which restores and starts the project with the pnpm the table chooses.
+The container trial restored and started `solid-hackernews` with the pnpm version selected by the table.
+A repeat requires [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Decision rule
 
@@ -43,7 +43,7 @@ when the owner asks for it, which restores and starts the project with the pnpm 
   Corepack.
 - **B.** `old_lockfile` in at least 2 projects: Daodan chooses the pnpm from the lockfile format.
 - Under the threshold the case stays a gap with its cause.
-- **Container.** The table `PNPM_LOCKS` stays if the measured project passes the restore with the pnpm it chooses.
+- **Container.** The table stays if the measured project passes the restore with the pnpm it chooses.
 
 ## Result
 
@@ -58,7 +58,8 @@ Static count, measured on 2026-12-09, results file [`results.json`](results.json
 | `engines` | 1: `umami` (`12.3.4`) |
 
 - **A does not pass:** one project. The exact `engines.pnpm` is read all the same; the ADR says why.
-- **B passes:** three projects. `PNPM_LOCKS` maps lockfile format 6 to pnpm 8.
+- **B passes:** three projects. The table of that day, `PNPM_LOCKS`, mapped lockfile format 6 to pnpm 8. Today's
+  `PNPM_LINES` maps it to pnpm 9, which reads it too.
 
 Container, measured on 2026-12-10 at Daodan commit `cd59197`, run `48496538301` of the workflow `modal.yml`, since removed (`measure`); no
 results file of this run is kept in the repository:
@@ -71,11 +72,14 @@ The committed [`measure.json`](../ui-flows-auth/measure.json) of `ui-flows-auth`
 `restore_failed` gap: `qwik-city-movies` is explored (18 presses, 7 `navigated`), `solid-hackernews` has 0 presses and
 stops after the restore, at `app_not_started`.
 
+Container, measured on 26 December 2026 on GitHub Actions: `next-subscriptions` is refused by pnpm 12.31.0
+(`ERR_PNPM_BROKEN_LOCKFILE`, run `51961158460`) and restored by 9.15.9, the pnpm `PNPM_LINES` chooses (run
+`51963794973`). [Method and result](../tool-coverage/version-support.md#nextjs-14-15-and-16). **The line stays.**
+
 ## Limits
 
 - Not measured: lockfiles outside the root, and whether a range in `engines.pnpm` accepts the latest pnpm.
 - Not measured: whether `umami` passes `ERR_PNPM_UNSUPPORTED_ENGINE` with the version of its `engines.pnpm`.
-- Not measured in the container: `next-subscriptions`, which is not among the cases of
-  [`ui-flows-auth`](../ui-flows-auth/README.md).
+- `solid-hackernews` and `qwik-city-movies` were restored with pnpm 8 only, the choice of that day.
 - In the container run `solid-hackernews` served almost only the files of `public/`, not its screens; the cause is
   not verified.

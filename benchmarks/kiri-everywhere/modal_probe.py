@@ -6,11 +6,7 @@ it (`inside`) and writes the JSON it prints. Nothing of the probe runs on the ma
 download, the rpm reader and the daemon's script are Daodan's own (`daodan.core.container`, copied into the image);
 the host's side uses the official tools: util-linux (`unshare`, `nsenter`), iproute2 (`ip -j`) and nftables (`nft -j`).
 
-    modal run benchmarks/kiri-everywhere/modal_probe.py --out benchmarks/kiri-everywhere/results/<file>.json
-    modal run benchmarks/kiri-everywhere/modal_probe.py --cgroup plan \
-        --out benchmarks/kiri-everywhere/results/<file>.json
-
-Standard library plus modal.
+The original VM launcher is retired. See README.md for the matrix and saved results.
 """
 from __future__ import annotations
 

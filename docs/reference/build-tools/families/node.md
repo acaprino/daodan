@@ -24,6 +24,10 @@ The problems met with these tools, the rule that holds today and the tests to ru
 | `nodejs`, `npm`, `pnpm`, `yarn`, `bunsh` | `npm`, `npm-files`, `npm-tests`, `npm-start` |
 | `typescript` | `tsc` |
 
+Step 3 also reads, on the host, the releases of `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` and the lockfiles of npm 6
+([`lockfiles`](../../../architecture/steps/03-recognize-stack.md#lockfiles)). pnpm's and npm's say who needs each package,
+Yarn's and Bun's do not. For npm 7 and later Mercury gives the releases, and `npm-files` who needs them.
+
 A source this file names runs only when the stack found one of its tools. A source it does not name is offered on
 every project: `angular-workspace` (which asks for a command only where a workspace file is), `renovate` and the
 static module graph are such sources (`daodan/core/premap/__init__.py`, `BUILD_TOOLS` and `_chosen`).
@@ -90,7 +94,7 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
 ([ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)):
 
 - A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
-  and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`).
+  and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`). `current` of `actions/setup-node` is `latest` too.
 - A range (`engines` `>=20`, `^1.1`, `20.x`) becomes the newest release of `mise ls-remote <tool>` that npm's own
   `semver` admits, judged on Daodan's Node in the container (`newest`); mise installs that release. A version or a name
   of the same tool beside the range is installed instead, and the range is only checked by `verify`.
@@ -136,7 +140,8 @@ corepack enable --install-directory /daodan/state/tools/bin <pnpm|yarn ...>
 ```
 
 Without a nearest Corepack declaration naming that manager, the [pnpm](../pnpm.md) and [Yarn](../yarn.md)
-specialists honor an exact `engines.pnpm` / `engines.yarn`. Unversioned pnpm uses `pnpm@latest`. Unversioned
+specialists honor an exact `engines.pnpm` / `engines.yarn`. Unversioned pnpm uses `pnpm@9` when
+`pnpm-lock.yaml` is in format 6.0, which pnpm 10 and later refuse, and `pnpm@latest` otherwise. Unversioned
 Yarn uses `yarn@1` when `yarn.lock` carries Yarn Classic's `# yarn lockfile v1` header without `.yarnrc.yml`,
 and `yarn@latest` otherwise. An independent nested folder whose manager differs from an ancestor's
 `packageManager` runs in its own `COREPACK_HOME` with `COREPACK_ENABLE_STRICT=0`.
@@ -266,6 +271,8 @@ are owned by [Languages and tools](../../languages.md).
 NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" timeout -k 30 3600 "$3" run "$4"
 ```
 
+- A script of Vitest, Jest, Playwright or Node's test runner also loads the
+  [reader of its count](../../languages.md#progress-of-the-tools-without-a-card).
 - The execution exports `TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 NX_DAEMON=false
   NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true`, with `CI=true`.
 - `DYN_TEST_INSPECTOR=1` makes the recorder open Node's inspector on a loopback port in each test process; it is

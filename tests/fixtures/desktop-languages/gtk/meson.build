@@ -1,0 +1,5 @@
+project('shop', 'c')
+executable('shop-till', 'till.c', dependencies: dependency('gtk4'), install: true)
+executable('stock-top', 'stock.c')
+install_data('com.example.till.gschema.xml', install_dir: get_option('datadir') / 'glib-2.0' / 'schemas')
+import('gnome').post_install(glib_compile_schemas: true, gtk_update_icon_cache: true, update_desktop_database: true)

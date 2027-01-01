@@ -1,0 +1,745 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "radicale",
+  "commit": "72332c3028691934ac87d23e5db6222349854dea",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "1ee8c7b9a953f5bd86f50d6bf359f2953c6bde2bb8b40273d259f28f505e9c7a",
+   "premap": "20af2f64dd4bff56339680289ff142ffb72bdb16d4b615bd9643518aec3ed7db",
+   "stack": "425ef4dda2987d29d0c0bb2e8338e31b94ee82095b950edc0f1e7b8953aa51be",
+   "technologies": "f4f1f1a3379b337bce9b77ae04f166b3728d6da2636bb78b7dce3294e7550992"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 6
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_partial": 6,
+    "no_analyzer": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 175.553,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 4.893,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.023,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.013,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 82.853,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 14.476,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/Kozea/Radicale",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 278.4,
+   "snapshot": 17.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 14,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "radicale",
+   "kind": "python-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 171,
+   "surfaces": [],
+   "unit": "Radicale",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "radicale@.",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "radicale",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "radicale",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "cargo",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libldap-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libsasl2-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "nodejs",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "npm",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "rust-all",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "tox",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Cyb3r-Jak3/html5validator-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "i386/python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "defusedxml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "libpass"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "vobject"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.argon2",
+      "name": "argon2-cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.bcrypt",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.caldav_test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.caldav_test",
+      "name": "caldav"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.caldav_test",
+      "name": "caldav-server-tester"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.caldav_test",
+      "name": "icalendar"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.caldav_test",
+      "name": "icalendar-searcher"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.caldav_test",
+      "name": "recurring-ical-events"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.cheroot",
+      "name": "cheroot"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "playwright",
+      "name": "pytest-playwright"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "flake8"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "html5validator"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "isort"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.h2",
+      "name": "hypercorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.ldap",
+      "name": "ldap3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.oauth2",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pam",
+      "name": "pam"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.python_ldap",
+      "name": "python_ldap"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.rabbitmq",
+      "name": "pika"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "argon2-cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "cheroot"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "hypercorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "ldap3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "pam"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "pika"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "waitress"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "argon2-cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cheroot"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "hypercorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ldap3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pam"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pika"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 17,
+      "package/declared": 3
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "radicale@.",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 3,
+   "scope": 9
+  },
+  "technologies": [
+   "css",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "github.codeql",
+   "javascript",
+   "mypy",
+   "nodejs",
+   "playwright",
+   "pytest",
+   "python",
+   "requests",
+   "setuptools"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "7b43be8cab77ea60a28fcc5f8565c43329a3b5543097056b454a8f3c44559df1",
+    "declared_in": "pyproject.toml#project.scripts.radicale",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "radicale",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

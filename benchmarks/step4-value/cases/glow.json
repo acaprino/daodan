@@ -1,0 +1,82 @@
+{
+ "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 41,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cobra",
+    "dependabot",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "task",
+    "viper"
+   ],
+   "tool": null,
+   "unit": "glow"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "glow": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "viper",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "glow": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "viper",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cobra",
+  "dependabot",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "task",
+  "viper"
+ ]
+}

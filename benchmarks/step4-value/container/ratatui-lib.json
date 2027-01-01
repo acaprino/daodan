@@ -1,0 +1,702 @@
+{
+ "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/advanced-widget-impl",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "advanced-widget-impl"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/async-github",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "async-github"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/canvas",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "canvas"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/chart",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "chart"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/color-explorer",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "color-explorer"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/colors-rgb",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "colors-rgb"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/constraint-explorer",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "constraint-explorer"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/constraints",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "constraints"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/custom-widget",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "custom-widget"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/demo",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "demo"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/demo2",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "demo2"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/flex",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "flex"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/gauge",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "gauge"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/hello-world",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "hello-world"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/hyperlink",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "hyperlink"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/inline",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "inline"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/inline-resizable",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "inline-resizable"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/input-form",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "input-form"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/minimal",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "minimal"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/modifiers",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "modifiers"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/mouse-drawing",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "mouse-drawing"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/panic",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "panic"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/popup",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "popup"
+  },
+  {
+   "described": false,
+   "libraries": 91,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "cargo",
+    "codecov",
+    "crates-io",
+    "dependabot",
+    "github.actions",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "project"
+  },
+  {
+   "described": true,
+   "libraries": 21,
+   "root": "ratatui",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "crossterm",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui"
+  },
+  {
+   "described": true,
+   "libraries": 10,
+   "root": "ratatui-calendar",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "crossterm",
+    "rstest",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-calendar"
+  },
+  {
+   "described": true,
+   "libraries": 21,
+   "root": "ratatui-core",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-core"
+  },
+  {
+   "described": true,
+   "libraries": 7,
+   "root": "ratatui-crossterm",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "crossterm",
+    "rstest",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-crossterm"
+  },
+  {
+   "described": true,
+   "libraries": 3,
+   "root": "ratatui-macros",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-macros"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/concepts/state",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "ratatui-state-examples"
+  },
+  {
+   "described": true,
+   "libraries": 5,
+   "root": "ratatui-termina",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-termina"
+  },
+  {
+   "described": true,
+   "libraries": 4,
+   "root": "ratatui-termion",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-termion"
+  },
+  {
+   "described": true,
+   "libraries": 3,
+   "root": "ratatui-termwiz",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-termwiz"
+  },
+  {
+   "described": true,
+   "libraries": 16,
+   "root": "ratatui-widgets",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "crossterm",
+    "rstest",
+    "rust",
+    "serde"
+   ],
+   "tool": "cargo",
+   "unit": "ratatui-widgets"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/release-header",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "release-header"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/scrollbar",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "scrollbar"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/table",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "table"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/table-detail-tea",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "table-detail-tea"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/todo-list",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "todo-list"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/tracing",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "tracing"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/user-input",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "user-input"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/volatility-surface",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "volatility-surface"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/weather",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "weather"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/apps/widget-ref-container",
+   "signal": true,
+   "technologies": [],
+   "tool": "cargo",
+   "unit": "widget-ref-container"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "xtask",
+   "signal": true,
+   "technologies": [
+    "cargo",
+    "clap",
+    "rust",
+    "tracing"
+   ],
+   "tool": "cargo",
+   "unit": "xtask"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "project": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:EmbarkStudios/cargo-deny-action",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:rust",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "ratatui": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ]
+   ],
+   "ratatui-calendar": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ]
+   ],
+   "ratatui-core": [
+    [
+     "rstest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ]
+   ],
+   "ratatui-crossterm": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ]
+   ],
+   "ratatui-widgets": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ]
+   ],
+   "xtask": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "project": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:EmbarkStudios/cargo-deny-action",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:rust",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "ratatui": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ]
+   ],
+   "ratatui-calendar": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ]
+   ],
+   "ratatui-core": [
+    [
+     "rstest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ]
+   ],
+   "ratatui-crossterm": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ]
+   ],
+   "ratatui-widgets": [
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "rstest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ]
+   ],
+   "xtask": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cargo",
+  "clap",
+  "codecov",
+  "crates-io",
+  "crossterm",
+  "dependabot",
+  "github.actions",
+  "rstest",
+  "rust",
+  "serde",
+  "serde-json",
+  "tracing"
+ ]
+}

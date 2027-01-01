@@ -50,9 +50,8 @@ Nothing in `daodan/` uses the result yet.
 
 A1 also records whether the tools container can open a raw socket, which some network scans need.
 
-```sh
-modal run tests/modal_engine_pytest.py --command "python benchmarks/whitehat-socket/probe.py --out report.json" --fetch report.json
-```
+The historical measurement used the retired engine launcher. A repeat requires
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Decision rule
 

@@ -60,6 +60,8 @@ def parser_fingerprint() -> str:
             digest.update(rel.encode("utf-8") + b"\0")
             digest.update(helper.read_bytes())
             digest.update(b"\0")
+    # Which files are collected. Who asks for one, and for which technology, changes nothing of a snapshot.
+    digest.update("\0".join(sorted(format_register.CRITERIA)).encode("utf-8"))
     versions = {}
     for package in PARSER_PACKAGES:
         try:

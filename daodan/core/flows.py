@@ -106,7 +106,7 @@ from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  #
 from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
-LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
+LINKS_SCHEMA = "daodan/flow-links/v5"  # address evidence is separate from call edges
 FLOW_SCHEMA = "daodan/flow/v1"
 INVESTIGATION_SCHEMA = "daodan/investigation/v1"  # not a trace: no `complete`, see `investigate`
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
@@ -160,7 +160,33 @@ def load_rules(path: Path) -> list[dict]:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema") != RULES_SCHEMA or not isinstance(payload.get("rules"), list):
         raise ValueError(f"rules must be {RULES_SCHEMA} with a rules list")
-    return validate_rules(payload["rules"], recorded=True)
+    return recorded_rules(payload)
+
+
+def recorded_rules(payload: dict) -> list[dict]:
+    """Every rule of a rules file: the supplied ones, then those the analysis asked of a model (`model_rules`)."""
+    asked = payload.get("model_rules", [])
+    if not isinstance(asked, list):
+        raise ValueError("model_rules must be a list")
+    return validate_rules([*payload["rules"], *asked], recorded=True)
+
+
+def supplied(stored: dict, rules: list[dict] | None, classified=()) -> dict:
+    """The rules file `stored` with what a caller supplies: `rules`, in place of every link rule there (the shapes
+    already classified stay, unless classified again), and the shapes `classified` now."""
+    kept, asked = stored.get("rules", []), stored.get("model_rules", [])
+    made = {"schema": RULES_SCHEMA, "project_rules": bool(stored and stored.get("project_rules", True))}
+    if rules is not None:
+        replaced = {(r.get("reader"), r.get("shape")) for r in rules}
+        kept, asked = ([r for r in part if "shape" in r and (r["reader"], r["shape"]) not in replaced]
+                       for part in (kept, asked))
+        kept = [*kept, *rules]
+        made["project_rules"] = True
+    elif "inputs_digest" in stored:
+        made["inputs_digest"] = stored["inputs_digest"]
+    made |= {"rules": [*kept, *classified], **({"model_rules": asked} if "model_rules" in stored else {})}
+    recorded_rules(made)
+    return made
 
 
 def validate_rules(rules: list, *, recorded=False) -> list[dict]:
@@ -658,7 +684,8 @@ class Facts:
                 else:
                     self._map_values[(holder, key_lit)].append((home, rhs))
 
-    def _env_call_literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+    def env_read(self, node, tree: Tree) -> tuple | None:
+        """The indexed standard-library call and its key expression, without reading any value or default."""
         from daodan.core import entries, protocol_stores
 
         callee = node.child_by_field_name("function") or (
@@ -670,7 +697,7 @@ class Facts:
         if not refs or any(edge_view.uncertainty(ref) for ref in refs):
             return None
         specs = [protocol_stores.env_reader(ref) for ref in refs]
-        if not all(specs):
+        if not all(specs) or any(spec != specs[0] for spec in specs[1:]):
             return None
         spec = specs[0]
         args = _positional(node, tree)
@@ -682,6 +709,13 @@ class Facts:
         key_node = _argument(call, spec["key"], self)
         if key_node is None or key_node is ABSENT:
             return None
+        return key_node, call, spec
+
+    def _env_call_literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+        read = self.env_read(node, tree)
+        if not read:
+            return None
+        key_node, call, spec = read
         env_key = self._literal(key_node, tree, seen)
         if env_key is None or "${" in env_key:
             return None
@@ -1366,6 +1400,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
+        from daodan.core import address_links
         from daodan.core import profile_flows
         declared_profiles = profile_flows.load_profiles(manifest)
         facts.env_constants = profile_flows.config_constants(declared_profiles)
@@ -1375,6 +1410,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         declared, source_gaps = evidence(manifest)
         resolver = semantic_store._Resolver(db)
         declared = bind_declared(declared, facts, view, rules, manifest)
+        addresses = address_links.collect(manifest, facts, view["references"])
         # The HTTP calls the engine resolves into the client table, read with no model: the rule each proved wrapper
         # proposes, and a call of the client outside them, read as a `rotta` rule reads it (`http_wrappers.asked`).
         from daodan.core import http_wrappers
@@ -1713,6 +1749,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         store_types["files"] = "filesystem"
     store_types.update({rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")})
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
+            **({"addresses": addresses} if addresses else {}),
             **({"passive": reports} if reports else {}),
             **({"environments": view["environments"]} if view.get("environments") else {}),
             **({"store_declarations": store_declarations} if store_declarations else {}),
@@ -1774,8 +1811,11 @@ def _links_reader_digest() -> str:
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs",
                  SCRIPT_DIR / "entry_points" / "astro_templates.mjs",
+                 SCRIPT_DIR / "entry_points" / "next_routes.mjs",
                  SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
-                 SCRIPT_DIR / "technologies.py",
+                 SCRIPT_DIR / "technologies.py", SCRIPT_DIR / "address_sites.py", SCRIPT_DIR / "address_links.py",
+                 SCRIPT_DIR / "address_bindings.py",
+                 SCRIPT_DIR / "egress_proxy.py", SCRIPT_DIR / "secret_mask.py", SCRIPT_DIR / "address_settings.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
                  SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",
@@ -1791,13 +1831,14 @@ def _links_reader_digest() -> str:
 
 
 def _links_stamp(manifest: Path, *, premap=True) -> list:
-    from daodan.core import modules
+    from daodan.core import address_sites, modules, stack_recognition
     from daodan.core.store_graph import source_stamp
     edges = manifest.with_name("engine-edges.sqlite")
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
+    addresses = address_sites.path(manifest)
+    files += (addresses, stack_recognition._receipt(addresses.absolute()))
     if edges.is_file():
-        from daodan.core import stack_recognition
         stack = stack_recognition.path(manifest)
         files += (stack, stack_recognition._receipt(stack.absolute()))
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
@@ -2301,7 +2342,7 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
                 "entries": hits, "incomplete_entries": incomplete,
                 "stopped": None if links["entries"] else "no_entries",
                 "complete": bool(links["entries"]) and not incomplete}
-    return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
+    return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming, profile)
 
 
 def _trace_steps(direction, outgoing, incoming, node):
@@ -2335,7 +2376,7 @@ def _reached_gaps(links, seen):
         not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
 
 
-def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming):
+def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming, profile=None):
     """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
 
     An uncertain edge is a barrier, a store read or write ends its path, an edge outside
@@ -2376,7 +2417,10 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
         if stopped_at is not None:
             break
     files, gaps = _reached_gaps(links, seen)
+    from daodan.core import address_bindings
+    addresses = list(address_bindings.reached(links.get("addresses", ()), seen, followed, profile))
     return {"schema": FLOW_SCHEMA, "start": start, "direction": direction,
+            **({"addresses": addresses} if addresses else {}),
             "nodes": sorted(seen), "edges": followed, "outside_boundary": outside, "gaps": gaps + barriers,
             "stopped": "budget" if stopped_at is not None else None,
             **({"stopped_at": stopped_at} if stopped_at is not None else {}),
@@ -2797,17 +2841,14 @@ def _cli_query(args, manifest, parser):
                 stored = json.loads(recorded.read_text(encoding="utf-8")) if recorded.is_file() else {}
                 if stored and (stored.get("schema") != RULES_SCHEMA or not isinstance(stored.get("rules"), list)):
                     raise ValueError("unrecognized flow rules schema")
-                saved_rules = validate_rules(stored["rules"], recorded=True) if stored else []
+                saved_rules = recorded_rules(stored) if stored else []
                 technologies.ensure(manifest)
                 if args.decision:
                     decision = json.loads(args.decision.read_text(encoding="utf-8"))
                     rule_update = None
                     if args.rules:
-                        replaced = {(r.get("reader"), r.get("shape")) for r in rules}
-                        merged = ([r for r in saved_rules if "shape" in r and (r["reader"], r["shape"]) not in replaced]
-                                  + rules)
-                        saved_rules = validate_rules(merged, recorded=True)
-                        proposed = {"schema": RULES_SCHEMA, "rules": saved_rules, "project_rules": True}
+                        proposed = supplied(stored, rules)
+                        saved_rules = recorded_rules(proposed)
                         if proposed != stored:
                             rule_update = proposed
                     result = {"status": "ok", "run_id": run,

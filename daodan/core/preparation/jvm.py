@@ -7,6 +7,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
+from daodan.core import tool_progress
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
 from daodan.core.paths import inside, outermost
@@ -45,6 +46,8 @@ PLANNING = {
 
 JDK = 17  # `TEMURIN`
 DAEMON = "gradle/gradle-daemon-jvm.properties"
+WRAPPERS = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
+JAVA_VERSION = ".java-version"
 PROGRAMS_MAP = {program: tool for tool, programs in PROGRAMS.items() for program in programs}
 GRADLE = ("9.9.1", "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228")
 MAVEN = ("3.10.0", "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff")
@@ -140,7 +143,141 @@ RESTORES = {
         "line": "clojure -Srepro -P",
     },
 }
+PROJECT_FILES = {
+    "gradle": (*RESTORES["gradle"]["marks"], DAEMON, WRAPPERS["gradle"], PROGRAMS["gradle"][1]),
+    "maven": (*RESTORES["maven"]["marks"], WRAPPERS["maven"], PROGRAMS["maven"][1]),
+    "clojure": RESTORES["clojure"]["marks"], "java": JAVA_VERSION,
+}
 
+# How far a Gradle build is (`tool_progress`): the tasks that ended, of those its graph runs. An init script in Gradle's
+# user home, which every Gradle of the run reads and which does nothing outside a watched step. Gradle hands the end of
+# each task to a build service (docs.gradle.org, `BuildEventsListenerRegistry`), also where the tasks come from the
+# configuration cache. It has the registry from 6.1, which ends a build with an `includeBuild` in a NullPointerException
+# as soon as a listener asks for tasks: the last 6 is the first that counts, an older one stops at the first file and
+# says nothing. A task of `buildSrc` or of a build included with `includeBuild` ends in the same service and is in no
+# graph of the root build (`gradle.parent`): it is not counted. Where the graph has one task of tests, which runs them
+# in one JVM, `Tests` (`READERS`) counts them while it works. It goes on the class path of the tests beside the
+# launcher of the JUnit Platform, never without it: Gradle then takes its own launcher (until 9), whose class loader does
+# not see the project's, and with a listener there a run reported 1 of its 18 tests and still passed (6.9.4, 7.6.4).
+# Whether the launcher is there is asked by a provider: Gradle reads it once the libraries of the tests are built, and
+# keeps it in the configuration cache, which has the class path before any `doFirst` could change it.
+# Tried on 5.6.4, 6.1, 6.9.4, 7.6.4, 8.14.9, 9.2.0 and 9.9.4.
+# CPU and memory: it counts none and sizes nothing. One short write to a file as each task ends.
+GRADLE_PROGRESS = r'''try {
+    if (System.getenv('@VARIABLE@') && gradle.parent == null
+            && org.gradle.util.GradleVersion.current() >= org.gradle.util.GradleVersion.version('6.9.4')) {
+        apply from: new File(gradle.gradleUserHomeDir, 'daodan-progress.gradle')
+    }
+} catch (Throwable failed) {
+    logger.info('Daodan does not count the tasks of this build', failed)
+}
+'''.replace("@VARIABLE@", tool_progress.VARIABLE)
+GRADLE_TASKS = r'''import java.util.concurrent.atomic.AtomicInteger
+import javax.inject.Inject
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+import org.gradle.tooling.events.task.TaskFinishEvent
+
+interface DaodanGraph extends BuildServiceParameters { SetProperty<String> getTasks() }
+
+abstract class DaodanTasks implements BuildService<DaodanGraph>, OperationCompletionListener, AutoCloseable {
+    private final AtomicInteger done = new AtomicInteger()
+
+    void onFinish(FinishEvent event) {
+        Set<String> tasks = parameters.tasks.get()
+        if (event instanceof TaskFinishEvent && event.descriptor.taskPath in tasks) {
+            say("tasks ${done.incrementAndGet()} ${tasks.size()}")
+        }
+    }
+
+    void close() { say('') }
+
+    void say(String count) {
+        String file = System.getenv('@VARIABLE@')
+        try {
+            if (file) new File(file) << "${count}\n"
+        } catch (IOException ignored) {
+        }
+    }
+}
+
+class DaodanTasksPlugin implements Plugin<Gradle> {
+    private final BuildEventsListenerRegistry events
+
+    @Inject DaodanTasksPlugin(BuildEventsListenerRegistry events) { this.events = events }
+
+    void apply(Gradle gradle) {
+        gradle.taskGraph.whenReady { graph ->
+            events.onTaskCompletion(gradle.sharedServices.registerIfAbsent('daodanTasks', DaodanTasks) {
+                it.parameters.tasks.set(graph.allTasks*.path)
+            })
+            List<Test> tests = graph.allTasks.findAll { it instanceof Test }
+            File listener = new File(System.getProperty('user.home'), '.daodan-progress/Tests')
+            if (tests.size() == 1 && listener.directory) countTests(tests[0], listener)
+        }
+    }
+
+    static void countTests(Test test, File listener) {
+        try {
+            if (test.maxParallelForks > 1 || test.forkEvery) return
+            FileCollection own = test.classpath
+            def launcher = own.filter { it.name.startsWith('junit-platform-launcher') }.elements
+            test.classpath = own + test.project.files(launcher.map { it ? [listener] : [] })
+        } catch (Exception failed) {
+            test.logger.info('Daodan does not count the tests of this build', failed)
+        }
+    }
+}
+
+apply plugin: DaodanTasksPlugin
+'''.replace("@VARIABLE@", tool_progress.VARIABLE)
+# How far a Maven build is, and the tests of the JUnit Platform under Maven and Gradle: the classes of `jvm_progress/`,
+# which say how. `daodan_reader <class> <jars> <file> <words>` compiles one with the image's JDK and the jars of the tool
+# that will load it, for Java 8 as the oldest JVM of the tests, and only then writes the file that names it to that
+# tool: a name without its class would stop the project's build.
+READERS = Path(__file__).with_name("jvm_progress")
+READER = 'mkdir -p "$HOME/.daodan-progress"\n' + "".join(
+    f"cat > \"$HOME/.daodan-progress/{name}.java\" <<'JAVA'\n"
+    + (READERS / f"{name}.java").read_text(encoding="utf-8") + "JAVA\n" for name in ("Count", "Modules", "Tests")
+) + r'''daodan_reader() {
+  local all=$HOME/.daodan-progress
+  rm -rf "$all/$1"
+  [ -n "$2" ] && /daodan/state/jdk/bin/javac --release 8 -nowarn -proc:none -cp "$2" -sourcepath "$all" -d "$all/$1" \
+    "$all/Count.java" "$all/$1.java" 2>/dev/null && mkdir -p "$all/$1/${3%/*}" && printf '%s\n' "$4" > "$all/$1/$3"
+}
+'''
+# Maven's goes in the `lib/ext` of the Maven on the path, wherever that came from: `mvn --version` says its home.
+MAVEN_READER = r'''maven=$(cd / && mvn --version 2>/dev/null | sed -n 's/^Maven home: //p')
+[ -n "$maven" ] && daodan_reader Modules "$maven/lib/*" META-INF/plexus/components.xml "<component-set><components>
+<component><role>org.apache.maven.eventspy.EventSpy</role><role-hint>daodan-progress</role-hint>
+<implementation>daodan.progress.Modules</implementation></component></components></component-set>" \
+  && /daodan/state/jdk/bin/jar cf "$maven/lib/ext/daodan-progress.jar" -C "$HOME/.daodan-progress/Modules" .
+'''
+# The tests' is compiled once the build has fetched what its tests run on.
+TESTS_READER = r'''daodan_reader Tests "$(find "$HOME/.m2/repository/org/junit/platform" \
+  "$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.junit.platform" -name 'junit-platform-*.jar' 2>/dev/null \
+  | tr '\n' ':')" META-INF/services/org.junit.platform.launcher.TestExecutionListener daodan.progress.Tests'''
+
+# A step of a script: its seconds and exit code (`jvm.steps`), and how far its tool is while it runs. DAODAN_RUN is the
+# number of the run or of the module it builds, where there is more than one.
+STEP = f"""{tool_progress.FUNCTIONS}
+step() {{
+  local name=$1 code
+  shift
+  echo "DAODAN_STEP begin $name $(date +%s.%N)"
+  {tool_progress.watch('${DAODAN_RUN:-0}')}
+  "$@"
+  code=$?
+  {tool_progress.UNWATCH}
+  echo "DAODAN_STEP end $name $code $(date +%s.%N)"
+  return $code
+}}
+"""
+# `kotlin.jvm.target.validation.mode`, below, is the Kotlin plugin's own: https://kotl.in/gradle/jvm/target-validation
 HEAD = r'''set -u
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORK=${DAODAN_WORK:-/work}${DAODAN_ROOT:+/$DAODAN_ROOT}
@@ -149,16 +286,7 @@ SCIP_JAVA=/app/scip-java/bin/scip-java
 MAVEN_TARGETROOT="$WORK/.daodan-scip-targetroot"  # `SCIP_INDEX`: outside every module's target/
 mkdir -p "$OUT" /app/scip-java/bin "$HOME"
 cd "$WORK" || exit 70
-step() {
-  local name=$1 code
-  shift
-  echo "DAODAN_STEP begin $name $(date +%s.%N)"
-  "$@"
-  code=$?
-  echo "DAODAN_STEP end $name $code $(date +%s.%N)"
-  return $code
-}
-trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
+''' + STEP + r'''trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
 export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
 JDK=17
 if [ "${DAODAN_JAVA_EXACT:-}" = 1 ]; then
@@ -196,13 +324,18 @@ fi
 export GRADLE_USER_HOME="$HOME/.gradle"
 # A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
 # none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.
+# A Kotlin plugin older than the JDK compiles for the newest JVM it knows, while Java compiles for the JDK. Both run here
+# on that same JDK, so the difference the plugin stops at is a warning.
 paths=/daodan/state/jdk
 for java in /daodan/state/tools/mise/installs/java/*/bin/java; do
   [ -x "$java" ] && paths="$paths,${java%/bin/java}"
 done
-mkdir -p "$GRADLE_USER_HOME" && printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
-  > "$GRADLE_USER_HOME/gradle.properties"
-'''
+mkdir -p "$GRADLE_USER_HOME" && { printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
+  && echo kotlin.jvm.target.validation.mode=warning; } > "$GRADLE_USER_HOME/gradle.properties"
+mkdir -p "$GRADLE_USER_HOME/init.d" && cat > "$GRADLE_USER_HOME/init.d/daodan-progress.gradle" <<'GRADLE'
+''' + GRADLE_PROGRESS + r'''GRADLE
+cat > "$GRADLE_USER_HOME/daodan-progress.gradle" <<'GRADLE'
+''' + GRADLE_TASKS + "GRADLE\n"
 
 ON_PATH = (
     "for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do\n"
@@ -227,7 +360,7 @@ for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; 
   fi
 done
 export PATH
-'''
+''' + READER + MAVEN_READER
 
 
 def _is_word_version(text: str) -> bool:
@@ -398,22 +531,21 @@ def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
     from daodan.core import confinement, source_files
 
     project_root, out = Path(project_dir).resolve(), []
-    wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
     for tool in BUILD_TOOLS:
         if not any((project_root / name).is_file() for name in RESTORES[tool]["marks"]):
             continue
         try:
-            wrapper = confinement.safe_subpath(project_root, wrappers[tool])
+            wrapper = confinement.safe_subpath(project_root, WRAPPERS[tool])
             loaded = confinement.read_source(project_root, wrapper, source_files.MAX_PARSE_BYTES) if wrapper.is_file() else None
             values, _, unread = parse_properties(loaded[1].decode("utf-8", errors="replace")) if loaded is not None else ({}, {}, None)
         except (OSError, ValueError, confinement.ConfinementError) as error:
             values, unread = {}, str(error)
         if values.get("distributionUrl"):
-            out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
+            out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, WRAPPERS[tool]))
         elif unread:  # what the grammar did not read may hold it: no default Gradle or Maven for it
             from daodan.core import container
-            raise container.Gap(f"the {tool} wrapper ({wrappers[tool]}) could not be read: {unread}",
-                                f"check the syntax of {wrappers[tool]}")
+            raise container.Gap(f"the {tool} wrapper ({WRAPPERS[tool]}) could not be read: {unread}",
+                                f"check the syntax of {WRAPPERS[tool]}")
     return out
 
 
@@ -700,7 +832,7 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
     stated = applying(for_tool(record_toolchains(record), tool), build)
     runtime_files = {
         posixpath.join(build, name)
-        for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", DAEMON)
+        for name in (JAVA_VERSION, TOOL_VERSIONS, "mise.toml", ".mise.toml", DAEMON)
     }
     runtime_jdks = [
         item for item in stated
@@ -724,12 +856,14 @@ def jvm_prepared(
     *,
     providers: bool = False,
     restore_fn: Callable[..., str] | None = None,
+    number: int = 0,
 ) -> str:
-    """Build the preparation bash command for one Gradle/Maven project."""
+    """Build the preparation bash command for one Gradle/Maven project; `number` is the module its count is of (`STEP`)."""
     build_restore = restore_fn or (lambda mgr, folders: restore_line(RESTORES, mgr, folders))
-    body = f"{build_restore(tool, ['.'])}\nstep compile {APP_COMPILE[tool]}\n"
+    body = f"DAODAN_RUN={number}\n{build_restore(tool, ['.'])}\nstep compile {APP_COMPILE[tool]}\n"
     if providers:
         body += "\n".join(maven_providers(MAVEN_TEST)) + "\n"
+    body += TESTS_READER + "\n"
     bash = script(
         "prepare",
         body,
@@ -782,6 +916,8 @@ def plan(
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in apps if "jvm" in one}
     if not builds:
         return {}
+    numbers = {(one["jvm"]["root"], one["family"]): one.get("_index", index)  # the first module of each build
+               for index, one in reversed(list(enumerate(apps))) if "jvm" in one}
     maven_tests = {one["jvm"]["root"] for one in apps if one.get("family") == "maven" and one.get("verify")}
     jvm_chains = [jdks(build["jdk"], build["toolchains"], unwrapped(Path(project) / root, tool))
                   for (root, tool), build in builds.items()]
@@ -798,6 +934,7 @@ def plan(
                 root, tool, build, chain,
                 providers=tool == "maven" and root in maven_tests,
                 restore_fn=restore_fn,
+                number=numbers[root, tool],
             )
             for ((root, tool), build), chain in zip(builds.items(), jvm_chains)
         ],

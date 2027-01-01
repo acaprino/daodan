@@ -1,0 +1,68 @@
+{
+ "commit": "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 16,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "css",
+    "dotnet",
+    "github.actions",
+    "msbuild",
+    "nuget",
+    "winforms",
+    "wpf",
+    "xunit"
+   ],
+   "tool": null,
+   "unit": "screentogif"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 6
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "screentogif": [
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "screentogif": [
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "csharp",
+  "css",
+  "dotnet",
+  "github.actions",
+  "msbuild",
+  "nuget",
+  "winforms",
+  "wpf",
+  "xunit"
+ ]
+}

@@ -1,0 +1,789 @@
+{
+ "case": "auto-dark-mode",
+ "modules": [
+  {
+   "name": "Automatic switching",
+   "kind": "feature",
+   "does": "Switches Windows between the light and the dark theme by itself: the person turns it on and picks what decides, and the service asks that trigger every minute which theme should be active.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Core.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Triggers.cs",
+    "AutoDarkModeApp/Helpers/EnumToBooleanConverter.cs",
+    "AutoDarkModeApp/Helpers/EnumToVisibilityConverter.cs",
+    "AutoDarkModeSvc/Modules/GovernorModule.cs",
+    "AutoDarkModeSvc/Interfaces/IAutoDarkModeGovernor.cs",
+    "AutoDarkModeSvc/Events/GovernorEventArgs.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/AutoSwitchToggledEvent.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Core/ThemeManager.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/GovernorEvent.cs",
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:71",
+    "AutoDarkModeSvc/Modules/GovernorModule.cs:12",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Triggers.cs:64"
+   ]
+  },
+  {
+   "name": "Time and location",
+   "kind": "feature",
+   "does": "Works out when the light and the dark theme start, from the hours the person sets or from sunrise and sunset at their place, with the offsets.",
+   "inside": "Automatic switching",
+   "files": [
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs",
+    "AutoDarkModeApp/Services/GeolocatorService.cs",
+    "AutoDarkModeApp/Contracts/Services/IGeolocatorService.cs",
+    "AutoDarkModeApp/Utils/Handlers/LocationHandler.cs",
+    "AutoDarkModeApp/Assets/Geo/",
+    "AutoDarkModeLib/Configs/LocationData.cs",
+    "AutoDarkModeSvc/Governors/TimeSwitchGovernor.cs",
+    "AutoDarkModeSvc/Handlers/LocationHandler.cs",
+    "AutoDarkModeSvc/Handlers/Sunriset.cs",
+    "AutoDarkModeSvc/Modules/GeopositionUpdateModule.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/GeolocatorEvent.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml.cs",
+    "AutoDarkModeSvc/Core/ThemeManager.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs",
+    "AutoDarkModeLib/Helper.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Governors/TimeSwitchGovernor.cs:11",
+    "AutoDarkModeSvc/Handlers/LocationHandler.cs:153",
+    "AutoDarkModeSvc/Modules/GeopositionUpdateModule.cs:25",
+    "AutoDarkModeSvc/Communication/Command.cs:159"
+   ]
+  },
+  {
+   "name": "Windows night light",
+   "kind": "feature",
+   "does": "Follows the night light of Windows: dark when it turns on and light when it turns off, with the offsets.",
+   "inside": "Automatic switching",
+   "files": [
+    "AutoDarkModeSvc/Governors/NightLightGovernor.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Handlers/WMIHandler.cs",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Triggers.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Governors/NightLightGovernor.cs:14",
+    "AutoDarkModeSvc/Modules/GovernorModule.cs:83"
+   ]
+  },
+  {
+   "name": "Ambient light sensor",
+   "kind": "feature",
+   "does": "Follows the light sensor of the device: dark under one brightness and light over another, with the thresholds the person sets.",
+   "inside": "Automatic switching",
+   "files": [
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.AmbientLight.cs",
+    "AutoDarkModeApp/Helpers/LogarithmicLuxConverter.cs",
+    "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml.cs",
+    "AutoDarkModeApp/Styles/CustomStyles.xaml",
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:31",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.AmbientLight.cs:3"
+   ]
+  },
+  {
+   "name": "Postpone",
+   "kind": "feature",
+   "does": "Holds a theme switch back: pauses it once, delays it by minutes or keeps it waiting until a condition ends, shows why and until when, and remembers it when the service restarts.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs",
+    "AutoDarkModeApp/Utils/PostponeLocalizationExtensions.cs",
+    "AutoDarkModeLib/PostponeQueueDto.cs",
+    "AutoDarkModeLib/Configs/PostponeData.cs",
+    "AutoDarkModeSvc/Core/PostponeManager.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/GovernorEvent.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "AutoDarkModeSvc/Core/ThemeManager.cs",
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs",
+    "AutoDarkModeSvc/Handlers/SystemEventHandler.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Core/PostponeManager.cs:29",
+    "AutoDarkModeSvc/Communication/Command.cs:80",
+    "AutoDarkModeSvc/Communication/Command.cs:88",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml:577"
+   ]
+  },
+  {
+   "name": "Switch conditions",
+   "kind": "feature",
+   "does": "Lets the state of the computer hold a switch back or force the dark theme: a busy graphics card, a listed app running, a computer in use, battery or energy saver, a locked screen and the return from sleep.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/ConditionsPage.xaml",
+    "AutoDarkModeApp/Views/ConditionsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ConditionsViewModel.cs",
+    "AutoDarkModeSvc/Modules/GPUMonitorModule.cs",
+    "AutoDarkModeSvc/Modules/ProcessBlockListModule.cs",
+    "AutoDarkModeSvc/Modules/SystemIdleCheckModule.cs",
+    "AutoDarkModeSvc/Handlers/SystemEventHandler.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/EventConfigChangeEvent.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeSvc/Core/ThemeManager.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:83",
+    "AutoDarkModeSvc/Modules/GPUMonitorModule.cs:27",
+    "AutoDarkModeSvc/Modules/ProcessBlockListModule.cs:18",
+    "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:123"
+   ]
+  },
+  {
+   "name": "Theme switching",
+   "kind": "component",
+   "does": "Decides which theme wins among the requests (forced, paused, battery, automatic) and brings every part of Windows that differs to that theme, in the right order.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeSvc/Core/ThemeManager.cs",
+    "AutoDarkModeSvc/Core/ComponentManager.cs",
+    "AutoDarkModeSvc/SwitchComponents/BaseComponent.cs",
+    "AutoDarkModeSvc/Interfaces/ISwitchComponent.cs",
+    "AutoDarkModeSvc/Events/SwitchEventArgs.cs",
+    "AutoDarkModeApp/Contracts/Services/IThemeSwitchService.cs",
+    "AutoDarkModeApp/Services/ThemeSwitchService.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Core/ThemeManager.cs:41",
+    "AutoDarkModeSvc/Core/ThemeManager.cs:253",
+    "AutoDarkModeSvc/Core/ComponentManager.cs:29",
+    "AutoDarkModeSvc/Communication/Command.cs:35"
+   ]
+  },
+  {
+   "name": "Applying theme files",
+   "kind": "component",
+   "does": "Reads, changes and writes the Windows .theme file and has Windows load it through its theme manager.",
+   "inside": "Theme switching",
+   "files": [
+    "AutoDarkModeSvc/Handlers/ThemeHandler.cs",
+    "AutoDarkModeSvc/Handlers/ThemeDllHandler.cs",
+    "AutoDarkModeSvc/Handlers/IThemeManager/",
+    "AutoDarkModeSvc/Handlers/IThemeManager2/",
+    "AutoDarkModeSvc/Handlers/ThemeFiles/",
+    "AutoDarkModeLib/Flags.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeLib/Helper.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Handlers/ThemeHandler.cs:51",
+    "AutoDarkModeSvc/Handlers/ThemeFiles/ThemeFile.cs:30",
+    "AutoDarkModeSvc/Handlers/IThemeManager2/Tm2Handler.cs:49"
+   ]
+  },
+  {
+   "name": "Window refresh",
+   "kind": "component",
+   "does": "Makes Explorer, the taskbar and the open windows repaint in the right colors after a switch, by waking the window manager of Windows (DWM).",
+   "inside": "Theme switching",
+   "files": [
+    "AutoDarkModeSvc/Handlers/DwmRefreshHandler.cs",
+    "AutoDarkModeSvc/Events/DwmRefreshEventArgs.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Core/ThemeManager.cs",
+    "AutoDarkModeSvc/Core/ComponentManager.cs",
+    "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Handlers/DwmRefreshHandler.cs:15",
+    "AutoDarkModeApp/Views/SettingsPage.xaml:36"
+   ]
+  },
+  {
+   "name": "System areas",
+   "kind": "feature",
+   "does": "Switches each area of Windows with its own mode: apps, system, accent on title bars and taskbar, touch keyboard and color filter.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/SystemAreasPage.xaml",
+    "AutoDarkModeApp/Views/SystemAreasPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs",
+    "AutoDarkModeLib/ComponentSettings/Base/AppsSwitchSettings.cs",
+    "AutoDarkModeLib/ComponentSettings/Base/SystemSwitchSettings.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/AppsSwitch.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/SystemSwitch.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/AccentColorSwitch.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/TaskbarColorSwitch.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/TouchKeyboardSwitch.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/ColorFilterSwitch.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:75",
+    "AutoDarkModeSvc/SwitchComponents/Base/SystemSwitch.cs:26",
+    "AutoDarkModeSvc/SwitchComponents/Base/AppsSwitch.cs:26"
+   ]
+  },
+  {
+   "name": "Personalization",
+   "kind": "feature",
+   "does": "Gathers what changes the look beside the light and dark mode (wallpaper, accent color, pointers, whole themes) in one page, with the desktop preview and the color picker they share.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/PersonalizationPage.xaml",
+    "AutoDarkModeApp/Views/PersonalizationPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/PersonalizationViewModel.cs",
+    "AutoDarkModeApp/UserControls/DesktopPreview.xaml",
+    "AutoDarkModeApp/UserControls/DesktopPreview.xaml.cs",
+    "AutoDarkModeApp/UserControls/ColorPickerDialogContentControl.xaml",
+    "AutoDarkModeApp/UserControls/ColorPickerDialogContentControl.xaml.cs",
+    "AutoDarkModeApp/Helpers/ColorToBrushConverter.cs",
+    "AutoDarkModeApp/Helpers/ColorToHoverBrushConverter.cs",
+    "AutoDarkModeApp/Helpers/EnumToStretchConverter.cs"
+   ],
+   "may": [],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:79",
+    "AutoDarkModeApp/ViewModels/PersonalizationViewModel.cs:3"
+   ]
+  },
+  {
+   "name": "Desktop wallpaper",
+   "kind": "feature",
+   "does": "Changes the desktop background with the theme: one picture, one for each monitor, a solid color or Windows Spotlight.",
+   "inside": "Personalization",
+   "files": [
+    "AutoDarkModeApp/Views/WallpaperPickerPage.xaml",
+    "AutoDarkModeApp/Views/WallpaperPickerPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/WallpaperPickerViewModel.cs",
+    "AutoDarkModeApp/Helpers/FlagsToVisibilityConverter.cs",
+    "AutoDarkModeLib/ComponentSettings/Base/WallpaperSwitchSettings.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/WallpaperSwitch.cs",
+    "AutoDarkModeSvc/Handlers/WallpaperHandler.cs",
+    "AutoDarkModeSvc/Handlers/DisplayHandler.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/UserControls/DesktopPreview.xaml",
+    "AutoDarkModeApp/UserControls/DesktopPreview.xaml.cs",
+    "AutoDarkModeApp/Helpers/EnumToStretchConverter.cs",
+    "AutoDarkModeApp/Utils/Handlers/RegistryHandler.cs",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/SwitchComponents/Base/WallpaperSwitch.cs:34",
+    "AutoDarkModeSvc/Handlers/WallpaperHandler.cs:29",
+    "AutoDarkModeSvc/Communication/Command.cs:183"
+   ]
+  },
+  {
+   "name": "Accent color",
+   "kind": "feature",
+   "does": "Changes the accent color of Windows with the theme, picked by the person or taken from the wallpaper.",
+   "inside": "Personalization",
+   "files": [
+    "AutoDarkModeApp/Views/ColorizationPage.xaml",
+    "AutoDarkModeApp/Views/ColorizationPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ColorizationViewModel.cs",
+    "AutoDarkModeLib/ComponentSettings/Base/ColorizationSwitchSettings.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/ColorizationSwitch.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/UserControls/ColorPickerDialogContentControl.xaml",
+    "AutoDarkModeApp/UserControls/ColorPickerDialogContentControl.xaml.cs",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/SwitchComponents/Base/ColorizationSwitch.cs:27",
+    "AutoDarkModeSvc/Communication/Command.cs:107"
+   ]
+  },
+  {
+   "name": "Mouse pointers",
+   "kind": "feature",
+   "does": "Changes the set of mouse pointers with the theme.",
+   "inside": "Personalization",
+   "files": [
+    "AutoDarkModeApp/Views/CursorsPage.xaml",
+    "AutoDarkModeApp/Views/CursorsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/CursorsViewModel.cs",
+    "AutoDarkModeApp/Utils/Handlers/CursorCollectionHandler.cs",
+    "AutoDarkModeLib/ComponentSettings/Base/CursorSwitchSettings.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/CursorSwitch.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/SwitchComponents/Base/CursorSwitch.cs:27",
+    "AutoDarkModeApp/Utils/Handlers/CursorCollectionHandler.cs:10"
+   ]
+  },
+  {
+   "name": "Windows theme mode",
+   "kind": "feature",
+   "does": "Lets Windows load one whole .theme file for light and one for dark in place of the single switches, and puts the theme back when something else changes it.",
+   "inside": "Personalization",
+   "files": [
+    "AutoDarkModeApp/Views/ThemePickerPage.xaml",
+    "AutoDarkModeApp/Views/ThemePickerPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ThemePickerViewModel.cs",
+    "AutoDarkModeApp/Utils/Handlers/ThemeCollectionHandler.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/ThemeModeEvent.cs",
+    "AutoDarkModeSvc/Monitors/WindowsThemeMonitor.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Handlers/ThemeHandler.cs",
+    "AutoDarkModeSvc/Handlers/WMIHandler.cs",
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs",
+    "AutoDarkModeLib/Flags.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/ViewModels/ThemePickerViewModel.cs:7",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/ThemeModeEvent.cs:24",
+    "AutoDarkModeSvc/Monitors/WindowsThemeMonitor.cs:28",
+    "AutoDarkModeSvc/Communication/Command.cs:190"
+   ]
+  },
+  {
+   "name": "Custom scripts",
+   "kind": "feature",
+   "does": "Runs the commands the person wrote in scripts.yaml whenever the theme switches.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/ScriptsPage.xaml",
+    "AutoDarkModeApp/Views/ScriptsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ScriptsViewModel.cs",
+    "AutoDarkModeLib/ComponentSettings/Base/ScriptSwitchSettings.cs",
+    "AutoDarkModeSvc/SwitchComponents/Base/ScriptSwitch.cs",
+    "AutoDarkModeSvc/Handlers/ScriptHandler.cs"
+   ],
+   "may": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:91",
+    "AutoDarkModeSvc/SwitchComponents/Base/ScriptSwitch.cs:26",
+    "AutoDarkModeSvc/Handlers/ScriptHandler.cs:24"
+   ]
+  },
+  {
+   "name": "Hotkeys",
+   "kind": "feature",
+   "does": "Lets the person record key combinations and runs forced light or dark, the toggles and the pause when they are pressed.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/HotkeysPage.xaml",
+    "AutoDarkModeApp/Views/HotkeysPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/HotkeysViewModel.cs",
+    "AutoDarkModeApp/Models/HotkeysDataObject.cs",
+    "AutoDarkModeApp/UserControls/ShortcutDialogContentControl.xaml",
+    "AutoDarkModeApp/UserControls/ShortcutDialogContentControl.xaml.cs",
+    "AutoDarkModeApp/Utils/KeyboardHook.cs",
+    "AutoDarkModeSvc/Handlers/HotkeyHandler.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/HotkeyEvent.cs"
+   ],
+   "may": [
+    "AutoDarkModeLib/Helper.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeSvc/Service.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:87",
+    "AutoDarkModeSvc/Handlers/HotkeyHandler.cs:15",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/HotkeyEvent.cs:23"
+   ]
+  },
+  {
+   "name": "Tray icon",
+   "kind": "feature",
+   "does": "Keeps the icon beside the Windows clock and its menu: toggle or force the theme, pause, turn the automatic switch on or off, repair the theme, open the app, close the service.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeSvc/Service.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Core/GlobalState.cs",
+    "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Service.cs:149",
+    "AutoDarkModeSvc/Service.cs:192",
+    "AutoDarkModeApp/Views/SettingsPage.xaml:32"
+   ]
+  },
+  {
+   "name": "Notifications",
+   "kind": "component",
+   "does": "Shows the Windows notifications of the service (a coming switch, a pause, the result of a hotkey, an update) and carries out the button the person presses on them.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Program.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeApp/Views/ConditionsPage.xaml",
+    "AutoDarkModeApp/ViewModels/ConditionsViewModel.cs",
+    "AutoDarkModeApp/Views/HotkeysPage.xaml",
+    "AutoDarkModeApp/ViewModels/HotkeysViewModel.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs:33",
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs:366"
+   ]
+  },
+  {
+   "name": "Service commands",
+   "kind": "component",
+   "does": "Carries the commands of the app, the shell, the updater and other programs to the service over a named pipe, runs them and sends the answer back.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeComms/IMessageClient.cs",
+    "AutoDarkModeComms/PipeClient.cs",
+    "AutoDarkModeComms/ZeroMQClient.cs",
+    "AutoDarkModeApp/Utils/Handlers/MessageHandler.cs",
+    "AutoDarkModeSvc/Communication/",
+    "AutoDarkModeSvc/Interfaces/ICommandServer.cs"
+   ],
+   "may": [
+    "adm-updater-rs/src/comms.rs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Communication/Command.cs:29",
+    "AutoDarkModeSvc/Communication/MessageParser.cs:41",
+    "AutoDarkModeSvc/Communication/AsyncPipeServer.cs:28",
+    "AutoDarkModeComms/PipeClient.cs:25"
+   ]
+  },
+  {
+   "name": "Command-line shell",
+   "kind": "component",
+   "does": "Sends any command to the service from a terminal, picked from a list or given as an argument, and prints the answer.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeShell/Program.cs"
+   ],
+   "may": [],
+   "seen_at": [
+    "AutoDarkModeShell/Program.cs:36",
+    "AutoDarkModeShell/Program.cs:101"
+   ]
+  },
+  {
+   "name": "App window and navigation",
+   "kind": "component",
+   "does": "Opens the window of the settings app and the service behind it, keeps the window's place and size, and moves between the pages with the menu and the breadcrumb.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/MainWindow.xaml",
+    "AutoDarkModeApp/MainWindow.xaml.cs",
+    "AutoDarkModeApp/Services/NavigationService.cs",
+    "AutoDarkModeApp/Services/ActivationService.cs",
+    "AutoDarkModeApp/Services/CloseService.cs",
+    "AutoDarkModeApp/Contracts/Services/INavigationService.cs",
+    "AutoDarkModeApp/Contracts/Services/IActivationService.cs",
+    "AutoDarkModeApp/Contracts/Services/ICloseService.cs",
+    "AutoDarkModeApp/Models/BreadcrumbItem.cs",
+    "AutoDarkModeApp/Helpers/ThemeColorHelper.cs",
+    "AutoDarkModeApp/Helpers/WindowHelper.cs",
+    "AutoDarkModeApp/Helpers/AdaptingToLegacyConfigHelper.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Services/PageService.cs",
+    "AutoDarkModeApp/Contracts/Services/IPageService.cs",
+    "AutoDarkModeApp/Services/LocalSettingsService.cs",
+    "AutoDarkModeApp/Contracts/Services/ILocalSettingsService.cs",
+    "AutoDarkModeApp/App.xaml.cs",
+    "AutoDarkModeApp/Styles/CustomStyles.xaml"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:33",
+    "AutoDarkModeApp/Services/NavigationService.cs:10",
+    "AutoDarkModeApp/Services/ActivationService.cs:10"
+   ]
+  },
+  {
+   "name": "Configuration",
+   "kind": "component",
+   "does": "Keeps the settings in YAML files that the app and the service both read and write, and tells each side at once when a file changes.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeLib/ComponentSettings/BaseSettings.cs",
+    "AutoDarkModeLib/ComponentSettings/BaseSettingsEnabled.cs",
+    "AutoDarkModeLib/Interfaces/ISwitchComponentSettings.cs",
+    "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/ConfigUpdateEvent.cs",
+    "AutoDarkModeSvc/Interfaces/IConfigUpdateEvent.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "AutoDarkModeApp/Views/SettingsPage.xaml.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs:33",
+    "AutoDarkModeLib/Configs/AdmConfig.cs:25",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:30",
+    "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs:12"
+   ]
+  },
+  {
+   "name": "Module scheduler",
+   "kind": "component",
+   "does": "Runs the periodic jobs of the service on timers, in order of priority, and adds or removes each job as the settings turn it on or off.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeSvc/Modules/AutoDarkModeModule.cs",
+    "AutoDarkModeSvc/Modules/WardenModule.cs",
+    "AutoDarkModeSvc/Interfaces/IAutoDarkModeModule.cs",
+    "AutoDarkModeSvc/Timers/"
+   ],
+   "may": [
+    "AutoDarkModeSvc/Service.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Timers/ModuleTimer.cs:25",
+    "AutoDarkModeSvc/Modules/WardenModule.cs:27"
+   ]
+  },
+  {
+   "name": "Autostart",
+   "kind": "feature",
+   "does": "Starts the service when the person signs in to Windows, with a registry entry or a logon task, and repairs the entry when it no longer points to the program.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Utils/Handlers/AutostartHandler.cs",
+    "AutoDarkModeSvc/Handlers/AutostartHandler.cs",
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs",
+    "AutoDarkModeApp/Services/ActivationService.cs",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Handlers/AutostartHandler.cs:24",
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:24",
+    "AutoDarkModeSvc/Communication/Command.cs:162",
+    "AutoDarkModeApp/Views/SettingsPage.xaml:128"
+   ]
+  },
+  {
+   "name": "Updates",
+   "kind": "feature",
+   "does": "Looks for a newer version, tells the person, downloads and checks it and starts the updater, on request or by itself.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Utils/Handlers/Updater.cs",
+    "AutoDarkModeLib/UpdateInfo.cs",
+    "AutoDarkModeLib/Configs/UpdaterData.cs",
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs",
+    "AutoDarkModeSvc/Modules/UpdaterModule.cs",
+    "AutoDarkModeSvc/HttpClientProgressExtensions.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs",
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs",
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeSvc/Communication/MessageParser.cs",
+    "AutoDarkModeLib/Helper.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs:39",
+    "AutoDarkModeSvc/Modules/UpdaterModule.cs:26",
+    "AutoDarkModeSvc/Communication/Command.cs:117",
+    "AutoDarkModeApp/Views/SettingsPage.xaml:85"
+   ]
+  },
+  {
+   "name": "Updater program",
+   "kind": "component",
+   "does": "Closes the running programs, puts the downloaded version in place of the installed files, goes back if that fails and starts them again.",
+   "inside": "Updates",
+   "files": [
+    "adm-updater-rs/src/",
+    "AutoDarkModeUpdater/Program.cs",
+    "AutoDarkModeUpdater/Extensions.cs",
+    "AutoDarkModeUpdater/VersionSpecific.cs"
+   ],
+   "may": [],
+   "seen_at": [
+    "adm-updater-rs/src/main.rs:73",
+    "AutoDarkModeUpdater/Program.cs:27"
+   ]
+  },
+  {
+   "name": "Installer downloader",
+   "kind": "feature",
+   "does": "Downloads the installer that fits the processor, checks its hash, runs it with the given arguments and hands back its exit code.",
+   "inside": null,
+   "files": [
+    "adm-downloader-rs/src/main.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "adm-downloader-rs/src/main.rs:59",
+    "adm-downloader-rs/README.md:4"
+   ]
+  },
+  {
+   "name": "About",
+   "kind": "feature",
+   "does": "Shows the versions of the installed programs, copies them for a bug report, opens the logs and the shell, and names the people and the software behind the program.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/AboutPage.xaml",
+    "AutoDarkModeApp/Views/AboutPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/AboutViewModel.cs",
+    "AutoDarkModeApp/Utils/VersionInfo.cs"
+   ],
+   "may": [
+    "AutoDarkModeApp/Utils/Handlers/RegistryHandler.cs",
+    "AutoDarkModeLib/Helper.cs"
+   ],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:101",
+    "AutoDarkModeApp/Utils/VersionInfo.cs:7"
+   ]
+  },
+  {
+   "name": "Donation",
+   "kind": "feature",
+   "does": "Thanks the person and opens the pages where they can donate.",
+   "inside": null,
+   "files": [
+    "AutoDarkModeApp/Views/DonationPage.xaml",
+    "AutoDarkModeApp/Views/DonationPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/DonationViewModel.cs"
+   ],
+   "may": [],
+   "seen_at": [
+    "AutoDarkModeApp/MainWindow.xaml:97",
+    "AutoDarkModeApp/Views/DonationPage.xaml.cs:117"
+   ]
+  }
+ ],
+ "shared": [
+  "AutoDarkModeApp/App.xaml",
+  "AutoDarkModeApp/App.xaml.cs",
+  "AutoDarkModeApp/GlobalUsings.cs",
+  "AutoDarkModeApp/appsettings.json",
+  "AutoDarkModeApp/Contracts/Services/IErrorService.cs",
+  "AutoDarkModeApp/Contracts/Services/ILocalSettingsService.cs",
+  "AutoDarkModeApp/Contracts/Services/IPageService.cs",
+  "AutoDarkModeApp/Services/ErrorService.cs",
+  "AutoDarkModeApp/Services/LocalSettingsService.cs",
+  "AutoDarkModeApp/Services/PageService.cs",
+  "AutoDarkModeApp/Models/LocalSettingsOptions.cs",
+  "AutoDarkModeApp/Helpers/EnumToIndexConverter.cs",
+  "AutoDarkModeApp/Helpers/NullableBoolToBoolConverter.cs",
+  "AutoDarkModeApp/Helpers/LanguageHelper.cs",
+  "AutoDarkModeApp/Helpers/ResourceExtensions.cs",
+  "AutoDarkModeApp/Helpers/ResourceHelpers.cs",
+  "AutoDarkModeApp/Styles/CustomStyles.xaml",
+  "AutoDarkModeApp/Utils/Handlers/RegistryHandler.cs",
+  "AutoDarkModeApp/Views/SettingsPage.xaml",
+  "AutoDarkModeApp/Views/SettingsPage.xaml.cs",
+  "AutoDarkModeApp/ViewModels/SettingsViewModel.cs",
+  "AutoDarkModeLib/Enums.cs",
+  "AutoDarkModeLib/Helper.cs",
+  "AutoDarkModeSvc/Program.cs",
+  "AutoDarkModeSvc/Core/GlobalState.cs",
+  "AutoDarkModeSvc/Core/LoggerSetup.cs",
+  "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+  "AutoDarkModeSvc/Handlers/WMIHandler.cs",
+  "AutoDarkModeSvc/Events/ExitEventArgs.cs",
+  "AutoDarkModeSvc/Monitors/ConfigUpdateEvents/LoggingVerbosityEvent.cs"
+ ],
+ "other": [
+  ".editorconfig",
+  ".gitignore",
+  ".vsconfig",
+  "AutoDarkModeIcon.ico",
+  "CODEOWNERS",
+  "CODE_OF_CONDUCT.md",
+  "LICENSE",
+  "PRIVACY.md",
+  "Windows Auto Dark Mode.sln.licenseheader",
+  "WindowsAutoDarkMode.slnx",
+  "adm_new.ico",
+  "adm_tray_new.ico",
+  "adm_tray_new_disabled.ico",
+  "adm_tray_new_paused.ico",
+  "crowdin.yml",
+  "publish.bat",
+  "version.xml",
+  ".github/",
+  "Wiki/",
+  "docs/",
+  "AutoDarkModeApp/AutoDarkModeApp.csproj",
+  "AutoDarkModeApp/app.manifest",
+  "AutoDarkModeApp/Assets/",
+  "AutoDarkModeApp/Properties/",
+  "AutoDarkModeApp/Strings/",
+  "AutoDarkModeComms/AutoDarkModeComms.csproj",
+  "AutoDarkModeComms/AutoDarkModeIcon.ico",
+  "AutoDarkModeLib/AutoDarkModeLib.csproj",
+  "AutoDarkModeLib/Properties/",
+  "AutoDarkModeShell/AutoDarkModeIcon.ico",
+  "AutoDarkModeShell/AutoDarkModeShell.csproj",
+  "AutoDarkModeShell/Properties/",
+  "AutoDarkModeSvc/Assets/",
+  "AutoDarkModeSvc/AutoDarkModeIcon.ico",
+  "AutoDarkModeSvc/AutoDarkModeSvc.csproj",
+  "AutoDarkModeSvc/Properties/",
+  "AutoDarkModeSvc/Resources/",
+  "AutoDarkModeSvc/Strings/",
+  "AutoDarkModeUpdater/AutoDarkModeIcon.ico",
+  "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj",
+  "AutoDarkModeUpdater/Properties/",
+  "adm-downloader-rs/",
+  "adm-updater-rs/"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 15,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "github.actions",
+    "rust",
+    "serde"
+   ],
+   "tool": null,
+   "unit": "semver"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "semver": [
+    [
+     "serde",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "semver": [
+    [
+     "serde",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cargo",
+  "github.actions",
+  "rust",
+  "serde"
+ ]
+}

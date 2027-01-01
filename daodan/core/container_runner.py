@@ -10,15 +10,15 @@ analyzers use): those whose `phase` is `prepare` in the preparation, the others 
 the proxy that opens only the package registries (`container.REGISTRIES`), the hosts a tool names in `TOOLS` (Bazel's)
 and the hosts the user approved (`egress`). Before them, one setup command unpacks into `STATE/tools` the files the tool needs (`TOOLS`): each is
 downloaded once on the host into Daodan's shared directory and checked by sha256, then carried into the container;
-a setup that installs a package from a registry (TypeScript, Renovate) runs in the preparation. A tool
+a setup that installs a package from a registry (TypeScript) runs in the preparation. A tool
 that reads what the project's packages hold (`restores`: tsc, whose tsconfigs extend installed and generated
 files; next, whose command is one of them) has them restored by the setup, the project's own way
 (`preparation.node_prepare`); a restore or a generation that fails, and a package folder no restore installs, is a
-gap on the first answer, and the commands run. The hosts the project declares for its build (the repositories of
-Gradle's settings, where a `pluginManagement` plugin comes from) open only once the user approved them (`egress`): a
-command that fails reaching one has the `approval_required` gap of the run. The hosts an answer names that its run did
-not reach (`TOOLS`' `named`: the repositories a Gradle build declares, `gradle.retry`; a preset the project's Renovate
-config extends, `renovate.asked`) are requests with a gap on the answer, its result standing, until the user decides
+gap on the first answer, and the commands run. A configure of CMake or Meson that fails, or that leaves out a program of
+the project's menu, runs again with the system packages its tool did not find (`configures`). The hosts the project
+declares for its build (the repositories of Gradle's settings, where a `pluginManagement` plugin comes from) open only
+once the user approved them (`egress`): a command that fails reaching one has the `approval_required` gap of the run. The hosts an answer names that its run did
+not reach (`TOOLS`' `named`: the repositories a Gradle build declares, `gradle.retry`) are requests with a gap on the answer, its result standing, until the user decides
 (`reach`); an approved one the proxy opens in the run itself. A host of the tool
 that nobody decided stops the run before it starts (`egress.preflight`): the source is not run, with that gap; in the
 app the run waits for the answer instead, as each of its connections does (`container.Asked`). A run
@@ -34,12 +34,14 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 SCRIPTS = SCRIPT_DIR / "entry_points"  # Daodan's own files a tool carries (no URL: the `.mjs` scripts), beside their sources
 BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources (`dockerfile_stages.go`)
 
-from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand
+from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, quoted
 from daodan.core import preparation  # noqa: E402
-from daodan.core import node_preparation  # noqa: E402
-from daodan.core.preparation import go_modules  # noqa: E402
+from daodan.core import node_preparation, stack_analyser  # noqa: E402
+from daodan.core.preparation import configure_packages, go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, clojure, compose, gradle, nx, profiles, renovate, tsc  # noqa: E402
+from daodan.core.premap import ant, clojure, cmake, compose, gradle, mercury_readers, meson, nx, profiles, tsc  # noqa: E402
+
+OWN_FILES = (SCRIPTS, BUILD_SCRIPTS, SCRIPT_DIR / "preparation", preparation.libraries.DATA)  # where those files are
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -117,9 +119,13 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm(f"typescript@{tsc.VERSION}"), TSC_WRAPPER],
             "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `next` is in the packages the setup restores: no install of its own, but a preparation, where
-    # an analysis' shared restore is taken (`node_preparation.clone`)
-    "next": {"files": [NODE], "setup": [UNPACK["node"]], "registries": True, "runs_on": ("node",),
-             "restores": "node", "memory": 3},
+    # an analysis' shared restore is taken (`node_preparation.clone`); Daodan's script (beside this module) calls the functions
+    # `next build` lists the pages with, run as `daodan-next` (`entry_points/nextjs.py`)
+    "next": {"files": [NODE, (None, None, "next_routes.mjs")],
+             "setup": [UNPACK["node"], f"cp {IN}/next_routes.mjs {T}/next_routes.mjs"
+                                       f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/next_routes.mjs \"$@\"' > {T}/bin/daodan-next"
+                                       f" && chmod 755 {T}/bin/daodan-next"],
+             "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `react-router` or `remix` command (`@react-router/dev`, `@remix-run/dev`) is in the packages the setup
     # restores: no install of its own, and a preparation, where an analysis' shared restore is taken (`entry_points/react_router.py`)
     "react-router": {"files": [NODE], "setup": [UNPACK["node"]], "registries": True, "runs_on": ("node",),
@@ -161,9 +167,9 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                                         f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/astro_templates.mjs \"$@\"' > {T}/bin/daodan-astro"
                                         f" && chmod 755 {T}/bin/daodan-astro"],
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
-    # `named`: the hosts an answer names that its run did not reach (`reach`): a preset the project's config extends
-    "renovate": {"files": [NODE], "setup": [UNPACK["node"], _npm("renovate@44.239.1")], "registries": True,
-                 "named": renovate.asked},
+    "mercury": {"files": [NODE, (stack_analyser.verified_archive, None, "mercury.tgz")],
+                "setup": [UNPACK["node"], f"mkdir -p {mercury_readers.HOME} && tar --no-same-owner -xzf "
+                                          f"{IN}/mercury.tgz -C {mercury_readers.HOME} --strip-components=1"]},
     "compose": {"files": [(*compose.DOWNLOAD, "docker-compose")],  # Compose's own binary: it reads, no engine runs
                 "setup": [f"cp {IN}/docker-compose {T}/bin/docker-compose && chmod 755 {T}/bin/docker-compose"]},
     "profiles": {"files": [(*profiles.KUSTOMIZE, "kustomize.tar.gz"), (*profiles.SKAFFOLD, "skaffold"),
@@ -172,8 +178,10 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                            f"cp {IN}/skaffold {T}/bin/skaffold && chmod 755 {T}/bin/skaffold",
                            f"tar -xzf {IN}/helm.tar.gz -C {T} linux-amd64/helm"
                            f" && cp {T}/linux-amd64/helm {T}/bin/helm && chmod 755 {T}/bin/helm"]},
-    "cmake": {"files": [], "setup": []},
-    "meson": {"files": [], "setup": []},
+    # `configures`: the script of a configure, which stops at the first system package it lacks (`configure_packages`);
+    # `presets`: the one that configures each preset
+    "cmake": {"files": [], "setup": [], "configures": cmake.SCRIPT, "presets": cmake.LISTED},
+    "meson": {"files": [], "setup": [], "configures": meson.SETUP},
     "make": {"files": [], "setup": []},  # the image's GNU Make
     "autotools-model": {"files": [], "setup": []},  # the image's autoconf, automake, libtool and GNU Make
     "just": {"files": [], "setup": []},
@@ -200,11 +208,11 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
 
 
 def fetched(url, sha256: str | None, name: str) -> Path:
-    """`preparation.fetched`; a file with no URL is Daodan's own, beside the sources that use it (`SCRIPTS`, `BUILD_SCRIPTS`)."""
+    """`preparation.fetched`; a file with no URL is Daodan's own, beside the sources that use it (`OWN_FILES`)."""
     if callable(url):  # a file Daodan makes itself (`_modules`)
         return url()
     if url is None:
-        return next((folder / name for folder in (SCRIPTS, BUILD_SCRIPTS) if (folder / name).is_file()), SCRIPTS / name)
+        return next((folder / name for folder in OWN_FILES if (folder / name).is_file()), SCRIPTS / name)
     return preparation.fetched(url, sha256, name)
 
 
@@ -250,16 +258,14 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
     files = [*([] if replaced else spec["files"]), *((JDK,) if bundled_jdk else ()), *chains["files"], *needs["files"]]
-    if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
-        files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
     return (first, files,
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"], *registries), chains["gaps"], tools)
 
 
 def _node(project: Path, refused=(), toolchains=()) -> dict:
     """The restore of the Node packages the copy of the project holds (`preparation.node_prepare`), from the
-    manifests and lockfiles the snapshot perimeter walks: the snapshot itself keeps no `yarn.lock`; a folder the
-    pre-map `refused` (`preparation.refusals`: a `yarn.lock` entry outside the copy) does not restore."""
+    manifests and lockfiles the snapshot perimeter walks; a folder the pre-map `refused` (`preparation.refusals`: a
+    `yarn.lock` entry outside the copy) does not restore."""
     return preparation.node_prepare(preparation.perimeter_files(project),
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused,
                                     runtime_roots=(), toolchains=toolchains)
@@ -330,7 +336,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
             asked, denied = egress.collect(str(project.resolve()), declarations, proxy_refused=False)
             return [gap for gap in denied if gap not in gaps] + egress.approval_gap(asked, "ran")
 
-        def contained(given: list[dict], allowed: tuple, out: str) -> dict:
+        def contained(given: list[dict], allowed: tuple, out: str, carried=carried, files=files, tools=tools,
+                      **more) -> dict:
             with tempfile.TemporaryDirectory(prefix="daodan-inputs-") as scratch:
                 written = {}
                 for name, text in carried.items():
@@ -341,7 +348,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                     values=spec.get("values", False), engine=engine, env=ENV,
                     inputs=lambda: {**{f"{IN}/{name}": fetched(url, sha, name) for url, sha, name in files}, **written},
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
-                    memory=int(spec.get("memory", 2) * 2**30), timeout=SECONDS, tools=tools, **shared)
+                    memory=int(spec.get("memory", 2) * 2**30), timeout=SECONDS, tools=tools, **shared, **more)
 
         from daodan.core import egress
         waiting, said = egress.preflight(str(project.resolve()), hosts)  # a host of the tool nobody decided: no run
@@ -357,7 +364,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         answers = result.get("results") or []
         if not answers or answers[0]["returncode"] != 0:
             raise RuntimeError(f"the {tool} setup failed: "
-                               f"{(answers[0]['stderr'] if answers else '').strip()[-400:] or 'no answer'}")
+                               f"{quoted(answers[0]['stderr'] if answers else '')[-400:] or 'no answer'}")
         # the preparation's gaps ride on the first answer, the tools' and the lifecycle scripts' (`generate`) on the log
         # of the preparation
         began = Path(result["record"]).parent / "prepare.log" if result.get("record") else None
@@ -390,6 +397,54 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                 gaps += preparation.missing(again["results"][0]["stderr"])
                 for (n, _), answer in zip(asked, again["results"][1:]):
                     answers[n], runs[n] = answer, again
+        # A configure that failed (`configures`) runs again, its folder's commands with it, on an image where the
+        # preparation installed what the build tool did not find (`configure_packages`). One whose restore, the command
+        # before it, failed has its cause there: Ubuntu's packages do not take the place of the declared ones, nor where
+        # it fails in the second run alone. One that passed runs again where no configure builds a program that its menu
+        # entries open (`opens`): it can have left it out, for want of a window toolkit.
+        made = [configure_packages.programs(answer["stdout"]) if answer["returncode"] == 0
+                and {spec.get("configures"), spec.get("presets")} & {*command["argv"]} else set()
+                for command, answer in zip(commands, answers[1:])]
+        built = set().union(*made)
+        lost = [(command, own) for before, command, restored, answer, own in zip(
+                    [{}, *commands], commands, answers, answers[1:], made)
+                if spec.get("configures") in command["argv"] and answer["returncode"] not in (137, None)
+                and (answer["returncode"] != 0 or not built.issuperset(command.get("opens", ())))
+                and not (before.get("phase") == "prepare" and restored["returncode"] != 0)]
+        stopped = {command["cwd"] for command, _ in lost}
+        if stopped:
+            chosen = [n for n, command in enumerate(commands, start=1) if command["cwd"] in stopped]
+            taken = [{**commands[n - 1], "needs": [*commands[n - 1].get("needs", ()), "configure-packages"]} for n in chosen]
+            # each is told the menu's programs but those that another configure builds: a round never trades its own away
+            rounds = [{**command, "phase": "prepare", "argv": [
+                "python3", "-I", f"{IN}/configure_packages.py", container.WORKDIR, IN,
+                "/".join(name for name in command.get("opens", ()) if name not in built - own), *command["argv"]]}
+                for command, own in lost]
+            carried, ran, files, hosts, more, tools, _ = prepared(project, [*taken, *rounds], toolchains, refused)
+            again = contained(ran, hosts, f"{tool}-packages", carried, files, tools, keep_root=True)
+            said = again.get("results") or []
+            gaps += [gap for gap in [*more, *(again.get("gaps") or ())] if gap not in gaps]
+            tried = said[len(taken) + 1:]
+            restores = [answer for n, answer in zip(chosen, said[1:])
+                        if commands[n - 1].get("phase") == "prepare" and answers[n]["returncode"] == 0]
+            broken = next((answer for answer in (*said[:1], *restores, *tried) if answer["returncode"] != 0), None)
+            if again["state"] != "done" or len(said) != len(ran) or broken:
+                cause = again.get("cause") or (f"its commands did not end in their {SECONDS} seconds"
+                                               if again["state"] == "timeout" else
+                                               quoted(broken["stderr"] if broken else "")[-400:])
+                gaps.append({"kind": "system_packages_failed", "detail": f"{tool}: the run that installs the system "
+                             f"packages of {', '.join(sorted(stopped))} did not end: {cause}"})
+            else:
+                installed = []  # the execution has them all, and each folder is configured with those of the others too
+                for command, answer in zip(rounds, tried):
+                    one = configure_packages.answer(answer["stdout"])
+                    installed += one["packages"]
+                    gaps += [gap for gap in configure_packages.gaps(tool, command["cwd"], one) if gap not in gaps]
+                for n, answer in zip(chosen, said[1:]):
+                    if answers[n]["returncode"] != 0 or answer["returncode"] == 0:  # never a good answer for a worse one
+                        if spec.get("presets") in commands[n - 1]["argv"]:
+                            answer = {**answer, "stdout": cmake.kept(answers[n]["stdout"], answer["stdout"])}
+                        answers[n], runs[n] = {**answer, "packages": installed}, again
         # the limit of its run on each answer: what the gap of a killed command says
         return [{**answer, "root": runs[n + 1]["root"],
                  **({"memory": runs[n + 1]["memory"]} if runs[n + 1].get("memory") else {}),

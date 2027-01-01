@@ -1,0 +1,212 @@
+{
+ "versions": {
+  "dotnet": "10.0.404"
+ },
+ "image": "tests/modal_pytest.py",
+ "runs": [
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done",
+     "Kiosk.csproj",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
+     "-getProperty:TargetPlatformIdentifier",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
+    ],
+    "cwd": "Kiosk",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Kiosk\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net10.0-desktop\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\",\n    \"TargetPlatformIdentifier\": \"Desktop\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [],\n    \"PackageReference\": [\n      {\n        \"Identity\": \"Uno.WinUI\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno\",\n        \"Extension\": \".WinUI\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.Resizetizer\",\n        \"ProjectSystem\": \"true\",\n        \"PrivateAssets\": \"all\",\n        \"FullPath\": \"/work/Kiosk/Uno.Resizetizer\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno\",\n        \"Extension\": \".Resizetizer\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.Sdk.Extras\",\n        \"ProjectSystem\": \"true\",\n        \"PrivateAssets\": \"all\",\n        \"FullPath\": \"/work/Kiosk/Uno.Sdk.Extras\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.Sdk\",\n        \"Extension\": \".Extras\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.Settings.DevServer\",\n        \"ProjectSystem\": \"true\",\n        \"PrivateAssets\": \"all\",\n        \"FullPath\": \"/work/Kiosk/Uno.Settings.DevServer\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.Settings\",\n        \"Extension\": \".DevServer\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.UI.HotDesign\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.UI.HotDesign\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.UI\",\n        \"Extension\": \".HotDesign\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.UI.App.Mcp\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.UI.App.Mcp\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.UI.App\",\n        \"Extension\": \".Mcp\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.DevServer\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.DevServer\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI\",\n        \"Extension\": \".DevServer\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.UI.Adapter.Microsoft.Extensions.Logging\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.UI.Adapter.Microsoft.Extensions.Logging\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.UI.Adapter.Microsoft.Extensions\",\n        \"Extension\": \".Logging\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Microsoft.Extensions.Logging.Console\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Microsoft.Extensions.Logging.Console\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.Extensions.Logging\",\n        \"Extension\": \".Console\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.Fonts.OpenSans\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.Fonts.OpenSans\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.Fonts\",\n        \"Extension\": \".OpenSans\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.Graphics2DSK\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.Graphics2DSK\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI\",\n        \"Extension\": \".Graphics2DSK\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.Composition.Skia\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.Composition.Skia\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI.Composition\",\n        \"Extension\": \".Skia\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.Runtime.Linux.FrameBuffer\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.Runtime.Linux.FrameBuffer\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI.Runtime.Linux\",\n        \"Extension\": \".FrameBuffer\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.Runtime.MacOS\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.Runtime.MacOS\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI.Runtime\",\n        \"Extension\": \".MacOS\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.Runtime.Win32\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.Runtime.Win32\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI.Runtime\",\n        \"Extension\": \".Win32\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"Uno.WinUI.Runtime.X11\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/Uno.WinUI.Runtime.X11\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Uno.WinUI.Runtime\",\n        \"Extension\": \".X11\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"HarfBuzzSharp.NativeAssets.Win32\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/HarfBuzzSharp.NativeAssets.Win32\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"HarfBuzzSharp.NativeAssets\",\n        \"Extension\": \".Win32\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"HarfBuzzSharp.NativeAssets.macOS\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/HarfBuzzSharp.NativeAssets.macOS\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"HarfBuzzSharp.NativeAssets\",\n        \"Extension\": \".macOS\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"HarfBuzzSharp.NativeAssets.Linux\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/HarfBuzzSharp.NativeAssets.Linux\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"HarfBuzzSharp.NativeAssets\",\n        \"Extension\": \".Linux\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"SkiaSharp.NativeAssets.Win32\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/SkiaSharp.NativeAssets.Win32\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"SkiaSharp.NativeAssets\",\n        \"Extension\": \".Win32\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"SkiaSharp.NativeAssets.macOS\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/SkiaSharp.NativeAssets.macOS\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"SkiaSharp.NativeAssets\",\n        \"Extension\": \".macOS\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      },\n      {\n        \"Identity\": \"SkiaSharp.NativeAssets.Linux\",\n        \"ProjectSystem\": \"true\",\n        \"FullPath\": \"/work/Kiosk/SkiaSharp.NativeAssets.Linux\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"SkiaSharp.NativeAssets\",\n        \"Extension\": \".Linux\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/Uno.Implicit.Packages.ProjectSystem.targets\",\n        \"DefiningProjectDirectory\": \"/tmp/daodan-dotnet/.nuget/packages/uno.sdk/7.0.22/targets/\",\n        \"DefiningProjectName\": \"Uno.Implicit.Packages.ProjectSystem\",\n        \"DefiningProjectExtension\": \".targets\"\n      }\n    ],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Kiosk/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Kiosk/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done",
+     "Old.csproj",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
+     "-getProperty:TargetPlatformIdentifier",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
+    ],
+    "cwd": "Old",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Old\",\n    \"OutputType\": \"WinExe\",\n    \"TargetFramework\": \"netcoreapp3.1\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\",\n    \"TargetPlatformIdentifier\": \"Windows\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [],\n    \"PackageReference\": [\n      {\n        \"Identity\": \"Avalonia.Desktop\",\n        \"Version\": \"0.10.22\",\n        \"FullPath\": \"/work/Old/Avalonia.Desktop\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Avalonia\",\n        \"Extension\": \".Desktop\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Old/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/work/Old/Old.csproj\",\n        \"DefiningProjectDirectory\": \"/work/Old/\",\n        \"DefiningProjectName\": \"Old\",\n        \"DefiningProjectExtension\": \".csproj\"\n      }\n    ],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Old/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Old/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done",
+     "Shop.csproj",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
+     "-getProperty:TargetPlatformIdentifier",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
+    ],
+    "cwd": "Shop",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Shop\",\n    \"OutputType\": \"Library\",\n    \"TargetFramework\": \"\",\n    \"TargetFrameworks\": \"net10.0-windows10.0.26100;net10.0-desktop\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"true\",\n    \"TargetPlatformIdentifier\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [],\n    \"PackageReference\": [],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": []\n  }\n}\n\u001dnet10.0-windows10.0.26100\n{\n  \"Properties\": {\n    \"OutputType\": \"WinExe\",\n    \"TargetPlatformIdentifier\": \"Windows\"\n  },\n  \"Items\": {\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Shop/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Shop/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      },\n      {\n        \"Identity\": \"Microsoft.Windows.SDK.NET.Ref.Windows\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Shop/Microsoft.Windows.SDK.NET.Ref.Windows\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.Windows.SDK.NET.Ref\",\n        \"Extension\": \".Windows\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Shop/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Windows.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Windows\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n\u001dnet10.0-desktop\n{\n  \"Properties\": {\n    \"OutputType\": \"Exe\",\n    \"TargetPlatformIdentifier\": \"Desktop\"\n  },\n  \"Items\": {\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Shop/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Shop/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "Kiosk",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "Old",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "Shop",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}

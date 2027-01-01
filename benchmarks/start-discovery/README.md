@@ -1,5 +1,9 @@
 # Static discovery of start and test commands
 
+**Historical prototype.** The comparison below describes the 2026 experiment. For the current sources of commands
+see [the four-source decision](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md).
+The retired launcher is preserved at `c3f116eca`.
+
 ## Question
 
 Can a library that only reads files, and runs nothing, find how to start and test the modules of interest of a
@@ -93,14 +97,9 @@ labels. Each case is read twice, the second time with files and module facts in 
 those of `requirements.txt`; `tree-sitter` is pinned to `0.26.1`, because `0.26.0` stops on the Makefile of
 `otel-demo` ([upstream issue](https://github.com/tree-sitter/py-tree-sitter/issues/472)).
 
-From the root of the checkout, with Modal configured. The first command runs the fixtures of `test_discovery.py` in
-a container without network; the second measures the corpus and writes the raw bytes to `results/<case>.json` and
-times, counts, the byte check and the check on `actual` to `results/measurement.json` (`--cases actual` limits it).
-
-```sh
-modal run benchmarks/start-discovery/modal_run.py
-modal run benchmarks/start-discovery/modal_run.py --measure
-```
+The original run checked the fixtures in [test_discovery.py](test_discovery.py) without network access.
+[benchmark.py](benchmark.py) recorded raw outputs in `results/<case>.json` and times, counts, the byte check
+and the check on `actual` in `results/measurement.json`.
 
 The source comparison, in a container with the saved snapshots and the packages of `requirements.txt`:
 

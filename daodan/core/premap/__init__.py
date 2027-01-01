@@ -48,19 +48,23 @@ from daodan.core.router import CatalogRouter  # noqa: E402
 from daodan.core import test_runners  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
-                    documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_installed, npm_lock, npm_start, nx,
-                    npm_tests, origins, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
+from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
+                    composer_scripts, desktop_entries, devcontainer, dockerfile, dotnet,  # noqa: E402
+                    documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, mercury_ci, mercury_ci_files, mercury_manifests, mercury_yarn, meson, module_graph, nextest, npm, npm_installed, npm_lock, npm_start, nx,
+                    npm_tests, origins, procfile, profiles, project_files, python_build, python_tests, requirements, sbt,
                     poetry, stack_packages, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
 RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run` and the coverage gaps
+PYPROJECT, SETUP, UV_LOCK = "pyproject.toml", "setup.py", "uv.lock"
+PROJECT_FILES = {"python": PYPROJECT, "setuptools": SETUP, "uv": UV_LOCK}  # each source declares its own
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
-SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files, documented_setup,
-           gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
+SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, composer_scripts, procfile, devcontainer, jvm_files, project_files, documented_setup,
+           gitmodules, autotools, vcpkg, profiles.FILES_READER, mercury_ci_files, mercury_ci, mercury_yarn, mercury_manifests, compose, profiles,
+           dockerfile, go, cargo, nextest, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, npm_installed, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet, stack_packages)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
@@ -75,13 +79,15 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "excluded": (("path",),),
     "node_installations": (("root",),),
     "node_declarations": (("root",),),
+    "node_lockfiles": (("path",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
     "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
     "tests": (("root", "runner"),),  # how the tests of a folder run: the dynamic step's command
+    "test_profiles": (("tool", "profile", "declared_in"),),  # the profiles of a test runner's own file (`nextest`)
     "prepares": (("root", "argv", "declared_in"),),  # literal installations for the same module
-    # how a module starts: the exploration's command (`npm_start`, `gradle`, `maven`, `angular_workspace`, `cargo`, `go`,
-    # `dotnet`, `python_build`)
+    # how a module starts: the exploration's command (`npm_start`, `procfile`, `devcontainer`, `gradle`, `maven`,
+    # `angular_workspace`, `cargo`, `go`, `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
     "builds": (("root", "declared_in"),),  # how a module builds: what a start that reads compiled output needs
     "command_files": (("path",),),  # the native command nodes of an invocation file, for the commands boxes
@@ -91,7 +97,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "workflow_triggers": (("declared_in", "event"),),
     "compose": (("declared_in",),),  # a CI step that starts Docker Compose: what `compose` reads
     "ci_builds": (("declared_in", "argv"),),  # a `docker` command a CI step runs: what `dockerfile` reads
-    "ci_jobs": (("declared_in",),),  # a CI job, with Daodan's verdict on it and on its steps (`renovate`)
+    "ci_jobs": (("declared_in",),),  # a CI job, with Daodan's verdict on it and on its steps (`mercury_ci`)
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
@@ -101,7 +107,9 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "packages": (("ecosystem", "name", "declared_in"),),  # declared package/image signs for the stack step
     "package_graphs": (("ecosystem", "path"),),  # one native resolution per workspace manifest
     "package_origins": (("ecosystem", "path"),),  # where a folder or a requirements file takes packages from (`origins`)
+    "lockfiles": (("path",),),  # the releases a lockfile records, with the groups that need them (`stack_packages`)
 }
+PACKAGE_RESULTS = {"packages", "lockfiles"}  # model commands consume structure and tools, never package results
 EXECUTES = {  # unit kinds whose model or index exists only when the build runs project code
     "gradle-project": "Gradle runs the build scripts for the model and the compile tasks the index needs",
     "maven-module": "Maven runs the build's plugins to compile the module the index reads",
@@ -122,6 +130,8 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "ant-project": "Ant configures build.xml, which runs its top-level tasks and imports",
 }
 ALSO = {"typescript": ("TSX",)}  # Linguist's other programming languages inside one of the snapshot's
+# Linguist marks `Procfile` as `programming`, while Daodan reads its process declarations directly in step 4 (`procfile`).
+MANIFEST_LANGUAGES = frozenset({"Procfile"})
 
 
 def path(manifest: Path) -> Path:
@@ -372,7 +382,7 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
         for facet, items in (parts[i].get("facts") or {}).items():
             if facet not in identity:
                 raise ValueError(f"{parts[i]['source']}: no facet {facet} in the record")
-            if for_model and facet == "packages":  # model commands consume structure and tools, never package results
+            if for_model and facet in PACKAGE_RESULTS:
                 continue
             entries = out.setdefault(facet, [])
             source = parts[i]["source"]
@@ -413,18 +423,22 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
 # ------------------------------------------------------- what the join derives
 
 def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
-    """A model that failed inside the root of a suite whose CI job installs system packages ran without them: the
-    pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`packages`, and
-    `cause` when its source gave none of its own). An installation only offered (`optional`) is no job's for the folder."""
-    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")]
+    """A model that failed inside a folder whose CI job installs system packages, or whose configure lacked some, ran
+    without them, but those its own configure lacked (`installed`): step 7 installs them (`container.beside`). Its gap
+    keeps its kind and says which (`packages`, and `cause` when its source gave none of its own). An installation only
+    offered (`optional`) is no job's for the folder, and the libraries that a program's crates declare are its build's
+    alone: `cargo metadata` needs none."""
+    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")
+           and p.get("sources") != [label(cargo)]]
     out = []
     for gap in gaps:
-        lacking = sorted({p["name"] for p in apt if inside(gap.get("path") or ".", p["root"])}) if (
+        lacking = sorted({p["name"] for p in apt if inside(gap.get("path") or ".", p["root"])}
+                         - set(gap.get("installed") or ())) if (
             gap.get("kind") == "model_failed" and gap.get("source") in models) else []
         cause = gap["cause"] if gap.get("cause") not in (None, gap.get("detail")) else "system prerequisites not applied"
         out.append({**gap, "cause": cause, "packages": lacking,
-                    "detail": f"{gap.get('detail') or ''} It ran without the system packages the CI installs for "
-                              f"this folder ({', '.join(lacking)}): the pre-map installs none.".strip()}
+                    "detail": f"{gap.get('detail') or ''} It ran without system packages this folder needs "
+                              f"({', '.join(lacking)}).".strip()}
                    if lacking else gap)
     return out
 
@@ -448,7 +462,7 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
             gaps.append({"kind": "not_executed", "unit": name, "path": script, "source": RULE,
                          "detail": "a build script is present and Daodan's index does not run it: the code it "
                                    "generates and the cfg flags it sets are unknown"})
-        setup = modules._join(unit["root"], "setup.py")
+        setup = modules._join(unit["root"], SETUP)
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
             try:
                 is_setup = python_manifests.document(context.inventory, setup, context.inventory.text(setup)) is not None
@@ -485,8 +499,9 @@ def _unlisted(unread: dict) -> list[dict]:
     """Each programming language among the files the snapshot does not read, counted by Linguist's name and type
     (`unread`, from the names alone), that no analyzer lists: its code is in no graph. A suffix several languages list
     (`candidates`) is a gap when all are programming and none is listed, as the files may be any of them."""
-    listed = {name for analyzer in _analyzers() for language in analyzer.emits_languages
-              for name in (suffix_table.NAMES.get(language, language), *ALSO.get(language, ()))}
+    listed = ({name for analyzer in _analyzers() for language in analyzer.emits_languages
+               for name in (suffix_table.NAMES.get(language, language), *ALSO.get(language, ()))}
+              | MANIFEST_LANGUAGES)
     counted = []
     for name, item in sorted(unread.items()):
         names = item.get("candidates") or [name]
@@ -565,7 +580,7 @@ def python_runs(record: dict) -> list[dict]:
         locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u.get("sources", ()))
                    and not any(inside(u["root"], w) for w in locked)]
         for folder in locked:  # the lock is read with the pyproject beside it
-            manifests |= {name if folder == "." else f"{folder}/{name}" for name in ("pyproject.toml", "uv.lock")}
+            manifests |= {name if folder == "." else f"{folder}/{name}" for name in (PYPROJECT, UV_LOCK)}
         top = next((u for u in held if u["root"] == root), None)
         runs.append({"root": "" if root == "." else root, "name": top.get("name") if top else None,
                      "manifests": sorted(manifests),
@@ -609,7 +624,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
-             "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v1"]
+             "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
+             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -656,8 +672,10 @@ def _check_rows(facts: dict) -> None:
     """Fields consumed unconditionally by the join. Matching can use additional, optional fields."""
     for facet, fields in (("units", ("kind", "root")), ("packages", ("ecosystem", "name")),
                           ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",)),
-                          ("package_origins", ("ecosystem", "path")), ("starts", ("root", "declared_in")),
+                          ("package_origins", ("ecosystem", "path")), ("lockfiles", ("path",)),
+                          ("starts", ("root", "declared_in")),
                           ("image_builds", ("image", "declared_in")),
+                          ("test_profiles", ("tool", "profile", "declared_in")),
                           ("workload_containers", ("declared_in", "workload", "image"))):
         for item in facts.get(facet, ()):
             for name in fields:
@@ -678,6 +696,12 @@ def _check_rows(facts: dict) -> None:
             raise TypeError("starts: invalid port")
         if item.get("argv") is None and not isinstance(item.get("image"), dict):
             raise ValueError("starts: expected a command or an image")
+    for item in facts.get("test_profiles", ()):
+        if not isinstance(item.get("settings", {}), dict):
+            raise TypeError("test_profiles: invalid settings")
+    for item in facts.get("tests", ()):  # said by `nextest.bind`
+        if any(not isinstance(item.get(key, ""), str) for key in ("nextest_profile", "nextest_config")):
+            raise TypeError("tests: invalid nextest profile")
     for item in facts.get("package_origins", ()):
         if not isinstance(item.get("origins"), dict) or not all(isinstance(url, str) for url in item["origins"].values()):
             raise TypeError("package_origins: invalid origins")
@@ -870,9 +894,11 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
                 refresh_stated()
             ran[i] = _run(source, context, runner, prepare=prepare_run)
         else:
+            if source is mercury_ci_files:  # Compose starts in scripts of suites already declared.
+                refresh_stated()
             ran[i] = _run(source, context, runner)
         part = ran[i][1]
-        if part and (part.get("covers") or any(facet != "packages" for facet in (part.get("facts") or ()))):
+        if part and (part.get("covers") or (part.get("facts") or {}).keys() - PACKAGE_RESULTS):
             dirty = True
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))
@@ -902,8 +928,10 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     if locked:
         record["units"] = [unit for unit in record.get("units", ())
                            if unit["kind"] != "python-project" or unit.get("manifest")
-                           or modules._join(unit["root"], "pyproject.toml") not in locked]
+                           or modules._join(unit["root"], PYPROJECT) not in locked]
     npm_lock.attach(record)
+    desktop_entries.attach(record, context.inventory)
+    gaps.extend({**gap, "source": label(nextest)} for gap in nextest.bind(record, context))
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])
         record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},
@@ -1109,7 +1137,8 @@ def freshness(record: dict, runner) -> dict:
     if runner is not None and _asked(record):
         return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
     if runner is not None and (any(s.get("state") in ("failed", "unavailable") for s in record.get("sources", []))
-                               or any(g.get("kind") == "model_failed" for g in record.get("gaps", ()))):
+                               or any(g.get("kind") in ("model_failed", "system_packages_failed")
+                                      for g in record.get("gaps", ()))):
         return {"state": "stale", "reason": "a model source failed or was unavailable"}
     unrun = [s for s in record.get("sources", []) if s.get("state") == "not_run"]
     if runner is not None and unrun:

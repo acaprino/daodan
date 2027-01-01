@@ -1,12 +1,7 @@
 """Live LLM test runner on Modal (Linux container) backed by the portable Mukade config (`.mukade/endpoints.json`).
+Modal is no longer used: this launcher waits for its conversion (docs/backlog.md, section 8).
 
-    python tests/modal_pytest.py --live-llm                                # runs tests/test_llm_gateway.py -m live_llm
-    python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args
-    modal run tests/modal_live_llm.py --args "tests/test_llm_gateway.py -m live_llm -v"
-
-Requires Modal secret `daodan-llm` containing `JANURA_LLM_API_KEY` for Janura or `OPENROUTER_API_KEY` for OpenRouter.
-Kept in its own Modal app/image so regular
-offline `tests/modal_pytest.py` runs never compile or download `mukade`.
+The original image isolated live credentials and Mukade from offline tests.
 """
 from __future__ import annotations
 
@@ -37,7 +32,7 @@ if __name__ == "__main__":
 import modal  # noqa: E402
 
 LOCAL = (REPO / "AGENTS.md").is_file()
-# The build of the pinned Mukade at /opt/mukade/mukade, also layered by benchmarks/ui-vision/modal_kiri.py.
+# The build of the pinned Mukade at /opt/mukade/mukade in the historical image.
 MUKADE_PACKAGES = ("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
 MUKADE_BUILD = (
     "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
@@ -126,7 +121,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
 @app.function(
     cpu=2,
     memory=4096,
-    timeout=1800,  # a stack-review invocation: up to eight calls of about two minutes (benchmarks/stack-review/ask.py)
+    timeout=1800,
     secrets=[modal.Secret.from_name("daodan-llm")],
     single_use_containers=True,
 )

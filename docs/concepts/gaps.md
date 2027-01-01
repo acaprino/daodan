@@ -206,7 +206,7 @@ not the calls. Look for those in the source.
 - `no_test_command`, `no_start_command`: the project declares no command to run.
 - `lifecycle_scripts_not_run`: the packages' install scripts did not run (Bun has no rebuild command).
 - `ui_model_unavailable`: UI detection is a stub until a person configures an engine
-  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+  ([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 **Example.** The web app's `package.json` has no script that runs tests. Daodan does not make one up, so none of its
 tests run and the gap is `no_test_command`. It does not mean that a test failed. Add the script, or state the command
@@ -216,6 +216,8 @@ in the App.
 
 - `tests_timeout`, `tests_killed`, `memory_limit_reached`: a run stopped at its time or memory limit; what ran until
   then is kept.
+- `recorder_timeouts`: a test ran out of time only because the recorder slows it. It passed alone at normal speed. Its
+  calls after the deadline are missing, and all its calls where CTest killed it there ([decision](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)).
 - `file_too_large`: a file over the inventory's size limit has no row.
 - `limit`: an answer was cut at its limit and says how much was omitted.
 

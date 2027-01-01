@@ -1,0 +1,947 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 36,
+    "path": "updater/updater-for-fix-runtime.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 48,
+    "path": "updater/updater.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 52,
+    "path": "updater/updater-for-fix-runtime.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 64,
+    "path": "updater/updater.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 33,
+    "path": "src/services/translate/openai/Config.jsx",
+    "tech": "openai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 23,
+    "path": "src/services/translate/geminipro/Config.jsx",
+    "tech": "geminiai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 9,
+    "path": "src/services/translate/geminipro/index.jsx",
+    "tech": "geminiai"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "pot-desktop",
+  "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "2060d32517020cfccc489e2c75f40d60a7f23687086105e3e7c5ad24c4bb5930",
+   "premap": "65c9ed9bb7b325f804c34dc0b26bd2f39d714bd5ab1f91b4201dae2718cd5e2a",
+   "stack": "98e1cc0788b62034c9f9999654ddc4e8aea22a4fcb6d529410388d79ddd5c714",
+   "technologies": "2a6cdd0099b7952013fbe1c3be5009d05a7a7f14d045762e1cc44d411fb8d3be"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 2,
+    "model_partial": 6
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_failed": 2,
+    "model_partial": 6,
+    "no_analyzer": 2,
+    "restore_failed": 1,
+    "toolchain_unavailable": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 173.11,
+    "state": "ran"
+   },
+   "cargo@1.99.1": {
+    "seconds": 6.549,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.023,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.296,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 38.173,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@pnpm": {
+    "seconds": 22.533,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 83.523,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/pot-app/pot-desktop",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 324.8,
+   "snapshot": 8.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "react",
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "pot",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 209,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "pot",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "geminiai",
+   "github",
+   "openai"
+  ],
+  "modules": [
+   {
+    "id": "pot",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "curl",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git",
+      "optional": true
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "font-kit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lingua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "macos-accessibility-client"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mouse_position"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "once_cell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "reqwest_dav"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "screenshots"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "selection"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-autostart"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-fs-watch"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-single-instance"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-sql"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-store"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tiny_http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "window-shadows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Homebrew/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Homebrew/actions/setup-homebrew"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal2009/winget-releaser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "i18next",
+      "name": "i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "ollama",
+      "name": "ollama"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nextui-org/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nextui-org/theme"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-spring/web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "crypto-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "flag-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "framer-motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jose"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jotai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsqr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "md5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-beautiful-dnd"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-hot-toast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-spinners"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-use-measure"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-autostart-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-fs-watch-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-log-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-sql-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-store-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tesseract.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "node-fetch"
+     }
+    ],
+    "mentioned": [
+     "geminiai",
+     "github",
+     "openai"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 3
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "i18next": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jsx": {
+      "extension/declared": 89
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 40,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 18
+  },
+  "technologies": [
+   "bash",
+   "cargo",
+   "crates-io",
+   "css",
+   "docker",
+   "github.actions",
+   "i18next",
+   "javascript",
+   "jsx",
+   "nodejs",
+   "ollama",
+   "pnpm",
+   "postcss",
+   "prettier",
+   "react",
+   "react-dom",
+   "reacticons",
+   "reactrouterdom",
+   "reqwest",
+   "rust",
+   "serde",
+   "serde-json",
+   "tailwind",
+   "tauri",
+   "typescript",
+   "vite"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ed4d81ccdd58eebb0313a8b6886224854f14048d600d45b47f844c3ddff05199",
+    "declared_in": "package.json#scripts.tauri",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": "webview"
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/actions/build-for-linux/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".github/actions/build-for-linux",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "webview"
+   ]
+  }
+ }
+}

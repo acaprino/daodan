@@ -29,6 +29,13 @@ test('how a step went is said with it: a failure, what could not be done, and wh
   const calls = runAdvice(s(failed), 'link_calls');
   assert.deepEqual(calls.map(one => [one.tone, one.title]), [['error', 'Il passo non è riuscito.'], ['warning', '1 azione non conclusa: il risultato è parziale.']]);
   assert.equal(calls[1].items?.length, 1);
+  // The person turned the machine off: said once, and not as a failure.
+  const off = 'the analysis was stopped: the person turned the Linux machine off';
+  const stopped = { ...failed, steps: failed.steps.map((step: { cause?: string }) => (step.cause === 'memoria' ? { ...step, cause: off } : step)),
+    actions: PLAN.actions.map((action: { state: string }) => (action.state === 'running' ? { ...action, state: 'failed', cause: off } : action)) };
+  assert.deepEqual(runAdvice(s(stopped), 'link_calls').map(one => [one.tone, one.title, one.text, one.items?.length]), [
+    ['warning', 'Il passo è stato fermato.', 'Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».', undefined],
+    ['warning', '1 azione non conclusa: il risultato è parziale.', '', 1]]);
   const graph = runAdvice(s(PLAN, { mapped: { state: 'done' } }), 'assemble_graph');
   assert.match(graph[0].title, /^Il grafo ha 1 cartella e 1 relazione: 1 incerta, \d+ informazioni mancanti\.$/);
   assert.deepEqual([graph[0].act?.chosen, graph[1].title], [{ tab: 'gaps' }, 'Mappa del sistema registrata']);

@@ -85,13 +85,11 @@ there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
 [Betterleaks's rules](#betterleakss-rules-in-secretlints-engine) and
 [Kingfisher's](#kingfishers-rules-in-secretlints-engine) and [Titus's](#tituss-rules-in-secretlints-engine)), since
 the later steps read the raw findings in `<work>`.
-The default run is on Modal, started from a cloud session or the owner's computer when the owner asks for it:
-`modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch <result files>`,
-where `--fetch` names, separated by commas, the files of `benchmarks/secret-detection/results/` to bring back
-(`corpus.json`, `seeded.json`, `summary.json`, each engine's file and its summary, `engine-times.json`,
-`false-positives.json`). For a local run explicitly requested
-by the owner, use a disposable checkout and `sh benchmarks/secret-detection/run.sh <work>` with
-an absolute private path. Record the environment, commit, file count and errors with the results.
+It runs in a cloud session when the owner asks for it, from a disposable checkout and with an absolute private path:
+`sh benchmarks/secret-detection/run.sh <work>`. It took 18 minutes on 2 cores on 16 December 2026
+([run 49771212023](https://github.com/acaprino/daodan/actions/runs/49771212023)), and it writes the files of
+`benchmarks/secret-detection/results/`. A run on the owner's computer needs an explicit request. Record the
+environment, commit, file count and errors with the results.
 A finding with no label is counted as unlabelled. Its line stays in the private working directory.
 
 ## Decision rule
@@ -204,8 +202,7 @@ before: 268.
 - gitleaks and TruffleHog find what their own rules know: a secret none of the three knows is not counted.
 - The labels are read by one reader (Claude), the URLs with a password by the word rule above; each label is keyed by
   file, line and hash, so it can be checked again.
-- This first run was made in a disposable cloud container, not on Modal: nothing of a project ran, but the measure
-  that holds the result is to be run again on Modal with the command above.
+- This first run was made in a disposable cloud container. Nothing of a project ran.
 - `measure.py` read Secretlint's ranges one unit off in a file that starts with a byte order mark, which Secretlint
   skips; the measure of gitleaks's rules found it (a key in such a file) and `measure.py` now skips it too. No finding
   of `daodan` or `canary` in `results/corpus.json` is in such a file, so the first measure is untouched.
@@ -287,10 +284,9 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --seeded <work>/se
 python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <work>/rules-queue.jsonl --out benchmarks/secret-detection/results/rules-summary.json
 ```
 
-It reads what `measure.py` and `seeded.py` leave in `<work>`. On Modal it runs with the first measure, through
+It reads what `measure.py` and `seeded.py` leave in `<work>`. It runs with the first measure, through
 `run.sh` (above). With gitleaks's 81 rules, `measure.py` and `measure_rules.py` took 822 s on 4 cores in the cloud
-container, the measure of Kingfisher's rules 463 s more, and Titus's 4,180 s more (840 s of them `time_rules.js`);
-`run` in `tests/modal_pytest.py` allows 12,600 s on 2.
+container, the measure of Kingfisher's rules 463 s more, and Titus's 4,180 s more (840 s of them `time_rules.js`).
 
 **Decision rule**, written on 15 December 2026 before this measure. It replaces the rules 7 to 10 and 12 written for
 gitleaks, which let a rule in only for tokens seen in two projects: the owner's decision above.
@@ -313,7 +309,7 @@ gitleaks, which let a rule in only for tokens seen in two projects: the owner's 
 12. If Secretlint with Daodan's configuration (`daodan`: the taken rules without those rules 8 and 9 leave out) takes
     more than 1.5 times its time with Secretlint's own rules (`own`) on the corpus, the choice goes to the owner.
 
-**Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
+**Result**, measured on 15 December 2026 in a cloud container
 ([`results/rules.json`](results/rules.json), [`results/rules-summary.json`](results/rules-summary.json)). Of the
 catalogue's 466 rules, 38 are parts of another rule that are no secret, `pkcs12-file` reads only file paths, and
 `convert` writes 426 of the other 427: `microsoft-teams-webhook` keeps its group inside a repetition. The pinned
@@ -408,7 +404,7 @@ rule 8 and rule 13: the values `rules` alone finds in a case are no difference w
 matches the reference says its safe list dropped there. A value the reference alone finds is a difference, as
 before.
 
-**Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
+**Result**, measured on 15 December 2026 in a cloud container
 ([`results/kingfisher.json`](results/kingfisher.json),
 [`results/kingfisher-summary.json`](results/kingfisher-summary.json)). Of the 105 rules, 19 are parts of another
 rule, 10 read a path `translate.globs` refuses, and `convert` writes the other 76, which the pinned Secretlint
@@ -479,7 +475,7 @@ hold for Titus's rules, with `titus_bare` in the place of `kingfisher_bare`, and
     (a finding of that configuration in the same example holds the secret). Titus gathers other catalogues' rules,
     and such a rule adds no shape the configuration lacks. One example it alone masks is enough to take it.
 
-**Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
+**Result**, measured on 15 December 2026 in a cloud container
 ([`results/titus.json`](results/titus.json), [`results/titus-summary.json`](results/titus-summary.json),
 [`results/titus-times.json`](results/titus-times.json)). `convert` writes 468 of the 474 rules, which the pinned
 Secretlint compiles; their examples are 1,053 that hold a secret and 445 that hold none. 253 findings were labelled.
@@ -532,7 +528,7 @@ rule Secretlint's engine left out, by rule 8 or 16, is decided again):
     take more than today's on the corpus (206.6 s) and on the 3 MB bundle (4.58 s), the engine's start included. If it
     does, the owner chooses.
 
-**Result**, measured on 16 December 2026 in a cloud container, to be run again on Modal
+**Result**, measured on 16 December 2026 in a cloud container
 ([`results/rules-engine.json`](results/rules-engine.json), [`results/kingfisher-engine.json`](results/kingfisher-engine.json),
 [`results/titus-engine.json`](results/titus-engine.json), their `-summary.json`, and
 [`results/engine-times.json`](results/engine-times.json)). The bare tools' findings are those of the measures above,
@@ -609,8 +605,10 @@ python -I benchmarks/secret-detection/false_positives.py [--catalogue FILE ...]
 
 **Decision rule**, written on 16 December 2026 after a first count (325 of 1,635 masked) and before any change:
 
-22. What the engine masks in a negative example is listed in `results/false-positives.json`, and
-    `tests/test_secrets_false_positives.py` fails on any change of the list (on Modal: it downloads the catalogues).
+22. What the engine masks in a negative example is listed in `results/false-positives.json`, and the workflow
+    [Secret catalog](../../.github/workflows/secret-catalog.yml) fails on any change of the list. The same check in
+    `tests/test_secrets_false_positives.py` waits for its
+    [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
     A masked value that is no secret and that a model reads (rule 9's `not_secret`) goes to the owner with the rules
     that mask it and what leaving them out loses; a placeholder, a sample key or a secret of another shape is no harm
     (rule 10). A rule of Daodan's own is held to the same: its negatives are written in its test.
@@ -2250,9 +2248,7 @@ Per project the median was 0.325 s, mean 1.292 s, 95th percentile 6.722 s (neare
 10.752 s. These times include file reads, store checks and first use of the engine. They exclude checkout,
 file listing, scoring and VM setup. The earlier engine-only timings used a different machine and scope.
 
-```sh
-modal run tests/modal_pytest.py --command 'python -B -I benchmarks/secret-detection/repeat.py --out benchmarks/secret-detection/results/repeat.json' --fetch benchmarks/secret-detection/results/repeat.json
-modal run tests/modal_pytest.py --args 'benchmarks/secret-detection/test_repeat.py tests/test_secrets_minimum_product.py tests/test_secrets_channels.py -q'
-```
-
-For a failed checkout, keep the fetched JSON and append `--only` and the failed case names to the Python command.
+The [recorded run](results/repeat.json) used [repeat.py](repeat.py) in a retired environment.
+The [offline checks](test_repeat.py) cover the scoring. A fresh capture requires
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+For a failed checkout keep the JSON and select only the missing cases with `--only`.

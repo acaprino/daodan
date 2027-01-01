@@ -6,7 +6,7 @@ import type { Host } from './server.ts';
 
 export const STORAGE = 'daodan-app-v3';  // v3: the step of the analysis is an id of the plan, which the stages of v2 are not
 export const VAULT_LATER = 'daodan-vault-later';  // in the session: the token of the server whose vault the person put off opening
-export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'exploration' | 'engine';
+export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'exploration' | 'engine' | 'machines';
 // The step of the analysis in view: «repository», or the id of a step of the plan (`pipeline.IDS`).
 export type Stage = string;
 export type CodeMode = 'files' | 'changes' | 'problems';
@@ -32,7 +32,7 @@ export type Kept = {
   codeFile: string; codeLine: number;  // the file read on the code screen, and the line it is read at (0: none)
 };
 
-const PLACES: readonly string[] = ['overview', 'analysis', 'graph', 'code', 'exploration', 'engine'];
+const PLACES: readonly string[] = ['overview', 'analysis', 'graph', 'code', 'exploration', 'engine', 'machines'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
   treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true, dynamicStep: true,

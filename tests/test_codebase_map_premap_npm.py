@@ -9,6 +9,7 @@ import subprocess
 import pytest
 
 from daodan.core import premap, snapshot
+from daodan.core.premap import mercury_readers
 from daodan.core.delegated_tasks import commands, module_commands
 from daodan.core.snapshot_store import open_snapshot
 
@@ -25,7 +26,7 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     project = tmp_path / "project"
     member = project / "packages" / "site"
     member.mkdir(parents=True)
-    root = {"name": "root", "workspaces": ["packages/*"], "packageManager": "pnpm@10.0.0",
+    root = {"name": "root", "workspaces": ["packages/*"], "packageManager": "npm@11.6.0",
             "scripts": {"bundle": "webpack --mode production", "verify": "node --test"}}
     site = {"name": "site", "scripts": {"bundle": "webpack serve --port 8081"}}
     root_text = json.dumps(root, indent=2).replace("{\n", '{\n  "scripts": {"old": "echo old"},\n', 1)
@@ -47,12 +48,12 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     assert root_listing["partial"] and not member_listing["partial"]
     assert root_listing["nodes"][0]["runs"][0][1] == "webpack --mode production"
     [native] = member_listing["nodes"]
-    assert (native["root"], native["line"], native["call"]) == ("packages/site", 4, ["pnpm", "run", "bundle"])
+    assert (native["root"], native["line"], native["call"]) == ("packages/site", 4, ["npm", "run", "bundle"])
 
     graph = {"modules": [{"id": "site", "name": "site", "provenance": "build", "paths": ["packages/site"],
                           "manifests": ["packages/site/package.json"], "excluded": []}], "edges": []}
     given = commands.given(manifest, graph=graph, premap_record=record)
-    assert '"root":"packages/site","argv":["pnpm","run","bundle"]' in commands.header(given, "site")
+    assert '"root":"packages/site","argv":["npm","run","bundle"]' in commands.header(given, "site")
     assert "packages/site/package.json" not in commands.header(given, "")
     with commands._read(manifest, graph) as (checked, *_), open_snapshot(manifest) as store:
         nodes, _, _ = module_commands._nodes(checked, manifest, store, record)
@@ -60,7 +61,7 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
             "package.json:bundle": "tool", "package.json:verify": "static", "packages/site/package.json:bundle": "tool"}
         exact = {"kind": "starts", "unit": "site", "root": "packages/site", "argv": native["call"], "source": "project",
                  "declared_in": "packages/site/package.json:4", "has": None, "port": None}
-        different = {**exact, "argv": ["pnpm", "run", "invented"]}
+        different = {**exact, "argv": ["npm", "run", "invented"]}
         misplaced = {**exact, "unit": None}
         output, gaps = commands.check(given, {"commands": [exact, different, misplaced], "gaps": []}, checked)
         assert output["commands"] == [exact]
@@ -161,7 +162,7 @@ def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp
     """`npm.MODEL` with the image's npm: a query a signal ended has 128 + its number (137 for the kill of the memory
     limit), one that did not start 127; never no code, which `premap._killed` reads as a kill of the run."""
     if not shutil.which("npm"):
-        pytest.skip("needs Node and npm in Modal")
+        pytest.skip("needs Node and npm")
     bundled = str(Path(shutil.which("npm")).resolve().parents[1])
     script = [shutil.which("node"), *(word.replace(premap.npm.NPM, bundled) for word in premap.npm.MODEL[1:]), "."]
     (tmp_path / "package.json").write_text("{}", encoding="utf-8")
@@ -179,7 +180,7 @@ def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp
 def test_npm_s_own_config_gives_the_registries_of_a_project_s_npmrc_at_its_root(tmp_path):
     """`npm.ORIGINS` with the image's npm: the registry of every package, a scope's, and the hosted Git names."""
     if not shutil.which("npm"):
-        pytest.skip("needs Node and npm in Modal")
+        pytest.skip("needs Node and npm")
     manifest = _project(tmp_path, {
         "package.json": '{"name": "root", "workspaces": ["packages/*"]}',
         "packages/a/package.json": '{"name": "a", "dependencies": {"tool": "acme/tool"}}',
@@ -281,13 +282,36 @@ def test_a_git_dependency_says_nothing_of_the_other_packages(tmp_path, lock, nam
     assert "https://github.com" in row["registries"]
 
 
+def test_an_alias_in_the_lockfile_of_npm_6_is_the_package_it_names(tmp_path):
+    """`ui` is the name that the project gives it. A private package under its own name must not pass for the public one."""
+    lock = {"lockfileVersion": 1, "dependencies": {
+        "ui": {"version": "npm:@acme/ui@1.2.0", "resolved": "https://npm.acme.example/@acme/ui/-/ui-1.2.0.tgz"},
+        "x": {"version": "1.0.0", "resolved": "https://registry.npmjs.org/x/-/x-1.0.0.tgz"}}}
+    manifest = _project(tmp_path, {"package.json": "{}", "package-lock.json": json.dumps(lock)})
+    [said] = premap.write(manifest, sources=(premap.npm_lock,))["package_origins"]
+    assert said["origins"] == {"==": "https://registry.npmjs.org", "@acme/ui": "https://npm.acme.example"}
+
+
+def test_a_lockfile_is_read_without_its_package_json(tmp_path):
+    """The rest of the project can stay out of the repository, or be a template that no parser reads."""
+    release = {"version": "3.5.10", "resolved": "https://registry.npmjs.org/vue/-/vue-3.5.10.tgz"}
+    manifest = _project(tmp_path, {
+        "layer/package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {"node_modules/vue": release}}),
+        "web/pnpm-lock.yaml": "packages:\n  '@acme/ui@1.2.0':\n    resolution: {tarball: https://npm.acme.example/ui.tgz}\n"})
+    record = premap.write(manifest, sources=(premap.npm_lock,))
+    assert {row["path"]: row["origins"] for row in record["package_origins"]} == {
+        "layer": {"==": "https://registry.npmjs.org"}, "web": {"@acme/ui": "https://npm.acme.example"}}
+    [declaration] = record["node_declarations"]
+    assert (declaration["root"], [(row["name"], row["version"]) for row in declaration["locked"]]) == ("layer", [("vue", "3.5.10")])
+
+
 def test_yarn_s_locks_give_each_package_the_host_it_is_taken_from(tmp_path):
     """Yarn's own parser is in the image: a stand-in of its version reads the entries as JSON."""
     parsers = tmp_path / "parsers"
     parsers.mkdir()
-    (parsers / "package.json").write_text(json.dumps({"version": premap.renovate.YARN_PARSERS, "main": "index.js"}))
+    (parsers / "package.json").write_text(json.dumps({"version": mercury_readers.YARN_PARSERS, "main": "index.js"}))
     (parsers / "index.js").write_text("exports.parseSyml = JSON.parse;")
-    (tmp_path / "read.cjs").write_text(premap.renovate.YARN_READ)
+    (tmp_path / "read.cjs").write_text(mercury_readers.YARN_READ)
     (tmp_path / "yarn.lock").write_text(json.dumps({
         "x@^1.0.0": {"resolved": "https://user:token@npm.example/x/-/x-1.0.0.tgz#ab"},
         "@acme/ui@npm:^1.0.0": {"resolution": "@acme/ui@npm:1.0.0::__archiveUrl=https%3A%2F%2Fnpm.corp.example%2Fui.tgz"},
@@ -314,14 +338,14 @@ def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(
         "berry/package.json": "{}", "berry/yarn.lock": "__metadata:\n  version: 8\n",
     })
     def replay(queries):
-        assert any(q["argv"][3:4] == [premap.renovate.YARN_NAME] for q in queries)
+        assert any(q["argv"][3:4] == [premap.mercury_yarn.YARN_NAME] for q in queries)
         parsed = {"old/yarn.lock": None, "yarn.lock": {"descriptors": ["near@file:./near"], "origins": [
             ["p", "https://parsed.example"], ["https://user:token@files.example/q.tgz", "https://files.example"]]},
                   "berry/yarn.lock": {"berry": True, "descriptors": [], "origins": [["odd", "https://registry.yarnpkg.com"]]}}
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(parsed)
-                 if q["argv"][3:4] == [premap.renovate.YARN_NAME] else "{}"} for q in queries]
+                 if q["argv"][3:4] == [premap.mercury_yarn.YARN_NAME] else "{}"} for q in queries]
 
-    record = premap.write(manifest, sources=(premap.npm_lock, premap.renovate), runner=replay)
+    record = premap.write(manifest, sources=(premap.npm_lock, premap.mercury_yarn), runner=replay)
     [row] = [row for row in record["node_declarations"] if row["root"] == "."]
     assert row["registries"] == ["https://corp.example", "https://files.example", "https://parsed.example"]
     said, berry = record["package_origins"]  # a key that is a URL names no package

@@ -15,6 +15,7 @@ import json
 import os
 import posixpath
 import tempfile
+from bisect import bisect_left
 from pathlib import Path, PurePosixPath
 
 from packaging.markers import InvalidMarker, Marker
@@ -22,11 +23,14 @@ from packaging.markers import InvalidMarker, Marker
 from daodan.core import analysis_services
 from daodan.core import confinement
 from daodan.core import container
+from daodan.core import ecosystems
 from daodan.core import service_registry
-from daodan.core import stack_analyser
+from daodan.core import mercury, stack_analyser
 from daodan.core import versions
+from daodan.core.premap import origins
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
+from daodan.formats import register as file_formats
 
 SCHEMA, FILE = "daodan/stack/v3", "stack.json"
 HOST_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
@@ -38,15 +42,37 @@ _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by thi
 _temporary: dict[Path, bytes] = {}  # process-only receipts when the user's cache is unavailable
 
 
+# The sources only the stack is read from. What Mercury itself asks for comes from its own inventory.
+PROJECT_FILES = {language: tuple(f"*{suffix}" for suffix, of in file_formats.STACK_SOURCES.items() if of == language)
+                 for language in file_formats.STACK_SOURCES.values()}
+# The folders a rule of Mercury matches by their name, whatever they hold.
+STACK_FOLDERS = frozenset(criterion[:-1] for criterion, consumers in file_formats.CRITERIA.items()
+                          if criterion.endswith("/") and file_formats.SCANNER in consumers)
+# The lockfiles Mercury reads (`names` of its `src/lockfiles.ts`, and `yarn.lock`), but for `pylock.<name>.toml`.
+LOCKFILES = frozenset((
+    "Cargo.lock", "Gemfile.lock", "Manifest.toml", "Package.resolved", "Pipfile.lock", "Podfile.lock",
+    "buildscript-gradle.lockfile", "bun.lock", "cabal.project.freeze", "composer.lock", "conan.lock", "gems.locked",
+    "gradle.lockfile", "mix.lock", "npm-shrinkwrap.json", "package-lock.json", "packages.config", "packages.lock.json",
+    "paket.lock", "pdm.lock", "pnpm-lock.yaml", "poetry.lock", "pubspec.lock", "pylock.toml", "rebar.lock", "renv.lock",
+    "stack.yaml.lock", "uv.lock", "yarn.lock"))
+
+
+def _is_lockfile(rel: str) -> bool:
+    path = PurePosixPath(rel)
+    return path.name in LOCKFILES or path.match("pylock.*.toml")
+
+
 def _left_out(facts) -> tuple[str, ...]:
-    """Apply the same exclusions to stack and security. Vendored files still provide evidence.
+    """Apply the same exclusions to stack and security. Vendored files still provide evidence, and so does a lockfile
+    marked as generated: a package manager writes every one, and the mark only folds it in a diff.
 
     The inventory alone supplies candidate files. A vendored label affects language statistics
     and cannot add an ignored path or a pruned directory to that inventory.
     """
     return tuple(item["path"] for item in facts.get("excluded") or ()
                  if isinstance(item, dict) and item.get("why") != "vendored"
-                 and isinstance(item.get("path"), str) and item["path"])
+                 and isinstance(item.get("path"), str) and item["path"]
+                 and not (item.get("why") == "generated" and _is_lockfile(item["path"])))
 
 
 def _refused(option: str, entry: str) -> bool:
@@ -94,15 +120,17 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
     return tuple(sorted(skip)), tuple(sorted(n for n in ignore if not _refused("ignore", n))), gaps
 
 
-def _identifier(value: object) -> bool:
+def _storable(text: str) -> bool:
     """JSON admits lone UTF-16 surrogates. They cannot be stored in a UTF-8 snapshot."""
-    if not isinstance(value, str) or "://" in value:
-        return False
     try:
-        value.encode("utf-8")
+        text.encode("utf-8")
     except UnicodeEncodeError:
         return False
     return True
+
+
+def _identifier(value: object) -> bool:
+    return isinstance(value, str) and "://" not in value and _storable(value)
 
 
 def _item(item) -> tuple | None:
@@ -123,7 +151,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
                      languages: dict[str, str | None]) -> dict[tuple[str, str], str | None]:
     """For each cited folder or file, the first inventoried file bearing each reported suffix.
 
-    Stack Analyzer supplies the technology and the case-sensitive suffix, including compound suffixes.
+    Mercury supplies the technology and the case-sensitive suffix, including compound suffixes.
     None means the suffix exists but all its files were excluded or classified differently by content.
     """
     wanted: dict[str, set[str]] = {}
@@ -152,7 +180,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
     return sites
 
 
-TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Stack Analyzer writes them
+TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Mercury writes them
 _EXCLUDED = object()
 
 
@@ -174,6 +202,10 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | object 
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in (*TEXT_FIELDS, "inherited") if item.get(key)}
+    if "crate" in item:
+        if ecosystem != "crates" or not mercury.valid_crate(item["crate"]):
+            return None
+        fields["crate"] = item["crate"]
     if ecosystem == "npm" and fields.get("version", "").startswith("catalog:"):
         fields.pop("version")  # The catalog states the request. This is only a reference to it.
     if ecosystem == "npm" and "alias" in fields:
@@ -208,9 +240,50 @@ def _mention(item: object, known: dict, files: set[str]) -> tuple | None:
     return tech, "host", host, path, line, HOST_SOURCE
 
 
+def _lockfile(item: object, files: set[str]) -> dict | None:
+    """A lockfile of the inventory with its releases, each `[name, version, *groups]`, the names that each origin gives,
+    and the count of its entries left out. None for a site, a type or an origin that Mercury cannot have read
+    there: without its origin, a private package would pass for the public one of the same name."""
+    if not isinstance(item, dict):
+        return None
+    path, kind, rows, ignored, said = (item.get(key) for key in ("path", "type", "packages", "ignored", "origins"))
+    if (not isinstance(path, str) or path not in files or not isinstance(rows, list)
+            or ignored is not None and (type(ignored) is not int or ignored < 1)
+            or item.get("reason") not in (None, *HOST_REASONS)
+            or said is not None and not isinstance(said, dict)):
+        return None
+    packages = [row for row in rows if isinstance(row, list) and len(row) > 1
+                and all(_identifier(text) and text.strip() for text in row)]
+    given: dict[str, list[str]] = {}
+    for address, names in (said or {}).items():
+        url = origins.source(address) or ""
+        if not isinstance(names, list) or not _storable(url):
+            return None
+        given.setdefault(url, []).extend(filter(_identifier, names))
+    ecosystem = ecosystems.canonical(kind) if isinstance(kind, str) else None
+    if (packages or kind is not None) and ecosystem not in ecosystems.REGISTRY:
+        return None
+    found = {key: value for key, value in (("packages", packages), ("origins", ecosystem and given)) if value}
+    if any(key in item for key in mercury.GRAPH_FIELDS):
+        if len(packages) != len(rows) or not mercury.valid_graph(item, ecosystem):
+            return None  # An index into the unfiltered package list cannot be applied after dropping a row.
+        found.update({key: item[key] for key in mercury.GRAPH_FIELDS if item.get(key)})
+        if "markers" in found:
+            # Retain the index of a malformed condition without publishing its contents.
+            markers = []
+            for text in found["markers"]:
+                try:
+                    Marker(text)
+                except (InvalidMarker, RecursionError, ValueError, OverflowError):
+                    text = ""
+                markers.append(text)
+            found["markers"] = markers
+    return {"path": path, **({"ecosystem": ecosystem, **found} if found else {}), **({"ignored": ignored} if ignored else {})}
+
+
 def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...],
            languages: dict[str, str | None], packages: list[dict] | None = None,
-           hints: list[dict] | None = None
+           hints: list[dict] | None = None, lockfiles: list[dict] | None = None
            ) -> tuple[dict[str, list[dict]], list[dict]]:
     """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
     An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
@@ -241,6 +314,18 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
                 gaps.append({"kind": "host_values_unreadable", "path": path, "reason": issue["reason"]})
         else:
             malformed += 1
+    for item in rows(payload, "lockfiles"):
+        if not (lock := _lockfile(item, files)):
+            malformed += 1
+        elif not service_registry._is_excluded(lock["path"], excluded):
+            malformed += len(item["packages"]) - len(lock.get("packages", ()))
+            if lock.get("partial") or mercury.incomplete_extra(lock):
+                gaps.append({"kind": "model_partial", "source": "stack-analyser", "path": lock["path"],
+                             "detail": "Some lockfile dependencies could not be linked to an exact release."})
+            if item.get("reason"):
+                gaps.append({"kind": "lockfile_unreadable", "path": lock["path"], "reason": item["reason"]})
+            if lockfiles is not None and len(lock) > 1:
+                lockfiles.append(lock)
     while pending:
         component = pending.pop()
         if not isinstance(component, dict):
@@ -273,6 +358,7 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             else:
                 evidence[key] = None
     sites = _extension_sites(evidence, files, excluded, languages)
+    eligible: list[str] | None = None
     signs, placed, nameless, outside = {}, set(), 0, []
     for tech, kind, value, path, line, source in evidence:
         path = path.removeprefix("/")
@@ -289,14 +375,27 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             if path is None:
                 continue
         elif path not in files:
-            outside.append(path)
-            continue
+            # matchAllFiles reports directories as files, by basename or by full path for matchFullPath.
+            name = posixpath.basename(path)
+            if (kind != "file" or source != "stack-analyser" or line is not None
+                    or name not in STACK_FOLDERS or value not in (name, "/" + path)):
+                outside.append(path)
+                continue
+            if eligible is None:
+                eligible = sorted(rel for rel in files if not service_registry._is_excluded(rel, excluded))
+            prefix = path + "/"
+            index = bisect_left(eligible, prefix)
+            if index == len(eligible) or not eligible[index].startswith(prefix):
+                outside.append(path)
+                continue
+            # Two ancestors with the same name can share this descendant. Keep each directory's path.
+            kind, value, path = "folder", path, eligible[index]
         key = tech, kind, value, path, line, source
         if key not in placed:
             placed.add(key)
+            strength = "mentioned" if kind in ("env", "host", "folder") else "declared"
             signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
-                                               "line": line, "strength": "mentioned" if kind in ("env", "host") else "declared",
-                                               "source": source})
+                                               "line": line, "strength": strength, "source": source})
     return signs, gaps + ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
         [{"kind": "evidence_outside_snapshot", "count": len(outside), "paths": sorted(set(outside))[:5]}] if outside else []
     ) + ([{"kind": "evidence_malformed", "count": malformed}] if malformed else [])
@@ -304,11 +403,11 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
           *, languages: dict[str, str | None] | None = None,
-          packages: list[dict] | None = None, hints: list[dict] | None = None
-          ) -> tuple[list[dict], list[dict]]:
+          packages: list[dict] | None = None, hints: list[dict] | None = None,
+          lockfiles: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     """Place the component evidence once and attach the registry's metadata."""
     known = {entry["id"]: entry for entry in registry["entries"]}
-    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, hints)
+    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, hints, lockfiles)
     return entries_for(signs, known, gaps), gaps
 
 
@@ -397,11 +496,15 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         _failed("stack-analyser", f"{analysis_services.quoted(gap.cause)} ({gap.remedy})", checkers, gaps)
     except Exception as error:  # Unexpected tool diagnostics can contain source text.
         _failed("stack-analyser", type(error).__name__, checkers, gaps)
-    packages, hints = [], []
-    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages, hints=hints)
+    packages, hints, lockfiles = [], [], []
+    entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages,
+                          hints=hints, lockfiles=lockfiles)
+    verified = {rel for rel in files if not service_registry._is_excluded(rel, fork_excluded)}
+    inventory = mercury.facts(payload, verified, gaps, HOST_SOURCE)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": ran,
+            **inventory, **({"package_source": stack_analyser.VERSION} if packages or lockfiles or inventory else {}),
             **({"host_hints": hints} if hints else {}),
-            **({"packages": packages, "package_source": stack_analyser.VERSION} if packages else {})}
+            **({"packages": packages} if packages else {}), **({"lockfiles": lockfiles} if lockfiles else {})}
 
 
 def ids(record: dict, categories=None) -> list[str] | None:
@@ -432,7 +535,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v5"]
+                 stack_analyser.SHA256, "verified-inputs-v9"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.
@@ -561,7 +664,8 @@ def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | 
     if ((retry_failed or (str(path(manifest)), digest) not in _derived)
             and any(g.get("kind") == "checker_failed" and not stack_analyser._failed
                     or g.get("kind") in ("host_contract_missing", "evidence_malformed")
-                    or g.get("kind") == "host_values_unreadable" and g.get("reason") in ("parser", "unreadable")
+                    or g.get("kind") in ("host_values_unreadable", "lockfile_unreadable")
+                    and g.get("reason") in ("parser", "unreadable")
                     for g in record.get("gaps", ()))):
         return None
     return record

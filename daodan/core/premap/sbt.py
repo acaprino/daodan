@@ -31,6 +31,7 @@ MODEL_FACETS = ("units", "workspace", "builds", "tests")
 DOWNLOAD = (("https://github.com/sbt/sbt/releases/download/v1.13.1/sbt-1.13.1.tgz",
              "4a20e36c1642b6d5be34ef641d2ed6c8c0d464e6145283730d5566716e4083be"),)  # what the runner carries
 MARKS = ("build.sbt", "project/build.properties")
+PROJECT_FILES = {"sbt": (*MARKS, "*.sbt", r"/(?:^|/)project/[^/]*\.scala$/")}
 CLI = ("sbt", "-batch", "-no-colors")
 SBT = "sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false"
 # `projects` lists each build's ids under its `In <uri>` header; sbt resolves a bare id in the root build only, so each

@@ -31,7 +31,7 @@ function stop(message, code) {
   process.stderr.write(`daodan-astro: ${message}\n`);
   process.exit(code);
 }
-const first = (error) => String(error?.message ?? error).split('\n')[0].slice(0, 300);
+const first = (error) => String(error?.message ?? error).split('\n')[0]; // the whole line: the host does not recognize a secret already cut
 
 const args = process.argv.slice(2);
 const job = JSON.parse(args.length ? fs.readFileSync(args.at(-1), 'utf8') : stop('no list of files was given', 2));
@@ -124,7 +124,7 @@ function rsEvents(text, ast, events, unread) {
 const isError = (d) => d.severity === 1 || d.severity === 'error';
 const diagnosticText = (d) => {
   const label = d.labels?.[0] ?? d.location ?? {};
-  return `${String(d.text ?? d).slice(0, 200)}${label.line ? ` (line ${label.line})` : ''}`;
+  return `${d.text ?? d}${label.line ? ` (line ${label.line})` : ''}`;
 };
 
 const files = [];

@@ -44,7 +44,8 @@ projection causes a cache miss. An invalid new projection follows the step's fai
 `analysis.Session` uses the same services for Python and JSON calls. Its `daodan/analysis/v1` messages
 carry session-bound references and typed summaries. The host chooses the execution policy before the first
 call. `python -B -m daodan analysis` prints the JSON Schemas for the calls and replies, plus the separate
-evidence and answer schemas for delegated AI tasks.
+evidence and answer schemas for delegated AI tasks. The [task protocol](../architecture/services/ai-task-protocol.md#contracts-and-owners)
+shows which fields stay local, which reach the model and how the owning step checks the reply.
 
 ## The nine steps
 
@@ -55,12 +56,12 @@ order, not the identity. The plan is not a step ([The plan](#the-plan)).
 |---|---|---|---|---|---|
 | 1 | `list_files` | The list of files | The target folder and its perimeter, from the caller | The inventory: for each file its path, size, modification time, hash and language; in its header the files no reader reads (`unread`) and those that are not the project's own code (`excluded`) | No |
 | 2 | `read_code` | The content of each file | The inventory | The snapshot (`manifest.sqlite`): symbols, imports, references and how each file's reading ended | No |
-| 3 | `recognize_stack` | The stack | `inventory` | `stack.json`: build tools, frameworks, libraries and services, each with the file that shows it | No |
-| 4 | `find_modules` | The build model | `inventory`, `stack` | `modules.json` (its structure: the `imports` and `calls` edges are added by the first reader of the whole graph, `modules.ensure_graph`), `premap.json` (units, toolchains, packages, test, start and build commands, services), `technologies.json`, `hosts-box.json` (optional review or stub), `ui.json` | Container |
+| 3 | `recognize_stack` | The stack | `inventory` | `stack.json`: build tools, frameworks, libraries and services, each with the file that shows it, and the releases that the lockfiles record | No |
+| 4 | `find_modules` | The build model | `inventory`, `stack` | `modules.json` (its structure: the `imports` and `calls` edges are added by the first reader of the whole graph, `modules.ensure_graph`), `premap.json` (units, toolchains, packages, releases of the lockfiles, test, start and build commands, services), `technologies.json`, `runnable-box.json`, `compose-services-box.json`, `ui.json` | Container |
 | 5 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
-| 6 | `find_entry_points` | Where a user or a request enters | `inventory`, `stack`, `premap`, `snapshot`, optional `edges` | `entry-points.json` for bound routes and pages, `entry-candidates.json` for desktop handlers | Container |
+| 6 | `find_entry_points` | Where a user or a request enters and where code mentions an address | `inventory`, `stack`, `premap`, `snapshot`, optional `edges` | `entry-points.json` for bound routes and pages, `entry-candidates.json` for desktop handlers, [`address-sites.json`](../architecture/steps/06-find-entry-points.md#candidate-addresses) for static candidates | Container for framework tools, no execution for candidate addresses |
 | 7 | `run_and_observe` | What is really called | `snapshot`, `premap`, `technologies`, `modules`, `entry_points`, `edges` | `commands-box.json`, the offered commands, the observed edges, the controls pressed with the functions they started | Container |
-| 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
+| 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | Static links, [address evidence](../architecture/steps/08-assemble-graph.md#static-addresses) separate from call edges, gaps and the event `graph.ready` or `graph.failed` | No |
 | 9 | `check_dependencies` | Dependency security | `snapshot`, `premap`, `technologies`, current `edges` when available, local catalog | `security.json` and the security summary in the journal | No |
 
 The «Runs project code» column is the step's `EXECUTES`: `no`, or `container` for Daodan's container
@@ -176,7 +177,7 @@ Where no source gives one, the step records a gap.
 |---|---|---|
 | `user` | The person, in the App. The command is kept in the project's `.daodan` file with its author and instant ([Project file](project-file.md)), never in the analysed project. Without a project file (MCP, command line) it holds for the process only | `confermato` (confirmed) |
 | `assistant` | An assistant over MCP (`codebase_map_set_command`), or the delegated task `commands` | `proposto` (proposed) |
-| `ci` | A test step of the project's CI: GitHub Actions and GitLab CI are read | None: the project declares it |
+| `ci` | A test step of the project's CI: GitHub, Forgejo and Gitea Actions, GitLab CI and SourceHut Builds are read | None: the project declares it |
 | `project` | A file of the project: a script of a manifest, a runner's configuration | None: the project declares it |
 | `convention` | The build tool's own command where the project writes none | None |
 
@@ -218,7 +219,7 @@ write their records.
 |---|---|
 | `steps` | The nine ids in order, each `{id, state, executes, stops}`; `cause` and `remedy` when failed, `started_at` and `ended_at` where the journal has them |
 | `policy` | `network` (`canonical`, `approved`, `blocked`, `other: "ask"`, `answered_in: "app"`), `container` (`engine: "daodan"`, or `"off"` with `cause` and `remedy`), `memory_gb` (`kept`, `default`) |
-| `actions` | Each `{id, step, kind, target, project_code, container, state}` |
+| `actions` | Each `{id, step, kind, target, project_code, container, state}`; `started_at` and `ended_at` where its analyzer started |
 | `gaps` | The plan's gaps: `no-analyzer`, `no-observer`, and always `download_size_unknown` (no source gives the size of a download before it runs) |
 
 | Field | Allowed values |
@@ -241,6 +242,16 @@ Rules:
   the port the person gave); `none_chosen`, the slots the person chose to leave empty; and `variables`, the
   environment variables of each slot. The plan reads the alternatives the last run of `run_and_observe` wrote and
   plans none itself; an `explore` action without them shows the starts of the fresh pre-map.
+- A `resolve`, `observe` or `explore` action carries the times of its analyzer from the journal: `started_at`, the
+  `at` of its `analyzer.started` since the step began, and `ended_at`, the `at` of the event that ended it. An
+  analyzer that never started has neither: one already fresh, one that cannot run here, a folder on a surface not
+  run yet. The apps of one exploration share its times. The actions that come from a record (`recognize`, `model`,
+  `entries`) and the step-wide ones have none: their time is their step's.
+
+  **Example.** In the shop, step 5 starts `scip-python` at 10:02:10 and ends it at 10:03:40, then starts
+  `scip-typescript`. The plan gives `link_calls:scip-python` both times and `link_calls:scip-typescript` only
+  `started_at`, so the App can say that the first took a minute and a half and the second is still at work. On the
+  next analysis `scip-python` is already fresh: its action is `skipped` and has no times.
 - A `resolve` or `observe` action carries `needs`, the ids of the actions it waits for. A node does not start for a
   language whose need failed; a `resolve` action whose languages all wait on a failed reading is `not_possible`
   with the cause.
@@ -272,14 +283,15 @@ Registries are data files the steps consult.
 
 | File | Content | Read by |
 |---|---|---|
-| `daodan/formats/data/file-formats.json` | Accepted formats, languages, excluded folders and names | `list_files` (`daodan.formats`) |
+| `daodan/formats/data/file-formats.json` | What a file is: the language of an extension, presentation formats, build files. It collects nothing | `list_files`, `read_code` (`daodan.formats`) |
+| `daodan/formats/data/file-criteria.json` | The one register of the files step 1 collects: each criterion once, with the modules that need it (or `stack-analyzer`) and for which technologies. Written by `daodan formats criteria` from the `PROJECT_FILES` of the modules and the scanner's `--inventory` | `list_files` (`source_files.is_inventory_path`, `register.READ_DOT_DIRECTORIES`) |
 | `daodan/formats/data/linguist-catalog.json` | Names, types and `vendor`/`documentation` paths from Linguist | `list_files` (`daodan.formats`) |
 | `daodan/formats/data/language-rules.toml` | Rules that tell apart the languages sharing an extension | `list_files` (`daodan.formats`) |
 | `daodan/data/service-registry.json`, built from `registry-additions.json`; `marks/` | Each technology: name, `kind` (`service`, `project`), node type, site, `support` (`full`, `partial`, `none`) and, where present, `category` (`framework`, `library`, `tool`, `service`), logo and `surface` | `recognize_stack`, the map, the App |
 | `daodan/data/build-tools.json` | Build tool id → the pre-map sources it gates | `find_modules` (`premap.BUILD_TOOLS`) |
 | `daodan/data/package-managers.json` | The registry and toolchain hosts a run reaches without asking | The egress firewall (`egress.REGISTRIES`) |
 | `daodan/data/system-libraries.tsv` | System libraries for the container preparation | `preparation.libraries` |
-| `daodan/data/system-pkgconfig.tsv` | The Ubuntu package of each pkg-config module, for a build's system packages | `preparation.libraries` |
+| `daodan/data/system-pkgconfig.tsv`, `daodan/data/system-cmake.tsv` | The Ubuntu package of each pkg-config module and of each CMake package's configuration file, for a build's system packages | `preparation.pkgconfig`, `preparation.configure_packages`, `preparation.libraries` |
 | `daodan/data/entry-queries.json` | Tree-sitter queries for entries | `entries.py`, which the sources of `find_entry_points` use |
 | `daodan/data/http-clients.json` | HTTP client functions as the analyzers name them | The static links (`flows.py`, `http_wrappers.py`) |
 | `daodan/data/secret-patterns.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json`, Secretlint's pinned source and the pinned catalogues of Betterleaks, Kingfisher, Titus and Microsoft security-utilities | The rules Daodan's engine runs (`daodan/secrets/engine.py`): name, RE2 expression, secret group, keywords, path, and for Secretlint's rules their scope and ported check | `secret_mask` |

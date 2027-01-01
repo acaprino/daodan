@@ -96,6 +96,7 @@ from daodan.core.analysis_services import IndexResult
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.languages._treesitter import descendants
+from daodan.formats import register
 
 VERSION = "0.2.16"  # scip-dotnet's release, published 2026-10-21, at the commit its tag names (`fadd98aeb`)
 # The fork's commit on that release: a name with type arguments, a method group's one candidate
@@ -108,7 +109,7 @@ IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e330
 # SDK needs (glibc, libssl, zlib): the image of `container_runner.py`
 HOME, OUT, WORK = f"{preparation.STATE}/scip-dotnet", "/daodan/out", "/work"
 REGISTRIES = ("api.nuget.org",)  # packages are read here and pushed to www.nuget.org, never listed
-ENV = {**preparation.ENV, "TERM": "dumb", "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+ENV = {**preparation.ENV, "TERM": "dumb", "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
        # invariant globalization rejects every culture but the invariant one, and a package's resources per culture
        # then fail MSBuild (NETSDK1188) unless any culture name is accepted
        "DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY": "false",
@@ -126,6 +127,8 @@ NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), froze
 INDEX_VERSION = BUILD
 ADAPTER_FILES = ("indexers/jvm.py", "indexers/clang.py")
 MODELS = ("dotnet",)  # the pre-map source of UNIT_KINDS
+PROJECT_FILES = {"csharp": register.sources(*LANGUAGES),
+                 "dotnet": tuple(f"*{suffix}" for suffix in (*SOLUTIONS, *PROJECTS))}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -413,7 +416,7 @@ step() {
 trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
 '''
 # The package holds a build of scip-dotnet per runtime: the one of the SDK that answers here (`global.json`
-# decides), the newest for an SDK newer than them all.
+# decides), the newest for an SDK newer than them all (`DOTNET_ROLL_FORWARD`, in `ENV`).
 EXECUTE = rf'''OUT={OUT}
 mkdir -p "$OUT"
 if ! SDK=$(dotnet --version 2>&1); then
@@ -423,7 +426,6 @@ fi
 DLL={HOME}/tools/net${{SDK%%.*}}.0/any/scip-dotnet.dll
 if [ ! -f "$DLL" ]; then
   DLL={HOME}/tools/{NEWEST}/any/scip-dotnet.dll
-  export DOTNET_ROLL_FORWARD=Major
 fi
 '''
 

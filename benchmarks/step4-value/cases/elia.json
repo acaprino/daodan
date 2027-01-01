@@ -1,0 +1,124 @@
+{
+ "commit": "3236532d20370317819d7023b832e9064c0e6eb0",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 19,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "click",
+    "geminiai",
+    "hatch",
+    "hatchling",
+    "mypy",
+    "pre-commit",
+    "pydantic",
+    "pypi",
+    "python",
+    "scss",
+    "sqlmodel",
+    "textual",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "elia"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "elia": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ],
+    [
+     "textual",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "elia": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "click",
+  "geminiai",
+  "hatch",
+  "hatchling",
+  "mypy",
+  "pre-commit",
+  "pydantic",
+  "pypi",
+  "python",
+  "scss",
+  "sqlmodel",
+  "textual",
+  "uv"
+ ]
+}

@@ -82,7 +82,7 @@ def declared() -> dict:
     read = [{"id": language, "extensions": [e for e, l in file_formats.SOURCES.items() if l == language], "reader_module": readers[language]}
             for language in languages.SUPPORTED_LANGUAGES if language in readers]
     mise = next((part for part in preparation.MISE[0].split("/") if part.startswith("v") and _is_release(part)), None)
-    versions.update({"stack-analyser": stack_analyser.VERSION, "buchi di Python": "Pyright " + scip_python.PYRIGHT,
+    versions.update({"Mercury": stack_analyser.VERSION, "buchi di Python": "Pyright " + scip_python.PYRIGHT,
                      "componenti": "Volar " + components.PIN.rsplit("@", 1)[1], "esplorazione": "Playwright " + dynamic_app.PLAYWRIGHT,
                      "mascheratura dei segreti": secret_mask.VERSION, "ambienti Python": engine_tools.UV_VERSION,
                      "Node di Daodan": runtime.NODE_VERSION, "motore di container": "Kiri " + container.KIRI_VERSION,
@@ -108,6 +108,8 @@ def tree(decl: dict) -> dict:
     n_langs = len(decl["supported"])
     n_exts = sum(len(item["extensions"]) for item in decl["languages"])
     row("s1", "p1", "perimetro", "tree_scope.py", "regola", "host", "Git: git ls-files --others --ignored", "Decide dove non entrare: ciò che Git ignora, cartelle con il punto, dipendenze e build, link.", all=True)
+    row("s1", "p1", "Registro di raccolta", "formats/data/file-criteria.json", "regola", "host", "Registro di daodan.formats, scritto da daodan formats criteria",
+        "Dice quali file elencare e chi ne ha bisogno: ogni criterio una volta sola, chiesto dai moduli di Daodan e da Mercury.", all=True)
     row("s1", "p1", "Daodan Formats", "formats/data/file-formats.json + formats/data/linguist-catalog.json",
         "strumento", "host", "Registro e regole di daodan.formats",
         f"Riconosce il formato e il linguaggio dei file ({n_langs} linguaggi, {n_exts} estensioni). "
@@ -142,10 +144,10 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro modulo, con il Node di Daodan", "Riconosce le tecnologie e le dipendenze dichiarate senza eseguire il progetto. Un URL è solo una menzione del servizio.", all=True)
+    row("s3", "p3", "Mercury", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Mercury con il Node di Daodan", "Riconosce le tecnologie e distingue le dipendenze dichiarate dalle versioni selezionate nei lockfile, anche con i lettori di OSV-SCALIBR. Non esegue il progetto.", all=True)
 
     # 4 moduli (find_modules)
-    row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")
+    row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce alle altre fonti le dichiarazioni e le versioni dei lockfile già raccolte, con file, vincoli, gruppi e condizioni.", all=True, declared="stack-analyser")
     row("s4", "p4", "lettori dei manifest", "build_units.py, module_derive.py, premap/module_graph.py", "lettore", "host", "Parser dei formati, Tree-sitter, packaging e poetry-core", "Una lettura dei manifest conserva vincoli, gruppi e posizioni. Le unità npm, Cargo, Go, Maven e .NET richiedono il modello nel container. Se manca, resta la causa.", all=True, declared="modules.py")
     B = [("python-build", "python_build.py", "lettore", "host", "File di configurazione della build Python", "Le cartelle dei pacchetti e gli script di avvio che la build dichiara.", ["python"]),
          ("requirements", "requirements.py", "lettore", "host", "File requirements, letti come li legge pip", "I pacchetti dichiarati.", ["python"]),
@@ -172,6 +174,7 @@ def tree(decl: dict) -> dict:
          ("clojure", "clojure.py", "comando", "container", "Clojure CLI con tools.deps", "Gli alias eseguibili espliciti da deps.edn, con la cartella del modulo.", ["jvm"]),
          ("go", "go.py", "comando", "container", "Il comando go", "Il modello e gli avvii di ogni modulo Go, anche annidato.", ["go"]),
          ("cargo", "cargo.py", "comando", "container", "Cargo: cargo metadata", "Crate, workspace, grafo dei pacchetti, build e avvii.", ["cargo"]),
+         ("nextest", "nextest.py", "lettore", "host", ".config/nextest.toml di cargo-nextest", "I profili dei test che il progetto dichiara. Da soli non sono una suite.", ["cargo"]),
          ("dotnet", "dotnet.py", "comando", "container", "MSBuild: dotnet msbuild -getProperty -getItem", "Ogni progetto .NET e i suoi avvii come li valuta MSBuild.", ["dotnet"]),
          ("project-files", "project_files.py", "lettore", "host", "Package.swift, .csproj, Directory.Build.props", "La versione del linguaggio dichiarata.", ["dotnet"]),
          ("cmake", "cmake.py", "comando", "container", "CMake: file API codemodel-v2 dopo il configure", "I target e i comandi di compilazione.", ["native"]),
@@ -193,9 +196,14 @@ def tree(decl: dict) -> dict:
         row("s4", "p4", name, "premap/" + file, kind, where, tool, does, fam=fam, declared=name)
     row("s4", "p4", "gitmodules", "premap/gitmodules.py", "lettore", "host", ".gitmodules", "I submodule Git dichiarati.", all=True, declared="gitmodules")
     row("s4", "p4", "documented-setup", "premap/documented_setup.py", "lettore", "host", "README in Markdown, con la grammatica di Bash", "Propone gli script locali che un README fa lanciare. Li sceglie la persona.", all=True, declared="documented-setup")
-    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
+    row("s4", "p4", "composer-scripts", "premap/composer_scripts.py", "lettore", "host", "composer.json, con la grammatica JSON e di Bash", "Gli script utente, i test PHPUnit/Pest e gli avvii PHP, separati dagli hook di installazione.", all=True, declared="composer-scripts")
+    row("s4", "p4", "procfile", "premap/procfile.py", "lettore", "host", "Procfile e Procfile.dev, con la grammatica di Bash", "L'avvio web e i processi dichiarati per Foreman, Honcho e Overmind.", all=True, declared="procfile")
+    row("s4", "p4", "devcontainer", "premap/devcontainer.py", "lettore", "host", "devcontainer.json (JSON con commenti), con le grammatiche JavaScript e Bash", "I comandi del ciclo di vita di Dev Containers. Solo quelli che servono l'applicazione sono avvii.", all=True, declared="devcontainer")
+    row("s4", "p4", "mercury-ci-files", "premap/mercury_ci_files.py", "lettore", "host", "Mercury", "Segnala le pipeline non lette e gli avvii di Compose negli script di test.", all=True, declared="mercury-ci-files")
+    row("s4", "p4", "mercury-ci", "premap/mercury_ci.py", "comando", "container", "Mercury, YAML ed espressioni Actions", "Legge workflow, servizi, strumenti e passaggi di test.", all=True, declared="mercury-ci")
+    row("s4", "p4", "mercury-yarn", "premap/mercury_yarn.py", "comando", "container", "Mercury, parser Yarn", "Controlla le origini e i percorsi locali dei pacchetti in yarn.lock.", all=True, declared="mercury-yarn")
+    row("s4", "p4", "mercury-manifests", "premap/mercury_manifests.py", "lettore", "host", "Mercury", "Legge vincoli degli strumenti, immagini e dichiarazioni dai file inventariati.", all=True, declared="mercury-manifests")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
-    row("s4", "p4", "valutazione degli host", "delegated_tasks/hosts.py", "strumento", "host", "Modello scelto tramite Mukade", "Valuta menzioni e ipotesi dinamiche del catalogo. Riceve solo host, servizio, tipo di indizio, file e riga. Le proposte restano separate dai servizi configurati.", all=True)
 
     # 5 chiamate (link_calls)
     A = {"scip-python": ("scip-python (Pyright sotto)", "Dove punta ogni chiamata Python."),
@@ -219,7 +227,7 @@ def tree(decl: dict) -> dict:
     row("s5", "p5", "lettore dell'indice", "code_graph.py", "regola", "host", "Codice nostro, con tree-sitter per il nodo di ogni occorrenza", "Trasforma un indice SCIP in archi e buchi, uguale per ogni linguaggio.", all=True)
 
     # 6 punti di ingresso (find_entry_points)
-    F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
+    F = [("next", "nextjs.py", "Il next del progetto: l'elenco da cui parte next build, e next typegen per i layout", "Ogni rotta con il file che la serve.", ["next"], JS),
          ("react-router", "react_router.py", "react-router routes --json, remix routes --json", "Le rotte di React Router e Remix.", ["react-router"], JS),
          ("nuxt", "nuxt.py", "nuxt prepare e @nuxt/kit del progetto", "Rotte server di Nitro e pagine.", ["nuxt"], JS + ["vue"]),
          ("sveltekit", "sveltekit.py", "svelte-kit sync", "I file di ogni rotta.", ["sveltekit"], JS + ["svelte"]),
@@ -240,7 +248,7 @@ def tree(decl: dict) -> dict:
          "dynamic-record-jvm": ("I test Gradle o Maven (o comandi generici) sotto un agente Java", "Le chiamate osservate in Java e Kotlin."),
          "dynamic-record-go": ("I test dei moduli, su una copia dei sorgenti riscritta", "Le chiamate osservate in Go."),
          "dynamic-record-dotnet": ("dotnet test sotto un registratore nostro", "Le chiamate osservate in C#."),
-         "dynamic-callgrind-rust": ("cargo test (o comandi generici) sotto Callgrind di Valgrind", "Le chiamate osservate in Rust."),
+         "dynamic-callgrind-rust": ("cargo test (o comandi generici) sotto Callgrind di Valgrind", "Le chiamate osservate in Rust. Le suite di cargo-nextest girano con cargo test."),
          "dynamic-callgrind-clang": ("CTest (o comandi generici) sotto Callgrind di Valgrind", "Le chiamate osservate in C e C++.")}
     for o in decl["observers"]:
         tool, does = O.get(o["name"], ("", ""))
@@ -277,7 +285,7 @@ def tree(decl: dict) -> dict:
          ("comandi del progetto", "commands.py", "Tabella commands e command_choice nel file .daodan", "Conserva comandi di test, avvio e build confermati dalla persona o proposti dall'assistente, e le scelte di esecuzione."),
          ("toolchain del progetto", "preparation/", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
          ("ambienti Python", "preparation/, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
-         ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare stack-analyser, scip-python e i motori dei fogli di stile sull'host."),
+         ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare Mercury, scip-python e i motori dei fogli di stile sull'host."),
          ("JDK", "preparation/", "Temurin 17, più quello che la build chiede", "Per Gradle, Maven, sbt e scip-java."),
          ("SDK Android", "preparation/", "sdkmanager di Google", "I pacchetti dell'SDK che una build Android dichiara."),
          ("dipendenze native", "preparation/", "vcpkg e Conan", "Ripristina le librerie C e C++ che una radice CMake dichiara."),
@@ -288,7 +296,7 @@ def tree(decl: dict) -> dict:
 
 
     ALWAYS = "sempre"
-    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "Daodan Formats": ALWAYS, "ts.xml-document": "per ogni file .ts",
+    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "Registro di raccolta": ALWAYS, "Daodan Formats": ALWAYS, "ts.xml-document": "per ogni file .ts",
             "sql.oracle-words": "per ogni file .sql, .ddl, .dml", "sql.anchored-type": "per ogni file .sql, .ddl, .dml", "h.syntax-tree": "per ogni file .h",
             "Python più nuovo": "se un .py non si legge con il Python di Daodan", "collegamenti lessicali": ALWAYS,
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",
@@ -297,7 +305,7 @@ def tree(decl: dict) -> dict:
             "npm-files": "se c'è package.json", "npm-tests": "se c'è package.json", "npm-start": "se c'è package.json", "npm": "se c'è package.json", "npm-installed": "se package.json dichiara dipendenze", "nx": "se c'è nx.json",
             "lerna": "se c'è lerna.json", "turbo": "se c'è turbo.json o turbo.jsonc",
             "tsc": "se c'è un tsconfig", "angular-workspace": "se c'è angular.json", "jvm-files": "se c'è una build Gradle o un pom.xml", "gradle": "se c'è settings.gradle o build.gradle",
-            "maven": "se c'è pom.xml", "ant": "se c'è build.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "dotnet": "se c'è un progetto .NET",
+            "maven": "se c'è pom.xml", "ant": "se c'è build.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "nextest": "se c'è .config/nextest.toml", "dotnet": "se c'è un progetto .NET",
             "clojure": "se c'è deps.edn",
             "project-files": "se c'è Package.swift, .csproj o Directory.Build.props", "cmake": "se c'è CMakeLists.txt", "meson": "se c'è meson.build",
             "bazel": "se è dichiarato un workspace Bazel", "make": "se c'è un makefile che GNU Make legge",
@@ -310,14 +318,19 @@ def tree(decl: dict) -> dict:
             "profiles-files": "se ci sono manifest Kubernetes multi-cartella o altri file di profilo dichiarati",
             "buildkit": "se c'è un Dockerfile o Compose con build", "gitmodules": "se c'è .gitmodules",
             "documented-setup": "se l'inventario contiene uno script .sh o .bash",
-            "renovate": "sempre, se c'è il container", "next": "se un package.json dichiara next",
+            "composer-scripts": "se c'è composer.json",
+            "procfile": "se c'è Procfile o Procfile.dev",
+            "devcontainer": "se c'è un devcontainer.json in uno dei percorsi della specifica",
+            "mercury-ci-files": "sui file inventariati e sugli script di test",
+            "mercury-ci": "se trova workflow Actions, GitLab CI o SourceHut",
+            "mercury-yarn": "se trova yarn.lock vicino a package.json",
+            "mercury-manifests": "se ci sono manifesti, immagini o versioni degli strumenti", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",
             "lettori degli ingressi": "per ogni file letto",
-            "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS,
-            "dipendenze dello stack": "se il passo 3 ha trovato dipendenze in questo inventario",
-            "valutazione degli host": "se il modello è configurato e ci sono menzioni o indizi verificati",
+            "legatore": "per ogni rotta o evento trovato", "Mercury": ALWAYS,
+            "dipendenze dello stack": "se Mercury trova dichiarazioni, strumenti o lockfile",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",
             "dialetti CSS": "se ci sono fogli Sass, Less, Stylus o Tailwind", "lettore dell'indice": "per ogni indice prodotto",
@@ -355,7 +368,7 @@ def tree(decl: dict) -> dict:
             r["when"] = WHEN.get(name, "")
         r["when_plan"] = ("se il passo 3 ha trovato " + FOUND[name]) if name in FOUND else r["when"]
     WRITES = {"pafter": "flussi, schede e file .daodan", "common": "", "s1": "l'elenco dei file", "s2": "lo snapshot: simboli, import, chiamate",
-              "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json, technologies.json e hosts-box.json",
+              "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json e technologies.json",
               "s6": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s5": "gli archi provati (engine-edges.sqlite)",
               "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "s9": "security.json", "after": "flussi, schede e file .daodan",
               "p1": "l'elenco dei file", "p2": "lo snapshot: simboli, import, chiamate", "p3": "le tecnologie, con il file che prova ogni voce",

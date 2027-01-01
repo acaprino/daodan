@@ -1,4 +1,4 @@
-"""Probe Zig's native build steps and their delivery to Daodan's command boxes on Modal."""
+"""Probe Zig's native build steps and their delivery to Daodan's command boxes."""
 from __future__ import annotations
 
 import json
@@ -24,7 +24,7 @@ CASES = (
     ("ziglibs/ini", "d5b82337a2a61fd5c985e126ab5e8739660a0e94", {"example", "test"}),
 )
 NEEDS_ENGINE = pytest.mark.skipif(os.environ.get("DAODAN_ZIG_SMOKE") != "1",
-                                 reason="requires Daodan's container engine on Modal")
+                                 reason="set DAODAN_ZIG_SMOKE=1 to run a real container")
 
 
 def _checkout(project: Path, repository: str, commit: str) -> None:
@@ -205,7 +205,7 @@ def test_zig_read_emits_builds_starts_tests_and_runner_family(tmp_path):
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                    reason="requires Daodan's container engine on Modal")
+                    reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 def test_real_zig_facets_and_runner_execute(tmp_path):
     """ziglibs/ini: `premap.zig` discovers `builds`, `tests` and `command_files` in `prepare`, and `dynamic/runner`
     (`family="zig"`) builds and executes `zig build example` offline in Step 7."""

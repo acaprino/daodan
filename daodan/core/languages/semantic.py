@@ -13,6 +13,9 @@ from ._treesitter import descendants, nodes_of_types
 # Why a generic function's scope is unresolved: its type parameters. The reader sets it first on the scope the function
 # opens, so a later reason takes its place there; `http_wrappers` lets this one reason through and no other.
 GENERIC_SCOPE_REASON = "generic function type parameter scope is unresolved"
+# Why a Python module's scope is unresolved on `from m import *`. An unconditional top-level binding written strictly
+# after every wildcard import still has a unique runtime value unless a namespace writer (`PY_NAMESPACE_WRITERS`) ran.
+PY_WILDCARD_SCOPE_REASON = "wildcard import introduces unknown bindings"
 # What only wraps an expression: parentheses keep a reference as it is and TypeScript erases the rest, so the value is the
 # inner one's, and `(eval)(x)` is a direct eval as `eval(x)` is.
 ERASED = ("parenthesized_expression", "as_expression", "satisfies_expression", "non_null_expression", "type_assertion")
@@ -253,7 +256,7 @@ class _PythonEvidence(ast.NodeVisitor, _Evidence):
     def visit_ImportFrom(self, node):
         for alias in node.names:
             if alias.name == "*":
-                self.block("wildcard import introduces unknown bindings")
+                self.block(PY_WILDCARD_SCOPE_REASON)
                 continue
             self.data["imports"].append({"scope": self.scope, "local": alias.asname or alias.name,
                                          "module": "." * node.level + (node.module or ""),

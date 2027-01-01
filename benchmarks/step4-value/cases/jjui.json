@@ -1,0 +1,82 @@
+{
+ "commit": "1c649b77f6dd2026951cdfaeeb09d43ce857cff5",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 26,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "golang",
+    "nix",
+    "task",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "jjui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "jjui": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "jjui": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "golang",
+  "nix",
+  "task",
+  "testify"
+ ]
+}

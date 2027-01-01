@@ -1,9 +1,9 @@
 """Step 7 in Kiri: when a start is ready, what its outcome says, which environment its tests and start run in, and
 what an observer keeps of a red run.
 
-The project's code runs only in Daodan's Kiri on a Modal VM:
+The project's code runs only in Daodan's Kiri:
 
-    modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_findings_execution.py -q -rA"
+    gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_findings_execution.py'
 
 Most tests read one shared run of step 7 (`app.plan` and `app.observe`, with `verify=True` as in the product: the
 exploration turns it on when there are picks or choices) over a project with one folder per scenario."""
@@ -21,7 +21,7 @@ from daodan.core import dynamic, egress
 from daodan.core.dynamic import app
 
 NEEDS_KIRI = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
-                                reason="requires Kiri in a Modal VM")
+                                reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 pytestmark = NEEDS_KIRI
 
 PAGE = "<!doctype html><title>{title}</title><button onclick=\\\"document.title='pressed'\\\">{label}</button>"

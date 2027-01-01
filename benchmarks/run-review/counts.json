@@ -1,0 +1,124 @@
+{
+ "questions": [
+  {"project": "alacritty", "reference": [{"kind": "app", "name": "alacritty", "runnable": true, "surfaces": ["desktop"]}], "root": "alacritty", "runnable": "settled", "starts": 20, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "astro-paper", "reference": [{"kind": "app", "name": "astro-paper-v6", "runnable": true, "surfaces": ["web"]}], "root": ".", "runnable": "settled", "starts": 3, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "convertx", "reference": [{"kind": "app", "name": "convertx-frontend", "runnable": true, "surfaces": ["web"]}], "root": ".", "runnable": "settled", "starts": 2, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "ctk-theme-builder", "reference": [{"kind": "app", "name": "ctk-theme-builder", "runnable": true, "surfaces": ["desktop"]}], "root": ".", "runnable": "settled", "starts": 1, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "gtimelog", "reference": [], "root": ".", "runnable": "settled", "starts": 1, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "healthchecks", "reference": [{"kind": "app", "name": null, "runnable": true, "surfaces": ["web"]}], "root": ".", "runnable": "settled", "starts": 20, "ui_presence": "untouched", "ui_type": "untouched", "with_controls": false},
+  {"project": "linkding", "reference": [{"kind": "app", "name": "linkding", "runnable": true, "surfaces": ["web"]}, {"kind": "library", "name": "linkding-frontend", "runnable": false, "surfaces": []}], "root": ".", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "linkding", "reference": [{"kind": "docs", "name": "linkding-docs", "runnable": false, "surfaces": []}], "root": "docs", "runnable": "settled", "starts": 2, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "lldap", "reference": [{"kind": "workspace", "name": null, "runnable": false, "surfaces": []}], "root": ".", "runnable": "failed", "starts": 21, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "lldap", "reference": [{"kind": "cli", "name": "lldap_migration_tool", "runnable": true, "surfaces": []}], "root": "migration-tool", "runnable": "failed", "starts": 21, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "lldap", "reference": [{"kind": "app", "name": "lldap", "runnable": true, "surfaces": ["web"]}], "root": "server", "runnable": "failed", "starts": 21, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "lldap", "reference": [{"kind": "cli", "name": "lldap_set_password", "runnable": true, "surfaces": []}], "root": "set-password", "runnable": "failed", "starts": 21, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "normcap", "reference": [{"kind": "app", "name": "normcap", "runnable": true, "surfaces": ["desktop"]}], "root": ".", "runnable": "settled", "starts": 21, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "paperless-ngx", "reference": [{"kind": "app", "name": "paperless-ngx-ui", "runnable": true, "surfaces": ["web"]}], "root": "src-ui", "runnable": "settled", "starts": 21, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "porcupine", "reference": [], "root": ".", "runnable": "settled", "starts": 1, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": "cart", "runnable": true, "surfaces": []}], "root": "cart", "runnable": "settled", "starts": 2, "ui_presence": "settled", "ui_type": "open", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": "catalogue", "runnable": true, "surfaces": []}], "root": "catalogue", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "worker", "name": null, "runnable": true, "surfaces": []}], "root": "dispatch", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "config", "name": null, "runnable": false, "surfaces": []}], "root": "fluentd", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": null, "runnable": true, "surfaces": []}], "root": "mongo", "runnable": "settled", "starts": 2, "ui_presence": "settled", "ui_type": "open", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": null, "runnable": true, "surfaces": []}], "root": "mysql", "runnable": "settled", "starts": 2, "ui_presence": "settled", "ui_type": "open", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": null, "runnable": true, "surfaces": []}], "root": "payment", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [], "root": "ratings", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": "com.instana:shipping", "runnable": true, "surfaces": []}], "root": "shipping", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "service", "name": "user", "runnable": true, "surfaces": []}], "root": "user", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "robot-shop", "reference": [{"kind": "app", "name": null, "runnable": true, "surfaces": ["web"]}], "root": "web", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "solid-hackernews", "reference": [{"kind": "app", "name": "solid-hackernews", "runnable": true, "surfaces": ["web"]}], "root": ".", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "spring-petclinic", "reference": [{"kind": "app", "name": "spring-petclinic", "runnable": true, "surfaces": ["web"]}], "root": ".", "runnable": "failed", "starts": 2, "ui_presence": "failed", "ui_type": "failed", "with_controls": false},
+  {"project": "suncal", "reference": [{"kind": "app", "name": "suncal", "runnable": true, "surfaces": ["desktop"]}], "root": ".", "runnable": "settled", "starts": 1, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "sveltekit-realworld", "reference": [{"kind": "app", "name": "realworld.svelte.dev", "runnable": true, "surfaces": ["web"]}], "root": ".", "runnable": "settled", "starts": 3, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "syncplay", "reference": [], "root": ".", "runnable": "settled", "starts": 1, "ui_presence": "settled", "ui_type": "open", "with_controls": true},
+  {"project": "tap-adql-sandbox", "reference": [{"kind": "app", "name": "tap-adql-sandbox", "runnable": true, "surfaces": ["desktop"]}], "root": ".", "runnable": "settled", "starts": 1, "ui_presence": "settled", "ui_type": "open", "with_controls": true}
+ ],
+ "summary": {
+ "projects": 18,
+ "folders": 32,
+ "starts": 210,
+ "tasks": {
+  "runnable": {
+   "settled": 17,
+   "open": 0,
+   "failed": 15,
+   "untouched": 0,
+   "open_projects": []
+  },
+  "ui_presence": {
+   "settled": 15,
+   "open": 0,
+   "failed": 16,
+   "untouched": 1,
+   "open_projects": []
+  },
+  "ui_type": {
+   "settled": 0,
+   "open": 15,
+   "failed": 16,
+   "untouched": 1,
+   "open_projects": [
+    "alacritty",
+    "astro-paper",
+    "convertx",
+    "ctk-theme-builder",
+    "gtimelog",
+    "linkding",
+    "normcap",
+    "porcupine",
+    "robot-shop",
+    "suncal",
+    "sveltekit-realworld",
+    "syncplay",
+    "tap-adql-sandbox"
+   ]
+  }
+ },
+ "presence_against_reference": {
+  "page_or_window": [
+   "linkding/docs",
+   "robot-shop/cart",
+   "robot-shop/mongo",
+   "robot-shop/mysql"
+  ],
+  "controls_or_window": [
+   "linkding/docs"
+  ]
+ },
+ "ready_on_modules_that_do_not_start": [
+  "linkding/docs"
+ ],
+ "failed_on_modules_that_start": 12,
+ "stack_review": {
+  "errors": 101,
+  "projects": [
+   "alacritty",
+   "healthchecks",
+   "normcap",
+   "paperless-ngx"
+  ],
+  "projects_with_calls": [
+   "normcap"
+  ],
+  "settled": []
+ },
+ "hosts": {
+  "contacts": [
+   [
+    "porcupine",
+    "api.github.com"
+   ]
+  ],
+  "with_a_file": 0
+ },
+ "visits": {
+  "healthchecks": {
+   "excluded": 14,
+   "kept": 2
+  },
+  "normcap": {
+   "kept": 3
+  }
+ }
+}
+}

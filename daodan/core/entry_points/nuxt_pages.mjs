@@ -21,7 +21,7 @@ function stop(message, code) {
   process.stderr.write(`daodan-nuxt: ${message}\n`);
   process.exit(code);
 }
-const first = (error) => String(error?.message ?? error).split('\n')[0].slice(0, 300);
+const first = (error) => String(error?.message ?? error).split('\n')[0]; // the whole line: the host does not recognize a secret already cut
 
 const folder = process.cwd();
 const require = createRequire(`${folder}/`);

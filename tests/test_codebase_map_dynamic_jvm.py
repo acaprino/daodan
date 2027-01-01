@@ -494,9 +494,9 @@ class PlanTest(unittest.TestCase):
         self.assertEqual([(run["root"], run["tool"]) for run in both["runs"]], [("", "gradle"), ("", "maven")])
 
     def test_a_command_the_ci_declares_for_a_build_s_runner_runs_in_place_of_the_convention_in_its_slot(self):
-        """`./gradlew test --info` and `mvn -B verify` of CI steps (`renovate._ci_tests`, from `RUNNERS`): a build's
-        runner is its wrapper where its folder has one, else its program, so the CI's entry and the convention fill
-        one slot, and the CI's is preselected (T3.B.27). A wrapper the folder does not have is not that build's."""
+        """`./gradlew test --info` and `mvn -B verify` of CI steps (`mercury_ci._ci_tests`, from `RUNNERS`): a build's
+        wrapper and its program are one slot, so the CI's entry and the convention fill it, and the CI's is
+        preselected (T3.B.27). A wrapper the folder does not have is not that build's."""
         ci = ".github/workflows/ci.yml#jobs.test.steps."
         gradlew = {"root": ".", "runner": "gradlew", "argv": ["./gradlew", "test", "--info"], "source": "ci",
                    "declared_in": ci + "1"}
@@ -512,12 +512,17 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw", "ant", "sbt"})
         alternatives = dynamic.offered(jvm, record, sorted(files), files.get)
         self.assertEqual(sorted((one["root"], one["runner"], one["source"]) for one in alternatives), [
-            (".", "gradlew", "ci"), (".", "gradlew", "convention"), ("api", "mvn", "ci"), ("api", "mvn", "convention")])
+            (".", "gradle", "ci"), (".", "gradle", "convention"), ("api", "mvn", "ci"), ("api", "mvn", "convention")])
         self.assertEqual(sorted((one["root"], one["source"]) for one in dynamic.preselected(alternatives)),
                          [(".", "ci"), ("api", "ci")])
         without = {rel: text for rel, text in files.items() if rel != "gradlew"}
         self.assertEqual([(run["runner"], run["argv"]) for run in jvm.plan(record, sorted(without), without.get)["runs"]
                           if run["tool"] == "gradle"], [("gradle", jvm.GRADLE_TEST)])
+        # `api` has a wrapper too, and its CI still calls `mvn`: the command as written, once, beside the convention.
+        both = {**files, "api/mvnw": "#!/bin/sh\n"}
+        self.assertEqual(jvm.plan(record, sorted(both), both.get)["runs"], planned["runs"])
+        self.assertEqual(sorted((one["root"], one["source"]) for one in dynamic.preselected(
+            dynamic.offered(jvm, record, sorted(both), both.get))), [(".", "ci"), ("api", "ci")])
 
     def test_a_declared_command_runs_its_own_tasks_and_goals_with_the_options_the_run_needs(self):
         """A declared Gradle command runs its own tasks, not the preparation's list, and a Maven one resolves

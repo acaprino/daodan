@@ -100,6 +100,12 @@ What it cannot do: analyze a local folder or a private repository, or have more 
 at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
 the system map; Daodan checks them against the snapshot before it stores them.
 
+On Windows, **Macchine** shows [Daodan's Linux machine](../architecture/services/container-and-egress.md#the-machine-by-hand):
+whether it is on, the memory and disk it takes, its containers with their last lines, and the button that turns it on
+or off. Turning it off also stops the analysis that is using it. A step that runs shows the same figures for the
+containers at work, and says when [nothing has moved](../architecture/services/container-and-egress.md#how-a-long-step-goes) for
+a minute.
+
 ### Read the code, its changes and its problems
 
 Three places of the App read the project, each with its list beside the code:
@@ -262,12 +268,13 @@ Each of these runs one module alone, without an analysis.
   [ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md).
 - **`daodan ui check | detect STACK.json`** runs UI detection on a stack list or a context packet. With no model it
   returns a stub with the gap `ui_model_unavailable`
-  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)); `--model-url`, or
+  ([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)); `--model-url`, or
   `--llama-bin` with `--gguf`, names a local `llama-server`.
 - **`daodan delegate TASK SOURCE`** runs one *delegated task*: work Daodan hands to a model, with a fixed input, an
-  output schema and checks against the project. The tasks are `commands` (how each module starts and runs its tests)
-  and `runnable` (which modules start and can be observed). `SOURCE` is a snapshot's `manifest.sqlite` or a JSON
-  input file. `--input` and `--prompt` print what would be sent and ask nothing; `--engine` replaces the environment
+  output schema and checks against the project. The tasks are `commands` (how each module starts and runs its tests),
+  `runnable` (which modules start and can be observed), `compose_services` (which module each Compose service starts),
+  `hosts` and `stack_review` (the addresses in the code and the technologies of a module, only on request). `SOURCE` is a
+  snapshot's `manifest.sqlite` or, for the first three, a JSON input file. `--input` and `--prompt` print what would be sent and ask nothing; `--engine` replaces the environment
   setting. With no engine the record is a stub. The division of work between code, model and person:
   [ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). Every place a model
   enters: [AI touchpoints](../architecture/services/ai-touchpoints.md).

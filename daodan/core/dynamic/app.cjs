@@ -48,21 +48,18 @@ const EFFECTS = { quiet: 'observed', silent: 'not_observed', limit: 'indetermina
 // The driver and the app share a fresh X server, so a mapped top-level window belongs to this run.
 // The probe uses the system interpreter in isolated mode, independently of the project's venv.
 function waitWindow(app, limit) {
-  if (app.ended) return Promise.resolve({ state: 'exited' });
   return new Promise(resolve => {
-    const exited = () => { probe.kill(); resolve({ state: 'exited' }); };
     const probe = execFile('/usr/bin/python3', ['-I', path.join(__dirname, 'window_probe.py'), String(limit)],
       { timeout: (limit + 2) * 1000 }, (error, stdout, stderr) => {
-        app.child.off('exit', exited);
-        app.child.off('error', exited);
+        clearInterval(watch);
         if (app.ended) return resolve({ state: 'exited' });
         if (error?.code === 2) return resolve({ state: 'not_launched', detail: `no visible window in ${limit} s` });
         if (error) return resolve({ state: 'display_failed', detail: failureDetail(stderr || error.message) });
+        app.shown = true;
         try { resolve({ state: 'ready', window: JSON.parse(stdout) }); }
         catch (err) { resolve({ state: 'display_failed', detail: err.message }); }
       });
-    app.child.once('exit', exited);
-    app.child.once('error', exited);
+    const watch = setInterval(() => { if (app.ended) probe.kill(); }, 100);
   });
 }
 
@@ -237,7 +234,7 @@ function appEnv() {
 function startApp(cwd, command, more = {}) {
   const extra = { ...appEnv(), ...more };
   const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...extra };
-  for (const key of ['DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
+  for (const key of ['DAODAN_CONTACT_TAG', 'DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
   for (const [key, sep] of [['NODE_OPTIONS', ' '], ['PYTHONPATH', path.delimiter]]) {
     if (extra[key] && process.env[key]) env[key] = `${extra[key]}${sep}${process.env[key]}`;
   }
@@ -251,7 +248,13 @@ function startApp(cwd, command, more = {}) {
     app.text += chunk;
     if (app.text.length > LOG_CAP) app.text = `${app.text.slice(0, 65536)}\n...\n${app.text.slice(-262144)}`;
   });
-  child.on('exit', (code, signal) => { app.ended = { code, signal }; });
+  child.on('exit', async (code, signal) => {
+    // A program can hand its window to a process of its own and end well at once, to give the terminal back (Lapce starts
+    // itself again): one that ends well before its window ends with the last of its processes (`members`, which does not
+    // find one with a session of its own, as `setsid` gives). After its window, what it leaves is a helper.
+    if (code === 0 && !app.shown && process.env.DAODAN_READY_WINDOW === '1') while (members(child.pid).length) await sleep(100);
+    app.ended = { code, signal };
+  });
   child.on('error', error => { app.text += `${error.message}\n`; app.ended = { code: null, signal: null }; });
   return app;
 }
@@ -626,6 +629,14 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
+  // Only the driver has this descriptor. The app's output cannot write phase boundaries.
+  function contact(phase, from, until) {
+    // Date.now() starts no workers and sizes no heap. The driver shares the module's cgroup grant.
+    // The launcher reads its memory.events and reports a kill through memory_gap.
+    const tag = process.env.DAODAN_CONTACT_TAG;
+    if (!tag) return;
+    try { fs.writeSync(3, `DAODAN-CONTACT-${tag} ${phase} ${from} ${until}\n`); } catch { /* leave phase unknown */ }
+  }
   const requireHttp = process.env.DAODAN_VERIFY_HTTP === '1';
   if (requireHttp && !external && port !== '-' && await canConnect(Number(port))) {
     fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify({ state: 'port_in_use', port: Number(port) }));
@@ -644,6 +655,8 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     const ready = given ? { state: 'ready', address: given, port: Number(port) }
       : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
       : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
+    const checkedAt = Date.now();
+    if (!external) contact('start', started, checkedAt);
     const record = { ...ready, address: ready.address || null, port: ready.port || null };
     if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
     if (ready.state === 'ready' && between) {
@@ -668,6 +681,9 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
           await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
           (key, value) => typeof value === 'string' ? hide(value) : value));
       }
+    }
+    if (ready.state === 'ready' && (between || process.env.DAODAN_READY_WINDOW === '1')) {
+      contact('explore', checkedAt, Date.now());
     }
     record.seconds = Math.round((Date.now() - started) / 1000);
     Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),

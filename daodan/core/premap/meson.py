@@ -1,5 +1,5 @@
-"""Source: Meson's own model of the build, `meson introspect --targets --projectinfo --tests --buildsystem-files`, per
-top meson.build folder.
+"""Source: Meson's own model of the build, `meson introspect --targets --projectinfo --tests --buildsystem-files
+--installed`, per top meson.build folder.
 
 `commands` describes, for the execution of Daodan's container: `meson setup` into a build folder outside
 the copy (wraps never downloaded, Ninja on the path but never run; it runs meson.build and probes the compilers) and the
@@ -11,6 +11,11 @@ sources, include folders and `-D` definitions as the compiler gets them. An edge
 file the linker of another one reads. A meson.build under the top folder that no configure read (Meson's own list of
 the files it read, `--buildsystem-files`: a `subdir()` behind an option that is off) is a `model_partial` gap, as
 CMake's unreached CMakeLists.txt is.
+
+A start is each executable target, and each program that is no target: a script or a link the project installs among
+the programs (`--installed`, `PROGRAMS`) that a desktop entry of the project opens (`desktop_entries.programs`). Python
+and JavaScript programs are so. The entry only tells the program with a window from the other scripts installed there;
+the start is the installed file, which the preparation installs before it runs (`preparation.meson`).
 
 Beside the host configure, one per cross file under the top folder (an ini file with a `[host_machine]` section,
 Meson's own definition): `meson setup --cross-file`, with the compilers its `[binaries]` name brought by the
@@ -29,12 +34,14 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
-from daodan.core.premap import command_nodes
+from daodan.core.preparation import system_packages
+from daodan.core.premap import command_nodes, desktop_entries, linked_windows
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
-CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1")
+CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1", "linked-windows-v1", "configure-packages-v2",
+              "installed-programs-v1")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds
@@ -44,8 +51,10 @@ DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which th
      "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
      "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c"))
 FILE = "meson.build"
-SECTIONS = ["--targets", "--projectinfo", "--tests", "--buildsystem-files"]  # a source tree's answer: the first two
-SETUP = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2'
+# a source tree's answer: the first two
+SECTIONS = ["--targets", "--projectinfo", "--tests", "--buildsystem-files", "--installed"]
+PROGRAMS = f"{preparation.meson.PREFIX}/bin"  # Meson's `bindir`
+SETUP = (f'b=$(mktemp -d) && {preparation.meson.SETUP} "$b" >&2'
          ' && meson introspect "$b" ' + " ".join(SECTIONS))
 
 
@@ -58,9 +67,11 @@ def build_folder(top: str) -> str:
     return f"{preparation.STATE}/build/meson-{_key(top)}"
 
 
-CROSS = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2'
+CROSS = (f'b=$(mktemp -d) && {preparation.meson.SETUP} --cross-file "$1" "$b" >&2'
          ' && meson introspect "$b" ' + " ".join(SECTIONS))  # $1: the cross file, from the top folder
 CROSS_SUFFIXES = (".txt", ".ini", ".cross", ".cfg")
+# Meson fixes no name for a cross file: its `[host_machine]` section tells it.
+PROJECT_FILES = {"meson": (FILE, "meson.options", "*.wrap", *(f"*{suffix}" for suffix in CROSS_SUFFIXES))}
 
 
 def _cross_files(context, top: str):
@@ -109,9 +120,10 @@ def _folder(rel: str) -> str:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                     key=lambda f: (f.count("/"), f))
-    tops = outermost(builds)
+    tops, opened = outermost(builds), desktop_entries.programs(context.inventory)
     return [command for top in tops for command in (
-        {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute"},
+        {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute",
+         **desktop_entries.opens(opened, top)},
         {"tool": "meson", "argv": ["meson", "introspect", FILE, *SECTIONS], "cwd": top, "env": {},
          "phase": "execute"},
         *({"tool": "meson", "argv": ["sh", "-c", CROSS, "meson", cross], "cwd": top, "env": {}, "phase": "execute",
@@ -149,8 +161,9 @@ def _units(targets: list[dict], top: str, rel) -> list[dict]:
     return units
 
 
-def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
-    """Build command nodes, starts, builds and tests from Meson's introspected targets and tests."""
+def _declared(top: str, data: dict, rel, configured: bool, windows=()) -> tuple[dict, list]:
+    """Build command nodes, starts, builds and tests from Meson's introspected targets, tests and installed files.
+    `windows` are the programs a desktop entry opens, by name."""
     entry = posixpath.join(top, FILE).removeprefix("./")
     targets = data.get("targets") or []
     listed_tests = data.get("tests") if isinstance(data.get("tests"), list) else None
@@ -172,8 +185,18 @@ def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
         artifact = posixpath.join(build_folder(top), sub, binary) if sub and sub != "." else posixpath.join(
             build_folder(top), binary)
         starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": f"{manifest}#{target['name']}",
-                       "port": None, "needs_build": True, "argv": [artifact]})
+                       "port": None, "needs_build": True, "argv": [artifact],
+                       **linked_windows.surface([word for group in target.get("target_sources") or ()
+                                                 if "linker" in group for word in group.get("parameters") or ()],
+                                                manifest)})
         folders_built.add(folder)
+    built = {file for target in targets if target.get("type") == "executable" for file in target.get("filename") or ()}
+    for source, installed in sorted((data.get("installed") or {}).items() if configured else ()):
+        place, name = posixpath.split(installed)
+        if source not in built and place == PROGRAMS and name in windows:
+            starts.append({"root": top, "mode": "run", "runner": NAME, "declared_in": f"{entry}#{name}", "port": None,
+                           "needs_build": True, "argv": [installed]})
+            folders_built.add(top)
     for test in listed_tests or ():
         name = test.get("name")
         if name:
@@ -207,8 +230,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             group["cross"].append((command["argv"][4], result))
         else:
             group["configured"] = result
-    units, starts, builds, tests, listings = {}, [], [], [], []
+    units, starts, builds, tests, listings, installs = {}, [], [], [], [], {}
     gaps = [gap for command in commands for gap in command.get("gaps", ())]
+    windows = desktop_entries.programs(context.inventory)
 
     def rel(path: str, base: str) -> str | None:
         full = posixpath.normpath(path if posixpath.isabs(path) else posixpath.join(root, base, path))
@@ -220,25 +244,30 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         setup_ok = configured["returncode"] == 0
         chosen = configured if setup_ok else plain
         read_files = None  # the build files the host configure read, with those of the cross configures
+        lacked = system_packages.installed(configured)
         if chosen["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": top, "detail": "; ".join(
+            gaps.append({"kind": "model_failed", "path": top, **lacked, "detail": "; ".join(
                 f"{name}: {quoted(r['stderr'])[-300:]}" for name, r in (("meson setup", configured),
                                                                                  ("meson introspect", plain)))})
         else:
             if not setup_ok:
-                gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
+                gaps.append({"kind": "model_partial", "path": top, **lacked, "detail": "dependencies, conditions and links "
                              f"unknown: meson setup: {quoted(configured['stderr'])[-300:]}"})
             data = json.loads(chosen["stdout"])
             if setup_ok and data.get("buildsystem_files") is not None:
                 read_files = {rel(file, top) for file in data["buildsystem_files"]}
             for unit in _units(data["targets"], top, rel):
                 units[(unit["manifest"], unit["name"])] = unit
-            declared, declared_gaps = _declared(top, data, rel, setup_ok)
+            declared, declared_gaps = _declared(top, data, rel, setup_ok, windows)
             starts += declared["starts"]
             builds += declared["builds"]
             tests += declared["tests"]
             listings += declared["command_files"]
             gaps += declared_gaps
+            if setup_ok and lacked:
+                place = posixpath.join(top, FILE).removeprefix("./")
+                for facet, items in system_packages.lacked(top, lacked["installed"], place, "Meson", declared).items():
+                    installs.setdefault(facet, []).extend(items)
         for cross, result in group["cross"]:
             path = posixpath.normpath(posixpath.join(top, cross))
             if result["returncode"] != 0:
@@ -258,5 +287,5 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                  for file in sorted(context.inventory.files) if read_files is not None
                  and PurePosixPath(file).name == FILE and inside(file, top) and file not in read_files]
     facts = {k: v for k, v in (("units", list(units.values())), ("starts", starts), ("builds", builds),
-                               ("tests", tests), ("command_files", listings)) if v}
+                               ("tests", tests), ("command_files", listings), *installs.items()) if v}
     return {"facts": facts, "gaps": gaps}

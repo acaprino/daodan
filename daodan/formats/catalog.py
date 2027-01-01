@@ -1,22 +1,22 @@
-"""Write what Linguist calls the files Daodan accepts, from Linguist's own `languages.yml`. A development tool.
+"""Write what Linguist calls a file, from Linguist's own `languages.yml`. A development tool.
 
 The source is the `github-linguist` gem at a fixed version, checked by sha256 and read as an archive: nothing of it
-is installed or run. The catalogue (`data/linguist-catalog.json`) holds, for each extension and file name of
-Daodan's register of file formats (`data/file-formats.json`) and for no other, the names of the Linguist languages
-that list it; an empty list is a format Linguist does not know. It names no language of Daodan's: the register joins
-the two (`languages[*].linguist`), and `check` says where they disagree. An extension is compared in lower case, as
-the snapshot reads a suffix. For the files Daodan does not read it holds the rest of Linguist's extensions and file
-names (`unread_extensions`, `unread_filenames`) and the `type` of every language (`types`), so a file nothing reads
-still has a name and a type. From the same gem, `vendor.yml` and `documentation.yml`: the expressions Linguist
-matches a path against to call a file vendored or documentation (`vendor`, `documentation`), which `list_files` reads.
+is installed or run. The catalogue (`data/linguist-catalog.json`) holds, for each of Linguist's extensions and file
+names, the languages that list it, and the `type` of every language (`types`): a file nothing reads still has a name
+and a type. Which files are collected is not written here (`criteria.py`). It names no language of Daodan's:
+`file-formats.json` joins the two (`languages[*].linguist`), and `check` says where they disagree. An extension is
+compared in lower case, as the snapshot reads a suffix. From the same gem, `vendor.yml` and `documentation.yml`: the
+expressions Linguist matches a path against to call a file vendored or documentation (`vendor`, `documentation`), which
+`list_files` reads.
 
     daodan formats build [--gem FILE]     # FILE: the gem already fetched; else it is downloaded
     daodan formats check
+    daodan formats criteria [--catalogue FILE] [--check]   # the files step 1 collects (`criteria.py`)
 """
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 import hashlib
 import http.client
 import io
@@ -31,17 +31,17 @@ import time
 import urllib.parse
 import urllib.request
 
-from . import register
+from . import criteria, register
 
-SCHEMA = "daodan/linguist-catalog/v1"
+SCHEMA = "daodan/linguist-catalog/v2"
 PATH = register.DATA_DIR / "linguist-catalog.json"
 PACKAGE, VERSION = "github-linguist", "9.7.0"
 URL = f"https://rubygems.org/downloads/{PACKAGE}-{VERSION}.gem"
 SHA256 = "39a5e077e946029ef0ddbdc1344a53802455f4920f8c758d2a6b114d963d7734"
 MEMBER = "lib/linguist/languages.yml"
 PATHS = {"vendor": "lib/linguist/vendor.yml", "documentation": "lib/linguist/documentation.yml"}  # lists of expressions
-TABLES = ("extensions", "filenames", "unread_extensions", "unread_filenames", "types")
-KINDS = ("SOURCES", "DOCUMENTS", "PRESENTATION", "STACK_SOURCES")  # the register's lists of extensions
+TABLES = ("extensions", "filenames", "types")
+KINDS = ("SOURCES", "PRESENTATION", "STACK_SOURCES")  # the lists of extensions of `file-formats.json`
 USER_AGENT = "daodan"
 MAX_GEM_BYTES = 64 * 1024 * 1024  # upper bound on the downloaded gem archive before hashing
 _CHUNK_BYTES = 1024 * 1024
@@ -140,29 +140,20 @@ def linguist_data(gem: Path) -> tuple[dict, dict]:
         return languages, paths
 
 
-def accepted() -> tuple[set[str], set[str]]:
-    """The extensions and the file names of Daodan's register."""
-    return {extension for kind in KINDS for extension in getattr(register, kind)}, set(register.MANIFESTS)
-
-
 def catalog(languages: dict, paths: dict) -> dict:
-    """The catalogue of Daodan's accepted formats, from Linguist's languages, then the rest of Linguist's formats, the
-    type of every language and Linguist's path expressions (`paths`, by `PATHS`)."""
-    extensions, filenames = ({name: set() for name in names} for names in accepted())
-    unread_extensions, unread_filenames = {}, {}
+    """The catalogue of Linguist's formats, the type of every language and Linguist's path expressions (`paths`, by
+    `PATHS`)."""
+    extensions: dict[str, set[str]] = {}
+    filenames: dict[str, set[str]] = {}
     for language, entry in languages.items():
         for extension in entry.get("extensions") or ():
-            where = extensions if extension.lower() in extensions else unread_extensions
-            where.setdefault(extension.lower(), set()).add(language)
+            extensions.setdefault(extension.lower(), set()).add(language)
         for filename in entry.get("filenames") or ():
-            where = filenames if filename in filenames else unread_filenames
-            where.setdefault(filename, set()).add(language)
+            filenames.setdefault(filename, set()).add(language)
     return {"schema": SCHEMA, "source": {"package": PACKAGE, "version": VERSION, "url": URL, "sha256": SHA256,
                                          "file": MEMBER},
             "extensions": {name: sorted(found) for name, found in sorted(extensions.items())},
             "filenames": {name: sorted(found) for name, found in sorted(filenames.items())},
-            "unread_extensions": {name: sorted(found) for name, found in sorted(unread_extensions.items())},
-            "unread_filenames": {name: sorted(found) for name, found in sorted(unread_filenames.items())},
             "types": {name: entry.get("type") for name, entry in sorted(languages.items())},
             **{name: list(paths.get(name) or ()) for name in PATHS}}
 
@@ -197,14 +188,8 @@ def check(value: object | None = None, *, supported: Iterable[str] | None = None
                         + ", ".join(k for k, e in zip(kinds, listed) if e == extension) + ")")
     for extension in sorted(e for e in listed if e != e.lower() or not e.startswith(".")):
         problems.append(f"{extension}: an extension is written in lower case, with its dot")
-    for name, wanted, found in zip(("extensions", "filenames"), accepted(),
-                                   (value.get("extensions"), value.get("filenames"))):
-        found = found if isinstance(found, dict) else {}
-        for key in sorted(wanted ^ set(found)):
-            problems.append(f"{name}: {key} is in the {'register' if key in wanted else 'catalogue'} only; "
-                            "run `daodan formats build`")
     types = value.get("types") if isinstance(value.get("types"), dict) else {}
-    for name in TABLES[:4]:
+    for name in TABLES[:2]:
         rows = value.get(name) if isinstance(value.get(name), dict) else {}
         for key, names in sorted(rows.items()):
             for language in names:
@@ -220,9 +205,6 @@ def check(value: object | None = None, *, supported: Iterable[str] | None = None
                 re.compile(expression)
             except (re.error, TypeError) as error:
                 problems.append(f"{name}: {expression!r} does not compile with `re` ({error})")
-    for name in ("extensions", "filenames"):
-        for key in sorted(set(value.get(name) or ()) & set(value.get("unread_" + name) or ())):
-            problems.append(f"unread_{name}: {key} is also in {name}")
     if supported is not None:
         wanted_langs = set(supported)
         if set(register.LINGUIST_NAMES) != wanted_langs:
@@ -237,19 +219,40 @@ def check(value: object | None = None, *, supported: Iterable[str] | None = None
 
 
 def main(argv: list[str] | None = None, *, supported: Iterable[str] | None = None,
-         prog: str = "python -m daodan.formats") -> int:
+         prog: str = "python -m daodan.formats", modules: Mapping[str, criteria.Needs] | None = None,
+         technologies: Iterable[str] | None = None) -> int:
+    """`modules` is what each module of Daodan declares and `technologies` the ids it can name. Without them, only the
+    scanner's part of the register is written or compared."""
     parser = argparse.ArgumentParser(prog=prog, description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("build", help="Rebuild data/linguist-catalog.json from the pinned github-linguist gem")
     build.add_argument("--gem", type=Path, help="Local github-linguist .gem archive (verified by sha256)")
     commands.add_parser("check", help="Check consistency of file-formats.json, linguist-catalog.json and language rules")
+    collected = commands.add_parser("criteria", help="Rewrite data/file-criteria.json from what its consumers declare")
+    collected.add_argument("--catalogue", type=Path, help="The file a Mercury release wrote with `--inventory`")
+    collected.add_argument("--check", action="store_true", help="Compare the register and write nothing")
     args = parser.parse_args(argv)
+    held = json.loads(register.CRITERIA_PATH.read_text(encoding="utf-8"))
+    if args.command == "criteria":
+        if args.catalogue is None and modules is None:
+            parser.error("criteria needs --catalogue FILE, the file the release wrote with `--inventory`")
+        try:
+            inventory = json.loads(args.catalogue.read_text(encoding="utf-8")) if args.catalogue else None
+            if not args.check:
+                held = criteria.build(held, modules, inventory)
+            problems = criteria.check(held, modules, inventory, technologies)
+            if not args.check and not problems:
+                _write_atomic(register.CRITERIA_PATH, criteria.text(held))
+        except (OSError, ValueError) as error:  # an unreadable file, or one the release did not write
+            problems = [f"{register.CRITERIA_PATH.name}: {error}"]
+        print("\n".join(problems) or f"{register.CRITERIA_PATH.name}: holds", file=sys.stderr if problems else sys.stdout)
+        return 1 if problems else 0
     if args.command == "build":
         with tempfile.TemporaryDirectory() as folder:
             gem = args.gem if args.gem is not None else _download(URL, Path(folder) / "linguist.gem", sha256=SHA256)
             _write_atomic(PATH, text(catalog(*linguist_data(gem))))
         from . import detection
         detection.clear_catalogue_cache()
-    problems = check(supported=supported)
+    problems = check(supported=supported) + criteria.check(held, modules, technologies=technologies)
     print("\n".join(problems) or f"{PATH.name}: holds", file=sys.stderr if problems else sys.stdout)
     return 1 if problems else 0

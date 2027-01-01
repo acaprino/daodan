@@ -83,12 +83,15 @@ reasons live here.
 | 2026-12-22 | [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md) | Accepted |
 | 2026-12-23 | [Build a start recipe before every start, and record its prediction beside the outcome](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) | Accepted |
 | 2026-12-23 | [Offer unbound CI job settings only for explicit test selections](2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md) | Accepted |
-| 2026-12-23 | [Keep Cargo's recorder setting out of test processes](2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md) | Accepted |
 | 2026-12-24 | [Give a start what its Kubernetes manifests declare, only over an exact image link](2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md) | Accepted |
 | 2026-12-24 | [Give a start the file a person chooses for a path its manifests name](2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md) | Accepted |
 | 2026-12-24 | [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) | Accepted |
 | 2026-12-24 | [Ask in the conversation for what a start needs, and give the answer to no model](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) | Accepted |
 | 2026-12-24 | [Keep what a person gives in one file their password opens](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
+| 2026-12-25 | [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md) | Accepted |
+| 2026-12-25 | [Say how a long step goes with the figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md) | Accepted |
+| 2026-12-26 | [Run a test that timed out under Callgrind once more at normal speed, and keep both outcomes](2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md) | Accepted |
+| 2026-12-27 | [Observe nextest suites with cargo test under Callgrind](2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md) | Accepted |
 
 ### Pipeline and tools
 
@@ -133,6 +136,13 @@ reasons live here.
 | 2026-12-21 | [Stop native actions when the window changes](2026-12-21-stop-native-actions-when-the-window-changes.md) | Accepted |
 | 2026-12-22 | [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) | Accepted |
 | 2026-12-23 | [Share the prepared Python environment within each module](2026-12-23-share-the-prepared-python-environment-within-each-module.md) | Accepted |
+| 2026-12-26 | [List Next.js routes with the functions its build uses](2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md) | Accepted |
+| 2026-12-26 | [Record version support by operation](2026-12-26-record-version-support-by-operation.md) | Accepted |
+| 2026-12-30 | [Collect files from one register its consumers declare](2026-12-30-collect-files-from-one-register-its-consumers-declare.md) | Accepted |
+| 2026-12-30 | [Keep folder matches as stack mentions](2026-12-30-keep-folder-matches-as-stack-mentions.md) | Accepted |
+| 2026-12-31 | [Read lockfiles with OSV-SCALIBR's readers inside Mercury](2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) | Accepted |
+| 2026-12-31 | [Maintain file recognition and dependency extraction together in Mercury](2026-12-31-maintain-mercury-manager-and-reader-sources.md) | Accepted |
+| 2027-01-01 | [Keep only complete safe SCIP records when a protected value blocks an index](2027-01-01-keep-only-complete-safe-scip-records.md) | Accepted |
 
 ### Build tools
 
@@ -158,17 +168,21 @@ reasons live here.
 | 2026-12-21 | [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) | Accepted |
 | 2026-12-22 | [Run recorded package tests with the manager that restored the package](2026-12-22-run-recorded-package-tests-with-the-restore-manager.md) | Accepted |
 | 2026-12-22 | [Offer Dockerfile packages only by explicit selection](2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md) | Accepted |
-| 2026-12-22 | [Verify APT installs within their CI job](2026-12-22-verify-apt-installs-within-their-ci-job.md) | Accepted |
 | 2026-12-22 | [Separate process outcomes from observation coverage](2026-12-22-separate-process-outcomes-from-observation-coverage.md) | Accepted |
 | 2026-12-22 | [Bind web responses to browser requests within one press](2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md) | Accepted |
 | 2026-12-22 | [Resolve desktop wheel libraries from Ubuntu dependencies](2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) | Accepted |
 | 2026-12-22 | [Offer local setup scripts by citation and content](2026-12-22-offer-local-setup-scripts-by-citation-and-content.md) | Accepted |
-| 2026-12-22 | [Request a private display from Cargo and event loop evidence](2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md) | Accepted |
 | 2026-12-23 | [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) | Accepted |
-| 2026-12-23 | [Use pnpm declarations and keep lockfile formats separate](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md) | Accepted |
-| 2026-12-23 | [Use the project's CMake requirement or the latest stable release](2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md) | Accepted |
 | 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |
 | 2026-12-24 | [Start a Cargo binary with the subcommand the project's own systemd service gives it](2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md) | Accepted |
+| 2026-12-27 | [Read the window of a start from its build tool and its desktop entry](2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md) | Accepted |
+| 2026-12-27 | [Install a program with a window before it starts](2026-12-27-install-a-program-with-a-window-before-it-starts.md) | Accepted |
+| 2026-12-27 | [Ask Go and Cargo which system libraries a program with a window is compiled with](2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md) | Accepted |
+| 2026-12-27 | [Install the Ubuntu packages the configure of a C or C++ project lacks](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md) | Accepted |
+| 2026-12-27 | [Meet a project's minimum with the latest release and the tool's own switch](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md) | Accepted |
+| 2026-12-25 | [Return the finest progress each tool gives](2026-12-25-return-the-finest-progress-each-tool-gives.md) | Accepted |
+| 2026-12-26 | [Let the lockfile format bound a pnpm the project does not declare](2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md) | Accepted |
+| 2026-12-26 | [Install a CI job's APT names on Daodan's image and check each one](2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md) | Accepted |
 
 ### Models
 
@@ -182,11 +196,13 @@ reasons live here.
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
-| 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
 | 2026-12-22 | [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Accepted |
 | 2026-12-23 | [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) | Accepted |
-| 2026-12-23 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
+| 2026-12-28 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
+| 2026-12-28 | [Ask a model which module each Compose service starts, and draw the answer as a relation](2026-12-28-ask-a-model-which-module-each-compose-service-starts.md) | Accepted |
+| 2026-12-27 | [Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) | Accepted |
+| 2026-12-27 | [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md) | Accepted |
 
 ### Map, project file and UI
 

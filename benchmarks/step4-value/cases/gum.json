@@ -1,0 +1,40 @@
+{
+ "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 24,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "dependabot",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "nix"
+   ],
+   "tool": null,
+   "unit": "gum"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "nix"
+ ]
+}

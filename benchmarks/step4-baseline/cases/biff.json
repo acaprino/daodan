@@ -1,0 +1,872 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "biff",
+  "commit": "bb789b6bdd2008767f6649865c7e8174e1832d5e",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "50bad7b5e2058a449b380a058bd15e89cd0715009e5f40020bfe9bbd7beeaa91",
+   "premap": "8ebdb103438a9971d84f928a18ed91744575110cd179498af38c2e3e017904d1",
+   "stack": "9000e860aa67c9c6c626ffe8440505e934fa9849a2958c1bd7393077428cba3c",
+   "technologies": "26cd714ac90376d2a42b6deb7c22757d484f00bd8afd2168fcfe5af72856acf3"
+  },
+  "gaps": {
+   "modules": {},
+   "premap": {
+    "no_analyzer": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "download.clojure.org",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "clojure"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 37.067,
+    "state": "ran"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.384,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 80.862,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/jacobobryant/biff",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 118.7,
+   "snapshot": 2.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "admin",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/admin/deps.edn",
+   "provenance": "build",
+   "root": "libs/admin",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "admin",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "authenticate",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/authenticate/deps.edn",
+   "provenance": "build",
+   "root": "libs/authenticate",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "authenticate",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "background",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/background/deps.edn",
+   "provenance": "build",
+   "root": "libs/background",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "background",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "config",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/config/deps.edn",
+   "provenance": "build",
+   "root": "libs/config",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "config",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "core",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/core/deps.edn",
+   "provenance": "build",
+   "root": "libs/core",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "core",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "datastar",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/datastar/deps.edn",
+   "provenance": "build",
+   "root": "libs/datastar",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "datastar",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "defaults",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/defaults/deps.edn",
+   "provenance": "build",
+   "root": "libs/defaults",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "defaults",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/run/demo/deps.edn",
+   "provenance": "build",
+   "root": "libs/run/demo",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "demo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "deps",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "deps/deps.edn",
+   "provenance": "build",
+   "root": "deps",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "deps",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "e2e-app",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+   "provenance": "build",
+   "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "e2e-app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "fx",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/fx/deps.edn",
+   "provenance": "build",
+   "root": "libs/fx",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "fx",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "graph",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/graph/deps.edn",
+   "provenance": "build",
+   "root": "libs/graph",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "graph",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "deps.edn",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ring",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/ring/deps.edn",
+   "provenance": "build",
+   "root": "libs/ring",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ring",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "run",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/run/deps.edn",
+   "provenance": "build",
+   "root": "libs/run",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "run",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "sqlite",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/sqlite/deps.edn",
+   "provenance": "build",
+   "root": "libs/sqlite",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "sqlite",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "stuff",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/stuff/deps.edn",
+   "provenance": "build",
+   "root": "libs/stuff",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "stuff",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tasks",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/tasks/deps.edn",
+   "provenance": "build",
+   "root": "libs/tasks",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tasks",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "xtdb",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "libs/xtdb/deps.edn",
+   "provenance": "build",
+   "root": "libs/xtdb",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "xtdb",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "admin",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "authenticate",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "background",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "config",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "core",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "datastar",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "defaults",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "demo",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "deps",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "e2e-app",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "fx",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "graph",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "DeLaGuardo/setup-clojure"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ring",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "run",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "sqlite",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "stuff",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "tasks",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "xtdb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 0
+  },
+  "technologies": [
+   "bash",
+   "css",
+   "github.actions",
+   "javascript"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

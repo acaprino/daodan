@@ -30,12 +30,13 @@ Autotools configure first, into a build folder outside the project's copy:
 | Build | What answers | Unit kind |
 | --- | --- | --- |
 | CMake | the file API (`codemodel-v2`, `cache-v2`) and `ctest --show-only=json-v1` | `cmake-target` |
-| Meson | `meson introspect --targets --projectinfo --tests --buildsystem-files` | `meson-target` |
+| Meson | `meson introspect --targets --projectinfo --tests --buildsystem-files --installed` | `meson-target` |
 | Autotools | `autoconf --trace`, the project's `configure`, `make -pnk` | `autotools-project` |
 | Make | `make -pnk` (see [GNU Make](../make.md)) | `make-target` |
 
 - Each model source also states what the build declares to run: command nodes (`command_files`), `builds`, `starts`
-  (an executable the build produces, `needs_build: true`, no port) and `tests`
+  (an executable the build produces, or a [script that Meson installs](../meson.md#programs-that-are-not-targets),
+  `needs_build: true`, no port) and `tests`
   ([data model](../../../concepts/data-model.md)).
 - The commands run through `container_runner.py`, behind the run's proxy, which opens the package registries and the
   hosts the person approved.
@@ -99,8 +100,13 @@ Daodan never reads a `build.ninja` file and Ninja has no card.
   `multiverse`). More than one package is a choice Daodan does not make.
 - The table also holds each typelib a package puts in the `girepository-1.0` folder of one of the loader's folders,
   where GObject Introspection looks for it. The [Python family](python.md#restore-restores) reads those rows on the
-  host for a PyGObject project (`libraries.packages`).
-- It is used in the preparation of a module that starts on a desktop screen (`preparation/display.py`): after the
+  host for a PyGObject project, and the [Meson specialist](../meson.md#programs-that-are-not-targets) for the scripts Meson
+  installs (`preparation/typelibs.py`). The [.NET specialist](../dotnet.md#programs-with-a-window) reads them in the
+  container, for GirCore's packages.
+- Two more tables from the same indexes name the package of each pkg-config module (`system-pkgconfig.tsv`) and of each
+  CMake package's configuration file (`system-cmake.tsv`). A configure that fails uses these two to install
+  [what it lacks](../cmake.md#system-packages-the-configure-lacks).
+- The first table is also used in the preparation of a module that starts on a desktop screen (`preparation/display.py`): after the
   restores, `ldd` lists what the shared objects under `/work`, the Python environments and the run's home need and
   the loader does not find; `apt-get` installs the packages the table names.
 - A library in no package, or in more than one, is a `DAODAN-LIBRARIES` line of `prepare.log`. An install that fails
@@ -141,24 +147,44 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
 ([Observe calls with exact recorders](../../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
 
 - Valgrind is Ubuntu noble's package `3.22.0`, checked by SHA-256, unpacked with `dpkg-deb -x` in the preparation
-  and never installed in the system.
-- Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --compress-strings=no
-  --compress-pos=no --trace-children=yes --trace-children-skip=/usr/*,/bin/*,/sbin/*,/daodan/state/tools/*`, with one
-  `callgrind.out.<pid>` per traced process.
+  and never installed in the system. It reads one more file: the symbols of the image's dynamic linker, out of Ubuntu's
+  `libc6-dbg` at the version of the image's C library (`LOADER`).
+- Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --dump-line=no
+  --compress-pos=no --extra-debuginfo-path=/daodan/state/tools/loader --trace-children=yes
+  --trace-children-skip=/usr/*,/bin/*,/sbin/*,/daodan/state/tools/*`, with one `callgrind.out.<pid>` per traced process.
 - A CMake, Meson or Autotools root is built for debugging (the build type `Debug` or `debug`, `-g -O0` for
   Autotools) in `/daodan/state/build/`, outside the copy, then its tests run under Callgrind. One root's configure,
   build and tests may take 3600 seconds (`LIMIT`).
 - A Make folder with a C or C++ source runs in the copy itself: the command its `tests` entries declare, else its
   `check` or `test` goal (`GOALS`), under Callgrind, after its own `configure` and `make all` where it has them, with
   `CFLAGS=-g CXXFLAGS=-g` in the environment (`EMULATED`). A makefile that sets `CFLAGS` itself keeps it.
-- After the tests `callgrind_sites.py` turns the traces into call sites in the container, with their columns from
-  the objects' DWARF line tables (pyelftools `0.33`), within 900 seconds (`SYMBOLIZE`). On the host each site is
-  placed on the call expression tree-sitter reads.
+- After the tests `callgrind_sites.py` turns the traces into call sites in the container, with their columns from the
+  objects' DWARF line tables (`eu-addr2line` of elfutils `0.194`, from Ubuntu 26.04's archive, checked by SHA-256 and
+  unpacked like Valgrind), within 900 seconds (`SYMBOLIZE`). On the host each site is placed on the call expression
+  tree-sitter reads.
+- A call to a function of a shared library reaches that function, the project's own libraries included. In between is a
+  stub, a piece of code of the linkage table that jumps to the function. Callgrind skips the stubs of the section `.plt`
+  alone, so for those of GCC's `.plt.sec` the reader does it
+  ([rule](../../../../benchmarks/recording-time/README.md#calls-through-a-linkage-table)).
+- CTest starts through `callgrind_run.py`. A test it reports as `Timeout` runs once more, alone and without Callgrind
+  ([decision](../../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). Meson has no limit under the
+  recorder, and no test of Bazel, Make, Autotools or a script runs again.
 - Not seen: an inlined call, a call written inside a macro's arguments or made by an operator or a destructor, code
   without line tables, a program started through a shell or an interpreter of the system.
+- Seen without its place: a function in a section of its own (GCC's `section` attribute). The call to it stays external,
+  with `???` for its package, because Callgrind knows the code of `.text` alone. The calls it makes are not seen, and no
+  gap says so.
+- Seen without its name: a function the C library chooses by the processor, such as `memcpy` or `strlen`. The call says
+  `libc.so.6` and an address, and no gap says so.
+
+**Example.** The shop's test calls `receipt` in `libtill.so`, which calls `price_total` in `libprice.so`. Both calls go
+through a stub. The person sees `test_shop.c` reach `receipt` in `till.c`, and `till.c` reach `price_total` in `price.c`.
+If the shop's CI installs `gcc-multilib`, the C library changes and its symbols are not there. The second call then has no
+function, and the person reads in `recorder_messages` how many calls are like it.
 
 A module's executable is started by `dynamic/runner.py` (families `cmake`, `meson`, `autotools`): the configure runs
-in the preparation, the build and the artifact in the execution.
+in the preparation, the build and the artifact in the execution. A program with a window that CMake or Meson builds is
+[installed](../../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md) between the two.
 
 ## CPU and memory in the container
 
@@ -169,20 +195,19 @@ least (`container.granted`).
 
 | Run | Least memory | CPUs | Parallelism |
 | --- | --- | --- | --- |
-| Step 4 model (`container_runner.py`) | 2 GiB | no limit | none: configures and a `make -pnk` dry run |
-| Step 5 index (`indexers/clang.py`) | 2 GiB (`MIN_FREE`); 8 GiB for a Dockerfile stage | the caller's `cpus`, 1 by default | `scip-clang --jobs=<cpus>`, `make -j<cpus>` under Bear |
-| Step 7 tests (`dynamic/clang.py`) | 6 GiB (`MEMORY`) | no limit | `-j "$(nproc)"` for the CMake, Meson and Autotools builds, no `-j` for Make; Callgrind runs threads one at a time |
+| Step 4 model (`container_runner.py`) | 2 GiB | the run's shape | none: configures and a `make -pnk` dry run |
+| Step 5 index (`indexers/clang.py`) | 2 GiB (`MIN_FREE`); 8 GiB for a Dockerfile stage | the run's shape, or the caller's `cpus` where it gives one | `scip-clang --jobs=<cpus>`, `make -j<cpus>` under Bear |
+| Step 7 tests (`dynamic/clang.py`) | 6 GiB (`MEMORY`) | the run's shape | `CMAKE_BUILD_PARALLEL_LEVEL` for the CMake build, `-j "$DAODAN_CPUS"` for the Meson and Autotools ones, no `-j` for Make; Callgrind runs threads one at a time |
 | Step 7 start (`dynamic/runner.py`) | the run's shape | the run's shape | the build command as the pre-map states it |
 
-- **Step 5 counts the step's allowance.** `JOBS` is the container's share of the machine as the caller gives it,
-  never the machine's processor count (`clang_run.py`). The same number is the container's CPU limit.
-- **Step 7 tests count what the container sees.** The observer sets no CPU limit and passes no shape:
-  `cmake --build`, `meson compile` and the Autotools `make all` run with `-j "$(nproc)"`; a Make folder's `make all`
-  and its test command run as written.
-- **Step 7 starts receive the shape.** `runner.shape` reads `container.shape` (four CPUs and 16 GiB, or as many
-  CPUs as the free memory carries at 2.5 GiB each) or the memory the person set. The execution pins itself to those
-  CPUs with `taskset` and exports their number as `DAODAN_CPUS`. The Autotools build is `make -j2`; the CMake and
-  Meson build commands carry no `-j`.
+- **Step 5 counts the step's allowance.** `JOBS` is the container's share of the machine, never the machine's processor
+  count (`clang_run.py`). The same number is the container's CPU limit.
+- **Step 7 tests receive the shape.** The observer's script is pinned to the CPUs of the run with `taskset` and receives
+  their number as `DAODAN_CPUS`. `cmake --build` reads it from `CMAKE_BUILD_PARALLEL_LEVEL`. `meson compile` and the
+  Autotools `make all` run with `-j "$DAODAN_CPUS"`. A Make folder's `make all` and its test command run as written.
+- **Step 7 starts receive it too.** `runner.shape` reads `container.shape` (four CPUs and 16 GiB, or as many CPUs as the
+  free memory carries at 2.5 GiB each) or the memory the person set. The execution pins itself to those CPUs with
+  `taskset` and exports their number as `DAODAN_CPUS`. The builds take it as those of the tests do.
 - No specialist of this family has a `VERSION_RULES` row (`preparation/cmake.py`, `meson.py`, `autotools.py`). The
   register and its upkeep are in
   [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
@@ -213,8 +238,9 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 | `runner_not_observed` | a native unit no observed build covers |
 | `tests_not_started` | the configure or the build failed before any test |
 | `tests_failed`, `tests_timeout`, `tests_killed` | the outcome of a run under Callgrind |
+| `recorder_timeouts` | tests CTest stopped for time under Callgrind, which passed alone at normal speed |
 | `not_observed` | a Make run ended well and recorded no call in its folder |
-| `recorder_failed`, `recorder_messages` | Valgrind did not run, or the traces were not read |
+| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, a trace was cut short, or a call stops in a linkage table or in code made as the program runs |
 | `approval_required`, `host_denied` | a host outside the registries that nobody allowed, or that the person refused |
 
 ## Code
@@ -232,6 +258,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
   [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 5.
 - [`daodan/core/dynamic/clang.py`](../../../../daodan/core/dynamic/clang.py),
   [`callgrind.py`](../../../../daodan/core/dynamic/callgrind.py),
+  [`callgrind_run.py`](../../../../daodan/core/dynamic/callgrind_run.py),
   [`callgrind_sites.py`](../../../../daodan/core/dynamic/callgrind_sites.py): the observer of step 7.
 - Tests: [`tests/test_codebase_map_indexers_clang.py`](../../../../tests/test_codebase_map_indexers_clang.py),
   [`tests/test_codebase_map_dynamic_clang.py`](../../../../tests/test_codebase_map_dynamic_clang.py),

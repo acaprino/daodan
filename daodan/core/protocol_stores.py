@@ -15,6 +15,7 @@ from daodan.core import code_graph, edge_view, entries, flows, observed_entries,
 from daodan.core.languages import markup, sql
 from daodan.core.link_types import REST
 from daodan.core.snapshot_store import logical_digest
+from daodan.formats import register
 
 OBSERVED_STORES_FILE = "observed-stores.json"
 _DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "protocol-stores.json"
@@ -40,11 +41,16 @@ STORAGE_RECEIVERS = {
     _descriptor_key(item["manager"], item["package"], item["descriptors"]): item["store"]
     for item in _CATALOG["storage_receivers"]
 }
+ENV_MAPPINGS = {
+    _descriptor_key(item["manager"], item["package"], item["descriptors"])
+    for item in _CATALOG["env_mappings"]
+}
 ENV_READERS = {
     _descriptor_key(item["manager"], item["package"], item["descriptors"]): item
     for item in _CATALOG["env_readers"]
 }
 _MARKUP_KINDS = frozenset(_CATALOG["markup_languages"])
+PROJECT_FILES = {None: register.sources("sql", *_MARKUP_KINDS)}
 _HTTP_SCHEMES = frozenset({"http", "https"})
 _FORM_METHODS = frozenset({"get", "post"})
 
@@ -64,6 +70,12 @@ def operation(ref: dict) -> dict | None:
         for item in matched[1:]
     )
     return first if same else None
+
+
+def env_mapping(symbols) -> bool:
+    """Only one unambiguous standard-library mapping can establish a key read."""
+    identities = {_symbol_key(symbol) for symbol in symbols}
+    return len(identities) == 1 and identities <= ENV_MAPPINGS
 
 
 def env_reader(ref: dict) -> dict | None:

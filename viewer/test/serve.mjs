@@ -26,7 +26,7 @@ envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lu
 
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], stopAskRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [], findings: { findings: [], gaps: [] }, changesCause: null };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [], findings: { findings: [], gaps: [] }, changesCause: null, machine: null };
 // What a review keeps, and two commits compared, as `ui_findings` and `commit_changes.py` answer them.
 export const REVIEW = { findings: [
   { file: 'src/main.ts', line: 3, severity: 'Critical', title: 'Il pagamento si ripete se la risposta si perde', premise: 'charge() non porta una chiave di idempotenza.',
@@ -446,6 +446,7 @@ export const respond = async route => {
     { kind: 'rotta', name: '/orders', method: 'POST', site: 'server/orders.ts:12', handler: 'save' }, { kind: 'comando', name: 'build', method: '', site: 'package.json', handler: '' }] } });
   if (path === '/api/app/unlinked') return route.fulfill({ json: { count: 1, gaps: [{ site: 'web/api.ts:8', symbol: 'web/api.ts::load', reason: 'nessun modulo offre questa rotta' }] } });
   // An answer to a group of hosts: the state that comes back no longer has it.
+  if (path === '/api/app/machine' && mode.machine) return route.fulfill({ json: mode.machine });  // none: as on a system without it
   if (path === '/api/app/egress') {
     hostRequests.push(route.request().postDataJSON());
     return route.fulfill({ json: { ...fresh, egress: mode.egress } });

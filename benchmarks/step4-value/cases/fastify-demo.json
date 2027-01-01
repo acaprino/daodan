@@ -1,0 +1,114 @@
+{
+ "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 36,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "eslint",
+    "fastify",
+    "github.actions",
+    "javascript",
+    "knex",
+    "mysql",
+    "node-test",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "fastify-demo"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "fastify-demo": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "fastify",
+     "scope"
+    ],
+    [
+     "knex",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "fastify-demo": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "fastify",
+     "scope"
+    ],
+    [
+     "knex",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "eslint",
+  "fastify",
+  "github.actions",
+  "javascript",
+  "knex",
+  "mysql",
+  "node-test",
+  "nodejs",
+  "typescript"
+ ]
+}

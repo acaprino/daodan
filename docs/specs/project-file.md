@@ -1006,7 +1006,8 @@ write revision, versions and head in one transaction and check the state before 
 
 | [`tests/test_protected_copy.py`](../../tests/test_protected_copy.py) | On the App's routes, a copy protected with a password: it waits for the password and leaves on the screen what was there, an edit and a copy of it leave nothing in the clear on the disk, a new server asks the password again, a damaged file is refused |
 
-Each file's header gives the Modal command that runs it.
+`python -B -m pytest <files> -q` runs them. The acceptance suite also needs the Stack Analyzer release: without
+`DAODAN_STACK_ANALYSER` ([configuration](../reference/configuration.md)) six of its eight tests are skipped.
 
 ---
 

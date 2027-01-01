@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/com/example/till">
+    <file>label.txt</file>
+    <file>till.js</file>
+  </gresource>
+</gresources>

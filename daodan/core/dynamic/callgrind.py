@@ -18,49 +18,92 @@ stack outgrows those pages, and `recorder_failed` and `gaps` say why (`_cause`).
 Sandboxes (measured; the pipeline's driver gives the native observers those, `modal_pipeline.vm`) and Daodan's
 Kiri (runc, Linux's semantics) report SEGV_MAPERR.
 
+Where the observer can put a program before each command that starts tests (`recorded`: Cargo's runner, CTest),
+`callgrind_run.py` runs that command under Callgrind and then, once and at normal speed, each test that ran out of
+time there, in the same container after the program it is of. `receipts` reads what it says, `retold` puts it beside
+the recorded run, whose totals and calls stay as they were, `explained` is the gap that names those tests, and `checked`
+what the gap of a failure says of them.
+
 Each traced process writes `callgrind.out.<pid>` (`OPTIONS`); after the tests `callgrind_sites.py`, in the
 container, turns them into call sites with their columns, which Callgrind does not write, by the objects' DWARF
-line tables (pyelftools, `PYELFTOOLS`, public domain). `read`, on the host, places each site on the project's
+line tables, as many at once as the container has CPUs. elfutils reads these (`ELFUTILS`, GPL-3.0-or-later, from the
+Ubuntu archive as Valgrind is): binutils' `addr2line` gives no column, and pyelftools, the reader until 26 December 2026,
+took 19 s for the test program of Axum (benchmarks/recording-time). `read`, on the host, places each site on the project's
 source as tree-sitter reads it, as the snapshot does: a site is the call expression a compiler's column names
 (its start, its callee's name or its arguments: compilers differ), at its callee's last name; a callee of the
 project is the function or closure whose header holds the line it was entered at (with none there, its name on
 that line and no column), and any other is external, with the package its file is in. Valgrind runs with no
 gdbserver (`--vgdb=no`: no FIFO, no polling). Not seen, and counted by cause: a call the compiler inlined (no call
 instruction), a call written inside a macro's arguments or made by an operator or a destructor (no call
-expression there: Rust's `assert_eq!(f(x), y)` is one), code without line tables.
+expression there: Rust's `assert_eq!(f(x), y)` is one), code without line tables. Not seen and not counted: the calls of
+a traced program that becomes another one (`exec`), whose trace takes the place of its own, and those of a child made by
+`fork` alone and killed, for which Callgrind has made no file yet.
 """
 from __future__ import annotations
 
 import collections
 import json
+import math
 import posixpath
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
 from daodan.core import confinement
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 
 VALGRIND_VERSION = "3.22.0"
 VALGRIND = (("https://archive.ubuntu.com/ubuntu/pool/main/v/valgrind/valgrind_3.22.0-0ubuntu3_amd64.deb",
              "https://launchpad.net/ubuntu/+archive/primary/+files/valgrind_3.22.0-0ubuntu3_amd64.deb"),
             "744e081e5cf3d5c598b499dbb7d2250ea3f2869dde4a4d7b231fe6114f347d7d", "valgrind.deb")  # Ubuntu noble's,
 # its sources in order: the archive's pool, then Launchpad's librarian
-PYELFTOOLS = ("https://files.pythonhosted.org/packages/46/2a/f9697576603dae937727827505a6126a066affb227034e77e6f9"
-              "068910da/pyelftools-0.33-py3-none-any.whl",
-              "f215ad5f47d3f1373a21496a6c9e0707c622840d0622f23ff7ce08678b020036", "pyelftools.whl")
-READER = Path(__file__).with_name("callgrind_sites.py")
+# Ubuntu 26.04's: the image's own release has 0.190, and before 0.191 `eu-addr2line` finds nothing in an object with no
+# `.debug_aranges` (its NEWS), which clang does not write. They need glibc 2.38, and the image has 2.39.
+ELFUTILS_VERSION = "0.194"
+ELFUTILS = tuple(((f"https://archive.ubuntu.com/ubuntu/pool/main/e/elfutils/{name}_0.194-4_amd64.deb",
+                   f"https://launchpad.net/ubuntu/+archive/primary/+files/{name}_0.194-4_amd64.deb"), digest, f"{name}.deb")
+                 for name, digest in (
+                     ("elfutils", "6c0ee6543c4bcb2cd2225baabf433ab25a7f5bbb3d3b0f3c2a9497331ece8fa6"),
+                     ("libdw1t64", "5b3812ee2a663fef35e71fc1b9d6e29379bf9c38ac67ec954390e117513234b7"),
+                     ("libelf1t64", "c2feae172b14d2a8317348023c5e0b6572314c097a9f7b8225c62b0988cc8d92")))
+# The symbols of the image's own dynamic linker, one file of the C library's debug package. Callgrind tells its resolver by
+# its name, which the image's file does not have, and without it gives the resolver the first call of each function of a
+# shared library (`callgrind_sites.py`). The version is the one of the image's libc6: another `IMAGE` needs its own. The
+# archive's pool keeps the last version alone: Launchpad's librarian and Ubuntu's snapshots have it. A package of the
+# project's CI can bring a later libc6. Where it is `valgrind`, APT brings that one's symbols too, and Valgrind finds them.
+LOADER_VERSION = "2.39-0ubuntu8.9"
+LOADER = ((f"https://launchpad.net/ubuntu/+archive/primary/+files/libc6-dbg_{LOADER_VERSION}_amd64.deb",
+           f"https://snapshot.ubuntu.com/ubuntu/20261112T000000Z/pool/main/g/glibc/libc6-dbg_{LOADER_VERSION}_amd64.deb"),
+          "c4b086cef3a6bbb6a90299969b3c0bf3867f40cb8e9bbbb0edfe5ae23f2c04f0", "libc6-dbg.deb")
+READER, RUN = (Path(__file__).with_name(name) for name in ("callgrind_sites.py", "callgrind_run.py"))
 IN, T, WORK = preparation.IN, preparation.T, "/work"
 VALGRIND_BIN = f"{T}/valgrind/usr/bin/valgrind"
 TRACES = "/tmp/daodan-callgrind"  # the traced processes' outputs: large, read in the container and left there
-OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes",
+# Whole addresses and no source line: the reader then goes from call to call and skips the cost of each instruction, nine
+# tenths of a trace. ripgrep's traces are a fifth larger so (1070 MB, 893 with a line and an address relative to the one
+# before) and are read in a quarter of the time (benchmarks/recording-time).
+OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes", "--dump-line=no", "--compress-pos=no",
+           f"--extra-debuginfo-path={T}/loader",
            "--trace-children=yes", f"--trace-children-skip=/usr/*,/bin/*,/sbin/*,{T}/*",  # the system's, Daodan's
            f"--callgrind-out-file={TRACES}/callgrind.out.%p", f"--log-file={TRACES}/valgrind.%p.log"]
 SETUP = (f"{{ mkdir -p {T}/valgrind && dpkg-deb -x {IN}/valgrind.deb {T}/valgrind ; }} >&2"
-         f" || echo 'DAODAN-MISSING valgrind@{VALGRIND_VERSION}' >&2")
+         f" || echo 'DAODAN-MISSING valgrind@{VALGRIND_VERSION}' >&2\n"
+         f"{{ {' && '.join([f'mkdir -p {T}/elfutils', *(f'dpkg-deb -x {IN}/{name} {T}/elfutils' for *_, name in ELFUTILS)])}"
+         f" ; }} >&2 || echo 'DAODAN-MISSING elfutils@{ELFUTILS_VERSION}' >&2\n"
+         # where Valgrind looks for the debug file an object names (m_debuginfo/readelf.c): the object's own folder, below
+         # `--extra-debuginfo-path`. The package names each by the object's build id, its first two digits a folder.
+         "{ so=$(readlink -f /lib64/ld-linux-x86-64.so.2) && id=$(readelf -n \"$so\" | sed -n 's/.*Build ID: ..//p')"
+         f" && dpkg-deb -x {IN}/{LOADER[2]} {T}/libc6-dbg && mkdir -p \"{T}/loader$(dirname \"$so\")\""
+         f" && cp {T}/libc6-dbg/usr/lib/debug/.build-id/??/\"$id\".debug \"{T}/loader$(dirname \"$so\")/\" ; }} >&2"
+         f" || echo 'libc6-dbg {LOADER_VERSION} has no symbols for the dynamic linker of this image' >&2")
 SYMBOLIZE = 900  # the seconds the reading of the traces may take
 LANGUAGE = {".rs": "rust", ".c": "c", **{suffix: "cpp" for suffix in (
     ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".h++", ".inl", ".ipp", ".tpp", ".cppm", ".ixx")}}
+PROJECT_FILES = {technology: tuple(f"*{suffix}" for suffix, language in LANGUAGE.items() if language == name)
+                 for technology, name in (("rust", "rust"), ("c", "c"), ("cplusplus", "cpp"))}
+AGAIN = {"passed", "failed", "timeout", "not_run"}  # how a second run of a test ends (`callgrind_run.py`)
+NAMES = 10  # the tests a gap names: its run has them all
 CALLABLES = {"function_item": "", "function_definition": "", "closure_expression": "(closure)",
              "lambda_expression": "(lambda)"}
 NAMED = {"scoped_identifier": "name", "field_expression": "field", "qualified_identifier": "name",
@@ -90,9 +133,16 @@ def fetched(sources, digest: str, name: str) -> Path:
 
 
 def inputs() -> dict:
-    """What the copy carries: the reader of the traces, Valgrind and pyelftools, downloaded once and checked."""
-    return {f"{IN}/{READER.name}": READER, f"{IN}/{VALGRIND[2]}": fetched(*VALGRIND),
-            f"{IN}/{PYELFTOOLS[2]}": preparation.fetched(*PYELFTOOLS)}
+    """What the copy carries: the reader of the traces and the runner of the tests, Valgrind, elfutils and the dynamic
+    linker's symbols, downloaded once and checked. Without the last the tests run all the same: `gaps` says what is lost."""
+    from daodan.core import container
+    found = {f"{IN}/{READER.name}": READER, f"{IN}/{RUN.name}": RUN,
+             **{f"{IN}/{package[2]}": fetched(*package) for package in (VALGRIND, *ELFUTILS)}}
+    try:
+        found[f"{IN}/{LOADER[2]}"] = fetched(*LOADER)
+    except container.Gap:
+        pass
+    return found
 
 
 def recorder(out: str) -> list[str]:
@@ -106,22 +156,57 @@ def recorder(out: str) -> list[str]:
             f"printf 'DAODAN-CODE recorder.code %s\\n' \"$(cat {out}/recorder.code)\""]
 
 
+def ends(limit: int) -> str:
+    """The shell's line as a run starts, for the words of `recorded`: when `timeout` stops it, `limit` seconds from now."""
+    return f"ends=$(( $(date +%s) + {limit} ))"
+
+
+def recorded(runner: str, out: str, number: int) -> list[str]:
+    """The words before a command of run `number` that starts tests: it runs under Callgrind, then `callgrind_run.py`
+    runs again without it each test that `runner` says ran out of time, in the time the run has left, and leaves its
+    receipts in `out`. They go between double quotes: `$ends` is the shell's (`ends`), and none holds a character it reads
+    there or a space."""
+    words = [VALGRIND_BIN, *OPTIONS]
+    # the image's own Python: the project's can come before it on PATH
+    return ["/usr/bin/python3", "-I", f"{IN}/{RUN.name}", "$ends", runner, f"{out}/again-{number}.jsonl", str(len(words)),
+            *words]
+
+
 def symbolize(out: str) -> list[str]:
     """The execution's lines after the tests: the traces read into `calls.json`, and what Valgrind said."""
-    return [f"timeout {SYMBOLIZE} python3 -I {IN}/{READER.name} {IN}/pyelftools.whl {TRACES} {WORK}"
+    return [f"s=$(date +%s); timeout {SYMBOLIZE} /usr/bin/python3 -I {IN}/{READER.name} {T}/elfutils {TRACES} {WORK}"
             f" {out}/calls.json > {out}/sites.log 2>&1",
-            f"echo $? > {out}/sites.code",
+            f'echo "$? $(( $(date +%s) - s ))" > {out}/sites.code',
             f"printf 'DAODAN-CODE sites.code %s\\n' \"$(cat {out}/sites.code)\"",
             f"for f in {TRACES}/valgrind.*.log; do [ -s \"$f\" ] && head -n 5 \"$f\"; done"
             f" > {out}/valgrind.log 2>/dev/null"]
 
 
-def gaps(back: Path, codes: dict[str, str] | None = None) -> list[dict]:
-    """What the recorder's own files say went wrong: the reading of the traces, Valgrind's messages."""
+def gaps(back: Path, codes: dict[str, str] | None = None, facts: dict | None = None) -> list[dict]:
+    """What the recorder's own files say went wrong: the reading of the traces, the programs it could not read, those
+    gone and the traces cut short (`read`'s `facts`), Valgrind's messages."""
     out = []
-    if dynamic.read_code(back / "sites.code", codes).strip() != "0":
-        said = " | ".join(_text(back / "sites.log").strip().splitlines()[-6:])[-600:]
+    lines, facts = _text(back / "sites.log").strip().splitlines(), facts or {}
+    said = " | ".join(line[-400:] for line in lines[-3:])
+    if dynamic.read_code(back / "sites.code", codes).split()[:1] != ["0"]:
         out.append({"kind": "recorder_failed", "detail": f"the traces were not read, so no call is observed: {said}"})
+    elif said:
+        out.append({"kind": "recorder_messages",
+                    "detail": f"the line tables of {len(lines)} programs or libraries were not read, so their calls are not "
+                              f"observed: {said}"})
+    if gone := facts.get("gone"):
+        out.append({"kind": "recorder_messages",
+                    "detail": f"{gone} programs were no longer there when the traces were read, so their calls are not observed: "
+                              "rustdoc, for one, deletes the program of each documentation example as it ends"})
+    if cut := facts.get("cut"):
+        out.append({"kind": "recorder_messages",
+                    "detail": f"{cut} of {facts['processes']} programs were killed, or became another program, before Callgrind "
+                              "had written their whole trace: their other calls are not observed"})
+    if nameless := facts.get("nameless"):
+        out.append({"kind": "recorder_messages",
+                    "detail": f"{nameless} calls of the project enter code with no name, so the function they reach is not known: "
+                              "the table that links a shared library, where the symbols of the container's dynamic linker "
+                              "(libc6-dbg) were not found or the trace was cut short, or code made as the program runs"})
     text = _text(back / "valgrind.log")
     said = [line.strip() for line in text.splitlines() if line.strip()]
     if said:
@@ -159,18 +244,22 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def timed(number: int, line: str) -> list[str]:
-    """Run `number`'s execution lines: `line`, its output in `tests-<number>.log`, then its exit code and its
-    seconds in `tests-<number>.code`."""
-    return [f"  s=$(date +%s); {line} > $OUT/tests-{number}.log 2>&1",
-            f'  echo "$? $(( $(date +%s) - s ))" > $OUT/tests-{number}.code',
-            f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\""]
+def timed(number: int, line: str, tool: str, argv: Sequence[str] = (), folder: str = "") -> list[str]:
+    """Run `number`'s execution lines: `line`, its output in `tests-<number>.log` and, as it runs, how far `tool` says
+    there that it is, of the total `argv` has in `folder` (`tool_progress`), then its exit code, its seconds and when it
+    started in `tests-<number>.code`."""
+    log = f"$OUT/tests-{number}.log"
+    return [f"  {tool_progress.watch(number, tool, log, argv, folder)}",
+            f"  s=$(date +%s); {line} > {log} 2>&1",
+            f'  echo "$? $(( $(date +%s) - s )) $s" > $OUT/tests-{number}.code',
+            f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\"",
+            f"  {tool_progress.UNWATCH}"]
 
 
 def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:
     """Fill `entry`'s `exit_code` and `seconds` from its code file's text `given`; where the run was stopped, its
     `state` (`timeout` at the limit, `killed` before it: the memory limit, most often) and the gap that says so."""
-    code, _, seconds = given.strip().partition(" ")
+    code, seconds, *_started = [*given.split(), "", ""]
     entry["exit_code"] = int(code) if code.isdigit() else None
     entry["seconds"] = int(seconds) if seconds.isdigit() else None
     command = f"{' '.join(entry['argv'])} in {entry['root']}"
@@ -187,6 +276,84 @@ def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:
                 "detail": f"{command} was killed after {entry['seconds']} s, as a process is when the container's "
                           f"memory limit ({memory / 2**30:g} GB) is reached: a killed process writes no trace"}
     return None
+
+
+def receipts(path: Path) -> list[dict]:
+    """The receipts `callgrind_run.py` left in `path`, one for each program it ran. The file is untrusted
+    (`dynamic.recorded`): a line of another shape is left out, and a failure it would explain stays unexplained."""
+    try:
+        lines = dynamic.recorded(path).splitlines()
+    except (OSError, ValueError):
+        return []
+    out = []
+    for line in lines:
+        try:
+            row = dynamic.decoded(line)
+        except ValueError:
+            continue
+        if (_shaped(row, program=str, at=(int, float), seconds=(int, float), exit_code=int)
+                and ("printed" not in row or _shaped(row, printed=int))
+                and ("again" not in row or _shaped(row, failed=int, left=int, ending=(int, float), again=list) and all(
+                    _shaped(test, test=str, state=str, seconds=(int, float)) and test["state"] in AGAIN
+                    for test in row["again"]))):
+            out.append(row)
+    return out
+
+
+def _shaped(row, **kinds) -> bool:
+    return isinstance(row, dict) and all(
+        isinstance(row.get(key), kind) and not isinstance(row[key], bool)
+        and (not isinstance(row[key], float) or math.isfinite(row[key]))  # JSON's reader takes 1e999 and NaN
+        for key, kind in kinds.items())
+
+
+def retold(entry: dict, given: str, rows: list[dict]) -> list[str]:
+    """Fill in what `rows`, the receipts of `entry`'s run, say beside its recorded outcome: `build_seconds`, from the
+    run's start (in its code file's text `given`) to its first program's, and `normal_speed`, the programs with a test
+    that ran again, each with its recorded exit code (`entry`'s own is what the command ended with, 0 where the second
+    runs explain every failure) and the outcome of each second run. The tests that then passed."""
+    started = given.split()[2:3]
+    if rows and started and started[0].isdigit():
+        entry["build_seconds"] = max(0, int(min(row["at"] for row in rows)) - int(started[0]))  # whole, as `date +%s` says it
+    again = [{key: row[key] for key in ("program", "exit_code", "seconds", "failed", "left", "ending", "again")}
+             for row in rows if row.get("again")]
+    if again:
+        entry["normal_speed"] = again
+    return [test["test"] for row in again for test in row["again"] if test["state"] == "passed"]
+
+
+def unexplained(rows: list[dict]) -> bool:
+    """Whether a program of `rows` failed for more than the recorder's slowness. One whose receipt has no `printed` is judged
+    by the program that read its output: a doctest that should panic ends with a code of failure and passes."""
+    return any(row["exit_code"] and "printed" in row and not (
+        row.get("again") and not row["left"] and len(row["again"]) == row["failed"]
+        and all(test["state"] == "passed" for test in row["again"])) for row in rows)
+
+
+def explained(entry: dict, passed: list[str]) -> list[dict]:
+    """The gap that names the tests of `entry`'s run that ran out of time only under the recorder, none where none did."""
+    if not passed:
+        return []
+    more = f" and {len(passed) - NAMES} more" if len(passed) > NAMES else ""
+    return [{"kind": "recorder_timeouts", "path": entry["root"],
+             "detail": f"{' '.join(entry['argv'])} in {entry['root']}: {len(passed)} of its tests ran out of time under Callgrind, "
+                       "which slows a program tens of times, and passed alone at normal speed. Not observed: what they "
+                       "call after their deadline and, of a test that CTest stopped there, every call (a killed program "
+                       f"writes no trace): {', '.join(passed[:NAMES])}{more}"}]
+
+
+def checked(entry: dict) -> str:
+    """What the gap of `entry`'s failures says of time, a sentence: how the tests that ran out of it did at normal speed,
+    or that none was tried there."""
+    rows = entry.get("normal_speed") or []
+    how = collections.Counter(test["state"] for row in rows for test in row["again"])
+    if not how:
+        return "Callgrind slows a program, and no test ran again at normal speed: a timeout can be its own"
+    words = {"passed": "passed", "failed": "failed", "timeout": "did not end", "not_run": "did not run"}
+    left = sum(row["left"] for row in rows)
+    return (f"{sum(how.values())} ran out of time under Callgrind and had a second run alone at normal speed: "
+            + ", ".join(f"{how[state]} {word}" for state, word in words.items() if how[state])
+            + (f". {left} more tests did not start, because the run stops at its first failure" if left else ""))
 
 
 def short(name: str) -> str:
@@ -288,12 +455,14 @@ class _Source:
         return self.text(name) if name is not None else ""
 
 
-def read(folder: Path, project: Path, root: str = WORK) -> tuple[list[dict], dict]:
+def read(folder: Path, project: Path, root: str = WORK, codes: dict[str, str] | None = None) -> tuple[list[dict], dict]:
     """The sites of an observation, `calls.json` in `folder` as `callgrind_sites.py` wrote it, placed on the
     sources of `project`; and what it says of itself: the traced `processes`, the `calls` read, the calls with no
-    site by cause (`unplaced`, the container's causes among them). The file is untrusted (`dynamic.recorded`):
-    one that is no such table reads as none, a call of another shape is counted `MALFORMED`, and a file name that
-    leaves `project` (`confinement.safe_subpath`) is `OUTSIDE`."""
+    site by cause (`unplaced`, the container's causes among them), the sites that enter code with neither a name nor an
+    object, or the dynamic linker's with no name (`nameless`), the traces `cut` short, the programs `gone`, the seconds
+    their reading took (`read_seconds`). The file is untrusted (`dynamic.recorded`): one that is no such table reads as
+    none, a call of another shape is counted `MALFORMED`, and a file name that leaves `project`
+    (`confinement.safe_subpath`) is `OUTSIDE`."""
     try:
         data = dynamic.decoded(dynamic.recorded(Path(folder) / "calls.json"))
     except (OSError, ValueError):
@@ -348,6 +517,12 @@ def read(folder: Path, project: Path, root: str = WORK) -> tuple[list[dict], dic
     sites = [{"file": rel, "line": row, "column": col, "name": name, "role": "call",
               "callees": [end for _key, end in sorted(ends.items())]}
              for (rel, row, col, name), ends in sorted(found.items())]
+    nameless = sum(any(end["kind"] == "external" and end["name"].startswith("0x")
+                       and end["module"].startswith(("???", "ld-linux")) for end in ends.values()) for ends in found.values())
     processes = data.get("processes", 0)
+    taken = dynamic.read_code(Path(folder) / "sites.code", codes).split()[1:2]
     return sites, {"processes": processes if type(processes) is int else 0, "calls": len(data["calls"]),
-                   "unplaced": dict(sorted(unplaced.items()))}
+                   "unplaced": dict(sorted(unplaced.items())),
+                   **({"nameless": nameless} if nameless else {}),
+                   **{key: data[key] for key in ("cut", "gone") if type(data.get(key)) is int and data[key]},
+                   **({"read_seconds": int(taken[0])} if taken and taken[0].isdigit() else {})}

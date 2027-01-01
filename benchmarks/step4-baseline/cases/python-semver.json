@@ -1,0 +1,499 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "python-semver",
+  "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "ede3925f4a0d47e05c0a93a6b643f20f18cde37d9c2f23dcb88720163b558ada",
+   "premap": "48ed338b483af377b6a2b88c21bc35767771564811bf8f32ba56363d35fc7cb8",
+   "stack": "32ef0403052fd0d731961fd283f487bcc8283d28f9991237f4f4b29c4a72e717",
+   "technologies": "2dc79145b2300a64e5d9262a8ef65e9921b58f9244b1b51600bc1bf0c3c4c53e"
+  },
+  "gaps": {
+   "modules": {
+    "command_origin_missing": 1,
+    "manifest_unreadable": 1,
+    "model_partial": 5
+   },
+   "premap": {
+    "command_origin_missing": 1,
+    "manifest_unreadable": 1,
+    "model_partial": 5,
+    "no_analyzer": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 2.719,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.019,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.18,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 49.361,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 9.022,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 5.043,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 10.074,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/python-semver/python-semver.git",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 76.6,
+   "snapshot": 1.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [
+    "sphinx"
+   ],
+   "has_tool_start": true,
+   "id": "semver",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 35,
+   "surfaces": [],
+   "unit": "semver",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "semver",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.changelog",
+      "name": "towncrier"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-argparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-autodoc-typehints"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.formatting",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.gh-action",
+      "name": "tox-gh-actions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.publish",
+      "name": "build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.publish",
+      "name": "twine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "tox"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typing",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typing",
+      "name": "pyright"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.native",
+      "name": "fast-semver-rs-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sphinx-argparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sphinx-autodoc-typehints"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 24,
+    "technologies": {
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 2
+     },
+     "tox": {
+      "file/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 1,
+   "omission": 4,
+   "scope": 6
+  },
+  "technologies": [
+   "dependabot",
+   "github.actions",
+   "github.codeql",
+   "make",
+   "mypy",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "ruff",
+   "setuptools",
+   "sphinx",
+   "tox",
+   "uv"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8d296eb713dbdee4861ef4ba132afa8025fa4bae5678d39bc9261d1c3d81c51b",
+    "declared_in": "pyproject.toml#project.scripts.pysemver",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "pysemver",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

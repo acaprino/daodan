@@ -16,10 +16,9 @@ The projects (each one a Git repository written here):
   d_zbar_desktop a Tk desktop app importing pyzbar, with a native dependency absent from the linkage scan
   d_enchant_desktop a Tk desktop app using the spelling library through pyenchant
 
-The project's code runs only in Daodan's Kiri on a Modal VM, the pre-map and the Python observer as the product runs
-them:
+The project's code runs only in Daodan's Kiri, the pre-map and the Python observer as the product runs them:
 
-    modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_findings_requirements.py -q -rA"
+    gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_findings_requirements.py'
 
 Each analysis there runs within `egress.analysis(..., allow_all_hosts=True)`, which answers «once» to each public host
 for that analysis alone; the decisions are printed (`network_decisions`), and no host joins a preapproved list."""
@@ -37,7 +36,7 @@ from daodan.core.delegated_tasks import commands
 from daodan.core.dynamic import app, python
 
 NEEDS_KIRI = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
-                                reason="requires Kiri in a Modal VM")
+                                reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 pytestmark = NEEDS_KIRI
 
 PYTEST_INI = "[pytest]\npythonpath = .\n"

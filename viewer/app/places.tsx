@@ -1,5 +1,5 @@
-// The places of the App, in its sidebar: the project and its analysis, what is read of it, and the two that work with the engine.
-// The code screen is three of them, by what it lists.
+// The places of the App, in its sidebar: the project and its analysis, what is read of it, the two that work with the engine, and
+// the Linux machine of this PC. The code screen is three of them, by what it lists.
 import { Count, Icon, Text } from '@acaprino/sigrid/primitives';
 import { NavItem, Sidebar, SidebarGroup } from '@acaprino/sigrid/layout';
 import type { AppView, SidebarState } from '@acaprino/sigrid/shell';
@@ -9,7 +9,7 @@ import type { CodeMode, Kept, Place } from './storage.ts';
 
 export type ViewId = Exclude<Place, 'code'> | CodeMode;
 type View = AppView<ViewId> & { group?: string };
-const READ = 'Leggi il progetto', ENGINE = 'Con il motore';
+const READ = 'Leggi il progetto', ENGINE = 'Con il motore', HERE = 'Su questo PC';
 export const VIEWS: readonly View[] = [
   { id: 'overview', label: 'Panoramica', icon: 'home', command: 'Vai alla Panoramica' },
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi' },
@@ -19,8 +19,9 @@ export const VIEWS: readonly View[] = [
   { id: 'problems', label: 'Problemi', icon: 'alert', command: 'Vai ai Problemi', group: READ },
   { id: 'exploration', label: 'Esplorazione', icon: 'comment', command: 'Vai all’Esplorazione', group: ENGINE },
   { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', group: ENGINE },
+  { id: 'machines', label: 'Macchine', icon: 'cpu', command: 'Vai alle Macchine Linux', group: HERE },
 ];
-const GROUPS = [undefined, READ, ENGINE];
+const GROUPS = [undefined, READ, ENGINE, HERE];
 
 export const viewOf = (kept: Kept): ViewId => (kept.screen === 'code' ? kept.codeMode : kept.screen);
 

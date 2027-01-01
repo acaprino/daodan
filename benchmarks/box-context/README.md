@@ -1,14 +1,14 @@
-# Context for delegated tasks: what to send to the model
+# What to send to the model
 
-This folder measures how Daodan builds the context of a delegated task (`daodan/core/delegated_tasks/`: a question
-given to a model, with a fixed answer schema and a check against the project) without saturating the model. The tasks
-measured are `commands` (how a module starts and how its tests run) and `runnable` (which modules start), and the
-variant of command discovery that asks one call per module (`module_commands.py`). The folder name keeps the former
-name of the tasks, "black boxes". Each question has its own page; this page holds what they share.
+These experiments compared ways to select files, split a graph and describe modules on
+13 projects. Each result describes the version measured. For the later comparison on
+40 projects see [module classification and interfaces](../step4-value/README.md#in-the-container).
+The [planner decision](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
+describes the current use of `module_commands`.
 
 ## Questions
 
-| Question | Page | Component | Decision rule | Current result |
+| Question | Page | Component | Decision rule | Result at the time |
 | --- | --- | --- | --- | --- |
 | Does an index of files the model chooses from let it reach more commands than one prompt? | [context-reach.md](context-reach.md) | `delegated_tasks/commands.py` (`_evidence`) | The context by unit covers at least as many label commands as the single prompt | Passes: the index holds the text of 699 of 703 label commands, the single prompt 197 |
 | Does the model find more commands when it chooses what to read, and at which size? | [model-answers.md](model-answers.md) | `delegated_tasks/commands.py` (`asked`, `PIECE`, `READ`) | More commands found by line than the single prompt on two thirds of the cases; the task keeps at least 324 found within 125% of the characters | Passes: 341 against 41 of 703; the task at `READ` 24,000 finds 381 |
@@ -37,7 +37,7 @@ Each case is fetched at the commit of `examples/<case>/source.json` into `<work>
 through `find_entry_points`, then the module graph's edges; the records stay in `<work>/<case>/out`. `<work>` is a
 folder outside the repository. By default `fast_scan` keeps the container commands off, so no command of a project
 runs: these are the *static snapshots*. The *native snapshots* are the same cases read with the pre-map's tools
-running in the container (`native.py`, on Modal).
+running in the container (`native.py`). The original worker has been retired.
 
 ## Ground truth
 
@@ -127,10 +127,9 @@ Where the definition was not enough, the choice is this. Sources are read at the
 
 ## Engine and models
 
-`ask.py` and `selection.py` call a real model through Mukade: by default the endpoint `janura-bench` of
-`.mukade/endpoints.json` (key in `JANURA_LLM_API_KEY`), or a local harness with `--engine claude_code --model sonnet`.
-Every call is masked by Secretlint first (`daodan.core.secret_mask`); without masking nothing is sent. The results
-kept here record the model as `sonnet` or `haiku`; a run is asked only on explicit request.
+New benchmark calls require an explicit request and use Mukade's `janura-bench` profile
+with `JANURA_LLM_API_KEY`. Secretlint masks every call first (`daodan.core.secret_mask`).
+The aliases in the saved results identify the historical comparisons.
 
 `split_graph.py` needs `networkx`, which stays a dependency of the benchmark alone. `report.py` prints tables from
 the files in `results/`.
@@ -148,11 +147,12 @@ the files in `results/`.
 - The results record a model alias (`sonnet`, `haiku`), not a model version.
 - Results are scored with the labels of the date of each file; `needed/` changed between the first and the last.
 
-## Results kept and not used by a page
+## Historical evidence
 
-`results/` also holds the measures of variants the checkout does not have; no page reports them: `ask-box-step*-sonnet.json`
-(the `commands` task before its `READ` and instruction were set), `score-needed-B-*.json`, `score-needed-C-*.json`,
-`needed-B-sonnet-2/`, `reach.json` and `module-graph.json` (the per-module task before it named command nodes),
-`score-phaseA-G-*.json`, `score-phaseA-C-*.json` and their `needed-phaseA-*` folders (per-module runs before the last
-corrections), `selection-v7-*`, `selection-v9-*`, `selection-v11-*` and their gates (instructions of `runnable` that
-were not kept).
+- The [taxonomy decision](../../docs/adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
+  compares the rejected instructions too. Their `selection-v*` results and gates stay together.
+- The [command comparison](starts-and-tests.md) keeps the B scores for `score.py --against`,
+  the five [diagnostic cases](results/needed-B-sonnet-2/) and the native records for
+  all units (G) and selected units after corrections (C2).
+- The [original results](https://github.com/acaprino/daodan/tree/c3f116eca/benchmarks/box-context/results)
+  preserve intermediate prompt budgets, the graph before command nodes and the earlier C trials.

@@ -924,6 +924,40 @@ def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which
     assert (work / "scip-python-0.unbound.jsonl").read_text(encoding="utf-8") == unbound  # beside its index
 
 
+@pytest.mark.parametrize("ran, unavailable", [("3.12.3", None), ("3.12.3", "requested Python absent"), ("3.11.9", None)])
+def test_python_index_binds_markers_to_the_read_uv_lock_only(sandbox, ran, unavailable):
+    project = _written(sandbox["root"] / "project" / "py", {
+        "shop/pyproject.toml": '[project]\nname = "shop"\n', "shop/uv.lock": "version = 1\n",
+        "shop/app.py": "", "other/uv.lock": "version = 1\n"})
+    target = {"sys_platform": "linux", "python_full_version": "3.12.3", "platform_machine": "aarch64"}
+    box = Box(FIXTURES / "python/index.scip", execute_log=f"DAODAN_PYTHON {ran}\n",
+              env_meta={"python_unavailable": unavailable, "marker_environment": {**target, "extra": "never"}})
+    base._container_python(sandbox, box)
+    units = [{"root": "shop", "manifests": ["shop/pyproject.toml", "shop/uv.lock"]}]
+    result = python.index(project, sandbox["root"] / "work", units=units)
+    expected = {"shop/uv.lock": target} if not unavailable and ran == "3.12.3" else {}
+    assert result["indexer"].get("uv_targets", {}) == expected
+
+
+def test_uv_probe_reads_only_the_isolated_venv_with_the_staged_packaging(monkeypatch, tmp_path):
+    from daodan.core.indexers import python_prep
+    py = tmp_path / "bin/python"
+    py.parent.mkdir()
+    py.touch()
+    target = {"sys_platform": "win32", "python_full_version": "3.12.3"}
+
+    def run(argv, **kwargs):
+        assert argv[:4] == [str(py), "-I", "-S", "-c"]
+        assert "prepare_environment" in argv[4] and argv[5] == str(python.PREP.parent)
+        return subprocess.CompletedProcess(argv, 0, json.dumps(target), "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert python_prep._venv_python(tmp_path, True) == ("3.12.3", target)
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess([], 1, "", ""))
+    (tmp_path / "pyvenv.cfg").write_text("version = 3.11.9\n")
+    assert python_prep._venv_python(tmp_path, True) == ("3.11.9", {})
+
+
 def test_python_prep_validates_requirements_reads_manifests_and_neutralizes_pth(tmp_path):
     from daodan.core.indexers import python_prep
     work = _written(tmp_path / "work", {
@@ -971,9 +1005,9 @@ def test_python_prep_uses_only_the_staged_inputs_and_uv_honours_the_marker_offli
 
 
 def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
-    """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): full prepare + scip-python + pyright."""
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): full prepare + scip-python + pyright."""
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
-        pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
     project = tmp_path / "py"
     shutil.copytree(FIXTURES / "python", project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
     work = tmp_path / "work"

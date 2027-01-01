@@ -22,25 +22,14 @@ follows are in the ADRs: [explore programmatically first](../../docs/adr/2026-12
 - **Project:** `sveltekit-realworld` (`https://github.com/sveltejs/realworld`), at two commits: the one pinned in
   `examples/sveltekit-realworld/source.json` (`df79670804`) and `ce36ca4f4c`, the last commit whose `pnpm-lock.yaml`
   parses.
-- **Run:** [`modal_engine.py`](modal_engine.py) clones the project in a Modal Sandbox VM with a real Docker engine
-  and [`engine_explore_driver.py`](engine_explore_driver.py) runs `snapshot.read_project`, then steps 3 to 8 with
+- **Run:** the [historical launcher](README.md#status) cloned the project in a VM with Docker.
+  [`engine_explore_driver.py`](engine_explore_driver.py) ran `snapshot.read_project`, then steps 3 to 8 with
   `pipeline.run(..., run_commands="preselected")` and `container.find_engine()`, then `visual.build_envelope`,
   `visual.validate_envelope` and `app_view.graph`.
 - **Network:** the hosts of toolchains and installations (`github.com`, `codeload.github.com`,
-  `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) are answered `once` through the app
-  protocol (`DAODAN_ANSWERS=app`); the hosts the app itself asks for are answered `no`, so they appear as gaps.
-- **Rerun:**
-
-  ```sh
-  modal run benchmarks/project-model/modal_engine.py --case sveltekit-realworld \
-      --out benchmarks/project-model/results/explore/sveltekit-realworld.json
-
-  modal run benchmarks/project-model/modal_engine.py --case sveltekit-realworld \
-      --commit ce36ca4f4c2484781514393de06d12502c4afd71 \
-      --out benchmarks/project-model/results/explore/sveltekit-realworld-ce36ca4f.json
-  ```
-
-- **Parameters:** `--case`, `--commit`.
+  `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) received `once` through the app
+  protocol (`DAODAN_ANSWERS=app`). Requests from the app itself received `no` and appear as gaps.
+- **Comparison commit:** `ce36ca4f4c2484781514393de06d12502c4afd71`.
 
 ## Decision rule
 

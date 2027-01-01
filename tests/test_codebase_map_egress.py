@@ -1,7 +1,7 @@
 """The criterion of egress: canonical hosts, the user's four answers and where they are kept: the project's lists in
 its project file, the analysis's answers in the shared folder.
 
-    modal run tests/modal_pytest.py --args "tests/test_codebase_map_egress.py -q"
+    python -B -m pytest -q tests/test_codebase_map_egress.py
 """
 from __future__ import annotations
 
@@ -21,6 +21,38 @@ from daodan.core import repository  # noqa: E402
 
 PROJECT = "/work/app"  # no checkout of the app: the answers of an analysis only
 EMPTY = {"always": [], "block": []}
+
+
+def test_contact_summary_withholds_private_data_and_never_guesses_the_phase():
+    from daodan.core import egress_proxy as proxy
+
+    event = json.dumps({"host": "Example.ORG", "port": "443", "path": "canary"})
+    log = "\n".join([proxy.MARK_ASKED + event, proxy.MARK_REFUSED + event, proxy.MARK_UNREACHED + event,
+                     proxy.MARK_ALLOWED + event, proxy.MARK_ALLOWED + event])
+    assert egress.contacts(log, "build") == ([{"host": "example.org", "port": 443, "phase": "build"}] * 2, [])
+    log += "\n" + proxy.MARK_ALLOWED + json.dumps({"host": "example.org/path", "port": "443"})
+    log += "\n" + proxy.MARK_CONTACT_LIMIT
+    rows, gaps = egress.contacts(log, None)
+    assert rows == [{"host": "example.org", "port": 443, "phase": None}] * 2
+    assert {g["kind"] for g in gaps} == {"contact_private", "contact_limit", "contact_phase_unknown"}
+    assert "canary" not in json.dumps([rows, gaps])
+
+
+def test_proxy_contacts_go_through_the_runs_private_output_filter(tmp_path):
+    from daodan.core import egress_proxy as proxy
+
+    gaps, result = [], {}
+    active = container.RunOutput(tmp_path, {}, lambda text: text.replace("private.example", "[redacted]"), gaps)
+    token = container.RUN_OUTPUT.set(active)
+    try:
+        log = "\n".join(proxy.MARK_ALLOWED + json.dumps({"host": host, "port": "443"})
+                        for host in ("private.example", "public.example"))
+        container._record_contacts(result, log, "build")
+    finally:
+        container.RUN_OUTPUT.reset(token)
+    assert result == {"contacts": [{"host": "public.example", "port": 443, "phase": "build"}]}
+    assert gaps and gaps[0]["kind"] == "output_withheld"
+    assert "private.example" not in json.dumps(gaps)
 
 
 @pytest.fixture(autouse=True)
@@ -833,3 +865,56 @@ def test_half_pool_overflow_after_approval_emits_no_host_denied(shared):
     log = f'{egress.ASKED}{json.dumps(row)}\n{egress.GONE}{json.dumps(row)}\n'
     assert egress.collect(PROJECT, egress.refused(log)) == ([], [])
 
+
+
+def test_phase_windows_keep_repetitions_mask_contacts_and_abstain_on_ties(tmp_path):
+    from daodan.core import egress_proxy as proxy
+
+    phases = ("install", "build", "test", "start", "explore")
+    windows = container.ContactPhases("run")
+    windows.read("\n".join(f"DAODAN-CONTACT-run {phase} {i * 10} {i * 10 + 10}" for i, phase in enumerate(phases)))
+    log = "\n".join(proxy.MARK_ALLOWED + json.dumps({"host": host, "port": "443", "ms": ms})
+                    for host, ms in [("public.example", t) for t in (1, 11, 12, 21, 31, 41, 50, None)]
+                    + [("private.example", 31)])
+    result, gaps = {}, []
+    active = container.RunOutput(tmp_path, {}, lambda text: text.replace("private.example", "[redacted]"), gaps)
+    token = container.RUN_OUTPUT.set(active)
+    try:
+        container._record_contacts(result, log, windows)
+    finally:
+        container.RUN_OUTPUT.reset(token)
+    assert result["contacts"] == [{"host": "public.example", "port": 443, "phase": name}
+                                  for name in ("install", "build", "build", "test", "start", "explore", None, None)]
+    assert [gap["kind"] for gap in result["contact_gaps"]] == ["contact_phase_unknown"]
+    assert gaps and gaps[0]["kind"] == "output_withheld"
+    assert "private.example" not in json.dumps([result, gaps])
+
+
+def test_phase_windows_reject_overlap_invalid_or_open_markers():
+    windows = container.ContactPhases("run")
+    windows.read("DAODAN-CONTACT-run start 100 200\nDAODAN-CONTACT-run test 150 220\n"
+                 "DAODAN-CONTACT-run build 300\nDAODAN-CONTACT-run canary 400 450\nDAODAN-CONTACT-run test 500 490")
+    windows.read("DAODAN-CONTACT-other install 230 290")
+    assert all(windows(t) is None for t in (100, 150, 160, 200, 220, 250, 310, 420, 495, None))
+    assert windows(110) == "start" and windows(210) == "test"
+
+
+def test_phase_windows_only_keep_the_current_runs_contacts():
+    from daodan.core import dynamic, egress_proxy as proxy
+
+    @dynamic.with_contacts
+    def inner():
+        container._record_contacts({}, proxy.MARK_ALLOWED + '{"host":"public.example","port":"443"}', "build")
+        return {}
+
+    @dynamic.with_contacts
+    def outer():
+        inner()
+        inner()
+        return {}
+
+    result = outer()
+    assert result["contacts"] == [{"host": "public.example", "port": 443, "phase": "build"}] * 2
+    assert [gap["kind"] for gap in result["contact_gaps"]] == ["contact_origin_unknown"]
+    assert len(inner()["contacts"]) == 1
+    assert container.CONTACTS.get() is None

@@ -1,0 +1,2111 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "jhipster-sample",
+  "commit": "6b000b5d23a36c45e01472471b84a44fa2464044",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "eb4369788da849a607103b324e41c033c044d09a3c73c0dff3dcbeaf556ab1e8",
+   "premap": "04c1dc7332c51008b922dc58d3c8096dbef3eb05a0737a2577ac8e6eb58ab5a8",
+   "stack": "0e96d487b10c5f124794455212ee7a2ea19fbf1f667bab348fe9a0b545ab59de",
+   "technologies": "0953f591864fb0683e58284f11656f2ae901170e1f2b6713158135b5bf909728"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 1,
+    "model_partial": 2,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "model_failed": 1,
+    "model_partial": 2,
+    "no_analyzer": 3,
+    "not_executed": 1,
+    "profile_mechanism_not_supported": 1,
+    "toolchain_unavailable": 7
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 9.828,
+    "state": "ran"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 154.884,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.046,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.267,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 31.047,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 9.924,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 14.733,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 83.833,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 21.401,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/jhipster/jhipster-sample-app",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 326.5,
+   "snapshot": 9.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 76,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "angular",
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "jhipster-sample-application",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 497,
+   "surfaces": [],
+   "unit": "jhipster-sample-application@.@maven",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 76,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "angular",
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "jhipster-sample-application@.",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 497,
+   "surfaces": [],
+   "unit": "jhipster-sample-application@.@npm",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "jhipster-sample-application",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "archunit",
+      "name": "com.tngtech.archunit:archunit-junit5-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "archunit",
+      "name": "com.tngtech.archunit:archunit-junit5-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "gatling",
+      "name": "io.gatling.highcharts:gatling-charts-highcharts"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "gatling",
+      "name": "io.gatling:gatling-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "h2",
+      "name": "com.h2database:h2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.hibernate.orm:hibernate-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jhipster",
+      "name": "tech.jhipster:jhipster-framework"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-jackson-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.testcontainers:testcontainers-junit-jupiter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "liquibase",
+      "name": "org.liquibase:liquibase-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mapstruct",
+      "name": "org.mapstruct:mapstruct"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-security-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-devtools"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-docker-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-h2console"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-aspectj"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-liquibase"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-mail"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-thymeleaf"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-tomcat"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-validation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-mvc",
+      "name": "org.springdoc:springdoc-openapi-starter-webmvc-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-security",
+      "name": "org.springframework.security:spring-security-data"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers-postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.diffplug.spotless:spotless-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-spring-boot-extension-maven"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.puppycrawl.tools:checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.zaxxer:HikariCP"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.git-commit-id:git-commit-id-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.spring.nohttp:nohttp-checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.persistence:jakarta.persistence-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.validation:jakarta.validation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.cache:cache-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.nicoulaj.maven.plugins:checksum-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-antrun-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-clean-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-enforcer-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-javadoc-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-war-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:properties-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.eclipse.m2e:lifecycle-mapping"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.ehcache:ehcache"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.gaul:modernizer-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.glassfish.jaxb:jaxb-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.orm:hibernate-jcache"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.orm:hibernate-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.validator:hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jboss.logging:jboss-logging"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.liquibase.ext:liquibase-hibernate6"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.liquibase:liquibase-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mapstruct:mapstruct-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sonarsource.scanner.maven:sonar-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.security:spring-security-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testcontainers:testcontainers-jdbc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tools.jackson.datatype:jackson-datatype-hibernate7"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tools.jackson.module:jackson-module-jaxb-annotations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/localize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "@ng-bootstrap/ng-bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fortawesome/angular-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngx-translate/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ngx-infinite-scroll"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/build"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/compiler-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/service-worker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cypressci",
+      "name": "cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jhipster",
+      "name": "generator-jhipster"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lighthouse",
+      "name": "lighthouse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lint-staged",
+      "name": "lint-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-builders/custom-esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@cypress/schematic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/folder-hash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "angular-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cypress-audit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cypress-terminal-report"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "folder-hash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jiti"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-java"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-packagejson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "swagger-ui-dist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tinyglobby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vitest-sonar-reporter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "wait-on"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "angular": {
+      "file/declared": 1,
+      "package/declared": 11
+     },
+     "archunit": {
+      "package/declared": 2
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "bootstrap": {
+      "package/declared": 2
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "cypressci": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 1
+     },
+     "gatling": {
+      "package/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "h2": {
+      "package/declared": 1
+     },
+     "hibernate": {
+      "package/declared": 2
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 29
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jhipster": {
+      "package/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 2
+     },
+     "lighthouse": {
+      "package/declared": 1
+     },
+     "lint-staged": {
+      "package/declared": 1
+     },
+     "liquibase": {
+      "package/declared": 1
+     },
+     "mapstruct": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 4
+     },
+     "ng-bootstrap": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 6
+     },
+     "sonarqube": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 25
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 2
+     },
+     "spring-security": {
+      "package/declared": 2
+     },
+     "testcontainers": {
+      "package/declared": 3
+     },
+     "thymeleaf": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 93,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "jhipster-sample-application@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "archunit",
+      "name": "com.tngtech.archunit:archunit-junit5-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "archunit",
+      "name": "com.tngtech.archunit:archunit-junit5-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "gatling",
+      "name": "io.gatling.highcharts:gatling-charts-highcharts"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "gatling",
+      "name": "io.gatling:gatling-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "h2",
+      "name": "com.h2database:h2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.hibernate.orm:hibernate-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jhipster",
+      "name": "tech.jhipster:jhipster-framework"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-jackson-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.testcontainers:testcontainers-junit-jupiter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "liquibase",
+      "name": "org.liquibase:liquibase-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mapstruct",
+      "name": "org.mapstruct:mapstruct"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-security-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-devtools"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-docker-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-h2console"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-aspectj"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-liquibase"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-mail"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-thymeleaf"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-tomcat"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-validation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-mvc",
+      "name": "org.springdoc:springdoc-openapi-starter-webmvc-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-security",
+      "name": "org.springframework.security:spring-security-data"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers-postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.diffplug.spotless:spotless-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.eirslett:frontend-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-spring-boot-extension-maven"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.puppycrawl.tools:checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.zaxxer:HikariCP"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.git-commit-id:git-commit-id-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.spring.nohttp:nohttp-checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.persistence:jakarta.persistence-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.validation:jakarta.validation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.cache:cache-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.nicoulaj.maven.plugins:checksum-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-antrun-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-clean-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-enforcer-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-javadoc-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-war-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:properties-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.eclipse.m2e:lifecycle-mapping"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.ehcache:ehcache"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.gaul:modernizer-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.glassfish.jaxb:jaxb-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.orm:hibernate-jcache"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.orm:hibernate-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.validator:hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jboss.logging:jboss-logging"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.liquibase.ext:liquibase-hibernate6"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.liquibase:liquibase-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mapstruct:mapstruct-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sonarsource.scanner.maven:sonar-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.security:spring-security-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testcontainers:testcontainers-jdbc"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tools.jackson.datatype:jackson-datatype-hibernate7"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tools.jackson.module:jackson-module-jaxb-annotations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/localize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "@ng-bootstrap/ng-bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fortawesome/angular-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngx-translate/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ngx-infinite-scroll"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/build"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/compiler-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/service-worker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cypressci",
+      "name": "cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jhipster",
+      "name": "generator-jhipster"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lighthouse",
+      "name": "lighthouse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lint-staged",
+      "name": "lint-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-builders/custom-esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@cypress/schematic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/folder-hash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "angular-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cypress-audit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cypress-terminal-report"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "folder-hash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jiti"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-java"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-packagejson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "swagger-ui-dist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tinyglobby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vitest-sonar-reporter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "wait-on"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "angular": {
+      "file/declared": 1,
+      "package/declared": 11
+     },
+     "archunit": {
+      "package/declared": 2
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "bootstrap": {
+      "package/declared": 2
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "cypressci": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 1
+     },
+     "gatling": {
+      "package/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "h2": {
+      "package/declared": 1
+     },
+     "hibernate": {
+      "package/declared": 2
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 29
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jhipster": {
+      "package/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 2
+     },
+     "lighthouse": {
+      "package/declared": 1
+     },
+     "lint-staged": {
+      "package/declared": 1
+     },
+     "liquibase": {
+      "package/declared": 1
+     },
+     "mapstruct": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 4
+     },
+     "ng-bootstrap": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 6
+     },
+     "sonarqube": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 25
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 2
+     },
+     "spring-security": {
+      "package/declared": 2
+     },
+     "testcontainers": {
+      "package/declared": 3
+     },
+     "thymeleaf": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 93,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 64,
+   "omission": 0,
+   "scope": 0
+  },
+  "technologies": [
+   "angular",
+   "archunit",
+   "axios",
+   "bash",
+   "bootstrap",
+   "concurrently",
+   "css",
+   "cypressci",
+   "devcontainers",
+   "docker",
+   "eslint",
+   "fontawesome",
+   "gatling",
+   "github.actions",
+   "h2",
+   "hibernate",
+   "husky",
+   "java",
+   "javascript",
+   "jhipster",
+   "jsdom",
+   "junit-jupiter",
+   "lighthouse",
+   "lint-staged",
+   "liquibase",
+   "mapstruct",
+   "maven",
+   "maven-central",
+   "mockito",
+   "ng-bootstrap",
+   "nodejs",
+   "postgresql",
+   "prettier",
+   "scss",
+   "sonarqube",
+   "spring-boot",
+   "spring-data-jpa",
+   "spring-mvc",
+   "spring-security",
+   "testcontainers",
+   "thymeleaf",
+   "typescript",
+   "vitest"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 66,
+    "mode": "start",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f204cc0a4f0a3b2ae0bd4d2b134ab39c0b634e1a14f2007e382313bcf920ac48",
+    "declared_in": "pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

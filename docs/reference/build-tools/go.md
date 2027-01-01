@@ -24,7 +24,7 @@ Every `go` command runs in Daodan's container
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, and one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package, and one `builds` entry for the module's [programs with a window](#programs-with-a-window) |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-go`; `dynamic/runner.py` for starts) | Daodan's recorder `go_record.go` rewrites the copy's sources, then `go test` runs in each module that holds a `_test.go` file; `go run` for a start | `calls.tsv` and the recorder's table, read as observed call sites; the start of a `main` package |
 
@@ -38,7 +38,29 @@ The execution runs with `GOPROXY=off`.
 With no declaration mise installs the current stable Go release. A version in `go.mod` or `go.work` is a minimum.
 A bundled Go that satisfies the minimum can run these commands. A separate exact request takes precedence
 ([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+The CI's `stable` (`go-version` of `actions/setup-go`) is the newest release. Its `oldstable` leaves a gap.
 Every command has `GOTOOLCHAIN=local`, so a `toolchain` line downloads no Go by itself, and `GOTELEMETRY=off`.
+
+## Programs with a window
+
+`go list` names every package a program depends on (`Deps`). One that depends on the package where Fyne
+(`fyne.io/fyne/v2/app`) or Gio (`gioui.org/app`) creates its windows starts on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). The surface is inferred: a `ui.json` of the project can state another.
+
+- The preparation installs the development packages both toolkits ask for on Linux, and their C code is compiled by a
+  `go build` of its own before the start.
+- It also installs, before that build, the packages of the other C libraries the module's packages are compiled with. The
+  go command reads them from the [`#cgo` lines](https://pkg.go.dev/cmd/cgo#hdr-Using_cgo_with_the_go_command) of every
+  package, and Ubuntu's indexes give the package of each one the image lacks
+  ([decision](../../adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md)).
+  A name in no package, or in several, is a line of the preparation's log.
+- Wails is not read: its programs need the `wails` command and build tags.
+
+**Example.** The shop's module holds `cmd/till`, with a Fyne window, and `cmd/api`, a server. Daodan compiles `cmd/till`,
+starts it on a private screen and waits for its window. It starts `cmd/api` as before and waits for its port.
+
+**Example.** The till plays a video at the end of a sale, and its package `player` has `#cgo LDFLAGS: -lmpv`. Ubuntu has
+`libmpv.so` in `libmpv-dev`: Daodan installs that package before it compiles the till.
 
 ## Commands Daodan runs
 
@@ -59,6 +81,12 @@ Restore, in the preparation, in each module:
 go mod download
 ```
 
+Then, in each module with a program that opens a window. It compiles nothing:
+
+```sh
+go list -e -deps [-tags <those of the build>] -f '<CgoPkgConfig and CgoLDFLAGS of each package>' ./...
+```
+
 Step 5, scip-go built in the preparation with Daodan's Go, then run in the execution with `CGO_ENABLED=1
 GOFLAGS=-mod=readonly GOPROXY=off GOTOOLCHAIN=local`; each run stops after 3600 seconds:
 
@@ -74,15 +102,17 @@ Step 7, in the execution, with `GOPROXY=off`; each module's tests stop after 180
 ```sh
 go build -o daodan-go-record go_record.go      # Daodan's Go, GOTOOLCHAIN=local GOFLAGS= GOWORK=off
 daodan-go-record /work $OUT/table.json <module roots>
+go list -e -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./...     # how many packages have tests
 DAODAN_GO_RECORD=$OUT/calls.tsv go test -vet=off ./...     # or the command a `tests` entry declares
+go build -o /dev/null ./<dir> ...              # first, for the module's programs with a window
 go run .                                       # the start; `go run ./<dir>` for a package below the module
 ```
 
 ## CPU and memory in the container
 
-- **What Go counts.** Daodan sets no `GOMAXPROCS` and passes `go test` and `go build` no `-p`. The step-4 run, the
-  analyzer and the observer start their container with a memory limit and no CPU limit, so the go command sizes its
-  parallelism by the CPUs the container shows. The starts of `dynamic/runner.py` run on the CPUs of the run's shape:
+- **What Go counts.** The analyzer, the observer and the starts get `GOMAXPROCS` from the run's shape (`WORKERS` in
+  `preparation/go.py`), and Daodan passes `go test` and `go build` no `-p`. The step-4 run has a memory limit alone, so the
+  go command sizes its parallelism by the CPUs the container shows. The starts of `dynamic/runner.py` run on the CPUs of the run's shape:
   the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
 - **Which parameter receives `container.shape`.** One command has a job count: the build of scip-go,
   `go install -p <jobs>`. It is not the shape: `engine_tools.go_jobs` gives one compiler per CPU of the machine that
@@ -102,6 +132,20 @@ go run .                                       # the start; `go run ./<dir>` for
   - Step 7, tests: an exit code 137 is the `tests_killed` gap, which states the container's memory limit in GB and
     the time limit. The recorder writes each call as it happens, so what ran until then is observed.
   - Step 7, starts: the gap is `memory_limit_reached`, with the limit and the remedy.
+
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 7 for the tests.
+
+[`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages) prints a line for each package that ended, `ok` or `FAIL` with
+its name. The observer and the checks before a start count those lines, and ask `go list` just before how many packages
+have a test file. The unit is `packages`.
+
+- The total is that of `go test ./...`, with or without `-vet=off`. Another command of the project can choose other
+  packages, with options and patterns of its own: it has the count alone.
+- Go prints the packages in their order, so a long one holds back those that ended after it.
+- `go build -v -json` says only when a package starts, and `go mod download -json` writes nothing until all the
+  downloads have ended.
 
 ## Code
 
@@ -140,6 +184,9 @@ go run .                                       # the start; `go run ./<dir>` for
 
 - [`tests/test_codebase_map_indexers_go.py`](../../../tests/test_codebase_map_indexers_go.py)
 - [`tests/test_codebase_map_dynamic_go.py`](../../../tests/test_codebase_map_dynamic_go.py)
+- [`tests/test_preparation_native_libraries.py`](../../../tests/test_preparation_native_libraries.py): the libraries of a
+  program with a window
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Go on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
 Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).

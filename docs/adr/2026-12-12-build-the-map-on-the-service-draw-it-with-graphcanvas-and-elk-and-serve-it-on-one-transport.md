@@ -79,7 +79,9 @@
   edge routes, in a Web Worker (`viewer/src/layout.worker.ts`, through `viewer/src/useLayout.ts`). A layout that takes
   more than 5,000 ms ends its worker, and the page offers a recoverable state (`createLayoutClient` in
   `viewer/src/layoutClient.ts`). A layout asked while another runs ends that worker too. The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
-  which opens no group, lets `GraphCanvas` lay it out.
+  which opens no group, lets `GraphCanvas` lay it out. The same worker lays out the App's graph of the plan
+  (`viewer/app/plan-graph-screen.tsx`), anew at every change of its nodes or lines. Where the worker fails,
+  `GraphCanvas` lays that graph out.
 - From that state the person goes on without reloading: «Mostra una parte del grafo» («Show a part of the graph») draws
   what is nearest to the thing they look at (`partAround` in `viewer/src/part.ts`), at most 150 nodes and open groups
   and 350 arrows. The part follows what they choose, open or close, says how many nodes it leaves out and ends with
@@ -188,7 +190,8 @@
 - `tests/test_codebase_map_visual_server.py`: listings, traversals, links and other hosts refused; a token guards
   routes and actions; refused posts change nothing; an image takes the token in the query; the serve command answers
   without a token; the shipped viewer loads nothing remote; the view and flow routes match `app_view`.
-- `viewer/test/elkGraph.test.ts`, `viewer/test/layoutClient.test.ts`, `viewer/test/part.test.ts`.
+- `viewer/test/elkGraph.test.ts`, `viewer/test/layoutClient.test.ts`, `viewer/test/part.test.ts`,
+  `viewer/test/app-plan-graph.test.ts`.
 - Renderer probe of 2026-11-12 on one hand-written `daodan/visual@1` fixture (no results file is kept): LikeC4 Model
   Builder lost 2 of 2 multiple memberships; ELK laid out expandable compound groups (`INCLUDE_CHILDREN`), the first
   layout in 227 ms.

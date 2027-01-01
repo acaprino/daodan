@@ -1,5 +1,11 @@
 # Map views at scale
 
+The VM comparisons below are historical. The [projection](projection.py) and [page](page_scale.py)
+drivers write JSON to standard output. The original launchers are archived at
+[`c3f116eca`](https://github.com/acaprino/daodan/tree/c3f116eca/benchmarks/codebase-explorer).
+New runs need a [GitHub Actions worker](../../docs/development.md#real-proofs).
+Record its CPU and memory limits alongside the results.
+
 ## Question
 
 When a filter hides nodes, does the service keep the same connections and supporting edges?
@@ -19,10 +25,10 @@ On the graphs of real projects:
 
 These cases measure how the service [projects arrows through hidden nodes](../../docs/architecture/services/hidden-node-projection.md)
 before layout. The [decision record](../../docs/adr/2026-12-13-project-simple-paths-by-hidden-component.md)
-explains the alternatives. Run the cases on Modal from the repository root.
+explains the alternatives. Run the cases from the repository root.
 
 ```sh
-modal run tests/modal_pytest.py --args "tests/test_map_contraction.py -q -s"
+python -B -m pytest tests/test_map_contraction.py -q -s
 ```
 
 ### Method and decision rule
@@ -75,7 +81,7 @@ Timings are diagnostics. Rendering and layout are measured separately below.
 ### Paired projection benchmark
 
 Compare the two projection modules immediately before and after the NetworkX change in one
-Modal container. Both versions use the same 48 inputs above and run once to warm up. Require
+container. Both versions use the same 48 inputs above and run once to warm up. Require
 the expected pairs, one proved arrow per pair, identical supporting edges irrespective of order,
 and zero gaps. Time only `system_levels._contract`. Alternate which version runs first over
 20 rounds. Measure peak Python allocations per call separately with `tracemalloc` after garbage
@@ -85,13 +91,9 @@ For this comparison, investigate a slowdown further if the median time per view 
 20% and 5 ms in at least two projects. Flag an increase in peak allocations of at least 1 MiB
 per view in at least two projects. Report absolute costs as well as ratios for small inputs.
 
-Run from the repository root with both commits available in Git. The launcher exports only
-the two modules and their package initializer from each revision. The container uses the same
-reference data, dependencies and test helpers for both revisions.
-
-```sh
-modal run benchmarks/codebase-explorer/modal_projection.py --out benchmarks/codebase-explorer/results/projection.json
-```
+[The driver](projection.py) exports the two modules and package initializer from each Git
+revision, keeping reference data, dependencies and test helpers fixed. The worker needs both
+commits in the checkout history and the test dependencies.
 
 In the [14 December 2026 run](https://modal.com/apps/alfio-caprino/main/ap-VwypoSzcgLoCX2atZ8oN5i)
 both revisions returned all 1,153 expected pairs with identical proof sets and zero gaps.
@@ -123,9 +125,9 @@ Run the same two batches of 2,500 graphs, the traced bidirectional chain, a chai
 refusals and the shared bottleneck with 12 diamonds on each side. The bottleneck must finish
 within five seconds without a gap. The refused chain must retain all causes in one gap.
 
-```sh
-modal run tests/modal_pytest.py --args "tests/test_map_contraction.py tests/test_graph_algorithms.py tests/test_projection_semantics.py -q -n 4 --durations=15"
-```
+The comparison used [contraction](../../tests/test_map_contraction.py),
+[graph algorithms](../../tests/test_graph_algorithms.py) and
+[projection semantics](../../tests/test_projection_semantics.py) with four pytest workers.
 
 | Test duration in seconds | [develop at 231013c03](https://modal.com/apps/alfio-caprino/main/ap-FGf9tgTgf5vMWSeWGvi9dc) | [Before search pruning](https://modal.com/apps/alfio-caprino/main/ap-c9UqipZ2KIhudnwIWpGowW) | [After pruning](https://modal.com/apps/alfio-caprino/main/ap-ypG39VKtiyHbqZmDj1d5hR) |
 |---|---:|---:|---:|
@@ -172,10 +174,7 @@ The projected arrow keeps all three references.
 | The layout worker and its time budget | `viewer/src/layoutClient.ts` (`createLayoutClient`, 5,000 ms), `viewer/src/layout.worker.ts` (ELK) |
 | The canvas | Sigrid's `GraphCanvas`, used in `viewer/src/explorer.tsx` |
 
-The decisions these measures support are
-[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md),
-[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) and
-[Keep node positions with ELK's interactive layout](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
+See the [map service and layout decision](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 ## Method
 
@@ -198,9 +197,10 @@ The decisions these measures support are
 - **Service view.** `view_scale.py` calls `app_view.view` on the envelope already in memory: median and maximum of 5
   calls for each case, and the bytes of the JSON the service sends (compact, not ASCII-escaped). Pure Python; nothing
   of a project runs. `tests/test_benchmark_view_scale.py` checks the archive and the views it measures.
-- **Page.** `modal_page_scale.py` serves the committed pages with `visual.make_server` over the same envelope on a
-  Modal machine of 2 cores and 4 GB, and `measure.js` drives headless Chromium (`playwright-core` 1.64.1, window
-  1440 × 900). It refuses to measure under 30 frames a second. For each case it records:
+- **Page.** [The page driver](page_scale.py) serves the committed pages with `visual.make_server` over
+  the same envelope. The original worker used 2 cores and 4 GB. The browser probe [measure.js](measure.js)
+  drives headless Chromium (Node.js 24.22.3, `playwright-core` 1.64.1, window 1440 × 900).
+  It refuses to measure under 30 frames a second. For each case it records
   - the view: time of `/api/view` on the server and over HTTP, and its bytes;
   - the layout in the ELK worker, up to the page's budget of 5,000 ms;
   - the first usable drawing: from the navigation or the press that opens a group to the nodes drawn and a count
@@ -214,18 +214,16 @@ The decisions these measures support are
   above. Each graph is loaded five times. The times and the p95 of the selections are medians of the loads that have
   them, the service's time is the median of five calls. When the page stops a layout, the same worker runs the same
   request again without the page's budget, for up to 60 s.
-- **Rerun.**
+- **Worker commands.** Run each comparison separately from the repository root.
+  The page drivers need Node.js, `playwright-core` and its Chromium. Set `NODE_PATH` to the
+  directory containing `playwright-core` when it is installed outside the project.
 
   ```sh
-  modal run benchmarks/codebase-explorer/modal_page_scale.py --out benchmarks/codebase-explorer/results/page-scale.json
+  python benchmarks/codebase-explorer/projection.py
   python tests/fixtures/benchmarks/codebase-explorer/view_scale.py --reps 5
-  ```
-
-  The real graphs need Node.js, `playwright-core` and its Chromium, and no Modal:
-
-  ```sh
+  python benchmarks/codebase-explorer/page_scale.py
   python benchmarks/codebase-explorer/page_real.py --rank 5
-  NODE_PATH=<folder with playwright-core> python benchmarks/codebase-explorer/page_real.py \
+  python benchmarks/codebase-explorer/page_real.py \
       healthchecks polar+web polar+all tududi+all yaak yazi \
       scale:200 scale:300 scale:350 scale:400 scale:450 dense \
       --repeat 5 --out benchmarks/codebase-explorer/results/page-real.json
@@ -250,7 +248,7 @@ The decisions these measures support are
   also counts the documents the page loads and its errors.
 
   ```sh
-  NODE_PATH=<folder with playwright-core> python benchmarks/codebase-explorer/page_real.py --press scale:400 scale:450 \
+  python benchmarks/codebase-explorer/page_real.py --press scale:400 scale:450 \
       dense "dense+componente 1" "dense+componente 0" --out benchmarks/codebase-explorer/results/part-page.json
   ```
 

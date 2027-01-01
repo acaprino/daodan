@@ -1,0 +1,115 @@
+{
+ "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 40,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "appveyor",
+    "bash",
+    "c",
+    "circleci",
+    "codecov",
+    "deepsource",
+    "devcontainers",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "make",
+    "renovate",
+    "testify",
+    "travisci"
+   ],
+   "tool": null,
+   "unit": "lazydocker"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "lazydocker": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "lazydocker": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "appveyor",
+  "bash",
+  "c",
+  "circleci",
+  "codecov",
+  "deepsource",
+  "devcontainers",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "make",
+  "python",
+  "renovate",
+  "testify",
+  "travisci"
+ ]
+}

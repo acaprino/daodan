@@ -1,0 +1,36 @@
+{
+ "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 2,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "ant",
+    "github.actions",
+    "java",
+    "javascript"
+   ],
+   "tool": null,
+   "unit": "cryptography-ant"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "ant",
+  "github.actions",
+  "java",
+  "javascript"
+ ]
+}

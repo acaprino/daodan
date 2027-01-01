@@ -9,6 +9,10 @@ import tomllib
 
 from packaging.requirements import InvalidRequirement, Requirement
 
+PROJECT_FILES = {"python": "pyproject.toml", "uv": "uv.lock"}
+# The files `is_requirements` takes, for a module that looks for them.
+REQUIREMENTS = ("*requirements*.txt", "*requirements*.in", r"/(?:^|/)requirements/[^/]+\.(?:txt|in)$/")
+
 
 def is_requirements(rel: str) -> bool:
     path = PurePosixPath(rel)
@@ -34,7 +38,13 @@ def uv_roots(inventory) -> list[str]:
 
 def document(inventory, rel: str, text: str):
     """Share one read-only parse of a verified Python manifest among readers of this inventory."""
-    parse = {"pyproject.toml": tomllib.loads, "setup.cfg": setup_cfg, "setup.py": _setup_call}[PurePosixPath(rel).name]
+    parse = {
+        "pyproject.toml": tomllib.loads,
+        "hatch.toml": tomllib.loads,
+        "Pipfile": tomllib.loads,
+        "setup.cfg": setup_cfg,
+        "setup.py": _setup_call,
+    }[PurePosixPath(rel).name]
     if inventory is None:
         return parse(text)
     if not hasattr(inventory, "_python_documents"):
@@ -97,7 +107,15 @@ def lists(data: dict):
         yield f"tool.pdm.dev-dependencies.{name}", items
     for name, env in table(table(tool.get("hatch")).get("envs")).items():
         yield f"tool.hatch.envs.{name}.dependencies", table(env).get("dependencies")
+        yield f"tool.hatch.envs.{name}.extra-dependencies", table(env).get("extra-dependencies")
     yield "build-system.requires", table(data.get("build-system")).get("requires")
+
+
+def hatch_toml_lists(data: dict):
+    """PEP 508 dependency lists declared in standalone `hatch.toml` `[envs.*]` tables."""
+    for name, env in table(data.get("envs")).items():
+        yield f"envs.{name}.dependencies", table(env).get("dependencies")
+        yield f"envs.{name}.extra-dependencies", table(env).get("extra-dependencies")
 
 
 def poetry_tables(data: dict):

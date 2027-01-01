@@ -51,7 +51,9 @@ from daodan.core import build_units, confinement, python_manifests
 from daodan.core.premap import poetry, uv
 from daodan.core.premap.origins import EVERY, LOCAL, PYPI, disk_text, registries, requirement, source, stated
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v20", "reader"  # v20: the packages of each origin
+NAME, VERSION, RANK = "python-build", "daodan/premap/v21", "reader"  # v21: a lockfile without its pyproject.toml
+PROJECT_FILES = {"python": "pyproject.toml", "setuptools": ("setup.cfg", "setup.py"), "hatch": "hatch.toml",
+                 "pipenv": "Pipfile", "uv": "uv.lock", "poetry": "poetry.lock"}
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -261,9 +263,25 @@ def run(context: FactContext) -> FactResult | None:
 
     for rel in inventory.files:
         name = PurePosixPath(rel).name
-        if name not in ("pyproject.toml", "setup.cfg", "setup.py"):
+        if name not in ("pyproject.toml", "hatch.toml", "Pipfile", "setup.cfg", "setup.py"):
             continue
         root = PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
+        if name in ("hatch.toml", "Pipfile"):
+            if _join(root, "pyproject.toml") not in locked:
+                continue
+            try:
+                data = python_manifests.document(inventory, rel, inventory.text(rel))
+                parsed = (
+                    build_units.hatch_toml_dependencies(data, inventory, rel)
+                    if name == "hatch.toml"
+                    else build_units.pipfile_dependencies(data, inventory, rel)[:3]
+                )
+                declarations(rel, parsed)
+            except ValueError as error:
+                gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                             "detail": build_units.parse_error(error),
+                             "remedy": "Check the manifest syntax and dependency entries."})
+            continue
         config = configs.setdefault(root, {})
         try:
             text = inventory.text(rel)
@@ -352,7 +370,8 @@ def run(context: FactContext) -> FactResult | None:
         above = [projects[folder] for path in PurePosixPath(root).parents if (folder := path.as_posix()) in projects]
         pairs[root].extend(_origins(data, above[::-1]))
     for name, tool in (("uv.lock", uv), ("poetry.lock", poetry)):
-        for root in sorted({*python_manifests.uv_roots(inventory), *projects}):
+        # The snapshot can lack the lockfile of a project, and hold one whose pyproject.toml it lacks or cannot read.
+        for root in sorted({*projects, *(str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name == name)}):
             lock = _join(root, name)
             try:
                 if (text := disk_text(context, lock)) is not None:

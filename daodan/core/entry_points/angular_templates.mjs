@@ -37,7 +37,7 @@ function stop(message, code) {
   process.stderr.write(`daodan-angular: ${message}\n`);
   process.exit(code);
 }
-const first = (error) => String(error?.message ?? error).split('\n')[0].slice(0, 300);
+const first = (error) => String(error?.message ?? error).split('\n')[0]; // the whole line: the host does not recognize a secret already cut
 
 const args = process.argv.slice(2);
 const types = args[0] === '--types';
@@ -135,7 +135,8 @@ function parseJob(job) {
   if (typeof bound.getExpressionTarget !== 'function') throw new Error('this @angular/compiler has no BoundTarget.getExpressionTarget');
   const visitor = new Events(text, bound);
   compiler.tmplAstVisitAll(visitor, parsed.nodes);
-  const errors = parsed.errors ? parsed.errors.slice(0, 3).map((error) => String(error).slice(0, 300)) : null;
+  // not `String(error)`, which quotes 100 characters of the template on each side of the error and can cut a secret
+  const errors = parsed.errors ? parsed.errors.slice(0, 3).map((error) => `${error.msg}: ${error.span.start}`) : null;
   return { errors, events: visitor.found };
 }
 

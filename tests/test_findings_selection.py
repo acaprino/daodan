@@ -5,9 +5,9 @@ correct behaviour of a defect still open (its reason says which); once the defec
 fails the run, and the marker goes. A test whose name says `documents` pins today's behaviour where the correct one
 waits for an owner's decision, named beside it.
 
-The `real_kiri` tests run the project's code only in Daodan's Kiri on a Modal VM:
+The `real_kiri` tests run the project's code only in Daodan's Kiri:
 
-    modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_findings_selection.py -q -rA -k real_kiri"
+    gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_findings_selection.py -k real_kiri'
 """
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ from daodan.core import commands, dynamic, egress
 from daodan.core.dynamic import app, recipe
 from daodan.core.dynamic import python as python_observer
 from daodan.core.pipeline import plan as planning
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci
 from daodan.core.preparation import system_packages
 
 NEEDS_KIRI = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
-                                reason="requires Kiri in a Modal VM")
+                                reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 NPM_START = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
              "declared_in": "web/package.json#scripts.start", "port": 3000, "needs_build": False}
 PYPROJECT = '[project]\nname = "p"\nversion = "1"\n[tool.pytest.ini_options]\ntestpaths = ["tests"]\n'
@@ -262,7 +262,7 @@ def npm(root: str) -> dict:
 
 
 def ci(root: str, job: str) -> list[dict]:
-    """The `ci_steps` facts `premap/renovate._ci_steps` writes for a job: step 1 before the tests, step 2 the tests."""
+    """The `ci_steps` facts `premap/mercury_ci._ci_steps` writes for a job: step 1 before the tests, step 2 the tests."""
     tests = f"{root}/package.json#scripts.test"
     return [{"declared_in": f"{WORKFLOW}#jobs.{job}.steps.1", "cwd": root,
              "run": f"echo {root.upper()}-PRE-STEP-RAN MODE=$MODE", "tests": tests},
@@ -391,7 +391,7 @@ PYTEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 def ci_record(doc: dict, tests=()) -> dict:
     """The CI reader's facts for `doc` (jobs and steps as `workflow_linux.mjs` annotates them), with `tests`."""
     answer = {"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""}
-    facts, gaps = renovate._workflows(answer, lambda _: None, list(tests))
+    facts, gaps = mercury_ci._workflows(answer, lambda _: None, list(tests))
     return {"tests": list(tests), **facts, "gaps": gaps}
 
 

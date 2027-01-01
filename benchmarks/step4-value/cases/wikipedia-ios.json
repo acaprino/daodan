@@ -1,0 +1,230 @@
+{
+ "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "WMFComponents",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "WMFComponents"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "WMFData",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "WMFData"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "WMFLocalizations",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "WMFLocalizations"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "WMFTestKitchen",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "WMFTestKitchen"
+  },
+  {
+   "described": false,
+   "libraries": 24,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "bundler",
+    "c",
+    "css",
+    "fastlane",
+    "github.actions",
+    "ios",
+    "javascript",
+    "mapkit",
+    "objectivec",
+    "php",
+    "ruby",
+    "swift",
+    "swiftui",
+    "uikit",
+    "xcode"
+   ],
+   "tool": "bundler",
+   "unit": "wikipedia-ios"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "WMFComponents": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "WMFData": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "WMFLocalizations": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "WMFTestKitchen": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "wikipedia-ios": [
+    [
+     "fastlane",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "mapkit",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "WMFComponents": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "WMFData": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "WMFLocalizations": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "WMFTestKitchen": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "wikipedia-ios": [
+    [
+     "fastlane",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "mapkit",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bundler",
+  "c",
+  "css",
+  "fastlane",
+  "github.actions",
+  "ios",
+  "javascript",
+  "mapkit",
+  "objectivec",
+  "php",
+  "ruby",
+  "swift",
+  "swiftpm",
+  "swiftui",
+  "uikit",
+  "xcode"
+ ]
+}

@@ -44,12 +44,14 @@ from daodan.core.analysis_services import IndexResult
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
+from daodan.formats import register
 
 VERSION = "v0.2.9"  # github.com/scip-code/scip-go
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-go", ("go",), frozenset({"go-module"}), True
 MODELS = ("go",)  # the pre-map source of UNIT_KINDS
+PROJECT_FILES = {"golang": (*register.sources(*LANGUAGES), "go.mod", "go.sum")}
 # The container's memory, not measured yet: scip-go's build, then its runs (335 MB peak on chi on the host,
 # https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November 2026).
 MIN_FREE = MEMORY = 4 * 2**30
@@ -733,7 +735,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
         return {"indexes": [], "runs": [], "indexer": code_graph.indexer("scip-go", VERSION, []), **boxed}
     built, docker_reasons, gaps = _docker(project_dir, work_dir, files, roots, docker)
     runs, constraints, gaps = [*boxed["runs"], *built], boxed["constraints"], [*boxed["gaps"], *gaps]
-    found = runtime.outcome("scip-go", VERSION, runs) if runs else runtime.refused(
+    found = runtime.outcome("scip-go", VERSION, runs, gaps=gaps) if runs else runtime.refused(
         "scip-go", VERSION, runtime.Unavailable("no Go module of the pre-map holds a Go file: no module to index",
                                                 "none: the Go files keep their static facts"))
     return {**found, **({"no_unit": True} if not runs and not roots else {}),  # `configs` is for `tasks`

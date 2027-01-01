@@ -3,17 +3,18 @@
 Il piano segue tre regole di `AGENTS.md`: Verify su `develop` resta minimo («Verify su develop: test minimi»), ogni
 prova che sostiene un risultato resta nel repository come test o benchmark che si riesegue («Principi di lavoro»), e
 ogni comando che può eseguire codice del progetto gira solo in Kiri, con un test che lascia un segno («Regola
-invalicabile»). I test non si eseguono su questa macchina: li esegue la CI, oppure Modal quando servono strumenti
-veri (`AGENTS.md`, «Nothing is compiled on this machine»). Gli identificativi PRB e LAC rimandano ai §5 e §6.
+invalicabile»). I test non si eseguono su questa macchina: li esegue la CI, oppure una sessione cloud o una
+[prova vera](../../development.md#real-proofs) quando servono strumenti veri (`AGENTS.md`, «Nothing is compiled on this
+machine»). Gli identificativi PRB e LAC rimandano ai §5 e §6.
 
 ### 12.1 Livelli, dove girano e quanto costano
 
 | Livello | Dove gira | Che cosa prova | Vincoli | Dove si scrive |
 |---|---|---|---|---|
 | **L0 Verify** | Ubuntu, a ogni push su `develop` (`.github/verify.json:18`) | solo funzioni pure: registro, adattatori su vettori fissi, parsing OSV su fixture sintetiche, matcher, catalogo SQLite in `tmp_path`, `refuse()` sulla sua tabella di decisione, contratti JSON Schema, CLI chiamata nel processo, funzioni pure della GUI | niente rete, sottoprocessi, container o download. Fixture OSV sotto 200 kB in tutto (proposta) | `tests/test_security.py`, `tests/test_security_transport.py`, `tests/test_versions.py`, più un nuovo `tests/test_security_contract.py` aggiunto alla stessa riga di Verify. GUI: `viewer/test/*.test.ts` (`npm test`, `viewer/package.json:7`) |
-| **L1 Modal** | `modal run tests/modal_pytest.py --args "<test> -q"`, avviato a mano | pipeline completa, differenziali con il comparatore ufficiale nel container, controllo preventivo in Kiri con i segni, produttori nuovi, MCP e HTTP dell'App, dati OSV vivi | ogni corsa costa: si avvia prima del merge di una modifica che tocca matcher, adattatori, produttori o preparazione | marker `security_integration`, già dichiarato in `pyproject.toml:25-26` |
+| **L1 Strumenti veri** | `python -B -m pytest <test> -q` in una sessione cloud; con Kiri, una [prova vera](../../development.md#real-proofs) avviata a mano quando il proprietario la chiede | pipeline completa, differenziali con il comparatore ufficiale nel container, controllo preventivo in Kiri con i segni, produttori nuovi, MCP e HTTP dell'App, dati OSV vivi | si avvia prima del merge di una modifica che tocca matcher, adattatori, produttori o preparazione | marker `security_integration`, già dichiarato in `pyproject.toml:25-26` |
 | **L2 Release** | `release.yml` su Ubuntu (`.github/release.json`) | flusso della pagina «Sicurezza dipendenze» nel browser (`npm run test:ui`, `viewer/test/browser.mjs`) | nessun test SCA nuovo, salvo i casi Playwright della pagina | `viewer/test/browser.mjs` |
-| **L3 Benchmark** | Modal, script in `benchmarks/dependency-check/<nome>/` | misure su progetti reali, parità con osv-scanner e con gli auditor nativi, prestazioni | README con la regola di decisione scritta e committata **prima** della prima misura, `results.csv` committato. Strumenti esterni da release a versione e hash fissati, mai compilati qui | `benchmarks/dependency-check/` (nuovo; non `benchmarks/package-security/`, che riguarda i file `.daodan` di esempio) |
+| **L3 Benchmark** | come L1, script in `benchmarks/dependency-check/<nome>/` | misure su progetti reali, parità con osv-scanner e con gli auditor nativi, prestazioni | README con la regola di decisione scritta e committata **prima** della prima misura, `results.csv` committato. Strumenti esterni da release a versione e hash fissati, mai compilati qui | `benchmarks/dependency-check/` (nuovo; non `benchmarks/package-security/`, che riguarda i file `.daodan` di esempio) |
 
 **Dipendenze di Verify.** La riga `prepare` di oggi installa `pytest jsonpointer==3.0.0 'cryptography>=43'
 semver==3.0.4 node-semver==0.9.2 poetry-core==2.5.0 'packaging>=26.4'` (`.github/verify.json:7`). La validazione
@@ -190,7 +191,7 @@ Ogni caso parte da un progetto sintetico in `tmp_path` con un catalogo sintetico
 ### 12.9 Controllo preventivo di Kiri (L0 la decisione, L1 l'effetto)
 
 La funzione `security.refuse(ecosystem, coordinates, *, edition)` (§8.4) è pura: la sua tabella di decisione si prova
-in L0 su un catalogo SQLite sintetico. Che il comando protetto **non parta** si prova in L1 su Modal, con Kiri vero.
+in L0 su un catalogo SQLite sintetico. Che il comando protetto **non parta** si prova in L1, con Kiri vero.
 I test non eseguono codice malevolo vero. Il catalogo sintetico contiene un record `MAL-…` che colpisce una release
 pubblica reale e piccola.
 
@@ -269,7 +270,7 @@ tocca il matcher o un adattatore.
 ### 12.13 Benchmark in `benchmarks/dependency-check/`
 
 Ogni benchmark ha un README con le sezioni dei benchmark di Daodan (Question, Component, Method, Decision rule,
-Result, Limits; `benchmarks/package-security/README.md`), uno script e `results.csv`. Gira su Modal. La regola di
+Result, Limits; `benchmarks/package-security/README.md`), uno script e `results.csv`. Gira al livello L3 (§12.1). La regola di
 decisione si scrive e si committa **prima** della prima misura e non si cambia dopo averla vista. Le soglie qui sotto
 sono **proposte**: non sono misure. Nessuna misura esiste oggi.
 
@@ -351,7 +352,7 @@ sono **proposte**: non sono misure. Nessuna misura esiste oggi.
   incrementale da `modified_id.csv` per 7 giorni (byte al giorno: **non accertato**); `publish` (oggi i payload stanno
   in memoria, `daodan/security/distribution.py:53-64`); `sync` selettivo; confronto su inventari sintetici da 100,
   1.000, 10.000 e 50.000 componenti e su un monorepo reale; un ciclo di `--watch`.
-- **Regole di decisione (proposte).** Confronto di 10.000 componenti ≤ 2 s su 2 CPU Modal; `update` con Ubuntu ≤ 1 GiB
+- **Regole di decisione (proposte).** Confronto di 10.000 componenti ≤ 2 s su 2 CPU; `update` con Ubuntu ≤ 1 GiB
   di RSS grazie alla lettura a flusso; traffico incrementale medio giornaliero sotto il 10% del download completo
   degli stessi ecosistemi. Se una regola non regge, la modifica corrispondente (PRB-08, PRB-35, PRB-36) non si chiude.
   La soglia di scarto dei record (§12.4) si fissa con questa misura.

@@ -1,5 +1,5 @@
 name = "stack-catalog"
-description = "Maintain Daodan's Stack Analyzer and service registry. Use for Specfy and metadata updates, custom technology recognition, aliases, additions, and bundled CLI or catalog drift."
+description = "Maintain Mercury and Daodan's service registry. Review Specfy, Renovate managers, OSV-Scalibr readers, OSV-Scanner comparisons, parser dependencies, detection rules and metadata upstream."
 developer_instructions = """
 Read AGENTS.md, then read .claude/agents/stack-catalog.md from the repository root and follow its text after the
 front matter: it is the one brief of this agent in Codex and in Claude, and it wins over this file. The front matter

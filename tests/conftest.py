@@ -95,11 +95,20 @@ def _no_release(request, monkeypatch):
         monkeypatch.setitem(module._failed, "cli", Gap("no stack-analyser release in this test", "take `real_stack`"))
 
 
+@pytest.fixture(scope="session")
+def mercury_package(tmp_path_factory):
+    """The exact verified package supplied to Kiri, including its offline parser dependencies."""
+    from daodan.core import engine_tools, stack_analyser
+    folder = tmp_path_factory.mktemp("mercury")
+    engine_tools.unpack(stack_analyser.verified_archive(), folder)
+    return folder / "package"
+
+
 @pytest.fixture(scope="module")
 def real_stack():
     """The real stack-analyser release for the tests of a module that assert what a project shows: `stack_analyser.cli`
-    and `node` are the release named by `DAODAN_STACK_ANALYSER` and the `node` of PATH (the image of `tests/modal_pytest.py`
-    has both). A class or module setup that recognizes asks for it too. Without the release the tests are skipped: the
+    and `node` are the release named by `DAODAN_STACK_ANALYSER` and the `node` of PATH
+    (docs/reference/configuration.md says where the release comes from). A class or module setup that recognizes asks for it too. Without the release the tests are skipped: the
     recogniser is the release, and nothing stands in for what it recognizes."""
     release = os.environ.get("DAODAN_STACK_ANALYSER")
     program = shutil.which("node")
@@ -108,7 +117,7 @@ def real_stack():
         from daodan.core import stack_analyser
         release, program = stack_analyser._installed(Path.cwd())
     if not (release and program):
-        pytest.skip("il riconoscimento vero gira dove c'è il rilascio (tests/modal_pytest.py)")
+        pytest.skip("il riconoscimento vero gira dove c'è il rilascio (DAODAN_STACK_ANALYSER)")
     from daodan.core import stack_analyser
 
     def cli():
@@ -148,7 +157,7 @@ def live_llm_env(tmp_path):
         pytest.skip(f"set {llm_gateway.LIVE_FLAG_ENV}=1 and {llm_gateway.KEY_ENV} to run live LLM tests")
     mukade = llm_gateway.find_mukade()
     if not mukade:
-        pytest.skip("mukade CLI not found (run `python tests/llm_gateway.py setup` or use `modal_pytest.py --live-llm`)")
+        pytest.skip("mukade CLI not found (run `python tests/llm_gateway.py setup` or set DAODAN_MUKADE)")
     staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
     return llm_gateway.mukade_env(mukade_path=mukade, data_dir=staged)
 

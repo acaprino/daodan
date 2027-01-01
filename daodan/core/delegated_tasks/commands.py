@@ -10,7 +10,7 @@ folder where another has the same name), its folder, manifest and tools; `entrie
 (`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
 module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
 containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
-the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`). In units whose sources import
+the snapshot does not record (`docker/redis.conf`, `.idea/shop.iml`). In units whose sources import
 a desktop toolkit (`stack_recognition.imports`), `gui_imports` locates each import and the index includes the unit's
 sources of that language. `evidence_partial` explains a missing Git listing.
 
@@ -318,6 +318,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
     declares it; files shared by those units keep their first physical owner."""
     from daodan.core import modules
+    from daodan.core.premap import mercury_ci_files
     names = _units(graph)
     manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
 
@@ -331,7 +332,7 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     languages = {language for _unit, language in gui}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if include_source or header.get("language") is None
+             if include_source or header.get("language") is None or mercury_ci_files.unread_ci_file(rel)
              or (header["language"] in languages and (owner(rel), header["language"]) in gui)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes},
              **{rel: _mark_outside(inventory.root, rel, size) for rel, size in outside.items()}}
@@ -481,7 +482,7 @@ def header(given: dict, name: str) -> str:
     imports = gui_signs(given.get("gui_imports") or {}, (given.get("evidence") or {}).get(name, ()))
     hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in imports[:HEAD_ITEMS]]
     if hints:
-        lines.append("Stack Analyser found Python desktop toolkit imports here. Use the source and other evidence "
+        lines.append("Mercury found Python desktop toolkit imports here. Use the source and other evidence "
                      "to identify the actual launcher. If no start is supported, report a gap.")
         lines.extend(hints)
     return "\n".join(lines)
@@ -522,6 +523,16 @@ def _numbered(body: str) -> str:
     return "".join(f"{number}| {line}\n" for number, line in enumerate(_lines(body), 1))
 
 
+def _safe(rel: str, body: str | None) -> str | None:
+    """The whole text of the file `rel`, its secrets masked under its own path, before any of it is numbered, cut or
+    quoted in a prompt: a rule can read a file for its name, and a cut or a line's number can hide a secret from the
+    check of the whole prompt. Where the check cannot read it, the words that say so stand in its place."""
+    try:
+        return None if body is None else secret_mask.mask_prompt(body, rel)
+    except ValueError:
+        return secret_mask.UNAVAILABLE
+
+
 def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False,
                unread: list[str] | None = None, unit_name: str = "") -> list[dict]:
     """Read the files of a unit, choosing from the index if they exceed the read budget."""
@@ -540,7 +551,7 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
         if body is None or (size := len(body.encode("utf-8"))) > left:  # a file changed since the index
             continue
         left -= size
-        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
+        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(_safe(rel, body)), room - len(rel) - 9)]
     if unread is not None and chosen and not blocks and not facts_only:
         unread.append(unit_name or WHOLE)
     answers, texts = [], _packed(blocks, room)
@@ -873,7 +884,7 @@ def merged(record: dict, box_record: dict | None) -> dict:
             if one.get("script_offer"):
                 # The reader owns the executable and its digest. Never generate a script step from model output.
                 out["ci_steps"] = [
-                    {**step, **_graded()} if step.get("optional") and step.get("declared_in") == one["script_offer"]
+                    {**step, "cited": True, **_graded()} if step.get("optional") and step.get("declared_in") == one["script_offer"]
                     and step.get("cwd") == one["root"] and step.get("site") == one["declared_in"]
                     and step.get("run") == shlex.join(one["argv"]) else step
                     for step in out.get("ci_steps") or ()]

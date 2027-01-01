@@ -1,0 +1,2181 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "pdm",
+  "commit": "ce3973e925da47f16ad686c75a2082d81ac0984a",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "1ea2907f34dd9a3c6d55f88c597ff1e7473ab04981832c95121e90e59c9e768c",
+   "premap": "c77a3b42cfea87db51bd73aad727508827b02a490d0a256a61aa14564231c469",
+   "stack": "a1e6e5c60f8f36516438af21642c6f2a9b41ad906c4bc766902990c4551912a2",
+   "technologies": "735b3dfb41286753361f37d30beeacb48df45c83b30a57d095ce4dfbe511ba90"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 1,
+    "model_partial": 5,
+    "not_executed": 9
+   },
+   "premap": {
+    "dependency_ambiguous": 2,
+    "dependency_unresolved": 1,
+    "model_failed": 1,
+    "model_partial": 5,
+    "no_analyzer": 3,
+    "not_executed": 8
+   },
+   "stack": {
+    "evidence_malformed": 1,
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_malformed": 1,
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "test-files.pythonhosted.org",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "test.pypi.org",
+    "port": "443",
+    "tool": "uv-pip"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.022,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.017,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 1.092,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.039,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 89.423,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.04,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 12.764,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 9.795,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/pdm-project/pdm",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 113.9,
+   "snapshot": 14.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "child",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/poetry-with-circular-dep/packages/child/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/poetry-with-circular-dep/packages/child",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "child",
+   "used_by": [
+    "parent"
+   ],
+   "uses": [
+    "parent"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "core",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-monorepo/core/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-monorepo/core",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "core",
+   "used_by": [
+    "package_a",
+    "package_b"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo@tests/fixtures/projects/demo",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "demo@tests/fixtures/projects/demo",
+   "used_by": [
+    "poetry"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo@tests/fixtures/projects/demo-#-with-hash",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-#-with-hash/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-#-with-hash",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo@tests/fixtures/projects/demo-#-with-hash",
+   "used_by": [
+    "poetry"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo@tests/fixtures/projects/demo-failure",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-failure/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-failure",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo@tests/fixtures/projects/demo-failure",
+   "used_by": [
+    "poetry"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo@tests/fixtures/projects/demo-failure-no-dep",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-failure-no-dep/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-failure-no-dep",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo@tests/fixtures/projects/demo-failure-no-dep",
+   "used_by": [
+    "poetry"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo@tests/fixtures/projects/demo-prerelease",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-prerelease/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-prerelease",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo@tests/fixtures/projects/demo-prerelease",
+   "used_by": [
+    "poetry"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo-extras",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo_extras/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo_extras",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo-extras",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo-module",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-module/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-module",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo-module",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo-package",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-src-package/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-src-package",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "demo-package",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo-package-extra",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-combined-extras/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-combined-extras",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "demo-package-extra",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "demo-package-has-dep-with-extras",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-package-has-dep-with-extras/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-package-has-dep-with-extras",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "demo-package-has-dep-with-extras",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "example-package@src/pdm/cli/templates/default",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "src/pdm/cli/templates/default/pyproject.toml",
+   "provenance": "build",
+   "root": "src/pdm/cli/templates/default",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "example-package@src/pdm/cli/templates/default",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "example-package@src/pdm/cli/templates/minimal",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "src/pdm/cli/templates/minimal/pyproject.toml",
+   "provenance": "build",
+   "root": "src/pdm/cli/templates/minimal",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-package@src/pdm/cli/templates/minimal",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "flit-demo",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/flit-demo/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/flit-demo",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "flit-demo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": false,
+   "id": "my-package",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-package/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-package",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "my-package",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mymodule",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-setuptools/setup.cfg",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-setuptools",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "mymodule",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": false,
+   "id": "package-a@tests/fixtures/projects/demo-parent-package/package-a",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-parent-package/package-a/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-parent-package/package-a",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "package-a",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "django"
+   ],
+   "has_tool_start": false,
+   "id": "package-b@tests/fixtures/projects/demo-parent-package/package-b",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/demo-parent-package/package-b/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/demo-parent-package/package-b",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "package-b",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "package-a@tests/fixtures/projects/test-monorepo/package_a",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-monorepo/package_a/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-monorepo/package_a",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "package_a",
+   "used_by": [],
+   "uses": [
+    "core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "package-b@tests/fixtures/projects/test-monorepo/package_b",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-monorepo/package_b/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-monorepo/package_b",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "package_b",
+   "used_by": [],
+   "uses": [
+    "core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "parent",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/poetry-with-circular-dep/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/poetry-with-circular-dep",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "parent",
+   "used_by": [
+    "child"
+   ],
+   "uses": [
+    "child"
+   ]
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "zensical"
+   ],
+   "has_tool_start": true,
+   "id": "pdm",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 211,
+   "surfaces": [],
+   "unit": "pdm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": true,
+   "id": "poetry",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/Pipfile",
+   "provenance": "build",
+   "root": "tests/fixtures",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "poetry",
+   "used_by": [],
+   "uses": [
+    "demo"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "sphinx"
+   ],
+   "has_tool_start": false,
+   "id": "poetry-demo",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/poetry-demo/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/poetry-demo",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "poetry-demo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-hatch",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-hatch-static/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-hatch-static",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-hatch",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-monorepo",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-monorepo/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-monorepo",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-monorepo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-plugin",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-plugin/setup.py",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-plugin",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "test-plugin",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-plugin-pdm",
+   "kind": "python-package",
+   "languages": [],
+   "manifest": "tests/fixtures/projects/test-plugin-pdm/pyproject.toml",
+   "provenance": "build",
+   "root": "tests/fixtures/projects/test-plugin-pdm",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-plugin-pdm",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "child",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "poetry-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "core",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo-extras",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "setup.extras_require.extra1",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.extras_require.extra2",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo-module",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pdm": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo-package",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pdm": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "demo-package-extra",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.be",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.te",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo-package-has-dep-with-extras",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 5,
+    "technologies": {
+     "pdm": {
+      "file/declared": 2
+     },
+     "python": {
+      "file/declared": 1
+     },
+     "requests": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "demo@tests/fixtures/projects/demo",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.security",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.tests",
+      "id": "pytest",
+      "name": "pytest"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pdm": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo@tests/fixtures/projects/demo-#-with-hash",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo@tests/fixtures/projects/demo-failure",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "setup.extras_require.security",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.extras_require.tests",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.install_requires",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.install_requires",
+      "name": "idna"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo@tests/fixtures/projects/demo-failure-no-dep",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo@tests/fixtures/projects/demo-prerelease",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "setup.extras_require.security",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.extras_require.tests",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.install_requires",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "setup.install_requires",
+      "name": "idna"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "example-package@src/pdm/cli/templates/default",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "example-package@src/pdm/cli/templates/minimal",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flit-demo",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "flit_core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "my-package",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 12,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "flask": {
+      "package/declared": 2
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "pdm": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mymodule",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "name": "importlib-metadata"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "package-a@tests/fixtures/projects/demo-parent-package/package-a",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "setup.install_requires",
+      "id": "flask",
+      "name": "flask"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "flask": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "package-a@tests/fixtures/projects/test-monorepo/package_a",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "package-b@tests/fixtures/projects/demo-parent-package/package-b",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "django",
+      "name": "django"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "django": {
+      "package/declared": 1
+     },
+     "pdm": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "package-b@tests/fixtures/projects/test-monorepo/package_b",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parent",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "poetry-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdm",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/create-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "benc-uk/workflow-dispatch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mozilla-actions/sccache-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-build-locked"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.doc",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.doc",
+      "id": "zensical",
+      "name": "zensical"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.doc",
+      "name": "mkdocstrings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pdm",
+      "name": "pdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-httpserver"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-rerunfailures"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-xdist"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tox",
+      "name": "tox"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tox",
+      "name": "tox-pdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.workflow",
+      "name": "parver"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.workflow",
+      "name": "towncrier"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "rich",
+      "name": "rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "argcomplete"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "dep-logic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "filelock"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "findpython"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "hishel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "httpx2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "id"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "installer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pbs-installer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyproject-hooks"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "resolvelib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "shellingham"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tomli"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tomlkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "truststore"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "unearth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "virtualenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "id": "pdm",
+      "name": "pdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.cookiecutter",
+      "name": "cookiecutter"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.copier",
+      "name": "copier"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.keyring",
+      "id": "keyring",
+      "name": "keyring"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pytest",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pytest",
+      "name": "pytest-mock"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.template",
+      "id": "pdm",
+      "name": "pdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pdm",
+      "name": "pdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "extra"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "keyring": {
+      "package/declared": 1
+     },
+     "pdm": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 28,
+      "package/declared": 2
+     },
+     "rich": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "tox": {
+      "file/declared": 1
+     },
+     "zensical": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "poetry",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "packages",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "packages",
+      "name": "pywinusb"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "mysql",
+      "name": "mysqlclient"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "postgresql",
+      "name": "psycopg2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "name": "babel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "name": "cachecontrol"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "name": "cleo"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pip"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "test-project"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "webassets"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "whoosh"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wtforms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "flask": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "pipenv": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "poetry-demo",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "poetry-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "sphinx",
+      "name": "sphinx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-hatch",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-monorepo",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "package_a"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "package_b"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "test-plugin",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-plugin-pdm",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 6,
+   "scope": 36
+  },
+  "technologies": [
+   "bash",
+   "click",
+   "codecov",
+   "dependabot",
+   "django",
+   "flask",
+   "github.actions",
+   "hatchling",
+   "jinja",
+   "keyring",
+   "mysql",
+   "pdm",
+   "pipenv",
+   "postgresql",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "requests",
+   "rich",
+   "setuptools",
+   "sphinx",
+   "tox",
+   "zensical"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "0a850c237056c8210283b9c7f41e7542525cbcf831a2075526841a30f599ee4e",
+    "declared_in": "tests/fixtures/pyproject.toml#tool.poetry.scripts.poetry",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "poetry",
+    "root": "tests/fixtures",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "289b14ce2e36e5c12319575f563bc5b97f3c066dc8f07a09f3ef0f03f6d97c30",
+    "declared_in": "tests/fixtures/projects/test-setuptools/setup.cfg#options.entry_points.scripts.mycli",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "mycli",
+    "root": "tests/fixtures/projects/test-setuptools",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ec4a4ca3c70b1c1a97e96b2f55ec027c29960b68cdb61c619b148bfa07ad5fc6",
+    "declared_in": "pyproject.toml#project.scripts.pdm",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "pdm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

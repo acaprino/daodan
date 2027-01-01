@@ -1,4 +1,4 @@
-"""Run legacy Lerna restore and Vite project scripts in Daodan's engine on Modal."""
+"""Run legacy Lerna restore and Vite project scripts in Daodan's engine."""
 from __future__ import annotations
 
 import os
@@ -11,7 +11,7 @@ from real_build_tools import checkout, report
 
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's engine on Modal")
+    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 
 LERNA = ("lerna/getting-started-example", "71f430ff5df8ca48de465dcb288983bf472c5cc1")
 STENCIL = ("bitflower/stencil-lerna", "97227ee043988c5329f31543e1e88b02eaaee6ec")

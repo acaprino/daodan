@@ -1,0 +1,2284 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 18,
+    "path": "benchmark/config/real-slice.yml",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 91,
+    "path": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/VersionChecker.kt",
+    "tech": "github"
+   },
+   {
+    "host": "api.pushover.net",
+    "line": 45,
+    "path": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PushoverService.kt",
+    "tech": "pushover"
+   },
+   {
+    "host": "api.pushover.net",
+    "line": 46,
+    "path": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PushoverService.kt",
+    "tech": "pushover"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 22,
+    "path": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/TelegramAPIService.kt",
+    "tech": "telegram"
+   },
+   {
+    "host": "events.pagerduty.com",
+    "line": 11,
+    "path": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyAPIClient.kt",
+    "tech": "pagerduty"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "kuvasz",
+  "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "ac6de5924c7c6f3d8ff16ed5eb4b27ab13d150c292fa9812c2e8134525165110",
+   "premap": "df59867ce13f89ab15c8de4abea83d8211130c96dcf7e1f05442ae7e7ac0ab92",
+   "stack": "f7fc778477074d66b44afda6f56f3cbe2d2648e09efb5b9eecad4e94fe7a57b8",
+   "technologies": "5ddbca79614f20445adce44fa1acce7179ab809d29323e7c793e371ec03b5286"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_partial": 4,
+    "model_partial": 12,
+    "modules_sharing_a_unit": 2,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "compose_not_read": 1,
+    "manifest_partial": 4,
+    "model_partial": 12,
+    "no_analyzer": 3,
+    "profile_mechanism_not_supported": 1,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 11
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 11
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 192.046,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 7.573,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.269,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 101.918,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.346,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.067,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.046,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 11.737,
+    "state": "ran"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.026,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.032,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 93.081,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.093,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 10.121,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 16.095,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/kuvasz-uptime/kuvasz",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 434.8,
+   "snapshot": 114.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "micronaut"
+   ],
+   "has_tool_start": true,
+   "id": "app",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "app/build.gradle.kts",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 741,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "coredns-a",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "coredns-a",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "coredns-b",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "coredns-b",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "mkdocs"
+   ],
+   "has_tool_start": false,
+   "id": "docs",
+   "kind": "python-project",
+   "languages": [],
+   "manifest": "docs/requirements.txt",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "docs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "http-echo",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "http-echo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 20,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "kbench",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "benchmark/pyproject.toml",
+   "provenance": "build",
+   "root": "benchmark",
+   "source_files": 23,
+   "surfaces": [],
+   "unit": "kbench",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "keycloak",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "keycloak",
+   "used_by": [],
+   "uses": [
+    "postgres-16"
+   ]
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 25,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "kuvasz",
+   "kind": "gradle-project",
+   "languages": [
+    "sql"
+   ],
+   "manifest": "build.gradle.kts",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "kuvasz@.@gradle",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "kuvasz@benchmark",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "kuvasz@.@docker-compose",
+   "used_by": [],
+   "uses": [
+    "postgres"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "kuvasz-db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-examples/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "kuvasz-db",
+   "used_by": [
+    "kuvasz"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mcp-inspector",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mcp-inspector",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "micronaut"
+   ],
+   "has_tool_start": false,
+   "id": "model",
+   "kind": "gradle-project",
+   "languages": [
+    "java",
+    "kotlin",
+    "sql"
+   ],
+   "manifest": "model/build.gradle.kts",
+   "provenance": "build",
+   "root": "model",
+   "source_files": 376,
+   "surfaces": [],
+   "unit": "model",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openresty-a",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "openresty-a",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openresty-b",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "openresty-b",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "postgres",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "postgres",
+   "used_by": [
+    "kuvasz"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "postgres-16",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "postgres-16",
+   "used_by": [
+    "keycloak",
+    "kuvasz"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "proxy-auth",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "proxy-auth",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "proxy-open",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "proxy-open",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "shared",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "shared/build.gradle.kts",
+   "provenance": "build",
+   "root": "shared",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "shared",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "squid",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "squid",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "squid-any-port",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "localdev/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "squid-any-port",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ui",
+   "kind": "gradle-project",
+   "languages": [
+    "css",
+    "javascript",
+    "kotlin"
+   ],
+   "manifest": "ui/build.gradle.kts",
+   "provenance": "build",
+   "root": "ui",
+   "source_files": 162,
+   "surfaces": [],
+   "unit": "ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work-flapping",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "work-flapping",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work-healthy-1",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "work-healthy-1",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work-healthy-2",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "work-healthy-2",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work-healthy-3",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "work-healthy-3",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work-stopped",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "work-stopped",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work-unhealthy",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "benchmark/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "work-unhealthy",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github",
+   "pagerduty",
+   "pushover",
+   "telegram"
+  ],
+  "modules": [
+   {
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "jooq",
+      "name": "org.jooq:jooq-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jooq",
+      "name": "org.jooq:jooq-postgres-extensions"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotest",
+      "name": "io.kotest:kotest-assertions-table"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "micronaut",
+      "name": "io.micronaut.minimal.application:io.micronaut.minimal.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockk",
+      "name": "io.mockk:mockk"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockserver",
+      "name": "org.mock-server:mockserver-netty-no-dependencies"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pebble",
+      "name": "io.pebbletemplates:pebble"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "testcontainers",
+      "name": "org.testcontainers:testcontainers-postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.dasniko:testcontainers-keycloak"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.gmazzo.buildconfig"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.gmazzo.buildconfig:com.github.gmazzo.buildconfig.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow:com.gradleup.shadow.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.microsoft.playwright:playwright"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.palantir.git-version"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.palantir.git-version:com.palantir.git-version.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.comahe.i18n4k:i18n4k-core-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt:dev.detekt.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dnsjava:dnsjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.gitlab.arturbosch.detekt:detekt-formatting"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micronaut.minimal.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.kapt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.kapt:org.jetbrains.kotlin.kapt.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.allopen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.allopen:org.jetbrains.kotlin.plugin.allopen.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-reflect"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover:org.jetbrains.kotlinx.kover.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-reactive"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.simplejavamail:batch-module"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.simplejavamail:simple-java-mail"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "pagerduty",
+     "pushover",
+     "telegram"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "jooq": {
+      "package/declared": 2
+     },
+     "kotest": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 130
+     },
+     "micronaut": {
+      "package/declared": 1
+     },
+     "mockk": {
+      "package/declared": 1
+     },
+     "mockserver": {
+      "package/declared": 1
+     },
+     "pebble": {
+      "package/declared": 1
+     },
+     "testcontainers": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "coredns-a",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "coredns": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "coredns-b",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "coredns": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "docs",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "babel"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "backrefs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cairocffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cairosvg"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cssselect2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "defusedxml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ghp-import"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mergedeep"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-get-deps"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-material-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "paginate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathspec"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pymdown-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dateutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyyaml-env-tag"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tinycss2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchdog"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "webencodings"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 38,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "mkdocs": {
+      "package/declared": 2
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "http-echo",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kbench",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "matplotlib",
+      "name": "matplotlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "coredns": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "matplotlib": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "keycloak",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "keycloak": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kuvasz",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "bats",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "pngquant",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gradle",
+      "name": "gradle/actions/setup-gradle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "helm",
+      "name": "azure/setup-helm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "helm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mikepenz/action-junit-report"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.palantir.git-version"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.palantir.git-version:com.palantir.git-version.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micronaut.platform.catalog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "nl.littlerobots.version-catalog-update"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "nl.littlerobots.version-catalog-update:nl.littlerobots.version-catalog-update.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.kapt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.allopen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover:org.jetbrains.kotlinx.kover.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "gradle": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "helm": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "keycloak": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 2
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "kuvasz-db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kuvasz@benchmark",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kuvasz@docker-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kuvasz@localdev",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mcp-inspector",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "model",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "jooq",
+      "name": "org.jooq:jooq-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jooq",
+      "name": "org.jooq:jooq-postgres-extensions"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "micronaut",
+      "name": "io.micronaut.minimal.library:io.micronaut.minimal.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.comahe.i18n4k:i18n4k-core-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt:dev.detekt.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.gitlab.arturbosch.detekt:detekt-formatting"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micronaut.minimal.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "nu.studer.jooq"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "nu.studer.jooq:nu.studer.jooq.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "nu.studer:gradle-jooq-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.flywaydb.flyway"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.flywaydb.flyway:org.flywaydb.flyway.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.flywaydb:flyway-database-postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.kapt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.kapt:org.jetbrains.kotlin.kapt.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover:org.jetbrains.kotlinx.kover.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jooq:jooq-jackson3-extensions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 6
+     },
+     "jooq": {
+      "package/declared": 2
+     },
+     "kotlin": {
+      "extension/declared": 67
+     },
+     "micronaut": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openresty-a",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openresty-b",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "postgres-16",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "proxy-auth",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "proxy-open",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "shared",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "kotest",
+      "name": "io.kotest:kotest-assertions-table"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.comahe.i18n4k"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.comahe.i18n4k:de.comahe.i18n4k.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.comahe.i18n4k:i18n4k-core-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt:dev.detekt.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.gitlab.arturbosch.detekt:detekt-formatting"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover:org.jetbrains.kotlinx.kover.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotest": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "squid",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "squid-any-port",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "jooq",
+      "name": "org.jooq:jooq-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-html",
+      "name": "org.jetbrains.kotlinx:kotlinx-html-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.iodesystems.kotlin-htmx:htmx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.comahe.i18n4k:i18n4k-core-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.detekt:dev.detekt.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.gitlab.arturbosch.detekt:detekt-formatting"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.gradlewebtools.minify"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.gradlewebtools.minify:org.gradlewebtools.minify.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx.kover:org.jetbrains.kotlinx.kover.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 2
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "jooq": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 34
+     },
+     "kotlinx-html": {
+      "package/declared": 1
+     },
+     "node-test": {
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "work-flapping",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work-healthy-1",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work-healthy-2",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work-healthy-3",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work-stopped",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work-unhealthy",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 9,
+   "omission": 13,
+   "scope": 31
+  },
+  "technologies": [
+   "bash",
+   "click",
+   "codecov",
+   "coredns",
+   "css",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "gradle",
+   "helm",
+   "httpx",
+   "java",
+   "javascript",
+   "jinja",
+   "jooq",
+   "keycloak",
+   "kotest",
+   "kotlin",
+   "kotlinx-html",
+   "matplotlib",
+   "micronaut",
+   "mkdocs",
+   "mkdocs-material",
+   "mockk",
+   "mockserver",
+   "node-test",
+   "nodejs",
+   "pebble",
+   "pillow",
+   "pip",
+   "postgresql",
+   "pypi",
+   "pytest",
+   "python",
+   "pyyaml",
+   "requests",
+   "testcontainers",
+   "uv"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/main.yml#jobs.docker-image.steps.6",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "app",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

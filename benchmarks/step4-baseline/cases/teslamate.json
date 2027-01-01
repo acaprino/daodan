@@ -1,0 +1,1082 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 11,
+    "path": "elixir/lib/teslamate/updater.ex",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 17,
+    "path": "elixir/lib/teslamate/http.ex",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 21,
+    "path": "elixir/test/teslamate/updater_test.exs",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "teslamate",
+  "commit": "4f4cbfe291d7e85c03fceb02743daeb38d9f7757",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "ec78abc64c6a7ed6e1f55fe9c49b56f2d895ad03f0dc81f4ec8413db66d450c9",
+   "premap": "0e50c0fc03d13d605bcfaa6533314538739c4f6e1a093d432f18b6435f34f406",
+   "stack": "b631c994a8b9c4aef5b51c7462de3e7e82be4f6436c9787a5153a8fae973e3e9",
+   "technologies": "79855723d60aa0f68082a1301460641ad6c0a9bfb8d3c777e6b48d20dc03d906"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 2,
+    "dependency_unresolved": 3,
+    "model_partial": 2
+   },
+   "premap": {
+    "dependency_check_unavailable": 2,
+    "image_build_unstated": 2,
+    "model_partial": 2,
+    "no_analyzer": 6,
+    "not_executed": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 135.463,
+    "state": "ran"
+   },
+   "cargo@1.99.1": {
+    "seconds": 34.617,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.043,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 4.806,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.254,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.028,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 72.029,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@12.2.3": {
+    "seconds": 22.307,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 60.143,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/teslamate-org/teslamate",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 330.3,
+   "snapshot": 2.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "assets",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript"
+   ],
+   "manifest": "elixir/assets/package.json",
+   "provenance": "build",
+   "root": "elixir/assets",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "assets",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 35,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "mix"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "exunit",
+    "phoenix",
+    "phoenix-liveview"
+   ],
+   "has_tool_start": false,
+   "id": "teslamate",
+   "kind": "mix-project",
+   "languages": [],
+   "manifest": "elixir/mix.exs",
+   "provenance": "build",
+   "root": "elixir",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "teslamate@elixir",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "docusaurus",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "teslamate@website",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript"
+   ],
+   "manifest": "website/package.json",
+   "provenance": "build",
+   "root": "website",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "teslamate@website",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "teslamate-rust",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "rust/Cargo.toml",
+   "provenance": "build",
+   "root": "rust",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "teslamate-rust",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "assets",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@creativebulma/bulma-divider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@creativebulma/bulma-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geoman-io/leaflet-geoman-free"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdi/font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bulma-switch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "leaflet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "leaflet-control-geocoder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "phoenix"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "phoenix_html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "phoenix_live_view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "bulma",
+      "name": "bulma"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "esbuild-sass-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 11,
+    "technologies": {
+     "bulma": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "DeterminateSystems/update-flake-lock"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest-build-provenance"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anchore/sbom-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crate-ci/typos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dataaxiom/ghcr-cleanup-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "elixir-lang/elixir"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlang/otp"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlef/setup-beam"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/osv-scanner-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nix-community/cache-nix-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nixbuild/nix-quick-install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "elixir": {
+      "extension/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 22
+     },
+     "grafana": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "teslamate",
+    "libraries": [
+     {
+      "ecosystem": "hex",
+      "id": "ecto",
+      "name": "ecto_sql"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "phoenix",
+      "name": "phoenix"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "phoenix-liveview",
+      "name": "phoenix_live_view"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "postgresql",
+      "name": "postgrex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "castore"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "cloak_ecto"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "credo"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "dialyxir"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "excoveralls"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "finch"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "floki"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "fuse"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "gen_state_machine"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "gettext"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "jason"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lazy_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "localize"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "localize_web"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "meck"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "mock"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "nimble_csv"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_bakery"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_ecto"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_html_helpers"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_live_reload"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_pubsub"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_view"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "plug_cowboy"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ranch"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "srtm"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "tesla"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "timex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "tortoise311"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "tzdata"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "websockex"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "ecto": {
+      "package/declared": 1
+     },
+     "elixir": {
+      "extension/declared": 55,
+      "file/declared": 1
+     },
+     "exunit": {
+      "source/declared": 27
+     },
+     "mix": {
+      "file/declared": 1
+     },
+     "phoenix": {
+      "package/declared": 1
+     },
+     "phoenix-liveview": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "teslamate-rust",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "opentelemetry"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-appender-tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-otlp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry_sdk"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-opentelemetry"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 144,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "teslamate@website",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "docusaurus",
+      "name": "@docusaurus/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/faster"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/plugin-client-redirects"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@docusaurus/preset-classic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss-selector-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "serialize-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tinypool"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "webpackbar"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "ws"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 14,
+    "technologies": {
+     "css": {
+      "extension/declared": 2
+     },
+     "docusaurus": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 10,
+   "scope": 18
+  },
+  "technologies": [
+   "bash",
+   "bulma",
+   "cargo",
+   "clap",
+   "crates-io",
+   "css",
+   "dependabot",
+   "docker",
+   "docusaurus",
+   "ecto",
+   "elixir",
+   "esbuild",
+   "exunit",
+   "github.actions",
+   "grafana",
+   "javascript",
+   "make",
+   "mix",
+   "nix",
+   "nodejs",
+   "npm",
+   "opentelemetry",
+   "phoenix",
+   "phoenix-liveview",
+   "postgresql",
+   "react",
+   "react-dom",
+   "rust",
+   "sass",
+   "scss",
+   "tokio",
+   "tracing"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "website/package.json#scripts.start",
+    "image": false,
+    "line": 7,
+    "mode": "start",
+    "program": "npm",
+    "root": "website",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "faf56b2e8778e46fd93e6269c613f31d2ab2d998201d93dcd561f379bb98057e",
+    "declared_in": "rust/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "rust",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

@@ -79,6 +79,7 @@ from daodan.core import preparation
 from daodan.core import versions
 from daodan.core.indexers import components
 from daodan.core.languages._treesitter import descendants
+from daodan.formats import register
 
 # @sourcegraph/scip-typescript on npm. From 0.6.1 a package.json without a name no longer ends the search for a
 # file's package (sourcegraph/scip-typescript#527): before, a package's files below one (`24/outline/` of
@@ -157,6 +158,9 @@ exit "$indexed"
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 READS = (*SUFFIXES, *components.SUFFIXES)
 CONFIG_FILES = ("tsconfig*.json", "jsconfig.json")
+# `.yarnrc.yml` (`_plug_n_play`) is left out: it can hold the token of a registry.
+PROJECT_FILES = {**components.PROJECT_FILES, "typescript": (*register.sources("typescript"), *CONFIG_FILES),
+                 "javascript": register.sources("javascript"), "npm": "package.json"}
 ADAPTER_FILES = ("indexers/components.py", "indexers/components.cjs")
 MODELS = ("npm", "pnpm", "yarn", "bun")
 WORKSPACES = {"npm", "pnpm", "yarn", "lerna", "nx"}  # the pre-map's workspace tools whose members are packages
@@ -682,7 +686,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                              components=components.generate(WORK, INDEXER) if parts else "")
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", prepare], outputs=[OUT], **budget, timeout=3 * 3600,
+        prepare=["bash", "-c", prepare], outputs=[OUT], scip_output=True, **budget, timeout=3 * 3600,
         prepare_timeout=3600, engine=engine, **shared,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                         *(declared or {}).get("hosts", ())])),
@@ -734,7 +738,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     if runs and runs[-1]["phase"] == "execute":
         runs[-1].update(index=str(output) if output.is_file() else None,
                         index_bytes=output.stat().st_size if output.is_file() else 0)
-    out = runtime.outcome("scip-typescript", VERSION, runs)
+    out = runtime.outcome("scip-typescript", VERSION, runs, gaps=gaps)
     # On the indexer's record, which the stage's report and each language's store entry carry.
     out["indexer"]["types"] = re.findall(r"DAODAN-TYPES-ADDED (\S+)", prepared)
     if report.get("tools"):

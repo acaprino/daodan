@@ -1,0 +1,88 @@
+{
+ "commit": "e040b54eb94db94d22131658d96ccbe0711ec5aa",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "appveyor",
+    "c",
+    "cmake",
+    "cplusplus",
+    "github.actions",
+    "python"
+   ],
+   "tool": null,
+   "unit": "clblast"
+  },
+  {
+   "described": true,
+   "libraries": 6,
+   "root": "src/pyclblast",
+   "signal": false,
+   "technologies": [
+    "cmake",
+    "numpy",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "pyclblast"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "clblast": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ilammy/msvc-dev-cmd",
+     "omission"
+    ]
+   ],
+   "pyclblast": [
+    [
+     "numpy",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "clblast": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ilammy/msvc-dev-cmd",
+     "omission"
+    ]
+   ],
+   "pyclblast": [
+    [
+     "numpy",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "appveyor",
+  "c",
+  "cmake",
+  "cplusplus",
+  "github.actions",
+  "numpy",
+  "python"
+ ]
+}

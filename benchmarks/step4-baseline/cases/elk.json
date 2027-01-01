@@ -1,0 +1,1231 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "elk",
+  "commit": "6b956a6d4a89a676059d83a0b0e59d7165d5f266",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "8671a17307506f57a494a57ec9cbcf1bd84283aead7d1ee11dc099c113778a3b",
+   "premap": "26b7cfe175876c9e6ad8ac39292827696f5cf2d6a4a066f9fa38ff26c0a7375b",
+   "stack": "2b0dd133f5f32618a28792b8e9935a1045659104c3b2c5353591ad8c95a6e649",
+   "technologies": "393414601ea9ef6c8f2e3be96794e5f8838f86ad21e5c60d72f59868ee19b6e4"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 2
+   },
+   "premap": {
+    "generation_failed": 2,
+    "model_failed": 2,
+    "no_analyzer": 1,
+    "not_executed": 1,
+    "toolchain_unavailable": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 170.366,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 7.556,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.219,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.354,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 155.511,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@pnpm": {
+    "seconds": 25.895,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 70.491,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 138.524,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/elk-zone/elk",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 569.5,
+   "snapshot": 6.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 26,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 16,
+   "frameworks": [
+    "nuxtjs",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "elk-zone-elk",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 396,
+   "surfaces": [],
+   "unit": "@elk-zone/elk",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "elk",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "elk",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "elk-docs",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "docs/package.json",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "elk-docs",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "elk",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "elk-docs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "elk-zone-elk",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest-build-provenance"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "amannn/action-semantic-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-docker-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nuxtjs",
+      "name": "nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pinia",
+      "name": "pinia"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-bold"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-character-count"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-code"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-code-block"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-document"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-hard-break"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-history"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-italic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-mention"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-paragraph"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-placeholder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-text"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/starter-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/suggestion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/vue-3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "unocss",
+      "name": "@unocss/nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "upstash",
+      "name": "@upstash/redis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vercel",
+      "name": "@vercel/kv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emoji-mart/data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fnando/sparkline"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iconify-emoji/twemoji"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iconify/json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iconify/utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@intlify/core-base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@intlify/message-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@intlify/shared"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nuxt/devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nuxt/test-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nuxtjs/color-mode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nuxtjs/i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@pinia/nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/punycode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@unhead/schema"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@unlazy/nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vue-macros/nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/gesture"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/integrations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/math"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/shared"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "blurhash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "browser-fs-access"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cheerio"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chroma-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "emoji-mart"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "exsolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "floating-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-trap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "github-reserved-names"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "idb-keyval"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "iso-639-1"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lru-cache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "magic-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "masto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mocked-exports"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-emoji"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nuxt-security"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pathe"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "postcss-nested"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prosemirror-highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prosemirror-state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "punycode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simple-git"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "slimeform"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "std-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "string-length"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "theme-vitesse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tiny-decode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tippy.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ufo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ultrahtml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unimport"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "virtua"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vite-plugin-pwa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-advanced-cropper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-build"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-cacheable-response"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-expiration"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-precaching"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-routing"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-strategies"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-window"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@antfu/eslint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/chroma-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/fnando__sparkline"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/fs-extra"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/wicg-file-system-access"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@unocss/eslint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/test-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "bumpp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "consola"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-format"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "flat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "nano-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ofetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "page-lifecycle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sharp-ico"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "simple-git-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-component-type-helpers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "nuxt-component-meta"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "serialize-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "unstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vue"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "netlify": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "nuxtjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "pinia": {
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "tiptap": {
+      "package/declared": 17
+     },
+     "typescript": {
+      "extension/declared": 26,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "unocss": {
+      "package/declared": 1
+     },
+     "upstash": {
+      "package/declared": 1
+     },
+     "upstash.redis": {
+      "package/declared": 1
+     },
+     "vercel": {
+      "package/declared": 1
+     },
+     "vercel.kv": {
+      "package/declared": 1
+     },
+     "vite": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 52
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 16
+  },
+  "technologies": [
+   "css",
+   "docker",
+   "docker-compose",
+   "eslint",
+   "github.actions",
+   "javascript",
+   "netlify",
+   "nodejs",
+   "nuxtjs",
+   "nvm",
+   "pinia",
+   "pnpm",
+   "prettier",
+   "renovate",
+   "tiptap",
+   "typescript",
+   "unocss",
+   "upstash",
+   "upstash.redis",
+   "vercel",
+   "vercel.kv",
+   "vite",
+   "vitest",
+   "vue",
+   "vuejs"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 16,
+    "mode": "start",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "docs/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "docs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 11,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker.yml#jobs.build.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.elk",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "elk",
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

@@ -54,6 +54,7 @@ to see which implementations the project needs. A plan alone grants no permissio
 | Prepare a runtime | [`Technology`](../../daodan/core/preparation/base.py) | Register in `preparation.TECHNOLOGIES`. Supply `used`. Shared defaults or the specialist's `plan` produce a `PreparationPlan` for the container. An optional `PLANNING` table holds its [planner cards](#give-the-planner-guidance-for-a-technology). |
 | Resolve calls or stylesheet edges | [`CodeGraphStrategy`](../../daodan/core/analyzer_strategy.py) | `indexers.analyzers()` discovers installed modules. `ModuleIndexerAdapter` supplies the common strategy. `build` returns a `GraphBatch` for the shared writer. |
 | Infer targets from execution | [`Observer`](../../daodan/core/analysis_services.py) | `dynamic.observers()` discovers recorders. `plan` selects commands, `observe` returns sites and coverage, `external` describes outside callees. |
+| Ask a model to interpret evidence | [`Task`](../../daodan/core/delegated_tasks/__init__.py) | Use the [task protocol](services/ai-task-protocol.md). The task owns the question, follow-ups and evidence checks. Mukade carries every model call. |
 | Join server calls to a UI action | [`ControlObserver`](../../daodan/core/analysis_services.py) | Declare a unique `CONTROL_FAMILY` and implement `control_sites(control)` to validate and normalize the recorded sites before the shared join. |
 | Own a pipeline operation | [`Step` and `Product`](../../daodan/core/pipeline/contracts.py) | The ordered [registry](../../daodan/core/pipeline/__init__.py) defines dependencies, public data, execution scope and failure handling. |
 
@@ -70,8 +71,16 @@ to see which implementations the project needs. A plan alone grants no permissio
   Validate the fields the join needs inside the source boundary. Units require a `kind` and a `root`,
   packages an `ecosystem` and a `name`. The join owns `sources`, `_from` and `conflicts`. A malformed
   report produces a `source_failed` gap and the other sources continue. A gap that quotes part of a command's output
-  takes it from `quoted(output)`, which checks it whole for secrets before the cut. Entry sources declare `ENTRY_KIND`
-  as `scanner`, `route` or `template` and implement `from_record`.
+  takes it from `quoted(output)`, which checks it whole for secrets before the cut. So does a fact that keeps a
+  tool's words, as the record checks only its gaps. A script of Daodan's that runs in the container does not shorten
+  the line of an error it prints, and takes the tool's message rather than a printed form the tool has already cut:
+  the check runs on the host and does not recognise a token cut in two. What is still cut first is a
+  [known hole](services/secrets-and-masking.md#known-secret-holes). Entry sources declare `ENTRY_KIND` as `scanner`,
+  `route` or `template` and implement `from_record`.
+
+  **Example.** Angular's compiler stops on a template of the shop with an error of 310 characters, and the last 40 are
+  a token. If the script kept the first 300, the gap would show 30 characters of the token. The script prints them all,
+  and the gap shows asterisks in place of the token.
 - **Freshness.** Keep implementation revisions in `VERSION`, extra tool identities in `CACHE_KEYS` and
   stack-dependent evidence in `stack_inputs(stack)`. The cache key includes source order, rank and
   execution mode. Existing pre-map and entry records refresh once when upgrading to these keys.
@@ -101,6 +110,106 @@ to see which implementations the project needs. A plan alone grants no permissio
 Before you add or change an integration, read the [tool playbook](../reference/tool-playbook.md): how each tool is
 recognized and started, what went wrong, and the reference tests to run. A problem that cost a wrong run is added there
 in the same change.
+
+### Report the progress of a tool
+
+Every integration of a build tool, toolchain, package manager, test runner or analyzer checks how finely the tool tells
+a program how far it is, and returns the best it gives
+([ADR](../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md)). The page shows the finest of
+three levels:
+
+| Level | The page says | Where it comes from |
+| --- | --- | --- |
+| It works or it stands still | «Sta lavorando», or «Fermo da 3 min» | The [figures of its container](services/container-and-egress.md#how-a-long-step-goes), whatever the tool. On Windows |
+| How much so far | «142 test finora» | The tool's count, with no total |
+| How much of the whole | «612 di 1840 test, 33%» and the bar | The tool's count and its total |
+
+The first stays beside the other two: a count that does not move may be one long test.
+
+**Example.** The shop's `api` has 1,840 tests under pytest, which tells a plugin how many tests it will run and when
+each one ends. The integration returns `DAODAN-PROGRESS 0 tests 612 1840` and the page says «612 di 1840 test, 33%».
+The shop's `inventory` is in Rust, and `cargo test` writes a line for each test that has ended, never how many there
+will be: `DAODAN-PROGRESS 0 tests 142 -`, «142 test finora». The `api` installs its packages with uv, which
+tells a program nothing. Its card says `none` and the page keeps «Sta lavorando» and «Scaricati 412MB».
+
+1. **Check.** For each command that can last (restore, build, tests, index), read the official documentation of the
+   version the integration runs. Write the state in the `Progress` section of the tool's
+   [card](../reference/build-tools/README.md#how-to-read-a-card), or in the list of the
+   [tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card), with the source and the limit.
+
+   | State | What the tool gives a program | Returned |
+   | --- | --- | --- |
+   | `total` | How much is done and the total, of a whole the page can name: a suite, a module, a build | Done and total |
+   | `percent` | Only the percentage of such a whole | Done, of 100 |
+   | `events` | Documented signs of activity, with no total of the whole | Done, where each sign is one thing done |
+   | `undocumented` | Numbers in a form no official page describes or shows | Nothing |
+   | `none` | Nothing, or text written for people | Nothing |
+
+   A card takes the best state among the tool's commands, as Daodan can run them: in a container, with no terminal. The
+   total may come from a second official command over the same selection, such as `go list` for `go test`. A total that
+   starts again at each file is not the total of a whole.
+2. **Return.** The phase's script says it on its standard output, in one form for every tool
+   ([`tool_progress.py`](../../daodan/core/tool_progress.py)):
+
+   ```text
+   DAODAN-PROGRESS <run> <unit> <done> <total|->
+   DAODAN-PROGRESS <run> -
+   ```
+
+   | Field | Value |
+   | --- | --- |
+   | `run` | The number of the suite or module, the first one in Daodan's own marks of that phase (`DAODAN-DYNAMIC <n>`, `DAODAN-MODULE <n>`). In step 5 the place of the analyzer's own run, `0` where it has one: the host does not use it there. In a preparation of step 7, whose marks have no number, the number of a suite or module that the container runs and the tool works for: the host drops any other |
+   | `unit` | `tests`, `files`, `tasks`, `steps`, `modules`, `targets`, `packages`, `bytes` or `percent`. A new one enters in `UNITS` (`daodan/core/tool_progress.py`), which the host checks, and with its words in the page (`toolCount` in `viewer/app/notices.ts`) |
+   | `done`, `total` | Whole numbers, with `0 <= done <= total` and `total > 0`. `-` where the tool does not know the total. The total may grow. For `percent` it is `100` |
+
+   The second line says that there is no count any more: the tool ended, or its reader says nothing.
+
+   The script defines `tool_progress.FUNCTIONS` once. `tool_progress.watch(run)` goes before the tool's command.
+   `UNWATCH` goes after it, once the script has kept the tool's exit code, because `UNWATCH` replaces `$?`. In between the
+   script looks for the count every two seconds and says it if it changed, so a reader has no clock and no thread. The
+   count comes from one of two places:
+
+   - **The tool's own output**, where its manual describes or shows the line it writes as each thing ends. Where the line
+     comes only as each one begins, the one named last does not count. `OUTPUT` has, by the name of the runner, the `awk`
+     program that counts those lines in the log: `watch(run, tool, log)`. Where another command of the tool lists how
+     many there will be, `TOTAL` has it for the exact command lines it is true of: `watch(run, tool, log, argv, folder)`.
+   - **A reader beside the tool**, where its output does not say it: a plugin, a reporter, a listener, an extension or an
+     init script that adds `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names, or `-` while it has no
+     number.
+
+   The rules hold for both:
+
+   - Turn a reader on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the
+     output that other readers use as they are, and the tool goes on when the reader fails.
+   - A reader takes the place of nothing the project configured. An option that would replace it names it again, and where
+     it cannot that run has no count.
+   - What the tool starts counts nothing, such as the pytest or the Maven that a test runs. A reader takes the variable
+     away once it has read it. A JVM cannot, so there a reader first looks in the file whether another one is counting.
+   - Only numbers and the unit leave the container. Names, paths, addresses and output stay in it.
+   - Do not estimate. No count of Daodan's in the place of the tool's, no time left, no reading of a bar.
+3. **Show.** Nothing here knows the tool. The project's code can write the line too, so the host drops one that breaks
+   the form (`tool_progress.mark`), and `module_runtime.Progress` reports the last value at most once a second. It
+   becomes a `progress` event with `within`: the phase, and in it `unit`, `done` and `total`. The page puts the finest
+   level in the one bar of the action in progress (`underWay` in `viewer/app/plan.ts`), and in short in the drawing of
+   the plan (`progressTag` in `viewer/app/plan-graph.ts`). The step's own count is of its actions: it stays beside the
+   name of the step («In corso · 1/4»), never as the percentage of an action, and is not said once they are all over.
+4. **Prove.** A test gives the reader the recorded output of the tool, whole and cut, or the tool itself where it is
+   installed ([`tests/test_tool_progress.py`](../../tests/test_tool_progress.py)). Add the tool to the last test of that
+   file, which runs each one in a real container where `DAODAN_CONTAINER_SMOKE` is `1`. A run keeps its journal
+   (`pipeline-events.jsonl`), where each count is a `progress` event with `within`: the phase's log leaves these lines
+   out.
+5. **Keep.** [Check the state again](../reference/tool-playbook.md#when-a-tool-releases-a-new-version) at each release.
+
+**Today** the tools with a reader are those marked `returned` in the
+[capability matrix](../reference/build-tools/README.md#capability-matrix) and among the
+[tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card). The card of any other says «not
+returned yet» where it could be. [What is missing](../specs/proposed/avanzamento-degli-strumenti.md) is in one place.
+
+Limits:
+
+- A run with private values says nothing until its phase ends, because its output leaves the container only then.
+- Steps 4 and 6 do not say the phases of their containers, so they have no count.
+- A suite that starts pytest twice counts twice from zero.
 
 ### Give the planner guidance for a technology
 
@@ -144,8 +253,9 @@ Use the [`planner-cards` agent](../../.claude/agents/planner-cards.md) to add, r
    incomplete coverage. Keep the distinction between static evidence and an observed invocation.
 5. **Verify**. Supply a fixture with known definitions and calls, a recorded native response, missing-tool
    and changed-input cases, and a mixed-language plan. Document CPU and memory accounting, limits and failure
-   diagnostics in each launcher. Check the [dependency inventory](../plans/copertura-dipendenze.md),
-   [upstream gaps](../upstream-gaps.md) and [repository rules](../../AGENTS.md) for new tools or ecosystems.
+   diagnostics in each launcher, and [the tool's progress](#report-the-progress-of-a-tool). Check the
+   [dependency inventory](../plans/copertura-dipendenze.md), [upstream gaps](../upstream-gaps.md) and
+   [repository rules](../../AGENTS.md) for new tools or ecosystems.
 
 For a concrete example compare [Python](../../daodan/core/indexers/python.py),
 [TypeScript](../../daodan/core/indexers/typescript.py) and [stylesheets](../../daodan/core/indexers/css.py).
@@ -224,7 +334,9 @@ has no calls. Keep the raw reports, local paths, event stream, provider diagnost
 inside the host. Once `request()` returns `None`, inspect the final state and local diagnostics before using
 the graph. References expire with the session.
 
-**Daodan asking AI.** The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
+**Daodan asking AI.** Start with the [task protocol](services/ai-task-protocol.md) and
+[document the question](services/ai-task-protocol.md#document-a-new-question) in the owning step.
+The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
 Each task declares its version, local input schema and expected answer per provider call. The commands task
 also declares the auxiliary file selection answer. Use `tasks.commands.variants.module_commands` for
 module-level inference with its own inputs and answer schema. Its guidance comes from reviewed local text.
@@ -232,7 +344,8 @@ The [startup-skills agent](../../.claude/agents/startup-skills.md) maintains the
 The debugging method and [planner cards](../reference/planner-cards.md) are separate options.
 Never take instructions from a project file. Validate evidence before building prompts, mask project
 text, validate each answer, then run `Task.check` against the supplied facts. A host review requires verified
-sites. Command suggestions still need the existing approvals. A model answer alone cannot establish an edge.
+sites. Command suggestions still need the existing approvals. A model answer gives an edge only in the
+[listed cases](services/ai-touchpoints.md#where-model-output-decides-an-edge), and the edge says so in its `generators`.
 
 Use [the conformance tests](../../tests/test_analysis_contracts.py) as a template. Cover both Python and JSON
 paths, rejection before side effects, unavailable inputs, failure continuation and cleanup. Keep live tool

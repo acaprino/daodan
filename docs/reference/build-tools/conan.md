@@ -21,6 +21,7 @@ Conan restores only beside a `CMakeLists.txt`, and its dependencies are always R
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
+| 3 `recognize_stack` | host | reads the releases of `conan.lock`, each with its kind: `requires`, `build-requires` or `python-requires` | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
 | 4 `find_modules` | container (Renovate `44.239.1`, manager `conan`) | reads the requirements of the conanfile | `packages` of ecosystem `conan` |
 | 4 `find_modules` | container, preparation of [CMake](cmake.md)'s model | installs the dependencies of each top CMake folder that declares Conan, then asks Conan for its graph; one more install and configure per profile | `init.cmake` naming `conan_toolchain.cmake`; `package_graphs` (the project, each package, `context` `build` for a tool requirement); `config.conan_profiles` on the targets |
 | 5 `link_calls` | container, preparation of the index | the default install (Release consumer) before the configure | resolved headers for `scip-clang` |
@@ -59,14 +60,24 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
   --output-folder="/daodan/state/prep/$1/conan" --build=missing -c tools.cmake.cmaketoolchain:user_presets=""
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+[Hooks](https://docs.conan.io/2/reference/extensions/hooks.html) in Conan's home are called for each package and each
+build from source. The packages to handle come from
+[`conan graph build-order`](https://docs.conan.io/2/reference/commands/graph/build_order.html) with the same options. The
+unit is `packages`. The hooks fire after the downloads, which Conan does all together and first: the count stays at 0
+until they end.
+
 ## Code
 
 - [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py) chooses the manager in `managed_restores`.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): `conan`, `CONAN_PROFILE`, `GRAPHS`,
   `_manager`, `_profiles`, `_conan`.
 - [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `conan` manager's packages.
-- [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) (`BUILD_FOLDERS`): keeps the files without a
-  suffix of a `profiles` folder in the inventory.
+- `PROJECT_FILES` of [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): step 1 collects every file
+  directly in a `profiles` folder, `profiles/gcc-13.2` included.
 - [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 5 and 7
   share.
 

@@ -40,16 +40,18 @@ from pathlib import Path, PurePosixPath
 from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.engine_tools import RUST_ANALYZER_RELEASE as INDEX_VERSION
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.paths import inside
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
+from daodan.formats import register
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-rust", ("rust",), frozenset({"cargo-crate"}), True
 MODELS = ("cargo",)  # the pre-map source of UNIT_KINDS
+PROJECT_FILES = {"rust": register.sources(*LANGUAGES)}
 BOXED = {"cargo": {"features": "all"}}  # rust-analyzer's defaults, build scripts and proc macros, all features
 OUT = "/daodan/out/rust-analyzer"
 ANALYZER = f"{preparation.IN}/rust-analyzer"
@@ -373,15 +375,18 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     older = check.replace(" --keep-going", "")
     execute = ["# rust-analyzer execute", "set -u",
                "export CARGO_NET_OFFLINE=true CARGO_TERM_COLOR=never CARGO_TARGET_DIR=/tmp/daodan-rust-target",
-               f"OUT={OUT}", "mkdir -p $OUT", f"printf '%s' {shlex.quote(json.dumps(BOXED))} > $OUT/config.json",
+               f"OUT={OUT}", "mkdir -p $OUT", tool_progress.FUNCTIONS,
+               f"printf '%s' {shlex.quote(json.dumps(BOXED))} > $OUT/config.json",
                f"{ANALYZER} --version > $OUT/version.txt 2>&1",
                'ls "$(rustc --print sysroot)/libexec" > $OUT/libexec.txt 2>&1']
     for number, root in enumerate(boxes):
         folder, n = shlex.quote(posixpath.normpath(f"{container.WORKDIR}/{root}")), number
         execute += [
+            tool_progress.watch(n, "cargo check", f"$OUT/check-{n}.json", CHECK.split(), folder),
             f"( cd {folder} && {check} > $OUT/check-{n}.json 2> $OUT/check-{n}.err; c=$?;"
             f" if [ $c -ne 0 ] && grep -q -- --keep-going $OUT/check-{n}.err; then"
             f" {older} > $OUT/check-{n}.json 2> $OUT/check-{n}.err; c=$?; fi; exit $c ); echo $? > $OUT/check-{n}.code",
+            tool_progress.UNWATCH,
             f"s=$(date +%s); ( cd {folder} && timeout -k 30 {LIMIT} {ANALYZER} scip . --output $OUT/index-{n}.scip"
             f" --config-path $OUT/config.json > $OUT/scip-{n}.log 2>&1 ); echo $? > $OUT/scip-{n}.code;"
             f" echo $(( $(date +%s) - s )) > $OUT/scip-{n}.seconds"]
@@ -599,7 +604,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     rust = next((item["version"] for item in toolchains if item.get("tool") == "rust"),
                 preparation.NEEDS["rust"]["version"])
     # Named by its pinned release, like every indexer; `build` is what the binary states; `configs` is for `tasks`.
-    return {**runtime.outcome("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runs), "build": boxed["build"],
+    return {**runtime.outcome("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runs, gaps=boxed["gaps"]), "build": boxed["build"],
             "toolchain": rust, "config": BOXED, "image": IMAGE,
             "configs": {"roots": sorted(roots), "failed": {run["prefix"]: f"exit code {run['returncode']}"
                                                            for run in runs if not run["index"]}},

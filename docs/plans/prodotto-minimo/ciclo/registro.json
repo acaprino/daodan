@@ -202,7 +202,37 @@
     "W4"
    ],
    "cancello": "Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 123,
+    "data": "2026-12-26",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Scheda del prodotto minimo tutta verde con numeri assoluti e limiti (DR-D26)",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026 · D28.6 su fa44b825f + rilanci mirati DR-D28 su b01b7dc80 (R-0017..R-0023 chiusi al giro 121; 3 xfail F10 assegnati a W7)."
+     },
+     {
+      "testo": "App, CLI e MCP concordi sulle richieste condivise misurate",
+      "stato": "provata",
+      "prova": "D15.2 (6/6 controlli di parità su differenze, simboli, chiamanti, impatto, budget di contesto e needs_refresh in ap-KVTIod2YczVgXDDQ5rhMO4, ap-sONeq5leW2PwnZt3SfNEyf, ap-n5Lmc5WtdB95xAQIW9y1zq)."
+     },
+     {
+      "testo": "Nessun segreto di prova o della conversazione in chiaro nei canali protetti",
+      "stato": "provata",
+      "prova": "D09.2 (12/12 verdetti), D16.2–D16.3 (5/5 controlli incluso rifiuto 3/3 PKCS#12, 39/40 gruppi, 0/159 falsi positivi) e D16.4 (11/11 canali e file sigillati con 0/11 perdite in chiaro in Verify 51753086182)."
+     },
+     {
+      "testo": "Release v0.1.0 pubblicata con wheel e zip Windows verificati e zip stabile avviato",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/releases/tag/v0.1.0 (main a66b122b1627326e578ffd4a956eb35651ddf4d3) · corsa di release https://github.com/acaprino/daodan/actions/runs/51794072977 verde (incluso viewer/test/window-recovery.mjs, DR-D30) · daodan-0.1.0-py3-none-any.whl sha256:429605a4d5b71091672b4d16e7ec70c94cebeb4598aba0d2380218c77b439eb0 · Daodan-0.1.0-windows-x64.zip sha256:c6cb147c2c176933242bcb05927db6d50942fcc816015b12e726ac9a8712ed02 · Daodan.exe 0.1.0 estratto e avviato su Windows il 26 dicembre 2026."
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W6",
@@ -2455,7 +2485,7 @@
     "https://modal.com/apps/alfio-caprino/main/ap-08CuSsqyp5hhFARCEGqakZ",
     "https://modal.com/apps/alfio-caprino/main/ap-JWkz63o173BVJHJ9gOxwLL",
     "benchmarks/minimum-product/w3.md#ci-system-packages",
-    "docs/adr/2026-12-22-verify-apt-installs-within-their-ci-job.md",
+    "docs/adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md",
     "https://modal.com/apps/alfio-caprino/main/ap-pGXmDwkj7SdsuCKjsxOJIf",
     "https://modal.com/apps/alfio-caprino/main/ap-3M4FG7itWlsE2jGWjvswrM",
     "https://modal.com/apps/alfio-caprino/main/ap-AnX0hW9ZFU8TSgyrcqZlNG",
@@ -3081,7 +3111,7 @@
     "benchmarks/module-runtime/selected_command.py",
     "daodan/core/dynamic/rust.py",
     "docs/architecture/steps/07-run-and-observe.md",
-    "docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md",
+    "docs/adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md",
     "tests/test_codebase_map_dynamic_rust.py",
     "tests/test_module_runtime_report.py",
     "benchmarks/minimum-product/results/pilot-2026-12-23-desktop.json",
@@ -4596,43 +4626,57 @@
     "DR-D30"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo D07.9, D16.4, D28.3 e D28.6 (accettate il 24 dicembre). La scheda porta numero assoluto e limite per ogni promessa (DR-D26) e il flusso di release Windows esegue il driver automatico della finestra (DR-D30).",
+   "nota": "26 dicembre 2026. Fatta: v0.1.0 pubblicata su main (a66b122b1627326e578ffd4a956eb35651ddf4d3) il 25 dicembre con wheel e zip portabile Windows della stessa versione, corsa di release 51794072977 verde (incluso window-recovery.mjs, DR-D30), scheda completa con numeri assoluti e limiti (DR-D26) e zip pubblicato estratto e avviato su Windows il 26 dicembre.",
    "criteri": [
     {
      "testo": "La scheda è tutta verde con una prova per riga",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026 (5/5 promesse verdi su fa44b825f + b01b7dc80; 3 xfail F10 fuori perimetro assegnati a W7)."
     },
     {
      "testo": "La pre-release dev-<commit> contiene wheel e zip della stessa versione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Flusso release.yml verificato fino alla pubblicazione di v0.1.0 nella corsa https://github.com/acaprino/daodan/actions/runs/51794072977 con daodan-0.1.0-py3-none-any.whl (sha256:429605a4d5b71091672b4d16e7ec70c94cebeb4598aba0d2380218c77b439eb0) e Daodan-0.1.0-windows-x64.zip (sha256:c6cb147c2c176933242bcb05927db6d50942fcc816015b12e726ac9a8712ed02)."
     },
     {
      "testo": "Il testo della pull request è pronto",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Pull request develop -> main unita dal proprietario in a66b122b1627326e578ffd4a956eb35651ddf4d3 con note pubblicate in https://github.com/acaprino/daodan/releases/tag/v0.1.0."
     },
     {
      "testo": "Il controllo «version and changelog» passerebbe",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Sezione ## 0.1.0 in CHANGELOG.md allineata a pyproject.toml e uv.lock; job plan / version and changelog verde nella corsa https://github.com/acaprino/daodan/actions/runs/51794072977."
     },
     {
      "testo": "La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata (DR-D26)",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026 e CHANGELOG.md ## 0.1.0 riportano numeratore, denominatore, limite dichiarato e commit fa44b825f / b01b7dc80."
     },
     {
      "testo": "Il flusso di release Windows esegue il driver automatico di riapertura nella finestra (DR-D30)",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": ".github/workflows/release.yml esegue viewer/test/window-recovery.mjs oltre a tests/test_daodan_desktop.py (verde nella corsa https://github.com/acaprino/daodan/actions/runs/51794072977); Daodan.exe 0.1.0 dallo zip pubblicato avviato e verificato su Windows il 26 dicembre 2026."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/releases/tag/v0.1.0",
+    "https://github.com/acaprino/daodan/actions/runs/51794072977",
+    "a66b122b1627326e578ffd4a956eb35651ddf4d3",
+    "CHANGELOG.md",
+    "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 123,
+     "data": "2026-12-26",
+     "stato": "fatta",
+     "riga": "Release v0.1.0 pubblicata il 25 dicembre su main (a66b122b1) con corsa 51794072977 verde (wheel e zip Windows 0.1.0, test:ui, test_daodan_desktop.py e window-recovery.mjs) e zip pubblicato estratto e avviato su Windows il 26 dicembre."
+    }
+   ]
   },
   {
    "codice": "D17.1",
@@ -5094,19 +5138,19 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "25 dicembre 2026. Accettata dal proprietario: D31.2 la aspetta. Nasce dal rilievo R-0009 e serve anche a DR-D11. La corsa parte solo su sua richiesta. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio.",
+   "nota": "27 dicembre 2026. Regola scritta e riferimenti fissati a 677d76cc7. Nel confronto con sé stessi si ritrovano 41 flussi su 41 e 28 su 28. Dei 69 flussi, 40 salvano dati e 29 no. Mancano le quattro mappe Janura e Sonnet su richiesta e il giudizio indipendente sui collegamenti di DR-D11. D31.2 aspetta la misura.",
    "criteri": [
     {
      "testo": "La regola di decisione è scritta nel README del benchmark prima della prima corsa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "9851c6cf7, benchmarks/blind-discovery/README.md#decision-rule"
     },
     {
      "testo": "Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/references/test_blind_score.py::test_all_directed_pairs_of_the_reference_recover_all_flows, entrambi i casi superati su b21033db4. Bank of Anthos 21 con salvataggi e 20 senza, Linkding 19 e 9."
     },
     {
      "testo": "Le due mappe sono rifatte con il modello Janura e con Sonnet sui riferimenti di oggi, con la data della corsa",
@@ -5119,7 +5163,13 @@
      "prova": null
     }
    ],
-   "prove": [],
+   "prove": [
+    "benchmarks/blind-discovery/README.md#decision-rule",
+    "tests/references/test_blind_score.py",
+    "9ceacd619",
+    "a6488e819",
+    "af8636adc"
+   ],
    "madre": "D20.3",
    "storia": [
     {
@@ -5127,6 +5177,18 @@
      "data": "2026-12-25",
      "stato": "da-fare",
      "riga": "25 dicembre 2026. Accettata dal proprietario: D31.2 la aspetta. Nasce dal rilievo R-0009 e serve anche a DR-D11. La corsa parte solo su sua richiesta. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio."
+    },
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "27 dicembre 2026. Regola scritta e riferimenti fissati a 677d76cc7. Nel confronto con sé stessi si ritrovano 41 flussi su 41 e 28 su 28. Dei 69 flussi, 40 salvano dati e 29 no. Mancano le quattro mappe Janura e Sonnet su richiesta e il giudizio indipendente sui collegamenti di DR-D11. D31.2 aspetta la misura."
+    },
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Un totale e due dettagli separati per le azioni che salvano dati e quelle che non li salvano (proprietario, 27 dicembre 2026)"
     }
    ]
   },
@@ -5184,9 +5246,9 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
+   "nota": "27 dicembre 2026. Nei 18 log del 18 dicembre le due varianti hanno mediana zero su tutti e sei i progetti. Una contestazione infondata su NormCap esclude B. Nessun progetto offre abbastanza errori correggibili per superare la base. Servono nuovi ingressi dopo W2, acquisiti con Kiri su richiesta, prima di concludere sul profilo attuale.",
    "criteri": [
     {
      "testo": "La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto",
@@ -5195,12 +5257,24 @@
     },
     {
      "testo": "Un controllo alterato per errore impedisce la promozione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/stack-review/score.py, test_the_decision_rule e test_replay_the_six_saved_projects_before_refreshing_inputs su b21033db4."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/stack-review/received.py",
+    "benchmarks/stack-review/score.py",
+    "a3257421c"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "27 dicembre 2026. Nei 18 log del 18 dicembre le due varianti hanno mediana zero su tutti e sei i progetti. Una contestazione infondata su NormCap esclude B. Nessun progetto offre abbastanza errori correggibili per superare la base. Servono nuovi ingressi dopo W2, acquisiti con Kiri su richiesta, prima di concludere sul profilo attuale."
+    }
+   ]
   },
   {
    "codice": "D22.1",
@@ -5259,9 +5333,9 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
+   "nota": "27 dicembre 2026. Su bersagli simulati web e desktop si distinguono i gesti fermati prima dell’invio da quelli senza ricevuta. Restano la ripresa dopo stale, il ritaglio di ConvertX e il confronto sulle app reali con i vincoli di consenso.",
    "criteri": [
     {
      "testo": "Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo",
@@ -5274,8 +5348,21 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "d7b6e2b1b",
+    "tests/ui_gestures.test.cjs",
+    "fbd1a29ad",
+    "benchmarks/ui-vision/generalize.test.cjs"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "27 dicembre 2026. Su bersagli simulati web e desktop si distinguono i gesti fermati prima dell’invio da quelli senza ricevuta. Restano la ripresa dopo stale, il ritaglio di ConvertX e il confronto sulle app reali con i vincoli di consenso."
+    }
+   ]
   },
   {
    "codice": "D22.3",
@@ -6616,7 +6703,7 @@
     "D07.6"
    ],
    "stato": "decisa",
-   "risposta": "Mantenere l’immagine Ubuntu fissata da Kiri. Identificare i job con distribuzione o versione diversa e segnalare l’incompatibilità. Richiedere prova dell’installazione con dpkg-query, conservare l’ordine dei comandi e isolare il fallimento nel passo interessato. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
+   "risposta": "Mantenere l’immagine Ubuntu fissata da Kiri. Richiedere prova dell’installazione con dpkg-query, conservare l’ordine dei comandi e isolare il fallimento nel passo interessato. Il passo di un job con distribuzione o versione diversa gira sull’immagine con i suoi altri comandi, e il suo nome dice l’immagine del job. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026; il proprietario ha scelto di eseguire quel passo invece di trattenerlo il 26 dicembre 2026)"
   },
   {
    "sigla": "DR-D2",
@@ -6850,7 +6937,7 @@
    "wave": "W7",
    "blocca": [],
    "stato": "decisa",
-   "risposta": "Una risposta del modello senza bersagli validi non decide no_ui e lascia la lacuna esplicita ui_no_targets (daodan/core/dynamic/app.py, ADR 2026-12-11); la misura della rilevazione resta lavoro di W7. (scelta del proprietario, 25 dicembre 2026)"
+   "risposta": "La risposta del modello decide solo per le cartelle che nomina: un'app non nominata si avvia e si esplora come senza modello, e no_ui non esiste più. Una risposta ran senza bersagli lascia anche la lacuna esplicita ui_no_targets (daodan/core/dynamic/app.py, ADR 2026-12-27); la misura della rilevazione resta lavoro di W7. (scelta del proprietario, 25 dicembre 2026, estesa il 27 dicembre 2026)"
   },
   {
    "sigla": "DR-D24",
@@ -7098,7 +7185,7 @@
    "blocca_cancello": false,
    "proposta": "Nessun codice per un solo progetto: resta lacuna classificata con casi: 1.",
    "classe": "lacuna",
-   "destinazione": "parcheggio"
+   "destinazione": "parte dei timeout chiusa il 26 dicembre 2026 con il rilancio unico a velocità normale (introdotto da `fef57eac`, misurato alla revisione `4dbf0ff8`): i 5 test falliscono solo sotto Callgrind e nel rilancio passano (benchmarks/recording-time/README.md#result); restano in parcheggio T11–T15, `LLDAP_JWT_SECRET` e `gpg --recv-keys`"
   },
   {
    "id": "R-0013",
@@ -8646,6 +8733,30 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Chiuse le ultime quattro decisioni aperte (DR-D11, DR-D13, DR-D19, DR-D23) e confermata la porta 80 chiusa definitivamente sul gateway trasparente (salvo archivi APT). Applicata DR-D23 in daodan/core/dynamic/app.py (risposta ui.json vuota non decide no_ui ed emette lacuna ui_no_targets) con test e ADR aggiornati. Verificati su Kiri 0.3.2 su Modal: pod joiner su gateway trasparente (ap-Fnq0oTpjY0xPWVSOgB4VLV, 1 passed in 11,55 s), dialogo + cassaforte cifrata su Kiri (ap-TCY0uCSUeiDD8WYO3WqrRd, 1 passed in 52,22 s) e avvio reale lldap con segreti dietro gateway trasparente (ap-oBlP7bIR0BaGwmoAnuXrnz, ready HTTP 200 porta 17170 in 90 s)."
+  },
+  {
+   "n": 123,
+   "data": "2026-12-26",
+   "testa": "9e4030cddf3206bfb3686f0b8547972cca101593",
+   "eseguite": [
+    "D28.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Chiusi D28.5 e il cancello di W5 dopo la pubblicazione di v0.1.0 su main (a66b122b1, corsa di release 51794072977 verde con wheel e zip Windows) e la verifica di avvio di Daodan.exe dallo zip pubblicato il 26 dicembre; aggiornata in AGENTS.md la regola sul principio generale estraibile anche da un solo caso."
+  },
+  {
+   "n": 124,
+   "data": "2026-12-27",
+   "testa": "fbd1a29adbbf5adc9b35c87c861858f289238187",
+   "eseguite": [
+    "D20.4",
+    "D21.2",
+    "D22.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "W7 ripresa. Confronto delle mappe con totale e due gruppi per salvataggio, verifica dei log storici dello stack e controlli sui gesti simulati. Nessuna nuova prova con modelli reali."
   }
  ]
 }

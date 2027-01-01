@@ -1,0 +1,624 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "fastapi-forge",
+  "commit": "2052c6e1f6de18444fc6e97e9ca46f3431444732",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "9c647f8a7630dcfca1c67fa7751c52d75605c3397bd0ddf352c8b222c4a8a88f",
+   "premap": "b8279e80bda42aa53490d2ea16d1caede729d1d9961517fd32e38e9a877a75d7",
+   "stack": "4ddbbdaabb2cd660708484d4f6929c644980d53a11e6e86811388c827d600324",
+   "technologies": "5e90e737518285da1ace6310342cba1c2dd5ee7b44ae3ea3335d39b175d9e64b"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 10
+   },
+   "premap": {
+    "ci_not_read": 1,
+    "manifest_unreadable": 10,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 140.335,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 6.102,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 4.109,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.263,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 58.898,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 15.024,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/mslaursen/fastapi-forge",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 225.1,
+   "snapshot": 2.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 21,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [
+    "nicegui"
+   ],
+   "has_tool_start": true,
+   "id": "fastapi-forge",
+   "kind": "python-project",
+   "languages": [
+    "python",
+    "sql"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 127,
+   "surfaces": [],
+   "unit": "fastapi-forge",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "postgres",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "postgres",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "fastapi-forge",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "setuptools-scm"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "nicegui",
+      "name": "nicegui"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "postgresql",
+      "name": "psycopg2-binary"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cookiecutter"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "inflect"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aio-pika"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "alembic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "asyncpg"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "email-validator"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "factory-boy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fakeredis"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "logfire"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "loguru"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "orjson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "passlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "prometheus-fastapi-instrumentator"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-settings"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytest-env"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "taskiq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "taskiq-aio-pika"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "taskiq-fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "taskiq-redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "yarl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nicegui": {
+      "package/declared": 1,
+      "source/declared": 14
+     },
+     "postgresql": {
+      "package/declared": 3
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 39,
+      "package/declared": 4
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 10
+  },
+  "technologies": [
+   "click",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "make",
+   "mypy",
+   "nicegui",
+   "postgresql",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "ruff",
+   "setuptools",
+   "uv"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "466535e6361b3600f9c9a12fc7515459c712dfd0249ed238927ff8ca4db2f620",
+    "declared_in": "pyproject.toml#project.scripts.fastapi-forge",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "fastapi-forge",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

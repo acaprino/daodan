@@ -1,0 +1,150 @@
+{
+ "commit": "28bc8d6b53f405cf0d7b18e16f4c5b2f7448e470",
+ "mentioned": [
+  "github",
+  "pushover"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 65,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "bundler",
+    "capybara",
+    "css",
+    "dependabot",
+    "devcontainers",
+    "docker",
+    "docker-compose",
+    "foreman-procfile",
+    "github.actions",
+    "javascript",
+    "make",
+    "python",
+    "rails",
+    "rspec",
+    "ruby",
+    "sentry",
+    "solid-queue",
+    "sqlite"
+   ],
+   "tool": "bundler",
+   "unit": "lobsters"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 2,
+   "pushover": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "lobsters": [
+    [
+     "capybara",
+     "scope"
+    ],
+    [
+     "foreman-procfile",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "rails",
+     "scope"
+    ],
+    [
+     "rspec",
+     "scope"
+    ],
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "solid-queue",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "lobsters": [
+    [
+     "capybara",
+     "scope"
+    ],
+    [
+     "foreman-procfile",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "rails",
+     "scope"
+    ],
+    [
+     "rspec",
+     "scope"
+    ],
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "solid-queue",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bundler",
+  "capybara",
+  "css",
+  "dependabot",
+  "devcontainers",
+  "docker",
+  "docker-compose",
+  "foreman-procfile",
+  "github.actions",
+  "javascript",
+  "make",
+  "python",
+  "rails",
+  "rspec",
+  "ruby",
+  "sentry",
+  "solid-queue",
+  "sqlite"
+ ]
+}

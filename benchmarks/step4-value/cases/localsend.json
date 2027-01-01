@@ -1,0 +1,564 @@
+{
+ "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 135,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "axum",
+    "azure",
+    "bash",
+    "cargo",
+    "clap",
+    "crates-io",
+    "crossterm",
+    "dart",
+    "dependabot",
+    "docker",
+    "flutter",
+    "github.actions",
+    "hyper-rust",
+    "ratatui",
+    "reqwest",
+    "rust",
+    "rustls",
+    "serde",
+    "serde-json",
+    "tokio",
+    "tracing"
+   ],
+   "tool": "pub",
+   "unit": "_localsend_workspace"
+  },
+  {
+   "described": true,
+   "libraries": 16,
+   "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool",
+   "signal": false,
+   "technologies": [
+    "dart",
+    "dart-test"
+   ],
+   "tool": "pub",
+   "unit": "build_tool"
+  },
+  {
+   "described": true,
+   "libraries": 68,
+   "root": "app",
+   "signal": false,
+   "technologies": [
+    "android",
+    "c",
+    "cmake",
+    "cocoapods",
+    "cplusplus",
+    "dart",
+    "dart-mappable",
+    "dart-test",
+    "flutter",
+    "flutter-test",
+    "gradle",
+    "ios",
+    "kotlin",
+    "objectivec",
+    "refena",
+    "routerino",
+    "swift",
+    "swiftui",
+    "uikit",
+    "xcode"
+   ],
+   "tool": "pub",
+   "unit": "localsend_app"
+  },
+  {
+   "described": true,
+   "libraries": 26,
+   "root": "packages/localsend_isolates",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "dart",
+    "dart-mappable",
+    "flutter",
+    "flutter-rust-bridge",
+    "flutter-test",
+    "refena",
+    "rust",
+    "tokio",
+    "tracing"
+   ],
+   "tool": "pub",
+   "unit": "localsend_isolates"
+  },
+  {
+   "described": true,
+   "libraries": 7,
+   "root": "packages/localsend_isolates/rust_builder",
+   "signal": false,
+   "technologies": [
+    "android",
+    "bash",
+    "c",
+    "cmake",
+    "dart",
+    "flutter",
+    "flutter-test",
+    "gradle"
+   ],
+   "tool": "pub",
+   "unit": "rust_lib_localsend_app"
+  },
+  {
+   "described": true,
+   "libraries": 1,
+   "root": "packages/typed_isolates",
+   "signal": false,
+   "technologies": [
+    "dart"
+   ],
+   "tool": "pub",
+   "unit": "typed_isolates"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "_localsend_workspace": [
+    [
+     "axum",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:anyhow",
+     "omission"
+    ],
+    [
+     "crates:base64",
+     "omission"
+    ],
+    [
+     "crates:bytes",
+     "omission"
+    ],
+    [
+     "crates:futures-util",
+     "omission"
+    ],
+    [
+     "crates:pem",
+     "omission"
+    ],
+    [
+     "crates:rcgen",
+     "omission"
+    ],
+    [
+     "crates:tokio-util",
+     "omission"
+    ],
+    [
+     "crates:tracing-subscriber",
+     "omission"
+    ],
+    [
+     "crates:uuid",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "github-actions:AppImageCrafters/build-appimage",
+     "omission"
+    ],
+    [
+     "github-actions:actions-rs/toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:azure/trusted-signing-action",
+     "omission"
+    ],
+    [
+     "hyper-rust",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ],
+   "build_tool": [
+    [
+     "dart-test",
+     "scope"
+    ]
+   ],
+   "localsend_app": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "dart-mappable",
+     "scope"
+    ],
+    [
+     "dart-test",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "flutter-test",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "refena",
+     "scope"
+    ],
+    [
+     "routerino",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "localsend_isolates": [
+    [
+     "dart-mappable",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "flutter-rust-bridge",
+     "scope"
+    ],
+    [
+     "flutter-test",
+     "scope"
+    ],
+    [
+     "refena",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ],
+   "rust_lib_localsend_app": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "flutter-test",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "_localsend_workspace": [
+    [
+     "axum",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:anyhow",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "github-actions:AppImageCrafters/build-appimage",
+     "omission"
+    ],
+    [
+     "github-actions:actions-rs/toolchain",
+     "omission"
+    ],
+    [
+     "hyper-rust",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ],
+   "build_tool": [
+    [
+     "dart-test",
+     "scope"
+    ]
+   ],
+   "localsend_app": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "dart-mappable",
+     "scope"
+    ],
+    [
+     "dart-test",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "flutter-test",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "refena",
+     "scope"
+    ],
+    [
+     "routerino",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "localsend_isolates": [
+    [
+     "dart-mappable",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "flutter-rust-bridge",
+     "scope"
+    ],
+    [
+     "flutter-test",
+     "scope"
+    ],
+    [
+     "refena",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ],
+   "rust_lib_localsend_app": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "flutter-test",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android",
+   "tui"
+  ],
+  "app": [
+   "android"
+  ],
+  "packages/localsend_isolates": [
+   "android"
+  ],
+  "packages/localsend_isolates/rust_builder": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "axum",
+  "azure",
+  "bash",
+  "c",
+  "cargo",
+  "clap",
+  "cmake",
+  "cocoapods",
+  "cplusplus",
+  "crates-io",
+  "crossterm",
+  "dart",
+  "dart-mappable",
+  "dart-test",
+  "dependabot",
+  "docker",
+  "flutter",
+  "flutter-rust-bridge",
+  "flutter-test",
+  "github.actions",
+  "gradle",
+  "hyper-rust",
+  "ios",
+  "kotlin",
+  "objectivec",
+  "ratatui",
+  "refena",
+  "reqwest",
+  "routerino",
+  "rust",
+  "rustls",
+  "serde",
+  "serde-json",
+  "swift",
+  "swiftui",
+  "tokio",
+  "tracing",
+  "uikit",
+  "xcode"
+ ]
+}

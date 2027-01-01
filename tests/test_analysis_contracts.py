@@ -105,9 +105,9 @@ def _services(calls, **overrides):
     """Stand-ins for services after the reading. No native program, container or provider is needed."""
     reports = {
         "recognize_stack": {"technologies": 1, "path": "private-record"},
-        "find_modules": {"modules": 1, "units": 1, "technologies": 1, "gaps": 0, "hosts_ready": True, "ui_ready": True},
+        "find_modules": {"modules": 1, "units": 1, "technologies": 1, "gaps": 0, "ui_ready": True},
         "link_calls": {"available": False, "languages": {}},
-        "find_entry_points": {"gaps": 0},
+        "find_entry_points": {"gaps": 0, "address_sites": {"count": 0, "gaps": 0}},
         "run_and_observe": {"requested": False, "skipped": "disabled", "commands_ready": False},
         "assemble_graph": {"assembly": {"state": "partial", "gaps": ["private-record"]}},
         "check_dependencies": {"checked": 0, "findings": 0},
@@ -290,7 +290,7 @@ def test_native_tool_without_a_runner_is_a_gap_and_static_walk_is_available():
     assert premap._run(reader, None, None)[0]["state"] == "ran"
 
 
-@pytest.mark.parametrize("task", ["commands", "hosts", "runnable", "stack_review"])
+@pytest.mark.parametrize("task", sorted(delegated_tasks.TASKS))
 def test_invalid_evidence_never_reaches_a_model(task):
     from importlib import import_module
     service = import_module(delegated_tasks.TASKS[task]).TASK

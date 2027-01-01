@@ -52,12 +52,10 @@ new screens, arbitrary windows and an improvement in code coverage remain untest
 
 ## Reproduce
 
-Run `modal run benchmarks/ui-vision/modal_generalize.py --live openrouter-sonnet --vision`.
-This explicitly enables metered vision for [reviewed crops](visual-regions.json) in the desktop
-comparison. It leaves the original [three-project runs](generalization.md) separate. Each
-revision has one index, a native Frontier run, then a hybrid run in a fresh container.
-Only the separate advisor sandbox receives the credential. The benchmark app and its
-dependencies run in Kiri. The standalone X11 checks use a synthetic window on Modal.
+The [archived launcher](README.md) selected `--vision` for [reviewed crops](visual-regions.json) in
+the desktop comparison. The original [three-project runs](generalization.md) remain separate. Each
+revision used one index, a native Frontier run, then a hybrid run in a fresh Kiri container.
+Only the separate advisor sandbox received credentials. The standalone X11 checks use a synthetic window.
 
 ```sh
 DAODAN_TEST_XVFB=1 xvfb-run -a -s '-screen 0 1280x800x24' /usr/bin/python3 tests/test_ui_window_pixels.py

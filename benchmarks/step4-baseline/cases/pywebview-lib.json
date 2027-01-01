@@ -1,0 +1,844 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "pywebview-lib",
+  "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "686f92eaafc01d168ca0fee4551a77d2609abf514e4a70aab2ab87811e3b5356",
+   "premap": "c531e3009c5204dcd0d33710af9b9722ab8acdeb5880d2e4ad031df6cf1b31ca",
+   "stack": "fa352f282ec8a2332f9a54d91aedb7d8fcf439790fda6dba5f6a7d88605f38a4",
+   "technologies": "714aa402e0c87f8611a26facf73ce7b0ed35516fcbae50532a5c3ce6b5b125aa"
+  },
+  "gaps": {
+   "modules": {
+    "directory_missing": 1,
+    "member_missing": 1,
+    "model_partial": 8,
+    "model_unit_missing": 1,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_partial": 8,
+    "model_unit_missing": 1,
+    "no_analyzer": 2,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.4": {
+    "seconds": 26.919,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.191,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 61.771,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 7.554,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/r0x0r/pywebview",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 96.9,
+   "snapshot": 4.6
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 67,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 8,
+   "frameworks": [
+    "bottle",
+    "gtk",
+    "pyqt",
+    "pyside",
+    "pywebview",
+    "qtpy"
+   ],
+   "has_tool_start": false,
+   "id": "pywebview",
+   "kind": "python-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 190,
+   "surfaces": [
+    "webview",
+    "desktop"
+   ],
+   "unit": "pywebview",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "pywebview-android",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "interop/android/build.gradle",
+   "provenance": "build",
+   "root": "interop/android",
+   "source_files": 7,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "pywebview-android",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "pywebview",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "gir1.2-gtk-3.0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "gir1.2-webkit2-4.0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgirepository1.0-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "pyflakes3",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "python3-gi",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "python3-gi-cairo",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "python3-pep8",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "python3-pytest",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xvfb",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reactivecircus/android-emulator-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "setuptools_scm"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pywebview",
+      "name": "pywebview"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "bottle",
+      "name": "bottle"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyobjc-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyobjc-framework-Cocoa"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyobjc-framework-Quartz"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyobjc-framework-UniformTypeIdentifiers"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyobjc-framework-WebKit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyobjc-framework-security"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pythonnet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "typing_extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.android",
+      "name": "jnius"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "pytest-timeout"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "twine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.gtk",
+      "name": "PyGObject"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.gtk",
+      "name": "PyGObject-stubs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pyside2",
+      "id": "pyside",
+      "name": "PySide2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pyside2",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pyside6",
+      "id": "pyside",
+      "name": "PySide6"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pyside6",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt",
+      "id": "pyqt",
+      "name": "PyQt6"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt",
+      "name": "PyQt6-WebEngine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt5",
+      "id": "pyqt",
+      "name": "PyQt5"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt5",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt5",
+      "name": "pyqtwebengine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt6",
+      "id": "pyqt",
+      "name": "PyQt6"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt6",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.qt6",
+      "name": "PyQt6-WebEngine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.ssl",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Microsoft.UI.Interop"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Microsoft.Web.WebView2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Microsoft.WindowsAppRuntime.Bootstrap"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Microsoft.WindowsAppSDK.Foundation"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Microsoft.WindowsAppSDK.InteractiveExperiences"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Microsoft.WindowsAppSDK.WinUI"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.Foundation"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.Foundation.Collections"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.Graphics"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.Storage"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.Storage.Pickers"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.UI"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-Windows.UI.Xaml.Interop"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.winui3",
+      "name": "winrt-runtime"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyqt",
+      "name": "pyqt6"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "qtpy",
+      "name": "QtPy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyqt6-webengine"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "bottle": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 5
+     },
+     "gtk": {
+      "source/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "pyqt": {
+      "package/declared": 2,
+      "source/declared": 2
+     },
+     "pyside": {
+      "package/declared": 2
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 11,
+      "package/declared": 2
+     },
+     "pywebview": {
+      "package/declared": 1
+     },
+     "qtpy": {
+      "package/declared": 1,
+      "source/declared": 13
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pywebview-android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 12
+  },
+  "technologies": [
+   "android",
+   "bash",
+   "bottle",
+   "css",
+   "dependabot",
+   "github.actions",
+   "gradle",
+   "gtk",
+   "java",
+   "javascript",
+   "pre-commit",
+   "pyqt",
+   "pyside",
+   "pytest",
+   "python",
+   "pywebview",
+   "qtpy",
+   "ruff",
+   "setuptools"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "webview",
+    "desktop"
+   ],
+   "interop/android": [
+    "android"
+   ]
+  }
+ }
+}

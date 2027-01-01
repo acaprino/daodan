@@ -1,0 +1,108 @@
+{
+ "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 40,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "dependabot",
+    "devcontainers",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "make"
+   ],
+   "tool": null,
+   "unit": "supersonic"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "supersonic": [
+    [
+     "github-actions:Minionguyjpro/Inno-Setup-Action",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:maxim-lobanov/setup-xcode",
+     "omission"
+    ],
+    [
+     "github-actions:msys2/setup-msys2",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "supersonic": [
+    [
+     "github-actions:Minionguyjpro/Inno-Setup-Action",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:maxim-lobanov/setup-xcode",
+     "omission"
+    ],
+    [
+     "github-actions:msys2/setup-msys2",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "dependabot",
+  "devcontainers",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "make"
+ ]
+}

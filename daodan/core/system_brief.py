@@ -29,7 +29,8 @@ from daodan.core import pipeline  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core import system_map  # noqa: E402
-from daodan.core.premap.compose import is_compose_file  # noqa: E402
+from daodan.core.premap import mercury_ci_files  # noqa: E402
+from daodan.core.premap.compose import COMPOSE_FILES, is_compose_file  # noqa: E402
 from daodan.core.run_store import _write_json_atomic
 from daodan.core.store_graph import source_stamp
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -38,15 +39,32 @@ SCHEMA = "daodan/system-brief/v1"
 LIMIT = 31_800      # characters of an answer as JSON: on a private case a brief answer of 31.8 KB passed the host's
                     # tool-output limit, on tududi one of 51.9 KB did not; the brief gets what the rest leaves
 HOLDERS = 8         # past this many, a group's entry points are summed up by directory
-HOSTING = {"vercel.json", "netlify.toml", "fly.toml", "render.yaml", "app.yaml", "app.json", "firebase.json",
-           "railway.json", "railway.toml", "serverless.yml", "serverless.yaml", "wrangler.toml", "catalog-info.yaml"}
-CI = {".gitlab-ci.yml", "azure-pipelines.yml", "azure-pipelines.yaml", "bitbucket-pipelines.yml", ".travis.yml",
-      "cloudbuild.yaml", "cloudbuild.yml", "appveyor.yml", "buildspec.yml", "Jenkinsfile"}
+# The files that configure hosting and CI, by technology. Both Heroku and Expo have an `app.json`.
+NAMED = {
+    "vercel": ("vercel.json",), "netlify": ("netlify.toml",), "flyio": ("fly.toml",), "render": ("render.yaml",),
+    "gcp.appengine": ("app.yaml",), None: ("app.json",), "firebase": ("firebase.json",),
+    "railway": ("railway.json", "railway.toml"), "serverless": ("serverless.yml", "serverless.yaml"),
+    "cloudflare.workers": ("wrangler.toml",), "backstage": ("catalog-info.yaml",),
+    "gitlab.ci": (".gitlab-ci.yml",), "azure-pipelines": ("azure-pipelines.yml", "azure-pipelines.yaml"),
+    "atlassian.bitbucketpipelines": ("bitbucket-pipelines.yml",), "travisci": (".travis.yml",),
+    "gcp.cloudbuild": ("cloudbuild.yaml", "cloudbuild.yml"), "appveyor": ("appveyor.yml",),
+    "aws.codebuild": ("buildspec.yml",), "jenkins": ("Jenkinsfile",),
+}
+_NAMES = frozenset(name for names in NAMED.values() for name in names)
+PROJECT_FILES = {
+    **NAMED,
+    None: (*NAMED[None], "*.yml", "*.yaml"),  # `_yaml_runtime` opens each to see whether it is a Kubernetes object
+    "docker": ("Dockerfile", "*.Dockerfile"), "docker-compose": COMPOSE_FILES, "terraform": "*.tf",
+    **{technology: f"{folder}/" for technology, folder in zip(
+        ("github.actions", "forgejo.actions", "gitea.actions"), mercury_ci_files.WORKFLOW_FOLDERS)},
+}
+
 
 def _runtime_name(rel):
     name = PurePosixPath(rel).name
     return (name == "Dockerfile" or name.endswith((".Dockerfile", ".tf")) or is_compose_file(name)
-            or name in HOSTING or name in CI or rel.startswith(".github/workflows/"))
+            or name in _NAMES
+            or mercury_ci_files.in_workflows(rel))
 
 
 def _yaml_runtime(rel, lines):

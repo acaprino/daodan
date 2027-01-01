@@ -68,6 +68,11 @@ def test_a_package_resource_of_any_culture_loads_without_icu():
     assert csharp.ENV["DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY"] == "false"
 
 
+def test_the_sdk_sends_no_telemetry():
+    """`dotnet` sends usage data to Microsoft unless told not to: a real run of the tests asked the person for that host."""
+    assert csharp.ENV["DOTNET_CLI_TELEMETRY_OPTOUT"] == "1"
+
+
 def test_the_tool_is_the_source_of_the_owner_s_fork_at_a_pinned_commit_and_no_patch_is_in_daodan():
     """scip-dotnet 0.2.16's source with the fix, from the owner's fork at a commit, pinned by sha256: a fix of an
     official tool lives in a fork, never in a patch here (AGENTS.md). The version the index states names the commit."""

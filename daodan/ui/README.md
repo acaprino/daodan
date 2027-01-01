@@ -3,7 +3,7 @@
 Says which user interfaces a project has, the kind and surface of each, and the command that starts it. It reads the
 technologies `stack-analyser` recognised and, optionally, a context packet of modules and trimmed manifest snippets,
 and asks a model. Without a model it answers a stub with a declared gap
-([ADR](../../docs/adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+([ADR](../../docs/adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 ## Contract
 
@@ -28,7 +28,13 @@ and asks a model. Without a model it answers a stub with a declared gap
 - **Command check** (`validate.check_command`): every start command a model gives is checked before it is returned. A
   shell wrapper, a shell operator, a control character, an absolute host executable, a `..` segment or a forbidden
   executable rejects it; with a packet, so do a working folder, a `package.json` script or a local file the project
-  does not show. A rejected command becomes `null` on its target, with the gap `ui_command_rejected`.
+  does not show. A command that cannot be built (a folder outside the project, no words, a port out of range) is
+  rejected too. A rejected command becomes `null` on its target, with the gap `ui_command_rejected`.
+- **What it does not name**: a target speaks for its own `root` alone. A folder without one is a folder the answer says
+  nothing about, never one with no interface.
+
+  **Example.** The model says that the shop is a web app and starts from `/app`, the folder of its Dockerfile. The shop
+  stays in `targets` with `command: null`, and `ui_command_rejected` says that the folder is not in the project.
 - **Gap kinds**: `ui_model_unavailable`, `ui_model_error`, `ui_model_malformed`, `ui_command_rejected`; `server.py`
   names `ui_runtime_error` for its caller.
 

@@ -52,6 +52,17 @@ Step 7, builds and starts (restore in the preparation, then the entry's own comm
 $SBT update compile
 ```
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+sbt's server tells a client of the
+[Build Server Protocol](https://build-server-protocol.github.io/docs/specification) when the compilation of each target
+starts, goes on and ends. The number it sends is a percentage of that one target, in a field the protocol describes as an
+amount of work: no total of the build. Daodan runs sbt with `-batch` and the server off, so it would have to start the
+server. Tests on the JUnit Platform have the total of
+[a listener](../languages.md#progress-of-the-tools-without-a-card), which Daodan does not add under sbt yet.
+
 ## Code
 
 - `daodan/core/premap/sbt.py`, `daodan/core/premap/renovate.py` (the Scala
@@ -83,8 +94,8 @@ $SBT update compile
 ## Tests
 
 - `tests/test_codebase_map_premap_sbt.py` replays sbt's recorded answers. When the invocation changes, run
-  `tests/fixtures/premap/sbt/record.py <case> ...` in a container (Modal, or `tests/modal_pytest.py`'s image
-  locally) for each case beside it. The script also keeps sbt's answer to each `{<folder>}<id>/` node prefix
+  `tests/fixtures/premap/sbt/record.py <case> ...` in a container (its image waits for its
+  [conversion](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal)) for each case beside it. The script also keeps sbt's answer to each `{<folder>}<id>/` node prefix
   (`show {<folder>}<id>/baseDirectory`), which the test checks names that project's folder.
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`

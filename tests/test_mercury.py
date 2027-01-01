@@ -1,0 +1,883 @@
+"""Static inventory acceptance. No install or project command, and no Renovate report."""
+import json
+from pathlib import Path
+
+import pytest
+
+from daodan.core import mercury, premap, stack_recognition
+from daodan.core.premap import npm_lock, stack_packages
+from daodan.security import scan
+from test_security_sources import database, record
+
+FIXTURES = Path(__file__).parent / "fixtures/benchmarks/project-model/fixtures"
+NPM = {"lodash@4.17.21", "ms@2.1.3"}
+
+
+def recognize(tmp_path, files):
+    manifest, _ = record(tmp_path, files, ())
+    stack = stack_recognition.ensure(manifest)
+    assert "stack-analyser" in stack["ran"]
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages))
+    assert not [gap for gap in facts["gaps"] if gap["kind"] == "source_failed"]
+    return stack, facts
+
+
+@pytest.mark.parametrize("project, expected", [
+    ("js-npm-single", NPM),
+    ("js-npm-workspaces", NPM | {"kleur@4.1.5"}),
+    ("js-pnpm-workspace", {"clsx@2.1.1", "ms@2.1.3", "typescript@5.6.3"}),
+    ("js-yarn-berry", {"clsx@2.1.1", "ms@2.1.3"}),
+    ("js-bun", {"typescript@5.6.3", "zod@3.23.8"}),
+])
+def test_lock_selections_reach_report(real_stack, tmp_path, database, project, expected):
+    folder = FIXTURES / project
+    files = {f.relative_to(folder).as_posix(): f.read_text() for f in folder.rglob("*")
+             if f.name in {*mercury.LOCKS, "package-lock.json", "package.json", "pnpm-workspace.yaml"}}
+    stack, facts = recognize(tmp_path, files)
+    assert not [gap for gap in stack["gaps"] if gap["kind"] in {"model_partial", "evidence_malformed"}]
+    report = scan.report(database, {"modules": []}, facts)
+    rows = {f"{row['name']}@{row['version']}": row for row in report["components"]
+            if row["ecosystem"] == "npm" and any(site["kind"] == "locked" for site in row["evidence"])}
+    assert rows.keys() == expected
+    assert all("origin" not in row for row in rows.values())
+    assert all(site["kind"] != "installed" for row in rows.values() for site in row["evidence"])
+    if project == "js-pnpm-workspace":
+        site = next(e for e in rows["typescript@5.6.3"]["evidence"] if e["kind"] == "locked")
+        assert site["declared_in"] == "apps/web/package.json"
+        assert site["dev_only"] is True
+
+
+@pytest.mark.parametrize("fmt", ["5.0", "5.1", "5.2", "5.3", "5.4", "6.0"])
+def test_pnpm_importer_selects_one_of_two_compatible_releases(real_stack, tmp_path, database, fmt):
+    old = fmt.startswith("5.")
+    spec = "specifiers:\n  '@scope/example': ^2\n" if old else ""
+    version = "2.1.0_react@18.1.0" if old else "2.1.0(react@18.1.0)"
+    entry = version if old else "{specifier: ^2, version: " + version + "}"
+    prefix = "/@scope/example/" if old else "/@scope/example@"
+    files = {"package.json": {"dependencies": {"@scope/example": "^2"}},
+             "pnpm-lock.yaml": f"""lockfileVersion: '{fmt}'
+{spec}dependencies:
+  '@scope/example': {entry}
+packages:
+  {prefix}{version}: {{resolution: {{integrity: sha512-A==}}, dev: false}}
+  {prefix}2.3.0: {{resolution: {{integrity: sha512-B==}}, dev: true}}
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    direct = rows["@scope/example", "2.1.0"]
+    assert [site.get("requirement") for site in direct["evidence"] if site["kind"] == "declared"] == ["^2"]
+    other = rows["@scope/example", "2.3.0"]
+    assert other["scope"] == ["dev"] and all(e["kind"] == "locked" for e in other["evidence"])
+    assert any(hit["version"] == "2.1.0" and hit["evidence"] == direct["evidence"] for hit in findings)
+
+
+def test_pnpm_importers_keep_their_own_alias_and_private_origin(real_stack, tmp_path, database):
+    files = {"web/a/package.json": {"dependencies": {"paint": "^1"}},
+             "web/b/package.json": {"devDependencies": {"ink": "npm:paint@^1"}},
+             "web/pnpm-lock.yaml": """lockfileVersion: '6.0'
+importers:
+  a:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+  b:
+    devDependencies:
+      ink: {specifier: 'npm:paint@^1', version: /paint@1.3.0}
+packages:
+  /paint@1.1.0: {resolution: {integrity: sha512-A==}, dev: false}
+  /paint@1.3.0: {resolution: {tarball: 'https://reader:canary@repo.example/pkg?x=secret'}, dev: true}
+"""}
+    stack, facts = recognize(tmp_path, files)
+    assert "canary" not in json.dumps([stack, facts])
+    [lock] = facts["lockfiles"]
+    assert {edge["key"] for edge in lock["requests"]} == {"/paint@1.1.0", "/paint@1.3.0"}
+    report = scan.report(database, {"modules": []}, facts)
+    for version, path, alias in (("1.1.0", "web/a/package.json", None), ("1.3.0", "web/b/package.json", "ink")):
+        row, = [r for r in report["components"] if r.get("version") == version and r["name"] == "paint"]
+        [site] = [e for e in row["evidence"] if e["kind"] == "declared"]
+        assert (site["path"], site.get("alias")) == (path, alias)
+        assert row["state"] == "unsupported_source"
+
+
+@pytest.mark.parametrize("entry", ["{specifier: ~1.1, version: 1.1.0}", "{specifier: ^1, version: 1.1.0(react@18)}",
+                                   "{specifier: ^1, version: 'link:lib'}", "{}"])
+def test_pnpm_incomplete_importer_cannot_borrow_a_transitive_release(real_stack, tmp_path, database, entry):
+    files = {"package.json": {"dependencies": {"paint": "^1"}},
+             "pnpm-lock.yaml": f"""lockfileVersion: '6.0'
+dependencies:
+  paint: {entry}
+packages:
+  /paint@1.1.0: {{resolution: {{integrity: sha512-A==}}, dev: false}}
+"""}
+    _, facts = recognize(tmp_path, files)
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+    assert any(row.get("version") == "1.1.0" for row in report["components"])
+
+
+@pytest.mark.parametrize("parent", ["""lockfileVersion: '6.0'
+importers:
+  app:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+packages:
+  /paint@1.1.0: {resolution: {integrity: sha512-A==}, dev: false}
+""", """lockfileVersion: '9.0'
+importers:
+  app:
+    dependencies:
+      paint: {specifier: ^1, version: 1.1.0}
+packages:
+  paint@1.1.0: {resolution: {integrity: sha512-A==}}
+snapshots:
+  paint@1.1.0: {}
+"""])
+def test_pnpm_member_lock_takes_precedence_and_stays_in_its_section(real_stack, tmp_path, database, parent):
+    files = {"app/package.json": {"dependencies": {"paint": "^1"}, "peerDependencies": {"paint": "^1"}},
+             "pnpm-lock.yaml": parent, "app/pnpm-lock.yaml": """lockfileVersion: 5.4
+specifiers:
+  paint: ^1
+dependencies:
+  paint: 1.2.0
+packages:
+  /paint/1.2.0: {resolution: {integrity: sha512-B==}, dev: false}
+"""}
+    _, facts = recognize(tmp_path, files)
+    facts["workspace"] = [{"tool": "pnpm", "root": ".", "members": ["app"]}]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {site["group"]: row.get("version") for row in report["components"]
+            for site in row["evidence"] if site["kind"] == "declared"} == {
+                "dependencies": "1.2.0", "peerDependencies": None}
+
+
+def test_pnpm_importer_needs_a_real_site_and_a_release_from_mercury():
+    doc = npm_lock.pnpm_lock("""lockfileVersion: '6.0'
+importers:
+  ../other:
+    dependencies:
+      paint: {specifier: ^1, version: 1.3.0}
+  .:
+    dependencies:
+      paint: {specifier: ^1, version: 1.2.0}
+    optionalDependencies:
+      patched: {specifier: ^1, version: 1.3.0(patch_hash=abc)}
+      local: {specifier: ^1, version: 1.3.0}
+packages:
+  /paint@1.2.0: {}
+  /paint@1.3.0: {}
+  /patched@1.3.0(patch_hash=abc): {}
+  /local@1.3.0: {resolution: {directory: lib}}
+""")
+    documents = dict.fromkeys(["web", "other"], {"dependencies": {"paint": "^1"},
+                                                "optionalDependencies": {"patched": "^1", "local": "^1"}})
+    releases = [[name, "1.3.0", "dev"] for name in ("paint", "patched", "local")]
+    assert not list(npm_lock._pnpm_requests(doc, "@", "web", documents, releases))
+
+
+def test_private_alias_stays_private(real_stack, tmp_path, database):
+    stack, facts = recognize(tmp_path, {"package.json": {"dependencies": {"alias": "npm:real@^1.0.0"}},
+        "pnpm-lock.yaml": """lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      alias: {version: real@1.2.3}
+packages:
+  real@1.2.3:
+    resolution: {tarball: 'https://reader:canary@repo.example/pkg?x=secret'}
+snapshots:
+  real@1.2.3: {}
+"""})
+    assert "canary" not in json.dumps(stack)
+    report = scan.report(database, {"modules": []}, facts)
+    row, = [r for r in report["components"] if r["name"] == "real" and r.get("version") == "1.2.3"]
+    assert row["origin"] == "https://repo.example"
+    assert row["state"] == "unsupported_source"
+    assert row["evidence"][0]["alias"] == "alias"
+
+
+def test_toolchain_survives_without_packages_and_invalid_lock_is_a_gap(real_stack, tmp_path):
+    stack, facts = recognize(tmp_path, {".node-version": "22.1.0", "Chart.yaml": "name: example",
+                                       "pnpm-lock.yaml": "lockfileVersion: '6.0'\nimporters: {}"})
+    assert not facts.get("node_lockfiles")
+    assert any(row["tool"] == "node" and row["version"] == "22.1.0" for row in facts["toolchains"])
+    assert {"path": "Chart.yaml", "managers": ["helmv3"]} in stack["manager_files"]
+    assert any(gap["kind"] == "model_partial" and gap["path"] == "pnpm-lock.yaml" for gap in stack["gaps"])
+
+
+def test_invalid_sites_do_not_invalidate_other_locks():
+    empty = dict(manager="pnpm", nodes=[], roots=[], edges=[], skipped=0)
+    payload = {"nodeLocks": [dict(empty, path="pnpm-lock.yaml"), dict(empty, path="../pnpm-lock.yaml"),
+                             dict(empty, path="a/pnpm-lock.yaml", roots=[{"to": "missing"}])]}
+    gaps = []
+    actual = mercury.facts(payload, {"pnpm-lock.yaml", "a/pnpm-lock.yaml"}, gaps, "stack-analyser")
+    assert [row["path"] for row in actual["node_lockfiles"]] == ["pnpm-lock.yaml"]
+    assert [gap["kind"] for gap in gaps] == ["evidence_malformed"] * 2
+
+
+def test_cyclic_peer_graph_and_partial_locks():
+    def node(key):
+        return {"key": key, "name": key.split("@")[0], "version": "1.0.0"}
+    lock = dict(manager="pnpm", nodes=[node(key) for key in ["prod", "dev", "shared@a", "shared@b", "test"]],
+                roots=[{"to": "prod", "group": "dependencies"}, {"to": "dev", "group": "devDependencies"}],
+                edges=[{"from": a, "to": b} for a, b in [("prod", "shared@a"), ("dev", "shared@b"),
+                                                         ("dev", "test"), ("test", "dev")]], skipped=0)
+    assert [n["key"] for n in mercury.selection_graph(lock)["nodes"] if n.get("dev_only")] == ["dev", "test"]
+    lock["skipped"] = 1
+    assert not any(n.get("dev_only") for n in mercury.selection_graph(lock)["nodes"])
+
+
+def test_kiri_stages_mercury_for_auxiliary_parsers_only():
+    from daodan.core import container_runner, stack_analyser
+    from daodan.core.premap import mercury_readers
+
+    for command in [mercury_readers.EACH, mercury_readers.YARN_LOCKS]:
+        assert "command -v renovate" not in command
+        setup, files, *_ = container_runner.plan("mercury", [{"env": mercury_readers.ENV}])
+        assert (stack_analyser.verified_archive, None, "mercury.tgz") in files
+        assert "mercury.tgz" in setup["argv"][-1]
+        assert "npm install" not in setup["argv"][-1] and "renovate" not in setup["argv"][-1]
+        assert "registries" not in container_runner.TOOLS["mercury"]
+        assert "expressions.tgz" not in setup["argv"][-1]
+    assert "renovate" not in container_runner.TOOLS
+    assert "renovate" not in {source.NAME for source in premap.SOURCES}
+
+
+def test_upstream_changes_separate_reader_code_from_manager_defaults(tmp_path):
+    """The pinned review tool parses metadata. Neither changing file is loaded as program code."""
+    from io import BytesIO
+    from tarfile import TarInfo, open as tar_open
+    from mercury.upstream import refresh
+
+    def snapshot(pattern, implementation):
+        archive = tmp_path / "example.tgz"
+        pin = {"version": "1", "license": "test"}
+        root = "package/dist/modules/manager/"
+        files = {
+            "package/package.json": json.dumps({"name": "renovate", **pin}),
+            "package/renovate-schema.json": json.dumps({"x-renovate-version": "1", "definitions": {
+                name: {"default": {"managerFilePatterns": [pattern] if name == "npm" else []}}
+                for name in ("npm", "github-actions")}}),
+            root + "api.js": 'api.set("npm", a); api.set("github-actions", b);',
+            root + "custom/api.js": 'api.set("regex", a); api.set("jsonata", b);',
+            root + "npm/extract.js": implementation,
+        }
+        for name in ("npm", "github-actions", "custom/regex", "custom/jsonata"):
+            files[root + name + "/index.js"] = 'const categories = ["js"]; throw Error("must never run");'
+        with tar_open(archive, "w:gz") as pkg:
+            for name, content in files.items():
+                member = TarInfo(name)
+                member.size = len(content.encode())
+                pkg.addfile(member, BytesIO(content.encode()))
+        return refresh.managers(archive, pin)
+
+    rows, first = snapshot("package.json", "old()")
+    assert rows["npm"] == {"automatic": True, "categories": ["js"]}
+    same, changed = snapshot("package.json", "newReader()")
+    assert rows == same
+    assert {name for name in first if first[name] != changed[name]} == {"npm"}
+    assert list(refresh.differences(first, changed)) == [("npm", "changed implementation")]
+    assert first["npm"]["defaults"] == changed["npm"]["defaults"]
+    _, renamed = snapshot("new.json", "newReader()")
+    assert list(refresh.differences(changed, renamed)) == [("npm", "changed defaults")]
+    assert renamed["npm"]["defaults"] != changed["npm"]["defaults"]
+    assert renamed["npm"]["implementation"] == changed["npm"]["implementation"]
+
+
+def test_pnpm_members_are_confirmed_by_pnpm_and_scripts_keep_the_declared_manager(real_stack, tmp_path):
+    files = {"package.json": {"name": "root", "packageManager": "pnpm@10.0.0"},
+             "pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n",
+             "packages/site/package.json": {"name": "site", "scripts": {"bundle": "webpack serve"}}}
+    manifest, _ = record(tmp_path, files, ())
+    stack_recognition.ensure(manifest)
+
+    def simulate(commands):
+        [query] = commands
+        assert query["env"]["DAODAN_WORKSPACE"] == "pnpm"
+        assert "--recursive" in query["argv"]
+        return [{"returncode": 0, "root": "/copy", "stderr": "",
+                 "stdout": json.dumps([{"path": "/copy"}, {"path": "/copy/packages/site"}])}]
+
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages, premap.npm), runner=simulate)
+    assert any(t["tool"] == "pnpm" and t["version"] == "10.0.0" for t in facts["toolchains"])
+    assert any(w["tool"] == "pnpm" and w["members"] == ["packages/site"] for w in facts["workspace"])
+    assert not facts.get("command_files")  # list --depth -1 reports paths, no script listing
+    from daodan.core.premap import command_nodes
+    nodes, _, gaps = command_nodes.read("packages/site/package.json", json.dumps(files["packages/site/package.json"]),
+                                       npm="pnpm")
+    assert not gaps
+    assert nodes[0]["call"] == ["pnpm", "run", "bundle"]
+
+
+def test_scalibr_change_is_local_to_its_reader_directory(tmp_path):
+    from io import BytesIO
+    from tarfile import TarInfo, open as tar_open
+    from mercury.upstream import refresh
+
+    def scan_reader(content):
+        archive = tmp_path / "scalibr.tgz"
+        with tar_open(archive, "w:gz") as pkg:
+            for name in ("pnpmlock", "yarnlock", "bunlock"):
+                source = content if name == "pnpmlock" else b"unchanged"
+                item = TarInfo(f"osv-scalibr-abc/extractor/filesystem/language/javascript/{name}/reader.go")
+                item.size = len(source)
+                pkg.addfile(item, BytesIO(source))
+        return refresh.extractors(archive, {"version": "abc"})
+
+    old, new = scan_reader(b"old"), scan_reader(b"changed")
+    assert old.keys() == new.keys()
+    assert [key for key in old if old[key] != new[key]] == ["language/javascript/pnpmlock"]
+
+
+def test_git_vertex_preserves_reachability_and_cannot_become_an_npm_package():
+    lock = {"manager": "pnpm", "path": "pnpm-lock.yaml", "skipped": 0, "nonRegistry": ["git-0"],
+            "nodes": [{"key": "ms@2.1.3", "name": "ms", "version": "2.1.3"}],
+            "roots": [{"from": ".", "name": "external", "group": "dependencies", "to": "git-0"},
+                      {"from": ".", "name": "ms", "group": "devDependencies", "to": "ms@2.1.3"}],
+            "edges": [{"from": "git-0", "name": "ms", "group": "dependencies", "to": "ms@2.1.3"}]}
+    gaps = []
+    actual = mercury.facts({"nodeLocks": [lock]}, {"pnpm-lock.yaml", "package.json"}, gaps, "stack-analyser")
+    assert not gaps
+    selected = mercury.selection_graph(actual["node_lockfiles"][0])
+    assert selected["nodes"] == lock["nodes"]
+    assert "dev_only" not in selected["nodes"][0]
+    assert selected["non_registry"] == ["git-0"]
+
+
+def test_npm_snapshot_reuses_the_winning_lock_and_preserves_workspace_aliases(real_stack, tmp_path, monkeypatch):
+    manifest, _ = record(tmp_path, {
+        "package.json": {"name": "root", "workspaces": ["web"]},
+        "web/package.json": {"name": "web", "dependencies": {"alias": "npm:real@1"}},
+        "package-lock.json": {"lockfileVersion": 3, "packages": {"node_modules/stale": {"version": "0.1.0"}}},
+        "npm-shrinkwrap.json": {"lockfileVersion": 3, "packages": {
+            "web": {"dependencies": {"alias": "npm:real@1"}},
+            "node_modules/web": {"link": True, "resolved": "web"},
+            "web/node_modules/alias": {"name": "real", "version": "1.0.0",
+                                       "resolved": "https://user:canary@registry.example/real.tgz"},
+            "web/node_modules/alias/node_modules/transitive": {"version": "2.0.0"}}},
+        "renovate.json": {"extends": ["github>private/example"]},
+    }, ())
+    stack = stack_recognition.ensure(manifest)
+    assert any(row["id"] == "renovate" for row in stack["found"])
+    assert "canary" not in json.dumps(stack)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("the verified selection already exists")
+
+    monkeypatch.setattr(npm_lock, "locked", unexpected)
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages), runner=unexpected)
+    [root] = [row for row in facts["node_declarations"] if row["root"] == "."]
+    assert [(r["name"], r["version"], r.get("declared_in")) for r in root["locked"]] == [
+        ("real", "1.0.0", "web/package.json"), ("transitive", "2.0.0", None)]
+    assert {r["path"] for r in root["locked"]} == {"npm-shrinkwrap.json"}
+    assert "canary" not in json.dumps(facts)
+
+
+def test_archive_has_no_external_manager_runtime_or_transitive_install(mercury_package):
+    assert not (mercury_package / "node_modules/renovate").exists()
+    for path in [mercury_package / "package.json", *(mercury_package / "node_modules").rglob("package.json")]:
+        package = json.loads(path.read_text(encoding="utf-8"))
+        assert package.get("name") != "renovate", path
+        for key in ("dependencies", "optionalDependencies", "peerDependencies"):
+            assert "renovate" not in (package.get(key) or {}), path
+
+
+@pytest.mark.parametrize("file, kind, graph", [
+    ("uv.lock", "pypi", {"edges": [[0, 1]]}),
+    ("Cargo.lock", "cargo", {"roots": [[True, "cargo:shop"]]}),
+    ("Gemfile.lock", "gem", {"roots": [[0, "dev"]]}),
+    ("uv.lock", "pypi", {"roots": [[0, "cargo:shop"]]}),
+    ("uv.lock", "pypi", {"edges": [[-1, 0]]}),
+    ("uv.lock", "pypi", {"partial": 1}),
+    ("uv.lock", "pypi", {"extraComplete": [1]}),
+    ("uv.lock", "pypi", {"extraComplete": [True], "conditional": [[1, 2]]}),
+    ("uv.lock", "pypi", {"conditional": [[True, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [["dev", 0, True]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [[False, 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [["prod", 1, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [[0, 0, -1]]}),
+    ("uv.lock", "pypi", {"markers": ["x"], "conditional": [["test", 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": [42], "conditional": [[0, 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["https://reader:canary@example.org"], "conditional": [[0, 0, 0]]}),
+    ("uv.lock", "pypi", {"markers": ["x" * 1025], "conditional": [[0, 0, 0]]}),
+    ("Cargo.lock", "cargo", {"markers": ["x"]}),
+    ("Cargo.lock", "cargo", {"extraComplete": [True]}),
+    ("Gemfile.lock", "gem", {"conditional": [[0, 0]]}),
+])
+def test_bad_graph_never_retargets_a_release(file, kind, graph):
+    bad = {"path": file, "type": kind, "packages": [["one", "1.0.0"]], **graph}
+    good = {"path": "api/uv.lock", "type": "pypi", "packages": [["two", "2"]]}
+    found = []
+    _, gaps = stack_recognition.found({"lockfiles": [bad, good]}, {"entries": []},
+                                      {file, good["path"]}, (), lockfiles=found)
+    assert [row["path"] for row in found] == ["api/uv.lock"]
+    assert {"kind": "evidence_malformed", "count": 1} in gaps
+
+
+def test_a_partial_graph_cannot_prove_development_only():
+    lock = {"path": "uv.lock", "packages": [["only", "1"], ["both", "2"], ["lost", "3"]],
+            "ecosystem": "pypi", "roots": [[0, "dev"], [1, "prod"]], "edges": [[0, 1]], "partial": True}
+    [row] = mercury.grouped_locks([lock], [])
+    assert row["packages"] == [["only", "1"], ["both", "2", "prod", "dev"], ["lost", "3"]]
+    assert lock["packages"][1] == ["both", "2"]
+
+
+@pytest.mark.parametrize("requested", [False, True])
+def test_only_a_reachable_broken_uv_extra_makes_a_gap(requested):
+    lock = {"path": "uv.lock", "type": "pypi", "packages": [["runner", "1"]],
+            "roots": [[0, "dev"]], "extraComplete": [False], "edges": [[0, 1]] if requested else []}
+    found = []
+    _, gaps = stack_recognition.found({"lockfiles": [lock]}, {"entries": []}, {"uv.lock"}, (), lockfiles=found)
+    assert any(gap["kind"] == "model_partial" for gap in gaps) is requested
+    [row] = mercury.grouped_locks(found, [])
+    assert row["packages"] == ([["runner", "1"]] if requested else [["runner", "1", "dev"]])
+    assert not set(row).intersection(mercury.GRAPH_FIELDS)
+
+
+def test_uv_markers_on_an_extra_follow_only_reachable_paths():
+    lock = {"path": "uv.lock", "ecosystem": "pypi", "packages": [["web", "1"], ["maybe", "1"], ["leaf", "1"]],
+            "roots": [[0, "prod"], [2, "dev"]], "extraComplete": [True], "edges": [[3, 1]],
+            "markers": ["sys_platform == 'win32'"], "conditional": [[1, 2, 0]]}
+    [inactive] = mercury.grouped_locks([lock], [])
+    assert inactive["packages"][2] == ["leaf", "1", "dev"]
+    lock["conditional"].append([0, 3, 0])
+    [conditional] = mercury.grouped_locks([lock], [])
+    assert conditional["packages"] == [["web", "1", "prod"], ["maybe", "1"], ["leaf", "1"]]
+
+
+def test_uv_marked_ancestor_keeps_ordinary_groups_without_enabling_an_extra():
+    lock = {"path": "uv.lock", "ecosystem": "pypi", "packages": [["web", "1"], ["api", "1"], ["log", "1"]],
+            "roots": [[2, "dev"]], "edges": [[0, 1], [1, 3], [3, 2]],
+            "markers": ["sys_platform == 'win32'"], "conditional": [["prod", 0, 0]],
+            "extraComplete": [True]}
+    [row] = mercury.grouped_locks([lock], [])
+    assert row["packages"] == [["web", "1", "prod"], ["api", "1", "prod"], ["log", "1"]]
+    lock.update(roots=[[0, "dev"]], edges=[[1, 3], [3, 2]], conditional=[[0, 1, 0]])
+    [row] = mercury.grouped_locks([lock], [])
+    assert row["packages"] == [["web", "1", "dev"], ["api", "1", "dev"], ["log", "1"]]
+
+
+@pytest.mark.parametrize("marker", ["", "not a marker", "extra == 'debug'", "sys_platform ~= 'a'",
+                                    "python_version < '3.10'", "platform_machine == 'mips'"])
+def test_unknown_uv_marker_cannot_prove_development_only(marker, monkeypatch):
+    import packaging.markers
+    monkeypatch.setattr(packaging.markers, "default_environment", lambda: pytest.fail("read the host"))
+    lock = {"path": "uv.lock", "packages": [["api", "1"], ["log", "1"]], "roots": [[1, "dev"]],
+            "markers": [marker], "conditional": [["prod", 0, 0]], "edges": [[0, 1]]}
+    [universal] = mercury.grouped_locks([lock], [])
+    assert universal["packages"] == [["api", "1", "prod"], ["log", "1", "prod", "dev"]]
+    target = {"uv.lock": {"sys_platform": "linux", "extra": "other"}}
+    assert mercury.targeted_lock(universal, target)["packages"] == [["api", "1"], ["log", "1"]]
+
+
+def test_invalid_uv_marker_keeps_its_slot_without_publishing_its_text():
+    lock = {"path": "uv.lock", "type": "pypi", "packages": [["api", "1"], ["log", "1"]],
+            "markers": ["invalid canary", "sys_platform == 'linux'"], "conditional": [["prod", 0, 0], ["dev", 1, 1]]}
+    found = []
+    stack_recognition.found({"lockfiles": [lock]}, {"entries": []}, {"uv.lock"}, (), lockfiles=found)
+    assert found[0]["markers"] == ["", "sys_platform == 'linux'"]
+    [universal] = mercury.grouped_locks(found, [])
+    assert mercury.targeted_lock(universal, {"uv.lock": {"sys_platform": "linux"}})["packages"] == [
+        ["api", "1"], ["log", "1", "dev"]]
+
+
+def test_uv_only_conditional_roots_and_broken_extras_depend_on_the_target():
+    lock = {"path": "uv.lock", "packages": [["log", "1"]], "extraComplete": [False],
+            "markers": ["sys_platform == 'win32'", "'linux' == sys_platform"],
+            "conditional": [["prod", 1, 0], ["dev", 0, 1]]}
+    [universal] = mercury.grouped_locks([lock], [])
+    assert universal["packages"] == [["log", "1"]]
+    assert mercury.targeted_lock(universal, {"uv.lock": {"sys_platform": "linux"}})["packages"] == [["log", "1", "dev"]]
+    assert mercury.targeted_lock(universal, {"uv.lock": {"sys_platform": "win32"}})["packages"] == [["log", "1"]]
+
+
+def test_uv_platforms_select_paths_for_the_recorded_interpreter_only(real_stack, tmp_path, database):
+    lock = """version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [
+    { name = "api", version = "1", marker = "sys_platform == 'win32'" },
+    { name = "api", version = "2", extra = ["trace"], marker = "sys_platform == 'linux'" },
+]
+[package.dev-dependencies]
+test = [{ name = "our-lib" }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "legacy" }]
+[[package]]
+name = "api"
+version = "2"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+trace = [{ name = "our-lib", marker = "python_full_version >= '3.12.1' and platform_machine == 'x86_64'" }]
+[[package]]
+name = "legacy"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[[package]]
+name = "our-lib"
+version = "1.9"
+source = { registry = "https://pypi.org/simple" }
+"""
+    _, facts = recognize(tmp_path, {"shop/uv.lock": lock})
+    before = json.dumps(facts)
+
+    def scopes(path, **target):
+        environment = {"source": "scip-python", "uv_targets": {path: target}}
+        report = scan.report(database, {"modules": []}, facts, environment)
+        releases = {(row["name"], row["version"]): row.get("scope") for row in report["components"]}
+        assert len(releases) == 4
+        sites = [site for row in report["components"] for site in row["evidence"]]
+        assert all(site["kind"] == "locked" for site in sites)
+        assert all(("target" in site) == (path == "shop/uv.lock") for site in sites)
+        if path == "shop/uv.lock":
+            assert all(site["target"].startswith(f"Kiri {target['sys_platform']}") for site in sites)
+        assert report["findings"] and all(hit.get("scope") == releases["our-lib", "1.9"]
+                                          for hit in report["findings"])
+        return releases
+
+    linux = dict(sys_platform="linux", platform_machine="x86_64", python_full_version="3.12.1")
+    assert scopes("shop/uv.lock", **linux) == {
+        ("api", "1"): None, ("api", "2"): ["runtime"], ("legacy", "1"): None, ("our-lib", "1.9"): ["runtime", "dev"]}
+    assert scopes("shop/uv.lock", sys_platform="win32") == {
+        ("api", "1"): ["runtime"], ("api", "2"): None, ("legacy", "1"): ["runtime"], ("our-lib", "1.9"): ["dev"]}
+    assert scopes("shop/uv.lock", **{**linux, "python_full_version": "3.12.0"})["our-lib", "1.9"] == ["dev"]
+    assert scopes("shop/uv.lock", sys_platform="linux")["our-lib", "1.9"] is None
+    assert scopes("other/uv.lock", **linux) == {
+        ("api", "1"): ["runtime"], ("api", "2"): ["runtime"], ("legacy", "1"): ["runtime"], ("our-lib", "1.9"): None}
+    assert json.dumps(facts) == before
+
+
+def test_two_cargo_aliases_in_one_crate_reach_only_the_requested_release():
+    lock = {"path": "Cargo.lock", "packages": [["api", "1.0.0"], ["api", "2.0.0"], ["mock", "3.0.0"]],
+            "ecosystem": "crates", "roots": [[0, "cargo:shop"], [1, "cargo:shop"]], "edges": [[1, 2]]}
+    request = {"ecosystem": "crates", "name": "api", "declared_in": "Cargo.toml", "crate": "shop"}
+    [row] = mercury.grouped_locks([lock], [
+        {**request, "alias": "old", "group": "dependencies", "version": "1"},
+        {**request, "alias": "new", "group": "dev-dependencies", "version": "2"},
+    ])
+    assert row["packages"] == [["api", "1.0.0", "prod"], ["api", "2.0.0", "dev"], ["mock", "3.0.0", "dev"]]
+
+
+def locked_report(tmp_path, files, database):
+    stack, facts = recognize(tmp_path, files)
+    assert not [gap for gap in stack["gaps"] if gap["kind"] in {"lockfile_unreadable", "evidence_malformed"}]
+    report = scan.report(database, {"modules": []}, facts)
+    rows = {(row["name"], row.get("version")): row for row in report["components"]
+            if any(site["kind"] == "locked" for site in row["evidence"])}
+    assert not any(site["kind"] == "installed" for row in rows.values() for site in row["evidence"])
+    return rows, report["findings"]
+
+
+@pytest.mark.parametrize("lock", ["yarn.lock", "bun.lock"])
+def test_node_graph_groups_reach_the_advisory(real_stack, tmp_path, database, lock):
+    manifest = {"dependencies": {"service": "1"}, "devDependencies": {"runner": "1"}}
+    edges = {"service": {"@scope/example": "2", "server": "1"},
+             "runner": {"@scope/example": "2", "mock": "1"}, "mock": {"runner": "1"},
+             "server": {}, "@scope/example": {}, "unused": {}}
+    versions = {name: "2.1.0" if name == "@scope/example" else "1.0.0" for name in edges}
+    if lock == "yarn.lock":
+        content = "# yarn lockfile v1\n\n"
+        for name, deps in edges.items():
+            content += (f'"{name}@{versions[name][0]}":\n  version "{versions[name]}"\n'
+                        f'  resolved "https://registry.yarnpkg.com/{name}/-/file.tgz"\n')
+            if deps:
+                content += "  dependencies:\n" + "".join(f'    "{k}" "{v}"\n' for k, v in deps.items())
+            content += "\n"
+    else:
+        content = json.dumps({"lockfileVersion": 1, "workspaces": {"": manifest},
+                              "packages": {name: [f"{name}@{versions[name]}", "", {"dependencies": deps}, ""]
+                                           for name, deps in edges.items()}})
+    rows, findings = locked_report(tmp_path, {"package.json": manifest, lock: content}, database)
+    assert rows["server", "1.0.0"]["scope"] == ["runtime"]
+    assert rows["mock", "1.0.0"]["scope"] == ["dev"]
+    assert "scope" not in rows["unused", "1.0.0"]
+    [finding] = findings
+    assert finding["scope"] == rows["@scope/example", "2.1.0"]["scope"] == ["runtime", "dev"]
+
+
+def test_uv_workspace_uses_the_locked_fork_and_keeps_extras_separate(real_stack, tmp_path, database):
+    lock = """version = 1
+[manifest]
+members = ["shop"]
+[[package]]
+name = "shop"
+version = "1"
+source = { editable = "apps/shop" }
+dependencies = [{ name = "api" }]
+[package.dev-dependencies]
+test = [{ name = "tester" }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "common" }, { name = "leaf", version = "1" }]
+[package.optional-dependencies]
+unused = [{ name = "extra" }]
+[[package]]
+name = "tester"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "common" }, { name = "leaf", version = "2" }]
+""" + "".join(f'[[package]]\nname = "{name}"\nversion = "{v}"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for name, v in [("common", "1"), ("leaf", "1"), ("leaf", "2"), ("extra", "1")])
+    rows, _ = locked_report(tmp_path, {"uv.lock": lock}, database)
+    assert rows["common", "1"]["scope"] == ["runtime", "dev"]
+    assert rows["leaf", "1"]["scope"] == ["runtime"]
+    assert rows["leaf", "2"]["scope"] == ["dev"]
+    assert "scope" not in rows["extra", "1"]
+    assert ("shop", "1") not in rows
+
+
+def test_uv_extra_belongs_to_the_requesting_path(real_stack, tmp_path, database):
+    lock = """version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "api" }, { name = "storage", extra = ["export"] }]
+[package.dev-dependencies]
+test = [{ name = "api", extra = ["debug"] }]
+[[package]]
+name = "api"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "base" }]
+[package.optional-dependencies]
+debug = [{ name = "storage", extra = ["trace"] }]
+unused = [{ name = "unused" }]
+[[package]]
+name = "storage"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+[package.optional-dependencies]
+export = [{ name = "writer" }, { name = "common" }]
+trace = [{ name = "logger" }, { name = "common" }, { name = "api", extra = ["debug"] }]
+[[package]]
+name = "logger"
+version = "1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "our-lib" }]
+[[package]]
+name = "our-lib"
+version = "1.9"
+source = { registry = "https://pypi.org/simple" }
+""" + "".join(f'[[package]]\nname = "{name}"\nversion = "1"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for name in ("base", "writer", "common", "unused"))
+    rows, findings = locked_report(tmp_path, {"uv.lock": lock}, database)
+    assert {name: row.get("scope") for (name, _), row in rows.items()} == {
+        "api": ["runtime", "dev"], "storage": ["runtime", "dev"], "base": ["runtime", "dev"],
+        "common": ["runtime", "dev"], "writer": ["runtime"], "logger": ["dev"], "our-lib": ["dev"], "unused": None}
+    assert findings and all(hit["scope"] == ["dev"] for hit in findings)
+
+
+def test_uv_local_extra_needs_an_explicit_unconditional_path(real_stack, tmp_path, database):
+    lock = """version = 1
+[manifest]
+members = ["shop", "tools"]
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "tools", extra = ["pdf"], marker = "sys_platform == 'win32'" }]
+[package.dev-dependencies]
+test = [{ name = "tools", extra = ["pdf", "preview"] }]
+[[package]]
+name = "tools"
+version = "1"
+source = { editable = "tools" }
+[package.optional-dependencies]
+pdf = [{ name = "platform" }]
+preview = [{ name = "render", version = "2" }]
+unused = [{ name = "render", version = "1" }]
+""" + "".join(f'[[package]]\nname = "{name}"\nversion = "{v}"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for name, v in [("platform", "1"), ("render", "1"), ("render", "2")])
+    rows, _ = locked_report(tmp_path, {"uv.lock": lock}, database)
+    assert rows["render", "2"]["scope"] == ["dev"]
+    assert "scope" not in rows["render", "1"]
+    assert "scope" not in rows["platform", "1"]
+    assert len(rows) == 3
+
+
+@pytest.mark.parametrize("requested", [False, True])
+def test_uv_ambiguous_optional_fork_cannot_supply_a_group(real_stack, tmp_path, requested):
+    option = ', extra = ["export"]' if requested else ""
+    lock = f"""version = 1
+[[package]]
+name = "shop"
+version = "1"
+source = {{ virtual = "." }}
+dependencies = [{{ name = "api"{option} }}]
+[package.dev-dependencies]
+test = [{{ name = "writer", version = "1" }}]
+[[package]]
+name = "api"
+version = "1"
+source = {{ registry = "https://pypi.org/simple" }}
+[package.optional-dependencies]
+export = [{{ name = "writer" }}]
+""" + "".join(f'[[package]]\nname = "writer"\nversion = "{v}"\nsource = {{ registry = "https://pypi.org/simple" }}\n'
+              for v in ("1", "2"))
+    stack, facts = recognize(tmp_path, {"uv.lock": lock})
+    assert any(g["kind"] == "model_partial" for g in stack["gaps"]) is requested
+    [result] = facts["lockfiles"]
+    assert result["packages"] == [["api", "1", "prod"], ["writer", "1", *([] if requested else ["dev"])],
+                                  ["writer", "2"]]
+
+
+def test_cargo_local_owners_do_not_mix_releases(real_stack, tmp_path, database):
+    files = {"Cargo.toml": '[workspace]\nmembers = ["shop", "test"]\n',
+             "shop/Cargo.toml": '[package]\nname="shop"\nversion="1.0.0"\n[dependencies]\napi="1"\n',
+             "test/Cargo.toml": '[package]\nname="test"\nversion="1.0.0"\n[dev-dependencies]\n'
+                                'alias={package="api", version="2"}\n'}
+    lock = 'version = 4\n'
+    for name, version, deps in (("shop", 1, ["api 1.0.0"]), ("test", 1, ["api 2.0.0"]),
+                                ("api", 1, ["common", "server"]), ("api", 2, ["common", "mock"]),
+                                ("common", 1, []), ("server", 1, []), ("mock", 1, [])):
+        lock += f'[[package]]\nname = "{name}"\nversion = "{version}.0.0"\ndependencies = {json.dumps(deps)}\n'
+        if name not in ("shop", "test"):
+            lock += 'source = "registry+https://github.com/rust-lang/crates.io-index"\n'
+    rows, _ = locked_report(tmp_path, {**files, "Cargo.lock": lock}, database)
+    assert rows["common", "1.0.0"]["scope"] == ["runtime", "dev"]
+    assert rows["mock", "1.0.0"]["scope"] == ["dev"]
+    assert rows["server", "1.0.0"]["scope"] == ["runtime"]
+
+
+@pytest.mark.parametrize("manifest, lock", [("Gemfile", "Gemfile.lock"), ("gems.rb", "gems.locked")])
+def test_bundler_uses_literal_groups_without_executing_ruby(real_stack, tmp_path, database, manifest, lock):
+    sentinel = tmp_path / "ran"
+    files = {manifest: f"""File.write("{sentinel}", "ran")
+gem 'shop'
+group :development, :test do
+  gem "runner"
+end
+gem 'tool', group: :test
+gem 'other', group: ENV['GROUP']
+""", lock: """GEM
+  remote: https://rubygems.org/
+  specs:
+    shop (1.0.0)
+      common
+      server
+    runner (1.0.0)
+      common
+      mock
+    tool (1.0.0)
+      helper
+    other (1.0.0)
+      unresolved
+    unresolved (1.0.0)
+    helper (1.0.0)
+    mock (1.0.0)
+    server (1.0.0)
+    common (1.0.0)
+
+DEPENDENCIES
+  shop
+  runner
+  tool
+  other
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    assert not sentinel.exists() and not findings
+    assert rows["common", "1.0.0"]["state"] == "unsupported_ecosystem"
+    assert rows["common", "1.0.0"]["scope"] == ["runtime", "dev"]
+    assert rows["mock", "1.0.0"]["scope"] == ["dev"]
+    assert rows["server", "1.0.0"]["scope"] == ["runtime"]
+    assert rows["helper", "1.0.0"]["scope"] == ["dev"]
+    assert "scope" not in rows["unresolved", "1.0.0"]
+
+
+def test_yarn_classic_direct_descriptor_beats_a_compatible_transitive(real_stack, tmp_path, database):
+    files = {"package.json": {"dependencies": {"@scope/example": "^2", "tool": "1"}},
+             "yarn.lock": """# yarn lockfile v1
+
+"@scope/example@^2":
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/@scope/example/-/example-2.1.0.tgz"
+
+"@scope/example@^2.2":
+  version "2.3.0"
+  resolved "https://registry.yarnpkg.com/@scope/example/-/example-2.3.0.tgz"
+
+tool@1:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/tool/-/tool-1.0.0.tgz"
+  dependencies:
+    "@scope/example" "^2.2"
+"""}
+    rows, findings = locked_report(tmp_path, files, database)
+    direct = rows["@scope/example", "2.1.0"]
+    assert [site.get("requirement") for site in direct["evidence"] if site["kind"] == "declared"] == ["^2"]
+    assert all(site["kind"] == "locked" for site in rows["@scope/example", "2.3.0"]["evidence"])
+    assert any(hit["version"] == "2.1.0" and hit["evidence"] == direct["evidence"] for hit in findings)
+
+
+def test_yarn_berry_consumers_keep_their_own_alias_and_private_origin(real_stack, tmp_path, database):
+    files = {"package.json": {"private": True, "workspaces": ["apps/*"]},
+             "apps/a/package.json": {"name": "a", "dependencies": {"paint": "^1"}},
+             "apps/b/package.json": {"name": "b", "devDependencies": {"ink": "npm:paint@^1.2"}},
+             "yarn.lock": """__metadata:
+  version: 8
+
+"root@workspace:.":
+  resolution: "root@workspace:."
+  linkType: soft
+"a@workspace:apps/a":
+  resolution: "a@workspace:apps/a"
+  linkType: soft
+"b@workspace:apps/b":
+  resolution: "b@workspace:apps/b"
+  linkType: soft
+"paint@npm:^1":
+  version: 1.1.0
+  resolution: "paint@npm:1.1.0"
+"ink@npm:paint@^1.2":
+  version: 1.3.0
+  resolution: "paint@npm:1.3.0"
+""", ".yarnrc.yml": 'npmRegistryServer: "https://registry.corp.example"\n'}
+    rows, findings = locked_report(tmp_path, files, database)
+    assert not findings
+    for version, path, alias, scope in (("1.1.0", "apps/a/package.json", None, "runtime"),
+                                       ("1.3.0", "apps/b/package.json", "ink", "dev")):
+        row = rows["paint", version]
+        assert row["scope"] == [scope] and row["state"] == "unsupported_source"
+        [site] = [e for e in row["evidence"] if e["kind"] == "declared"]
+        assert (site["path"], site.get("alias")) == (path, alias)
+
+
+def test_yarn_missing_descriptor_cannot_borrow_a_transitive_selection(real_stack, tmp_path, database):
+    files = {"package.json": {"dependencies": {"paint": "^1"}}, "yarn.lock": """# yarn lockfile v1
+
+paint@~1.2:
+  version "1.2.3"
+  resolved "https://registry.yarnpkg.com/paint/-/paint-1.2.3.tgz"
+"""}
+    _, facts = recognize(tmp_path, files)
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+    assert any(row.get("version") == "1.2.3" for row in report["components"])
+
+
+def test_yarn_request_uses_its_section_and_workspace_then_yields_to_an_installation(database):
+    def graph(path, folder, version):
+        root = {"declared_in": "app/package.json", "name": "paint", "from": folder, "group": "dependencies",
+                "to": "paint@" + version}
+        return mercury.selection_graph({"manager": "yarn", "path": path, "roots": [root], "skipped": 0, "edges": [],
+                                        "nodes": [{"name": "paint", "version": version, "key": root["to"]}]})
+
+    facts = {"workspace": [{"tool": "yarn", "root": ".", "members": ["app"]}],
+             "packages": [{"ecosystem": "npm", "declared_in": "app/package.json", "name": "paint",
+                           "version": "^1", "group": group} for group in ("dependencies", "peerDependencies")],
+             "node_lockfiles": [graph("yarn.lock", "app", "1.1.0"), graph("app/yarn.lock", ".", "1.2.0")]}
+
+    def declared():
+        report = scan.report(database, {"modules": []}, facts)
+        return {site["group"]: row.get("version") for row in report["components"]
+                for site in row["evidence"] if site["kind"] == "declared"}
+
+    assert declared() == {"dependencies": "1.1.0", "peerDependencies": None}
+    facts["node_installations"] = [{"root": "app", "observed_at": 1, "installed": [
+        {"name": "paint", "location": "node_modules/paint", "direct": True, "version": "1.3.0"}]}]
+    assert declared() == {"dependencies": "1.3.0", "peerDependencies": "1.3.0"}

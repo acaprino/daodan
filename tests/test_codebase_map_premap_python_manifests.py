@@ -148,6 +148,15 @@ def test_an_index_gives_the_packages_the_tool_takes_from_it(tmp_path, files, reg
     assert {row["path"]: row["origins"] for row in record.get("package_origins", ())} == (origins or {})
 
 
+@pytest.mark.parametrize("lockfile,source", [
+    ("poetry.lock", '[package.source]\ntype = "legacy"\nurl = "https://corp.example/simple"\n'),
+    ("uv.lock", 'source = { registry = "https://corp.example/simple" }\n')])
+@pytest.mark.parametrize("manifest", [{}, {"svc/pyproject.toml": "[project]\n{% if service.database %}\n"}], ids=["none", "template"])
+def test_a_lockfile_says_where_its_packages_come_from_without_a_readable_manifest(tmp_path, manifest, lockfile, source):
+    record = _scan(tmp_path, {**manifest, f"svc/{lockfile}": f'version = 1\n[[package]]\nname = "our-lib"\nversion = "1.9"\n{source}'})
+    assert {row["path"]: row["origins"]["our-lib"] for row in record["package_origins"]} == {"svc": "https://corp.example"}
+
+
 @pytest.mark.parametrize(("manifest", "text"), [
     ("pyproject.toml", '[project]\nname="app"\ndependencies=["my-lib @ https://repo.example/lib.whl"]'),
     ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\n'

@@ -25,10 +25,22 @@ is evaluated outside them, MSBuild's outer build (`IsCrossTargetingBuild`), wher
 no `Compile` item: the same command evaluates the `FrameworkReference` items of each inner build, with that
 `TargetFramework`, as MSBuild dispatches them (`EVALUATE`). An evaluation that failed is a `model_failed` gap, the
 inner build's naming its target framework. A project whose evaluated `OutputType` is `Exe` is a start,
-`dotnet run --project <file>` in its folder, declared by its project file; no port, no surface, no build first
-(`dotnet run` builds). The Web SDK needs no property of its own: it sets `OutputType` to `Exe` where the project writes
-none, and the evaluation gives that value (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK
-that writes `Library` does not run). A test project (a `PackageReference` to `TEST_SDK`, the package `dotnet test`
+`dotnet run --project <file>` in its folder, declared by its project file; no port, its `program` the
+`AssemblyName` the SDK names the executable by. One this container runs has a build of its own first, a `builds` entry
+of the same project and framework (`dotnet build <file>`): `dotnet run` then finds it built, and the seconds that step 7
+waits for its window or its port are not the compiler's. One whose `OutputType` is `WinExe`, the type
+of a program with windows and no console, is a start on the `desktop` surface (Avalonia's template writes it for Linux
+too), and so is one for the platform `Desktop` of Uno's SDK (`RUNS`). So is an `Exe` whose project file references a
+package of `WINDOWS`: a program can reference it and open no window, so `reaches` says the surface is inferred
+(`dynamic.app.stated`). It is on the `windows` surface where its target
+framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, the .NET Framework): the container
+cannot run that one, and step 7 names it with the reason. For .NET Core 3.1 and earlier, out of support, MSBuild
+answers Windows whatever the program opens its windows with: a `WinExe` there is no start. A project with several
+target frameworks starts on the first its inner builds make a program of that the container runs, else on the first for
+Windows where all its programs are, `--framework <name>`, which `dotnet run` requires there. The Web SDK needs no
+property of its own: it sets `OutputType` to `Exe` where the project writes none, and the evaluation gives that value
+(`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK that writes `Library` does not run). A
+test project (a `PackageReference` to `TEST_SDK`, the package `dotnet test`
 needs; its `IsTestProject` comes from the package's props, which an evaluation without a restore lacks) is a `tests` entry,
 `dotnet test` in the nearest folder at or above it that holds one solution file (`SOLUTIONS`), declared by it: the
 SDK's command there runs that solution's test projects, which reference the projects they test; with none, in the
@@ -46,14 +58,23 @@ from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v6",)
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
 PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally",
-              "IsCrossTargetingBuild")
+              "IsCrossTargetingBuild", "TargetPlatformIdentifier")
+# The platforms of a build that runs on Linux: none, and Uno's, for Windows, macOS and Linux (`TargetPlatformIdentifier` in
+# targets/Uno.Common.Desktop.targets, Uno.Sdk 7.0.22; https://platform.uno/docs/articles/features/using-skia-desktop.html).
+RUNS = ("", "desktop")
+# GirCore's packages a program makes its windows with, case folded: GTK 4's and those that bring it to the program that
+# references them. Its programs are `Exe` (https://github.com/gircore/gir.core/tree/main/src, `Libs` and `Samples`).
+WINDOWS = ("gircore.gtk-4.0", "gircore.adw-1", "gircore.gtksource-5", "gircore.webkit-6.0")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
+# With the files MSBuild imports, where a package can be declared. `nuget.config` is left out: it can hold a password.
+PROJECT_FILES = {"dotnet": (*(f"*{suffix}" for suffix in (*PROJECTS, *SOLUTIONS)), "*.props", "*.targets",
+                            "global.json")}
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
 INNER = "\x1d"  # starts the answer of each inner build in `EVALUATE`'s output
@@ -61,10 +82,11 @@ EVALUATE = ('o=$(dotnet msbuild "$0" -nologo "$@"); s=$?; printf "%s\\n" "$o"; [
             ' $(printf "%s" "$o" | python3 -c \'import json, sys; p = json.load(sys.stdin)["Properties"];'
             ' p["IsCrossTargetingBuild"] == "true" and print(*p["TargetFrameworks"].split(";"))\');'
             ' do printf "\\035%s\\n" "$f"; dotnet msbuild "$0" -nologo -property:TargetFramework="$f"'
-            ' -getItem:FrameworkReference || exit; done')
+            ' -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done')
 # $0: the project file, then the properties and items asked. Its evaluation; where that is MSBuild's outer build, for
-# each of its `TargetFrameworks` an `INNER` line naming it, then the `FrameworkReference` items of that inner build. The
-# first evaluation that fails ends the command with its status (a memory kill's 137 is the one `premap._killed` reads).
+# each of its `TargetFrameworks` an `INNER` line naming it, then the `FrameworkReference` items of that inner build and
+# the two properties that say whether it makes a program this container runs. The first evaluation that fails ends the
+# command with its status (a memory kill's 137 is the one `premap._killed` reads).
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1", "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
        "MSBUILDDISABLENODEREUSE": "1"}
@@ -139,7 +161,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         for answer in inner:
             framework, _, said = answer.partition("\n")
             try:
-                found = json.loads(said)["Items"]["FrameworkReference"]
+                built = json.loads(said)
+                found = built["Items"]["FrameworkReference"]
             except ValueError:  # MSBuild wrote its error to stderr, and the command ended there
                 gaps.append({"kind": "model_failed", "path": manifest,
                              "detail": f"dotnet msbuild -property:TargetFramework={framework}: "
@@ -147,12 +170,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
                 continue
             evaluated[manifest].setdefault("Items", {}).setdefault("FrameworkReference", []).extend(found)
+            evaluated[manifest].setdefault("inner", []).append({**built["Properties"], "TargetFramework": framework})
     names = {m: (e["Properties"].get("AssemblyName") or PurePosixPath(m).stem) for m, e in evaluated.items()}
     solutions: dict[str, list[str]] = {}
     for file in sorted(context.inventory.files):
         if PurePosixPath(file).suffix.lower() in SOLUTIONS:
             solutions.setdefault(_folder(file), []).append(file)
-    units, central, shared, starts, tests = [], {}, {}, [], {}
+    units, central, shared, starts, builds, tests = [], {}, {}, [], [], {}
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
         if any(item["Identity"].casefold() == TEST_SDK for item in items.get("PackageReference", [])):
@@ -161,10 +185,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             held = next((solutions[one] for one in above if len(solutions.get(one, ())) == 1), [manifest])
             tests.setdefault(held[0], {"root": _folder(held[0]), "runner": DOTNET_RUNNER,
                                        "declared_in": held[0]})
-        if (properties.get("OutputType") or "").casefold() == "exe":
-            starts.append({"root": _folder(manifest), "mode": "run", "runner": "dotnet",
-                           "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name], "declared_in": manifest,
-                           "port": None, "needs_build": False})
+        if (start := _start(manifest, names[manifest], properties, data.get("inner", ()),
+                            [item["Identity"] for item in items.get("PackageReference", [])])) is not None:
+            starts.append(start)
+            if start["needs_build"]:
+                builds.append({"root": start["root"], "runner": "dotnet",
+                               "argv": ["dotnet", "build", *start["argv"][3:]], "declared_in": manifest})
         sources = {p for item in items.get("Compile", []) for p in [rel(item["FullPath"])] if p}
         edges = set()
         for item in items.get("ProjectReference", []):
@@ -206,9 +232,38 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     fact["used_in"].append(user)
     packages = [*shared.values(), *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
-             **({"starts": starts} if starts else {}),
+             **({"starts": starts} if starts else {}), **({"builds": builds} if builds else {}),
              **({"tests": sorted(tests.values(), key=lambda t: (t["root"], t["declared_in"]))} if tests else {})}
     return {"facts": facts, "gaps": gaps}
+
+
+def _start(manifest: str, program: str, properties: dict, inner: list[dict], packages: list[str]) -> dict | None:
+    """The start of a project MSBuild makes an executable of, None for any other. One with windows is on the `desktop`
+    surface, or on `windows` where every program it makes is for Windows. `inner` holds its inner builds, in
+    `TargetFrameworks`' order, and `packages` the names of the packages its evaluation references."""
+    def said(one: dict) -> tuple[dict, str, str | None]:
+        kind, platform = (one.get("OutputType") or "").casefold(), (one.get("TargetPlatformIdentifier") or "").casefold()
+        if (one.get("TargetFramework") or "").startswith("netcoreapp"):  # before .NET 5: MSBuild's default, no statement
+            platform = "" if kind == "exe" else None
+        return one, kind, platform
+
+    programs = [build for build in map(said, inner or (properties,)) if build[1] in ("exe", "winexe")]
+    windows = bool(programs) and all(build[1:] == ("winexe", "windows") for build in programs)
+    chosen = next((build for build in programs if build[2] in RUNS), programs[0] if windows else None)
+    if chosen is None and not inner and programs and programs[0][1] == "exe":
+        chosen = programs[0]
+    if chosen is None:
+        return None
+    one, kind, platform = chosen
+    surface = "windows" if windows else "desktop" if kind == "winexe" or platform == "desktop" else None
+    shown = {"surface": surface} if surface else next(
+        ({"surface": "desktop", "reaches": {"chain": [manifest], "tech": "gtk", "import": name}}
+         for name in packages if name.casefold() in WINDOWS), {})
+    return {"root": _folder(manifest), "mode": "run", "runner": "dotnet",
+            "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name,
+                     *(("--framework", one["TargetFramework"]) if inner else ())],
+            "declared_in": manifest, "program": program, "port": None,
+            "needs_build": not windows, **shown}
 
 
 def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:

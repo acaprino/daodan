@@ -1,0 +1,100 @@
+{
+ "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 11,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "fastapi",
+    "nicegui",
+    "postgresql",
+    "pydantic",
+    "python",
+    "sqlmodel",
+    "uvicorn"
+   ],
+   "tool": "python",
+   "unit": "nicegui-fastapi-template"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "nicegui-fastapi-template": [
+    [
+     "fastapi",
+     "scope"
+    ],
+    [
+     "nicegui",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ],
+    [
+     "uvicorn",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "nicegui-fastapi-template": [
+    [
+     "fastapi",
+     "scope"
+    ],
+    [
+     "nicegui",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ],
+    [
+     "uvicorn",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "docker",
+  "docker-compose",
+  "fastapi",
+  "nicegui",
+  "postgresql",
+  "pydantic",
+  "python",
+  "sqlmodel",
+  "uvicorn"
+ ]
+}

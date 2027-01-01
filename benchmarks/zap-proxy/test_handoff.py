@@ -1,4 +1,4 @@
-"""Z1. Exercise only the fixed transfer checks here. The live proof needs a Modal VM."""
+"""Z1. Exercise the fixed transfer checks. The original VM trial is historical."""
 import io
 import json
 import tarfile

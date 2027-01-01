@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.26",
+  "stack-analyser": "1.27.6-daodan.41",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -5181,6 +5181,20 @@
    "card": "preparation/rust.py"
   },
   {
+   "id": "cargo-nextest",
+   "name": "cargo-nextest",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://nexte.st",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "carina",
    "name": "Carina",
    "kind": "project",
@@ -6952,6 +6966,20 @@
    "support": "full"
   },
   {
+   "id": "concurrently",
+   "name": "Concurrently",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/open-cli-tools/concurrently",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "conekta",
    "name": "Conekta",
    "kind": "service",
@@ -8441,6 +8469,21 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
+   "id": "devcontainers",
+   "name": "Dev Containers",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://containers.dev",
+   "mark": "marks/devcontainers.svg",
+   "from": [
+    "additions",
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "tool",
@@ -11128,6 +11171,20 @@
    "support": "none"
   },
   {
+   "id": "foreman-procfile",
+   "name": "Foreman (Procfile)",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/ddollar/foreman",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "foresight",
    "name": "Foresight",
    "kind": "project",
@@ -11138,6 +11195,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "forgejo.actions",
+   "name": "Forgejo Actions",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://forgejo.org/docs/latest/user/actions/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
   },
   {
    "id": "formbricks",
@@ -11963,6 +12034,21 @@
    "type": "servizio o API",
    "site": "https://about.gitea.com",
    "mark": "marks/gitea.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "gitea.actions",
+   "name": "Gitea Actions",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://docs.gitea.com/usage/actions/overview",
+   "mark": "marks/gitea.actions.svg",
    "from": [
     "additions",
     "simple-icons",
@@ -13615,6 +13701,20 @@
    "support": "none"
   },
   {
+   "id": "hatch",
+   "name": "Hatch",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://hatch.pypa.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "hatchet",
    "name": "Hatchet",
    "kind": "project",
@@ -13631,7 +13731,7 @@
    "name": "Hatchling",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://hatch.pypa.io",
    "mark": null,
    "from": [
     "additions",
@@ -13992,6 +14092,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "honcho",
+   "name": "Honcho",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://honcho.readthedocs.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "honeybadger",
@@ -22000,6 +22114,20 @@
    "card": "preparation/node.py"
   },
   {
+   "id": "npm-run-all",
+   "name": "npm-run-all",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/bcomnes/npm-run-all2",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "nscale-managed-kubernetes",
    "name": "Nscale Managed Kubernetes",
    "kind": "service",
@@ -23646,6 +23774,20 @@
    "support": "none"
   },
   {
+   "id": "overmind",
+   "name": "Overmind",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/DarthSim/overmind",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "overops",
    "name": "OverOps",
    "kind": "project",
@@ -24182,6 +24324,21 @@
    "support": "full"
   },
   {
+   "id": "pdm",
+   "name": "PDM",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://pdm-project.org",
+   "mark": "marks/pdm.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "pebble",
    "name": "Pebble",
    "kind": "project",
@@ -24688,7 +24845,7 @@
    "name": "pipenv",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://pipenv.pypa.io",
    "mark": null,
    "from": [
     "additions",
@@ -25030,6 +25187,20 @@
     "stack-analyser"
    ],
    "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "poethepoet",
+   "name": "Poe the Poet",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://poethepoet.natn.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
    "support": "full"
   },
   {
@@ -29967,6 +30138,21 @@
    "support": "none"
   },
   {
+   "id": "sourcehut",
+   "name": "SourceHut Builds",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://builds.sr.ht",
+   "mark": "marks/sourcehut.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
    "id": "space-devs",
    "name": "The Space Devs API",
    "kind": "service",
@@ -31762,6 +31948,20 @@
    "category": "tool",
    "support": "full",
    "card": "preparation/task.py"
+  },
+  {
+   "id": "taskipy",
+   "name": "Taskipy",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/taskipy/taskipy",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "tata-communications-vayu-kubernetes-service",
@@ -35404,6 +35604,20 @@
    "category": "framework",
    "surface": "windows",
    "support": "partial"
+  },
+  {
+   "id": "wireit",
+   "name": "Wireit",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/google/wireit",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "wiremock-java",

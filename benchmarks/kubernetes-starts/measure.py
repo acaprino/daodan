@@ -1,8 +1,6 @@
 """What each start of the reference projects with Kubernetes manifests takes from them, and what links to nothing.
 
-    uv run --with 'modal[api-proxy-support]' modal run tests/modal_engine_pytest.py \
-        --command "python benchmarks/kubernetes-starts/measure.py" \
-        --fetch benchmarks/kubernetes-starts/results/links.json
+The original worker is retired. The comparison is saved in results/links.json.
 
 On the VM worker with Daodan's own Kiri: Skaffold, Kustomize, Helm, Compose and BuildKit read the project there with no
 network, as in step 4. No start runs and no model is asked. The project is fetched at the commit of its reference. The
@@ -27,7 +25,7 @@ CASES = ("anything-llm", "apache-answer", "atuin", "bank-of-anthos", "beszel", "
 def measured(case: str) -> dict:
     from daodan.core import container_runner, premap, snapshot
     from daodan.core.dynamic import deployment
-    from daodan.core.premap import compose, dockerfile, profiles, renovate
+    from daodan.core.premap import compose, dockerfile, mercury_ci, mercury_ci_files, mercury_yarn, profiles, mercury_manifests
     from real_build_tools import checkout_source
 
     examples = HERE.parents[1] / "examples" / case
@@ -39,7 +37,8 @@ def measured(case: str) -> dict:
         checkout_source(project, pin)
         snapshot.read_project(project, manifest)
         record = premap.write(manifest, runner=container_runner.runner(manifest),
-                              sources=(profiles.FILES_READER, renovate, compose, profiles, dockerfile))
+                              sources=(profiles.FILES_READER, mercury_ci_files, mercury_ci, mercury_yarn,
+                                       mercury_manifests, compose, profiles, dockerfile))
     starts, linked = [], []
     for start in record.get("starts") or ():
         held = deployment.containers(record, start)

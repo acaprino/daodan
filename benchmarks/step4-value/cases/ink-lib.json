@@ -1,0 +1,112 @@
+{
+ "commit": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 61,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "github.actions",
+    "jsx",
+    "node-test",
+    "nodejs",
+    "prettier",
+    "react",
+    "reactrouterdom",
+    "typescript",
+    "xo"
+   ],
+   "tool": null,
+   "unit": "ink-lib"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "ink-lib": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "ink-lib": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "github.actions",
+  "jsx",
+  "node-test",
+  "nodejs",
+  "prettier",
+  "react",
+  "reactrouterdom",
+  "typescript",
+  "xo"
+ ]
+}

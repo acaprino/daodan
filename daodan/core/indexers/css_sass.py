@@ -21,6 +21,7 @@ from daodan.core.analysis_services import ParserRunner
 from .css_contracts import ItemIndex
 
 SUFFIXES = (".scss", ".sass")
+PROJECT_FILES = {"sass": tuple(f"*{suffix}" for suffix in SUFFIXES)}
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 

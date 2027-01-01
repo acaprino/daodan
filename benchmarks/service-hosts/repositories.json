@@ -1,0 +1,199 @@
+[
+  {
+    "number": 1,
+    "repo": "hungnguyen0508/FSDS",
+    "repo_id": 1119781704,
+    "owner_id": 169363430,
+    "commit": "44c4b3bb088b339cd13d26448bd4db307683de03",
+    "files": 76,
+    "path": "frontend/fe_team.py",
+    "blob": "ef27bc528a9d01db696bd2c92bf3dd9fe5af9f79",
+    "language": "python",
+    "line": 6,
+    "other": "docker-compose.yml",
+    "other_blob": "139b0e9ce625379f6b8aa051edfda29cfecabd4e",
+    "category": "deployment",
+    "label": {
+      "key": "backend_host",
+      "unit": "frontend",
+      "line": 44,
+      "host": "backend"
+    },
+    "why": "The frontend build receives a service name different from the source fallback."
+  },
+  {
+    "number": 2,
+    "repo": "Camillox2/Prova-DevOps",
+    "repo_id": 991641891,
+    "owner_id": 141784471,
+    "commit": "21f1cb4c5b7fa0139cb2228b6fde3fbb99f5b485",
+    "files": 11,
+    "path": "orders/app.py",
+    "blob": "652a0453e9c8a41de0a396d7c222663b1aa1f672",
+    "language": "python",
+    "line": 18,
+    "other": "docker-compose.yml",
+    "other_blob": "98a6ee31136e790571bca52a70d80c55ddf8caa3",
+    "category": "deployment",
+    "label": {
+      "key": "PRODUCTS_API_HOST",
+      "unit": "orders",
+      "line": 21,
+      "host": "products"
+    },
+    "why": "The orders service supplies the same value as the default. The profile and assignment are still required."
+  },
+  {
+    "number": 3,
+    "repo": "sahtiwk/Task-App",
+    "repo_id": 1275923821,
+    "owner_id": 142394932,
+    "commit": "4c6b6e1e3794488eb206298fc30ad4bcfd68ac3f",
+    "files": 58,
+    "path": "frontend/vite.config.ts",
+    "blob": "ea53ceadae41b93919b500d40df31bfe0b45d8c7",
+    "language": "typescript",
+    "line": 13,
+    "column": 43,
+    "other": "docker-compose.yml",
+    "other_blob": "c2c318cd6b9b447c1f2bbe5673b8f9cfcc22e241",
+    "category": "deployment",
+    "label": {
+      "key": "BACKEND_HOST",
+      "unit": "ui",
+      "line": 30,
+      "host": "backend"
+    },
+    "why": "Only the first template is in scope. The port varies separately and the other literal is a fallback."
+  },
+  {
+    "number": 4,
+    "repo": "mattsroufe/esp32_rc_cars",
+    "repo_id": 905385560,
+    "owner_id": 1907959,
+    "commit": "cb953b081f9b259d63b6efb554615b8a5a15cdae",
+    "files": 27,
+    "path": "web_socket_server/app.py",
+    "blob": "b85f18721d0b47004ba1158166cb5115524aee07",
+    "language": "python",
+    "line": 36,
+    "other": "web_socket_server/config.py",
+    "other_blob": "caafda8783e496ad18d129c239ac795be5002daf",
+    "category": "import",
+    "label": {
+      "key": "HOST",
+      "line": 5,
+      "host": null
+    },
+    "why": "The startup message imports HOST from config. An environment default is not an unconditional host."
+  },
+  {
+    "number": 5,
+    "repo": "viduycheung/ticktick-obsidian",
+    "repo_id": 675928738,
+    "owner_id": 53415256,
+    "commit": "d39c652532b31effc296e51a51fe2ea75436dac4",
+    "files": 18,
+    "path": "main.ts",
+    "blob": "2f779ff3757b58b7b3b8d0ed7522aca9b0375d97",
+    "language": "typescript",
+    "line": 19,
+    "other": "config.ts",
+    "other_blob": "b720a8b26ff08c7921754799e2053a5064e28d30",
+    "category": "import",
+    "label": {
+      "line": 1,
+      "host": "ticktick.com"
+    },
+    "why": "The callback URL uses the domain exported by config.ts."
+  },
+  {
+    "number": 6,
+    "repo": "doinel1a/astro-vanilla-ts",
+    "repo_id": 666013310,
+    "owner_id": 92680721,
+    "commit": "8257c8918216844c0af5f71c317b5569f7875efd",
+    "files": 43,
+    "path": "astro.config.mjs",
+    "blob": "5ac82ff710f2d5b1f3e36407f5b719e824b714c3",
+    "language": "javascript",
+    "line": 11,
+    "other": "_config.ts",
+    "other_blob": "fb3f2087463da2cff3fc5f634876b2fad1534afe",
+    "category": "import",
+    "label": {
+      "line": 1,
+      "host": "astro-vanilla-ts.d1a.app"
+    },
+    "why": "The site URL imports a constant through a named export list."
+  },
+  {
+    "number": 7,
+    "repo": "Touiku411/wikigame",
+    "repo_id": 1244727631,
+    "owner_id": 229939409,
+    "commit": "b28bbe8f9e79d91d8bf3c5f4b8ec3ac392c292e6",
+    "files": 12,
+    "path": "server/crawler.py",
+    "blob": "4a8585ab78dadaab999d740ec10dec9d838665f8",
+    "language": "python",
+    "line": 31,
+    "other": "server/server.py",
+    "other_blob": "93d609ef68087f189ffe48557ea1970d29dbb057",
+    "category": "caller",
+    "label": {
+      "calls": [
+        88,
+        89,
+        124,
+        125
+      ],
+      "host": "en.wikipedia.org"
+    },
+    "why": "Both path handlers explicitly pass en for both titles. Only these four call sites are scored."
+  },
+  {
+    "number": 8,
+    "repo": "boyney123/eventbridge-lens",
+    "repo_id": 864947437,
+    "owner_id": 3268013,
+    "commit": "146abafff7a9634177420b69ea3e63e378c42cec",
+    "files": 144,
+    "path": "src/utilities/aws/url-generator.ts",
+    "blob": "b47b85fd570e16697e19f39e6fdbdb16ed504c2b",
+    "language": "typescript",
+    "line": 6,
+    "other": "src/commands/explorer-aws-open-in-console.ts",
+    "other_blob": "a52ba821fc606302223e021f71e977188fa5beac",
+    "category": "caller",
+    "label": {
+      "calls": [
+        15
+      ],
+      "host": null
+    },
+    "why": "The command supplies a runtime ARN. Its parsed region cannot be fixed."
+  },
+  {
+    "number": 9,
+    "repo": "kernel-community/services",
+    "repo_id": 479196943,
+    "owner_id": 78902940,
+    "commit": "12e3f9f2367386635143711de7f098431c8e7a78",
+    "files": 490,
+    "path": "packages/common/src/utils/urls.js",
+    "blob": "54986b7416750fa06609980ba766f7f7b0a90f07",
+    "language": "javascript",
+    "line": 13,
+    "other": "packages/wallet/src/views/Portal.jsx",
+    "other_blob": "0b86d54465a4947e59cfea9f5cf2377516d2db9f",
+    "category": "caller",
+    "label": {
+      "calls": [
+        27
+      ],
+      "host": null
+    },
+    "why": "Portal supplies apply through a package export. The environment selects a staging prefix or an empty one."
+  }
+]

@@ -1,0 +1,40 @@
+{
+ "commit": "531b3d753d2bbfe3b0ababe61c2e95e965c54a66",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "bazel",
+    "cmake",
+    "cplusplus",
+    "python",
+    "travisci"
+   ],
+   "tool": null,
+   "unit": "cppitertools"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bazel",
+  "cmake",
+  "cplusplus",
+  "python",
+  "travisci"
+ ]
+}

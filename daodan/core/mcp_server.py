@@ -133,7 +133,7 @@ def create_server(
 
     @expose(annotations=read_only)
     async def codebase_map_status(ctx: Context, run_id: str) -> dict:
-        """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total), the one plan (`plan`: the nine steps with their state, the policy of network and container, the actions with their state, `awaiting_approval` included, and the gaps), and the hosts it waits for the person to approve, by tool (`egress`: read only, they are answered only in Daodan's app)."""
+        """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total, and `within`: the phase in its container and how far its tool is), the one plan (`plan`: the nine steps with their state, the policy of network and container, the actions with their state, `awaiting_approval` included, and the gaps), and the hosts it waits for the person to approve, by tool (`egress`: read only, they are answered only in Daodan's app)."""
         return await _invoke(ctx, service.status, run_id)
 
     @expose(annotations=writes)
@@ -361,7 +361,7 @@ def create_server(
 
     @expose(annotations=read_only)
     async def codebase_map_stack(ctx: Context, run_id: str, module: str | None = None) -> dict:
-        """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog. Global host_review proposals are unconfirmed and never establish configuration or use."""
+        """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog."""
         return await _invoke(ctx, service.stack, run_id, module=module)
 
     @expose(annotations=read_only)

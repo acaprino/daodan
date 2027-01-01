@@ -1,6 +1,6 @@
 """The Meson source of the pre-map: `meson introspect` answers, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/meson/<case>.json`, captured with Meson 1.12.1 in tests/modal_pytest.py's
+The answers are in `tests/fixtures/premap/meson/<case>.json`, captured with Meson 1.13.1 in tests/modal_pytest.py's
 image (`tests/fixtures/premap/meson/record.py`) from the project beside them (`tests/fixtures/premap/meson/<case>/`),
 else the benchmark fixture of the same name (`tests/fixtures/benchmarks/project-model/fixtures/`).
 """
@@ -213,3 +213,45 @@ def test_a_meson_build_no_configure_read_is_a_partial_model_of_its_own():
     assert (gap["path"], gap["detail"]) == ("examples/meson.build",
                                             "no configure read this meson.build: its targets are unknown")
     assert "subdir()" in gap["remedy"]
+
+
+def test_the_packages_the_setup_lacked_are_an_installation_of_each_command(tmp_path):
+    """The container installed them before `meson setup` passed (`container_runner`)."""
+    def given(command, result):
+        return {**result, "packages": ["libgtk-4-dev"]} if command["argv"][0] == "sh" else result
+    record = build(tmp_path, "sys-meson", given)
+    [step] = record["ci_steps"]  # the start and the tests are of the same folder
+    assert step["packages"] == ["libgtk-4-dev"] and step["needed"] and (step["cwd"], step["site"]) == (".", "meson.build")
+    assert [p["name"] for p in record["packages"] if p["ecosystem"] == "apt"] == ["libgtk-4-dev"]
+
+
+def test_a_program_meson_installs_and_a_desktop_entry_opens_is_a_start_of_the_installed_file(tmp_path):
+    """**Example.** Meson installs `shop-till`, a Python script, and `shop-stock`, a link to a JavaScript one, in
+    `/usr/bin`, and a `.desktop` file opens each: they are starts with a window, beside `shop-scale`, a compiled target
+    with its own entry. `shop-export` has no entry, `shop-report` writes in a terminal and `shop-watch` is installed
+    outside the programs: none is a start."""
+    record = build(tmp_path, "installed-programs")
+    folder = meson.build_folder(".")
+    assert {one["declared_in"]: (one["argv"], one.get("surface"), one.get("surface_declared_in")) for one in record["starts"]} == {
+        "meson.build#shop-scale": ([f"{folder}/shop-scale"], "desktop", "data/com.example.scale.desktop"),
+        "meson.build#shop-stock": (["/usr/bin/shop-stock"], "desktop", "data/com.example.stock.desktop"),
+        "meson.build#shop-till": (["/usr/bin/shop-till"], "desktop", "data/com.example.till.desktop")}
+    # the folder the installation reads is built once, whichever of its programs starts
+    assert [(one["root"], one["argv"]) for one in record["builds"]] == [(".", ["meson", "compile", "-C", folder])]
+
+
+def test_a_project_that_only_installs_scripts_is_built_before_its_start():
+    """A GNOME program in Python has no executable target: its build is still what writes the script and its resources."""
+    declared, gaps = meson._declared("till", {"targets": [], "installed": {"/work/till/b/shop-till": "/usr/bin/shop-till"}},
+                                     lambda path, base: path, True, {"shop-till": "till/till.desktop"})
+    [start], [built] = declared["starts"], declared["builds"]
+    assert start["needs_build"] and (start["root"], start["argv"]) == ("till", ["/usr/bin/shop-till"]) and not gaps
+    assert (built["root"], built["argv"]) == ("till", ["meson", "compile", "-C", meson.build_folder("till")])
+
+
+def test_an_installed_program_is_no_start_where_the_configure_failed(tmp_path):
+    """The source tree's answer has no installed files: nothing says which programs the project installs."""
+    record = build(tmp_path, "installed-programs", lambda command, result: (
+        {**result, "returncode": 1, "stdout": "", "stderr": "ERROR: Python too old"} if command["argv"][0] == "sh" else result))
+    assert {one["declared_in"] for one in record["starts"]} <= {"meson.build#shop-scale"}
+    assert [gap["kind"] for gap in record["gaps"] if gap["kind"].startswith("model_")]

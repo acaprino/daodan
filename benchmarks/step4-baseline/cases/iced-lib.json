@@ -1,0 +1,4227 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "iced-lib",
+  "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "91038116229c22af60dca14f805bbe8c7fab26e5c1172000131f32a34638b880",
+   "premap": "edb7866a4438a5f02680ce379a7a8388afaf554cfa3e6d9054bef09f652e0c7d",
+   "stack": "c3ec17a0bdd32230170c48daa1b829106dd7a90ba102f5e9dedf8a2c08611596",
+   "technologies": "fda3c4c9645819f4e74ee5fdcb722d8b3e69a16e5c1c72ef6580fefd0e6ae060"
+  },
+  "gaps": {
+   "modules": {},
+   "premap": {
+    "no_analyzer": 1,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 63.273,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.035,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 78.117,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/iced-rs/iced",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 142.3,
+   "snapshot": 19.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "arc",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/arc/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/arc",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "arc",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "bezier-tool",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/bezier_tool/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/bezier_tool",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "bezier_tool",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "changelog",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/changelog/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/changelog",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "changelog",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "checkbox",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/checkbox/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/checkbox",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "checkbox",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "clock",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/clock/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/clock",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "clock",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "color-palette",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/color_palette/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/color_palette",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "color_palette",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "combo-box",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/combo_box/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/combo_box",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "combo_box",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "component",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/component/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/component",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "component",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "counter",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/counter/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/counter",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "counter",
+   "used_by": [],
+   "uses": [
+    "iced",
+    "iced_test"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "custom-quad",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/custom_quad/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/custom_quad",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "custom_quad",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "custom-shader",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/custom_shader/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/custom_shader",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "custom_shader",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "custom-widget",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/custom_widget/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/custom_widget",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "custom_widget",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "delineate",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/delineate/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/delineate",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "delineate",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "download-progress",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/download_progress/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/download_progress",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "download_progress",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "editor",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/editor/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/editor",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "editor",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "events",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/events/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/events",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "events",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "exit",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/exit/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/exit",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "exit",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ferris",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/ferris/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/ferris",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ferris",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "gallery",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/gallery/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/gallery",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "gallery",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "game-of-life",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/game_of_life/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/game_of_life",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "game_of_life",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "geometry",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/geometry/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/geometry",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "geometry",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "gradient",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/gradient/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/gradient",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "gradient",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 14,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "iced",
+   "used_by": [
+    "arc",
+    "bezier_tool",
+    "changelog",
+    "checkbox",
+    "clock",
+    "color_palette",
+    "combo_box",
+    "component",
+    "counter",
+    "custom_quad",
+    "custom_shader",
+    "custom_widget",
+    "delineate",
+    "download_progress",
+    "editor",
+    "events",
+    "exit",
+    "ferris",
+    "gallery",
+    "game_of_life",
+    "geometry",
+    "gradient",
+    "layout",
+    "lazy",
+    "loading_spinners",
+    "loupe",
+    "markdown",
+    "modal",
+    "multi_window",
+    "multitouch",
+    "pane_grid",
+    "pick_list",
+    "pokedex",
+    "progress_bar",
+    "qr_code",
+    "sandpiles",
+    "screenshot",
+    "scrollable",
+    "sierpinski_triangle",
+    "slider",
+    "solar_system",
+    "stopwatch",
+    "styling",
+    "svg",
+    "system_information",
+    "table",
+    "text",
+    "the_matrix",
+    "toast",
+    "todos",
+    "tour",
+    "url_handler",
+    "vectorial_text",
+    "websocket"
+   ],
+   "uses": [
+    "iced_core",
+    "iced_debug",
+    "iced_devtools",
+    "iced_futures",
+    "iced_highlighter",
+    "iced_renderer",
+    "iced_runtime",
+    "iced_test",
+    "iced_tester",
+    "iced_wgpu",
+    "iced_widget",
+    "iced_winit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-beacon",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "beacon/Cargo.toml",
+   "provenance": "build",
+   "root": "beacon",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "iced_beacon",
+   "used_by": [
+    "iced_debug"
+   ],
+   "uses": [
+    "iced_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-core",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "core/Cargo.toml",
+   "provenance": "build",
+   "root": "core",
+   "source_files": 85,
+   "surfaces": [],
+   "unit": "iced_core",
+   "used_by": [
+    "iced",
+    "iced_beacon",
+    "iced_debug",
+    "iced_futures",
+    "iced_graphics",
+    "iced_highlighter",
+    "iced_runtime",
+    "iced_selector"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-debug",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "debug/Cargo.toml",
+   "provenance": "build",
+   "root": "debug",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "iced_debug",
+   "used_by": [
+    "iced",
+    "iced_devtools",
+    "iced_vello_cpu",
+    "iced_wgpu",
+    "iced_winit"
+   ],
+   "uses": [
+    "iced_beacon",
+    "iced_core",
+    "iced_futures"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-devtools",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "devtools/Cargo.toml",
+   "provenance": "build",
+   "root": "devtools",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "iced_devtools",
+   "used_by": [
+    "iced"
+   ],
+   "uses": [
+    "iced_debug",
+    "iced_program",
+    "iced_widget"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-futures",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "futures/Cargo.toml",
+   "provenance": "build",
+   "root": "futures",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "iced_futures",
+   "used_by": [
+    "iced",
+    "iced_debug",
+    "iced_graphics",
+    "iced_runtime",
+    "iced_test"
+   ],
+   "uses": [
+    "iced_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-graphics",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "graphics/Cargo.toml",
+   "provenance": "build",
+   "root": "graphics",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "iced_graphics",
+   "used_by": [
+    "iced_program",
+    "iced_renderer",
+    "iced_vello_cpu",
+    "iced_wgpu"
+   ],
+   "uses": [
+    "iced_core",
+    "iced_futures"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-highlighter",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "highlighter/Cargo.toml",
+   "provenance": "build",
+   "root": "highlighter",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "iced_highlighter",
+   "used_by": [
+    "iced",
+    "iced_widget"
+   ],
+   "uses": [
+    "iced_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-program",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "program/Cargo.toml",
+   "provenance": "build",
+   "root": "program",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "iced_program",
+   "used_by": [
+    "iced_devtools",
+    "iced_test",
+    "iced_winit"
+   ],
+   "uses": [
+    "iced_graphics",
+    "iced_runtime"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-renderer",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "renderer/Cargo.toml",
+   "provenance": "build",
+   "root": "renderer",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "iced_renderer",
+   "used_by": [
+    "iced",
+    "iced_test",
+    "iced_widget"
+   ],
+   "uses": [
+    "iced_graphics",
+    "iced_vello_cpu",
+    "iced_wgpu"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-runtime",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "runtime/Cargo.toml",
+   "provenance": "build",
+   "root": "runtime",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "iced_runtime",
+   "used_by": [
+    "iced",
+    "iced_program",
+    "iced_test",
+    "iced_widget",
+    "iced_winit"
+   ],
+   "uses": [
+    "iced_core",
+    "iced_futures",
+    "iced_selector"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-selector",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "selector/Cargo.toml",
+   "provenance": "build",
+   "root": "selector",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "iced_selector",
+   "used_by": [
+    "iced_runtime",
+    "iced_test"
+   ],
+   "uses": [
+    "iced_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-test",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "test/Cargo.toml",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "iced_test",
+   "used_by": [
+    "counter",
+    "iced",
+    "iced_tester",
+    "iced_widget",
+    "styling",
+    "todos"
+   ],
+   "uses": [
+    "iced_futures",
+    "iced_program",
+    "iced_renderer",
+    "iced_runtime",
+    "iced_selector"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-tester",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "tester/Cargo.toml",
+   "provenance": "build",
+   "root": "tester",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "iced_tester",
+   "used_by": [
+    "iced"
+   ],
+   "uses": [
+    "iced_test",
+    "iced_widget"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-vello-cpu",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "vello_cpu/Cargo.toml",
+   "provenance": "build",
+   "root": "vello_cpu",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "iced_vello_cpu",
+   "used_by": [
+    "iced_renderer"
+   ],
+   "uses": [
+    "iced_debug",
+    "iced_graphics"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-wgpu",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "wgpu/Cargo.toml",
+   "provenance": "build",
+   "root": "wgpu",
+   "source_files": 26,
+   "surfaces": [],
+   "unit": "iced_wgpu",
+   "used_by": [
+    "iced",
+    "iced_renderer",
+    "integration"
+   ],
+   "uses": [
+    "iced_debug",
+    "iced_graphics"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-widget",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "widget/Cargo.toml",
+   "provenance": "build",
+   "root": "widget",
+   "source_files": 75,
+   "surfaces": [],
+   "unit": "iced_widget",
+   "used_by": [
+    "iced",
+    "iced_devtools",
+    "iced_tester",
+    "integration"
+   ],
+   "uses": [
+    "iced_highlighter",
+    "iced_renderer",
+    "iced_runtime",
+    "iced_test"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "iced-winit",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "winit/Cargo.toml",
+   "provenance": "build",
+   "root": "winit",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "iced_winit",
+   "used_by": [
+    "iced",
+    "integration"
+   ],
+   "uses": [
+    "iced_debug",
+    "iced_program",
+    "iced_runtime"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "integration",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/integration/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/integration",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "integration",
+   "used_by": [],
+   "uses": [
+    "iced_wgpu",
+    "iced_widget",
+    "iced_winit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "layout",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/layout/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/layout",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "layout",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "lazy",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/lazy/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/lazy",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "lazy",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "loading-spinners",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/loading_spinners/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/loading_spinners",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "loading_spinners",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "loupe",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/loupe/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/loupe",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "loupe",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "markdown",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/markdown/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/markdown",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "markdown",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "modal",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/modal/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/modal",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "modal",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "multi-window",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/multi_window/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/multi_window",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "multi_window",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "multitouch",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/multitouch/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/multitouch",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "multitouch",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "pane-grid",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/pane_grid/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/pane_grid",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "pane_grid",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "pick-list",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/pick_list/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/pick_list",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "pick_list",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "pokedex",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/pokedex/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/pokedex",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "pokedex",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "progress-bar",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/progress_bar/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/progress_bar",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "progress_bar",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "qr-code",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/qr_code/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/qr_code",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "qr_code",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sandpiles",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/sandpiles/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/sandpiles",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "sandpiles",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "screenshot",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/screenshot/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/screenshot",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "screenshot",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "scrollable",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/scrollable/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/scrollable",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "scrollable",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sierpinski-triangle",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/sierpinski_triangle/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/sierpinski_triangle",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "sierpinski_triangle",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "slider",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/slider/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/slider",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "slider",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "solar-system",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/solar_system/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/solar_system",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "solar_system",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "stopwatch",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/stopwatch/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/stopwatch",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "stopwatch",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "styling",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/styling/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/styling",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "styling",
+   "used_by": [],
+   "uses": [
+    "iced",
+    "iced_test"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "svg",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/svg/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/svg",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "svg",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "system-information",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/system_information/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/system_information",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "system_information",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "table",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/table/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/table",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "table",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "text",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/text/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/text",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "text",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "the-matrix",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/the_matrix/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/the_matrix",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "the_matrix",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "toast",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/toast/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/toast",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "toast",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "todos",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/todos/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/todos",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "todos",
+   "used_by": [],
+   "uses": [
+    "iced",
+    "iced_test"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "tour",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/tour/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/tour",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "tour",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "url-handler",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/url_handler/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/url_handler",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "url_handler",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "vectorial-text",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/vectorial_text/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/vectorial_text",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "vectorial_text",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "websocket",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/websocket/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/websocket",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "websocket",
+   "used_by": [],
+   "uses": [
+    "iced"
+   ]
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "arc",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "bezier-tool",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "changelog",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "checkbox",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "clock",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "color-palette",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "combo-box",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "component",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "counter",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "custom-quad",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "custom-shader",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "custom-widget",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "delineate",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "download-progress",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "editor",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "events",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "exit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "ferris",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "gallery",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "game-of-life",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "geometry",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "gradient",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "iced",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-3-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxkbcommon-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxkbcommon-dev"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "criterion"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "bincode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "bytemuck"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "cargo-hot-protocol"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "cosmic-text"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "cryoglyph"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "glam"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "guillotiere"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "half"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "kamadak-exif"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "kurbo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "lilt"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "lyon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "lyon_path"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "mundy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "nom"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "num-traits"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "png"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "pulldown-cmark"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "raw-window-handle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "resvg"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rfd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "sipper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "smol"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "smol_str"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "softbuffer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "sysinfo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "two-face"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "vello_cpu"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "wasm-bindgen-futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "wasmtimer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "web-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "web-time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "wgpu"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "winit"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_beacon"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_graphics"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_program"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_selector"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_vello_cpu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "peaceiris/actions-gh-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "hecrj/setup-rust-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 531,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-beacon",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bincode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 58,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-core",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "glam"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lilt"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "num-traits"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "raw-window-handle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "smol_str"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "web-time"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 44,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-debug",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cargo-hot-protocol"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_beacon"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 90,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-devtools",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_program"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 370,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-futures",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "smol"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wasm-bindgen-futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wasmtimer"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 88,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-graphics",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytemuck"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cosmic-text"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "half"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "kamadak-exif"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lyon_path"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "raw-window-handle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 210,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-highlighter",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "two-face"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 66,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-program",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "name": "iced_graphics"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 211,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-renderer",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_graphics"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_vello_cpu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 353,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-runtime",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sipper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_selector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 89,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-selector",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 44,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-test",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nom"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "png"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_program"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_selector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 361,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-tester",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rfd"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 443,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-vello-cpu",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytemuck"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "resvg"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "softbuffer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "vello_cpu"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_graphics"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 294,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-wgpu",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytemuck"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cryoglyph"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "guillotiere"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lyon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "resvg"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wgpu"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_graphics"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 310,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-widget",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "num-traits"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pulldown-cmark"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 377,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "iced-winit",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mundy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustc-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sysinfo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wasm-bindgen-futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "web-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winit"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "iced_program"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 415,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "integration",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "layout",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "lazy",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "loading-spinners",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "loupe",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "markdown",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "modal",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "multi-window",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "multitouch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "pane-grid",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "pick-list",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "pokedex",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "progress-bar",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "qr-code",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "sandpiles",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "screenshot",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "scrollable",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "sierpinski-triangle",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "slider",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "solar-system",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "stopwatch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "styling",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "svg",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "system-information",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "table",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "text",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "the-matrix",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "toast",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "todos",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "tour",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "url-handler",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "vectorial-text",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "websocket",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 6
+  },
+  "technologies": [
+   "cargo",
+   "crates-io",
+   "github.actions",
+   "github.pages",
+   "rust",
+   "serde",
+   "tokio",
+   "tracing"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "043639662f066c503670be7c62ef09e0bdf2d5a20bbed7ee0fb70a56758a02c4",
+    "declared_in": "examples/toast/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/toast",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "0541a2ed3850e2a4d40b4c7bfb73fffacf07358d84577cc56d04693915668e65",
+    "declared_in": "examples/custom_widget/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/custom_widget",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "0740fa061603d5f7f36d2ef475465926ca4ba159769342b5c69ba8df6e261b09",
+    "declared_in": "examples/ferris/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/ferris",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "0885fc286fb0f47910d3ab17ec61895e538195368204a7d760f5f9dc7e02d8ab",
+    "declared_in": "examples/system_information/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/system_information",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "0af990224c2428370031f9e9f4c07ba3ddcd21d64e03bbaea22904b5f7ffef9c",
+    "declared_in": "examples/component/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/component",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "0b535dd9c86aaaf878c9ad3b6f7e500cc4dd8c20ce49bacc32b9ccd6f217f290",
+    "declared_in": "examples/game_of_life/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/game_of_life",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "1042f6af7bb20b96b0b085ce668f6f57fb874f7ce324a24683e69b702e6b5932",
+    "declared_in": "examples/download_progress/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/download_progress",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "164dc9ccd19a8b362a0eebbb7e02749d957eb6f43d0b7c543f2df133f5eac214",
+    "declared_in": "examples/url_handler/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/url_handler",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "16da5f6c74899b26329637b8e0258304015b98e0adbfaa9be21ec204498ae05a",
+    "declared_in": "examples/clock/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/clock",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "1a255c9a7b63ed09a8869a1a710b935405fd78d8dd17e3c012662ddd9f2b4c59",
+    "declared_in": "examples/counter/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/counter",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "1ab31deb2a172b333b194d31ec0c5c50d1207ddbbdc01a1129d050b0b7562fd3",
+    "declared_in": "examples/todos/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/todos",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "1ae31aaa261791e3eb619fc16bdd174eb174a67b601c56463a94a3ccea74948d",
+    "declared_in": "examples/pokedex/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/pokedex",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "1d611147e67ae957e78652c24cd681d3c4e04cd2fa8813434aafa7da644ec392",
+    "declared_in": "examples/integration/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/integration",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "20eb973789c799985d5cb0ddb8c635b1c25df0db96ec507eaa19570dcd068778",
+    "declared_in": "examples/combo_box/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/combo_box",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "2898abc66f49a25edfceba05052adef0ce120f896f4eff13e5534713a7003ce0",
+    "declared_in": "examples/custom_quad/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/custom_quad",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "28a47cfa215a55959556c7db265d2beb510cdcfa84519fbfb793ab6d44ac1483",
+    "declared_in": "examples/checkbox/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/checkbox",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "2b96ba0af6577a97ba47692d9c1b7ff26e34006168f7cebd97efa56e109aac3a",
+    "declared_in": "examples/custom_shader/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/custom_shader",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "2f362a31d97da2924a1b6684772964faf5ec5482344a2f7fd968e4471985ed88",
+    "declared_in": "examples/text/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/text",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "3d16a1e1056b2734bc6c613ced718bbf9fa1d1fb48988b239a65a3d2c7734d42",
+    "declared_in": "examples/multitouch/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/multitouch",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "446b95cb384781031493592e9b387d611929aa0029ed65a2dc3cfdbe7a0fff93",
+    "declared_in": "examples/svg/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/svg",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "4afaceb180ec4518679bea28ac0f036025d1e83ffd16bf8bcede4ec9a6196f9e",
+    "declared_in": "examples/lazy/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/lazy",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "4db45b9f25caceb4977f67c92532555ceab04573d8312795c80e0bad75a2d6fb",
+    "declared_in": "examples/table/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/table",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "57e23e2a87d7b4c0c30ca1c3ff9ed6468d432d1dd858117416a765c3798b9905",
+    "declared_in": "examples/modal/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/modal",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "5ab3a56ee0dbc967a5105097700fa818720920f11cce53a526643f0ae670be41",
+    "declared_in": "examples/geometry/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/geometry",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "5c15cf548a9622948d7eefdc597542f9841e7b6df779233db608ec0a238c0156",
+    "declared_in": "examples/gallery/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/gallery",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "61c27399abcd502a17414524228ab2cab5011ab89235f1220ac7b8d53351a128",
+    "declared_in": "examples/the_matrix/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/the_matrix",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "6afbb6f947adae20b8b69fd5df7f1a81b784857ce94e65ec3026a5cd92b6c3d1",
+    "declared_in": "examples/scrollable/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/scrollable",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "7036c40bc065ac29a35c3576cc544b1ee3715ffc9e6d4fd962b4a8c501e75203",
+    "declared_in": "examples/arc/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/arc",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "715bc009cb939ed7b30408ef43efc50c552a5c51583dd5b5625fae375e34017a",
+    "declared_in": "examples/websocket/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/websocket",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "787d62c7f1f71c731cb089e6099a757e0be0b8fca4886c30f0eacde3c4a9925d",
+    "declared_in": "examples/stopwatch/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/stopwatch",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "7d0dfb1dc81593c33fee492e0aef4e35ad8bfac643ca8cb87f62e6a38647733d",
+    "declared_in": "examples/solar_system/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/solar_system",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "7e396aff2e60d1339386cb5816d787efd538bd99d7a02b3c8a1792429be1c02d",
+    "declared_in": "examples/tour/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/tour",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "829ef547c89dcebb3010a4ba5e4634f0d4ccdbfc44c077b52d5113ba9f4e6448",
+    "declared_in": "examples/pane_grid/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/pane_grid",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "83ee47650467c2a345790e3ebdcd5e3cc3a1a15bb331e77bf177824566eda298",
+    "declared_in": "examples/sandpiles/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/sandpiles",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "865902ae0d861ce8eb5406c32accacf8ada69908e34f038819083f2cb3d0990c",
+    "declared_in": "examples/color_palette/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/color_palette",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "868b9f96bdbbd65a5e7c02444151f27c7b498a12bee2c5898233eee732848c29",
+    "declared_in": "examples/markdown/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/markdown",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "874b27b43567daa8d9884e7a570639d68e0a741196400d24b4cb496433a314f9",
+    "declared_in": "examples/gradient/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/gradient",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "89dd9b7020424ad07bfb33efec747e03faac0caef42da8e6fb8b9c05752bf8d5",
+    "declared_in": "examples/bezier_tool/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/bezier_tool",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "90611824d126c557cc0b3facf89171dd497336bccf31354e6c1c887f0b701c2f",
+    "declared_in": "examples/editor/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/editor",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "970659c6e97a726ae85d362057d7b7d1406ad240d163e2d9e59f1cf048e414a6",
+    "declared_in": "examples/vectorial_text/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/vectorial_text",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "a86a58fe2a9e75ddc01bc5ca2b0515df8518ad7e70f48cd699ec982a9d76661f",
+    "declared_in": "examples/progress_bar/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/progress_bar",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "a90839ec468e2f175aeea22dfb89f94cc331c1edef38f1638bccadd6f254c0f6",
+    "declared_in": "examples/delineate/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/delineate",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "aa53eda9785e6ef50cdc6848d2807d11d904c26e40bb9a6dd0678e223c369bb2",
+    "declared_in": "examples/screenshot/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/screenshot",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "af15218da67eb39a6570e5cc6fa740a1dc70702fbca5cd98683af5b53ad6e4f9",
+    "declared_in": "examples/loading_spinners/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/loading_spinners",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "af4207d20715e90c69c33de1bec05ef514b89e72f574021a9202efa1a7114162",
+    "declared_in": "examples/styling/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/styling",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "b3ea6e14761b4d5ea8e4d9008e759b37adde240633ab0484b7b734a7c95b695e",
+    "declared_in": "examples/layout/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/layout",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "b71c1e65fa46ccdc7533968a456518b1216d88fb7b5479a9e7fcfcbf010b3059",
+    "declared_in": "examples/multi_window/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/multi_window",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "bf6c2b9554d77799a6dcf2035210fd512b9d54e22bd9542945f2fcd00bba39c3",
+    "declared_in": "examples/qr_code/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/qr_code",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "c4a2d18798f7c3ff35ae70151a49a15464237b964cfe816ed3e4c2643154a302",
+    "declared_in": "examples/pick_list/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/pick_list",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "cb566ae869090e7e010e1d313e53df7c32e40fa1768802345c74b95ceb2565dc",
+    "declared_in": "examples/events/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/events",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "cdcdfeca7bb1e0d8ee9a61d3305d5571c7354e7e4664c852953ae81788e7b4e4",
+    "declared_in": "examples/exit/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/exit",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "e57266b78cd13bae691f6c95421cf9df379c39749ae1b7038e604f6e72edb2be",
+    "declared_in": "examples/slider/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/slider",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "f2ee734f6684ce3ae9344c2199cecf9aa33a91b5078ecbdbfbdc602c7a5fe3fc",
+    "declared_in": "examples/sierpinski_triangle/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/sierpinski_triangle",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "fa65851f19d416af6b5f764beb1017713b84268ccaab2739b459cc9fbdb7424c",
+    "declared_in": "examples/changelog/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/changelog",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "fc9fe65eeb453d8e048a052b4ba3832a460ae682c16e4c7f9c4770ae1d469790",
+    "declared_in": "examples/loupe/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/loupe",
+    "service": null,
+    "surface": "desktop"
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

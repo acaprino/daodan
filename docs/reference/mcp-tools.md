@@ -89,7 +89,7 @@ The status record, returned by several tools below, has these keys:
 | `state` | The run's `state.json` |
 | `check` | The delivery check (`missing`, `empty`, `unexpected`, `invalid_inherited`, `stale`, `undocumented_added`, `not_yet_produced`, `coverage_gaps`, `first_incomplete_phase`, `invocation_complete`, `complete`, `may_publish`, `mode`, `run_id`), or null when the run declares no delivery |
 | `source_available` | False when the run's target is missing; then `check` is null and `check_unavailable` says why |
-| `engine`, `progress`, `plan`, `egress` | Only in the full form: the state and coverage of the background pass, the last progress event, the plan (steps, policy, actions, gaps) and the hosts that wait for an approval |
+| `engine`, `progress`, `plan`, `egress` | Only in the full form: the state and coverage of the background pass, the last count of a step with `within`, what goes on in its container (`phase`, `root`, `at` when it began, and `unit`, `done`, `total` and `moved`, when that count last moved, where the tool says [how far it is](../architecture/analysis-playbook.md#report-the-progress-of-a-tool)), the plan (steps, policy, actions, gaps) and the hosts that wait for an approval |
 
 | Tool | Kind | Parameters (type, default) | Returns | Errors of its own |
 |---|---|---|---|---|

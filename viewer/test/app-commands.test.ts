@@ -184,8 +184,9 @@ test('once the commands ran, the list offers to run them again, with nothing lef
     assert.deepEqual([ask.run, ask.skip], ['Esegui di nuovo (3)', false]);
     assert.match(ask.text, /già eseguito/);
   }
-  // Nothing ran: before the step, with it turned off, and where it says why no command started.
-  for (const plan of [PLAN, null, after('skipped', { requested: false }), after('skipped', { cause: 'nessun comando scelto' })])
+  // Nothing ran to its end: before the step, with it turned off, where it says why no command started, and stopped with the machine.
+  for (const plan of [PLAN, null, after('skipped', { requested: false }), after('skipped', { cause: 'nessun comando scelto' }),
+    after('failed', { cause: 'the analysis was stopped: the person turned the Linux machine off' })])
     assert.deepEqual([runAsk(plan, 3).run, runAsk(plan, 3).skip], ['Sì, esegui tutto (3)', true]);
 });
 

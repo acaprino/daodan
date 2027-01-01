@@ -108,7 +108,7 @@ the manager. In a project where no folder does, each folder another requirements
   one (`SOURCE_BUILDS`, `source_builds`). The names are the declared ones, not those a dependency brings.
 - An environment that declares PyGObject also gets the package of each typelib its sources ask: the calls
   `gi.require_version("Gtk", "3.0")`, or the bare `require_version("Gtk", "3.0")`, are read from the syntax tree
-  (`typelibs`), and the table of
+  (`preparation/typelibs.py`), and the table of
   [system libraries](c-cpp.md#system-libraries-from-ubuntus-indexes) gives the package of `Gtk-3.0.typelib`. A
   typelib the table holds in no single package is a `DAODAN-LIBRARIES` line of `prepare.log`. A failed install is the
   missing tool `<distribution>@ubuntu`.
@@ -199,6 +199,11 @@ The Python observer (`daodan/core/dynamic/python.py`) runs the project's tests i
   the [tox card](../tox.md#commands-daodan-runs)); each is stopped by an interrupt after 3600 seconds (`LIMIT`).
 
 The command is always one the project declares: a project that declares none is a `no_test_command` gap.
+
+A reader says [how many of the tests have ended](../../languages.md#progress-of-the-tools-without-a-card), of how many.
+pytest finds it on `PYTHONPATH`, as an installed plugin. The commands of unittest and Django name it
+(`counted` in `daodan/core/dynamic/python.py`): `python -m daodan_progress ...` in the place of
+`python -m unittest ...`, and `--testrunner=daodan_progress.Runner` after Django's `test`.
 
 The recorder is `daodan/core/dynamic/python_record.py`, built on `sys.monitoring` (Python 3.12 or later). It is loaded
 through a `sitecustomize.py` on `PYTHONPATH`, so it starts before any project code and in subprocesses, and writes

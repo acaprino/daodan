@@ -13,6 +13,7 @@ import re
 import shlex
 
 from daodan.core import versions
+from daodan.core.analysis_services import quoted
 from daodan.core.versions import narrow_prefix as _fuzzy, release_order as _release
 
 from . import (
@@ -22,6 +23,7 @@ from . import (
     bazel,
     clojure,
     cmake,
+    configure_packages,
     display,
     dotnet,
     go,
@@ -31,6 +33,7 @@ from . import (
     meson,
     mise,
     node,
+    pkgconfig,
     python,
     rust,
     sbt,
@@ -101,6 +104,8 @@ from .node import (
     corepack_prepare,
     is_node_app,
     lerna_major,
+    lock_document,
+    locked_direct,
     node_prepare,
     node_restores,
     pnpm_lock_version,
@@ -154,6 +159,9 @@ PATH = ":".join([
     # Where `go install`, `cargo install`, `pip install --user` and `dotnet tool install -g` put a program in the
     # state volume, which a CI step may install for the tests: after the system's, as the project writes them.
     f"{STATE}/go/bin", f"{STATE}/cargo/bin", f"{HOME}/.local/bin", f"{HOME}/.dotnet/tools",
+    # Qt 6's own programs in Ubuntu: a project that looks for `qmake` or `moc` by that name finds Qt 5's alone in
+    # /usr/bin, `qtchooser`'s, and only where Qt 5 is there.
+    "/usr/lib/qt6/bin",
 ])
 ENV = {
     "PATH": PATH,
@@ -169,6 +177,8 @@ ENV = {
     "VCPKG_DISABLE_METRICS": "1",
     "VCPKG_BINARY_SOURCES": "clear",
     "CONAN_HOME": f"{STATE}/conan-home",
+    **cmake.POLICY,
+    **dotnet.FORWARD,
 }
 
 CPUS_ENV = "DAODAN_CPUS"
@@ -222,7 +232,7 @@ GO = go.ARCHIVE
 RUST = rust.ARCHIVES
 crates_root = rust.crates_root
 ANT_VERSION, ANT_HOME, ANT, UNPACK_ANT = ant.VERSION, ant.HOME, ant.ARCHIVE, ant.UNPACK
-IMAGE_NEEDS = ("git",)
+IMAGE_NEEDS = ("git", "configure-packages")
 MISE, MISE_ENV, TOOL_VERSIONS = mise.BINARY, mise.ENV, mise.TOOL_VERSIONS
 JUST = just.ARCHIVE
 TASK = task.ARCHIVE
@@ -252,6 +262,13 @@ NEEDS = {
         ],
         "hosts": ("http://deb.debian.org",),
         "version": "debian",
+    },
+    # The rounds that install what a configure lacks, their tables, and the pkg-config that records what it does not find
+    "configure-packages": {
+        "files": [(None, None, Path(configure_packages.__file__).name),
+                  *((None, None, name) for name in dict.fromkeys(configure_packages.TABLES.values()))],
+        "setup": [pkgconfig.SETUP],
+        "version": "ubuntu",
     },
     "poetry": python.POETRY_NEED,
     "tox": tox.NEED,
@@ -291,6 +308,7 @@ RESOLVERS = {
     "python": python.newest,
 }
 MINIMUMS = {"go": go.MINIMUMS}
+CHANNELS = {"go": go.CHANNELS, "node": node.NVM}  # the names that mise does not take, as its own
 
 RESTORES = {
     **jvm.RESTORES,
@@ -328,7 +346,7 @@ def mised_tools(stated: list[dict], *, required=()) -> set[str]:
 
 def _imaged(item: dict) -> bool:
     """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
-    names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
+    names a variant (`alpine`, `lts-alpine`), not a release (`premap/mercury_manifests.py`, `_image_version`)."""
     return base.imaged(item)
 
 
@@ -348,6 +366,16 @@ def _compatible_pin(tool: str, held: str, cand: str) -> str | None:
     return f"{pref}-{same}" if pref else same
 
 
+def _minimum_only(item: dict) -> bool:
+    """Whether the minimum leaves version selection to an explicit request or the stable default."""
+    return cmake.oldest(item) or rust.oldest(item)
+
+
+def requests(stated) -> list[dict]:
+    """Exclude minimum-only declarations before looking up the nearest version request."""
+    return [item for item in stated or () if not _minimum_only(item)]
+
+
 def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tuple[dict, dict, list, list]:
     """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
     into one; the declarations nothing installs; the JDK vendors' hosts. A pin and range must agree.
@@ -357,7 +385,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
     constrained = set()
     for item in stated:
         tool, version = item.get("tool"), str(item.get("version") or "").strip()
-        if not version and tool in PROJECT_HOSTS:
+        if (not version or _minimum_only(item)) and tool in PROJECT_HOSTS:  # the newest release is one the project takes
             unversioned.add(tool)
             continue
         constrained.add(tool)
@@ -366,8 +394,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
         if minimum and tool == "go":
             version = version.removeprefix("go")
-        if tool == "node":
-            version = node.NVM.get(version, version)
+        version = version if _imaged(item) else CHANNELS.get(tool, {}).get(version, version)
         # Native publishers use calendar tags or Arm release identifiers. Their installer checks
         # the complete identifier against the upstream format before using it in a URL.
         kind = "pin" if tool in NATIVE_HOSTS and version[:1].isdigit() else versions.tool_request(version)
@@ -529,7 +556,9 @@ def toolchains(stated: list[dict], *, required=(), bundled: dict[str, str] | Non
         resolve = (f"v=$({mise_cmd} latest {backend}) && "
                    'case "$v" in ""|[!0-9]*|*[!0-9.+]*|*..*|*.+*|*+*+*|*+*.*|*[.+]) false;; *) true;; esac && '
                    f'echo "DAODAN-RESOLVED {tool}@$v" >&2 && ')
-        lines.append(_install(backend, None, f"{tool}@latest", mise_cmd, bin_dir, resolve, required=True))
+        # the index has a CMake of its own for the projects that take it (`indexers.clang.wanted_cmake`)
+        lines.append(_install(backend, None, f"{tool}@latest", mise_cmd, bin_dir, resolve,
+                              required=tool != "cmake" or tool in required))
         if tool == "java":
             lines[-1] += (f'; home=$({mise_cmd} where "java@$v") && test -x "$home/bin/java"'
                           f' && ln -sfn "$home" {T}/mise/default-jdk || exit 70')
@@ -617,7 +646,7 @@ def failure_gaps(stderr: str) -> tuple[list[dict], list[dict]]:
     """Return restore and generation failures separately, counting a failed install only once."""
     found = {"RESTORE": [], "PARTIAL": [], "VCS": [], "GENERATE": []}
     for phase, manager, folder, lines in FAILURE.findall(stderr or ""):
-        detail = " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
+        detail = " | ".join(line.strip() for line in quoted(lines).splitlines() if line.strip())[:600]
         found[phase].append((manager, folder, detail))
     restore = [
         *({"kind": "restore_failed", "manager": manager, "path": folder, "detail": detail}
@@ -669,7 +698,7 @@ def missing(stderr: str) -> list[dict]:
             "tool": tool,
             "version": version,
             "detail": f"{tool} {version}: "
-                      + (why[:600] or "the preparation could not install it (its output is in the run's log)"),
+                      + (quoted(why)[:600] or "the preparation could not install it (its output is in the run's log)"),
         }
         for (tool, version), why in said.items()
     ]

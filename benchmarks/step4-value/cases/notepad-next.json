@@ -1,0 +1,171 @@
+{
+ "commit": "594670bc397a7319cded5e95114105576b095af3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "thirdparty/lexilla/src",
+   "signal": false,
+   "technologies": [
+    "msbuild",
+    "python",
+    "xcode"
+   ],
+   "tool": "msbuild",
+   "unit": "Lexilla"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "thirdparty/scintilla/win32",
+   "signal": false,
+   "technologies": [
+    "msbuild",
+    "python"
+   ],
+   "tool": "msbuild",
+   "unit": "Scintilla"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "thirdparty/lexilla/test",
+   "signal": false,
+   "technologies": [
+    "css",
+    "dart",
+    "msbuild",
+    "php",
+    "python",
+    "ruby",
+    "rust"
+   ],
+   "tool": "msbuild",
+   "unit": "TestLexers"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "thirdparty/lexilla/test/unit",
+   "signal": false,
+   "technologies": [
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "UnitTester@thirdparty/lexilla/test/unit"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "thirdparty/scintilla/test/unit",
+   "signal": false,
+   "technologies": [
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "UnitTester@thirdparty/scintilla/test/unit"
+  },
+  {
+   "described": false,
+   "libraries": 16,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "cmake",
+    "cplusplus",
+    "crowdin",
+    "css",
+    "dependabot",
+    "github.actions",
+    "gitlab.ci",
+    "gtk",
+    "lua",
+    "objectivec",
+    "python",
+    "travisci",
+    "xcode"
+   ],
+   "tool": null,
+   "unit": "notepad-next"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "notepad-next": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:jurplel/install-qt-action",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "notepad-next": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:jurplel/install-qt-action",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "c",
+  "cmake",
+  "cplusplus",
+  "crowdin",
+  "css",
+  "dart",
+  "dependabot",
+  "github.actions",
+  "gitlab.ci",
+  "gtk",
+  "lua",
+  "msbuild",
+  "objectivec",
+  "php",
+  "python",
+  "ruby",
+  "rust",
+  "travisci",
+  "xcode"
+ ]
+}

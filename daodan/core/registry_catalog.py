@@ -23,11 +23,11 @@ def catalog() -> str:
     names = Counter(e["name"].casefold() for e in entries)
     missing = [e for e in entries if e["support"] == "none"]
     lines = [
-        "# Stack Analyzer and UI catalog", "",
+        "# Mercury and UI catalog", "",
         "[← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · "
         "[Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · "
         "[Services](#services) · [Without detection](#without-detection)", "",
-        f"Stack Analyzer `{registry['versions']['stack-analyser']}` has [rules](../../stack-analyzer/src/rules/) "
+        f"Mercury `{registry['versions']['stack-analyser']}` has [rules](../../mercury/src/rules/) "
         f"for **{len(entries) - len(missing):,}** "
         f"of the **{len(entries):,}** entries in the [registry](../../daodan/data/service-registry.json). "
         "See [how this page is updated](service-registry.md#publishing-the-catalog).", "",
@@ -76,7 +76,7 @@ def catalog() -> str:
 
     for category in ("tool", "service"):
         directory(category.title() + "s", [e for e in entries if e.get("category") == category and e["support"] != "none"],
-                  "Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.")
+                  "Mercury can recognize these. See [build support](build-tools/README.md) for execution.")
     directory("Without detection", missing, "These entries lack a detector, including names kept for older maps. "
               "See [open work](../technology-support.md#open-work) for proposed integrations.")
     return "\n".join(lines)

@@ -1,0 +1,78 @@
+{
+ "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 11,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "github.actions",
+    "javascript",
+    "node-test",
+    "nodejs",
+    "typescript",
+    "xo"
+   ],
+   "tool": null,
+   "unit": "chalk"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "chalk": [
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "chalk": [
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "github.actions",
+  "javascript",
+  "node-test",
+  "nodejs",
+  "typescript",
+  "xo"
+ ]
+}

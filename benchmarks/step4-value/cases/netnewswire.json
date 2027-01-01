@@ -1,0 +1,543 @@
+{
+ "commit": "43964754dcabd6b5eeaae9ea68ab20bd6bb2c8ce",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/Account",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "Account"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/ActivityLog",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "ActivityLog"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/Articles",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "Articles"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/ArticlesDatabase",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "ArticlesDatabase"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/CloudKitSync",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "CloudKitSync"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/ErrorLog",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "ErrorLog"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/FeedFinder",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "FeedFinder"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/HTMLMetadata",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "HTMLMetadata"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/Images",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "Images"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/NewsBlur",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "NewsBlur"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/RSCore",
+   "signal": false,
+   "technologies": [
+    "c",
+    "objectivec",
+    "swift",
+    "swiftpm",
+    "swiftui",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "RSCore"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/RSDatabase",
+   "signal": false,
+   "technologies": [
+    "c",
+    "objectivec",
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "RSDatabase"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "Modules/RSParser",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "RSParser"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/RSTree",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "RSTree"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/RSWeb",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "RSWeb"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/Secrets",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "Secrets"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Modules/SyncDatabase",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "SyncDatabase"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "css",
+    "github.actions",
+    "javascript",
+    "objectivec",
+    "python",
+    "ruby",
+    "swift",
+    "swiftui",
+    "uikit",
+    "xcode"
+   ],
+   "tool": null,
+   "unit": "netnewswire"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "Account": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "ActivityLog": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "Articles": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "ArticlesDatabase": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "CloudKitSync": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "ErrorLog": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "FeedFinder": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "HTMLMetadata": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "Images": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "NewsBlur": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSCore": [
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "RSDatabase": [
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSParser": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSTree": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSWeb": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "Secrets": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "SyncDatabase": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "netnewswire": [
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "Account": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "ActivityLog": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "Articles": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "ArticlesDatabase": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "CloudKitSync": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "ErrorLog": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "FeedFinder": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "HTMLMetadata": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "Images": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "NewsBlur": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSCore": [
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "RSDatabase": [
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSParser": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSTree": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "RSWeb": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "Secrets": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "SyncDatabase": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "netnewswire": [
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "css",
+  "github.actions",
+  "javascript",
+  "objectivec",
+  "python",
+  "ruby",
+  "swift",
+  "swiftpm",
+  "swiftui",
+  "uikit",
+  "xcode"
+ ]
+}

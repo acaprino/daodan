@@ -62,12 +62,11 @@ run per arm and different limits do not support a speed ranking.
 
 ## Reproduce
 
-Run `modal run benchmarks/ui-vision/modal_generalize.py --live openrouter-sonnet` from the
-repository root. Omit `--live` for script and Frontier only. The live option authorizes a
-metered request if a session actually hands control to the advisor. The advisor alone gets
-the Modal secret `daodan-llm`. The client relays masked tool results to the pinned Mukade
-process. No images, project files or code intervals enter that channel. No model is needed
-to score an action. Each completed stage appends a row to [generalization.jsonl](generalization.jsonl).
+The [archived launcher](README.md) ran [the driver](generalize.py) in a fresh VM per case.
+It prepared one shared index and isolated each arm in Kiri. Script and Frontier ran without a model.
+The hybrid arm enabled `openrouter-sonnet` only on an advisor handoff. The advisor alone received
+credentials. The client relayed masked tool results to Mukade, excluding images, project files and code
+intervals. Each stage recorded a row in [generalization.jsonl](generalization.jsonl).
 
 | Input | Start in Kiri | Declarations of functions and methods in the index | Step 6 binding rows |
 | --- | --- | ---: | ---: |

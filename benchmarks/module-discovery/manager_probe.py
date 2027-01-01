@@ -1,4 +1,4 @@
-"""Compare recursive and local pnpm answers on frozen checkouts in a Modal Kiri VM."""
+"""Compare recursive and local pnpm answers on frozen checkouts in Kiri."""
 import json
 from pathlib import Path
 import posixpath

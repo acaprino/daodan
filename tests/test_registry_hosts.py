@@ -5,6 +5,25 @@ from pathlib import Path
 from daodan.core import pipeline, service_registry, snapshot, stack_analyser, stack_recognition, technologies
 
 
+def test_static_candidates_survive_the_real_scanners_catalogue_filter(real_stack, tmp_path):
+    from daodan.core import address_sites
+
+    project = tmp_path / "input"
+    project.mkdir()
+    (project / "shop.py").write_text(
+        'def pay(): return "https://api.stripe.com/v1"\ndef alert(): return "https://api.telegram.org/"\n',
+        encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    pipeline.run(manifest, discovery_only=True, stop="find_entry_points", fast_scan=True)
+    stack = stack_recognition.recorded(manifest)
+    mentioned = {s["value"] for t in stack["found"] for s in t["signs"] if s["sign"] == "host"}
+    assert "api.telegram.org" in mentioned and "api.stripe.com" not in mentioned
+    record = address_sites.for_inventory(manifest, stack["inventory_digest"])
+    assert [(s["function"], s["pattern"]) for s in record["sites"]] == [
+        ("shop.py::pay", "https://api.stripe.com/v1"), ("shop.py::alert", "https://api.telegram.org/")]
+
+
 def test_every_catalogue_host_matches_only_its_exact_authority(real_stack, tmp_path):
     pairs = {(e["id"], host) for e in service_registry.load()["entries"] for host in e.get("hosts", ())}
     hosts = sorted({host for _, host in pairs})

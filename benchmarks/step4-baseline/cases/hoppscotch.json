@@ -1,0 +1,6838 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 12,
+    "path": "packages/hoppscotch-common/src/helpers/gist.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 57,
+    "path": "packages/hoppscotch-common/src/helpers/import-export/import/import-sources/GistSource.ts",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "hoppscotch",
+  "commit": "55908a76a1d0555c9bbb5d74244c14173df95b06",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "cb9fa0b4f1aa9672c0f5f8e6d44db3cd4c7391abea69dc9d28cfaa0ce49fc735",
+   "premap": "f3d35df675a5d03b40492575e7a31fc37fa698de10807ec8387806d33dfc76aa",
+   "stack": "d692369b431716abd82b578ac16fb9be49ee0bcab336b57de75e55d3a07c3551",
+   "technologies": "b91a6cbab7108e5dfb2b7e296008aa59511af9a26a042abc5ed43fc52a21d07b"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 8,
+    "model_failed": 8,
+    "model_partial": 64,
+    "ownership_ambiguous": 2
+   },
+   "premap": {
+    "image_build_unstated": 3,
+    "manifest_unreadable": 8,
+    "model_failed": 8,
+    "model_partial": 64,
+    "no_analyzer": 3,
+    "not_executed": 14,
+    "toolchain_unavailable": 15
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 4
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 4
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 130.876,
+    "state": "ran"
+   },
+   "cargo@1.99.1": {
+    "seconds": 76.099,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 6.002,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.015,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.034,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 13.719,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.212,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.277,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 103.891,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "npm@pnpm": {
+    "seconds": 17.651,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 62.376,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 99.876,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/hoppscotch/hoppscotch",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 512.6,
+   "snapshot": 38.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": false,
+   "id": "curiouscorrelation-plugin-appload",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload",
+   "source_files": 52,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "@CuriousCorrelation/plugin-appload",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": false,
+   "id": "curiouscorrelation-plugin-relay",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay",
+   "source_files": 12,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "@CuriousCorrelation/plugin-relay",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hoppscotch-cli",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-cli/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-cli",
+   "source_files": 63,
+   "surfaces": [],
+   "unit": "@hoppscotch/cli",
+   "used_by": [],
+   "uses": [
+    "@hoppscotch/data",
+    "@hoppscotch/js-sandbox"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "hoppscotch-codemirror-lang-graphql",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "packages/codemirror-lang-graphql/package.json",
+   "provenance": "build",
+   "root": "packages/codemirror-lang-graphql",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@hoppscotch/codemirror-lang-graphql",
+   "used_by": [
+    "@hoppscotch/common"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "tauri",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-common",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "packages/hoppscotch-common/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-common",
+   "source_files": 894,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "@hoppscotch/common",
+   "used_by": [
+    "@hoppscotch/selfhost-web",
+    "hoppscotch-desktop"
+   ],
+   "uses": [
+    "@hoppscotch/codemirror-lang-graphql",
+    "@hoppscotch/data",
+    "@hoppscotch/js-sandbox",
+    "@hoppscotch/kernel"
+   ]
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hoppscotch-data",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-data/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-data",
+   "source_files": 85,
+   "surfaces": [],
+   "unit": "@hoppscotch/data",
+   "used_by": [
+    "@hoppscotch/cli",
+    "@hoppscotch/common",
+    "@hoppscotch/js-sandbox",
+    "@hoppscotch/selfhost-web"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "hoppscotch-js-sandbox",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-js-sandbox/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-js-sandbox",
+   "source_files": 127,
+   "surfaces": [],
+   "unit": "@hoppscotch/js-sandbox",
+   "used_by": [
+    "@hoppscotch/cli",
+    "@hoppscotch/common"
+   ],
+   "uses": [
+    "@hoppscotch/data"
+   ]
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-kernel",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-kernel/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-kernel",
+   "source_files": 30,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "@hoppscotch/kernel",
+   "used_by": [
+    "@hoppscotch/common",
+    "@hoppscotch/selfhost-web",
+    "hoppscotch-desktop"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "tauri",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-selfhost-web",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "packages/hoppscotch-selfhost-web/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-selfhost-web",
+   "source_files": 24,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "@hoppscotch/selfhost-web",
+   "used_by": [],
+   "uses": [
+    "@hoppscotch/common",
+    "@hoppscotch/data",
+    "@hoppscotch/kernel"
+   ]
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "tauri",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-agent",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "packages/hoppscotch-agent/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-agent",
+   "source_files": 11,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "axum",
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/hoppscotch-agent/src-tauri/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-agent/src-tauri",
+   "source_files": 19,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 25,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 20,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hoppscotch-app",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "hoppscotch-app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 19,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "apollo-server",
+    "express",
+    "nestjs"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-backend",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "javascript",
+    "sql",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-backend/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-backend",
+   "source_files": 238,
+   "surfaces": [],
+   "unit": "hoppscotch-backend",
+   "used_by": [
+    "hoppscotch-sh-admin"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hoppscotch-db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "hoppscotch-db",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 20,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "tauri",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-desktop",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "packages/hoppscotch-desktop/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop",
+   "source_files": 37,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+   "used_by": [],
+   "uses": [
+    "@hoppscotch/common",
+    "@hoppscotch/kernel"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "axum",
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/hoppscotch-desktop/src-tauri/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/src-tauri",
+   "source_files": 14,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "hoppscotch-relay",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/hoppscotch-relay/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-relay",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "hoppscotch-relay",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hoppscotch-selfhost-web-webapp-server",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "packages/hoppscotch-selfhost-web/webapp-server/go.mod",
+   "provenance": "build",
+   "root": "packages/hoppscotch-selfhost-web/webapp-server",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "hoppscotch-selfhost-web/webapp-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "hoppscotch-sh-admin",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "packages/hoppscotch-sh-admin/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-sh-admin",
+   "source_files": 97,
+   "surfaces": [],
+   "unit": "hoppscotch-sh-admin",
+   "used_by": [],
+   "uses": [
+    "hoppscotch-backend"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "relay",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/relay/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/relay",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "relay",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "sveltejs",
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "tauri-app",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "svelte"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+   "source_files": 7,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
+   "source_files": 3,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
+   "used_by": [],
+   "uses": [
+    "tauri-plugin-appload"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": false,
+   "id": "tauri-plugin-appload@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload",
+   "kind": "cargo-crate",
+   "languages": [
+    "javascript",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload",
+   "source_files": 52,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "tauri-plugin-appload",
+   "used_by": [
+    "tauri-app"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": false,
+   "id": "tauri-plugin-relay@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay",
+   "kind": "cargo-crate",
+   "languages": [
+    "javascript",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay",
+   "source_files": 12,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "tauri-plugin-relay",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "webapp-bundler",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/hoppscotch-desktop/crates/webapp-bundler/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/hoppscotch-desktop/crates/webapp-bundler",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "webapp-bundler",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "curiouscorrelation-plugin-appload",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "blake3"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cocoa"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dashmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dunce"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ed25519-dalek"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hex_color"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humantime-serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime-infer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime_guess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sysinfo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 2
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "curiouscorrelation-plugin-relay",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "relay"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "picomatch@<4.0.4"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 2
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-agent",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-shell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lucideicons",
+      "name": "@iconify-json/lucide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/eslint-config-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-vue-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "axum",
+      "name": "axum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aes-gcm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "axum-extra"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base16"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dashmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "file-rotate"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lazy_static"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "native-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "relay"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-autostart"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-shell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-single-instance"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-store"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-updater"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-appender"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winreg"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "x25519-dalek"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "openssl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 683,
+    "technologies": {
+     "axum": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-app",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "build-essential",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "curl",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "file",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libappindicator3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libayatana-appindicator3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "librsvg2-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libssl-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libwebkit2gtk-4.1-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxdo-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "wget",
+      "optional": true
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/NicoVIII/devcontainer-features/pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions-rs/toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "apple-actions/import-codesign-certs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/config-conventional"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lint-staged",
+      "name": "lint-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@hoppscotch/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "http-server"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@babel/plugin-transform-modules-systemjs@<7.29.4"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@fastify/busboy@<3.2.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@graphql-tools/executor-legacy-ws@<1.1.35"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@graphql-tools/utils@<12.0.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@protobufjs/utf8@<=1.1.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@xmldom/xmldom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "apiconnect-wsdl"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "axios@<1.20.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "body-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "brace-expansion@<5.0.12"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "browserslist@<4.28.7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "cross-spawn"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "deepmerge-ts@<8.0.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "dompurify@<3.4.17"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "execa@<2.0.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "fast-uri@>=3.0.0 <3.1.7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "find-my-way@9.6.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "follow-redirects@<1.16.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "form-data@>=4.0.0 <4.0.6"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "glob@>=11.0.0 <11.1.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "handlebars@<4.7.10"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "immutable@<3.8.4"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "immutable@>=5.0.0 <5.1.8"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "js-yaml@>=3.0.0 <3.15.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "js-yaml@>=4.0.0 <4.3.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "js-yaml@>=5.0.0 <=5.2.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "linkify-it@<=5.0.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "liquidjs@<10.27.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "lodash@<4.18.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "markdown-it@<14.3.3"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "minimatch@>=4.0.0 <4.2.5"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "mjml@<5.0.0-alpha.9"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "multer@<2.5.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "mysql2@<3.22.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "nodemailer@<10.0.16"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "onlyBuiltDependencies"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss@<=8.5.22"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "proxy-addr@<2.0.8"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "qs@>=6.11.1 <6.16.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "serialize-javascript@<7.0.7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "shell-quote@<1.9.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "socket.io-parser@>=4.0.0 <4.2.7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "source-map-js@<1.2.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "svgo@>=4.0.0 <4.1.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "undici@>=6.0.0 <6.29.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "uuid@9.0.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "valibot@<=1.4.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vite@>=7.0.0 <7.3.7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "ws"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "commitlint": {
+      "package/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 3,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "lint-staged": {
+      "package/declared": 1
+     },
+     "netlify": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "tailwind": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-backend",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "apollo-server",
+      "name": "@apollo/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "class-transformer",
+      "name": "class-transformer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "class-validator",
+      "name": "class-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "github.oauth",
+      "name": "passport-github2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "google",
+      "name": "passport-google-oauth20"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "handlebars",
+      "name": "handlebars"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "microsoft",
+      "name": "passport-microsoft"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nestjs",
+      "name": "@nestjs/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nestjs",
+      "name": "@nestjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "passport",
+      "name": "passport"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postgresql",
+      "name": "pg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prisma",
+      "name": "prisma"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@as-integrations/express5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs-modules/mailer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/apollo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/jwt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/passport"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/platform-express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/schedule"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/swagger"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/terminus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nestjs/throttler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@prisma/adapter-pg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@prisma/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "argon2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql-query-complexity"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql-redis-subscriptions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql-subscriptions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "io-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "morgan"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nodemailer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "passport-jwt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "passport-local"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "reflect-metadata"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "nestjs",
+      "name": "@nestjs/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tsnode",
+      "name": "ts-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nestjs/schematics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nestjs/testing"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@relmify/jest-fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bcrypt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/cookie-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/nodemailer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/passport-github2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/passport-google-oauth20"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/passport-jwt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/passport-microsoft"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/supertest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-mock-extended"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "source-map-support"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "supertest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsconfig-paths"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "apollo-server": {
+      "package/declared": 1
+     },
+     "class-transformer": {
+      "package/declared": 1
+     },
+     "class-validator": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "github.oauth": {
+      "package/declared": 1
+     },
+     "google": {
+      "package/declared": 1
+     },
+     "google.oauth": {
+      "package/declared": 1
+     },
+     "handlebars": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jest": {
+      "package/declared": 1
+     },
+     "microsoft": {
+      "package/declared": 1
+     },
+     "microsoft.oauth": {
+      "package/declared": 1
+     },
+     "nestjs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "passport": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "posthog": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "prisma": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tsnode": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 45,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-cli",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "aws4fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "axios-cookiejar-support"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chalk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "commander"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "isolated-vm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-md5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonc-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tough-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "verzod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "xmlbuilder2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@relmify/jest-fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsup"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 20,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-codemirror-lang-graphql",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/lr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "mochajs",
+      "name": "mocha"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lezer/generator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "codemirror": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "mochajs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-common",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "aws4fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/autocomplete"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-xml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/legacy-modes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/search"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dompurify",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "monacoeditor",
+      "name": "monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "openapi",
+      "name": "@apidevtools/swagger-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "urql",
+      "name": "@urql/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue-router",
+      "name": "vue-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@guolao/vue-monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/httpsnippet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/plugin-appload"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/vue-toasted"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@noble/curves"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@scure/base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/lang-jsonc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/hawk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@unhead/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@urql/devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@urql/exchange-auth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "acorn-walk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "buffer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dioc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "esprima"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "events"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "globalthis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql-language-service-interface"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql-tag"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hawk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlightjs-curl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "insomnia-importers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "io-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jq-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-md5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonc-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lossless-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "minisearch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "paho-mqtt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "path"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "postman-collection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "process"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "quicktype-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "set-cookie-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "set-cookie-parser-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "socket.io-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "socketio-wildcard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "splitpanes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "stream-browserify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "subscriptions-transport-ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "superjson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tern"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "timers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tippy.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "util"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "verzod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-json-pretty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-pdf-embed"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-tippy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vuedraggable-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "wonka"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-window"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "xml-formatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yargs-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lucideicons",
+      "name": "@iconify-json/lucide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "openapi",
+      "name": "openapi-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vue-sfc-compiler",
+      "name": "@vue/compiler-sfc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@esbuild-plugins/node-globals-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@esbuild-plugins/node-modules-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/add"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typed-document-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript-operations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript-urql-graphcache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/urql-introspection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-typed-document-node/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@import-meta-env/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@intlify/unplugin-vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@relmify/jest-fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rushstack/eslint-patch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/har-format"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/paho-mqtt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/postman-collection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/splitpanes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/yargs-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/eslint-config-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/runtime-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-polyfill-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-fonts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-vue-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-checker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-fonts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-html-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pages"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pages-sitemap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pwa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-vue-layouts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "codemirror": {
+      "package/declared": 12
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 10
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "openapi": {
+      "package/declared": 2
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 2
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 109,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "urql": {
+      "package/declared": 1
+     },
+     "vite": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "vue-sfc-compiler": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 50
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-data",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "io-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jose"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "parser-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "verzod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "lodash": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 27,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-desktop",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-fs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-process"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-shell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-updater"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue-router",
+      "name": "vue-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/material-symbols-rounded"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/roboto-mono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/plugin-appload"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-tippy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lucideicons",
+      "name": "@iconify-json/lucide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rushstack/eslint-patch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/eslint-config-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-vue-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 7
+     },
+     "typescript": {
+      "extension/declared": 8,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 4
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "axum",
+      "name": "axum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "file-rotate"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "native-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-appload"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-deep-link"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-fs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-opener"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-process"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-relay"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-shell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-store"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-updater"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-window-state"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-appender"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winreg"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 778,
+    "technologies": {
+     "axum": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-js-sandbox",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "chai",
+      "name": "chai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "acorn"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "faraday-cage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@digitak/esrun"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@relmify/jest-fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/chai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "io-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "isolated-vm"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "chai": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 29,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-kernel",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "aws4fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-fs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-shell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/plugin-relay"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "superjson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "tauri": {
+      "package/declared": 5
+     },
+     "typescript": {
+      "extension/declared": 27,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-relay",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "curl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "env_logger"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url-escape"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 74,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-selfhost-web",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-fs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-shell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/material-symbols-rounded"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/roboto-mono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/plugin-appload"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@import-meta-env/unplugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "buffer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dioc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "process"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "stream-browserify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "util"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "verzod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-window"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lucideicons",
+      "name": "@iconify-json/lucide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/add"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typed-document-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript-operations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript-urql-graphcache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/urql-introspection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-typed-document-node/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@intlify/unplugin-vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rushstack/eslint-patch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-legacy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/eslint-config-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-fonts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-vue-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-fonts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-html-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-inspect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pages"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pages-sitemap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pwa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-static-copy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-vue-layouts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "caddy": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 9,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 2
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-selfhost-web-webapp-server",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/compress"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/cpuid/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/zeebo/blake3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "extension/declared": 4,
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "hoppscotch-sh-admin",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "urql",
+      "name": "@urql/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue-router",
+      "name": "vue-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/material-symbols-rounded"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/roboto-mono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@graphql-typed-document-node/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hoppscotch/vue-toasted"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@intlify/unplugin-vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/cors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@urql/exchange-auth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fp-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "io-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prettier-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tippy.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-node-dev"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unplugin-vue-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-tippy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lucideicons",
+      "name": "@iconify-json/lucide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tsnode",
+      "name": "ts-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vue-sfc-compiler",
+      "name": "@vue/compiler-sfc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/client-preset"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/introspection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typed-document-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript-document-nodes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/typescript-operations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@graphql-codegen/urql-introspection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@import-meta-env/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@import-meta-env/unplugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "graphql-tag"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-fonts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unplugin-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pages"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-vue-layouts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "caddy": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tsnode": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 6,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "urql": {
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "vue-sfc-compiler": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 14
+     }
+    }
+   },
+   {
+    "id": "relay",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "curl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "curl-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dashmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "env_logger"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foreign-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "infer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lazy_static"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl-probe"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "security-framework"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url-escape"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "urlencoding"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 140,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tauri-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-appload-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sveltejs",
+      "name": "svelte"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@sveltejs/vite-plugin-svelte"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "sveltejs": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "tauri-plugin-appload@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "blake3"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cocoa"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dashmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dunce"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ed25519-dalek"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hex_color"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humantime-serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime-infer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime_guess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sysinfo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 559,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 2
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tauri-plugin-relay@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "relay"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "picomatch@<4.0.4"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 476,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "package/declared": 2
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "webapp-bundler",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "blake3"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime_guess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zstd"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 131,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 26,
+   "omission": 17,
+   "scope": 162
+  },
+  "technologies": [
+   "apollo-server",
+   "aws",
+   "axios",
+   "axum",
+   "bash",
+   "caddy",
+   "cargo",
+   "chai",
+   "clap",
+   "class-transformer",
+   "class-validator",
+   "codemirror",
+   "commitlint",
+   "crates-io",
+   "css",
+   "dependabot",
+   "devcontainers",
+   "docker",
+   "docker-compose",
+   "dompurify",
+   "dotenv",
+   "eslint",
+   "express",
+   "github.actions",
+   "github.oauth",
+   "golang",
+   "google",
+   "google.oauth",
+   "handlebars",
+   "husky",
+   "javascript",
+   "jest",
+   "jsdom",
+   "lint-staged",
+   "lodash",
+   "lucideicons",
+   "microsoft",
+   "microsoft.oauth",
+   "mochajs",
+   "monacoeditor",
+   "nestjs",
+   "netlify",
+   "nodejs",
+   "npm-run-all",
+   "openapi",
+   "passport",
+   "pnpm",
+   "postcss",
+   "postgresql",
+   "posthog",
+   "prettier",
+   "prisma",
+   "reqwest",
+   "rollup",
+   "rust",
+   "sass",
+   "scss",
+   "serde",
+   "serde-json",
+   "sveltejs",
+   "tailwind",
+   "tauri",
+   "tempfile-rust",
+   "tokio",
+   "tracing",
+   "tsnode",
+   "typescript",
+   "urql",
+   "vite",
+   "vitest",
+   "vue",
+   "vue-router",
+   "vue-sfc-compiler",
+   "vuejs",
+   "windows-rs",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "139ec24606a8bed08ee352ddc60f7c52deb4aeaeb1a0590adab0dfe6afcb8757",
+    "declared_in": "packages/hoppscotch-desktop/src-tauri/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "packages/hoppscotch-desktop/src-tauri",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "28266b04d53fa1d782dcc62fb8d3e00330e70e234f4acd099d5a43d7ba3b3f88",
+    "declared_in": "packages/hoppscotch-desktop/crates/webapp-bundler/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "packages/hoppscotch-desktop/crates/webapp-bundler",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3e3f9981107d35955a2890ac4d9bc03e9178996a9de3d083c6c9b1fd488d37ae",
+    "declared_in": "packages/hoppscotch-agent/src-tauri/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "packages/hoppscotch-agent/src-tauri",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "4d10b1e488b1505da7af85b44169e7c5dfdd3f28f708a4359ad63062432422ee",
+    "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 15,
+    "mode": "start",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "packages/hoppscotch-backend/package.json#scripts.start",
+    "image": false,
+    "line": 20,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-backend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "packages/hoppscotch-selfhost-web/webapp-server/go.mod#hoppscotch-selfhost-web/webapp-server",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "packages/hoppscotch-selfhost-web/webapp-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 12,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-agent/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-agent",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-cli/package.json#scripts.dev",
+    "image": false,
+    "line": 19,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-cli",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-common/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-common",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-data/package.json#scripts.dev",
+    "image": false,
+    "line": 13,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-data",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-desktop/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-desktop",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-kernel/package.json#scripts.dev",
+    "image": false,
+    "line": 13,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-kernel",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-selfhost-web/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-selfhost-web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "packages/hoppscotch-sh-admin/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-sh-admin",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ed4d81ccdd58eebb0313a8b6886224854f14048d600d45b47f844c3ddff05199",
+    "declared_in": "packages/hoppscotch-agent/package.json#scripts.tauri",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-agent",
+    "service": null,
+    "surface": "webview"
+   },
+   {
+    "argv_sha256": "ed4d81ccdd58eebb0313a8b6886224854f14048d600d45b47f844c3ddff05199",
+    "declared_in": "packages/hoppscotch-desktop/package.json#scripts.tauri",
+    "image": false,
+    "line": 12,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-desktop",
+    "service": null,
+    "surface": "webview"
+   },
+   {
+    "argv_sha256": "ed4d81ccdd58eebb0313a8b6886224854f14048d600d45b47f844c3ddff05199",
+    "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+    "service": null,
+    "surface": "webview"
+   }
+  ],
+  "surfaces_by_root": {
+   "packages/hoppscotch-agent": [
+    "webview"
+   ],
+   "packages/hoppscotch-agent/src-tauri": [
+    "webview"
+   ],
+   "packages/hoppscotch-common": [
+    "webview"
+   ],
+   "packages/hoppscotch-desktop": [
+    "webview"
+   ],
+   "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload": [
+    "webview"
+   ],
+   "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app": [
+    "webview"
+   ],
+   "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri": [
+    "webview"
+   ],
+   "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay": [
+    "webview"
+   ],
+   "packages/hoppscotch-desktop/src-tauri": [
+    "webview"
+   ],
+   "packages/hoppscotch-kernel": [
+    "webview"
+   ],
+   "packages/hoppscotch-selfhost-web": [
+    "webview"
+   ]
+  }
+ }
+}

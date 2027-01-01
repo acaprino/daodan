@@ -1,0 +1,3072 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 5,
+    "path": "desktop/config-updater.json",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "simplenote-electron",
+  "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "6e58adb89aeb54dba6385d05922ac4b00c5214c1507309c8452d1df1d8a0918e",
+   "premap": "7f9a0e499e56c31d56cafbe75566a35965b55cf4d9b4951113c81ba87ddb06a4",
+   "stack": "2635905c6947f5e2a968c87bb9f23191fa3b0f637c1695100c4c42de0e011f1a",
+   "technologies": "8f6161d4d6545b072eca8af5aa918656851c37a28ef0f3e68efb3fbffab7bcbe"
+  },
+  "gaps": {
+   "modules": {
+    "compose_not_read": 1,
+    "dependency_check_unavailable": 2,
+    "model_partial": 2,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "ci_not_read": 1,
+    "compose_not_read": 1,
+    "dependency_check_unavailable": 2,
+    "model_partial": 2,
+    "no_analyzer": 4,
+    "not_executed": 1,
+    "restore_failed": 2,
+    "toolchain_unavailable": 6
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 132.392,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 5.989,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 6.139,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.019,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.03,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 29.034,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 18.178,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 66.822,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 102.813,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/Automattic/simplenote-electron",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 361.9,
+   "snapshot": 5.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "dev",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "dev",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "install",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "install",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 31,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "electron",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "node-modules",
+   "kind": "make-target",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 325,
+   "surfaces": [],
+   "unit": "node_modules",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 31,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "bundler"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "electron",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "ruby-bundle",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "Gemfile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 325,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 31,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "electron",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "simplenote",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 325,
+   "surfaces": [],
+   "unit": "simplenote@.",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "express"
+   ],
+   "has_tool_start": true,
+   "id": "simplenote@vip",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "vip/package.json",
+   "provenance": "build",
+   "root": "vip",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "simplenote@vip",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "dev",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "install",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "node-modules",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialui",
+      "name": "@mui/material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "monacoeditor",
+      "name": "monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redux",
+      "name": "redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@automattic/color-studio"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mui/styles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "core-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-progressbar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-updater"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-window-state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-trap-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gridicons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "isemail"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jszip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "md5.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "monaco-editor-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-polyfill-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pretty-bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "promise"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "randombytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-addons-update"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-overlays"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-sortable-hoc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-transition-group"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-virtualized-compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "redux-localstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "regenerator-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remove-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sanitize-filename"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sax"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "setimmediate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "showdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simperium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "string-replace-to-array"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "turndown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unorm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "valid-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "winston"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "electron",
+      "name": "electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "babel-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-syntax-dynamic-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-class-properties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-object-rest-spread"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron/notarize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-addons-update"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-onclickoutside"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/redux-localstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/showdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/simperium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/valid-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/webpack-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-dynamic-import-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-transform-react-remove-prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "caniuse-lite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "electron-builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fake-indexeddb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "html-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-localstorage-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mini-css-extract-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pretty-quick"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-onclickoutside"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-test-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "wait-on"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-dev-server"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "fastlane",
+      "name": "fastlane"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "fastlane-plugin-wpmreleasetoolkit"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 135,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "buildkite": {
+      "source/declared": 1
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "electron": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "fastlane": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 17
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 62
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "materialui": {
+      "package/declared": 1
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "redux": {
+      "package/declared": 1
+     },
+     "rubocop": {
+      "file/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 53
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 87,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "webpack": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialui",
+      "name": "@mui/material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "monacoeditor",
+      "name": "monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redux",
+      "name": "redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@automattic/color-studio"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mui/styles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "core-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-progressbar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-updater"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-window-state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-trap-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gridicons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "isemail"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jszip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "md5.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "monaco-editor-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-polyfill-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pretty-bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "promise"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "randombytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-addons-update"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-overlays"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-sortable-hoc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-transition-group"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-virtualized-compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "redux-localstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "regenerator-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remove-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sanitize-filename"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sax"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "setimmediate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "showdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simperium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "string-replace-to-array"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "turndown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unorm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "valid-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "winston"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "electron",
+      "name": "electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "babel-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-syntax-dynamic-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-class-properties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-object-rest-spread"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron/notarize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-addons-update"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-onclickoutside"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/redux-localstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/showdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/simperium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/valid-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/webpack-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-dynamic-import-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-transform-react-remove-prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "caniuse-lite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "electron-builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fake-indexeddb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "html-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-localstorage-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mini-css-extract-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pretty-quick"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-onclickoutside"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-test-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "wait-on"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-dev-server"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "fastlane",
+      "name": "fastlane"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "fastlane-plugin-wpmreleasetoolkit"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 135,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "buildkite": {
+      "source/declared": 1
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "electron": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "fastlane": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 17
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 62
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "materialui": {
+      "package/declared": 1
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "redux": {
+      "package/declared": 1
+     },
+     "rubocop": {
+      "file/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 53
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 87,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "webpack": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "simplenote",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialui",
+      "name": "@mui/material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "monacoeditor",
+      "name": "monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redux",
+      "name": "redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@automattic/color-studio"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mui/styles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "core-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-progressbar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-updater"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-window-state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-trap-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gridicons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "isemail"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jszip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "md5.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "monaco-editor-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-polyfill-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pretty-bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "promise"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "randombytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-addons-update"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-overlays"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-sortable-hoc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-transition-group"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-virtualized-compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "redux-localstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "regenerator-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remove-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sanitize-filename"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sax"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "setimmediate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "showdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simperium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "string-replace-to-array"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "turndown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unorm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "valid-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "winston"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "electron",
+      "name": "electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "babel-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-syntax-dynamic-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-class-properties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-object-rest-spread"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron/notarize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/file-saver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-addons-update"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-onclickoutside"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/redux-localstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/showdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/simperium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/valid-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/webpack-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-dynamic-import-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-transform-react-remove-prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "caniuse-lite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "electron-builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fake-indexeddb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "html-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-localstorage-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mini-css-extract-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pretty-quick"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-onclickoutside"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-test-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "wait-on"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-dev-server"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "fastlane",
+      "name": "fastlane"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "fastlane-plugin-wpmreleasetoolkit"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 135,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "buildkite": {
+      "source/declared": 1
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "electron": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "fastlane": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 17
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 62
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "materialui": {
+      "package/declared": 1
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "redux": {
+      "package/declared": 1
+     },
+     "rubocop": {
+      "file/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 53
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 87,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "webpack": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "simplenote@vip",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@automattic/vip-go"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "express": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 71,
+   "omission": 0,
+   "scope": 1
+  },
+  "technologies": [
+   "babel",
+   "bash",
+   "buildkite",
+   "bundler",
+   "concurrently",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "electron",
+   "eslint",
+   "express",
+   "fastlane",
+   "javascript",
+   "jest",
+   "jsdom",
+   "jsx",
+   "lodash",
+   "make",
+   "materialui",
+   "monacoeditor",
+   "nodejs",
+   "npm",
+   "nvm",
+   "postcss",
+   "prettier",
+   "react",
+   "react-dom",
+   "redux",
+   "rubocop",
+   "ruby",
+   "sass",
+   "scss",
+   "sentry",
+   "stylelint",
+   "testinglibrary",
+   "typescript",
+   "webpack"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 15,
+    "mode": "start",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "vip/package.json#scripts.start",
+    "image": false,
+    "line": 7,
+    "mode": "start",
+    "program": "npm",
+    "root": "vip",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f84743f6a4135f7859904b7722d24f1df17d99d0e52dfd6807a6125543915fdc",
+    "declared_in": "package.json#main",
+    "image": false,
+    "line": 10,
+    "mode": "start",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": "webview"
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

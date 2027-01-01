@@ -1,0 +1,115 @@
+{
+ "commit": "ad0180282780070d4f8affe1fe3f557a3ca19c5a",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "docs",
+   "signal": false,
+   "technologies": [
+    "python",
+    "sphinx"
+   ],
+   "tool": "python",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 21,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "codecov",
+    "docker",
+    "github.actions",
+    "nix",
+    "openapi",
+    "python",
+    "renovate"
+   ],
+   "tool": "cabal",
+   "unit": "postgrest"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "docs": [
+    [
+     "sphinx",
+     "scope"
+    ]
+   ],
+   "postgrest": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "docs": [
+    [
+     "sphinx",
+     "scope"
+    ]
+   ],
+   "postgrest": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "codecov",
+  "docker",
+  "github.actions",
+  "nix",
+  "openapi",
+  "python",
+  "renovate",
+  "sphinx"
+ ]
+}

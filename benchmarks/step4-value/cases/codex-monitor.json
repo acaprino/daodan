@@ -1,0 +1,244 @@
+{
+ "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+ "mentioned": [
+  "github",
+  "openai"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 78,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cargo",
+    "crates-io",
+    "css",
+    "eslint",
+    "github.actions",
+    "ios",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "lucideicons",
+    "nix",
+    "nodejs",
+    "npm",
+    "react",
+    "react-dom",
+    "reqwest",
+    "rust",
+    "sentry",
+    "serde",
+    "serde-json",
+    "tauri",
+    "testinglibrary",
+    "tokio",
+    "typescript",
+    "vite",
+    "vitest",
+    "xcode"
+   ],
+   "tool": null,
+   "unit": "codex-monitor"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1,
+   "openai": 2
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "codex-monitor": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "codex-monitor": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "cargo",
+  "crates-io",
+  "css",
+  "eslint",
+  "github.actions",
+  "ios",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "lucideicons",
+  "nix",
+  "nodejs",
+  "npm",
+  "react",
+  "react-dom",
+  "reqwest",
+  "rust",
+  "sentry",
+  "serde",
+  "serde-json",
+  "tauri",
+  "testinglibrary",
+  "tokio",
+  "typescript",
+  "vite",
+  "vitest",
+  "xcode"
+ ]
+}

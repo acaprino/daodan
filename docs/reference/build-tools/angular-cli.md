@@ -57,6 +57,20 @@ npx --no ng run <project>:<target>
 npx --no ng run <project>:<target>:<configuration>
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+The tests only. The total comes from the runner the project's test target uses, one Angular project at a time:
+
+- **Vitest.** [`ng test --reporters <path>`](https://angular.dev/cli/test) (documented from Angular 21) takes a reporter
+  of [Vitest's](../languages.md#progress-of-the-tools-without-a-card). The unit is `files`. The option takes the place of
+  the project's reporters, which must be named again.
+- **Karma with Jasmine.** A [Jasmine reporter](https://jasmine.github.io/tutorials/custom_reporter) knows the specs
+  defined and hears each one end. The unit is `tests`. It needs a Karma configuration of Daodan's that loads the project's.
+
+`ng build` says nothing to a program: `--progress` draws on the console.
+
 ## Code
 
 - `daodan/core/premap/angular_workspace.py`, `angular_workspace.mjs`: the workspace model.

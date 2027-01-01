@@ -1,4 +1,4 @@
-"""Runs INSIDE the Modal VM Sandbox of `modal_profiles.py --mode tools` against a real Docker daemon.
+"""Historical Docker profile probe. Revision c3f116eca preserves the retired VM setup.
 
 Downloads the 4 official static Linux amd64 binaries once on the VM host with SHA-256 verification,
 then executes each tool inside an unprivileged Docker container (`--network none`, `--cap-drop ALL`,

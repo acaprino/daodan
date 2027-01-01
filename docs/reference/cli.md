@@ -180,8 +180,9 @@ The proxy is described in [Container & Egress](../architecture/services/containe
 
 | Command | Arguments and options (default) | Effect | Exit codes |
 |---|---|---|---|
-| `daodan formats check` | none | Checks the file-format register, the Linguist catalogue and the language rules. Prints the problems on standard error, or `<catalogue file>: holds` | 0; 1 with problems |
+| `daodan formats check` | none | Checks the register of the files step 1 collects against what the modules declare, the file formats, the Linguist catalogue and the language rules. Prints the problems on standard error, or `<catalogue file>: holds` | 0; 1 with problems |
 | `daodan formats build` | `--gem FILE` (downloads the pinned github-linguist gem): a local `.gem`, verified by SHA-256 | Rebuilds `linguist-catalog.json`, then runs `check` | as `check` |
+| `daodan formats criteria` | `--catalogue FILE` takes the scanner's part from the file `cli.mjs --inventory FILE` wrote; without it that part stays as it is. `--check` compares only | Writes `file-criteria.json`, [the register of the files step 1 collects](../../daodan/formats/README.md#changing-the-data), from what the modules declare. A wrong declaration or a rules-only export is refused before writing | 0; 1 with problems |
 | `daodan secrets check` | none | Checks classification, source pins, register, catalog integrity and compilation offline, and writes Daodan's own variants and the overrides again from the register. Reports the number of Daodan secret identities and names the workflow that rebuilds the variants of the pinned catalogues | 0 or 1 on error |
 | `daodan secrets build` | `--catalogue FILE` repeatable, `--report FILE` optional | Builds the [canonical secret catalog](../../daodan/secrets/README.md#maintenance) from verified upstream inputs and custom rules. The optional report lists skipped candidates and upstream placeholders | 0 or 1 on error |
 | `daodan secrets classify PATH…` | one or more names or paths | Prints, per path, `kind` (`env_secret`, `env_example` or `none`), `pattern`, `env` and `example`. Reads names only | 0 |
@@ -195,8 +196,8 @@ The proxy is described in [Container & Egress](../architecture/services/containe
 
 | Argument or option | Default | Meaning |
 |---|---|---|
-| `TASK` | required | `commands` or `runnable` |
-| `SOURCE` | required | A path ending in `.sqlite` is a snapshot's manifest: the input comes from the analysis's records and the record is kept beside it. Anything else is a JSON input file; `-` is standard input |
+| `TASK` | required | `commands`, `runnable`, `compose_services`, `hosts` or `stack_review` |
+| `SOURCE` | required | A path ending in `.sqlite` is a snapshot's manifest: the input comes from the analysis's records and the record is kept beside it. Anything else is a JSON input file; `-` is standard input. `hosts` and `stack_review` take only a snapshot, without `--root` |
 | `--root DIR` | none | The project folder against which a JSON input is read and checked |
 | `--engine JSON` | `DAODAN_TASK_<TASK>`, then `DAODAN_TASK` | The engine setting for this call |
 | `--input` | off | Print the task's input and ask nothing |

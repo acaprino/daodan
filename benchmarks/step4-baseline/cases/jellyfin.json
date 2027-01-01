@@ -1,0 +1,873 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "json.schedulesdirect.org",
+    "line": 38,
+    "path": "src/Jellyfin.LiveTv/Listings/SchedulesDirect.cs",
+    "tech": "schedules-direct"
+   },
+   {
+    "host": "labs.api.listenbrainz.org",
+    "line": 13,
+    "path": "MediaBrowser.Providers/Plugins/ListenBrainz/Configuration/PluginConfiguration.cs",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "www.omdbapi.com",
+    "line": 269,
+    "path": "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs",
+    "tech": "omdb"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "jellyfin",
+  "commit": "07bcec2e1f4e835bc3a667c856dd444ec46b4611",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "c02867d2a014579b06b215cba629d0db9370c4a04eefd05563f37dcae54a3709",
+   "premap": "14ad36c9a8b1d965ec893e99f4d163ed40339a04abce24324c646ddcce73fa69",
+   "stack": "1a1e25ce2e2b004b9ca48f6a98591e8ca511b8a9eae366df4b69d52f5bc66452",
+   "technologies": "fee173bad3627d3df990c843c03e60fbbed98b5013b670bea919690818db3152"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 87,
+    "model_partial": 9
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_failed": 87,
+    "model_partial": 9,
+    "no_analyzer": 1,
+    "toolchain_unavailable": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "api.github.com",
+    "port": "443",
+    "tool": "renovate"
+   },
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.029,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 154.347,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.179,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.022,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 14.942,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.025,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.037,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.036,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.021,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.043,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 90.863,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.065,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/jellyfin/jellyfin",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 262.1,
+   "snapshot": 69.3
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 26,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "css",
+    "html"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 2263,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "listenbrainz",
+   "omdb",
+   "schedules-direct"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers-extra/features/apt-packages"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/docker-in-docker"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/dotnet"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/github-cli"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/eitsupi/devcontainer-features/jq-likes"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "appleboy/scp-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "appleboy/ssh-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "chrisdickinson/setup-yq"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cirrus-actions/rebase"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "danielpalme/ReportGenerator-GitHub-Action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "eps1lon/actions-label-merge-conflict"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jellyfin/jellyfin-packaging"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jellyfin/jellyfin-packaging/.github/actions/project-automation"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jitterbit/await-check-suites"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-or-update-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/find-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "thollander/actions-comment-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authorization"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Mvc.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Relational"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Sqlite"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "fscheck",
+      "name": "FsCheck.Xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "graylog",
+      "name": "Serilog.Sinks.Graylog"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "sharpfuzz",
+      "name": "SharpFuzz"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "tmdb",
+      "name": "TMDbLib"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AsyncKeyedLock"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AutoFixture"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AutoFixture.AutoMoq"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AutoFixture.Xunit3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "BDInfo"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "BitFaster.Caching"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "BlurHashSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "BlurHashSharp.SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommandLineParser"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Diacritics"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "DiscUtils.Udf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "DotNet.Glob"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "HarfBuzzSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ICU4N.Transliterator"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IDisposableAnalyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Ignore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Jellyfin.XmlTv"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "LrcParser"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MetaBrainz.MusicBrainz"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.BannedApiAnalyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Caching.Abstractions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Caching.Memory"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.Binder"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.DependencyInjection"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Hosting.Abstractions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MimeTypes"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Moq"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Morestachio"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NEbml"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PDFtoImage"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PlaylistsNET"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Polly"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.Enrichers.Thread"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.Expressions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.Settings.Configuration"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.Sinks.Async"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.Sinks.Console"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.Sinks.File"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SerilogAnalyzer"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpCompress"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp.HarfBuzz"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SmartAnalyzers.MultithreadingAnalyzer"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "StyleCop.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Svg.Skia"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Swashbuckle.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Swashbuckle.AspNetCore.ReDoc"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "TagLibSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "UTF.Unknown"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Xunit.v3.Priority"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "dotnet-ef"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "libse"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "prometheus-net"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "prometheus-net.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "prometheus-net.DotNetRuntime"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "z440.atl.core"
+     }
+    ],
+    "mentioned": [
+     "listenbrainz",
+     "omdb",
+     "schedules-direct"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 8
+     },
+     "bash": {
+      "extension/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 431
+     },
+     "css": {
+      "extension/declared": 2
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 43
+     },
+     "entity-framework-core": {
+      "package/declared": 9
+     },
+     "fscheck": {
+      "package/declared": 4
+     },
+     "github.actions": {
+      "file/declared": 15
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "graylog": {
+      "package/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 43
+     },
+     "nuget": {
+      "file/declared": 43
+     },
+     "pip": {
+      "source/declared": 2
+     },
+     "python": {
+      "package/declared": 2
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "sharpfuzz": {
+      "package/declared": 2
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "tmdb": {
+      "package/declared": 1
+     },
+     "xunit": {
+      "package/declared": 17
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 24,
+   "scope": 12
+  },
+  "technologies": [
+   "aspnetcore",
+   "bash",
+   "csharp",
+   "css",
+   "devcontainers",
+   "dotnet",
+   "entity-framework-core",
+   "fscheck",
+   "github.actions",
+   "github.codeql",
+   "graylog",
+   "json-net",
+   "msbuild",
+   "nuget",
+   "pip",
+   "python",
+   "renovate",
+   "sharpfuzz",
+   "sqlite",
+   "tmdb",
+   "xunit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

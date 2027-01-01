@@ -1,0 +1,126 @@
+{
+ "commit": "a84d3ac0123bdeb898d59ddd306b1f13c33d2746",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 57,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "codecov",
+    "dependabot",
+    "docker",
+    "ffmpeg",
+    "gin",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "javascript",
+    "make",
+    "openapi",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "mediamtx"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "mediamtx": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "mediamtx": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "codecov",
+  "dependabot",
+  "docker",
+  "ffmpeg",
+  "gin",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "javascript",
+  "make",
+  "openapi",
+  "testify"
+ ]
+}

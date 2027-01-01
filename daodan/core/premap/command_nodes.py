@@ -20,8 +20,13 @@ These readers are the static fallback and supply source lines the native listing
   files. Here: grammar `make`.
 - just: `just --dump --dump-format json`, just's own parse; just is no tool of the host. Here: grammar `just`.
 - npm: `npm query ":root, .workspace"` gives the scripts of each local package, without lines. Here: grammar `json`.
-- pyproject: `[project.scripts]` is declared data (the packaging specification); `tomllib` is its reader, the `toml`
-  grammar gives the lines `tomllib` does not keep.
+- pyproject / poe / hatch / pdm / taskipy / pipenv: `[project.scripts]` and `[tool.poetry.scripts]` are declared data
+  (the packaging specification); Poe the Poet's `[tool.poe.tasks]` and standalone `poe_tasks.{toml,yaml,json}`
+  (`premap/poe.py`), Hatch's `[tool.hatch.envs.*.scripts]` and `hatch.toml`, PDM's `[tool.pdm.scripts]`, Taskipy's
+  `[tool.taskipy.tasks]` and Pipenv's `Pipfile` `[scripts]` (`premap/python_scripts.py`) are read statically too;
+  `tomllib`, PyYAML nodes and `json` read values, and the `toml` and `json` grammars supply lines.
+- Composer: `composer.json`'s user-callable `"scripts"` (`premap/composer_scripts.py`), read statically with `json` and
+  the `json` grammar, keeping installer and lifecycle event hooks out of project command listings.
 - mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
   file tasks. Here: `tomllib` and the `toml` grammar, the tasks of the file alone.
 - Taskfile: `task --list-all --json`, to try in the container first; it resolves `includes` and dynamic variables
@@ -36,6 +41,12 @@ These readers are the static fallback and supply source lines the native listing
   each task of a target a line of its body.
 - Turborepo: `turbo run <tasks> --dry=json` (`premap/turbo.py` runs it in the container). It resolves task graphs,
   workspace filters and `extends`. Here: grammar `json`, the `tasks` (v2) or `pipeline` (v1) keys of the file alone.
+- Procfile (`Procfile`, `Procfile.dev`): process declarations for Foreman, Honcho, Overmind and Heroku
+  (`premap/procfile.py`). `foreman check` and `honcho check` print only process names without commands or lines. Here:
+  each `<process_type>: <command>` entry is a node with its command read from the `bash` grammar (`shell`).
+- Dev Container (`premap/devcontainer.py`): `devcontainer read-configuration` needs Docker and downloads the Features;
+  it gives no lines. Here: each lifecycle command is a node, a named parallel one `<property>.<name>`, and the
+  container itself is the node of `devcontainer up`; grammars `javascript` (JSON with comments) and `bash`.
 - Shell script (`SCRIPTS`): a launch file, a source of commands by the owner's rule of 18 December 2026
   (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). No tool lists what a script runs
   without running it. Here: grammar `bash` (`shell.run_lines`), one node for the file, `bash <path>` with the words
@@ -62,7 +73,8 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, shell
+from daodan.core.paths import is_dev_container_config
+from daodan.core.premap import compose, devcontainer, make, npm_wrappers, poe, procfile, python_scripts, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -71,8 +83,8 @@ JUSTFILES = ("justfile", "Justfile", ".justfile")
 # locations"): a path from the folder, whose tasks run in that folder (`folder`). `mise config ls` was evaluated: it
 # lists the files in use for its working folder and the folders above, never a project's subfolders, so it cannot
 # find them. Left out: the personal `*.local.toml` (kept out of version control), the `conf.d/*.toml` fragments and
-# the `mise.<env>.toml` of an environment Daodan does not select. `.config` and `.mise` are folders the snapshot reads
-# (`file-formats.json`).
+# the `mise.<env>.toml` of an environment Daodan does not select. The snapshot enters `.config` and `.mise` for them
+# (`PROJECT_FILES`).
 MISEFILES = ("mise.toml", ".mise.toml", "mise/config.toml", ".mise/config.toml", ".config/mise.toml",
              ".config/mise/mise.toml", ".config/mise/config.toml")
 # The files Task reads in a folder, in its order (taskfile.dev/docs/guide#supported-file-names).
@@ -80,6 +92,16 @@ TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "
              "Taskfile.dist.yaml", "taskfile.dist.yaml")
 TURBOFILES = ("turbo.json", "turbo.jsonc")
 SCRIPTS = (".sh", ".bash")  # the shell scripts bash runs; a file name has no grammar
+PACKAGE, PYPROJECT, COMPOSER, TOX, ANT = "package.json", "pyproject.toml", "composer.json", "tox.ini", "build.xml"
+PYTHON = ".py"
+PROJECT_FILES = {  # the files of `READERS`
+    "make": make.MAKEFILES, "just": JUSTFILES, "npm": PACKAGE, "python": (PYPROJECT, f"*{PYTHON}"),
+    "poethepoet": poe.POEFILES, "hatch": python_scripts.HATCHFILES, "pipenv": python_scripts.PIPFILES,
+    "phpcomposer": COMPOSER, "mise": MISEFILES, "task": TASKFILES, "tox": TOX,
+    "docker-compose": compose.PROJECT_FILES["docker-compose"], "ant": ANT, "turborepo": TURBOFILES,
+    "foreman-procfile": procfile.PROCFILES, **devcontainer.PROJECT_FILES,
+    "bash": tuple(f"*{suffix}" for suffix in SCRIPTS),
+}
 MAIN = "__main__"  # the name Python gives the module it runs as a program, and the file a package runs as one
 
 
@@ -102,7 +124,9 @@ def named(names, rel: str) -> str | None:
 
 def folder(file: str) -> str:
     """The folder a command file's commands run in: its own, or for a configuration mise reads from a subfolder of
-    it (`MISEFILES`), that folder's parent."""
+    it (`MISEFILES`), that folder's parent; for a Dev Container configuration, the folder it is for."""
+    if is_dev_container_config(file):
+        return devcontainer.base(file)
     name = named(MISEFILES, file)
     return (file[:-len(name)].rstrip("/") if name else posixpath.dirname(file)) or "."
 
@@ -355,10 +379,56 @@ def _npm(file: str, text: str, npm: str):
     root, said, _ = _tree("json", text)
     pairs = partial(_pairs, said=said)
     top = next((part for part in root.named_children if part.type == "object"), None)
-    scripts = {key: value for key, value, _ in pairs(top)}.get("scripts")
-    declared = {name: (script, line) for name, script, line in pairs(scripts)}  # JSON's last value for a duplicate key
-    nodes = [_node(file, line, name, [npm, "run", name], [(line, json.loads(said(script)))])
-             for name, (script, line) in declared.items() if script.type == "string"]
+    top_fields = {key: value for key, value, _ in pairs(top)}
+    declared = {name: (script, line) for name, script, line in pairs(top_fields.get("scripts"))}  # JSON's last value
+    script_texts: dict[str, str] = {}
+    for name, (script, _line) in declared.items():
+        if found := json_strings(script, said):
+            script_texts[name] = found[0]
+
+    wireit_specs: dict[str, tuple[tuple[int, str] | None, list[str]]] = {}
+    for w_name, w_spec, _w_line in pairs(top_fields.get("wireit")):
+        if w_spec.type != "object":
+            continue
+        w_fields = {key: (val, ln) for key, val, ln in pairs(w_spec)}
+        cmd_info: tuple[int, str] | None = None
+        if "command" in w_fields and (cmd_found := json_strings(w_fields["command"][0], said)):
+            if cmd_found[0].strip():
+                cmd_info = (w_fields["command"][1], cmd_found[0])
+        w_deps: list[str] = []
+        if "dependencies" in w_fields and w_fields["dependencies"][0].type == "array":
+            for item in w_fields["dependencies"][0].named_children:
+                raw_dep: str | None = None
+                if item.type == "string":
+                    found = json_strings(item, said)
+                    raw_dep = found[0] if len(found) == 1 else None
+                elif item.type == "object":
+                    dep_fields = {k: v for k, v, _ in pairs(item)}
+                    found = json_strings(dep_fields.get("script"), said)
+                    raw_dep = found[0] if len(found) == 1 else None
+                if raw_dep is not None and (parsed_dep := npm_wrappers.parse_wireit_dependency(raw_dep)) is not None:
+                    w_deps.append(parsed_dep[0])
+        wireit_specs[w_name] = (cmd_info, w_deps)
+
+    nodes = []
+    for name, (script, line) in declared.items():
+        if script.type != "string" or name not in script_texts:
+            continue
+        body = script_texts[name]
+        runs: list[tuple[int, str]] = [(line, body)]
+        needs: list[str] = []
+        invokes_wireit = any(
+            npm_wrappers.wireit_invocation(words) is not None
+            for _, words in shell.commands(body) or ()
+        )
+        if invokes_wireit and name in wireit_specs:
+            cmd_info, w_deps = wireit_specs[name]
+            if cmd_info is not None and cmd_info not in runs:
+                runs.append(cmd_info)
+                needs.extend(npm_wrappers.wrapper_needs(name, cmd_info[1], script_texts))
+            needs.extend(dep for dep in w_deps if dep != name)
+        needs.extend(npm_wrappers.wrapper_needs(name, body, script_texts))
+        nodes.append(_node(file, line, name, [npm, "run", name], runs, needs=needs))
     return nodes, {}, _errors(root)
 
 
@@ -397,7 +467,7 @@ def _toml(text: str) -> tuple[dict, dict, list[str]]:
     lines: dict[tuple, int] = {}
 
     paths = {root: ()}
-    for one in picked(root, ("table", "pair", "inline_table")):
+    for one in picked(root, ("table", "table_array_element", "pair", "inline_table")):
         if one.type == "inline_table":
             if one.parent in paths:
                 paths[one] = paths[one.parent]
@@ -422,8 +492,9 @@ def _table(held, *keys) -> dict:
 
 
 def _pyproject(file: str, text: str, npm: str):
-    """`[project.scripts]`, and Poetry's `[tool.poetry.scripts]` (a reference, or a table naming one) beside it."""
+    """`[project.scripts]`, Poetry's `[tool.poetry.scripts]` and Python task runners (`poe`, `hatch`, `pdm`, `taskipy`)."""
     data, lines, gaps = _toml(text)
+    parsed = (data, lines, [])
     nodes = [_node(file, line, name, [name], [(line, target)])
              for name, target in _table(data, "project", "scripts").items() if isinstance(target, str)
              for line in [lines.get(("project", "scripts", name))]]
@@ -433,6 +504,45 @@ def _pyproject(file: str, text: str, npm: str):
               for said in [target if isinstance(target, str) else target.get("reference")
                            if isinstance(target, dict) else None] if isinstance(said, str)
               for line in [lines.get(("tool", "poetry", "scripts", name))]]
+    poe_nodes, poe_gaps = poe.nodes_of(file, text, {node["name"] for node in nodes})
+    nodes.extend(poe_nodes)
+    gaps.extend(poe_gaps)
+    for runner_nodes in (python_scripts.hatch_nodes, python_scripts.pdm_nodes, python_scripts.taskipy_nodes):
+        extra_nodes, extra_gaps = runner_nodes(file, text, {node["name"] for node in nodes}, parsed=parsed)
+        nodes.extend(extra_nodes)
+        gaps.extend(extra_gaps)
+    return nodes, {}, gaps
+
+
+def _poe(file: str, text: str, npm: str):
+    nodes, gaps = poe.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
+def _hatch(file: str, text: str, npm: str):
+    nodes, gaps = python_scripts.hatch_nodes(file, text)
+    return nodes, {}, gaps
+
+
+def _pipenv(file: str, text: str, npm: str):
+    nodes, gaps = python_scripts.pipenv_nodes(file, text)
+    return nodes, {}, gaps
+
+
+def _composer(file: str, text: str, npm: str):
+    from daodan.core.premap import composer_scripts
+
+    nodes, gaps = composer_scripts.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
+def _procfile(file: str, text: str, npm: str):
+    nodes, gaps = procfile.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
+def _devcontainer(file: str, text: str, npm: str):
+    nodes, gaps = devcontainer.nodes_of(file, text)
     return nodes, {}, gaps
 
 
@@ -609,7 +719,7 @@ def is_script(name: str) -> bool:
 
 
 def is_python(name: str) -> bool:
-    return name.endswith(".py")
+    return name.endswith(PYTHON)
 
 
 def _script(file: str, text: str, npm: str):
@@ -667,24 +777,30 @@ def _python(file: str, text: str, npm: str):
 READERS = (
     (make.MAKEFILES.__contains__, _make),
     (JUSTFILES.__contains__, _just),
-    (("package.json",).__contains__, _npm),
-    (("pyproject.toml",).__contains__, _pyproject),
+    ((PACKAGE,).__contains__, _npm),
+    ((PYPROJECT,).__contains__, _pyproject),
+    (poe.POEFILES.__contains__, _poe),
+    (python_scripts.HATCHFILES.__contains__, _hatch),
+    (python_scripts.PIPFILES.__contains__, _pipenv),
+    ((COMPOSER,).__contains__, _composer),
     (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
-    (("tox.ini",).__contains__, _tox),
+    ((TOX,).__contains__, _tox),
     (compose.is_compose_file, _compose),
-    (("build.xml",).__contains__, _ant),
+    ((ANT,).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
+    (procfile.PROCFILES.__contains__, _procfile),
+    (is_dev_container_config, _devcontainer),
     (is_script, _script),
     (is_python, _python),
 )
 
 
 def reader(rel: str):
-    """The reader of the format `rel` is a file of, by its name (mise's, by its path from its folder); None for a
-    file of no format here."""
+    """The reader of the format `rel` is a file of, by its name (mise's and Dev Containers', by its path from its
+    folder); None for a file of no format here."""
     name = posixpath.basename(rel)
-    return next((one for test, one in READERS if test(rel if one is _mise else name)), None)
+    return next((one for test, one in READERS if test(rel if one in (_mise, _devcontainer) else name)), None)
 
 
 def read(rel: str, text: str, *, npm: str = "npm") -> tuple[list[dict], dict, list[str]]:

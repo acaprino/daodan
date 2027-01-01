@@ -76,6 +76,7 @@ def _env_patterns() -> tuple[str, ...]:
 
 
 ENV_PATTERNS: tuple[str, ...] = _env_patterns()
+PROJECT_FILES = {None: ENV_PATTERNS}
 
 
 @dataclass(frozen=True)

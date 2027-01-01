@@ -13,16 +13,15 @@ step 7 build, test and record calls with them in the container?
 - Cards: [C and C++ family](../../docs/reference/build-tools/families/c-cpp.md),
   [Go](../../docs/reference/build-tools/go.md), [Cargo](../../docs/reference/build-tools/cargo.md).
 
-Decisions: [Model CMake with a recent CMake and build with Ubuntu's](../../docs/adr/2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md),
+Decisions: [Meet a project's minimum with the latest release and the tool's own switch](../../docs/adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md),
 [Configure Meson without downloading wraps](../../docs/adr/2026-12-11-configure-meson-without-downloading-wraps.md),
 [Restore Conan and vcpkg dependencies only for CMake consumers](../../docs/adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md),
 [Restore dependencies in the preparation](../../docs/adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md).
 
 ## Method
 
-Tests of [`tests/test_real_compiled_build_tools.py`](../../tests/test_real_compiled_build_tools.py), on Modal with
-Daodan's engine, on public repositories at pinned commits. [replay-and-scope.md](replay-and-scope.md) has the
-commands that replay the folder.
+The [compiled build tests](../../tests/test_real_compiled_build_tools.py) used Daodan's engine on public
+repositories at pinned commits. See [the historical test groups](replay-and-scope.md).
 
 ## Decision rule
 

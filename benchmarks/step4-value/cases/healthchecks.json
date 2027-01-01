@@ -1,0 +1,144 @@
+{
+ "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+ "mentioned": [
+  "atlassian.trello",
+  "discord",
+  "github",
+  "opsgenie",
+  "pagerduty",
+  "pagertree",
+  "pushbullet",
+  "pushover",
+  "slack",
+  "telegram",
+  "twilio",
+  "whatsapp"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 38,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "css",
+    "django",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "javascript",
+    "mypy",
+    "pip",
+    "postgresql",
+    "pydantic",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "healthchecks"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "atlassian.trello": 2,
+   "github": 4,
+   "opsgenie": 2,
+   "pagerduty": 1,
+   "pushbullet": 2,
+   "pushover": 3,
+   "telegram": 2,
+   "twilio": 3
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "healthchecks": [
+    [
+     "django",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "healthchecks": [
+    [
+     "django",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "css",
+  "django",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "javascript",
+  "mypy",
+  "pip",
+  "postgresql",
+  "pydantic",
+  "python"
+ ]
+}

@@ -273,15 +273,59 @@ in [`registro.json`](../../docs/plans/prodotto-minimo/ciclo/registro.json). Ever
 | `e7bbd476e` (W2–W4 graph, provenance, premap & C1–C6 critical fixes) | Step 8 AI consolidation, IPC events, CSS stage confinement, protocol stores, edge-view contract promotion (`7` tests), Next 14 diagnostic, edge resolution (`3` tests), file formats (`2` tests), stack recognition (`4` tests), CI shell/conditions/perimeter (`11` tests), image registries, module readers/evidence/taxonomy (`10` tests), security, versions (`2` tests), W3 critical fixes `C1`–`C6` (`15` tests) | `test_ai_consolidation.py`, `test_codebase_map_backend_hardening.py`, `test_codebase_map_css_stage.py`, `test_codebase_map_dynamic_protocol_stores.py`, `test_codebase_map_edge_view.py`, `test_codebase_map_file_formats.py`, `test_codebase_map_premap_nextjs.py`, `test_codebase_map_resolve_edges.py`, `test_codebase_map_stack_recognition.py`, `test_findings_ci.py`, `test_findings_ci_conditions.py`, `test_findings_perimeter.py`, `test_image_registries.py`, `test_module_discovery_readers.py`, `test_module_evidence.py`, `test_module_taxonomy.py`, `test_security.py`, `test_versions.py`, `test_w3_critical_fixes.py` | 60 | **`60 / 60` passed** (`ap-01RilqIsf9VYtNX3OhHQCj`, `ap-Xt41O43zW7Qg1ieg8SfaCl`, `ap-0hdZCQNDFnpf8Dte1FL4Rt`) |
 | `e7bbd476e` (4 suites with 1 failing test each) | Entry npm aliases, incremental git-head changeset, Python nested requirements unit, dynamic control calls import | `test_codebase_map_entry_sources.py` (`4/5`), `test_codebase_map_snapshot_split.py` (`7/8`), `test_w2_modules.py` (`5/6`), `test_codebase_map_dynamic_app.py` (`0/1` new) | 23 | **`19 / 23` passed, `4` failed (`R-0023`):** `test_frameworks_folders_recognizes_npm_aliases_and_ignores_shadowed_names` (uppercase `NpM:` prefix), `test_meta_changeset_records_git_head_from_git_commit` (in-place snapshot overwrite), `test_requirements_unit_survives_nested_python_sources_but_not_nested_project` (`parent/child` omitted), `test_join_control_calls_filters_uncertain_and_unexecuted_externals_and_paths_walks_revealed` (`ImportError: passive_run` moved to `daodan.core.dynamic.passive_run`) |
 | `b5f74eb63` (W3 high-priority findings `A1`–`A10`) | Pod signal pause, engine ownership, WSL readiness, Xvfb/Bun/ZAP/WebKit/Tauri teardown, window probe/reader guards, `python_record` reentrancy/fork, JVM/Go/library privilege & digest checks, version rules, `pkg-config`, Callgrind streaming, Playwright timeouts, UI dialogue leak guard | `tests/test_w3_high_fixes.py` (in `Verify` `linux`) | 22 | **`22 / 22` passed** (`ap-01RilqIsf9VYtNX3OhHQCj` and `Verify` [`51672056225`](https://github.com/acaprino/daodan/actions/runs/51672056225)) |
-| Plan & W10 review `R-0001`–`R-0016` (`registro.json`) | Regex budget (`R-0001`), W3–W5 decisions `DR-D24`–`DR-D30` (`R-0002`–`R-0008`), W7 `D20.4` (`R-0009`), W10 `D31.1`/`D29.1` (`R-0010`–`R-0011`), single-project pilot gaps (`R-0012`–`R-0016`) | `tests/test_codebase_map_patterns.py` (`R-0001`), `docs/plans/prodotto-minimo/ciclo/registro.py controlla` | — | `R-0002`–`R-0008` decided; `R-0010`–`R-0011` applied; `R-0012`–`R-0016` parked (`casi: 1`); `R-0001` reproduced on `fa44b825f` (`11` core files above historical regex cap in `ap-Xt41O43zW7Qg1ieg8SfaCl`, non-blocking parked item) |
+| Plan & W10 review `R-0001`–`R-0016` (`registro.json`) | Regex budget (`R-0001`), W3–W5 decisions `DR-D24`–`DR-D30` (`R-0002`–`R-0008`), W7 `D20.4` (`R-0009`), W10 `D31.1`/`D29.1` (`R-0010`–`R-0011`), single-project pilot gaps (`R-0012`–`R-0016`) | `tests/test_codebase_map_patterns.py` (`R-0001`), `docs/plans/prodotto-minimo/ciclo/registro.py controlla` | — | `R-0002`–`R-0008` decided; `R-0010`–`R-0011` applied; `R-0012`–`R-0016` parked (`casi: 1`), but for the timeouts of `R-0012`, [closed on 26 December](../recording-time/README.md#result); `R-0001` reproduced on `fa44b825f` (`11` core files above historical regex cap in `ap-Xt41O43zW7Qg1ieg8SfaCl`, non-blocking parked item) |
 | New `D28.6` candidate findings `R-0017`–`R-0023` | `container_runner.py` / `preparation/jvm.py` JDK 27 pre-map & Gradle wrapper defect (`R-0017`), `lldap` `1,800 s` timeout (`R-0018`), `paperless-ngx` Python `3.15.3` recorder selection (`R-0019`), stale PR #221 / PR #229 / `D28.3` test fixtures (`R-0020`), `F8` host-review loop (`R-0021`), `system_map._reachable` `KeyError` (`R-0022`), 4 unit failures in `e7bbd476e` (`R-0023`) | Recorded in [`registro.json`](../../docs/plans/prodotto-minimo/ciclo/registro.json) at `giro: 119`; closed at `giro: 121` | — | **Closed in `DR-D28` (PR #236 `0be3b798f` + PR #237 `b01b7dc80`):** `503/503` across all 18 non-Kiri suites ([Verify `51753086182`](https://github.com/acaprino/daodan/actions/runs/51753086182)), `6/6` `DOTENV` ([`ap-i7w9buzwWVmXgFi8kFG8sA`](https://modal.com/apps/alfio-caprino/main/ap-i7w9buzwWVmXgFi8kFG8sA)), `46/46` `MODULE_RUNTIME` ([`ap-T0ehSWu9yLjf3bi0Hm0xJO`](https://modal.com/apps/alfio-caprino/main/ap-T0ehSWu9yLjf3bi0Hm0xJO) + [`ap-mHoH9M49f92HP3PCP0odQe`](https://modal.com/apps/alfio-caprino/main/ap-mHoH9M49f92HP3PCP0odQe)), and targeted Modal rechecks green for `actual`, `javapoet`, `klaxon`, `lldap` and `paperless-ngx` |
 
 ## Tests known to be red
 
+On **26 December 2026** the suites that ask for a real container ran on a hosted Windows runner
+([real proofs](../../docs/development.md#real-proofs)), on the product code of `94e6ab3bb`. The default proof is green
+([19 passed](https://github.com/acaprino/daodan/actions/runs/51944588137)). The suites below share one cause: since the zero-whitelist gateway (#221) nobody
+answers the hosts their steps ask for, mostly `github.com`. They wait for their
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+
+| Tests given to the workflow | Passed | Failed | Causes besides the unanswered hosts |
+| --- | ---: | ---: | --- |
+| [`tests/test_codebase_map_container_runner.py -k Smoke`](https://github.com/acaprino/daodan/actions/runs/51944590697) | 17 | 2 | |
+| [`tests/test_real_jvm_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944963888) | 9 | 3 | Maven: 3 of the 923 tests of commons-csv fail, cause not isolated |
+| [`tests/test_real_compiled_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944985391) | 4 | 10 | four read `preparation.NEEDS["vcpkg"]` and `["conan"]`, which no longer exist |
+| [`tests/test_real_package_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944978089) | 2 | 19 | two call `container_runner._python`, which no longer exists |
+| [`tests/test_real_monorepo_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944971109) | 2 | 11 | |
+| [`tests/test_codebase_map_dynamic_app.py -k test_real_kiri_`](https://github.com/acaprino/daodan/actions/runs/51943982537) | 2 | 9 | four: ZAP's isolated path needs Kiri on Linux |
+| [`tests/test_codebase_map_indexers_clang.py -k smoke`](https://github.com/acaprino/daodan/actions/runs/51944674480) | 0 | 3 | |
+| [`tests/test_codebase_map_indexers_ts_py.py -k smoke`](https://github.com/acaprino/daodan/actions/runs/51944676709) | 0 | 1 | |
+
+Outside the containers, each file of `tests/` ran on its own in a cloud session, on the same product code and with the
+Stack Analyzer release (`DAODAN_STACK_ANALYSER`): 9,947 tests passed, 591 were skipped, and these 103 of 28 files failed.
+No workflow runs them. The third column is what the failure says, not a diagnosis:
+
+| Failing file | Tests | What the failure says |
+| --- | ---: | --- |
+| `test_corpus_backend_rules.py`, `test_corpus_service_rules.py`, `test_corpus_web_rules.py`, `test_corpus_docker_images.py` | 51 | `recognized()` does not take `packages`; Graylog and Azure Application Insights are not found |
+| `test_corpus_system_rules.py`, `test_premap_renovate_constraints.py` | 13 | the stand-in has no `root`, which `premap/renovate.py` reads |
+| `test_codebase_map_app.py` | 13 | the stand-ins do not take `task_environment`; the stream reads the run once more than expected |
+| `test_codebase_map_dynamic_clang.py`, `test_codebase_map_dynamic_go.py` | 5 | more containers are created than the tests unpack; `callgrind_sites.py` is not carried. Only the one of Go is left since `fef57eac` |
+| `test_codebase_map_premap_npm.py`, `test_codebase_map_premap_npm_start.py`, `test_codebase_map_premap_sveltekit.py`, `test_codebase_map_local_deps.py` | 4 | no command files; no start with `deno`; rows of `manifesto` beside those of `sveltekit`; no answer for `pnpm` |
+| `test_xray_engine_parsers.py`, `test_xray_engine_imports.py` | 3 | the stand-in of `_ts_parse` returns `None`, and the function returns a pair |
+| `test_codebase_map_patterns.py`, `test_codebase_map_link_types.py`, `test_codebase_map_preparation.py` | 3 | more regular expressions than allowed; `kind` in `flows.link_facts`; `dotnet` named in `dynamic/module_runtime.py` |
+| `test_codebase_map_entries.py`, `test_codebase_map_flows.py`, `test_xray_engine.py` | 3 | a file parsed 0 times and not once; a missing link; 0 importers and not 1 |
+| `test_codebase_map_premap_angular.py`, `test_codebase_map_premap_astro.py` | 2 | the script changed after its answers were recorded |
+| `test_codebase_map_reactive_server.py` | 2 | the pass is `none` and not `not-run`; `StopIteration` in a stand-in |
+| `test_codebase_map_service_registry.py` | 1 | `test_a_unit_holds_the_technologies_its_files_show` looks for the technologies of `api/` in the unit `root`, and `api` is now a unit of its own. Green since `72389476` |
+| `test_codebase_map_css_graph.py` | 1 | without a container Tailwind's run raises, where the test expects its cause in the answer |
+| `test_codebase_map_run_controls.py` | 1 | the link is made with `Path.is_symlink`, which `confinement.py` does not ask |
+| `test_ui_module.py` | 1 | `daodan.ui` has no `MAX_PATHS_PER_CASE` |
+
+Eight more are red because of that machine: three of `test_codebase_map_dynamic_app.py` (it has no `Xlib` and no `tkinter`:
+they wait for the [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal)), three of
+`test_preparation_libraries.py` (as root, the script reads the libraries as user 65532, who cannot enter pytest's folder)
+and two of `test_ui_agent.py` (a line of `dbus-daemon` in the driver's output).
+`test_codebase_map_modules_core.py::test_cli_and_service` fails in some runs only.
+
 *(All rows in the historical 24 December table below were resolved in PR [#236](https://github.com/acaprino/daodan/pull/236) and PR [#237](https://github.com/acaprino/daodan/pull/237) — `503/503` non-Kiri in [Verify `51753086182`](https://github.com/acaprino/daodan/actions/runs/51753086182), `6/6` `DOTENV`, `46/46` `MODULE_RUNTIME` — and are kept here as baseline history.)*
 
 On **24 December 2026** at `603b86fc`, the level 1 tests that the
-[tool playbook](../../docs/reference/tool-playbook.md#reference-tests-from-free-to-paid) names for each tool (excluding
+[tool playbook](../../docs/reference/tool-playbook.md#reference-tests-from-the-quickest-to-the-longest) names for each tool (excluding
 `test_real_*`) ran in a cloud session: **1,679 passed, 17 failed and 168 were skipped** (mostly gated real tests).
 Without `mcp` in the environment, two more tests fail. Separate `D28.6` Modal checks also flagged
 `tests/test_map_refused_answers.py` (5 failures from `KeyError: 'prodotto'` in `system_map.py:523`, `R-0022`),

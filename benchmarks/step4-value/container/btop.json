@@ -1,0 +1,102 @@
+{
+ "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 24,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "cplusplus",
+    "github.actions",
+    "make",
+    "renovate"
+   ],
+   "tool": "make",
+   "unit": "obj/config.h"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "obj/config.h": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dorny/paths-filter",
+     "omission"
+    ],
+    [
+     "github-actions:macos",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/freebsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/netbsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/openbsd-vm",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "obj/config.h": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dorny/paths-filter",
+     "omission"
+    ],
+    [
+     "github-actions:macos",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/freebsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/netbsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/openbsd-vm",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "c",
+  "cmake",
+  "cplusplus",
+  "github.actions",
+  "make",
+  "renovate"
+ ]
+}

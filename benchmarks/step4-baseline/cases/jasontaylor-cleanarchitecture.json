@@ -1,0 +1,2002 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "jasontaylor-cleanarchitecture",
+  "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "0018b16b3b282115df2a4f9fde9710c89a78a3a46c27c7668de75f588baf3c8f",
+   "premap": "176ea49b106480827e8df368e4fe7dc6f88e76385edeb060a772230becde17be",
+   "stack": "c09267757004856bf521827df02e811cac9a8de94b414b7ac57870de6f9632c7",
+   "technologies": "5779fc1d043703c35eac93bf0732ecfd65fee95860fae03eb7fe5adf3a95b39f"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 6,
+    "model_partial": 5
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "dependency_check_unavailable": 6,
+    "model_partial": 5,
+    "no_analyzer": 2,
+    "not_executed": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 5
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 5
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 29.54,
+    "state": "ran"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 43.713,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 29.895,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 25.772,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 87.763,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 93.066,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/jasontaylordev/CleanArchitecture",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 310.2,
+   "snapshot": 3.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "cleanarchitecture-apphost",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/AppHost/AppHost.csproj",
+   "provenance": "build",
+   "root": "src/AppHost",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "CleanArchitecture.AppHost",
+   "used_by": [
+    "CleanArchitecture.Web.AcceptanceTests"
+   ],
+   "uses": [
+    "CleanArchitecture.Shared",
+    "CleanArchitecture.Web"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-application",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Application/Application.csproj",
+   "provenance": "build",
+   "root": "src/Application",
+   "source_files": 33,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Application",
+   "used_by": [
+    "CleanArchitecture.Application.UnitTests",
+    "CleanArchitecture.Infrastructure",
+    "CleanArchitecture.Web"
+   ],
+   "uses": [
+    "CleanArchitecture.Domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-application-functionaltests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj",
+   "provenance": "build",
+   "root": "tests/Application.FunctionalTests",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Application.FunctionalTests",
+   "used_by": [],
+   "uses": [
+    "CleanArchitecture.Shared",
+    "CleanArchitecture.TestAppHost",
+    "CleanArchitecture.Web"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-application-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Application.UnitTests/Application.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/Application.UnitTests",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Application.UnitTests",
+   "used_by": [],
+   "uses": [
+    "CleanArchitecture.Application",
+    "CleanArchitecture.Infrastructure"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-domain",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Domain/Domain.csproj",
+   "provenance": "build",
+   "root": "src/Domain",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Domain",
+   "used_by": [
+    "CleanArchitecture.Application",
+    "CleanArchitecture.Domain.UnitTests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-domain-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Domain.UnitTests/Domain.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/Domain.UnitTests",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Domain.UnitTests",
+   "used_by": [],
+   "uses": [
+    "CleanArchitecture.Domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-infrastructure",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Infrastructure/Infrastructure.csproj",
+   "provenance": "build",
+   "root": "src/Infrastructure",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Infrastructure",
+   "used_by": [
+    "CleanArchitecture.Application.UnitTests",
+    "CleanArchitecture.Web"
+   ],
+   "uses": [
+    "CleanArchitecture.Application",
+    "CleanArchitecture.Shared"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-infrastructure-integrationtests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Infrastructure.IntegrationTests/Infrastructure.IntegrationTests.csproj",
+   "provenance": "build",
+   "root": "tests/Infrastructure.IntegrationTests",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Infrastructure.IntegrationTests",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-servicedefaults",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/ServiceDefaults/ServiceDefaults.csproj",
+   "provenance": "build",
+   "root": "src/ServiceDefaults",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "CleanArchitecture.ServiceDefaults",
+   "used_by": [
+    "CleanArchitecture.Web"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-shared",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Shared/Shared.csproj",
+   "provenance": "build",
+   "root": "src/Shared",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Shared",
+   "used_by": [
+    "CleanArchitecture.AppHost",
+    "CleanArchitecture.Application.FunctionalTests",
+    "CleanArchitecture.Infrastructure",
+    "CleanArchitecture.TestAppHost",
+    "CleanArchitecture.Web.AcceptanceTests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "cleanarchitecture-testapphost",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/TestAppHost/TestAppHost.csproj",
+   "provenance": "build",
+   "root": "tests/TestAppHost",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "CleanArchitecture.TestAppHost",
+   "used_by": [
+    "CleanArchitecture.Application.FunctionalTests"
+   ],
+   "uses": [
+    "CleanArchitecture.Shared"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "cleanarchitecture-web",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Web/Web.csproj",
+   "provenance": "build",
+   "root": "src/Web",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Web@src/Web",
+   "used_by": [
+    "CleanArchitecture.AppHost",
+    "CleanArchitecture.Application.FunctionalTests"
+   ],
+   "uses": [
+    "CleanArchitecture.Application",
+    "CleanArchitecture.Infrastructure",
+    "CleanArchitecture.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 22,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "angular",
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "angular",
+    "pico-css"
+   ],
+   "has_tool_start": true,
+   "id": "cleanarchitecture-web@src/Web/ClientApp",
+   "kind": "angular-project",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "src/Web/ClientApp/angular.json",
+   "provenance": "build",
+   "root": "src/Web/ClientApp",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Web@src/Web/ClientApp",
+   "used_by": [
+    "CleanArchitecture.AppHost",
+    "CleanArchitecture.Application.FunctionalTests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": false,
+   "id": "cleanarchitecture-web-acceptancetests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj",
+   "provenance": "build",
+   "root": "tests/Web.AcceptanceTests",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "CleanArchitecture.Web.AcceptanceTests",
+   "used_by": [],
+   "uses": [
+    "CleanArchitecture.AppHost",
+    "CleanArchitecture.Shared"
+   ]
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "pico-css",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "cleanarchitecture-web@src/Web/ClientApp-React",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "src/Web/ClientApp-React/package.json",
+   "provenance": "build",
+   "root": "src/Web/ClientApp-React",
+   "source_files": 20,
+   "surfaces": [],
+   "unit": "cleanarchitecture.web",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 8,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "CleanArchitecture.slnx",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "cleanarchitecture-apphost",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "azure",
+      "name": "Aspire.Hosting.Azure.AppContainers"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Azure.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Azure.Sql"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.JavaScript"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "sqlite",
+      "name": "CommunityToolkit.Aspire.Hosting.SQLite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 1
+     },
+     "azure.containerapps": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 5
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-application",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Ardalis.GuardClauses"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AutoMapper"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "FluentValidation.DependencyInjectionExtensions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MediatR"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 16
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-application-functionaltests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Mvc.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "nunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Moq"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Respawn"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Shouldly"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.IdentityModel.Tokens.Jwt"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-application-unittests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "nunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Azure.Identity"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Moq"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Shouldly"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-domain",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "MediatR.Contracts"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 8
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-domain-unittests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "nunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Shouldly"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-infrastructure",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Identity.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Microsoft.EntityFrameworkCore.SqlServer"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Sqlite"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 2
+     },
+     "entity-framework-core": {
+      "package/declared": 4
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "sqlite": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-infrastructure-integrationtests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "nunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-servicedefaults",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Runtime"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Http.Resilience"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.ServiceDiscovery"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 5
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-shared",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-testapphost",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Azure.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Azure.Sql"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "sqlite",
+      "name": "CommunityToolkit.Aspire.Hosting.SQLite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 3
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-web",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Identity.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.OpenApi"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "azure",
+      "name": "Azure.Extensions.AspNetCore.Configuration.Secrets"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Azure.Identity"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.ApiDescription.Server"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Scalar.AspNetCore"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 4
+     },
+     "azure": {
+      "package/declared": 1
+     },
+     "azure.keyvault": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-web-acceptancetests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "nunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "playwright",
+      "name": "Microsoft.Playwright"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "reqnroll",
+      "name": "Reqnroll.NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Shouldly"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "reqnroll": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-web@src/Web/ClientApp",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-angular"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pico-css",
+      "name": "@picocss/pico"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "run-script-os"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zone.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/build"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/compiler-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "nswag"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 21,
+    "technologies": {
+     "angular": {
+      "file/declared": 1,
+      "package/declared": 10
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "pico-css": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 13,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cleanarchitecture-web@src/Web/ClientApp-React",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pico-css",
+      "name": "@picocss/pico"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "nswag"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 17,
+    "technologies": {
+     "eslint": {
+      "package/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "pico-css": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "mono-complete",
+      "optional": true
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/docker-in-docker"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "NuGet/login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nuget/setup-nuget"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 2
+     },
+     "renovate": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 5,
+   "scope": 47
+  },
+  "technologies": [
+   "angular",
+   "aspnetcore",
+   "azure",
+   "azure.containerapps",
+   "azure.keyvault",
+   "csharp",
+   "devcontainers",
+   "dotnet",
+   "dotnet-aspire",
+   "entity-framework-core",
+   "eslint",
+   "github.actions",
+   "github.codeql",
+   "googlefonts",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "lucideicons",
+   "msbuild",
+   "nodejs",
+   "npm",
+   "nuget",
+   "nunit",
+   "opentelemetry",
+   "pico-css",
+   "playwright",
+   "postgresql",
+   "react",
+   "react-dom",
+   "reactrouterdom",
+   "renovate",
+   "reqnroll",
+   "sass",
+   "scss",
+   "sqlite",
+   "typescript",
+   "vite",
+   "vitest"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "3679be64851fffda2515c1186daf85b4befbf4a71d2c3586077f9094131da9a8",
+    "declared_in": "tests/TestAppHost/TestAppHost.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/TestAppHost",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "472004fc2e9cef428858fa0a6ce9b2db9348414320d34c3fdd53dedcaebf43a4",
+    "declared_in": "src/AppHost/AppHost.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/AppHost",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "src/Web/ClientApp-React/package.json#scripts.start",
+    "image": false,
+    "line": 29,
+    "mode": "start",
+    "program": "npm",
+    "root": "src/Web/ClientApp-React",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "src/Web/ClientApp/package.json#scripts.start",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "npm",
+    "root": "src/Web/ClientApp",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "aca5f95341df122abf766c71905e26035f8fd61751a00f840d4c60ec79fec203",
+    "declared_in": "src/Web/Web.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ad6c10ab64c5826bf33facb0929164928f89417480e7f404ff991e1e68d3e1bb",
+    "declared_in": "src/Web/ClientApp/angular.json#projects.CleanArchitecture.Web.targets.serve",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "src/Web/ClientApp",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

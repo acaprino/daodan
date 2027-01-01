@@ -12,7 +12,7 @@ from packaging.utils import canonicalize_name
 
 from daodan.core import versions
 from daodan.core.paths import inside
-from daodan.core.python_manifests import is_requirements, requirements_home
+from daodan.core.python_manifests import is_requirements, REQUIREMENTS, requirements_home
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -91,8 +91,11 @@ POETRY_NEED = {
 }
 NEED = None  # `plan` picks `uv` or `poetry` dynamically from the environments present in the checkout
 ENV = None
-# Python 3.13+ honours PYTHON_CPU_COUNT. Earlier os.cpu_count() can report the host, so
-# bound xdist's auto mode and uv builds directly. Kiri limits aggregate memory (tests_killed).
+# Python 3.13+ honours PYTHON_CPU_COUNT; earlier os.cpu_count() can report the host machine rather than the step's
+# allocation (`container.shape`), so Daodan bounds `PYTHON_CPU_COUNT`, `PYTEST_XDIST_AUTO_NUM_WORKERS` and
+# `UV_CONCURRENT_BUILDS` directly. Python task runners (`poe`, `hatch`, `pdm`, `taskipy`, `pipenv`) spawn child Python
+# processes without worker pools of their own and inherit these variables. Kiri enforces the container memory ceiling
+# via cgroup v2 and surfaces OOM termination to the person as `tests_killed` / `memory_limit_reached`.
 WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_BUILDS")
 
 # a folder pip installs (a `setup.py` alone too: pip and uv build it with setuptools' legacy backend, PEP 517's
@@ -211,8 +214,14 @@ RESTORES = {
 }
 
 
+PROJECT_FILES = {
+    "python": "pyproject.toml", "setuptools": ("setup.py", "setup.cfg"), "uv": RESTORES["uv"]["locks"],
+    "poetry": RESTORES["poetry"]["locks"],
+    "pip": REQUIREMENTS,
+}
+PYTHON_TASK_RUNNERS = ("poe", "poethepoet", "hatch", "pdm", "pipenv", "taskipy")
 PYTHON_PROGRAMS = (
-    "python", "python3", "pip3", "django-admin",
+    "python", "python3", "pip3", "django-admin", *PYTHON_TASK_RUNNERS,
     *(runner for runner in PYTHON_RUNNERS if runner != "tox" and " " not in runner),
 )
 # The newest final CPython of uv's list on stdin (`uv python list --output-format json`, `PrintData` in uv's
@@ -269,21 +278,84 @@ def used(one: dict) -> bool:
     return _direct(one) or _playwright_verify(one)
 
 
-def family(entry: dict, _record: dict) -> str | None:
-    return "python" if entry["runner"] in (*RESTORES, "python", "python3") else None
+def _taskipy_owns_task(root: str, record: dict) -> bool:
+    """Whether `task <name>` in `root` targets Taskipy rather than Go Task (`Taskfile.*`)."""
+    from daodan.core import ecosystems
+    from daodan.core.premap import command_nodes
+
+    norm = posixpath.normpath(root or ".")
+    taskfile_dirs: list[str] = []
+    taskipy_dirs: list[str] = []
+    for item in record.get("command_files") or ():
+        path = str(item.get("path") or "")
+        base = posixpath.basename(path)
+        folder = posixpath.dirname(path) or "."
+        if not inside(norm, folder):
+            continue
+        if base in command_nodes.TASKFILES:
+            taskfile_dirs.append(folder)
+        elif base == "pyproject.toml" and any(
+            (node.get("call") or ("",))[0] == "task" for node in item.get("nodes") or ()
+        ):
+            taskipy_dirs.append(folder)
+    for pkg in record.get("packages") or ():
+        if (
+            ecosystems.canonical(str(pkg.get("ecosystem") or "")) == "pypi"
+            and canonicalize_name(str(pkg.get("name") or "")) == "taskipy"
+        ):
+            decl_file = str(pkg.get("declared_in") or "").split("#", 1)[0]
+            folder = posixpath.dirname(decl_file) or "."
+            if inside(norm, folder):
+                taskipy_dirs.append(folder)
+    if not taskipy_dirs:
+        return False
+    nearest_taskipy = max(taskipy_dirs, key=lambda d: (-1 if d == "." else len(d)))
+    nearest_taskfile = max(taskfile_dirs, key=lambda d: (-1 if d == "." else len(d)), default=None)
+    if nearest_taskfile is not None:
+        tf_depth = -1 if nearest_taskfile == "." else len(nearest_taskfile)
+        tp_depth = -1 if nearest_taskipy == "." else len(nearest_taskipy)
+        if tf_depth >= tp_depth:
+            return False
+    return True
+
+
+def family(entry: dict, record: dict) -> str | None:
+    from daodan.core.premap import command_nodes
+
+    runner = entry["runner"]
+    if runner in (*RESTORES, "python", "python3", *PYTHON_TASK_RUNNERS):
+        return "python"
+    if runner == "task":
+        declared = str(entry.get("declared_in") or "").split(":", 1)[0].split("#", 1)[0]
+        base = posixpath.basename(declared)
+        if base == "pyproject.toml":
+            return "python"
+        if base in command_nodes.TASKFILES:
+            return None
+        if _taskipy_owns_task(entry.get("root") or ".", record):
+            return "python"
+    return None
+
+
+NON_PYTHON_RUNNERS = frozenset({
+    "composer", "php", "symfony", "bundle", "bundler", "puma", "rails", "ruby", "rake",
+    "java", "mvn", "mvnw", "gradle", "gradlew", "dotnet", "cargo", "go",
+})
 
 
 def fallback_family(entry: dict, record: dict) -> str | None:
     """Classify an arbitrary script command inside a `python-project` folder as Python."""
     from daodan.core import premap
 
+    if entry.get("runner") in NON_PYTHON_RUNNERS:
+        return None
     norm = posixpath.normpath(entry.get("root") or ".")
     held = {posixpath.normpath(root or ".") for root in premap.roots(record, ("python-project",))}
     return "python" if any(inside(norm, root) for root in held) else None
 
 
 def python_locks(files, exists) -> list[str]:
-    """Checkout lockfiles sitting beside Python manifests in `files` when `files` comes from the lockless snapshot."""
+    """Checkout lockfiles sitting beside Python manifests in `files` that `files` lacks: the ones Git ignores."""
     locks = {
         posixpath.join(posixpath.dirname(rel), lock)
         for rel in files
@@ -454,66 +526,6 @@ def source_builds(packages) -> list[dict]:
     return [{"name": name, "declared_in": one["declared_in"]} for one in packages or ()
             if one.get("ecosystem") == "pypi" and one.get("declared_in")
             and (name := canonicalize_name(str(one.get("name") or ""))) in SOURCE_BUILDS]
-
-
-# A call `gi.require_version(<string>, <string>)`: PyGObject's «Ensures the namespace gets loaded with the given
-# version» (https://pygobject.gnome.org/guide/api/api.html). Evaluated: PyGObject resolves a namespace only when the
-# line runs, and no tool of PyGObject or of GObject Introspection was found that lists the namespaces a program
-# asks, so the calls are read from the syntax tree. The bare name counts too (`from gi import require_version`); it
-# is not resolved, so a project's own function of that name counts as well (gtimelog's wraps PyGObject's), and a
-# name that is no typelib ends as a line of the log.
-# shortcut: two plain strings alone, not `require_versions` or a call through another name; read them when a case
-# has one.
-REQUIRE_VERSION = "require_version"
-TYPELIB_PART = re.compile(r"[A-Za-z0-9_.-]+")  # GI namespace / version identifier (no whitespace or newlines)
-
-
-def typelibs(project: Path, files) -> list[str]:
-    """The typelib files the Python sources among `files` ask of GObject Introspection, by name:
-    `gi.require_version("Gtk", "3.0")` is `Gtk-3.0.typelib` (`libraries.TYPELIBS`). A file that cannot be read or
-    parsed asks none here: the start then names the typelib it lacks."""
-    from daodan.core import confinement, source_files
-    from daodan.core.languages._treesitter import get_parser, nodes_of_types
-
-    root = Path(project).resolve()
-    asked: set[str] = set()
-    for rel in files:
-        if not rel.endswith(".py"):
-            continue
-        try:
-            path = confinement.safe_subpath(root, rel)
-            read = confinement.read_source(root, path, source_files.MAX_PARSE_BYTES)
-        except (OSError, confinement.ConfinementError):
-            continue
-        if read is None:
-            continue
-        source = read[1]
-        if REQUIRE_VERSION.encode() not in source or (pair := get_parser("python")) is None:
-            continue
-        for call in nodes_of_types("python", pair[0].parse(source).root_node, ["call"]):
-            function, arguments = call.child_by_field_name("function"), call.child_by_field_name("arguments")
-            if function is None or arguments is None:
-                continue
-            named = function
-            if function.type == "attribute":  # gi.require_version
-                owner, named = function.child_by_field_name("object"), function.child_by_field_name("attribute")
-                if owner is None or owner.type != "identifier" or owner.text != b"gi":
-                    continue
-            if named is None or named.type != "identifier" or named.text != REQUIRE_VERSION.encode():
-                continue
-            texts = []
-            for one in arguments.named_children[:2]:
-                if [child.type for child in one.children] != ["string_start", "string_content", "string_end"]:
-                    continue
-                prefix = (one.children[0].text or b"").decode("ascii", "ignore").lower().rstrip("'\"")
-                if "b" in prefix:  # bytes literals are not GI namespace/version strings
-                    continue
-                value = one.children[1].text.decode("utf-8", "replace")
-                if TYPELIB_PART.fullmatch(value):
-                    texts.append(value)
-            if len(texts) == 2:
-                asked.add(f"{texts[0]}-{texts[1]}.typelib")
-    return sorted(asked)
 
 
 def python_vcs(files, read) -> dict:
@@ -724,15 +736,13 @@ def plan(
     built = sorted(declaring)
     system: dict = {}
     if built:
-        from . import libraries, system_packages  # system_packages imports this module
+        from . import system_packages, typelibs  # system_packages imports this module
         names = list(dict.fromkeys(name for distribution in built for name in SOURCE_BUILDS[distribution]))
-        asked = libraries.packages(typelibs(project, [
-            rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))]))
-        names += sorted({owners[0] for owners in asked.values() if len(owners) == 1} - set(names))
-        unknown = sorted(name for name, owners in asked.items() if len(owners) != 1)
+        asked, unknown = typelibs.packages(project, [
+            rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))])
+        names += [name for name in asked if name not in names]
         system = {"keep_root": True, "setup": [
-            *(f"echo {shlex.quote(f'DAODAN-LIBRARIES {name} is in no single package of the table')} >&2"
-              for name in unknown),
+            *unknown,
             f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.checked_install(names)}"
             f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
             " not install (prepare.log)' >&2"]}

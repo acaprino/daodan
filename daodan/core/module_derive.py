@@ -16,6 +16,7 @@ from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _
 from daodan.core.paths import holders, inside
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
+from daodan.formats import register
 
 SCHEMA = "daodan/module-graph/v1"
 PROVENANCES = ("build", "declared", "proposed", "virtual")
@@ -754,6 +755,16 @@ def premap_digest(premap_record: dict) -> str | None:
 
 _WORKSPACE_FILE = {"go": "go.work", "cargo": "Cargo.toml", "npm": "package.json", "uv": "pyproject.toml",
                    "lerna": "lerna.json", "nx": "nx.json", "sbt": "build.sbt", "maven": "pom.xml"}
+# A source of any language, or a file `_is_runtime_file` takes, makes the module of what no build holds.
+PROJECT_FILES = {
+    None: (DECLARED_FILE, _WORKSPACE_FILE["lerna"], *register.sources(*register.LINGUIST_NAMES)),
+    "docker": ("Dockerfile", "*.Dockerfile"),
+    "docker-compose": ("docker-compose*.yml", "docker-compose*.yaml", "compose*.yml", "compose*.yaml"),
+    "pip": "requirements*.txt",
+    **{technology: _WORKSPACE_FILE[tool] for technology, tool in (
+        ("golang", "go"), ("cargo", "cargo"), ("npm", "npm"), ("python", "uv"), ("nxjs", "nx"), ("sbt", "sbt"),
+        ("maven", "maven"))},
+}
 
 
 def _workspace_file(workspace: dict, inventory: _Inventory) -> str | None:

@@ -33,7 +33,7 @@ def drive(tmp_path: Path, name: str, limit: str, **more) -> dict:
     driver's `app-0.json`."""
     node = shutil.which("node") or "/usr/local/bin/node"
     if sys.platform != "linux" or not Path(node).exists():
-        pytest.skip("app.cjs reads /proc and needs node: Modal's Linux image")
+        pytest.skip("app.cjs reads Linux's /proc and needs node")
     server = tmp_path / "server.js"
     server.write_text("require('node:http').createServer((q, s) => s.end('ok')).listen(0);\n", encoding="utf-8")
     env = {key: value for key, value in os.environ.items()

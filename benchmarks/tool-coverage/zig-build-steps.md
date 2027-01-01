@@ -23,10 +23,6 @@ The card is [`docs/reference/build-tools/zig.md`](../../docs/reference/build-too
 
 - **Test:** [`tests/test_zig_build_steps.py`](../../tests/test_zig_build_steps.py), in Daodan's container.
 
-```sh
-modal run tests/modal_engine_pytest.py --smoke ZIG --args "tests/test_zig_build_steps.py -q"
-```
-
 ## Decision rule
 
 `zig build --list-steps` exits with 0, shows `install`, `uninstall` and at least the expected steps, and leaves no

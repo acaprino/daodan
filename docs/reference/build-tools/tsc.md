@@ -68,6 +68,13 @@ npx --no -- svelte-kit --version
 npx --no -- svelte-kit sync
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+`tsc` says nothing for each file, and the lines of
+[`tsc -b --verbose`](https://www.typescriptlang.org/docs/handbook/project-references.html) are messages for people.
+
 ## Code
 
 - `daodan/core/premap/tsc.py`: `commands`, `read`, `BASES`, `tsconfig_extends` (the index's `_extending`), `CLI`.
@@ -98,8 +105,8 @@ npx --no -- svelte-kit sync
 - `tests/test_codebase_map_premap_tsc.py`, `tests/test_codebase_map_container_runner.py`.
 - `tests/test_codebase_map_premap.py` replays TypeScript's answers for `tsc_alias`
   (`tests/fixtures/premap/outputs/tsc_alias.json`), and fails on a recording at another `VERSION`. When the commands
-  or `VERSION` change, run `tests/fixtures/premap/outputs/record.py tsc tsc_alias` in a container (Modal, or
-  `tests/modal_pytest.py`'s image locally): `container_runner.TOOLS["tsc"]` installs `VERSION` itself.
+  or `VERSION` change, run `tests/fixtures/premap/outputs/record.py tsc tsc_alias` in a container (its image
+  waits for its [conversion](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal)): `container_runner.TOOLS["tsc"]` installs `VERSION` itself.
 - `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_components.py`.
 - `tests/test_real_package_build_tools.py`.
 - Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

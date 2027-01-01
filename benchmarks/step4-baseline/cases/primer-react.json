@@ -1,0 +1,2639 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 17,
+    "path": "script/component-status-project/deploy.rb",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "primer-react",
+  "commit": "ed62894b21a6aec190ce2feb390efc3a0cb853e6",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "43261dd6dc103af7e39b33b12f9ea6301d89823022868fde0e52f07c98c4bc8f",
+   "premap": "5f62bcfa7b86cc132a201f251f2a0b30fd456cabc0d14675dd4752d83ce1f8f3",
+   "stack": "3a464bb8432e4243739c19736d4282ab337dc52e3df0698e8944bfdb3b1d100e",
+   "technologies": "7b860b494b3abd6a3cf51a154e0e9843f8e4f425633b072751532eb1a8d0b0b0"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 3,
+    "model_failed": 1,
+    "model_partial": 38,
+    "no_start_command": 1
+   },
+   "premap": {
+    "dependency_check_unavailable": 3,
+    "model_failed": 1,
+    "model_partial": 38,
+    "no_analyzer": 1,
+    "no_start_command": 1,
+    "not_executed": 1,
+    "toolchain_unavailable": 18
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.085,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.019,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.255,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 42.311,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.236,
+    "state": "ran"
+   },
+   "npm@11.21.3": {
+    "seconds": 25.96,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 115.952,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 50.142,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 42.438,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/primer/react",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 279.7,
+   "snapshot": 27.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "primer-doc-gen",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/doc-gen/package.json",
+   "provenance": "build",
+   "root": "packages/doc-gen",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "@primer/doc-gen",
+   "used_by": [
+    "@primer/react"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 7,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "primer-mcp",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/mcp/package.json",
+   "provenance": "build",
+   "root": "packages/mcp",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "@primer/mcp",
+   "used_by": [],
+   "uses": [
+    "@primer/react",
+    "@primer/vitest-config"
+   ]
+  },
+  {
+   "command_nodes_count": 16,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "primer-react",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/react/package.json",
+   "provenance": "build",
+   "root": "packages/react",
+   "source_files": 1115,
+   "surfaces": [],
+   "unit": "@primer/react",
+   "used_by": [
+    "@primer/mcp",
+    "@primer/react-canvas",
+    "@primer/styled-react",
+    "codesandbox",
+    "example-nextjs",
+    "example-theming"
+   ],
+   "uses": [
+    "@primer/doc-gen",
+    "@primer/react-compiler-check",
+    "postcss-preset-primer",
+    "rolldown-plugin-import-css",
+    "rolldown-plugin-preserve-directives"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "primer-react-canvas",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/canvas/package.json",
+   "provenance": "build",
+   "root": "packages/canvas",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "@primer/react-canvas",
+   "used_by": [],
+   "uses": [
+    "@primer/react"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "primer-react-compiler-check",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/react-compiler-check/package.json",
+   "provenance": "build",
+   "root": "packages/react-compiler-check",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "@primer/react-compiler-check",
+   "used_by": [
+    "@primer/react"
+   ],
+   "uses": [
+    "@primer/vitest-config"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "primer-styled-react",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/styled-react/package.json",
+   "provenance": "build",
+   "root": "packages/styled-react",
+   "source_files": 35,
+   "surfaces": [],
+   "unit": "@primer/styled-react",
+   "used_by": [
+    "codesandbox",
+    "example-nextjs"
+   ],
+   "uses": [
+    "@primer/react",
+    "postcss-preset-primer",
+    "rolldown-plugin-preserve-directives"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "primer-vitest-config",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/vitest-config/package.json",
+   "provenance": "build",
+   "root": "packages/vitest-config",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "@primer/vitest-config",
+   "used_by": [
+    "@primer/mcp",
+    "@primer/react-compiler-check"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "codesandbox",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/codesandbox/package.json",
+   "provenance": "build",
+   "root": "examples/codesandbox",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "codesandbox",
+   "used_by": [],
+   "uses": [
+    "@primer/react",
+    "@primer/styled-react"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-nextjs",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/nextjs/package.json",
+   "provenance": "build",
+   "root": "examples/nextjs",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "example-nextjs",
+   "used_by": [],
+   "uses": [
+    "@primer/react",
+    "@primer/styled-react"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-theming",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/theming/package.json",
+   "provenance": "build",
+   "root": "examples/theming",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "example-theming",
+   "used_by": [],
+   "uses": [
+    "@primer/react"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "postcss-preset-primer",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/postcss-preset-primer/package.json",
+   "provenance": "build",
+   "root": "packages/postcss-preset-primer",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "postcss-preset-primer",
+   "used_by": [
+    "@primer/react",
+    "@primer/styled-react"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 33,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 63,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "primer",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 100,
+   "surfaces": [],
+   "unit": "primer",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rolldown-plugin-import-css",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/rolldown-plugin-import-css/package.json",
+   "provenance": "build",
+   "root": "packages/rolldown-plugin-import-css",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "rolldown-plugin-import-css",
+   "used_by": [
+    "@primer/react"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rolldown-plugin-preserve-directives",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/rolldown-plugin-preserve-directives/package.json",
+   "provenance": "build",
+   "root": "packages/rolldown-plugin-preserve-directives",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "rolldown-plugin-preserve-directives",
+   "used_by": [
+    "@primer/react",
+    "@primer/styled-react"
+   ],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "codesandbox",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-nextjs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-theming",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "postcss-preset-primer",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@csstools/postcss-global-data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@csstools/postcss-is-pseudo-class"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@github/browserslist-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/primitives"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "postcss-preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/postcss-mixins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cssnano"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-custom-properties-fallback"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-mixins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "postcss",
+      "name": "postcss"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/github-cli"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/node"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/sshd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "playwright",
+      "name": "mcr.microsoft.com/playwright"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/create-github-app-token"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "benchmark-action/github-action-benchmark"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "changesets/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "chrnorm/deployment-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "chrnorm/deployment-status"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/accessibility-alt-text-bot"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/command"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/gh-aw"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/gh-aw-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/gh-aw-actions/setup-cli"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "masci/datadog"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "primer/.github"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "primer/.github/.github/actions/report-versions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "primer/.github/.github/actions/upload-versions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "primer/.github/.github/workflows/deploy.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "primer/.github/.github/workflows/release_tracking.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "stefanzweifel/git-auto-commit-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tibdex/github-app-token"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "storybook",
+      "name": "storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "turborepo",
+      "name": "turbo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@changesets/changelog-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@changesets/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint-react/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@github-ui/storybook-addon-performance-panel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@github/axe-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@github/markdownlint-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@github/mini-throttle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@github/prettier-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@mdx-js/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@prettier/sync"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@primer/stylelint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@size-limit/preset-big-lib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/browser-playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "change-case"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "doctoc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-primer-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-you-might-not-need-an-effect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-ssr-friendly"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-testing-library"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fast-glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdownlint-cli2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdownlint-cli2-formatter-pretty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "size-limit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "yargs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "zod-validation-error"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 57,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 34
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "github.pages": {
+      "package/declared": 4
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 19
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 6
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1
+     },
+     "storybook": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "turborepo": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 7,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-doc-gen",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/signale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/yargs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "signale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yargs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rolldown-plugin-dts"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "typescript",
+      "name": "typescript"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-mcp",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/octicons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/primitives"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cheerio"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "turndown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@modelcontextprotocol/inspector"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/turndown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rolldown-plugin-dts"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "mcp": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-react",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@github/mini-throttle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@github/relative-time-element"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lit-labs/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oddbird/popover-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/behaviors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/live-region-element"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/octicons-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@primer/primitives"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-virtual"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "color2k"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-visible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "history"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash.isempty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash.isobject"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "figma",
+      "name": "@figma/code-connect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsonschema",
+      "name": "ajv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "storybook",
+      "name": "storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@actions/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/generator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-modules-commonjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-nullish-coalescing-operator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-optional-chaining"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@primer/css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rolldown/plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-docs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-links"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-mcp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/react-vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash.groupby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash.isempty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash.isobject"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash.keyby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "afterframe"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "axe-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-add-react-displayname"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-dev-expression"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-macros"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-open-source"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-transform-replace-expressions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "chalk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "change-case"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "copyfiles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fast-glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "filesize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "front-matter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "gzip-size"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jscodeshift"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "lodash.groupby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "lodash.keyby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdownlint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mdast-util-from-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mdast-util-frontmatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mdast-util-mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mdast-util-to-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "micromark-extension-frontmatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "micromark-extension-mdxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxc-transform-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "publint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-compiler-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-intersection-observer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "recast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rolldown-plugin-dts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "terser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-toolbelt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typed-css-modules"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-plugin-css-modules"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unist-util-find"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unist-util-find-before"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "unist-util-flat-filter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vitest-plugin-rsc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "react-is"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 7,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 88
+     },
+     "figma": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsonschema": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 124
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "storybook": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 5
+     },
+     "typescript": {
+      "extension/declared": 139,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-react-canvas",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@primer/primitives"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-react-compiler-check",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oxc-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oxc-transform-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-styled-react",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@styled-system/css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@styled-system/props"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@styled-system/theme-get"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/styled-system"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/styled-system__css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/styled-system__theme-get"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-visible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "styled-system"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "styled-components",
+      "name": "styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@primer/primitives"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rolldown/plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/react-vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxc-transform-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "publint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-compiler-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rolldown-plugin-dts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "styled-components",
+      "name": "styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@types/styled-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "react-is"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 2,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "styled-components": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 7,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "primer-vitest-config",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vitest-fail-on-console"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rolldown-plugin-import-css",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-modules"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "postcss-modules"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss-modules"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rolldown-plugin-preserve-directives",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "rolldown",
+      "name": "rolldown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 13,
+   "scope": 47
+  },
+  "technologies": [
+   "babel",
+   "concurrently",
+   "css",
+   "dependabot",
+   "devcontainers",
+   "eslint",
+   "figma",
+   "github.actions",
+   "github.codeql",
+   "github.pages",
+   "javascript",
+   "jsonschema",
+   "jsx",
+   "mcp",
+   "nodejs",
+   "npm",
+   "nvm",
+   "playwright",
+   "postcss",
+   "prettier",
+   "react",
+   "react-dom",
+   "rolldown",
+   "ruby",
+   "storybook",
+   "styled-components",
+   "stylelint",
+   "testinglibrary",
+   "turborepo",
+   "typescript",
+   "vite",
+   "vitest",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "examples/nextjs/package.json#scripts.start",
+    "image": false,
+    "line": 9,
+    "mode": "start",
+    "program": "npm",
+    "root": "examples/nextjs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "examples/theming/package.json#scripts.start",
+    "image": false,
+    "line": 9,
+    "mode": "start",
+    "program": "npm",
+    "root": "examples/theming",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "packages/react/package.json#scripts.start",
+    "image": false,
+    "line": 41,
+    "mode": "start",
+    "program": "npm",
+    "root": "packages/react",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "examples/codesandbox/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "npm",
+    "root": "examples/codesandbox",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

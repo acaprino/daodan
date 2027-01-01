@@ -152,10 +152,7 @@ def _single_names(table: str) -> dict[str, str]:
 
 
 def unambiguous_formats(path: PurePath) -> tuple[str, ...]:
-    """Single matches among accepted formats, by suffix then file name, ignoring case.
-
-    `linguist_name` also covers unread files and stops at the first matching table.
-    """
+    """Linguist's names for the suffix, then for the file name, ignoring case: each only when a single language has it."""
     return tuple(name for table, key in (("extensions", path.suffix), ("filenames", path.name))
                  if (name := _single_names(table).get(key.casefold())))
 
@@ -165,22 +162,15 @@ def linguist_name(path: Path) -> list[str]:
     several languages list answers all of them, in Linguist's order: choosing one takes Linguist's heuristics, which
     are not applied here. An empty list is a name Linguist does not list."""
     catalogue = _catalogue()
-    for table in ("filenames", "unread_filenames"):
-        if catalogue[table].get(path.name):
-            return list(catalogue[table][path.name])
-    for table in ("extensions", "unread_extensions"):
-        if catalogue[table].get(path.suffix.lower()):
-            return list(catalogue[table][path.suffix.lower()])
-    return []
+    return list(catalogue["filenames"].get(path.name) or catalogue["extensions"].get(path.suffix.lower()) or ())
 
 
 def linguist_files(name: str) -> tuple[list[str], list[str]]:
     """The file names and the extensions Linguist gives the language `name`, from its catalogue alone."""
     catalogue = _catalogue()
-    return ([file for table in ("filenames", "unread_filenames") for file, names in catalogue[table].items()
-             if name in names],
-            [suffix for table in ("extensions", "unread_extensions") for suffix, names in catalogue[table].items()
-             if name in names])
+    filenames, extensions = ([key for key, names in catalogue[table].items() if name in names]
+                             for table in ("filenames", "extensions"))
+    return filenames, extensions
 
 
 def linguist_type(name: str) -> str:

@@ -1,0 +1,2302 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "wallabag",
+  "commit": "15a90c68cde2aaf2591740c949449e07ac477f32",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "57d8aeda0f4d8d6b48c1f67a5d9ec99da22501d7de5198dea90881530e29dd96",
+   "premap": "6531d5817221b24bcda0cd585abd9bfb221b56d0a78581eb965386a5c226da68",
+   "stack": "b26a024b1f06cb88252a2ce35e1d0830fd55c1a912c246639be24cd3cec3e1fb",
+   "technologies": "6c924dc8dfb88d90958625d98aabacc0567eab3fc481c262207c92fd956c06e6"
+  },
+  "gaps": {
+   "modules": {
+    "command_origin_missing": 1,
+    "compose_not_read": 1,
+    "model_failed": 2,
+    "model_partial": 12,
+    "ownership_ambiguous": 1,
+    "source_failed": 1
+   },
+   "premap": {
+    "command_origin_missing": 1,
+    "compose_not_read": 1,
+    "model_failed": 2,
+    "model_partial": 12,
+    "no_analyzer": 4,
+    "source_failed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 197.037,
+    "state": "failed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 7.026,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.252,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 14.852,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 7.501,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.266,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 139.465,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.26,
+    "state": "not_needed"
+   },
+   "npm@yarn": {
+    "seconds": 26.434,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.092,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 107.124,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/wallabag/wallabag",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 501.3,
+   "snapshot": 7.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "github-com-wallabag-wallabag-doc",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "doc/go.mod",
+   "provenance": "build",
+   "root": "doc",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "github.com/wallabag/wallabag/doc",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 41,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 11,
+   "frameworks": [
+    "materialize-css",
+    "stimulus",
+    "symfony"
+   ],
+   "has_tool_start": false,
+   "id": "wallabag",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 136,
+   "surfaces": [],
+   "unit": "wallabag",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 41,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "composer"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "materialize-css",
+    "stimulus",
+    "symfony"
+   ],
+   "has_tool_start": false,
+   "id": "wallabag-wallabag",
+   "kind": "composer-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "composer.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 136,
+   "surfaces": [],
+   "unit": "wallabag/wallabag",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "github-com-wallabag-wallabag-doc",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "wallabag",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "doctrinephp",
+      "name": "doctrine/orm"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "jms-serializer",
+      "name": "jms/serializer"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "jms-serializer",
+      "name": "jms/serializer-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpstan",
+      "name": "phpstan/phpstan"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpunit",
+      "name": "phpunit/phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "rabbitmq",
+      "name": "php-amqplib/php-amqplib"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "rabbitmq",
+      "name": "php-amqplib/rabbitmq-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "redis",
+      "name": "predis/predis"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "sentry",
+      "name": "sentry/sentry-symfony"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "symfony",
+      "name": "symfony/framework-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "twigphp",
+      "name": "symfony/twig-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "twigphp",
+      "name": "twig/twig"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "babdev/pagerfanta-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "craue/config-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "dama/doctrine-test-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "defuse/php-encryption"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/collections"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/common"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/data-fixtures"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/dbal"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/doctrine-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/doctrine-fixtures-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/doctrine-migrations-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/event-manager"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/migrations"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/persistence"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "egulias/email-validator"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "enshrined/svg-sanitize"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ergebnis/composer-normalize"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofphp/php-cs-fixer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/jsrouting-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/oauth-server-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/rest-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/user-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsoftwig/twigcs"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "gregwar/captcha-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/psr7"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "html2text/html2text"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "j0k3r/graby"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "j0k3r/graby-site-config"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "j0k3r/php-readability"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "javibravo/simpleue"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laminas/laminas-code"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "lcobucci/jwt"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/html-to-markdown"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "m6web/redis-mock"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mgargano/simplehtmldom"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mnapoli/piwik-twig-extension"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "monolog/monolog"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nelmio/api-doc-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nelmio/cors-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ocramius/proxy-manager"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pagerfanta/core"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pagerfanta/doctrine-orm-adapter"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pagerfanta/twig"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "php-http/mock-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/extension-installer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/phpstan-doctrine"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/phpstan-phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/phpstan-symfony"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pragmarx/recovery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/http-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/http-factory"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/http-message"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/log"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "rector/rector"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-backup-code"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-email"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-google-authenticator"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-trusted-device"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scssphp/scssphp"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "sensio/framework-extra-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "shipmonk/composer-dependency-analyser"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "spiriitlabs/form-filter-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "stof/doctrine-extensions-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/asset"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/browser-kit"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/config"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/console"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/css-selector"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/debug-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/dependency-injection"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/deprecation-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/doctrine-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/dom-crawler"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/dotenv"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/error-handler"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/event-dispatcher"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/event-dispatcher-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/expression-language"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/filesystem"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/finder"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/form"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/google-mailer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-client-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-foundation"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-kernel"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/intl"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/mailer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/maker-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/mime"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/monolog-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/options-resolver"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/phpunit-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/process"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/proxy-manager-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/routing"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/runtime"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/security-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/security-core"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/security-http"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/templating"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/translation-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/validator"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/var-dumper"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/web-profiler-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/web-server-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/webpack-encore-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "tecnickcom/tcpdf"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "twig/extra-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "twig/string-extra"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "wallabag/phpepub"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "wallabag/rulerz"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "wallabag/rulerz-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "willdurand/hateoas"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "willdurand/hateoas-bundle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "ramsey/composer-install"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "shivammathur/setup-php"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "rabbitmq",
+      "name": "rabbitmq"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dependabot/fetch-metadata"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "matijs/no-fixups-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "shogo82148/actions-upload-release-asset"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tj-actions/changed-files"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialize-css",
+      "name": "@materializecss/materialize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "stimulus",
+      "name": "@hotwired/stimulus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/atkinson-hyperlegible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/eb-garamond"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/lato"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/montserrat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/opendyslexic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/oswald"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/roboto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@symfony/stimulus-bridge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "annotator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hammerjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "icomoon-free-npm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jr-qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "material-design-icons-iconfont"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mathjax"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mousetrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "waypoints"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack-encore",
+      "name": "@symfony/webpack-encore"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@codecov/webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "core-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-airbnb-base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "file-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mini-css-extract-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "regenerator-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-embedded"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "terser-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "url-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-notifier"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "doctrinephp": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "golang": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 6
+     },
+     "jms-serializer": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "materialize-css": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "php": {
+      "extension/declared": 61,
+      "file/declared": 1,
+      "package/declared": 8
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "phpstan": {
+      "package/declared": 1
+     },
+     "phpunit": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 3
+     },
+     "redis": {
+      "package/declared": 3
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "stimulus": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "symfony": {
+      "package/declared": 1
+     },
+     "twigphp": {
+      "package/declared": 2
+     },
+     "webpack": {
+      "package/declared": 1
+     },
+     "webpack-encore": {
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wallabag-wallabag",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "doctrinephp",
+      "name": "doctrine/orm"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "jms-serializer",
+      "name": "jms/serializer"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "jms-serializer",
+      "name": "jms/serializer-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpstan",
+      "name": "phpstan/phpstan"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpunit",
+      "name": "phpunit/phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "rabbitmq",
+      "name": "php-amqplib/php-amqplib"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "rabbitmq",
+      "name": "php-amqplib/rabbitmq-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "redis",
+      "name": "predis/predis"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "sentry",
+      "name": "sentry/sentry-symfony"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "symfony",
+      "name": "symfony/framework-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "twigphp",
+      "name": "symfony/twig-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "twigphp",
+      "name": "twig/twig"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "babdev/pagerfanta-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "craue/config-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "dama/doctrine-test-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "defuse/php-encryption"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/collections"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/common"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/data-fixtures"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/dbal"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/doctrine-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/doctrine-fixtures-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/doctrine-migrations-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/event-manager"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/migrations"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "doctrine/persistence"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "egulias/email-validator"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "enshrined/svg-sanitize"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ergebnis/composer-normalize"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofphp/php-cs-fixer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/jsrouting-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/oauth-server-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/rest-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsofsymfony/user-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "friendsoftwig/twigcs"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "gregwar/captcha-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/psr7"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "html2text/html2text"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "j0k3r/graby"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "j0k3r/graby-site-config"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "j0k3r/php-readability"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "javibravo/simpleue"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laminas/laminas-code"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "lcobucci/jwt"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/html-to-markdown"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "m6web/redis-mock"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mgargano/simplehtmldom"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mnapoli/piwik-twig-extension"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "monolog/monolog"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nelmio/api-doc-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nelmio/cors-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ocramius/proxy-manager"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pagerfanta/core"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pagerfanta/doctrine-orm-adapter"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pagerfanta/twig"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "php-http/mock-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/extension-installer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/phpstan-doctrine"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/phpstan-phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpstan/phpstan-symfony"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pragmarx/recovery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/http-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/http-factory"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/http-message"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "psr/log"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "rector/rector"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-backup-code"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-email"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-google-authenticator"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scheb/2fa-trusted-device"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "scssphp/scssphp"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "sensio/framework-extra-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "shipmonk/composer-dependency-analyser"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "spiriitlabs/form-filter-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "stof/doctrine-extensions-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/asset"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/browser-kit"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/config"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/console"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/css-selector"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/debug-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/dependency-injection"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/deprecation-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/doctrine-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/dom-crawler"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/dotenv"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/error-handler"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/event-dispatcher"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/event-dispatcher-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/expression-language"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/filesystem"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/finder"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/form"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/google-mailer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-client-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-foundation"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/http-kernel"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/intl"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/mailer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/maker-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/mime"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/monolog-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/options-resolver"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/phpunit-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/process"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/proxy-manager-bridge"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/routing"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/runtime"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/security-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/security-core"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/security-http"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/templating"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/translation-contracts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/validator"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/var-dumper"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/web-profiler-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/web-server-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "symfony/webpack-encore-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "tecnickcom/tcpdf"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "twig/extra-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "twig/string-extra"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "wallabag/phpepub"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "wallabag/rulerz"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "wallabag/rulerz-bundle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "willdurand/hateoas"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "willdurand/hateoas-bundle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "ramsey/composer-install"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "shivammathur/setup-php"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "rabbitmq",
+      "name": "rabbitmq"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dependabot/fetch-metadata"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "matijs/no-fixups-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "shogo82148/actions-upload-release-asset"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tj-actions/changed-files"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialize-css",
+      "name": "@materializecss/materialize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "stimulus",
+      "name": "@hotwired/stimulus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/atkinson-hyperlegible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/eb-garamond"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/lato"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/montserrat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/opendyslexic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/oswald"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/roboto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@symfony/stimulus-bridge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "annotator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hammerjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "icomoon-free-npm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jr-qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "material-design-icons-iconfont"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mathjax"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mousetrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "waypoints"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack-encore",
+      "name": "@symfony/webpack-encore"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@codecov/webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "core-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-airbnb-base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "file-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mini-css-extract-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "regenerator-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-embedded"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "terser-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "url-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-notifier"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "doctrinephp": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "golang": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 6
+     },
+     "jms-serializer": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "materialize-css": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "php": {
+      "extension/declared": 61,
+      "file/declared": 1,
+      "package/declared": 8
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "phpstan": {
+      "package/declared": 1
+     },
+     "phpunit": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 3
+     },
+     "redis": {
+      "package/declared": 3
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "stimulus": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "symfony": {
+      "package/declared": 1
+     },
+     "twigphp": {
+      "package/declared": 2
+     },
+     "webpack": {
+      "package/declared": 1
+     },
+     "webpack-encore": {
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 42,
+   "omission": 6,
+   "scope": 0
+  },
+  "technologies": [
+   "babel",
+   "bash",
+   "codecov",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "doctrinephp",
+   "eslint",
+   "github.actions",
+   "golang",
+   "javascript",
+   "jms-serializer",
+   "make",
+   "materialize-css",
+   "nodejs",
+   "nvm",
+   "php",
+   "phpcomposer",
+   "phpstan",
+   "phpunit",
+   "postcss",
+   "rabbitmq",
+   "redis",
+   "scss",
+   "sentry",
+   "stimulus",
+   "stylelint",
+   "symfony",
+   "twigphp",
+   "webpack",
+   "webpack-encore",
+   "yarn"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

@@ -29,13 +29,21 @@ Step 4, from the root of the copy, once per folder; folders with `overlays` in t
 kustomize build <folder>
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+`kustomize build` writes its result at the end and has no option that reports progress. Its page lists no options: this
+comes from the
+[source of `5.8.3`](https://raw.githubusercontent.com/kubernetes-sigs/kustomize/kustomize/v5.8.3/kustomize/commands/build/build.go).
+
 ## Code
 
 - [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): `KUSTOMIZE`, `KUSTOMIZE_NAMES`,
   `_kustomize_commands`, `MAX_KUSTOMIZE`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["profiles"]`.
-- [`daodan/formats/data/file-formats.json`](../../../daodan/formats/data/file-formats.json): `Kustomization`
-  among the `manifests`.
+- `PROJECT_FILES` of [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): step 1 collects
+  `Kustomization`, a name without extension.
 - [`daodan/core/profile_flows.py`](../../../daodan/core/profile_flows.py),
   [`daodan/core/app_view.py`](../../../daodan/core/app_view.py): step 8.
 

@@ -1,0 +1,128 @@
+{
+ "commit": "f8d59480c652c6ced3de7de5a54f43769c6feb1a",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "python",
+   "signal": false,
+   "technologies": [
+    "cplusplus",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "google-re2"
+  },
+  {
+   "described": false,
+   "libraries": 28,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "bazel",
+    "cmake",
+    "cplusplus",
+    "github.actions",
+    "github.pages",
+    "javascript",
+    "litjs",
+    "make",
+    "nodejs",
+    "python",
+    "rollup",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "re2"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "re2": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:bazel-contrib/setup-bazel",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "litjs",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "re2": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:bazel-contrib/setup-bazel",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "litjs",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bazel",
+  "cmake",
+  "cplusplus",
+  "github.actions",
+  "github.pages",
+  "javascript",
+  "litjs",
+  "make",
+  "nodejs",
+  "python",
+  "rollup",
+  "typescript"
+ ]
+}

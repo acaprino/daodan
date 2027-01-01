@@ -69,6 +69,15 @@ zig build <step>             # execution, offline
   - Step 7: the kernel's kill count of the container rises during the step, and the gap is `memory_limit_reached`,
     with the limit and the remedy (give the project's containers more memory, or free some).
 
+## Progress
+
+[`undocumented`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`ZIG_PROGRESS`](https://andrewkelley.me/post/zig-new-cli-progress-bar-explained.html) (Zig 0.13) sends the steps of
+`zig build` with their total. The published specification describes messages with names of 40 bytes. The
+[release notes of Zig 0.16.0](https://ziglang.org/download/0.16.0/release-notes.html), which Daodan runs, raise them to
+120, and the specification was not updated. Neither says which message counts the steps: that is in the source.
+
 ## Code
 
 - [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_zig`): the static reader of `build.zig.zon`.

@@ -16,12 +16,16 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import preparation
 from daodan.core.premap import node_workspaces, npm_lock, npm_start
 from daodan.core.premap.origins import EVERY, origin, registries, stated
+from daodan.formats import register
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
 CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v4",
               "npm-package-origins-v2")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
+# The sources are the files a package's entries name (`_usable_entry`).
+PROJECT_FILES = {"npm": COMMAND_MANIFESTS, "pnpm": "pnpm-workspace.yaml", "javascript": register.sources("javascript"),
+                 "typescript": register.sources("typescript")}
 MODEL_FACETS = ("units", "workspace")
 QUERY = ["npm", "query", ":root, .workspace"]
 # The packages a `file:` dependency links to a folder of the project: outside any workspace npm lists them

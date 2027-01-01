@@ -1,0 +1,631 @@
+{
+ "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "pdfsam-basic/src/msi/CA/AddLine/AddLine",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "AddLine@pdfsam-basic/src/msi/CA/AddLine/AddLine"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "pdfsam-basic/src/msi/CA/AddLine",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "AddLine@pdfsam-basic/src/msi/CA/AddLine"
+  },
+  {
+   "described": true,
+   "libraries": 21,
+   "root": "pdfsam-tools/pdfsam-alternate-mix",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-alternate-mix"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-backpages",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-backpages"
+  },
+  {
+   "described": true,
+   "libraries": 26,
+   "root": "pdfsam-basic",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "java",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-basic"
+  },
+  {
+   "described": true,
+   "libraries": 15,
+   "root": "pdfsam-core",
+   "signal": false,
+   "technologies": [
+    "java",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-core"
+  },
+  {
+   "described": true,
+   "libraries": 13,
+   "root": "pdfsam-docs",
+   "signal": false,
+   "technologies": [
+    "css",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-docs"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-extract",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-extract"
+  },
+  {
+   "described": true,
+   "libraries": 15,
+   "root": "pdfsam-fonts",
+   "signal": false,
+   "technologies": [
+    "java",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-fonts"
+  },
+  {
+   "described": true,
+   "libraries": 29,
+   "root": "pdfsam-gui",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-gui"
+  },
+  {
+   "described": true,
+   "libraries": 18,
+   "root": "pdfsam-i18n",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-i18n"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-merge",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-merge"
+  },
+  {
+   "described": true,
+   "libraries": 20,
+   "root": "pdfsam-model",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-model"
+  },
+  {
+   "described": true,
+   "libraries": 55,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "archunit",
+    "dependabot",
+    "github.actions",
+    "junit-jupiter",
+    "maven",
+    "mockito",
+    "sonatype"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-parent"
+  },
+  {
+   "described": true,
+   "libraries": 15,
+   "root": "pdfsam-persistence",
+   "signal": false,
+   "technologies": [
+    "jackson",
+    "java",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-persistence"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-rotate",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-rotate"
+  },
+  {
+   "described": true,
+   "libraries": 27,
+   "root": "pdfsam-service",
+   "signal": false,
+   "technologies": [
+    "jackson",
+    "java",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-service"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-simple-split",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-simple-split"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-split-by-bookmarks",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-split-by-bookmarks"
+  },
+  {
+   "described": true,
+   "libraries": 23,
+   "root": "pdfsam-tools/pdfsam-split-by-size",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-split-by-size"
+  },
+  {
+   "described": true,
+   "libraries": 17,
+   "root": "pdfsam-test",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "junit-jupiter",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-test"
+  },
+  {
+   "described": true,
+   "libraries": 14,
+   "root": "pdfsam-themes",
+   "signal": false,
+   "technologies": [
+    "css",
+    "java",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-themes"
+  },
+  {
+   "described": true,
+   "libraries": 25,
+   "root": "pdfsam-ui-components",
+   "signal": false,
+   "technologies": [
+    "java",
+    "javafx",
+    "maven"
+   ],
+   "tool": "maven",
+   "unit": "pdfsam-ui-components"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "pdfsam-alternate-mix": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-backpages": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-extract": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-gui": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-i18n": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-merge": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-model": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-parent": [
+    [
+     "archunit",
+     "scope"
+    ],
+    [
+     "github-actions:MinoruSekine/setup-scoop",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:java-jdk",
+     "omission"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "sonatype",
+     "scope"
+    ]
+   ],
+   "pdfsam-persistence": [
+    [
+     "jackson",
+     "scope"
+    ]
+   ],
+   "pdfsam-rotate": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-service": [
+    [
+     "jackson",
+     "scope"
+    ]
+   ],
+   "pdfsam-simple-split": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-split-by-bookmarks": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-split-by-size": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-test": [
+    [
+     "javafx",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ]
+   ],
+   "pdfsam-ui-components": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "pdfsam-alternate-mix": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-backpages": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-extract": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-gui": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-i18n": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-merge": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-model": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-parent": [
+    [
+     "archunit",
+     "scope"
+    ],
+    [
+     "github-actions:MinoruSekine/setup-scoop",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:java-jdk",
+     "omission"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "sonatype",
+     "scope"
+    ]
+   ],
+   "pdfsam-persistence": [
+    [
+     "jackson",
+     "scope"
+    ]
+   ],
+   "pdfsam-rotate": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-service": [
+    [
+     "jackson",
+     "scope"
+    ]
+   ],
+   "pdfsam-simple-split": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-split-by-bookmarks": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-split-by-size": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ],
+   "pdfsam-test": [
+    [
+     "javafx",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ]
+   ],
+   "pdfsam-ui-components": [
+    [
+     "javafx",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  "pdfsam-gui": [
+   "desktop"
+  ],
+  "pdfsam-i18n": [
+   "desktop"
+  ],
+  "pdfsam-model": [
+   "desktop"
+  ],
+  "pdfsam-test": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-alternate-mix": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-backpages": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-extract": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-merge": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-rotate": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-simple-split": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-split-by-bookmarks": [
+   "desktop"
+  ],
+  "pdfsam-tools/pdfsam-split-by-size": [
+   "desktop"
+  ],
+  "pdfsam-ui-components": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "archunit",
+  "bash",
+  "csharp",
+  "css",
+  "dependabot",
+  "dotnet",
+  "github.actions",
+  "jackson",
+  "java",
+  "javafx",
+  "junit-jupiter",
+  "maven",
+  "mockito",
+  "msbuild",
+  "nuget",
+  "sonatype"
+ ]
+}

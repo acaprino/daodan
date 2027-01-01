@@ -1,5 +1,10 @@
 # Reading a synthetic canvas through Mukade
 
+**Historical experiments.** Revision `c3f116eca` preserves the retired Modal launchers for the canvas,
+ConvertX and the three-project comparison. The drivers and recorded results remain here.
+New [real proofs](../../docs/development.md#real-proofs) run on GitHub Actions on request.
+The [three-project driver](generalize.py) still requires its original VM environment and awaits conversion.
+
 The [source reuse comparison](upstream-reuse.md) tests the original FlowState identity
 module in Kiri and an MIT extraction in this benchmark. It covers Unicode labels, noisy
 crops, exact-match precedence and replay. All 212 original checks, five new regressions
@@ -54,14 +59,13 @@ Can the selected model read a random six-digit code that appears only in a Playw
 
 ## Component
 
-[The fixture](canvas.cjs) uses the Playwright installation in [Daodan's test image](../../tests/modal_pytest.py)
-and the existing [control reader](../../daodan/core/dynamic/explore.cjs). [The reader](ui_vision.py) uses the MCP
-Python SDK, [Daodan's endpoint configuration](../../tests/llm_gateway.py), its CLI runner and the Mukade build
-pinned in [the live test image](../../tests/modal_live_llm.py). Vision is enabled only for this probe.
+[The fixture](canvas.cjs) uses Playwright and the existing [control reader](../../daodan/core/dynamic/explore.cjs).
+[The reader](ui_vision.py) uses the MCP Python SDK, [Daodan's endpoint configuration](../../tests/llm_gateway.py)
+and the Mukade CLI. Vision is enabled only for this probe.
 
 ## Method
 
-1. A Modal worker without model credentials starts offline Chromium and draws a fresh code from 100000 to 999999
+1. A worker without model credentials starts offline Chromium and draws a fresh code from 100000 to 999999
    on an otherwise empty 540 × 160 canvas. It checks that the code is absent from the DOM and accessibility tree
    and that the explorer finds no controls. Playwright captures only the canvas.
 2. The evaluator keeps the expected value. A separate worker receives the PNG and profile name. The private
@@ -70,42 +74,14 @@ pinned in [the live test image](../../tests/modal_live_llm.py). Vision is enable
 3. Mukade asks `janura-fast` with a 120-second deadline, one tool round and a 128 KiB image budget.
    The evaluator compares the reply and prints only profile, status, PNG size and elapsed seconds per attempt.
 
-Run manually from the repository root with Modal credentials and the `daodan-llm` secret containing
-`JANURA_LLM_API_KEY`. The client needs the Modal Python package. On a proxy network install
-`modal[api-proxy-support]` and keep the proxy environment.
-
-```sh
-DAODAN_LIVE_LLM=1 modal run benchmarks/ui-vision/modal_vision.py
-```
-
-With explicit permission for a paid attempt, append `--allow-openrouter`. This requires `OPENROUTER_API_KEY`
-in the same Modal secret. A provider failure, timeout, missed call, unreadable, truncated or incorrect answer
-permits one separate attempt on the same synthetic frame with `openrouter-sonnet`. Missing credentials, an
-invalid capture or an MCP tool failure stop the test. The product never switches profiles.
-
-The run starts from a cloud session or the owner's computer, never from GitHub Actions, and only when the owner asks.
 Run and result notices contain no screenshot, code or provider text.
 
 ### Local Linux run on explicit request
 
-Only for this synthetic fixture. Use the pinned Mukade binary (`DAODAN_MUKADE`), Node, Playwright Core
-1.64.1 (`DAODAN_PLAYWRIGHT` points to the package directory), its Chromium headless shell and the Python
-dependencies of Daodan. Set `PLAYWRIGHT_BROWSERS_PATH` for a nonstandard browser cache.
-Choose one command. Only Mukade receives the selected key. The browser and MCP tool receive neither key.
-
-For a paid run through `openrouter-sonnet`, supply `OPENROUTER_API_KEY` through the environment.
-This command skips Janura entirely.
-
-```sh
-DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter --control
-```
-
-For `janura-fast` (`janura-chat`), supply `JANURA_LLM_API_KEY` through the environment.
-This command stays on Janura even if the request fails.
-
-```sh
-DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-janura --control
-```
+The paired measurements used the pinned Mukade binary (`DAODAN_MUKADE`), Node, Playwright Core
+1.64.1 (`DAODAN_PLAYWRIGHT` points to the package directory), its Chromium headless shell and Daodan's
+Python dependencies. The reader selected `--local-openrouter` or `--local-janura` separately with
+`DAODAN_LIVE_LLM=1` and `--control`. Only Mukade received the selected key.
 
 With `--control`, Mukade makes two independent asks on one freshly captured frame. Both asks can incur charges.
 They use the same tool, prompt and profile. The first omits `--vision` and its byte budget, so Mukade
@@ -140,12 +116,8 @@ Both local pairs ran on 17 December 2026 with Mukade 0.1.8 on Linux. Each pair r
 | `janura-fast` | Yes | One successful call | HTTP 400 after the tool call | 2.72 |
 
 OpenRouter passed the paired test. Janura completed the control but rejected the Vision request.
-The HTTP status alone cannot identify the cause. The command below reproduces the offline checks only.
-
-```sh
-python -B -m pytest --noconftest -p no:cacheprovider tests/test_ui_vision_benchmark.py \
-  'tests/test_benchmark_modal_drivers_parse.py::test_a_modal_driver_of_the_benchmarks_parses[benchmarks/ui-vision/modal_vision.py]'
-```
+The HTTP status alone cannot identify the cause. The [offline checks](../../tests/test_ui_vision_benchmark.py)
+remain independent of the retired launcher.
 
 ## Limits
 

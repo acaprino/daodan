@@ -20,10 +20,9 @@ Decisions: [Collect dependencies during module discovery and indexing](../../doc
 ## Method
 
 Tests of [`tests/test_real_jvm_build_tools.py`](../../tests/test_real_jvm_build_tools.py) and
-[`tests/test_clojure_aliases.py`](../../tests/test_clojure_aliases.py), on Modal with Daodan's engine, on public
-repositories at pinned commits. A host outside the default policy is approved once, for that checkout only
-(`dl.google.com` for Gradle, `scala.jfrog.io` for sbt). [replay-and-scope.md](replay-and-scope.md) has the commands
-that replay the folder.
+[`tests/test_clojure_aliases.py`](../../tests/test_clojure_aliases.py) used Daodan's engine on public
+repositories at pinned commits. A host outside the default policy was approved once, for that checkout only
+(`dl.google.com` for Gradle, `scala.jfrog.io` for sbt). See [the historical test groups](replay-and-scope.md).
 
 ## Decision rule
 

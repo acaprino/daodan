@@ -51,6 +51,13 @@ clojure -Srepro -P <alias options>
 The specialist's environment (`ENV`) sets `JAVA_HOME` to the image's JDK, `CLJ_CACHE="$HOME/.cache/clojure"` and
 `-Duser.home=$HOME` in `JAVA_TOOL_OPTIONS`.
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`clojure`](https://clojure.org/reference/clojure_cli) has no option that says how far a download is, and prints one line
+for people as each one starts. An alias runs the project's own program, and only that program knows how much is left.
+
 ## Code
 
 - `daodan/core/premap/clojure.py`

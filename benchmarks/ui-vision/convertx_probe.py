@@ -415,7 +415,7 @@ def _usage(replies: list[dict]) -> dict[str, int]:
 def run(archive: Path, mode: str, engine: str = "--configured", server: bool = False, relay: bool = False) -> dict:
     """One arm. With `relay` the session runs on another host (`brain`): this one carries the driver's
     lines on its own stdin and stdout and prints the app's own evidence, so a model's key never enters
-    the machine that runs the project (`modal_kiri.py`)."""
+    the machine that runs the project."""
     profile, binary = agent_probe.settings(engine) if mode in MODEL_MODES and not relay else (None, None)
     outcome = None
     started = monotonic()

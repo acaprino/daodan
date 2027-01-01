@@ -52,9 +52,11 @@ def entries(run_dir) -> dict:
     """The rows of the step that finds the entry points, as soon as it has written them: what starts each, where, and the
     function that answers."""
     from daodan.core.entry_points import flow_entries
+    from daodan.core.link_types import ANY_METHOD
     rows, _gaps = flow_entries.evidence(_manifest(run_dir))
     return {"entries": [{"kind": row.get("kind") or "", "name": row.get("label") or row.get("path") or row["shape"],
-                         "method": row.get("method") or "", "site": row["site"], "handler": row.get("handler") or ""}
+                         "method": "" if row.get("method") == ANY_METHOD else row.get("method") or "", "site": row["site"],
+                         "handler": row.get("handler") or ""}
                         for row in rows]}
 
 
@@ -224,8 +226,6 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
         for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
             if lib.get("id") and row.get("installed_version"):
                 installed_versions[lib["id"]].add(row["installed_version"])
-        scopes = module.get("technology_scopes") or {}
-        challenged = {item["id"]: item for item in module.get("challenged_technologies") or () if isinstance(item, dict) and item.get("id")}
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -234,29 +234,11 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             if sign is None:  # older records did not retain the module's declaring site
                 signs = (s for s in found.get("signs", []) if module_declaration(s))
                 sign = library_sources.get(ident) or next((s for s in signs if any(inside(s["path"], path) for path in paths)), {})
-            review_meta = {}
-            if ident in scopes:
-                review_meta = {"scope": scopes[ident], "review": "supported", "review_provenance": "model"}
-            elif ident in challenged:
-                review_meta = {"scope": challenged[ident].get("scope") or "unknown", "review": "challenged", "review_provenance": "model"}
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
                                  **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
-                                 "unit": root, "state": "recognized", **review_meta,
+                                 "unit": root, "state": "recognized",
                                  **({"mark": ident} if ident in logos else {})})
-        for sug in module.get("suggested_technologies") or ():
-            cited = (sug.get("cited") or [{}])[0]
-            cite_src = (cited.get("path") or "") + (f":{cited['line']}" if cited.get("line") else "")
-            technologies.append({
-                "name": sug["name"],
-                "category": sug.get("category") or "tecnologia",
-                "source": cite_src,
-                "unit": root,
-                "state": "inferred",
-                "provenance": "model",
-                "scope": sug.get("scope") or "unknown",
-                **({"mark": sug["id"]} if sug.get("id") in logos else {}),
-            })
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}
                             for tool in module.get("toolchains", []))
@@ -890,7 +872,24 @@ def flow(
         }
         for div in (found.get("divergences") or ())
     ]
+    # A selected profile can exclude a whole branch, including its static address evidence.
+    addresses = []
+    calls = None
+    for row in found.get("addresses", ()):
+        holder = "symbol:" + row["function"]
+        if holder != found["entry"] and holder not in reached:
+            continue
+        if profile is not None and row.get("source", {}).get("profile") not in (None, profile):
+            continue
+        if caller := row.get("caller"):
+            if calls is None:
+                calls = {(s["source"], s["target"], s["site"]) for s in raw_steps if s["type"] == "chiama"
+                         and not edge_view.uncertainty(s)}
+            if ("symbol:" + caller["function"], holder, f"{caller['file']}:{caller['line']}") not in calls:
+                continue
+        addresses.append(row)
     return {"flow": ref, "entry": seen(found["entry"]), "complete": complete, "steps": steps,
+            **({"addresses": addresses} if addresses else {}),
             "evidence_summary": flow_evidence.summary(raw_steps, flow_gaps),
             **({"profile": profile} if profile is not None else {}),
             **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}

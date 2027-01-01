@@ -1,0 +1,508 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "vaadin-crm",
+  "commit": "801f66514e12a946219b0b9de158166a0f74b307",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "ea84a0584f3b6f5562830b9e0af3dc632b1e0dd77bc39aa757ec16f2f7c52b1a",
+   "premap": "94d6b7dbc4b8f7a609d7993f790fcd9fd3afe5b2068b3f1c503e5ab98ec5b553",
+   "stack": "98495cee28912392ccf8c927c270c472813716854aa80e642adc16971801c30c",
+   "technologies": "892231b0b30a07d9f350fd01c743b4c924b5bab7c621698f391b4efaf04fbebf"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 3
+   },
+   "premap": {
+    "image_build_unstated": 1,
+    "model_partial": 3,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "maven.vaadin.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 174.186,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 37.834,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 81.842,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/vaadin/flow-crm-tutorial",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 294.1,
+   "snapshot": 3.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "flowcrmtutorial",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "sql"
+   ],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 26,
+   "surfaces": [],
+   "unit": "flowcrmtutorial",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "flowcrmtutorial",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "EnricoMi/publish-unit-test-result-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "maven"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "stCarolas/setup-maven"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "h2",
+      "name": "com.h2database:h2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-devtools"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-validation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:browserless-test-junit6"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:browserless-test-spring"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:vaadin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:vaadin-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:vaadin-dev"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:vaadin-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:vaadin-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.vaadin:vaadin-testbench-junit6"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.parttio:line-awesome"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.security:spring-security-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "h2": {
+      "package/declared": 1
+     },
+     "hibernate": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 10
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-security": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 8
+  },
+  "technologies": [
+   "css",
+   "docker",
+   "github.actions",
+   "h2",
+   "hibernate",
+   "java",
+   "junit-jupiter",
+   "maven",
+   "maven-central",
+   "mockito",
+   "nodejs",
+   "spring-boot",
+   "spring-data-jpa",
+   "spring-security"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "c8fff9578f5c1893aceb53c88a566e3e97dda13b7af2bb1f9d72a5206519c868",
+    "declared_in": "pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

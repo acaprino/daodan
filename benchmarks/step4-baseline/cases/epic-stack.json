@@ -1,0 +1,1250 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 116,
+    "path": "app/utils/providers/github.server.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 158,
+    "path": "tests/mocks/github.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 165,
+    "path": "app/routes/_auth/auth.$provider/callback.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 166,
+    "path": "tests/mocks/github.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 176,
+    "path": "tests/mocks/github.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 20,
+    "path": "remix.init/index.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 64,
+    "path": "app/utils/providers/github.server.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 75,
+    "path": "app/utils/providers/github.server.ts",
+    "tech": "github"
+   },
+   {
+    "host": "fly.storage.tigris.dev",
+    "line": 33,
+    "path": ".env.example",
+    "tech": "tigris"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "epic-stack",
+  "commit": "893610db76127fb5a5f1ffa786bee6b050637429",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "abccb3ee24cddc3c82c4c026d3b487cc619cfd7dbdc7fcc06087e33cd0367cbd",
+   "premap": "355817e5d63138a577b39c98ce5afbce53a44c658930fbd776655a4f49187078",
+   "stack": "d51c41ad202ff146ea88b293080a760935edfd85a4a2c5099d83a1b6d9096478",
+   "technologies": "3c378b54ea74686650e65c344aac31fa29dfa95154da1cf31d5aee30c473fa40"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 4,
+    "model_partial": 5
+   },
+   "premap": {
+    "dependency_check_unavailable": 4,
+    "image_build_unstated": 1,
+    "model_partial": 5,
+    "no_analyzer": 1,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "binaries.prisma.sh",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "checkpoint.prisma.io",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 202.881,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.081,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 39.998,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 27.988,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 85.652,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 116.552,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/epicweb-dev/epic-stack",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 473.7,
+   "snapshot": 4.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "express",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "epic-stack-template",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "sql",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 163,
+   "surfaces": [],
+   "unit": "epic-stack-template",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "remix-init",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "remix.init/package.json",
+   "provenance": "build",
+   "root": "remix.init",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "remix.init",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github",
+   "resend",
+   "tigris"
+  ],
+  "modules": [
+   {
+    "id": "epic-stack-template",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "flyio",
+      "name": "superfly/flyctl-actions/setup-flyctl"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "SebRollen/toml-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bahmutov/npm-install"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "superfly/flyctl-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "github.oauth",
+      "name": "remix-auth-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "litefs",
+      "name": "litefs-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prisma",
+      "name": "prisma"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-checkbox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dropdown-menu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-label"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-toast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactemail",
+      "name": "@react-email/components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/profiling-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@conform-to/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@conform-to/zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@epic-web/cachified"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@epic-web/client-hints"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@epic-web/invariant"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@epic-web/remember"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@epic-web/totp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mjackson/form-data-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mjackson/headers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nasa-gcn/remix-seo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nichtsam/helmet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oslojs/crypto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oslojs/encoding"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@paralleldrive/cuid2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@prisma/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@prisma/instrumentation"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-router/express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-router/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@remix-run/server-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tusbar/cache-control"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "address"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bcryptjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "close-with-grace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "compression"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "execa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "express-rate-limit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "get-port"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "input-otp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "intl-parse-accept-language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "isbot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lru-cache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mime-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "morgan"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "openimg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remix-auth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remix-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "set-cookie-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sonner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "source-map-support"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "spin-delay"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vite-env-only"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@epic-web/config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@faker-js/faker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-router/dev"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@sly-cli/sly"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@total-typescript/ts-reset"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/compression"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/fs-extra"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mime-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/morgan"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/set-cookie-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/source-map-support"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "enforce-unique"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fs-extra"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-sql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-router-auto-routes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-router-devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tw-animate-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-icons-spritesheet"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "resend",
+     "tigris"
+    ],
+    "resolved_libraries": 115,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "flyio": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "github.oauth": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 16
+     },
+     "litefs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "prisma": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "radixui": {
+      "package/declared": 6
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactemail": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "env/mentioned": 1,
+      "package/declared": 2
+     },
+     "shadcn": {
+      "file/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 30,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "remix-init",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iarna/toml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "execa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "inquirer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "open"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "parse-github-url"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 5,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 25
+  },
+  "technologies": [
+   "css",
+   "docker",
+   "dotenv",
+   "esbuild",
+   "eslint",
+   "express",
+   "flyio",
+   "github.actions",
+   "github.oauth",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "litefs",
+   "nodejs",
+   "npm",
+   "npm-run-all",
+   "playwright",
+   "prettier",
+   "prisma",
+   "radixui",
+   "react",
+   "react-dom",
+   "reactemail",
+   "reactrouterdom",
+   "sentry",
+   "shadcn",
+   "tailwind",
+   "testinglibrary",
+   "typescript",
+   "vite",
+   "vitest",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 19,
+    "mode": "start",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

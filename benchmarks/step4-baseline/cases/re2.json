@@ -1,0 +1,4294 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "re2",
+  "commit": "f8d59480c652c6ced3de7de5a54f43769c6feb1a",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "a483509a081434f25aac14832ea512de6d9067ecab8786806f3e169ae4f2e823",
+   "premap": "ee9c6758712287a75d6fc214594397b78db47d97f10ecddfc2af851fac1a024a",
+   "stack": "73df812bfb49a7c5475bef619b9a23a03fad94990ffc98a8de54d8a86d285756",
+   "technologies": "da825a66c2719662410e6634f2021d4887c5c7fe0ea41aba52f4fc485954f41e"
+  },
+  "gaps": {
+   "modules": {
+    "compose_not_read": 4,
+    "manifest_unreadable": 1,
+    "model_failed": 1,
+    "model_partial": 6,
+    "not_executed": 1,
+    "ownership_ambiguous": 2
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "compose_not_read": 4,
+    "manifest_unreadable": 1,
+    "model_failed": 1,
+    "model_partial": 6,
+    "no_analyzer": 5,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 28.378,
+    "state": "ran"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 74.248,
+    "state": "ran"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 6.113,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.011,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 19.666,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@12.2.3": {
+    "seconds": 17.773,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 55.541,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 43.954,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/google/re2",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 246.0,
+   "snapshot": 6.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 13,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "charclass-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-charclass_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "compile-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-compile_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "dfa-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-dfa_test",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "exhaustive1-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-exhaustive1_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "exhaustive2-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-exhaustive2_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "exhaustive3-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-exhaustive3_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "exhaustive-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-exhaustive_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "filtered-re2-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-filtered_re2_test",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mimics-pcre-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-mimics_pcre_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-parse_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "possible-match-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-possible_match_test",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "random-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-random_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "re2@.",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-re2",
+   "used_by": [
+    "//-dfa_test",
+    "//-filtered_re2_test",
+    "//-possible_match_test",
+    "//-re2_arg_test",
+    "//-re2_test",
+    "//-regexp_benchmark",
+    "//-set_test",
+    "//-testing",
+    "//python-_re2.so"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "re2-arg-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-re2_arg_test",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "re2-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-re2_test",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "regexp-benchmark",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-regexp_benchmark",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "regexp-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-regexp_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "required-prefix-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-required_prefix_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "search-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-search_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "set-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-set_test",
+   "used_by": [],
+   "uses": [
+    "//-re2",
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "simplify-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-simplify_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "string-generator-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-string_generator_test",
+   "used_by": [],
+   "uses": [
+    "//-testing"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "testing",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "BUILD.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "//-testing",
+   "used_by": [
+    "//-charclass_test",
+    "//-compile_test",
+    "//-dfa_test",
+    "//-exhaustive1_test",
+    "//-exhaustive2_test",
+    "//-exhaustive3_test",
+    "//-exhaustive_test",
+    "//-filtered_re2_test",
+    "//-mimics_pcre_test",
+    "//-parse_test",
+    "//-possible_match_test",
+    "//-random_test",
+    "//-re2_arg_test",
+    "//-re2_test",
+    "//-regexp_benchmark",
+    "//-regexp_test",
+    "//-required_prefix_test",
+    "//-search_test",
+    "//-set_test",
+    "//-simplify_test",
+    "//-string_generator_test"
+   ],
+   "uses": [
+    "//-re2"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "python-re2-so",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "python/BUILD.bazel",
+   "provenance": "build",
+   "root": "python",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "//python-_re2.so",
+   "used_by": [],
+   "uses": [
+    "//-re2"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "python-re2",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "python/BUILD.bazel",
+   "provenance": "build",
+   "root": "python",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "//python-re2",
+   "used_by": [
+    "//python-re2_test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "python-re2-test",
+   "kind": "bazel-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "python/BUILD.bazel",
+   "provenance": "build",
+   "root": "python",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "//python-re2_test",
+   "used_by": [],
+   "uses": [
+    "//python-re2"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "litjs"
+   ],
+   "has_tool_start": false,
+   "id": "app",
+   "kind": "npm-package",
+   "languages": [
+    "cpp",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "app/package.json",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "google-re2",
+   "kind": "python-package",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "python/setup.py",
+   "provenance": "build",
+   "root": "python",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "google-re2",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "obj-dbg-libre2-a",
+   "kind": "make-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "obj/dbg/libre2.a",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "obj-libre2-a",
+   "kind": "make-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "obj/libre2.a",
+   "used_by": [
+    "obj/test/re2_fuzzer",
+    "obj/test/regexp_benchmark"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "obj-so-libre2-so",
+   "kind": "make-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "obj/so/libre2.so",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "obj-test-re2-fuzzer",
+   "kind": "make-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "obj/test/re2_fuzzer",
+   "used_by": [],
+   "uses": [
+    "obj/libre2.a"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "obj-test-regexp-benchmark",
+   "kind": "make-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "obj/test/regexp_benchmark",
+   "used_by": [],
+   "uses": [
+    "obj/libre2.a"
+   ]
+  },
+  {
+   "command_nodes_count": 102,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bazel"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "re2",
+   "kind": "bazel-module",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "MODULE.bazel",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 81,
+   "surfaces": [],
+   "unit": "re2",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "litjs",
+      "name": "lit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-node-resolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-terser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@web/rollup-plugin-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@web/rollup-plugin-import-meta-assets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "litjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "charclass-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "compile-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "dfa-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "exhaustive-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "exhaustive1-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "exhaustive2-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "exhaustive3-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "filtered-re2-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "google-re2",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "mimics-pcre-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "obj-dbg-libre2-a",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "obj-libre2-a",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "obj-so-libre2-so",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "obj-test-re2-fuzzer",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "obj-test-regexp-benchmark",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "parse-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "possible-match-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "python-re2",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "python-re2-so",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "python-re2-test",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "random-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "re2",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 28,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "re2-arg-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "re2-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "re2@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "regexp-benchmark",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "regexp-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "required-prefix-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "search-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "set-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "simplify-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "string-generator-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "testing",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bazel-contrib/setup-bazel"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "emscripten/emsdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/gh-action-sigstore-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 58,
+   "omission": 145,
+   "scope": 3
+  },
+  "technologies": [
+   "bash",
+   "bazel",
+   "cmake",
+   "cplusplus",
+   "github.actions",
+   "github.pages",
+   "javascript",
+   "litjs",
+   "make",
+   "nodejs",
+   "python",
+   "rollup",
+   "typescript"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "3a4304223fb4a492db4419a0b5f2c1cd3cf38151e49628b121d7468ba30a7a51",
+    "declared_in": "BUILD.bazel:426",
+    "image": false,
+    "line": 426,
+    "mode": "run",
+    "program": "bazel",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b35b945e58bf30b7b489720ebd4bffa828030b94d7bcb72e26e5f6991f9a818c",
+    "declared_in": "python/BUILD.bazel:10",
+    "image": false,
+    "line": 10,
+    "mode": "run",
+    "program": "bazel",
+    "root": "python",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

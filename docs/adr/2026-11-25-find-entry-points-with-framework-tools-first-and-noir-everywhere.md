@@ -7,7 +7,7 @@
 
 `find_entry_points` must say where a user or a request enters the code: HTTP routes, server pages and template events,
 each bound to the function that handles it. Two kinds of official tool give routes. A framework's own introspection
-(`next typegen`, `react-router routes`, `nuxt prepare`, `svelte-kit sync`, the Angular and Astro compilers) knows
+(Next.js's own list of pages, `react-router routes`, `nuxt prepare`, `svelte-kit sync`, the Angular and Astro compilers) knows
 pages and template events, but exists only for some frameworks and needs the project loaded. OWASP Noir scans backend
 routes of many frameworks statically, without executing the application, but misses what only the framework knows.
 Both run only in Daodan's container (`EXECUTES = "container"`, [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)), Noir without executing the application. A guessed handler would put a false

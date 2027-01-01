@@ -11,11 +11,11 @@ documentation site or a database does not demonstrate the intended flow.
 Separate application requirements, environment limitations and missing
 evidence in Daodan. Keep a failure at its last measured boundary.
 
-```sh
-python -I -B benchmarks/minimum-product/web_starts.py --catalogue runs/web-pins
-KIRI_CATALOGUE=runs/web-pins KIRI_VERIFY=0 KIRI_EXPLORE=1 KIRI_PLANNER=0 KIRI_AUTO_APPROVE=1 KIRI_CORPUS_LLM=0 KIRI_CORRECT=0 KIRI_SKILLS=off modal run benchmarks/module-runtime/modal_corpus.py --parallel 3 --only astro-paper,convertx,solid-hackernews,spring-petclinic,sveltekit-realworld,streamlit-llm-examples,robot-shop,linkding --out runs/web.json
-python -I -B benchmarks/minimum-product/web_starts.py --report runs/web.json
-```
+The [historical run](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/minimum-product/web-starts.md)
+used three workers with exploration and one-time host approvals enabled. Verification, planning,
+model corrections and startup skills were off. [The case script](web_starts.py) prepares the pins
+with `--catalogue` and reduces a saved run with `--report`. New visits require
+[GitHub Actions with Kiri](../../docs/development.md#real-proofs).
 
 ## First comparison
 

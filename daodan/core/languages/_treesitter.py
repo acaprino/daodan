@@ -70,6 +70,8 @@ _LANG_PACK_ALIASES = {
     "c": "c",
     "cpp": "cpp",
     "swift": "swift",
+    "dart": "dart",
+    "ruby": "ruby",
     "elixir": "elixir",
     "php": "php",
     "vue": "vue",  # the templates of single-file components (`languages/sfc.py`)

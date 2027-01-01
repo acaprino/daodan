@@ -13,7 +13,7 @@ from daodan.core import container, egress, engine_tools
 from daodan.core.tree_scope import GIT_OPTIONS
 from real_build_tools import checkout_source
 
-pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_DOTENV_SMOKE") != "1", reason="Kiri in a Modal VM")
+pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_DOTENV_SMOKE") != "1", reason="set DAODAN_DOTENV_SMOKE=1 to run a real container")
 
 # Only the dependencies of the settings and database path, from requirements.txt and uv.lock respectively.
 CASES = {

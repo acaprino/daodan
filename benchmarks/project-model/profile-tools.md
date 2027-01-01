@@ -21,16 +21,10 @@ The decision is in the ADR
   5.8.3, `skaffold` 2.25.0, `helm` 4.3.2.
 - **Projects:** `bank-of-anthos` (`db35fea9`), `voting-app`, `umami`, `hoppscotch`, `kuvasz`,
   `quarkus-super-heroes`, each at the commit pinned in `examples/`.
-- **Script:** [`modal_profiles.py`](modal_profiles.py) `--mode tools` with
-  [`profile_tools_driver.py`](profile_tools_driver.py). Each of the 24 probes runs one tool in a Docker container
-  inside a Modal Sandbox VM: `buildpack-deps:noble`, `--network none`, `--cap-drop ALL`,
+- **Script:** the [historical launcher](README.md#status) in tools mode used
+  [`profile_tools_driver.py`](profile_tools_driver.py). Each of 24 probes ran one tool in a Docker container
+  with `buildpack-deps:noble`, `--network none`, `--cap-drop ALL`,
   `--security-opt no-new-privileges`, `--user 65534:65534`, `--memory 1g`, the repository mounted read-only.
-- **Rerun:**
-
-  ```sh
-  modal run benchmarks/project-model/modal_profiles.py --mode tools \
-      --out benchmarks/project-model/results/profile-tools-probe.json
-  ```
 
 ## Decision rule
 

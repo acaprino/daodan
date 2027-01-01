@@ -1,5 +1,5 @@
-"""The register of file formats and the catalogue of Linguist's names for them agree, and the catalogue is what
-Linguist's own `languages.yml` says of the formats Daodan accepts."""
+"""The languages of `file-formats.json` and the catalogue of Linguist's names agree, and the catalogue is what
+Linguist's own `languages.yml` says."""
 import ast
 import hashlib
 import io
@@ -159,7 +159,7 @@ def test_linguist_data_rejects_missing_member_and_build_recovers_from_missing_ca
         detection.clear_catalogue_cache()
 
 
-def test_catalogue_is_linguists_names_for_the_accepted_formats_only(tmp_path, monkeypatch):
+def test_catalogue_is_linguists_names_and_types(tmp_path, monkeypatch):
     gem = _gem(tmp_path)
     with pytest.raises(ValueError, match="sha256"):
         format_catalog.linguist_data(gem)  # not the pinned gem
@@ -167,24 +167,18 @@ def test_catalogue_is_linguists_names_for_the_accepted_formats_only(tmp_path, mo
     written = format_catalog.catalog(*format_catalog.linguist_data(gem))
     assert written["vendor"] == ["(^|/)vendor/", "^deps/"] and written["documentation"] == ["^[Dd]ocs?/"]
     assert written["extensions"][".h"] == ["C", "C++"]  # `.H` is compared in lower case, as the snapshot reads it
-    assert written["extensions"][".py"] == []  # accepted, and unknown to this Linguist
-    assert ".zig" not in written["extensions"] and ".bzl" not in written["extensions"]  # not accepted: not listed
-    assert written["unread_extensions"] == {".bzl": ["Starlark"], ".zig": ["Zig"]}  # the rest, in lower case
-    assert written["unread_filenames"] == {"README": ["Markdown"], "Tiltfile": ["Starlark"]}
-    assert written["filenames"]["Dockerfile"] == ["Dockerfile"]  # a manifest Daodan accepts
+    assert set(written["extensions"]) == {".bzl", ".c", ".cpp", ".h", ".md", ".zig"}  # what is collected plays no part
+    assert written["filenames"] == {"BUILD": ["Starlark"], "Dockerfile": ["Dockerfile"], "README": ["Markdown"],
+                                    "Tiltfile": ["Starlark"]}
     assert written["types"] == {"C": "programming", "C++": "programming", "Dockerfile": "programming",
                                 "Markdown": "prose", "Starlark": "programming", "Zig": "programming"}
-    assert written["filenames"]["BUILD"] == ["Starlark"] and "Tiltfile" not in written["filenames"]
     assert json.loads(format_catalog.text(written)) == written
 
 
-def test_check_names_a_name_without_a_type_and_a_key_in_both_tables():
+def test_check_names_a_name_without_a_type():
     catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
-    catalogue["unread_extensions"][".zig"] = ["Nothing"]
-    catalogue["unread_extensions"][".py"] = ["Python"]
-    problems = format_catalog.check(catalogue)
-    assert "unread_extensions: .zig names Nothing, which has no type in `types`" in problems
-    assert "unread_extensions: .py is also in extensions" in problems
+    catalogue["extensions"][".zig"] = ["Nothing"]
+    assert "extensions: .zig names Nothing, which has no type in `types`" in format_catalog.check(catalogue)
 
 
 def test_check_names_an_expression_of_linguist_that_re_does_not_compile():
@@ -293,10 +287,7 @@ def test_without_git_binary_files_are_not_told_apart_and_the_header_says_so(tmp_
 def test_check_names_a_language_linguist_does_not_give_the_extension():
     catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
     catalogue["extensions"][".py"] = ["Ruby"]
-    del catalogue["extensions"][".md"]
-    problems = format_catalog.check(catalogue)
-    assert any(line.startswith(".py: read as python") and "Ruby" in line for line in problems)
-    assert any(line.startswith("extensions: .md is in the register only") for line in problems)
+    assert any(line.startswith(".py: read as python") and "Ruby" in line for line in format_catalog.check(catalogue))
 
 
 def test_register_is_part_of_the_parser_fingerprint(tmp_path, monkeypatch):
@@ -313,7 +304,13 @@ def test_register_is_part_of_the_parser_fingerprint(tmp_path, monkeypatch):
     changed_rules = tmp_path / "language-rules.toml"
     changed_rules.write_text(detection.RULES_PATH.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     monkeypatch.setattr(detection, "RULES_PATH", changed_rules)
-    assert parser_identity.parser_fingerprint() != after_register
+    after_rules = parser_identity.parser_fingerprint()
+    assert after_rules != after_register
+    retagged = {criterion: {"core/other.py": []} for criterion in file_formats.CRITERIA}
+    monkeypatch.setattr(file_formats, "CRITERIA", retagged)
+    assert parser_identity.parser_fingerprint() == after_rules  # who asks for a file changes nothing of a snapshot
+    monkeypatch.setattr(file_formats, "CRITERIA", {**retagged, "*.newkind": {}})
+    assert parser_identity.parser_fingerprint() != after_rules  # which files are collected does
 
 
 # ---------------------------------------------------------------- the rules of the content
@@ -373,7 +370,7 @@ def test_linguist_name_is_read_from_the_catalogue_alone():
     assert linguist_name(Path("a.nothing-of-linguist")) == [] and linguist_name(Path("noname")) == []
 
 
-def test_unambiguous_formats_follow_the_accepted_catalogue_and_refresh_with_it(tmp_path, monkeypatch):
+def test_unambiguous_formats_follow_the_catalogue_and_refresh_with_it(tmp_path, monkeypatch):
     assert unambiguous_formats(Path("src/BUILD.XML")) == ("XML", "Ant Build System")
     assert unambiguous_formats(Path("a.h")) == ()  # several languages
     assert unambiguous_formats(Path("a.rb")) == ("Ruby",)
@@ -382,13 +379,13 @@ def test_unambiguous_formats_follow_the_accepted_catalogue_and_refresh_with_it(t
     assert unambiguous_formats(Path("GEMFILE")) == ("Ruby",)
 
     replacement = tmp_path / "catalogue.json"
-    replacement.write_text('{"extensions": {".xml": ["XML", "Other"]}, "filenames": {"build.xml": ["Ant"]}, '
-                           '"unread_extensions": {".unread": ["Other"]}}', encoding="utf-8")
+    replacement.write_text('{"extensions": {".xml": ["XML", "Other"]}, "filenames": {"build.xml": ["Ant"]}}',
+                           encoding="utf-8")
     monkeypatch.setattr(detection, "CATALOGUE_PATH", replacement)
     detection.clear_catalogue_cache()
     try:
         assert unambiguous_formats(Path("src/BUILD.XML")) == ("Ant",)
-        assert unambiguous_formats(Path("a.unread")) == ()
+        assert unambiguous_formats(Path("a.rb")) == ()
     finally:
         detection.clear_catalogue_cache()
 
@@ -397,7 +394,8 @@ def test_every_file_linguist_calls_a_dockerfile_is_recorded_by_the_snapshot():
     from daodan.core.source_files import is_inventory_path
     for name in ("Dockerfile", "Containerfile", "api/web.Dockerfile", "x.containerfile"):
         assert linguist_name(Path(name)) == ["Dockerfile"] and is_inventory_path(Path(name)), name
-    assert not is_inventory_path(Path("Dockerfile.dev"))  # Linguist gives it no name: Compose may still name it
+    assert linguist_name(Path("Dockerfile.dev")) != ["Dockerfile"]
+    assert is_inventory_path(Path("Dockerfile.dev"))  # The scanner reads it even without a Linguist name
 
 
 def test_sql_oracle_words_require_identifier_boundaries():

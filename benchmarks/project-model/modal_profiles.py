@@ -1,7 +1,7 @@
-"""Modal benchmark driver for tranche T2.F: corpus profile mechanisms (T2.F.1) and real-container tool probes (T2.F.2).
+"""Historical profile mechanism reader (T2.F.1) and Docker tool probe (T2.F.2).
 
-    modal run benchmarks/project-model/modal_profiles.py --mode corpus \\
-        --out benchmarks/project-model/results/profile-mechanisms.json
+The retired launcher supplied the corpus and fixtures for the counts recorded in results/.
+See the benchmark README for the measurement scope.
 """
 from __future__ import annotations
 

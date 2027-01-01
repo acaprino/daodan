@@ -4,7 +4,9 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
+([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `compose_services`, `hosts` and `stack_review`.
+See the [task protocol](../../../docs/architecture/services/ai-task-protocol.md) for the division of
+responsibilities and examples of a single question and a follow-up.
 
 ## The record
 
@@ -13,26 +15,35 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | Field | Value |
 | --- | --- |
 | `schema` | `daodan/box/v1` |
-| `box` | `commands`, `runnable`, `hosts` or `stack_review` |
-| `version` | the task's `VERSION`; a record of another version is read as `missing` |
+| `box` | `commands`, `runnable`, `compose_services`, `hosts` or `stack_review` |
+| `version` | `Task.version`. The reader treats another version as `missing`. |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
-| `output` | the answer, valid for the task's schema and checked by the task's `check`; `null` unless `state` is `ran` |
+| `model` | optional model name when available and permitted |
+| `output` | the aggregate after `Task.check`, which can join local evidence or drop items. It is `null` unless `state` is `ran`. |
 | `gaps` | what is missing or was dropped, each `kind`, `detail` and optional `remedy` |
 | `digest` | what the record answers (see «Freshness»); written by `ensure` |
 
 States:
 
 - `stub`: no engine is set. One gap, `box_engine_unavailable`.
-- `failed`: the setting cannot be read (`box_setting_invalid`), or calls were made and none was answered.
-- `ran`: at least one call was answered. `output` holds what passed the checks, and `gaps` holds the rest.
+- `failed` means an invalid setting (`box_setting_invalid`), malformed input (`box_input_malformed`)
+  or no aggregate answer from `asked`.
+- `ran` means `check` processed the aggregate. Inspect `output` and `gaps` for what survived.
 
-Gaps of every task: `box_engine_failed` (a call failed, or the run was cancelled; after a provider fails a call as
-unreachable no further call is sent), `box_prompt_withheld` (masking could not run), `box_answer_malformed` (no JSON
-object, or one that breaks the schema) and `box_item_malformed` (one item of a list breaks the schema and is dropped).
+**Example.** Cedar has no stack questions for its modules. With an engine configured,
+`stack_review` returns `ran` with an empty list of proposals and makes zero calls.
 
-A task module exposes `TASK` (a `Task`: `name`, `version`, `schema`, `asked`, `check`), `given(manifest)` (the input),
-`project(root)`, and `path`, `recorded`, `state` and `ensure` for the record beside a manifest.
+Gaps of every task: `box_engine_failed` (a call failed, its answer was cut before its end, or the run was cancelled;
+after a provider fails a call as unreachable no further call is sent), `box_prompt_withheld` (masking could not run),
+`box_answer_malformed` (no JSON object, or one that breaks the schema) and `box_item_malformed` (one item of a list
+breaks the schema and is dropped).
+
+**Example.** The model answers `{"commands": []} {"comm` and Mukade marks the reply `truncated`. The first object is
+whole, but the call gives nothing, its gap says the answer was cut, and the next analysis asks the task again.
+
+A registered task exposes `TASK`, `given(manifest)` and the functions that manage its record beside the
+manifest. Only tasks accepting a project root need `project(root)`. Private tasks require verified records.
 
 ## Engines and settings
 
@@ -61,8 +72,12 @@ DAODAN_TASK='{"engine": "claude_code"}'
 - **Environment files.** Command discovery can include the contents of a checked example. Private files
   contribute names only. [A command's permission in Kiri](../../../docs/reference/configuration.md#project-settings-in-kiri)
   gives the model no access to the values.
-- **Masking.** Secretlint (`daodan.core.secret_mask`) checks each prompt. If it cannot check the text,
-  Daodan withholds the call.
+- **One turn.** `turn` sends every call, here, in UI detection and in graph consolidation, and says how it ended
+  ([ADR](../../../docs/adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)).
+- **Masking.** `daodan.core.secret_mask` checks each file whole under its own path before the task numbers, cuts or
+  quotes it (`commands._safe`), then each prompt. If it cannot check the prompt, Daodan withholds the call.
+- **Measures.** Each Mukade process leaves a line in `model-calls.jsonl` beside the record: how it ended, elapsed time,
+  and the tokens and cost the reply gave. A reused record adds none.
 - **Empty folder**: each call runs in a temporary folder of its own, never in the project's.
 - **Schema**: the answer is the first JSON object in the engine's text, validated with JSON Schema; the schemas are
   strict (every field required, `null` where it says nothing).
@@ -74,11 +89,12 @@ DAODAN_TASK='{"engine": "claude_code"}'
 digest covers the record schema, the task's name and version, a digest of the input's sources and the text of the
 setting. A `failed` record is never fresh, nor is a `ran` one with a call that failed (`box_engine_failed`) or a unit
 no call answered (`box_modules_unanswered`). A `stub` is kept and becomes stale once a setting is there.
+A private `ran` record also becomes stale on any gap outside the task's `settled` list.
 
 ## The `hosts` task
 
-During module discovery, `hosts.ensure` reuses verified sites from the current scan. A separate
-`daodan delegate hosts <manifest.sqlite>` call requires a fresh, verified snapshot. It accepts no
+No step asks this task and no view reads its record ([ADR](../../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
+`daodan delegate hosts <manifest.sqlite>` asks it on request. It requires a fresh, verified snapshot and accepts no
 raw JSON or project root. With no setting (`DAODAN_TASK_HOSTS` or the shared setting) it writes a
 stub. With no eligible site it makes no call. A failed scanner's historical sites stay out.
 
@@ -89,18 +105,16 @@ batch, with a context of `test`, `example`, `candidate` or `unclear`. All proven
 locally. A literal remains `mentioned`. A dynamic suggestion is `inferred` or omitted on abstention.
 
 Only `hosts-box.json` holds the review. Its receipt, attribution digest, task version and engine
-setting govern reuse. A failed or partial review is retried on the next pass. Provider errors
-and events cannot supply free text. Read `host_review.output.proposals` on the global stack.
+setting govern reuse. A failed or partial review is retried on the next request. Provider errors
+and events cannot supply free text.
 No proposal selects a tool, configures a service, creates an edge or establishes use.
 
 ## The `stack_review` task
 
-A review of Step 4's technologies per physical module ([spec](../../../docs/specs/proposed/stack-review.md)), on by
-default: `find_modules` asks it after the host review, with the three guidance texts, and `daodan delegate
-stack_review <manifest.sqlite>` asks it on request. It needs a fresh pre-map and the `technologies.json` derived from
-exactly it, and it accepts no raw JSON or project root. With no setting (`DAODAN_TASK_STACK_REVIEW` or the shared
-setting) it writes a stub and calls nothing; with no question it makes no call. A failure is the gap
-`box_stack_review_failed` and never fails module discovery.
+`daodan delegate stack_review <manifest.sqlite>` reviews the technologies that Step 4 assigns to each physical
+module. It runs only on request. No view reads its record. The task requires a fresh pre-map and the
+`technologies.json` derived from it. It rejects raw JSON and project roots. Without a setting
+(`DAODAN_TASK_STACK_REVIEW` or the shared setting) it writes a stub. It makes no call without a question.
 
 - **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
   disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,
@@ -135,10 +149,10 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
 - **Output**: `proposals`, each the module, candidate, current assignment, issue, decision, scope and the `cited` and
   `uncited` rows, all joined locally. `stack-review-box.json` is the only file written: `stack.json`,
   `technologies.json`, plans, tools, approvals and graphs stay as they are.
-- **Guidance**: `GUIDANCE` holds three short texts adapted from MIT sources, on by default (`ON`); `guidance=()` turns
-  them off, as the benchmark's arm B does. They go into the instructions and the input; the selection does not
-  change. The record's digest covers the
-  instructions' text, so an edit of `SYSTEM` or a guidance text asks again.
+- **Guidance**: `GUIDANCE` adapts [three sources](../../../docs/reference/upstream-repositories.md) under the
+  [MIT license](NOTICE.txt). The task includes them by default (`ON`). The [benchmark](../../../benchmarks/stack-review/README.md#method)
+  turns them off with `guidance=()` in arm B and keeps the same questions. The record's digest covers the instructions.
+  Review upstream changes and repeat the comparison before replacing guidance.
 
 ## The `commands` task
 
@@ -181,10 +195,16 @@ can construct a missing installation from project evidence. `VERSION` is 11 and 
   `script_discovery.assist`), on every pass. With no engine and no setting the stub is kept and the snapshot is not
   read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
   `daodan.box.commands`, never preselected: none runs until the person confirms it. A new installation appears under
-  the module's CI steps and needs a fresh choice if its arguments change. A folder whose command the person set is
+  the module's CI steps (`cited: true`, titled `Proposta citata`, when checked against a literal installation quote in
+  the project; `cited: false`, titled `Proposta`, when inferred from `rests_on`) and needs a fresh choice if its
+  arguments change. A folder whose command the person set is
   left as it is. The identity of an offered start or test is a digest of its kind, folder, arguments, runner,
   port, surface and cited location. It survives a change to the explanation or the order of the answer. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
+
+  **Example.** The shop's workflow quotes `apt-get install -y jq`, while the README only mentions building PDF docs. The
+  model offers both `jq` and `pandoc` as unpreselected `proposto` steps: `jq` carries `cited: true` (`Proposta citata`)
+  because Daodan verified the command in `.github/workflows/ci.yml`, whereas `pandoc` carries `cited: false` (`Proposta`).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.
 
@@ -226,31 +246,55 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   meaning of each axis is in [04 · `find_modules`](../../../docs/architecture/steps/04-find-modules.md).
 - **Checks**: an answer for no module of the project, or a second one for the same module, is dropped
   (`box_modules_dropped`); a contradiction with `module_taxonomy` is told (`box_module_inconsistent`) and the model's
-  words stay; modules without an answer are told (`box_modules_unanswered`, each name whole, in as many gaps as the
-  names take).
+  words stay, and a `runnable: false` with no classification is told the same way; modules without an answer are told
+  (`box_modules_unanswered`, each name whole, in as many gaps as the names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
-  and each module without an answer. `runnable.registry` joins each row with the model's words by id.
+  each module without an answer, and each one whose `runnable: false` has no complete classification that agrees with
+  it (`module_taxonomy.validate_module_classification`). `runnable.registry` joins each row with the model's words by
+  id.
+
+  **Example.** The model says that `tools` of Cedar is a command-line tool (`kind: "cli"`) and that it does not run
+  (`runnable: false`). A command-line tool starts, so the two disagree: Daodan keeps both words, tells
+  `box_module_inconsistent` with the reason, and `tools` stays in the plan. `docs`, a documentation site that does not
+  run, is coherent and leaves it. Staying in the plan starts nothing: a proposed command still waits for the person.
 - **Who runs it**: `find_modules` (`FindModules.run`), `daodan delegate runnable`, and `run_and_observe` through
   `module_commands.ensure` (which reuses the fresh Step 4 record without a second call), planning only the units
   `runnable.units` keeps. When the record exists and its state is `ran`, `technologies.runtime_stack`,
   `MapService.modules`, `app_view.premap` and the envelope builder (`daodan/core/visual.py`) overlay its
   classifications and description (`provenance: "model"`); an unreadable record in `visual.py` is a gap.
 
+## The `compose_services` task
+
+Which module of the project each Compose service starts, or that the service is somebody else's product
+([ADR](../../../docs/adr/2026-12-28-ask-a-model-which-module-each-compose-service-starts.md)). `VERSION` is 1 and the
+record is `compose-services-box.json`. What it asks, when, and what is dropped are
+[in the page of step 4](../../../docs/architecture/steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services).
+
+- **Input** (`daodan/box/compose-services-input/v1`): `project`; `modules`, one row per module a build tool declares, as
+  `runnable` reads it; `services`, one row per Compose service, with `image`, `build` and `command` as Compose resolved
+  them and `after`, the services it waits for. `at` numbers the modules and the services together, so that the number of
+  a service names no module.
+- **Output**: `services`, each the graph `id` of the service, `whose` (`project` or `others`) and `module`, the graph id
+  of the module it starts or `null`.
+- **Who runs it**: `find_modules` (`FindModules.run`) and `daodan delegate compose_services`. `visual.build_envelope`
+  reads the record.
+
 ## Commands
 
 ```sh
-daodan delegate <commands|runnable|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
+daodan delegate <commands|runnable|compose_services|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
 
 daodan delegate commands <manifest.sqlite>            # the record, asked of the set engine and written beside it
 daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
 daodan delegate commands <manifest.sqlite> --prompt   # the texts of the first calls, nothing asked
 daodan delegate commands input.json --root <project> --engine '{"engine": "claude_code"}'
 daodan delegate runnable <manifest.sqlite> --prompt
+daodan delegate compose_services <manifest.sqlite> --prompt
 daodan delegate hosts <manifest.sqlite> --input
 daodan delegate stack_review <manifest.sqlite> --prompt
 ```
 
-For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
+For `commands`, `runnable` and `compose_services`, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
 record is printed and not written. `--engine` takes the place of the environment's setting. The exit code is 0 with the
 JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting.
 
@@ -270,7 +314,7 @@ JSON on standard output, and 2 with the cause on standard error for an unreadabl
   A unit with no valid answer is named in `box_modules_unanswered`, and the record is asked again on the next run.
   The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
-  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_box_stack_review.py` (`stack_review`),
-  `tests/test_module_commands.py` (`module_commands`).
+  (`runnable`), `tests/test_box_compose_services.py` (`compose_services`), `tests/test_box_hosts.py` (`hosts`),
+  `tests/test_box_stack_review.py` (`stack_review`), `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
   the evidence index holds the snapshot's files only (`box_evidence_partial`).

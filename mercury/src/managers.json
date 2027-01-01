@@ -1,0 +1,734 @@
+{
+  "ansible": {
+    "automatic": true,
+    "categories": [
+      "ansible",
+      "iac"
+    ]
+  },
+  "ansible-galaxy": {
+    "automatic": true,
+    "categories": [
+      "ansible",
+      "iac"
+    ]
+  },
+  "ant": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "apm": {
+    "automatic": true,
+    "categories": []
+  },
+  "argocd": {
+    "automatic": false,
+    "categories": [
+      "cd",
+      "kubernetes"
+    ]
+  },
+  "asdf": {
+    "automatic": true,
+    "categories": []
+  },
+  "azure-pipelines": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "batect": {
+    "automatic": true,
+    "categories": [
+      "batect"
+    ]
+  },
+  "batect-wrapper": {
+    "automatic": true,
+    "categories": [
+      "batect"
+    ]
+  },
+  "bazel": {
+    "automatic": true,
+    "categories": [
+      "bazel"
+    ]
+  },
+  "bazel-module": {
+    "automatic": true,
+    "categories": [
+      "bazel"
+    ]
+  },
+  "bazelisk": {
+    "automatic": true,
+    "categories": [
+      "bazel"
+    ]
+  },
+  "bicep": {
+    "automatic": true,
+    "categories": [
+      "iac"
+    ]
+  },
+  "bitbucket-pipelines": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "bitrise": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "buildkite": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "buildpacks": {
+    "automatic": true,
+    "categories": [
+      "cd",
+      "ci",
+      "docker"
+    ]
+  },
+  "bun": {
+    "automatic": true,
+    "categories": [
+      "js"
+    ]
+  },
+  "bun-version": {
+    "automatic": true,
+    "categories": [
+      "js"
+    ]
+  },
+  "bundler": {
+    "automatic": true,
+    "categories": [
+      "ruby"
+    ]
+  },
+  "cake": {
+    "automatic": true,
+    "categories": [
+      "dotnet"
+    ]
+  },
+  "cargo": {
+    "automatic": true,
+    "categories": [
+      "rust"
+    ]
+  },
+  "cdnurl": {
+    "automatic": false,
+    "categories": [
+      "cd"
+    ]
+  },
+  "circleci": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "cloudbuild": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "cocoapods": {
+    "automatic": true,
+    "categories": [
+      "swift"
+    ]
+  },
+  "composer": {
+    "automatic": true,
+    "categories": [
+      "php"
+    ]
+  },
+  "conan": {
+    "automatic": true,
+    "categories": [
+      "c"
+    ]
+  },
+  "copier": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "cpanfile": {
+    "automatic": true,
+    "categories": [
+      "perl"
+    ]
+  },
+  "crossplane": {
+    "automatic": false,
+    "categories": [
+      "iac",
+      "kubernetes"
+    ]
+  },
+  "crow": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "custom.jsonata": {
+    "automatic": false,
+    "categories": [
+      "custom"
+    ]
+  },
+  "custom.regex": {
+    "automatic": false,
+    "categories": [
+      "custom"
+    ]
+  },
+  "deno": {
+    "automatic": true,
+    "categories": [
+      "js"
+    ]
+  },
+  "deps-edn": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "devbox": {
+    "automatic": true,
+    "categories": []
+  },
+  "devcontainer": {
+    "automatic": true,
+    "categories": [
+      "docker"
+    ]
+  },
+  "docker-compose": {
+    "automatic": true,
+    "categories": [
+      "docker"
+    ]
+  },
+  "dockerfile": {
+    "automatic": true,
+    "categories": [
+      "docker"
+    ]
+  },
+  "droneci": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "fleet": {
+    "automatic": true,
+    "categories": [
+      "cd",
+      "kubernetes"
+    ]
+  },
+  "flux": {
+    "automatic": true,
+    "categories": [
+      "cd",
+      "kubernetes"
+    ]
+  },
+  "fvm": {
+    "automatic": true,
+    "categories": [
+      "dart"
+    ]
+  },
+  "gemspec": {
+    "automatic": true,
+    "categories": [
+      "ruby"
+    ]
+  },
+  "git-submodules": {
+    "automatic": true,
+    "categories": []
+  },
+  "github-actions": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "gitlabci": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "gitlabci-include": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "glasskube": {
+    "automatic": false,
+    "categories": [
+      "cd",
+      "kubernetes"
+    ]
+  },
+  "gleam": {
+    "automatic": true,
+    "categories": [
+      "elixir"
+    ]
+  },
+  "gomod": {
+    "automatic": true,
+    "categories": [
+      "golang"
+    ]
+  },
+  "gradle": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "gradle-wrapper": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "haskell-cabal": {
+    "automatic": true,
+    "categories": [
+      "haskell"
+    ]
+  },
+  "helm-requirements": {
+    "automatic": true,
+    "categories": [
+      "helm",
+      "kubernetes"
+    ]
+  },
+  "helm-values": {
+    "automatic": true,
+    "categories": [
+      "helm",
+      "kubernetes"
+    ]
+  },
+  "helmfile": {
+    "automatic": true,
+    "categories": [
+      "cd",
+      "helm",
+      "kubernetes"
+    ]
+  },
+  "helmsman": {
+    "automatic": false,
+    "categories": [
+      "cd",
+      "helm",
+      "kubernetes"
+    ]
+  },
+  "helmv3": {
+    "automatic": true,
+    "categories": [
+      "helm",
+      "kubernetes"
+    ]
+  },
+  "hermit": {
+    "automatic": true,
+    "categories": []
+  },
+  "homeassistant-manifest": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "homebrew": {
+    "automatic": true,
+    "categories": []
+  },
+  "html": {
+    "automatic": true,
+    "categories": [
+      "cd"
+    ]
+  },
+  "jenkins": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "jsonnet-bundler": {
+    "automatic": true,
+    "categories": [
+      "kubernetes"
+    ]
+  },
+  "julia": {
+    "automatic": true,
+    "categories": [
+      "julia"
+    ]
+  },
+  "kotlin-script": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "kubernetes": {
+    "automatic": false,
+    "categories": [
+      "kubernetes"
+    ]
+  },
+  "kustomize": {
+    "automatic": true,
+    "categories": [
+      "kubernetes"
+    ]
+  },
+  "leiningen": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "maven": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "maven-wrapper": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "meteor": {
+    "automatic": true,
+    "categories": [
+      "js"
+    ]
+  },
+  "mint": {
+    "automatic": true,
+    "categories": [
+      "swift"
+    ]
+  },
+  "mise": {
+    "automatic": true,
+    "categories": []
+  },
+  "mix": {
+    "automatic": true,
+    "categories": [
+      "elixir"
+    ]
+  },
+  "nix": {
+    "automatic": true,
+    "categories": []
+  },
+  "nodenv": {
+    "automatic": true,
+    "categories": [
+      "js",
+      "node"
+    ]
+  },
+  "npm": {
+    "automatic": true,
+    "categories": [
+      "js"
+    ]
+  },
+  "nuget": {
+    "automatic": true,
+    "categories": [
+      "dotnet"
+    ]
+  },
+  "nvm": {
+    "automatic": true,
+    "categories": [
+      "js",
+      "node"
+    ]
+  },
+  "ocb": {
+    "automatic": false,
+    "categories": [
+      "golang"
+    ]
+  },
+  "osgi": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "paket": {
+    "automatic": true,
+    "categories": [
+      "dotnet"
+    ]
+  },
+  "pep621": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "pep723": {
+    "automatic": false,
+    "categories": [
+      "python"
+    ]
+  },
+  "pip-compile": {
+    "automatic": false,
+    "categories": [
+      "python"
+    ]
+  },
+  "pip_requirements": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "pip_setup": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "pipenv": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "pixi": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "poetry": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "pre-commit": {
+    "automatic": true,
+    "categories": []
+  },
+  "proto": {
+    "automatic": true,
+    "categories": []
+  },
+  "pub": {
+    "automatic": true,
+    "categories": [
+      "dart"
+    ]
+  },
+  "puppet": {
+    "automatic": true,
+    "categories": [
+      "iac",
+      "ruby"
+    ]
+  },
+  "pyenv": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "quadlet": {
+    "automatic": true,
+    "categories": [
+      "docker"
+    ]
+  },
+  "renovate-config": {
+    "automatic": true,
+    "categories": []
+  },
+  "ruby-version": {
+    "automatic": true,
+    "categories": [
+      "ruby"
+    ]
+  },
+  "runtime-version": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "rust-toolchain": {
+    "automatic": true,
+    "categories": [
+      "rust"
+    ]
+  },
+  "sbt": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "scalafmt": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "setup-cfg": {
+    "automatic": true,
+    "categories": [
+      "python"
+    ]
+  },
+  "smithy": {
+    "automatic": true,
+    "categories": [
+      "java"
+    ]
+  },
+  "sveltos": {
+    "automatic": false,
+    "categories": [
+      "cd",
+      "kubernetes"
+    ]
+  },
+  "swift": {
+    "automatic": true,
+    "categories": [
+      "swift"
+    ]
+  },
+  "tekton": {
+    "automatic": false,
+    "categories": [
+      "cd",
+      "ci"
+    ]
+  },
+  "terraform": {
+    "automatic": true,
+    "categories": [
+      "iac",
+      "terraform"
+    ]
+  },
+  "terraform-version": {
+    "automatic": true,
+    "categories": [
+      "terraform"
+    ]
+  },
+  "terragrunt": {
+    "automatic": true,
+    "categories": [
+      "iac",
+      "terraform"
+    ]
+  },
+  "terragrunt-version": {
+    "automatic": true,
+    "categories": [
+      "terraform"
+    ]
+  },
+  "tflint-plugin": {
+    "automatic": true,
+    "categories": [
+      "terraform"
+    ]
+  },
+  "travis": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "typst": {
+    "automatic": true,
+    "categories": []
+  },
+  "unity3d": {
+    "automatic": true,
+    "categories": [
+      "dotnet"
+    ]
+  },
+  "velaci": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "vendir": {
+    "automatic": true,
+    "categories": [
+      "helm",
+      "kubernetes"
+    ]
+  },
+  "woodpecker": {
+    "automatic": true,
+    "categories": [
+      "ci"
+    ]
+  },
+  "xcodegen": {
+    "automatic": true,
+    "categories": [
+      "swift"
+    ]
+  }
+}

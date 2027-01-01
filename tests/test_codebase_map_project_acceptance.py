@@ -2,7 +2,7 @@
 on files on disk and through the app: a small project analysed by Daodan as the app does, its graph recorded in the
 repository's `.daodan` at each analysis, and what a person chooses sent to the app's routes.
 
-    modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_acceptance.py -q"
+    python -B -m pytest -q tests/test_codebase_map_project_acceptance.py
 """
 from __future__ import annotations
 

@@ -1,0 +1,1211 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "posting",
+  "commit": "32c45669032342cf9b95d5758af47a0d93de0ad7",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "833cb75c80e2fdbc203ec351a14c8b85a410895628bb820334b9634ce606c176",
+   "premap": "87f5a9a83945901bfa87eb1f363600ce9de50202ff5383490448c9fe83b764d4",
+   "stack": "6bd555d66e5733eaa6450050a5c64ecea88a2d68ca363d09944ad0d97a3f38c2",
+   "technologies": "d5355371967a739df0fe122b52d5849130920ad06f48663fe0f22234117edce3"
+  },
+  "gaps": {
+   "modules": {
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.045,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.277,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 22.064,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 6.858,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.012,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.037,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.292,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.592,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 105.557,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 17.15,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/darrenburns/posting",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 154.1,
+   "snapshot": 29.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 8,
+   "frameworks": [
+    "mkdocs",
+    "textual"
+   ],
+   "has_tool_start": true,
+   "id": "github-com-darrenburns-posting-v3",
+   "kind": "go-module",
+   "languages": [
+    "css",
+    "go",
+    "python"
+   ],
+   "manifest": "go.mod",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 366,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "github.com/darrenburns/posting/v3",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "mkdocs",
+    "textual"
+   ],
+   "has_tool_start": true,
+   "id": "posting",
+   "kind": "python-project",
+   "languages": [
+    "css",
+    "go",
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 366,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "posting",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "github-com-darrenburns-posting-v3",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "py-cov-action/python-coverage-comment-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc",
+      "name": "google.golang.org/grpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "protobuf",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/alecthomas/chroma/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bits-and-blooms/bitset"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bufbuild/protocompile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/colorprofile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/ansi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/term"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/termios"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/windows"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/displaywidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/stringish"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/uax29/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/danieljoos/wincred"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/darrenburns/terma"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/darrenburns/ultraviolet"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dlclark/regexp2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/godbus/dbus/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kr/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lucasb-eyer/go-colorful"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/cancelreader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/petermattis/goid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/theory/jsonpath"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xo/terminfo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/youmark/pkcs8"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yuin/goldmark"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/zalando/go-keyring"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/image"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/oauth2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/genproto/googleapis/rpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pyinstrument"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "textual-dev"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-textual-snapshot"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-xdist"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "syrupy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "textual",
+      "name": "textual"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "click-default-group"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "openapi-pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pydantic-settings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "textual-autocomplete"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "watchfiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "xdg-base-dirs"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "golang": {
+      "extension/declared": 17,
+      "file/declared": 2
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mkdocs": {
+      "package/declared": 1
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 8,
+      "package/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "textual": {
+      "package/declared": 1,
+      "source/declared": 247
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "posting",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "py-cov-action/python-coverage-comment-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc",
+      "name": "google.golang.org/grpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "protobuf",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/alecthomas/chroma/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bits-and-blooms/bitset"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bufbuild/protocompile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/colorprofile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/ansi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/term"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/termios"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/windows"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/displaywidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/stringish"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/uax29/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/danieljoos/wincred"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/darrenburns/terma"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/darrenburns/ultraviolet"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dlclark/regexp2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/godbus/dbus/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kr/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lucasb-eyer/go-colorful"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/cancelreader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/petermattis/goid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/theory/jsonpath"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xo/terminfo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/youmark/pkcs8"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yuin/goldmark"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/zalando/go-keyring"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/image"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/oauth2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/genproto/googleapis/rpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pyinstrument"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "textual-dev"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-textual-snapshot"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-xdist"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "syrupy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "textual",
+      "name": "textual"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "click-default-group"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "openapi-pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pydantic-settings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "textual-autocomplete"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "watchfiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "xdg-base-dirs"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "golang": {
+      "extension/declared": 17,
+      "file/declared": 2
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mkdocs": {
+      "package/declared": 1
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 8,
+      "package/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "textual": {
+      "package/declared": 1,
+      "source/declared": 247
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 28,
+   "omission": 14,
+   "scope": 0
+  },
+  "technologies": [
+   "click",
+   "github.actions",
+   "golang",
+   "grpc",
+   "hatch",
+   "hatchling",
+   "httpx",
+   "jinja",
+   "make",
+   "mkdocs",
+   "mkdocs-material",
+   "protobuf",
+   "pydantic",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "pyyaml",
+   "scss",
+   "textual",
+   "uv"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "3878dc5a57606d0c12f4e34d81c0d12a75548042d93367da3f20a96817ac174f",
+    "declared_in": "go.mod#github.com/darrenburns/posting/v3/cmd/posting",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "38fa1dc8bf4196ae616d95a42f668594f103059c8be9e2dce4dc7251e9615992",
+    "declared_in": "go.mod#github.com/darrenburns/posting/v3/examples/grpc",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f4dfd5d6a0b70944eb8df90ff9bb784ab986a6bca185f07d15422f748112bbdb",
+    "declared_in": "pyproject.toml#project.scripts.posting",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "posting",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "tui"
+   ]
+  }
+ }
+}

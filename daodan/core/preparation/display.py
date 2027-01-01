@@ -8,9 +8,11 @@ measure of Electron and Tauri on the private one.
 from __future__ import annotations
 
 from collections.abc import Sequence
+import json
 from pathlib import Path
+import shlex
 
-from . import libraries
+from . import dotnet, go, libraries, native_libraries, rust
 from .base import PreparationPlan, HOME, IN, OUT, folder
 from .python import VENVS
 from .system_packages import ARCHIVES
@@ -48,10 +50,26 @@ WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", 
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
 # from the scan (`benchmarks/module-runtime/README.md`, «Decision rule», system libraries).
+# JavaFX and Compose unpack their libraries from a jar when the program starts, where the scan does not look: what those
+# of openjfx 21.0.5 and skiko 0.9.22 need (`readelf -d`, `libraries.TABLE`), with the X11 libraries of the JDK's windows
+# (Ubuntu's openjdk-17-jre depends on them).
+JVM = ("libgtk-3-0t64", "libgl1", "libxxf86vm1", "libxtst6", "libxi6", "libxrender1", "libxext6", "libfontconfig1",
+       "libasound2t64")
 DESKTOP = {
     "python": ("python3-tk", "python-is-python3"),
     # Native window runtimes load X11, keyboard and software rendering libraries dynamically.
     "cargo": ("libx11-xcb1", "libxcursor1", "libxi6", "libxkbcommon-x11-0", "libegl1", "libgl1", "libgl1-mesa-dri"),
+    # Fyne (https://docs.fyne.io/started/quick/) and Gio (https://gioui.org/doc/install/linux) compile C against these.
+    "go": ("gcc", "pkg-config", "libgl1-mesa-dev", "xorg-dev", "libwayland-dev", "libxkbcommon-dev", "libx11-dev",
+           "libx11-xcb-dev", "libxkbcommon-x11-dev", "libgles2-mesa-dev", "libegl1-mesa-dev", "libffi-dev",
+           "libxcursor-dev", "libvulkan-dev"),
+    # Avalonia's own list (https://docs.avaloniaui.net/docs/deployment/linux), then the X11 libraries its assembly and
+    # Uno's name for the runtime to load (`DllImport`, read in Avalonia.X11 11.2.3 and Uno.WinUI.Runtime.Skia.X11 5.6.30),
+    # then EGL's, which Avalonia's `X11RenderingMode.Egl` loads (`EglInterface`, read in Avalonia 12.2.1): GLX refuses
+    # Mesa's software renderer, the only one here, and a program that leaves out `Software` has no other way to draw.
+    "dotnet": ("libx11-6", "libice6", "libsm6", "libfontconfig1", "libxcursor1", "libxext6", "libxi6", "libxrandr2",
+               "libgl1", "libegl1"),
+    **dict.fromkeys(("gradle", "maven"), JVM),
 }
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
 # `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
@@ -78,6 +96,19 @@ def command_prefix(one: dict) -> str:
     return f"{PRIVATE_SCREEN} " if desktop(one) else ""
 
 
+def installed(one: dict, install: Sequence[str]) -> list[str] | None:
+    """The command of a desktop start after `install`, its build tool's own installation: a program looks for its
+    settings and its data where that puts them, and GLib ends one whose GSettings schema is not installed
+    (`g_settings_new`, https://docs.gtk.org/gio/ctor.Settings.new.html). It runs with the start and not with the build,
+    which a run with private settings has in another container. An installation that fails says its last lines in the
+    app's log, and the program starts as it is. It copies files in one process, so it takes no shape of the container.
+    None for a start with no window, whose container is not root's."""
+    if not desktop(one):
+        return None
+    return ["sh", "-c", f"said=$({shlex.join(install)} 2>&1) || printf '%s\\n' \"$said\" | tail -n 20 >&2; exec \"$@\"",
+            "sh", *one["argv"]]
+
+
 def used(one: dict) -> bool:
     return desktop(one) or one.get("pilot") in SCREEN["packages"]
 
@@ -87,20 +118,28 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
-    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and give a desktop start the table of
-    `libraries`."""
+    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and give a desktop start the tables of
+    `libraries` and the program that reads what it is compiled with."""
     piloted = [one for one in planned.get("apps") or () if used(one)]
     if not piloted:
         return {}
     table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
     if any(desktop(one) and one.get("family") == "python" for one in piloted):
         table[libraries.WHEELS.name] = libraries.WHEELS
+    if compiled(piloted):
+        table |= {file.name: file for file in (libraries.PKGCONFIG, Path(native_libraries.__file__))}
     return {"hosts": ARCHIVES, "keep_root": True, **({"inputs": table} if table else {})}
+
+
+def compiled(apps: Sequence[dict]) -> list[tuple[str, list[str]]]:
+    """The commands, each with its folder, that say the system libraries the programs with a window are compiled with
+    (`native_libraries.py`)."""
+    return [*go.native_libraries(apps), *rust.native_libraries(apps)]
 
 
 def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
-    start, the libraries its shared objects need (`libraries.lines`)."""
+    start, the libraries it is compiled with (`native_libraries.py`) and those its shared objects need (`libraries.lines`)."""
     piloted = [one for one in apps if used(one)]
     if not piloted:
         return []
@@ -129,8 +168,13 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
         f"( cd {folder(one['root'])} && node \"$({find})\" ) >&2"
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
+    ] + [
+        f"/usr/bin/python3 -Iu {IN}/{Path(native_libraries.__file__).name} /work {IN} {shlex.quote(json.dumps(asked))} >&2"
+        " || echo 'DAODAN-LIBRARIES the libraries the programs are compiled with were not all read' >&2"
+        for asked in [compiled(piloted)] if asked
     ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
-                         f"{IN}/{libraries.TABLE.name}", interpreters) if any(desktop(one) for one in piloted) else [])
+                         f"{IN}/{libraries.TABLE.name}", interpreters, dotnet.typelibs(piloted))
+         if any(desktop(one) for one in piloted) else [])
 
 
 def module_lines(one: dict) -> list[str]:

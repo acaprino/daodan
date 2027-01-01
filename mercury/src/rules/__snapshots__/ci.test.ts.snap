@@ -1,0 +1,35 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ci > should match everything 1`] = `
+[
+  "appveyor",
+  "atlassian.bitbucketpipelines",
+  "azure.ci",
+  "browserstack",
+  "circleci",
+  "cirrusci",
+  "cloudbees.codeship",
+  "codeclimate",
+  "codecov",
+  "codesandboxci",
+  "concourseci",
+  "cypressci",
+  "deepsource",
+  "dependabot",
+  "depotdev",
+  "droneci",
+  "forgejo.actions",
+  "gitea.actions",
+  "github.actions",
+  "gitlab.ci",
+  "javascript",
+  "jenkins",
+  "relativeci",
+  "renovate",
+  "sonarqube",
+  "sourcehut",
+  "styleci",
+  "teamcity",
+  "travisci",
+]
+`;

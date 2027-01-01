@@ -80,7 +80,7 @@ if __name__ == "__main__":
     parser.add_argument("sources", type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(REPO))
-    from daodan.core.premap import renovate
-    for item in inputs(args.sources, renovate):
+    from daodan.core.premap import mercury_ci
+    for item in inputs(args.sources, mercury_ci):
         # Preserve declaration order because it determines expanded row positions.
         print(json.dumps(item))

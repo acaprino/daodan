@@ -1,0 +1,648 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "ctk-theme-builder",
+  "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "c5e847fc3e59ef5277b9c337c4272344ad1b955fdab56538bf87bb7874083e34",
+   "premap": "cb093ef5294514ed0c490e8dc2911e8afcf59d0afe1a676bb6d2de4ddc504552",
+   "stack": "28eac307f5604ddeb97c8129fc385ce95af9499406fdf08735f8e3c6ac5fbf36",
+   "technologies": "5b0f1e1f427d0a96683191714930f159e475108723fc44b1fffd0dd95aabb8f7"
+  },
+  "gaps": {
+   "modules": {},
+   "premap": {
+    "no_analyzer": 2
+   },
+   "stack": {
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "bootstrap.pypa.io",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "install.python-poetry.org",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "poetry"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.251,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 32.203,
+    "state": "ran"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.018,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 85.027,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.017,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 9.642,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/avalon60/ctk_theme_builder",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 127.7,
+   "snapshot": 7.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 26,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "customtkinter",
+    "tkinter"
+   ],
+   "has_tool_start": true,
+   "id": "ctk-theme-builder",
+   "kind": "python-package",
+   "languages": [
+    "html",
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 42,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ctk-theme-builder",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "ctk-theme-builder",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "poetry-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "customtkinter",
+      "name": "customtkinter"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "matplotlib",
+      "name": "matplotlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "CTkMessagebox"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "bump2version"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "colorharmonies"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "colour"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "contourpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "ctkfontawesome"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "ctktooltip"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cycler"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "darkdetect"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "fonttools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "importlib-resources"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "kiwisolver"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "loguru"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pathvalidate"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-dateutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "scikit-build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tomli"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "zipp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.group.dev.dependencies",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "customtkinter",
+      "name": "customtkinter"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "matplotlib",
+      "name": "matplotlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "bump2version"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorharmonies"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colour"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "contourpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ctkfontawesome"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ctkmessagebox"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ctktooltip"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cycler"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "darkdetect"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fonttools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "importlib-resources"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "kiwisolver"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "loguru"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathvalidate"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyperclip"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dateutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "scikit-build"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wheel"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "win32-setctime"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zipp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 68,
+    "technologies": {
+     "bash": {
+      "extension/declared": 3
+     },
+     "customtkinter": {
+      "package/declared": 2,
+      "source/declared": 21
+     },
+     "matplotlib": {
+      "package/declared": 2
+     },
+     "numpy": {
+      "package/declared": 2
+     },
+     "pillow": {
+      "package/declared": 2
+     },
+     "poetry": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "tkinter": {
+      "source/declared": 19
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 22,
+   "scope": 7
+  },
+  "technologies": [
+   "bash",
+   "customtkinter",
+   "matplotlib",
+   "numpy",
+   "pillow",
+   "poetry",
+   "pytest",
+   "python",
+   "setuptools",
+   "tkinter"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "be1193263acb44070b017709c2033908a88e47f5f8998f55ae9ef69d502466b8",
+    "declared_in": "pyproject.toml#project.scripts.ctk-theme-builder",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "ctk-theme-builder",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "df4a7c412129ba21cda0cdb3d48dbd7180b3b922f6cc71b944a7fa6a91bf350c",
+    "declared_in": "pyproject.toml#project.scripts.ctktb-migrate-assets",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "ctktb-migrate-assets",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "desktop"
+   ]
+  }
+ }
+}

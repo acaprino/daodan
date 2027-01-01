@@ -37,7 +37,7 @@ dell'app e il registro diagnostico di Chromium resta limitato al benchmark.
 
 I percorsi del motore sono relativi a `daodan/core/`. Spuntare un'attività dopo la verifica,
 indicando accanto il test o il risultato riproducibile e il commit.
-Per le prove con gli strumenti reali usare Modal secondo [AGENTS.md](../../AGENTS.md).
+Le prove con gli strumenti reali seguono [Real proofs](../development.md#real-proofs).
 Nessuna prova sulla macchina di sviluppo.
 
 ## Z0 · Rendere affidabile il benchmark
@@ -67,7 +67,7 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
 - [x] Confrontare nella stessa VM Modal Chromium da solo, Chromium con HAProxy e ZAP nel pod,
   poi Chromium con HAR su un volume privato letto da ZAP offline in Kiri. Verificare l'assenza
   di Java nel sistema della VM, l'accesso all'API con chiave per corsa, il ritorno dei permessi
-  di registro a `ask` e la rimozione del volume. Vedi [launcher](../../benchmarks/zap-proxy/modal_handoff.py)
+  di registro a `ask` e la rimozione del volume. Vedi [confronto in Kiri](../../benchmarks/zap-proxy/kiri_compare.py)
   e [misura](../../benchmarks/zap-proxy/results/kiri-comparison.json) sulla base `15dc7a05`.
 - [x] Con il [proxy reale di Daodan](../../benchmarks/zap-proxy/kiri_compare.py) verificare i rifiuti
   HTTP e HTTPS su `other.test`, le risposte 200, 200 e 500 dell'app e una sola richiesta per pagina.

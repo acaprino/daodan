@@ -1,0 +1,2210 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "petclinic-microservices",
+  "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "6a7bb74bfc1b19b0b0d4a92c99b14a80c641dadc64a27161e68f8a26ccb4a5fe",
+   "premap": "7b8f0e49869ae59b1b1207e7322e21326223e0917e90228aba8cad94b79dc854",
+   "stack": "723aa66bb21cc37b5a1e96010b77b3a26aa61d4eea4bbdfebe0a9eed6e72bed4",
+   "technologies": "13e0ea2b3b4761370b7d6db09dd75fe6f02fda49eccca8aa455b0d3f1695ec4b"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "image_build_unstated": 1,
+    "model_partial": 1,
+    "no_analyzer": 3,
+    "profile_mechanism_not_supported": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "repo.spring.io",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 119.636,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 4.345,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.196,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 26.744,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 60.932,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/spring-petclinic/spring-petclinic-microservices",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 212.2,
+   "snapshot": 1.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "admin-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "admin-server",
+   "used_by": [],
+   "uses": [
+    "config-server",
+    "discovery-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "api-gateway",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "api-gateway",
+   "used_by": [],
+   "uses": [
+    "config-server",
+    "discovery-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "config-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "config-server",
+   "used_by": [
+    "admin-server",
+    "api-gateway",
+    "customers-service",
+    "discovery-server",
+    "genai-service",
+    "vets-service",
+    "visits-service"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "customers-service",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "customers-service",
+   "used_by": [],
+   "uses": [
+    "config-server",
+    "discovery-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "discovery-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "discovery-server",
+   "used_by": [
+    "admin-server",
+    "api-gateway",
+    "customers-service",
+    "genai-service",
+    "vets-service",
+    "visits-service"
+   ],
+   "uses": [
+    "config-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "genai-service",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "genai-service",
+   "used_by": [],
+   "uses": [
+    "config-server",
+    "discovery-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grafana-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "grafana-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "prometheus-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "prometheus-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-cloud-config",
+    "spring-cloud-netflix"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-admin-server",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-petclinic-admin-server/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-admin-server",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "spring-petclinic-admin-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-config",
+    "spring-cloud-gateway",
+    "spring-cloud-netflix",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-api-gateway",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript"
+   ],
+   "manifest": "spring-petclinic-api-gateway/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-api-gateway",
+   "source_files": 45,
+   "surfaces": [],
+   "unit": "spring-petclinic-api-gateway",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-config"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-config-server",
+   "kind": "maven-module",
+   "languages": [
+    "html",
+    "java"
+   ],
+   "manifest": "spring-petclinic-config-server/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-config-server",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "spring-petclinic-config-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-config",
+    "spring-cloud-netflix",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-customers-service",
+   "kind": "maven-module",
+   "languages": [
+    "java",
+    "sql"
+   ],
+   "manifest": "spring-petclinic-customers-service/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-customers-service",
+   "source_files": 20,
+   "surfaces": [],
+   "unit": "spring-petclinic-customers-service",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-config",
+    "spring-cloud-netflix"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-discovery-server",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-petclinic-discovery-server/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-discovery-server",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "spring-petclinic-discovery-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-ai",
+    "spring-boot",
+    "spring-cloud-config",
+    "spring-cloud-gateway",
+    "spring-cloud-netflix",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-genai-service",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "spring-petclinic-genai-service/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-genai-service",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "spring-petclinic-genai-service",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 19,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 16,
+   "frameworks": [
+    "spring-boot"
+   ],
+   "has_tool_start": false,
+   "id": "spring-petclinic-microservices",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "spring-petclinic-microservices",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-config",
+    "spring-cloud-netflix",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-vets-service",
+   "kind": "maven-module",
+   "languages": [
+    "java",
+    "sql"
+   ],
+   "manifest": "spring-petclinic-vets-service/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-vets-service",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "spring-petclinic-vets-service",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-cloud-config",
+    "spring-cloud-netflix",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "spring-petclinic-visits-service",
+   "kind": "maven-module",
+   "languages": [
+    "java",
+    "sql"
+   ],
+   "manifest": "spring-petclinic-visits-service/pom.xml",
+   "provenance": "build",
+   "root": "spring-petclinic-visits-service",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "spring-petclinic-visits-service",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tracing-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tracing-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "vets-service",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "vets-service",
+   "used_by": [],
+   "uses": [
+    "config-server",
+    "discovery-server"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "visits-service",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "visits-service",
+   "used_by": [],
+   "uses": [
+    "config-server",
+    "discovery-server"
+   ]
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "admin-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "api-gateway",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "config-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "customers-service",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "discovery-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "genai-service",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grafana-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "prometheus-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-admin-server",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot-admin",
+      "name": "de.codecentric:spring-boot-admin-starter-server"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.caffeine:caffeine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-server-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 2
+     },
+     "spring-boot-admin": {
+      "package/declared": 1
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-api-gateway",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "bootstrap",
+      "name": "org.webjars:bootstrap"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "dompurify",
+      "name": "org.webjars.npm:dompurify"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "fontawesome",
+      "name": "org.webjars.npm:font-awesome"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "marked",
+      "name": "org.webjars.npm:marked"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-webflux-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "resilience4j",
+      "name": "io.github.resilience4j:resilience4j-micrometer"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "resilience4j",
+      "name": "org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-devtools"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-zipkin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-gateway",
+      "name": "org.springframework.cloud:spring-cloud-starter-gateway-server-webflux"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "vue",
+      "name": "org.webjars.npm:vue"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "vue-router",
+      "name": "org.webjars.npm:vue-router"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.caffeine:caffeine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gitlab.haynes:libsass-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:mockwebserver3-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:context-propagation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-dependency-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.webjars.npm:bootstrap"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.webjars:webjars-locator-lite"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bootstrap": {
+      "package/declared": 1
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 7
+     },
+     "javascript": {
+      "extension/declared": 6
+     },
+     "junit-jupiter": {
+      "package/declared": 3
+     },
+     "marked": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 2
+     },
+     "resilience4j": {
+      "package/declared": 2
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-gateway": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-config-server",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-config-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 1
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-customers-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hsqldb",
+      "name": "org.hsqldb:hsqldb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-restclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-zipkin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:chaos-monkey-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.ttddyy.observation:datasource-micrometer-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "hsqldb": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 6
+     },
+     "junit-jupiter": {
+      "package/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 2
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-discovery-server",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.glassfish.jaxb:jaxb-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 1
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-genai-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hsqldb",
+      "name": "org.hsqldb:hsqldb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "resilience4j",
+      "name": "org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-ai",
+      "name": "org.springframework.ai:spring-ai-starter-model-openai"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-ai",
+      "name": "org.springframework.ai:spring-ai-vector-store"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-restclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-zipkin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-gateway",
+      "name": "org.springframework.cloud:spring-cloud-starter-gateway-server-webflux"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.caffeine:caffeine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:chaos-monkey-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.xml.bind:jakarta.xml.bind-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.cache:cache-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.ttddyy.observation:datasource-micrometer-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.ai:spring-ai-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "hsqldb": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "resilience4j": {
+      "package/declared": 1
+     },
+     "spring-ai": {
+      "package/declared": 2
+     },
+     "spring-boot": {
+      "package/declared": 8
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-gateway": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-microservices",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/azure-cli"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/docker-in-docker"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:chaos-monkey-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.git-commit-id:git-commit-id-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.ttddyy.observation:datasource-micrometer-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-enforcer-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 4
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "grafana": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "prometheus": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 2
+     },
+     "zipkin": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-vets-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hsqldb",
+      "name": "org.hsqldb:hsqldb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-restclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-zipkin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.caffeine:caffeine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:chaos-monkey-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.xml.bind:jakarta.xml.bind-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.cache:cache-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.ttddyy.observation:datasource-micrometer-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "hsqldb": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 5
+     },
+     "junit-jupiter": {
+      "package/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 2
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 9
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "spring-petclinic-visits-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hsqldb",
+      "name": "org.hsqldb:hsqldb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-restclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-zipkin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:chaos-monkey-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.ttddyy.observation:datasource-micrometer-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices",
+      "role": "parent"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hibernate": {
+      "package/declared": 1
+     },
+     "hsqldb": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 5
+     },
+     "junit-jupiter": {
+      "package/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 2
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 7
+     },
+     "spring-cloud-config": {
+      "package/declared": 1
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 1
+     },
+     "spring-data-jpa": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tracing-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "zipkin": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "vets-service",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "visits-service",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 2,
+   "omission": 1,
+   "scope": 72
+  },
+  "technologies": [
+   "bash",
+   "bootstrap",
+   "devcontainers",
+   "docker",
+   "docker-compose",
+   "dompurify",
+   "fontawesome",
+   "github.actions",
+   "grafana",
+   "hibernate",
+   "hsqldb",
+   "java",
+   "javascript",
+   "junit-jupiter",
+   "marked",
+   "maven",
+   "maven-central",
+   "mockito",
+   "mysql",
+   "prometheus",
+   "resilience4j",
+   "scss",
+   "spring-ai",
+   "spring-boot",
+   "spring-boot-admin",
+   "spring-cloud-config",
+   "spring-cloud-gateway",
+   "spring-cloud-netflix",
+   "spring-data-jpa",
+   "spring-mvc",
+   "vue",
+   "vue-router",
+   "zipkin"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "611b2f43cbe623bb88e37f759a6777cb502ba50e604fd1c72806bf5f116ec12c",
+    "declared_in": "spring-petclinic-visits-service/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-visits-service",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "797b2144079307ff043e1402e04d8aac1c988aff2dce9f39193b956c909ddddf",
+    "declared_in": "spring-petclinic-customers-service/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-customers-service",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b1fa820e9b045cf7df1d32d0f877a4042a172b0d8ab7dec855f4e4ced84f31bf",
+    "declared_in": "spring-petclinic-genai-service/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-genai-service",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b8029a8ffb9dad2f5c247066a264e151580a0d54293e2742910775a4147a94f4",
+    "declared_in": "spring-petclinic-config-server/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-config-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "be8f076faba4561ca25fb7f29d18f98e477063cde3bfd0afbb96e2b389a52285",
+    "declared_in": "spring-petclinic-admin-server/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-admin-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d097a80dd835988c166a690f40ea86f6d7a19ef72bb9d3124ae4bb3a039350c9",
+    "declared_in": "spring-petclinic-api-gateway/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-api-gateway",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e52f97939d6f1088e1e56de145a827f257ea90e2efd3c8d1a0228437c3dc74c9",
+    "declared_in": "spring-petclinic-vets-service/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-vets-service",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ed01a2ef5668e75522f171e8c1c120867d43860b2e5298feca5149b0f93b1753",
+    "declared_in": "spring-petclinic-discovery-server/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "spring-petclinic-discovery-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.grafana-server",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "docker/grafana",
+    "service": "grafana-server",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.prometheus-server",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "docker/prometheus",
+    "service": "prometheus-server",
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

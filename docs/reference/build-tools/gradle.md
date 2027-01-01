@@ -20,14 +20,31 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `gradle` source is enabled |
+| 3 `recognize_stack` | host | reads the releases of `gradle.lockfile` and `buildscript-gradle.lockfile`, without the configurations that need them | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
 | 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each folder with a settings script (each is a build's root) and each top folder with only a build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`); a folder whose build an earlier command configured, a project of a build it printed and a build among a configured project's resources run no Gradle of their own | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
 | 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
-| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run` | observed call sites, test counts, running apps |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run`, on a private screen for a [program with a window](#programs-with-a-window) | observed call sites, test counts, running apps |
 
 The init script reports only the Java and Kotlin targets the build sets, never a default: the toolchain's
 `languageVersion`, `sourceCompatibility`, `targetCompatibility`, `options.release`, Kotlin's `jvmTarget`; with the
 Android plugin, `compileSdk` and `buildToolsVersion`. A project is a start when it applies
-`org.springframework.boot` (`bootRun`) or `application` (`run`); the first wins, and the entry has no port.
+`org.springframework.boot` (`bootRun`), `application` (`run`) or `org.jetbrains.compose` with its `run` task; the first
+wins, and the entry has no port.
+
+## Programs with a window
+
+Two plugins put a start on the `desktop` surface ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)):
+
+- `org.jetbrains.compose`, where the project has the `run` task that Compose adds for a desktop application;
+- `org.openjfx.javafxplugin` or `org.jetbrains.compose` beside `application`, whose task `run` then is. The surface is
+  inferred, because the plugin does not say that the program opens a window: a `ui.json` of the project can state another.
+
+The preparation installs the GTK, OpenGL, X11 and font libraries that JavaFX, Compose and the JDK's own windows need. A
+Swing program that applies only `application` is not seen, unless a [desktop entry](../../architecture/services/desktop-windows.md#the-path-of-one-app)
+of the project runs it.
+
+**Example.** The shop's `:till` applies Compose and has the task `run`. Daodan runs `gradle :till:run` on a private screen
+and waits for its window.
 
 ## Fast scan
 
@@ -89,11 +106,41 @@ gradle <path>:bootRun
 gradle <path>:run
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in steps 5 and 7.
+
+An init script in Gradle's user home takes the total from the build's task graph (`gradle.taskGraph.whenReady`) and gives
+it to a build service that hears each task end
+([`BuildEventsListenerRegistry`](https://docs.gradle.org/current/javadoc/org/gradle/build/event/BuildEventsListenerRegistry.html)),
+also when the tasks come from the configuration cache. The unit is `tasks`. It does not cover:
+
+- the restore, whose time goes in downloads: Gradle's Tooling API gives the bytes of one file at a time;
+- a Gradle older than 6.9.4: before 6.1 there is no such registry, and 6.1 itself fails a build that includes another one
+  once the listener is there;
+- the tasks of a `buildSrc` or of a build taken in with `includeBuild`, which are builds of their own;
+- a second Gradle that a task or a test starts with the same user home: it says its own tasks over the count.
+
+Where the graph has one `Test` task, the unit is `tests` while it runs: the init script adds
+[the listener of the JUnit Platform](../languages.md#progress-of-the-tools-without-a-card) to its class path. The count
+stays at the tasks where:
+
+- the graph has more than one `Test` task, or the task runs its tests in more than one JVM (`maxParallelForks`,
+  `forkEvery`);
+- `junit-platform-launcher` is not on the class path of the tests. Before Gradle 9, which
+  [asks for it](https://docs.gradle.org/current/userguide/java_testing.html), Gradle then uses a launcher of its own that
+  does not see the project's classes, and a listener there would make it leave tests out;
+- the tests run on JUnit 4 without the Platform, or on TestNG.
+
+**Example.** The shop's `billing` compiles, then runs its 60 tests in one task. The page says «41 di 126 task, 32%», then
+«14 di 60 test, 23%» while they run, and «42 di 126 task, 33%» once they have ended.
+
 ## Code
 
 - `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `gradle_syntax.py`, `jvm_files.py`
-- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`), `daodan/core/container_runner.py`
-  (`TOOLS["gradle"]`)
+- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`; `GRADLE_PROGRESS`, `GRADLE_TASKS` and
+  `TESTS_READER`, the progress, with the classes of `preparation/jvm_progress/`),
+  `daodan/core/container_runner.py` (`TOOLS["gradle"]`)
 - `daodan/core/indexers/jvm.py` (`SCIP_GRADLE`, `ANDROID_GRADLE`, `RAISE_LEVELS`), `java.py`, `kotlin.py`
 - `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/jvm_record/tests.gradle`, `daodan/core/dynamic/runner.py`
 
@@ -106,6 +153,12 @@ gradle <path>:run
   [verified wrapper distribution](families/jvm.md#official-distributions-and-wrappers) where present.
 - A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
   `jdk_from_build_error`.
+- A Kotlin plugin older than the JDK compiles for the newest JVM it knows, while Java compiles for the JDK. The plugin
+  stops at the difference. Here both run on the same JDK, so Daodan asks the plugin for a warning
+  (`kotlin.jvm.target.validation.mode`, in the `gradle.properties` of the run's own Gradle home,
+  [decision](../../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)). **Example.** The shop's
+  `:till` applies Kotlin 2.2.20 and has one Java file. On JDK 27, Kotlin writes for 24 and Java for 27: the build says so
+  and goes on.
 - The hosts of the repositories a build's settings declare are never opened by the runner itself: they become
   `approval_required` or `host_denied`.
 - An Android value the plugin's model does not give is `toolchain_undeclared`; an SDK package whose version is not a
@@ -131,10 +184,11 @@ gradle <path>:run
 ## Tests
 
 - `tests/test_codebase_map_premap_versions.py` replays Gradle's recorded answers. When the invocation
-  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` in a container (Modal,
-  or `tests/modal_pytest.py`'s image locally) and replace the recordings with the files from
-  `gradle-answers.json`.
+  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` in a container (its image waits
+  for its [conversion](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal)) and replace the recordings with the files
+  from `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
+- `tests/test_tool_progress.py`, with a real Gradle where the machine has one
 - `tests/test_real_jvm_build_tools.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

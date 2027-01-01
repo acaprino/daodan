@@ -8,7 +8,7 @@ import json
 
 from daodan.core import container, dynamic, preparation
 from daodan.core.dynamic import module_runtime, python
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci
 from daodan.core.preparation import system_packages
 
 WORKFLOW = ".github/workflows/tests.yml"
@@ -17,8 +17,8 @@ TEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 
 
 def _read(doc: dict, tests=(), rel: str = WORKFLOW) -> tuple[dict, list[dict]]:
-    """What the CI reader keeps of `doc`, as the workflow command answers it (`renovate.EACH`)."""
-    return renovate._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
+    """What the CI reader keeps of `doc`, as the workflow command answers it (`mercury_ci.EACH`)."""
+    return mercury_ci._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
                                lambda _: None, list(tests))
 
 
@@ -110,9 +110,9 @@ def test_c01_1_a_gitlab_job_with_rules_keeps_its_services_and_tests():
     doc = {"test": {"rules": [{"if": "$CI_PIPELINE_SOURCE == 'merge_request_event'"}],
                     "services": ["postgres:16"], "variables": {"DATABASE_URL": "postgres://u@postgres/app"},
                     "script": ["cargo test --workspace"]}}
-    services, _ = renovate._gitlab(GITLAB, doc)
+    services, _ = mercury_ci._gitlab(GITLAB, doc)
     assert [service["image"] for service in services] == ["postgres:16"]
-    [declared] = renovate._gitlab_tests(GITLAB, doc, [], lambda _: None, renovate._runners())
+    [declared] = mercury_ci._gitlab_tests(GITLAB, doc, [], lambda _: None, mercury_ci._runners())
     assert declared["argv"] == ["cargo", "test", "--workspace"] and declared["source"] == "ci"
 
 
@@ -212,7 +212,7 @@ def test_c01_1_a_gitlab_job_whose_tags_choose_its_runner_has_no_verdict():
     doc = {"default": {"tags": ["windows"]}, "unit": {"script": ["pytest"]},
            "mac": {"tags": ["saas-macos-medium-m1"], "script": ["pytest"]},
            "linux": {"inherit": {"default": False}, "script": ["pytest"]}}
-    assert renovate._gitlab_ci_jobs(GITLAB, doc) == [
+    assert mercury_ci._gitlab_ci_jobs(GITLAB, doc) == [
         {"declared_in": f"{GITLAB}#unit", "ubuntu": None}, {"declared_in": f"{GITLAB}#mac", "ubuntu": None},
         {"declared_in": f"{GITLAB}#linux", "ubuntu": True}]
     mac = {"mac": {"tags": ["saas-macos-medium-m1"], "script": ["brew install vips", "pytest"]}}

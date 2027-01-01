@@ -112,26 +112,22 @@ both guided visits and both paired negative controls again passed on the first a
 
 ## Reproduction and resource use
 
-Run from the root with a Modal account. Each command starts one disposable VM with
-4 CPUs and 16 GiB. Kiri runs the project and its dependencies. The fixture accepts
+Each historical run used one disposable VM with 4 CPUs and 16 GiB.
+Kiri runs the project and its dependencies. The fixture accepts
 public host prompts for that analysis alone and records the decisions. For the shop
 the project supplies no npm lockfiles. The run uses its dependency ranges and the
 service image tags in its Dockerfile and Compose declaration. Future resolutions can differ.
 
-```sh
-modal run tests/modal_engine_pytest.py --command 'env W4_FLOW=linkding python -B -m pytest --noconftest -p no:cacheprovider -s -q benchmarks/minimum-product/test_flow_probe.py -k linkding'
-modal run tests/modal_engine_pytest.py --command 'env W4_FLOW=robot-shop python -B -m pytest --noconftest -p no:cacheprovider -s -q benchmarks/minimum-product/test_flow_probe.py -k robot-shop'
-```
+The [historical launcher](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/minimum-product/web-flows.md)
+selected one [probe](test_flow_probe.py) at a time with `W4_FLOW=linkding` or `W4_FLOW=robot-shop`.
+New visits require [GitHub Actions with Kiri](../../docs/development.md#real-proofs).
 
-For just the cart control add `W4_CONTROL_ONLY=1` after `env`. Require two lookups before
+For just the cart control use `W4_CONTROL_ONLY=1`. Require two lookups before
 the first cart read. A failed setup cannot supply a successful control. The recorded
 driver times include checkout, preparation and execution. The original runs total 265 seconds
 (59 + 122 + 84). The three initial setup and instrumentation diagnostics,
 VM startup, shutdown and separate test suites are outside that total. The runs
 did not return a monetary invoice.
 
-To check the saved trials, graph comparison and labels without starting either application:
-
-```sh
-modal run tests/modal_pytest.py --args 'benchmarks/minimum-product/test_flow_probe.py benchmarks/minimum-product/test_flows.py benchmarks/minimum-product/test_edited_calls.py -q'
-```
+Without `W4_FLOW`, the [saved trials](test_flow_probe.py), [graph comparison](test_flows.py)
+and [label checks](test_edited_calls.py) use recorded evidence without starting either application.

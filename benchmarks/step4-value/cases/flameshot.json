@@ -1,0 +1,68 @@
+{
+ "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 15,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cmake",
+    "cplusplus",
+    "github.actions",
+    "nix"
+   ],
+   "tool": null,
+   "unit": "flameshot"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "flameshot": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:jurplel/install-qt-action",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "flameshot": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:jurplel/install-qt-action",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cmake",
+  "cplusplus",
+  "github.actions",
+  "nix"
+ ]
+}

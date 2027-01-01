@@ -470,18 +470,31 @@ chmod 755 "$prefix/bin/corepack"
 """
 
 
-def test_a_pnpm_folder_without_a_version_uses_latest_independently_of_lock_format():
-    default = "corepack install -g pnpm@latest >&2 || echo 'DAODAN-MISSING pnpm@latest' >&2; "
+def test_a_lockfile_above_the_limit_of_a_parsed_source_still_chooses_its_manager(tmp_path):
+    from daodan.core import source_files
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    comment = "# " + "x" * 98 + "\n"
+    (tmp_path / "pnpm-lock.yaml").write_text("lockfileVersion: '6.0'\n" + comment * (source_files.MAX_PARSE_BYTES // 100 + 1), encoding="utf-8")
+    [line] = preparation.node.prepared_roots(tmp_path, ["."])["lines"]
+    assert "corepack install -g pnpm@9 " in line and "pnpm@latest" not in line
+
+
+def test_a_pnpm_folder_without_a_version_uses_the_newest_pnpm_that_reads_its_lockfile():
+    default, last = (f"corepack install -g pnpm@{version} >&2 || echo 'DAODAN-MISSING pnpm@{version}' >&2; " for version in ("latest", "9"))
 
     def lines(files, old=("pnpm-lock.yaml",), manifest="{}"):
         return preparation.node_prepare(files, lambda rel: manifest if rel.endswith(".json") else (
             "lockfileVersion: '6.0'\n\nimporters:\n  .: {}\n" if rel in old else "lockfileVersion: '9.0'\n"))["lines"]
 
-    [line] = lines(["package.json", "pnpm-lock.yaml"])
-    assert f"{preparation.COREPACK}; {default}{preparation.COREPACK}; for f in '.'; do" in line
-    assert line.index(preparation.COREPACK_INSTALL) < line.index(default)  # with the corepack the line installs
+    [line] = lines(["package.json", "pnpm-lock.yaml"])  # pnpm 10 and later refuse format 6.0
+    assert f"{preparation.COREPACK}; {last}{preparation.COREPACK}; for f in '.'; do" in line
+    assert line.index(preparation.COREPACK_INSTALL) < line.index(last)  # with the corepack the line installs
     assert default in lines(["package.json", "pnpm-lock.yaml"], old=())[0]
-    assert default in lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])[0]
+    both = "\n".join(lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"]))
+    assert all(f"corepack/pnpm-{own} " in both and f"corepack install -g pnpm@{own} " in both for own in ("9", "latest"))
+    for unread in ("lockfileVersion: 5.4\n", "lockfileVersion: '6.1'\n", "lockfileVersion: '13'\n", ": : :\n", ""):
+        assert preparation.node.pnpm(".", {".": {}}, {"pnpm-lock.yaml": unread}.get) == {"version": "latest"}  # no measured line
+    assert preparation.node.pnpm(".", {".": {}}, {"package.json": "{}"}.get) == {"version": "latest"}
     for others in (lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
                    lines(["package.json", "pnpm-lock.yaml"], manifest='{"devEngines": {"packageManager": {"name": "pnpm"}}}')):
         assert all("corepack install -g" not in line for line in others)
@@ -491,8 +504,8 @@ def test_a_pnpm_folder_without_a_version_uses_latest_independently_of_lock_forma
                for line in preparation.node_prepare(["web/package.json", "web/pnpm-lock.yaml", "package.json"], texts.get)["lines"])
     [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": "12.3.4"}}')
     assert "corepack install -g pnpm@12.3.4 >&2 || echo 'DAODAN-MISSING pnpm@12.3.4' >&2; " in line
-    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range picks none
-    assert default not in line
+    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range names no version
+    assert last in line and default not in line
     assert preparation.pnpm_lock_version("---\nlockfileVersion: '9.0'\n---\nlockfileVersion: '6.0'\n") == "6.0"
     assert preparation.pnpm_lock_version("settings: {lockfileVersion: 1}\nlockfileVersion: 5.4\n") == "5.4"
     assert [preparation.pnpm_lock_version(text) for text in ("{}", "", "- lockfileVersion: 1\n", ": : :\n- x")] == [None] * 4
@@ -780,8 +793,31 @@ def test_the_tools_say_what_their_recipes_need_as_root_and_the_jdk_stays_in_the_
     where it is unpacked, in the state volume: the preparation, 65532, writes nothing at the container's root."""
     assert preparation.setup(["node", "go"])["caps"] == ["CHOWN", "FOWNER"]
     assert preparation.setup(["go", "rust", "vcpkg"])["caps"] == []
-    assert preparation.IMAGE_NEEDS == ("git",)
+    assert preparation.IMAGE_NEEDS == ("git", "configure-packages")
     assert "/opt" not in preparation.UNPACK_JDK and f"{preparation.JDK_HOME}/bin" in preparation.PATH.split(":")
+
+
+def test_the_oldest_cmake_a_project_takes_is_met_by_the_newest():
+    """`cmake_minimum_required(VERSION 3.10)` is no request for CMake 3.10, which has no `cmake -S -B`: the newest
+    release keeps that version's policies. A version the project does ask for stays the one installed."""
+    oldest = {"tool": "cmake", "version": "3.10", "declared_in": "till/CMakeLists.txt#cmake_minimum_required"}
+    lines = "\n".join(preparation.toolchains([oldest], required=("cmake",))["lines"])
+    assert "latest cmake" in lines and "cmake@3.10" not in lines
+    asked = {"tool": "cmake", "version": "3.31.6", "declared_in": ".tool-versions"}
+    lines = "\n".join(preparation.toolchains([oldest, asked], required=("cmake",))["lines"])
+    assert "cmake@3.31.6" in lines and "latest cmake" not in lines
+    from daodan.core.dynamic import runner
+    # the start of a subfolder takes the version the root asks for: the minimum beside it is no request of its own
+    start = {"root": "till", "runner": "cmake", "family": "cmake"}
+    stated = runner.stated_toolchains({"toolchains": [asked, oldest]}, start)
+    assert [item["version"] for item in stated if item["tool"] == "cmake"] == ["3.31.6"]
+
+
+def test_every_run_carries_what_an_older_project_needs_from_a_newer_tool():
+    """CMake 4 refuses the policies of a project older than 3.5, and a .NET program whose runtime the SDK does not
+    bring does not start: their own variables say so to each command of a run."""
+    assert preparation.ENV["CMAKE_POLICY_VERSION_MINIMUM"] == "3.5"
+    assert preparation.ENV["DOTNET_ROLL_FORWARD"] == "Major"
 
 
 def test_a_restore_names_what_it_needs_from_the_preparation():
@@ -1082,7 +1118,7 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
         "mise": (app("mise", "mi", ["mise", "run", "serve"]), None),
         "just": (app("just", "ju", ["just", "serve"]), None),
         "task": (app("task", "tk", ["task", "serve"]), None),
-        "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --buildtype=debug --wrap-mode nodownload out"),
+        "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --prefix=/usr --wrap-mode nodownload --buildtype=debug out"),
         "bazel": (app("bazel", "b", ["bazel", "run", "//app:server"]),
                   f"USER=daodan bazel {preparation.bazel.ROOT} --batch fetch //app:server"),
         "sbt": (app("sbt", "s", ["sbt", "run"]), "-Dsbt.supershell=false update compile"),
@@ -1458,7 +1494,7 @@ def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_a
     own = runner.restored(tmp_path, planned)
     prepare, execute = runner.build_scripts(planned, [], own)
     assert "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug" in prepare
-    assert "meson setup --buildtype=debug --wrap-mode nodownload build" in prepare
+    assert "meson setup --prefix=/usr --wrap-mode nodownload --buildtype=debug build" in prepare
     assert "fetch //srv:bin" in prepare and "fetch //srv:unit" in prepare
     for manager in ("cmake", "meson", "bazel", "tox"):
         marker = base.failure_marker(manager, ".")
@@ -1518,7 +1554,7 @@ def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_a
 def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runner_completely(tmp_path):
     import ast
     from daodan.core.dynamic import runner
-    from daodan.core.preparation import base, jvm, node, python
+    from daodan.core.preparation import base, jvm, node, python, typelibs
 
     # Python specialist: packaged editable install, verify checks, version probes, and fallback_family ordering.
     (tmp_path / "svc").mkdir()
@@ -1619,7 +1655,7 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         'other.require_version("Adw", "1")\nrequire_version("Rsvg", "2.0")\n', encoding="utf-8")
     (tmp_path / "elsewhere").mkdir()
     (tmp_path / "elsewhere" / "window.py").write_text('import gi\ngi.require_version("Secret", "1")\n', encoding="utf-8")
-    assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py", "../escape.py"]) == [
+    assert typelibs.asked(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py", "../escape.py"]) == [
         "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib", "Rsvg-2.0.typelib"]  # the bare name too
     asked = python.source_builds(declared)
     assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
@@ -1830,14 +1866,21 @@ def installed(stated):
 def test_a_name_is_handed_to_mise_and_nvm_s_names_become_mise_s():
     """mise resolves `lts`, `lts/<line>` and `latest` itself (mise v2026.11.8, node.rs `get_aliases`), and rustup's
     channels through its Rust backend. nvm's `lts/*` (which mise reads only in an `.nvmrc` of its own) and `node`
-    it does not take: as mise's (`node.NVM`). An image's tag that holds no version names a variant, never a release."""
-    for version, asked in (("lts/*", "node@lts"), ("node", "node@latest"), ("lts/hydrogen", "node@lts/hydrogen")):
+    it does not take, nor setup-node's `current` and setup-go's `stable`: as mise's (`CHANNELS`). An image's tag that
+    holds no version names a variant, never a release."""
+    for version, asked in (("lts/*", "node@lts"), ("node", "node@latest"), ("lts/hydrogen", "node@lts/hydrogen"),
+                           ("current", "node@latest")):
         names, found = installed([{"tool": "node", "version": version, "declared_in": ".nvmrc"}])
         assert names == [asked] and found["gaps"] == [] and found["files"] == [preparation.MISE]
     rustup = {"tool": "rust", "version": "stable", "declared_in": "rust-toolchain.toml"}
     assert installed([rustup])[0] == ["rust@stable"]
-    names, found = installed([{"tool": "node", "version": "lts-alpine", "declared_in": "web/Dockerfile"}])
-    assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", "lts-alpine")]
+    # Fyne: the CI's `stable` beside the minimum of `go.mod`
+    ci = {"tool": "go", "version": "stable", "declared_in": ".github/workflows/test.yml#jobs.lint.steps.1"}
+    assert installed([ci])[0] == ["go@latest"]
+    assert installed([{"tool": "go", "version": "1.22.0", "declared_in": "go.mod"}, ci])[1]["gaps"] == []
+    for tag in ("lts-alpine", "current"):  # the gap names the tag as the file writes it
+        names, found = installed([{"tool": "node", "version": tag, "declared_in": "web/Dockerfile"}])
+        assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", tag)]
 
 
 def test_an_npm_range_is_the_newest_release_mise_lists_that_npm_s_semver_admits():
@@ -1923,7 +1966,7 @@ def test_kiri_refuses_contradictory_pins_before_restore_and_runs_native_verifica
     assert good["gaps"] == []
     line = node.restore_scoped(good["scopes"]["."], "npm ci")
     assert line.index(node.SEMVER) < line.index("npm ci") and "DAODAN_RESTORE_FAILURE" in line
-    assert node.pnpm(".", {".": {"engines": {"pnpm": ">=9"}}}, lambda rel: "lockfileVersion: '6.0'") is None
+    assert node.pnpm(".", {".": {"engines": {"pnpm": ">=9"}}}, lambda rel: "lockfileVersion: '6.0'") == {"version": "9"}
 
 
 def test_python_union_reaches_uv_as_separate_pep440_alternatives():

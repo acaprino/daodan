@@ -1,0 +1,1574 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "embed.diagrams.net",
+    "line": 231,
+    "path": "app/Util/CspService.php",
+    "tech": "diagrams-net"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "bookstack",
+  "commit": "0b6b667e0d84ebb3406de6de9fadbf4230c29c0b",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "011c5e9866f30c62dee0ec73db74ad2c1ac5119af0423de9716522ff5b8d403d",
+   "premap": "039846bfe0c4438e240ff856ab637e0f177b1d6bd0d95bb37084231904cbe047",
+   "stack": "98d49850309d5a8211eb986771612503e24ad5f6ee52d11bababd87698a38a02",
+   "technologies": "8c20d40ccd29a313efe40335be535814985a6674f5798ff12a7cabde938f42d7"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 2,
+    "model_partial": 8,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "dependency_check_unavailable": 2,
+    "model_partial": 8,
+    "no_analyzer": 3,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.017,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.024,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 197.005,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 9.68,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.262,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.022,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.292,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.029,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 32.239,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.272,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 32.367,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.041,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.023,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 106.055,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 73.844,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/BookStackApp/BookStack",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 453.7,
+   "snapshot": 56.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "app",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 30,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "composer"
+   ],
+   "entries_or_images_count": 32,
+   "frameworks": [
+    "laravel"
+   ],
+   "has_tool_start": true,
+   "id": "bookstackapp-bookstack",
+   "kind": "composer-package",
+   "languages": [
+    "css",
+    "javascript",
+    "sql",
+    "typescript"
+   ],
+   "manifest": "composer.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 426,
+   "surfaces": [],
+   "unit": "bookstackapp/bookstack",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "db",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mailhog",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mailhog",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "node",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "node",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 30,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "laravel"
+   ],
+   "has_tool_start": true,
+   "id": "work",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "sql",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 426,
+   "surfaces": [],
+   "unit": "work",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "diagrams-net",
+   "discord",
+   "facebook",
+   "memcached",
+   "slack",
+   "twitch",
+   "twitter"
+  ],
+  "modules": [
+   {
+    "id": "app",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "bookstackapp-bookstack",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "aws",
+      "name": "league/flysystem-aws-s3-v3"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "discord.oauth",
+      "name": "socialiteproviders/discord"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "gitlab.oauth",
+      "name": "socialiteproviders/gitlab"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "laravel",
+      "name": "laravel/framework"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "microsoft-entra-oauth",
+      "name": "socialiteproviders/microsoft-azure"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "okta",
+      "name": "socialiteproviders/okta"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpunit",
+      "name": "phpunit/phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "redis",
+      "name": "predis/predis"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "twitch.oauth",
+      "name": "socialiteproviders/twitch"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "bacon/bacon-qr-code"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "dompdf/dompdf"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ezyang/htmlpurifier"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "fakerphp/faker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "intervention/image"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "itsgoingd/clockwork"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "knplabs/knp-snappy"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "larastan/larastan"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/socialite"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/tinker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/commonmark"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/html-to-markdown"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/oauth2-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mockery/mockery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nunomaduro/collision"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "onelogin/php-saml"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpseclib/phpseclib"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pragmarx/google2fa"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "squizlabs/php_codesniffer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ssddanbrown/asserthtml"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ssddanbrown/htmldiff"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "xemlock/htmlpurifier-html5"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "mariadb",
+      "name": "docker.io/library/mariadb"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "docker.io/library/node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "shivammathur/setup-php"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "snyk",
+      "name": "snyk/actions/node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "code.forgejo.org/actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "code.forgejo.org/actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crowdin/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker.io/setupphp/node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "shivammathur/cache-extensions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "snyk/actions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-php"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-xml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/legacy-modes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/theme-one-dark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ssddanbrown/codemirror-lang-smarty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ssddanbrown/codemirror-lang-twig"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "idb-keyval"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-it-task-lists"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "snabbdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sortablejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "swc",
+      "name": "@swc/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lezer/generator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@swc/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/sortablejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     }
+    ],
+    "mentioned": [
+     "diagrams-net",
+     "discord",
+     "facebook",
+     "memcached",
+     "slack",
+     "twitch",
+     "twitter"
+    ],
+    "resolved_libraries": 36,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "codemirror": {
+      "package/declared": 14
+     },
+     "crowdin": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 8
+     },
+     "discord.oauth": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 3
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "forgejo.actions": {
+      "file/declared": 8
+     },
+     "gitlab.oauth": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 44
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "laravel": {
+      "package/declared": 1
+     },
+     "mailhog": {
+      "package/declared": 1
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "microsoft-entra-oauth": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 8
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "okta": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "okta.oauth": {
+      "package/declared": 1
+     },
+     "php": {
+      "extension/declared": 201,
+      "file/declared": 1,
+      "package/declared": 5
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "phpunit": {
+      "package/declared": 1
+     },
+     "redis": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "snyk": {
+      "package/declared": 1
+     },
+     "swc": {
+      "package/declared": 1
+     },
+     "twitch.oauth": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 49,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mailhog",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mailhog": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "node",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "aws",
+      "name": "league/flysystem-aws-s3-v3"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "discord.oauth",
+      "name": "socialiteproviders/discord"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "gitlab.oauth",
+      "name": "socialiteproviders/gitlab"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "laravel",
+      "name": "laravel/framework"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "microsoft-entra-oauth",
+      "name": "socialiteproviders/microsoft-azure"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "okta",
+      "name": "socialiteproviders/okta"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpunit",
+      "name": "phpunit/phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "redis",
+      "name": "predis/predis"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "twitch.oauth",
+      "name": "socialiteproviders/twitch"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "bacon/bacon-qr-code"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "dompdf/dompdf"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ezyang/htmlpurifier"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "fakerphp/faker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "intervention/image"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "itsgoingd/clockwork"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "knplabs/knp-snappy"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "larastan/larastan"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/socialite"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/tinker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/commonmark"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/html-to-markdown"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/oauth2-client"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mockery/mockery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nunomaduro/collision"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "onelogin/php-saml"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phpseclib/phpseclib"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pragmarx/google2fa"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "squizlabs/php_codesniffer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ssddanbrown/asserthtml"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ssddanbrown/htmldiff"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "xemlock/htmlpurifier-html5"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "mariadb",
+      "name": "docker.io/library/mariadb"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "docker.io/library/node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "shivammathur/setup-php"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "snyk",
+      "name": "snyk/actions/node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "code.forgejo.org/actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "code.forgejo.org/actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crowdin/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker.io/setupphp/node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "shivammathur/cache-extensions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "snyk/actions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-php"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-xml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/legacy-modes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/theme-one-dark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ssddanbrown/codemirror-lang-smarty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ssddanbrown/codemirror-lang-twig"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "idb-keyval"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-it-task-lists"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "snabbdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sortablejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "swc",
+      "name": "@swc/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lezer/generator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@swc/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/sortablejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     }
+    ],
+    "mentioned": [
+     "diagrams-net",
+     "discord",
+     "facebook",
+     "memcached",
+     "slack",
+     "twitch",
+     "twitter"
+    ],
+    "resolved_libraries": 36,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "codemirror": {
+      "package/declared": 14
+     },
+     "crowdin": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 8
+     },
+     "discord.oauth": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 3
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "forgejo.actions": {
+      "file/declared": 8
+     },
+     "gitlab.oauth": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 44
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "laravel": {
+      "package/declared": 1
+     },
+     "mailhog": {
+      "package/declared": 1
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "microsoft-entra-oauth": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 8
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "okta": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "okta.oauth": {
+      "package/declared": 1
+     },
+     "php": {
+      "extension/declared": 201,
+      "file/declared": 1,
+      "package/declared": 5
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "phpunit": {
+      "package/declared": 1
+     },
+     "redis": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "snyk": {
+      "package/declared": 1
+     },
+     "swc": {
+      "package/declared": 1
+     },
+     "twitch.oauth": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 49,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 52,
+   "omission": 0,
+   "scope": 1
+  },
+  "technologies": [
+   "aws",
+   "aws.s3",
+   "bash",
+   "codemirror",
+   "crowdin",
+   "css",
+   "discord.oauth",
+   "docker",
+   "docker-compose",
+   "esbuild",
+   "eslint",
+   "forgejo.actions",
+   "gitlab.oauth",
+   "javascript",
+   "jest",
+   "laravel",
+   "mailhog",
+   "mariadb",
+   "microsoft-entra-oauth",
+   "mysql",
+   "nodejs",
+   "npm",
+   "npm-run-all",
+   "okta",
+   "okta.oauth",
+   "php",
+   "phpcomposer",
+   "phpunit",
+   "redis",
+   "sass",
+   "scss",
+   "snyk",
+   "swc",
+   "twitch.oauth",
+   "typescript"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 12,
+    "mode": "dev",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "dev/docker/db-testing/Containerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "dev/docker/db-testing",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.app",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "app",
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

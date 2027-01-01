@@ -5,6 +5,7 @@ with DAODAN_PREMAP_SMOKE=1 (one project per tool, the engine left as it was foun
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import shutil
 from unittest import mock
 
 import pytest
+from secret_formats import BY_NAME
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -220,7 +222,7 @@ def test_each_nested_app_with_its_own_lockfile_is_restored_beside_the_root_and_n
 
 
 def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path, no_download):
-    """The pre-map's `local_dependency_refused` gap of a `yarn.lock` entry outside the copy (`premap/renovate.py`),
+    """The pre-map's `local_dependency_refused` gap of a `yarn.lock` entry outside the copy (`premap/mercury_yarn.py`),
     given as `refused`, keeps that folder's restore out of the setup; the other folder still restores."""
     from daodan.core import preparation
     files = {"tsconfig.json": "{}\n"}
@@ -229,7 +231,7 @@ def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path
         files[f"{app}/yarn.lock"] = "# yarn lockfile v1\n"
     _, manifest = manifest_of(tmp_path, files)
     refused = [{"kind": "local_dependency_refused", "path": "out", "file": "out/yarn.lock",
-                "entry": "y@file:../../outside/y", "detail": "outside", "source": "renovate@44.239.1"}]
+                "entry": "y@file:../../outside/y", "detail": "outside", "source": "mercury-yarn@1"}]
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         [answer] = container_runner.runner(manifest)([command("tsc")], refused=refused)
@@ -247,17 +249,16 @@ def test_the_pre_map_gives_a_runner_the_yarn_lock_refusals_of_the_sources_before
 
     def runner(commands, toolchains=(), refused=()):
         seen.append((commands[0]["tool"], [gap["file"] for gap in refused]))
-        if commands[0]["tool"] == "renovate":
+        if commands[0]["tool"] == "mercury":
             yarn = '{"ok/yarn.lock": {"descriptors": ["y@file:../../y"], "origins": []}}'
-            return [{"returncode": 0, "stdout": "{}" if i == 0 else yarn, "stderr": "", "root": "/work"}
-                    for i in range(len(commands))]
+            return [{"returncode": 0, "stdout": yarn, "stderr": "", "root": "/work"}]
         return [{"returncode": 1, "stdout": "", "stderr": "no", "root": "/work"} for _ in commands]
 
     _, manifest = manifest_of(tmp_path, {"ok/package.json": '{"name": "ok"}\n', "ok/yarn.lock": "# yarn lockfile v1\n",
                                          "tsconfig.json": "{}\n"})
     record = premap.write(manifest, runner=runner)
     assert [gap["file"] for gap in preparation.refusals(record)] == ["ok/yarn.lock"]
-    after = [files for tool, files in seen[[tool for tool, _ in seen].index("renovate") + 1:]]
+    after = [files for tool, files in seen[[tool for tool, _ in seen].index("mercury") + 1:]]
     assert after and all(files == ["ok/yarn.lock"] for files in after)
 
 
@@ -335,6 +336,21 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
             container_runner.runner(manifest)([command("go")])
 
 
+@pytest.mark.parametrize("at", (0, 20))  # a cut that falls between two tokens in one falls in a token in the other
+@pytest.mark.parametrize("code, printed", [
+    (2, "{}"), (0, "DAODAN-RESTORE-FAILED npm .\n{}\nDAODAN-RESTORE-END\n"), (0, "DAODAN-MISSING rust@1.99.9 {}\n")])
+def test_a_secret_in_what_the_setup_says_is_masked_before_a_gap_shortens_it(tmp_path, no_download, code, printed, at):
+    _, manifest = manifest_of(tmp_path, {"Cargo.toml": "[package]\nname = 'a'\nversion = '0.1.0'\n"})
+    token = BY_NAME["github-classic-pat"].value("setup")
+    setup = {"returncode": code, "stdout": "", "stderr": printed.format(f"{'x' * at}{f' {token}' * 40} {'y' * at}")}
+    _, fake = recorder()
+    with mock.patch.object(container, "run_commands", lambda *given, **options: {
+            **(result := fake(*given, **options)), "results": [setup, *result["results"][1:]]}):
+        record = premap.write(manifest, sources=(premap.cargo,), runner=container_runner.runner(manifest))
+    kept = json.dumps([record["gaps"], record["sources"]])
+    assert "*" * len(token) in kept and token[:4] not in kept and token[-4:] not in kept
+
+
 def test_installed_packages_use_the_restore_in_kiri(tmp_path, no_download):
     project, manifest = manifest_of(tmp_path, {
         "package.json": json.dumps({"name": "demo", "dependencies": {"lib-ciao": "latest"},
@@ -359,14 +375,16 @@ def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "zig": premap.zig, "clojure": premap.clojure, "cargo": premap.cargo,
              "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm,
              "npm-installed": premap.npm_installed, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
-             "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
+             "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
              "bazel": premap.bazel, "make": premap.make, "autotools-model": premap.autotools.MODEL, "ant": premap.ant, "gradle": premap.gradle, "maven": premap.maven,
              "sbt": premap.sbt, "dotnet": premap.dotnet, "noir": entry_points.noir, "next": entry_points.nextjs,
              "react-router": entry_points.react_router, "nuxt": entry_points.nuxt, "sveltekit": entry_points.sveltekit, "angular": entry_points.angular, "astro": entry_points.astro}
     tools.update({source.NAME: source for source in premap.task_commands.SOURCES})
-    assert {s for s in (*premap.SOURCES, *entry_points.SOURCES) if hasattr(s, "commands")} == set(tools.values())
+    mercury = {premap.mercury_ci, premap.mercury_yarn}
+    assert "mercury" in container_runner.TOOLS
+    assert {s for s in (*premap.SOURCES, *entry_points.SOURCES) if hasattr(s, "commands")} == set(tools.values()) | mercury
     assert set(tools) <= set(container_runner.TOOLS)
 
 
@@ -376,19 +394,19 @@ SMOKE = os.environ.get("DAODAN_PREMAP_SMOKE") == "1"
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one project each
     "noir": ("js-nextjs", entry_points.noir),
-    "next": (ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # js-nextjs is Next.js 14: no typegen
+    "next": (ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # every version: test_next_versions.py
     "react-router": (ROOT / "tests/fixtures/benchmarks/react-router-routes/fixture/framework", entry_points.react_router),
     "nuxt": (ROOT / "tests/fixtures/benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),
     "uv": ("py-uv-workspace", premap.uv), "tsc": ("js-vite-react-ts", premap.tsc),
     "npm-installed": ("js-npm-single", premap.npm_installed),
-    "npm": ("js-npm-workspaces", premap.npm), "renovate": ("js-npm-single", premap.renovate),
+    "npm": ("js-npm-workspaces", premap.npm),
     "cmake": ("sys-cmake-targets", premap.cmake),
     "meson": ("sys-meson", premap.meson), "bazel": ("sys-bazel", premap.bazel),
     "make": ("sys-make-plain", premap.make), "gradle": ("jvm-gradle-groovy-wrapper", premap.gradle),
     "maven": ("jvm-maven-multi-bom-profile", premap.maven), "sbt": ("jvm-sbt-two-subprojects", premap.sbt),
     "dotnet": ("mix-dotnet-central", premap.dotnet)}
-FIRST = {"dotnet": (premap.renovate,)}  # global.json pins the SDK: Renovate reads it, the preparation installs it
+FIRST = {"dotnet": (premap.mercury_manifests,)}  # global.json pins the SDK: Mercury reads it, the preparation installs it
 
 
 @pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run each source in a real container")
@@ -738,6 +756,158 @@ def test_each_answer_carries_the_memory_limit_of_the_run_it_comes_from_the_run_a
         (137, "/again", 6 * 2**30), (0, "/work", 3 * 2**30)]
 
 
+def configures(manifest, runs, opens=()):
+    """The answers of `runner` for a preset's listing, the configure of `app`, whose menu `opens` programs, and the one of
+    `lib`, the calls it made."""
+    calls, folders = [], ("app", "app", "lib")
+    script = ["sh", "-c", container_runner.cmake.SCRIPT, "cmake", "", "key"]
+    presets = ["sh", "-c", container_runner.cmake.LISTED, "presets", "key"]
+    given = [command("cmake", cwd="app", argv=presets), command("cmake", cwd="app", argv=script, opens=opens),
+             command("cmake", cwd="lib", argv=script)]
+
+    def run_commands(project, commands, **options):
+        calls.append({"commands": commands, **options})
+        return {"state": "done", "root": f"/work{len(calls)}", **copy.deepcopy(runs[len(calls) - 1])}
+    with mock.patch.object(container, "run_commands", run_commands):
+        answers = container_runner.runner(manifest)(given)
+    assert [one["cwd"] for one in calls[0]["commands"][1:]] == list(folders)
+    return answers, calls
+
+
+def said(code, stdout="", stderr=""):
+    return {"returncode": code, "stdout": stdout, "stderr": stderr}
+
+
+def rounds_said(configured, *packages, choices={}, refused=()):
+    """What `configure_packages.py` prints for one folder."""
+    return said(0, container_runner.configure_packages.MARK + json.dumps(
+        {"configured": configured, "packages": packages, "choices": choices, "refused": refused}) + "\n")
+
+
+def test_a_configure_that_fails_runs_again_on_an_image_with_the_packages_its_tool_did_not_find(tmp_path, no_download):
+    """The folder's commands run again where the preparation, root on an image kept for the execution, repeats the
+    configure until it passes; the folder whose configure passed does not. The answers have the packages."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "find_package(Qt6 REQUIRED)\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0, "presets"), said(1, stderr="no Qt6"), said(0, "lib")]}
+    again = {"results": [said(0), said(0, "presets with Qt"), said(0, "model"), rounds_said(True, "qt6-base-dev")]}
+    answers, calls = configures(manifest, [first, again])
+    assert [(a["stdout"], a["root"], a.get("packages")) for a in answers] == [
+        ("presets with Qt", "/work2", ["qt6-base-dev"]), ("model", "/work2", ["qt6-base-dev"]), ("lib", "/work1", None)]
+    assert not any(a.get("gaps") for a in answers)
+    assert calls[0]["tools"] is not None and "keep_root" not in calls[0]
+    assert calls[1]["tools"] is None and calls[1]["keep_root"] is True  # root: APT installs into the image
+    assert set(preparation.ARCHIVES) <= set(calls[1]["registries"])
+    setup, listed, configure, rounds = calls[1]["commands"]
+    assert setup["phase"] == rounds["phase"] == "prepare" and {listed["phase"], configure["phase"]} == {"execute"}
+    assert {one["cwd"] for one in (listed, configure, rounds)} == {"app"}
+    assert rounds["argv"] == ["python3", "-I", f"{preparation.IN}/configure_packages.py", container.WORKDIR, preparation.IN,
+                              "", *configure["argv"]]
+    own = {"configure_packages.py", *container_runner.configure_packages.TABLES.values()}
+    assert {f"{preparation.IN}/{name}" for name in own} <= set(calls[1]["inputs"]())
+
+
+def test_the_files_the_second_run_carries_are_daodan_s_own():
+    for url, digest, name in preparation.NEEDS["configure-packages"]["files"]:
+        assert container_runner.fetched(url, digest, name).is_file(), name
+
+
+def test_a_name_in_two_packages_and_a_second_run_that_ends_early_are_gaps(tmp_path, no_download):
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0), said(1, stderr="no Lua"), said(137)]}  # one killed for memory runs once
+    choice = {"results": [said(0), said(0), said(1, stderr="still no Lua"),
+                          rounds_said(False, choices={"liblua.so": ["a-dev", "b-dev"]})]}
+    answers, calls = configures(manifest, [first, choice])
+    assert [a["returncode"] for a in answers] == [0, 1, 137] and answers[1]["stderr"] == "still no Lua"
+    [gap] = answers[0]["gaps"]
+    assert (gap["kind"], gap["path"]) == ("system_package_unavailable", "app") and "a-dev or b-dev" in gap["detail"]
+
+    # a second run with no end, or whose program stopped (APT refused, an error of its own): the first answers stand
+    done = [said(0), said(0), said(0, "model")]
+    for second, cause in (({"state": "failed", "cause": "the preparation timed out"}, "the preparation timed out"),
+                          ({"state": "timeout"}, f"its commands did not end in their {container_runner.SECONDS} seconds"),
+                          ({"results": [*done, said(1, stderr="APT did not install python3-yaml")]}, "python3-yaml"),
+                          ({"results": [said(100, stderr="no space left")]}, "no space left")):
+        answers, calls = configures(manifest, [first, second])
+        assert [(a["returncode"], a["stderr"], a["root"]) for a in answers][1] == (1, "no Lua", "/work1"), cause
+        [gap] = answers[0]["gaps"]
+        assert gap["kind"] == "system_packages_failed" and "app did not end: " in gap["detail"] and cause in gap["detail"]
+
+
+def test_the_packages_of_two_folders_add_up_and_a_good_answer_stays(tmp_path, no_download):
+    """The rounds of all the folders end before the execution, which configures each on an image with all the packages:
+    each has them all, or its program would start without what its answer was read with."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0, "presets"), said(1), said(1)]}
+    # `app` that its own rounds left without gettext passes at last with that of `lib`
+    for passed in (True, False):
+        again = {"results": [said(0), said(1, "worse"), said(0, "app"), said(0, "lib"),
+                             rounds_said(passed, "qt6-base-dev"), rounds_said(True, "gettext")]}
+        answers, _ = configures(manifest, [first, again])
+        assert [(a["stdout"], a.get("packages")) for a in answers] == [
+            ("presets", None), ("app", ["qt6-base-dev", "gettext"]), ("lib", ["qt6-base-dev", "gettext"])]
+
+
+def test_a_preset_that_configured_stays_where_it_fails_with_the_toolkit(tmp_path, no_download):
+    """**Example.** The shop's preset `full` asks for a printing library only where it finds Qt, and Ubuntu does not have it.
+    The run on the image with Qt loses that preset alone: the listing ends well whatever a preset does."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    def listing(*presets):
+        return said(0, "Available configure presets:\n" + "".join(f"\x1d{name}\n{code}\n{text}\n" for name, code, text in presets))
+    first = {"results": [said(0), listing(("full", 0, "model"), ("qt", 1, "no Qt"), ("old", 1, "too old")), said(1), said(0)]}
+    again = {"results": [said(0), listing(("full", 1, "no printing"), ("qt", 0, "Qt"), ("old", 1, "still")), said(0, "app"),
+                         rounds_said(True, "qt6-base-dev")]}
+    answers, _ = configures(manifest, [first, again])
+    assert answers[0]["stdout"] == listing(("full", 0, "model"), ("qt", 0, "Qt"), ("old", 1, "still"))["stdout"]
+
+
+def test_a_configure_whose_restore_failed_gets_no_package_in_place_of_the_declared_ones(tmp_path, no_download):
+    """vcpkg could not build `fmt`: that is the cause, and Ubuntu's `libfmt-dev` is not the version the project declares."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n"})
+    restore = command("cmake", "prepare", cwd="app", needs=["vcpkg"])
+    configure = command("cmake", cwd="app", argv=["sh", "-c", container_runner.cmake.SCRIPT, "cmake", "", "key"])
+    # one that passed first and fails in the second run: what the rounds installed is of a build without vcpkg's `fmt`
+    lost = {"results": [said(0), said(1, stderr="no download"), said(0, "Ubuntu's fmt"), rounds_said(True, "libfmt-dev")]}
+    for code, runs in ((1, 1), (0, 2)):
+        results = [{"results": [said(0), said(code), said(1)]}, lost]
+        calls = []
+
+        def run_commands(project, commands, **options):
+            calls.append(commands)
+            return {"state": "done", "root": "/work", **copy.deepcopy(results[len(calls) - 1])}
+        with mock.patch.object(container, "run_commands", run_commands):
+            answers = container_runner.runner(manifest)([restore, configure])
+        assert len(calls) == runs and [a["returncode"] for a in answers] == [code, 1]
+        assert not any("packages" in a for a in answers)
+        assert [(g["kind"], "no download" in g["detail"]) for g in answers[0].get("gaps", ())] == [
+            ("system_packages_failed", True)] * (runs - 1)
+
+
+def built(*names, before=""):
+    """The answer of a configure that builds the programs `names`."""
+    return said(0, before + "".join(f"\x1etarget-{name}.json\n" + json.dumps({"type": "EXECUTABLE", "nameOnDisk": name}) for name in names))
+
+
+def test_a_configure_that_passes_runs_once(tmp_path, no_download):
+    """The programs that the menu's entries open are built, by a preset, by the folder's own configure or by another's."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    runs = [{"results": [said(0), built("desk", before="\x1ddev\n0\n"), built("till"), built("labels")]}]
+    answers, calls = configures(manifest, runs, ["till", "labels", "desk"])
+    assert len(calls) == 1 and not any("packages" in a for a in answers)
+
+
+def test_a_configure_that_leaves_out_a_program_of_the_menu_runs_again_with_its_toolkit(tmp_path, no_download):
+    """**Example.** The shop builds `till` only where it finds GTK, and its menu entry opens it: the configure passes
+    without it, so the rounds look for a toolkit. The other folder, with no entry, does not run again. The rounds know
+    the server that this configure builds too, and `labels`, which the other one builds, is not theirs to look for."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0, "presets"), built("server"), built("labels")]}
+    again = {"results": [said(0), said(0, "presets"), built("server", "till"), rounds_said(True, "libgtk-4-dev")]}
+    answers, calls = configures(manifest, [first, again], ["till", "server", "labels"])
+    assert [a.get("packages") for a in answers] == [["libgtk-4-dev"], ["libgtk-4-dev"], None]
+    assert answers[1]["stdout"] == built("server", "till")["stdout"]
+    assert [one["argv"][5] for one in calls[1]["commands"] if "python3" in one["argv"]] == ["till/server"]
+
+
 def test_a_run_its_time_limit_ended_is_the_source_s_gap_that_names_the_limit(tmp_path, no_download):
     """The engine ends the execution of a run at its `timeout`, the seconds all its commands have, and writes no cause."""
     _, manifest = manifest_of(tmp_path, {"Cargo.toml": "[package]\nname = 'a'\nversion = '0.1.0'\n"})
@@ -787,47 +957,14 @@ def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_it
     assert [row["host"] for row in egress.pending(str(project.resolve()))] == ["maven.example.dev"]
 
 
-def test_a_renovate_preset_on_a_host_is_asked_and_once_approved_the_one_run_reaches_it_behind_the_proxy(
-        tmp_path, no_download, monkeypatch):
-    """A preset Renovate's config extends on GitHub ends the repository when the host is closed (the answer recorded
-    on Modal, `fixtures/premap/renovate/ended.json`): the host of the URL it asked at is a request, with the
-    `approval_required` gap beside the reader's `model_failed`. Once the user approved it, the extraction, in the
-    execution behind the run's proxy that opens it (`container.start_proxy`, `T1.F.3`), runs once: no run again, even
-    when its answer still names the host, and no request. Refused, nothing is asked and the extraction runs once:
-    `host_denied`, and the reader's gap stays."""
-    from daodan.core.premap import renovate
-    monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("140.82.121.6", 0))])
-    ended = json.loads((ROOT / "tests/fixtures/premap/renovate/ended.json").read_text(encoding="utf-8"))
-    ended = ended["preset"]["answer"]
-    project, manifest = manifest_of(tmp_path, {".python-version": "3.12\n", "renovate.json": "{}\n"})
-    name = str(project.resolve())
-    for reply in (None, "always", "no"):
-        monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / f"shared-{reply}"))  # the user's answers, each case its own
-        monkeypatch.setattr(egress, "project_file_of", lambda project, reply=reply: tmp_path / f"lists-{reply}.daodan")
-        egress.begin(name)  # and no request of the case before, in this process either
-        calls = []
-
-        def run_commands(project, commands, **options):
-            calls.append({"commands": commands, **options})
-            return {"state": "done", "root": "/work", "results": [{"returncode": 0, "stdout": "", "stderr": ""},
-                                                                  ended]}
-        if reply:
-            egress.respond("api.github.com", name, reply)
-        with mock.patch.object(container, "run_commands", run_commands):
-            [answer] = container_runner.runner(manifest)([command("renovate")])
-        kinds = [gap["kind"] for gap in answer.get("gaps", [])]
-        assert len(calls) == 1 and calls[0]["commands"][1]["phase"] == "execute"  # the execution, behind the proxy
-        if reply == "always":  # open in the run itself: nothing asked, nothing denied, no second run
-            assert answer["stdout"] == ended["stdout"] and kinds == [] and not egress.pending(name)
-            continue
-        assert "api.github.com" not in calls[0]["registries"]
-        assert answer["stdout"] == ended["stdout"] and renovate.asked(answer) == ["api.github.com"]
-        if reply is None:  # nobody decided: a request of Renovate's, and the gap until the user answers
-            [gap] = answer["gaps"]
-            assert (gap["kind"], gap["hosts"]) == ("approval_required", ["api.github.com"])
-            assert [(row["host"], row["tool"]) for row in egress.pending(name)] == [("api.github.com", "renovate")]
-        else:  # refused: no request
-            assert kinds == ["host_denied"] and not egress.pending(name)
+def test_a_project_preset_never_registers_a_host_or_a_command(tmp_path):
+    project, manifest = manifest_of(tmp_path, {
+        ".python-version": "3.12\n", "renovate.json": '{"extends":["github>private/example"]}'})
+    with mock.patch.object(container, "run_commands") as run:
+        facts = premap.write(manifest, sources=(premap.mercury_manifests,), runner=container_runner.runner(manifest))
+    run.assert_not_called()
+    assert "renovate" not in container_runner.TOOLS and not egress.pending(str(project.resolve()))
+    assert [row["version"] for row in facts["toolchains"]] == ["3.12"]
 
 
 def test_a_tool_whose_fixed_hosts_ask_does_not_start_and_says_approval_required(tmp_path, no_download, monkeypatch,
@@ -865,7 +1002,7 @@ def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path,
     assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()
 
 
-@pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 in a Modal Kiri VM")
+@pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run a real container")
 def test_kiri_resolves_a_node_channel_before_restoring_a_moving_npm_tag(tmp_path, undecided, request):
     from daodan.core import preparation, versions
     project, manifest = manifest_of(tmp_path, {

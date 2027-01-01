@@ -1,9 +1,9 @@
 """Freeze, per project, Step 4's assignments and the stack review's input in inputs/<case>.json. No model is asked.
 
-    modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py atuin" \
-        --fetch benchmarks/stack-review/inputs/atuin.json
+The historical inputs belong to their original logs. Use `index_cases.py` via Windows Actions for new indexed
+captures. It reuses `_answering` below.
 
-On the VM worker with Daodan's own Kiri: the workspace members of a monorepo come from the build tools' own models
+In Kiri the workspace members of a monorepo come from the build tools' own models
 (`npm`, `cargo`, `gradle`), which run only in Daodan's container; without it a monorepo is one virtual module and the
 labels on its members go unscored. One case per invocation keeps within the VM's hour. The project is fetched at its
 pin and analysed up to `find_modules`; nothing of the project runs outside that container. Each host Kiri asks for is

@@ -7,7 +7,7 @@ import type { Graph } from './graph.ts';
 import type { Findings } from './problems.ts';
 import type { FieldEntry, ObjectHistory, Project, RecordKind, Records } from './project.ts';
 import type { SecurityReport } from './security.ts';
-import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
+import type { AppState, Checked, Context, Engine, HarnessCatalog, Machine, MachineLog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
 import type { VaultView } from './vault.ts';
 
@@ -111,12 +111,15 @@ export type Snapshot = Readonly<{
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
   unsentStarts: Unsent;  // what the server said of the starts with those two, not sent yet
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
+  machine: Machine | null; machineError: string; machineTurning: '' | 'start' | 'stop';  // the Linux machine, as last read; what the person asked of it
+  machineFresh: boolean;  // `machine` is the last answer to who watches it now: not one left there from before, nor one that a failed reading followed
+  machineLog: { name: string; found: MachineLog | null; error: string } | null;  // what the container in the details prints, null with none there
   vaultView: VaultView | null;  // what the window of the vault shows, null while it is closed
   vaultBusy: boolean; vaultError: string;  // whether the server is being asked from it, and why it refused
 }>;
 
 type Run = Pick<Snapshot, 'server'>;
-const FINAL: readonly unknown[] = ['fresh', 'partial', 'unavailable', 'failed', 'off'];  // the same as `FINAL` of daodan/core/app.py
+const FINAL: readonly unknown[] = ['fresh', 'partial', 'unavailable', 'failed', 'off', 'stopped'];  // the same as `FINAL` of daodan/core/app.py
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
 export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
 // The server remembers the head at opening. The working copy's project.head advances with local edits.

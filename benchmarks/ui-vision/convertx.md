@@ -195,7 +195,7 @@ step 6. Server activity between the marks that belongs to no press is not subtra
 
 ## Reproduce
 
-Use a Linux Modal VM with Daodan's Kiri engine, the [pinned Mukade CLI](agent.md#reproduce)
+The historical setup used Linux with Daodan's Kiri engine, the [pinned Mukade CLI](agent.md#reproduce)
 and the [ConvertX revision](../../examples/convertx/source.json). Keep the archive outside
 the checkout. The probe checks its SHA-256 before extraction. It installs Bun, installs the
 locked dependencies, builds CSS and client scripts and runs the app and browser inside
@@ -223,17 +223,10 @@ python -B benchmarks/ui-vision/convertx_probe.py fallback "$archive"
 ```
 
 The arms of [One session, two authors](#one-session-two-authors) and [Server side](#server-side)
-ran on Modal through [`modal_kiri.py`](modal_kiri.py), one VM per arm. It appends every row to
-`convertx-hybrid-kiri.jsonl`. With `--live`, the session and Mukade run in a second sandbox that
-holds the `daodan-llm` secret, and the client carries the driver's JSON lines between the two.
-
-```sh
-modal run benchmarks/ui-vision/modal_kiri.py --arms script,frontier,hybrid
-modal run benchmarks/ui-vision/modal_kiri.py --arms native,fallback
-modal run benchmarks/ui-vision/modal_kiri.py --arms frontier,native,fallback,hybrid --server
-modal run benchmarks/ui-vision/modal_kiri.py --arms native,fallback,hybrid --live janura-fast
-modal run benchmarks/ui-vision/modal_kiri.py --arms native,fallback,hybrid --live openrouter-sonnet
-```
+used the [archived launcher](README.md), one VM per arm. It recorded each result in
+[`convertx-hybrid-kiri.jsonl`](convertx-hybrid-kiri.jsonl). The server trial enabled `--server`.
+The `hybrid` arm combined the planner and advisor in one session. The client relayed JSON lines
+between the project VM and a second sandbox holding the credentials.
 
 [Negative controls](../../tests/test_ui_convertx.py) cover missing observations and false
 successes. With `DAODAN_PLAYWRIGHT` set, [the gesture test](../../tests/ui_gestures.test.cjs)

@@ -185,40 +185,50 @@ def _parameters_read(facts: flows.Facts, owner: dict, tree, node) -> list[str]:
                 for read in facts.reads.get((owner["file"], *entries._at(item)), ()))]
 
 
-def _place(owner: dict, tree, declaration: dict, name: str) -> tuple[int | None, str]:
-    """The place of the parameter a declaration is among the arguments of a call to the function, read from the
-    function's own node in the tree, else None and why. TypeScript's `this`, which no call passes, would take a place it
-    does not have: the reader leaves such a function's scope unresolved (`binding` of a `this` pattern), so none gets here.
-    Python's grammar says the rest: a function whose nearest enclosing definition is a class is called on an instance,
-    which takes its first parameter; a parameter after `*` or `*args` takes its argument by name, as `**kwargs` does; a
-    decorator decides what a call passes."""
+def _formals(owner: dict, tree):
+    """The declaration's own syntax, implicit receiver count and any reason to refuse the signature."""
     span = owner["span"]
     node = tree.root.descendant_for_point_range((span[0] - 1, span[1]), (span[2] - 1, span[3]))
     if node is None or tuple(node.start_point) != (span[0] - 1, span[1]):
-        return None, "the function is not where the snapshot declares it in its syntax tree"
+        return [], 0, "the function is not where the snapshot declares it in its syntax tree"
     if node.parent is not None and node.parent.type == "decorated_definition":
-        return None, "the function is decorated: what a call of it passes is the decorator's"
+        return [], 0, "the function is decorated: what a call of it passes is the decorator's"
     holder = node.parent  # the nearest definition around the function: a class makes it a method, under an `if` too
     while holder is not None and holder.type not in ("function_definition", "class_definition"):
         holder = holder.parent
     receiver = int(holder is not None and holder.type == "class_definition")
     listed = node.child_by_field_name("parameters")
     formal = list(listed.named_children) if listed is not None else [node.child_by_field_name("parameter")]
+    return [p for p in formal if p is not None and not p.is_extra], receiver, ""
+
+
+def _pattern(parameter):
+    """The binding pattern, without an annotation or initializer."""
+    if parameter.type in ("required_parameter", "optional_parameter"):
+        return parameter.child_by_field_name("pattern")
+    if parameter.type == "assignment_pattern":
+        return parameter.child_by_field_name("left")
+    if parameter.type in ("default_parameter", "typed_default_parameter"):
+        return parameter.child_by_field_name("name")
+    if parameter.type == "typed_parameter":
+        return next(iter(parameter.named_children), None)
+    return parameter
+
+
+def _place(owner: dict, tree, declaration: dict, name: str) -> tuple[int | None, str]:
+    """The position of a simple parameter. Python methods consume the first argument.
+    TypeScript's explicit `this` leaves the scope unresolved before this point."""
+    formal, receiver, reason = _formals(owner, tree)
+    if reason:
+        return None, reason
     patterns, by_name = [], False
-    for parameter in formal:  # the pattern a formal parameter declares: a type and a default take nothing from it
-        if parameter is None or parameter.is_extra or parameter.type == "positional_separator":
+    for parameter in formal:
+        if parameter.type == "positional_separator":
             continue
         if parameter.type == "keyword_separator":
             by_name = True
             continue
-        if parameter.type in ("required_parameter", "optional_parameter"):
-            parameter = parameter.child_by_field_name("pattern")
-        elif parameter.type == "assignment_pattern":
-            parameter = parameter.child_by_field_name("left")
-        elif parameter.type in ("default_parameter", "typed_default_parameter"):
-            parameter = parameter.child_by_field_name("name")
-        elif parameter.type == "typed_parameter":
-            parameter = next(iter(parameter.named_children), None)
+        parameter = _pattern(parameter)
         if parameter is not None:
             patterns.append((parameter, by_name or parameter.type == "dictionary_splat_pattern"))
             by_name = by_name or parameter.type == "list_splat_pattern"

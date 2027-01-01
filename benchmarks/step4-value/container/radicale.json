@@ -1,0 +1,168 @@
+{
+ "commit": "72332c3028691934ac87d23e5db6222349854dea",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 80,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "css",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "github.codeql",
+    "javascript",
+    "mypy",
+    "nodejs",
+    "playwright",
+    "pytest",
+    "python",
+    "requests",
+    "setuptools"
+   ],
+   "tool": "python",
+   "unit": "Radicale"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "radicale"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "Radicale": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:python",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "Radicale": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:python",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "github.codeql",
+  "javascript",
+  "mypy",
+  "nodejs",
+  "playwright",
+  "pytest",
+  "python",
+  "requests",
+  "setuptools"
+ ]
+}

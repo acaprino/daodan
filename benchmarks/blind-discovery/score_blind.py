@@ -7,6 +7,7 @@ Uses the exact matching rules of Daodan's blind discovery benchmark:
 - Flow (shape): matched when >= 2/3 of reference nodes are present and >= 1/2 of proposed nodes match.
 - Flow (directed): matched when a standing directed path on proved/declared fresh arrows connects a matched
   entry to a matched effect covering >= 2/3 of reference nodes.
+- Flow (structure only): all nodes and all directed pairs recovered, without assuming any missing return.
 Names never count.
 """
 from __future__ import annotations
@@ -19,6 +20,11 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from daodan.core.graph_algorithms import reachable
 
 
 def _key(name: str | None) -> str:
@@ -184,32 +190,27 @@ def _single_folder(found: set[str], folders: dict[str, set[str]]) -> bool:
     return found == folders.get("/".join(common))
 
 
-def _flow_paths(flow: dict[str, Any], entries: set[str], effects: set[str]) -> tuple[set[str], set[str], set[str]]:
+def _standing(flow: dict[str, Any]) -> set[tuple[str, str]]:
     members = {_key(name) for name in flow.get("nodes", ())}
+    return {
+        (source, target)
+        for arrow in flow.get("arrows", ())
+        if arrow.get("status") in ("proved", "declared") and arrow.get("fresh") is not False
+        and (source := _key(arrow.get("from"))) in members and (target := _key(arrow.get("to"))) in members
+    }
+
+
+def _flow_paths(
+    arrows: set[tuple[str, str]], entries: set[str], effects: set[str],
+) -> tuple[set[str], set[str], set[str]]:
     forward: dict[str, set[str]] = defaultdict(set)
     backward: dict[str, set[str]] = defaultdict(set)
-    for arrow in flow.get("arrows", ()):
-        source, target = _key(arrow.get("from")), _key(arrow.get("to"))
-        if (
-            arrow.get("status") in ("proved", "declared")
-            and arrow.get("fresh") is not False
-            and source in members
-            and target in members
-        ):
-            forward[source].add(target)
-            backward[target].add(source)
-
-    def reachable(starts: set[str], graph: dict[str, set[str]]) -> set[str]:
-        pending = [node for start in starts for node in graph[start]]
-        seen: set[str] = set()
-        while pending:
-            node = pending.pop()
-            if node not in seen:
-                seen.add(node)
-                pending.extend(graph[node] - seen)
-        return seen
-
-    downstream, upstream = reachable(entries, forward), reachable(effects, backward)
+    for source, target in arrows:
+        forward[source].add(target)
+        backward[target].add(source)
+    # Start one hop out. An entry which is its own effect needs a real cycle.
+    downstream = reachable((v for entry in entries for v in forward[entry]), forward.__getitem__)
+    upstream = reachable((v for effect in effects for v in backward[effect]), backward.__getitem__)
     starts, finishes = entries & upstream, effects & downstream
     return downstream & upstream | starts | finishes, starts, finishes
 
@@ -222,8 +223,9 @@ def _flow_scores(
 ) -> dict[str, Any]:
     index = {_key(n["name"]): i for i, n in enumerate(expected["nodes"])}
     names = {i: _key(proposed["nodes"][j]["name"]) for i, j in match.items()}
-    back = {_key(proposed["nodes"][j]["name"]): i for i, j in match.items()}
-    held = [{names[index[_key(n)]] for n in f["nodes"] if index.get(_key(n)) in names} for f in expected["flows"]]
+    back = {name: i for i, name in names.items()}
+    mapped = {name: names[i] for name, i in index.items() if i in names}
+    held = [{mapped[_key(n)] for n in f["nodes"] if _key(n) in mapped} for f in expected["flows"]]
     holds = [{_key(n) for n in f.get("nodes", ())} for f in proposed.get("flows", ())]
     pairs = [
         (len(h & mine) / len(flow["nodes"]), i, j)
@@ -232,20 +234,42 @@ def _flow_scores(
         if flow.get("nodes") and len(h & mine) * 3 >= len(flow["nodes"]) * 2 and len(h & mine) * 2 >= len(mine) > 0
     ]
     shape = _assign(pairs)
+    standing = [_standing(f) for f in proposed.get("flows", ())]
+    writes = [{_key(a["to"]) for a in f.get("arrows", ()) if a.get("kind") == "scrive"}
+              for f in expected["flows"]]
+    directed = set()
+    proved_writes = set()
     paths: dict[tuple[int, int], dict[str, set[str]]] = {}
     candidates: list[tuple[float, int, int]] = []
     for _, i, j in pairs:
         flow = expected["flows"][i]
         endpoints = [
-            {names[index[_key(item["node"])]] for item in flow.get(field, ()) if index.get(_key(item["node"])) in names}
+            {mapped[_key(item["node"])] for item in flow.get(field, ()) if _key(item["node"]) in mapped}
             for field in ("entries", "effects")
         ]
-        connected, starts, finishes = _flow_paths(proposed["flows"][j], endpoints[0], endpoints[1])
+        arrows = standing[j]
+        connected, starts, finishes = _flow_paths(arrows, *endpoints)
         matched = len(held[i] & connected)
         if starts and finishes and matched * 3 >= len(flow["nodes"]) * 2:
-            candidates.append((matched / len(flow["nodes"]), i, j))
-            paths[i, j] = {"entries": starts, "effects": finishes}
+            directed.add((i, j))
+            targets = finishes & {mapped[n] for n in writes[i] if n in mapped}
+            if any(a.get("status") == "proved" and a.get("fresh") is not False
+                   and "scrive" in a.get("asserts", ()) and a.get("via")
+                   and _key(a["from"]) in connected and _key(a["to"]) in targets
+                   for a in proposed["flows"][j].get("arrows", ())):
+                proved_writes.add((i, j))
+        # A reference may omit returns or include off-path inputs. Require its entire directed
+        # structure in that case. Never add those branches to the reached entries or effects.
+        complete = (len(held[i] & holds[j]) == len(flow["nodes"]) and flow.get("arrows")
+                    and all((mapped.get(_key(a["from"])), mapped.get(_key(a["to"]))) in arrows
+                            for a in flow["arrows"]))
+        if not complete and (i, j) not in directed:
+            continue
+        candidates.append((1.0 if complete else matched / len(flow["nodes"]), i, j))
+        paths[i, j] = {"entries": starts, "effects": finishes}
     found = _assign(candidates)
+    structure_only = [expected["flows"][i]["name"] for i in sorted(found) if (i, found[i]) not in directed]
+    with_write = {i for i, targets in enumerate(writes) if targets}
     by_type: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     ends = {"entries": [0, 0], "effects": [0, 0]}
     for i, flow in enumerate(expected["flows"]):
@@ -254,7 +278,7 @@ def _flow_scores(
             by_type[kind][1] += 1
         for end, count in ends.items():
             for item in flow.get(end) or []:
-                at = names.get(index.get(_key(item.get("node"))))
+                at = mapped.get(_key(item.get("node")))
                 count[0] += int(i in found and at in paths[i, found[i]][end])
                 count[1] += 1
     raised = [{lifts[back[n]] for n in mine if n in back} for mine in holds]
@@ -275,10 +299,16 @@ def _flow_scores(
             "found": len(found),
             "of": len(expected["flows"]),
             "found_names": [expected["flows"][i]["name"] for i in sorted(found)],
+            "structure_only": structure_only,
+            "with_write": _count(len(with_write & found.keys()), len(with_write)),
+            "without_write": _count(len(found.keys() - with_write), len(writes) - len(with_write)),
+            "proved_store_writes": [expected["flows"][i]["name"] for i in sorted(found)
+                                    if (i, found[i]) in proved_writes],
             "missing": [f["name"] for i, f in enumerate(expected["flows"]) if i not in found],
             "by_type": {k: _count(*v) for k, v in sorted(by_type.items())},
         },
         "flows_by_nodes": _count(len(shape), len(expected["flows"])),
+        "flows_by_path": _count(len(found) - len(structure_only), len(expected["flows"])),
         "flow_type_precision": {**_count(correct_types, proposed_types), "share": _share(correct_types, proposed_types)},
         "flows_depth_1": {"share": _share(sum(best), len(best)) if best else 0.0, "of": len(best)},
         **{end: _count(*count) for end, count in ends.items()},
@@ -367,11 +397,86 @@ def score_system(proposed: dict[str, Any], expected: dict[str, Any], files: list
     }
 
 
+def score_run(run: dict, expected: dict) -> dict:
+    """Re-score the recorded sessions together, with the same snapshot and independent edge judgements."""
+    if run["source"]["commit"] != expected["commit"] or not run.get("files"):
+        raise ValueError("the reference needs the same source commit and the captured file list")
+    results = {}
+    for session in run["models"]:
+        profile = session["model"]
+        if profile in results:
+            raise ValueError(f"duplicate profile: {profile}")
+        if any(not session.get(step) or session[step].get("timed_out")
+               or (session[step].get("last_answer") or {}).get("state", "done") != "done"
+               or session[step].get("state") not in allowed
+               for step, allowed in (("links", {"done"}), ("mapped", {"done", "incomplete"}))):
+            results[profile] = {"gap": "missing or interrupted session"}
+            continue
+        score = score_system(session["map"], expected, run["files"])
+        score["map_state"] = session["mapped"]["state"]
+        score["model_edges"] = None
+        if session.get("model_edges") is not None:
+            totals = {"correct": 0, "wrong": 0, "pending": 0}
+            for edge in session["model_edges"]:
+                verdict = edge.get("verdict")
+                citation = edge.get("citation")
+                judged = verdict in ("correct", "wrong") and isinstance(citation, str) and citation.strip()
+                totals[verdict if judged else "pending"] += 1
+            score["model_edges"] = totals
+        results[profile] = score
+    return results
+
+
+def compare(first: tuple[dict, dict], second: tuple[dict, dict]) -> dict:
+    """Pool flow counts by profile. Each project must independently meet the decision rule."""
+    projects = {}
+    for run, reference in (first, second):
+        case = reference["case"]
+        if case in projects:
+            raise ValueError(f"duplicate project: {case}")
+        projects[case] = score_run(run, reference)
+    results = {}
+    for profile in sorted(set().union(*projects.values())):
+        missing = [case for case, scores in projects.items() if "flows" not in scores.get(profile, {})]
+        if missing:
+            results[profile] = {"gap": missing, "recommendation": "pending"}
+            continue
+        scores = [project[profile] for project in projects.values()]
+        flows = [s["flows"] for s in scores]
+
+        def total(rows):
+            return _count(sum(row["found"] for row in rows), sum(row["of"] for row in rows))
+
+        recommendation = "pending"
+        if all(s["model_edges"] is not None and not s["model_edges"]["pending"] for s in scores):
+            meets = all(s["nodes"]["found"] * 2 >= s["nodes"]["of"]
+                        and s["precision"]["found"] * 3 >= 2 * s["precision"]["of"]
+                        and s["flows"]["proved_store_writes"] and not s["model_edges"]["wrong"] for s in scores)
+            recommendation = "profile" if meets else "on_demand"
+        results[profile] = {
+            "flows": {**total(flows), "with_write": total([f["with_write"] for f in flows]),
+                      "without_write": total([f["without_write"] for f in flows])},
+            "map_states": {case: project[profile]["map_state"] for case, project in projects.items()},
+            "recommendation": recommendation,
+        }
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if len(args) == 5 and args[0] == "--compare":
+        one, ref_one, two, ref_two = (json.loads(Path(arg).read_text(encoding="utf-8")) for arg in args[1:])
+        print(json.dumps(compare((one, ref_one), (two, ref_two)), indent=2, ensure_ascii=False))
+        return 0
     if len(args) != 3:
-        sys.stderr.write("Usage: python score_blind.py MAP.json EXPECTED_SYSTEM.json FILES.txt\n")
+        sys.stderr.write("Usage: python score_blind.py MAP.json EXPECTED_SYSTEM.json FILES.txt\n"
+                         "       python score_blind.py --run RESULT.json EXPECTED_SYSTEM.json\n"
+                         "       python score_blind.py --compare RUN1.json REF1.json RUN2.json REF2.json\n")
         return 2
+    if args[0] == "--run":
+        run, expected = (json.loads(Path(arg).read_text(encoding="utf-8")) for arg in args[1:])
+        print(json.dumps(score_run(run, expected), indent=2, ensure_ascii=False))
+        return 0
     proposed = json.loads(Path(args[0]).read_text(encoding="utf-8"))
     expected = json.loads(Path(args[1]).read_text(encoding="utf-8"))
     files = [line.strip().replace("\\", "/") for line in Path(args[2]).read_text(encoding="utf-8").splitlines() if line.strip()]

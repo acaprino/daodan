@@ -1,0 +1,160 @@
+{
+ "commit": "f5832a0e651adba409f442ba5179a0fa7d7373cb",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 34,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "babel",
+    "biomejs",
+    "c",
+    "cargo",
+    "crates-io",
+    "css",
+    "eslint",
+    "github.actions",
+    "gtk",
+    "husky",
+    "javascript",
+    "lint-staged",
+    "make",
+    "meson",
+    "nodejs",
+    "postcss",
+    "prettier",
+    "python",
+    "rollup",
+    "rust",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "workbench-gtk"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "workbench-gtk": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "workbench-gtk": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "babel",
+  "biomejs",
+  "c",
+  "cargo",
+  "crates-io",
+  "css",
+  "eslint",
+  "github.actions",
+  "gtk",
+  "husky",
+  "javascript",
+  "lint-staged",
+  "make",
+  "meson",
+  "nodejs",
+  "postcss",
+  "prettier",
+  "python",
+  "rollup",
+  "rust",
+  "typescript"
+ ]
+}

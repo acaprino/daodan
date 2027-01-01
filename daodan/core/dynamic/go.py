@@ -34,14 +34,16 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
 from daodan.core.paths import inside
+from daodan.formats import register
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
 UNIT_KINDS = frozenset({"go-module"})
 RECORDER = Path(__file__).with_name("go_record.go")
+PROJECT_FILES = {"golang": ("go.mod", *register.sources("go"))}
 from daodan.core.test_runners import GO_RUNNER as RUNNER
 ARGV = ["go", "test", "-vet=off", "./..."]
 MEMORY = 4 * 2**30
@@ -98,17 +100,20 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     words = " ".join(shlex.quote(root) for root in roots)
     own = "GOTOOLCHAIN=local GOFLAGS= GOWORK=off"  # the recorder's build is no build of the project
     execute = ["# dynamic-go execute", "set -u", "export GOPROXY=off", f"OUT={OUT}", "mkdir -p $OUT",
+               tool_progress.FUNCTIONS,
                f"{{ ( cd {IN} && {own} {T}/go/bin/go build -o {T}/bin/daodan-go-record {RECORDER.name} )"
                f" && daodan-go-record {WORK} $OUT/table.json {words}; }} > $OUT/recorder.log 2>&1",
                "echo $? > $OUT/recorder.code",
                "printf 'DAODAN-CODE recorder.code %s\\n' \"$(cat $OUT/recorder.code)\"",
                'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
-        folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
-        execute += [f"  ( cd {folder} && DAODAN_GO_RECORD=$OUT/calls.tsv exec timeout -k 30 {LIMIT}"
-                    f" {shlex.join(run['argv'])} ) > $OUT/tests-{number}.log 2>&1",
+        folder, log = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}")), f"$OUT/tests-{number}.log"
+        execute += [f"  {tool_progress.watch(number, RUNNER, log, run['argv'], folder)}",
+                    f"  ( cd {folder} && DAODAN_GO_RECORD=$OUT/calls.tsv exec timeout -k 30 {LIMIT}"
+                    f" {shlex.join(run['argv'])} ) > {log} 2>&1",
                     f"  echo $? > $OUT/tests-{number}.code",
-                    f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\""]
+                    f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\"",
+                    f"  {tool_progress.UNWATCH}"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [*needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
              "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
@@ -235,7 +240,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
     codes: dict[str, str] = {}
-    with container.phase_reporting(None, read_status=lambda text: dynamic.capture_codes(codes, text)):
+    with container.phase_reporting(container.phase_listener(),
+                                   read_status=lambda text: dynamic.capture_codes(codes, text)):
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
             **preparation.resources(preparation.go, project=project, least=MEMORY), timeout=BUILD + len(runs) * (LIMIT + 60),

@@ -138,7 +138,7 @@ def _listing(base: Path) -> tuple[set[str], set[str]]:
     return files, folders
 
 
-def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[str]]:
+def context_files(project: Path, context: str, excluded=()) -> tuple[set[str], set[str]]:
     """The files and folders of the build context, relative to it: what the copy of the checkout carries under it
     (`container.carried`), less what its .dockerignore leaves out (`excluded`, the
     pre-map's, relative to the context, a folder ending in /)."""
@@ -170,7 +170,7 @@ def _absent(sources: list[str], project: Path, build: dict) -> list[str]:
     """Why each COPY source that names nothing in the build context does not: its .dockerignore leaves it out,
     Daodan's copy of the checkout does not carry it, or it is not in the checkout."""
     context = build["context"]
-    carried, disk = _context(project, context), _listing(Path(project) / context)
+    carried, disk = context_files(project, context), _listing(Path(project) / context)
     return [f"{source}: {build.get('dockerignore')} leaves it out of the build context {context}"
             if _sources(source, *carried) else
             f"{source}: not in Daodan's copy of the checkout (Git ignores it, or does not track it in a folder "
@@ -209,7 +209,7 @@ def plan(build: dict, project: Path, wanted: list[str], builds: str, *, work: st
     where the stage's filesystem lies (the container's own: empty), `work` the copy of the checkout."""
     dockerfile, context, stages = build["dockerfile"], build["context"], build["stages"]
     excluded = build.get("excluded") or ()
-    files, folders = _context(project, context, excluded)
+    files, folders = context_files(project, context, excluded)
     checkout = lambda rel: posixpath.normpath(posixpath.join(context, rel))  # noqa: E731
     wanted, target = set(wanted), None
     for index, stage in enumerate(stages):

@@ -1,0 +1,984 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "notepad-next",
+  "commit": "594670bc397a7319cded5e95114105576b095af3",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "6b06378350896aa63d5cdfd98f4bab344f0f2c2cba8de5abd07e886f19c0737a",
+   "premap": "e9709d026eb23188fc77f2ca59b1609ddae96f0a6ac5523a2da8ee9912ac1a68",
+   "stack": "ad4a269222b02899e863e3b3186c4b6c355867c53b6ae5dc160f7a4b8c9d3348",
+   "technologies": "af490daa8445fed3889c439555f72ee5b31f23d275961031e300c41578e7e010"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_unresolved": 4,
+    "directory_missing": 9,
+    "model_failed": 3,
+    "model_partial": 19,
+    "modules_sharing_a_unit": 1,
+    "ownership_ambiguous": 3
+   },
+   "premap": {
+    "ci_not_read": 2,
+    "code_outside_units": 1,
+    "model_failed": 3,
+    "model_partial": 19,
+    "no_analyzer": 41,
+    "no_tests": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 6
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 6
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.025,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.5.2": {
+    "seconds": 264.448,
+    "state": "ran"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.089,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.053,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.022,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 89.918,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.038,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/dail8859/NotepadNext",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 356.3,
+   "snapshot": 66.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lexilla",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/src/Lexilla.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/lexilla/src",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "Lexilla@thirdparty/lexilla/src",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lexilla@thirdparty/lexilla",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/CMakeLists.txt",
+   "provenance": "build",
+   "root": "thirdparty/lexilla",
+   "source_files": 168,
+   "surfaces": [],
+   "unit": "Lexilla@thirdparty/lexilla",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 10,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "notepadnext",
+   "kind": "cmake-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "NotepadNext@.",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "notepadnext@src",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "cpp",
+    "css"
+   ],
+   "manifest": "src/CMakeLists.txt",
+   "provenance": "build",
+   "root": "src",
+   "source_files": 167,
+   "surfaces": [],
+   "unit": "NotepadNext@src",
+   "used_by": [],
+   "uses": [
+    "lexilla",
+    "lua",
+    "scintilla",
+    "uchardet"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "scintilla",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/scintilla/win32/Scintilla.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/scintilla/win32",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "Scintilla",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 14,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "gtk"
+   ],
+   "has_tool_start": false,
+   "id": "scintillaqt",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "thirdparty/scintilla/CMakeLists.txt",
+   "provenance": "build",
+   "root": "thirdparty/scintilla",
+   "source_files": 148,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ScintillaQt",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testlexers",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/test/TestLexers.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/lexilla/test",
+   "source_files": 43,
+   "surfaces": [],
+   "unit": "TestLexers",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "unittester@thirdparty/lexilla/test/unit",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/test/unit/UnitTester.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/lexilla/test/unit",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "UnitTester@thirdparty/lexilla/test/unit",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "unittester@thirdparty/scintilla/test/unit",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/scintilla/test/unit/UnitTester.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/scintilla/test/unit",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "UnitTester@thirdparty/scintilla/test/unit",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lexilla@thirdparty/lexilla+",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/CMakeLists.txt",
+   "provenance": "build",
+   "root": "thirdparty/lexilla",
+   "source_files": 168,
+   "surfaces": [],
+   "unit": "lexilla",
+   "used_by": [
+    "NotepadNext"
+   ],
+   "uses": [
+    "scintilla"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lua",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "thirdparty/lua/CMakeLists.txt",
+   "provenance": "build",
+   "root": "thirdparty/lua",
+   "source_files": 59,
+   "surfaces": [],
+   "unit": "lua@thirdparty/lua@cmake",
+   "used_by": [
+    "NotepadNext"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 14,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "gtk"
+   ],
+   "has_tool_start": false,
+   "id": "scintilla@thirdparty/scintilla",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "thirdparty/scintilla/CMakeLists.txt",
+   "provenance": "build",
+   "root": "thirdparty/scintilla",
+   "source_files": 148,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "scintilla",
+   "used_by": [
+    "NotepadNext",
+    "lexilla"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "uchardet",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "thirdparty/uchardet/CMakeLists.txt",
+   "provenance": "build",
+   "root": "thirdparty/uchardet",
+   "source_files": 128,
+   "surfaces": [],
+   "unit": "uchardet",
+   "used_by": [
+    "NotepadNext"
+   ],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "lexilla",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lexilla@thirdparty/lexilla",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lexilla@thirdparty/lexilla+",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lua",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lua@thirdparty/lua",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "notepadnext",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "glslang-tools"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "glslc"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxkbcommon-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "qt6-5compat-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "qt6-base-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "qt6-base-private-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "qt6-tools-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "qt6-tools-private-dev"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/labeler"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "codespell-project/actions-codespell"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "egor-tensin/vs-shell"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jdpurcell/install-qt-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jurplel/install-qt-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "repolevedavaj/install-nsis"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "stefanzweifel/git-auto-commit-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal2009/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 2
+     },
+     "crowdin": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "notepadnext@src",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 5
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "lua": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "scintilla",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "scintilla@thirdparty/scintilla",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "gtk": {
+      "source/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 2
+     },
+     "python": {
+      "extension/declared": 5
+     },
+     "xcode": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "scintillaqt",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "gtk": {
+      "source/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 2
+     },
+     "python": {
+      "extension/declared": 5
+     },
+     "xcode": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "testlexers",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "dart": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "php": {
+      "extension/declared": 1
+     },
+     "python": {
+      "extension/declared": 3
+     },
+     "ruby": {
+      "extension/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "uchardet",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 5
+     },
+     "cplusplus": {
+      "extension/declared": 4
+     },
+     "gitlab.ci": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "unittester@thirdparty/lexilla/test/unit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "unittester@thirdparty/scintilla/test/unit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 4,
+   "omission": 3,
+   "scope": 0
+  },
+  "technologies": [
+   "bash",
+   "c",
+   "cmake",
+   "cplusplus",
+   "crowdin",
+   "css",
+   "dart",
+   "dependabot",
+   "github.actions",
+   "gitlab.ci",
+   "gtk",
+   "lua",
+   "msbuild",
+   "objectivec",
+   "php",
+   "python",
+   "ruby",
+   "rust",
+   "travisci",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "4ee852b13c7cbeacd65f32fa60d41149c35daf8c35f676c5f26fff8dceaaa914",
+    "declared_in": "src/CMakeLists.txt",
+    "image": false,
+    "line": 1,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/src/NotepadNext",
+    "root": "src",
+    "service": null,
+    "surface": "desktop"
+   }
+  ],
+  "surfaces_by_root": {
+   "thirdparty/scintilla": [
+    "desktop"
+   ]
+  }
+ }
+}

@@ -28,7 +28,7 @@ test('every thing a step uses is in a step of both orders, once, and the path is
 test('a framework brings its languages and its build tools with it, and what is for every project', () => {
   const path = pathOf(DATA, 'today', choice('fw:next'));
   const shown = names(path);
-  for (const name of ['next', 'noir', 'npm', 'scip-typescript', 'esplorazione', 'stack-analyser']) assert.ok(shown.has(name), name);
+  for (const name of ['next', 'noir', 'npm', 'scip-typescript', 'esplorazione', 'Mercury']) assert.ok(shown.has(name), name);
   for (const name of ['cargo', 'scip-rust', 'nuxt', 'lettore python']) assert.ok(!shown.has(name), name);
   assert.ok(path.shown < DATA.rows.length && path.boxed > 0 && path.boxed < path.shown);
   assert.equal(path.shown, shown.size);

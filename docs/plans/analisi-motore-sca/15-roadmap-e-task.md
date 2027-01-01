@@ -14,10 +14,10 @@
   letture di manifesti, lockfile o file del progetto (guardia T-REG-6, §12.2). Le versioni passano solo da
   `daodan/core/versions.py` (guardia T-REG-7). Ogni produttore nuovo supera la scheda del §16.1 e i test del §12.10
   (D11).
-- **Ogni prova resta nel repository.** L'uscita di una fase è un test in Verify, un test `security_integration` su
-  Modal o un `results.csv` in `benchmarks/dependency-check/`, con la regola di decisione committata prima della misura.
-  Niente si compila o si prova su questa macchina: la CI e Modal eseguono tutto (`AGENTS.md`, «Nothing is compiled on
-  this machine»).
+- **Ogni prova resta nel repository.** L'uscita di una fase è un test in Verify, un test `security_integration` o
+  un `results.csv` in `benchmarks/dependency-check/`, con la regola di decisione committata prima della misura.
+  Niente si compila o si prova su questa macchina (`AGENTS.md`, «Nothing is compiled on this machine»). Dove una task
+  dice «su Modal», che non si usa più, valgono i livelli L1 e L3 del §12.1.
 - **Riconciliazione con il piano esistente (LAC-94).** `docs/plans/copertura-dipendenze.md:104-108` mette i lock di
   RubyGems e Composer in parallelo a Maven, NuGet e Go. La roadmap si allinea: RubyGems e Composer stanno nella fase 4
   insieme al trio, come nel §11.15 (ordine 1b). Partono dalla misura di `lockedVersion` di Renovate (T-22). Le altre
@@ -366,6 +366,8 @@ P1 · M (16–32 h, stima) · Dipende da: T-09 · Scheda
   privato o una sorgente Poetry non pubblica dà `private_registry`; se `pylock.toml` cambia con la versione di uv,
   riga `VERSION_RULES` con le quattro condizioni (C9); una fixture registrata nel container dice se uv 0.11.28 compila
   `[[packages.dependencies]]` (oggi non accertato).
+- Stato al 31 dicembre 2026: le release di `uv.lock`, `poetry.lock` e `pylock.toml` entrano come `locked` dal passo 3
+  ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)), con l'indice da cui vengono. Restano i marker di ogni release, `package_graphs` e `resolved_fresh`.
 
 **T-21 · Manager Renovate senza mappatura resi visibili** · Area: passo 3 (`premap/renovate.py`) · Chiude: PRB-17 ·
 P1 · S (4–8 h, stima) · Dipende da: nessuna
@@ -552,6 +554,9 @@ stima) · Dipende da: T-38, T-37 · Scheda
   Bun 1.2 e per le forme di Yarn (stabilità del JSON di Yarn e formato «JSONC» di Bun: non accertati, da leggere nelle
   fonti ufficiali quando la riga entra); test del segno e della memoria; Yarn Plug'n'Play dichiarato come lacuna
   dell'installato.
+- Stato al 31 dicembre 2026: le selezioni esatte entrano come `locked` dal passo 3 con i lettori di Mercury e, per
+  pnpm prima del formato 9, di OSV-SCALIBR, senza container ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)),
+  con l'origine di ogni pacchetto. Restano il gruppo delle transitive di Yarn e Bun e la lacuna di Plug'n'Play.
 
 **T-43 · Controllo preventivo per pnpm, Yarn, Bun, PyPI e crates.io** · Area: Kiri · Chiude: PRB-24 (LAC-28) · P1 ·
 L (40–80 h, stima) · Dipende da: T-19, T-20, T-09, T-42, T-37 · Scheda per gestore
@@ -635,6 +640,8 @@ Chiude: PRB-12 (gem) (LAC-04) · P1 · L (40–80 h, stima) · Dipende da: T-22,
   container con `platform` (la stabilità di `Bundler::LockfileParser` non è dichiarata: soluzione valutata scritta
   accanto); parità con `Gem::Version`; `refuse()` prima di `bundle install`; caso `nokogiri` sulla stessa edizione
   fissata; test del segno e della memoria.
+- Stato al 31 dicembre 2026: le release di `Gemfile.lock` arrivano dal passo 3 ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)). Restano la piattaforma,
+  lo schema, il feed e il ripristino.
 
 **T-52 · Packagist (Composer) e Drupal** · Area: passi 3-4, Kiri, `version_schemes/composer.py` · Chiude: PRB-12
 (Composer) (LAC-04) · P1 (allineata al piano, LAC-94) · L (40–80 h, stima) · Dipende da: T-22, T-28, T-34, T-35,
@@ -645,6 +652,8 @@ T-30, T-33, T-37 · Scheda
   (script Composer); parità con `composer/semver`; i 925 record `DRUPAL` instradati solo ai componenti del repository
   `https://packages.drupal.org/8`; `dev-*` come `floating_tag`; caso `guzzle` sulla stessa edizione; il possibile FN
   degli avvisi presenti solo nell'API di Packagist resta dichiarato (non accertato).
+- Stato al 31 dicembre 2026: le release di `composer.lock`, divise tra produzione e sviluppo, arrivano dal passo 3
+  ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)). Restano il repository di ogni pacchetto, lo schema e il feed.
 
 **T-53 · Debian e Ubuntu dall'immagine del progetto** · Area: Kiri e `docker_build`, registro, catalogo,
 `version_schemes/deb.py` · Chiude: PRB-21, PRB-22, PRB-60, PRB-11.12, PRB-12 (deb) (LAC-10, LAC-51) · P1 · L (40–80 h,
@@ -793,7 +802,7 @@ produttore e il componente resta `no_feed` con `source_available`.
 | T-75 | CRAN (`renv.lock`), feed `CRAN` (RSEC) | passi 3-4, Kiri, `version_schemes/cran.py` | lettore nuovo | T-34, T-37 | PRB-51 (R) | P2 | M (16–32 h) | `renv.lock` letto da renv nel container; `1.0 < 1.0.0`; Bioconductor resta «fonte senza dati» (nessun tipo PURL `bioconductor`) |
 | T-76 | opam, feed `opam` (OSEC, CC0) | passi 3-4, Kiri, `version_schemes/opam.py` | lettore nuovo | T-34, T-37 | PRB-51 (OCaml), PRB-82 | P2 | M (16–32 h) | `opam` nel container; `~` prima della fine; tipo PURL `opam` presente; intervalli `GIT` contati (55) |
 | T-77 | JSR: copertura degli avvisi | registro, fonti | `daodan/core/ecosystems.py` | T-11 | LAC-06 (copertura) | P2 | S (4–8 h) | nessun ecosistema OSV per JSR: si valuta se GHSA copre JSR (oggi non accertato); senza fonte, `no_feed` resta con la causa e la riga nel piano |
-| T-78 | Pipenv, PDM e, nella stessa task, Hatch (P3) | passo 4, Kiri | `daodan/core/premap/` | T-20, T-37 | LAC-08 | P2 | M (16–32 h) | `Pipfile.lock` e `pdm.lock` letti dagli strumenti nel container (comando di Pipenv e forma JSON di PDM: non accertati, da fissare); Hatch senza lock proprio (non accertato): prova dall'ambiente installato dall'indicizzatore Python |
+| T-78 | Pipenv, PDM e, nella stessa task, Hatch (P3) | passo 4, Kiri | `daodan/core/premap/` | T-20, T-37 | LAC-08 | P2 | M (16–32 h) | `Pipfile.lock` e `pdm.lock` letti dagli strumenti nel container (comando di Pipenv e forma JSON di PDM: non accertati, da fissare); Hatch senza lock proprio (non accertato): prova dall'ambiente installato dall'indicizzatore Python. Al 31 dicembre 2026 le release e i gruppi di `Pipfile.lock` e `pdm.lock` arrivano dal passo 3 ([ADR](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)): resta il ripristino in Kiri |
 | T-79 | Famiglia RPM: AlmaLinux e Rocky, SUSE e openSUSE, poi Red Hat (RHSA, RHBA, RHEA; la parte Red Hat resta P3 finché la mappatura degli stream non è dimostrata) | Kiri, registro, `version_schemes/rpm.py` | `daodan/core/preparation/system_packages.py`, `daodan/core/service_registry.py:199-203`, `daodan/core/ecosystems.py:47` | T-53 | PRB-12 (rpm), PRB-97 | P2 | L (40–80 h) | `rpm -qa` nel container (percorso del rpmdb sqlite e stream Red Hat ricavato offline: non accertati, da verificare prima di Red Hat); parità con `rpm.vercmp`; nomi sensibili alle maiuscole; Rocky `local_only`; RHBA e RHEA inclusi e contati (che portino correzioni di sicurezza è non accertato) |
 | T-80 | Fine supporto delle distribuzioni | registro, catalogo | `daodan/security/sources.py:72-79` | T-53 | PRB-33 (LAC-53) | P2 | S (4–8 h) | cicli indicizzati per PURL o per CPE; la fine supporto di Debian (solo CPE in endoflife.date) arriva come `notice` |
 | T-81 | Immagini rese da Helm, Kustomize, Skaffold e manifesti Kubernetes | passo 4 (profili), Kiri | `daodan/core/premap/profiles.py:119-121,169,566,597` | T-46 | PRB-58 | P2 | M (16–32 h) | immagini dei manifesti resi nell'inventario con `floating_tag` o digest; nessun tipo PURL `helm` inventato |
@@ -854,8 +863,8 @@ Ogni PRB del §6 è chiuso da almeno una task.
 
 Elenco consolidato delle condizioni che nessun rapporto, verifica o sezione di questo documento ha potuto accertare il
 2026-12-13. Comprende la critica §8, le condizioni del §4.6, dell'Appendice B.10 e D.6 e quelle sparse nei §1–§13.
-Ogni voce dice dove pesa, come si verifica e quale task la chiude. Una verifica che chiede strumenti veri gira su
-Modal o nel container di Kiri, mai su questa macchina. Una verifica che legge una pagina pubblica riporta URL e data
+Ogni voce dice dove pesa, come si verifica e quale task la chiude. Una verifica che chiede strumenti veri gira al
+livello L1 (§12.1), mai su questa macchina. Una verifica che legge una pagina pubblica riporta URL e data
 nel testo della modifica.
 
 **Già chiuse, da non riaprire.** Le verifiche hanno accertato: licenza CC0 di opam; feed EEF

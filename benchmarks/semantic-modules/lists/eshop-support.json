@@ -1,0 +1,559 @@
+{
+ "case": "eshop-support",
+ "modules": [
+  {
+   "name": "Support tickets",
+   "kind": "feature",
+   "does": "Keeps every support request with its customer, product, type and status, and lets the staff open it, correct it and close it.",
+   "inside": null,
+   "files": [
+    "src/Backend/Api/TicketApi.cs",
+    "src/Backend/Data/Ticket.cs",
+    "src/Backend/Data/Customer.cs",
+    "src/StaffWebUI/Components/Pages/RedisSubscribingComponent.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor.css",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor.css"
+   ],
+   "may": [
+    "src/Backend/Data/AppDbContext.cs",
+    "src/Backend/HttpContextUserIdentityExtensions.cs",
+    "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs"
+   ],
+   "seen_at": [
+    "src/Backend/Api/TicketApi.cs:18",
+    "src/Backend/Api/TicketApi.cs:137",
+    "src/Backend/Data/Ticket.cs:6",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:1"
+   ]
+  },
+  {
+   "name": "Staff ticket list",
+   "kind": "feature",
+   "does": "Shows the staff all the tickets, open or closed, filtered by category and sorted.",
+   "inside": "Support tickets",
+   "files": [
+    "src/StaffWebUI/Components/Pages/Tickets/"
+   ],
+   "may": [
+    "src/Backend/Api/TicketApi.cs",
+    "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs",
+    "src/StaffWebUI/wwwroot/theme-info.js"
+   ],
+   "seen_at": [
+    "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:1",
+    "src/StaffWebUI/Components/Pages/Tickets/TicketsFilter.razor:12",
+    "src/Backend/Api/TicketApi.cs:17",
+    "src/Backend/Api/TicketApi.cs:40"
+   ]
+  },
+  {
+   "name": "Customer support requests",
+   "kind": "feature",
+   "does": "Lets a customer open a support request on the public site, follow it, answer it and close it.",
+   "inside": "Support tickets",
+   "files": [
+    "src/CustomerWebUI/Components/Pages/Support/",
+    "src/CustomerWebUI/Components/Pages/Home.razor",
+    "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs"
+   ],
+   "may": [
+    "src/Backend/Api/TicketApi.cs",
+    "src/Backend/Api/TicketMessagingApi.cs",
+    "src/Backend/HttpContextUserIdentityExtensions.cs",
+    "src/CustomerWebUI/Program.cs",
+    "src/CustomerWebUI/Components/App.razor",
+    "src/CustomerWebUI/Components/Routes.razor",
+    "src/CustomerWebUI/Components/_Imports.razor",
+    "src/CustomerWebUI/Components/Pages/Error.razor",
+    "src/CustomerWebUI/Components/Layout/FooterBar.razor",
+    "src/CustomerWebUI/Components/Layout/FooterBar.razor.css",
+    "src/CustomerWebUI/Components/Layout/HeaderBar.razor",
+    "src/CustomerWebUI/Components/Layout/HeaderBar.razor.css",
+    "src/CustomerWebUI/Components/Layout/MainLayout.razor",
+    "src/CustomerWebUI/Components/Layout/MainLayout.razor.css",
+    "src/CustomerWebUI/wwwroot/css/app.css"
+   ],
+   "seen_at": [
+    "src/CustomerWebUI/Components/Pages/Support/TicketList.razor:1",
+    "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:1",
+    "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:1",
+    "src/Backend/Api/TicketApi.cs:32"
+   ]
+  },
+  {
+   "name": "Ticket conversation",
+   "kind": "feature",
+   "does": "Keeps the messages between the customer and the staff on a ticket and adds the new ones.",
+   "inside": "Support tickets",
+   "files": [
+    "src/Backend/Api/TicketMessagingApi.cs",
+    "src/Backend/Data/Message.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor.css"
+   ],
+   "may": [
+    "src/Backend/Data/AppDbContext.cs",
+    "src/CustomerWebUI/Components/Pages/Support/Ticket.razor",
+    "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor.css"
+   ],
+   "seen_at": [
+    "src/Backend/Api/TicketMessagingApi.cs:12",
+    "src/Backend/Api/TicketMessagingApi.cs:18",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor:26",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:23"
+   ]
+  },
+  {
+   "name": "Ticket summaries and satisfaction",
+   "kind": "feature",
+   "does": "Has the language model summarise a ticket and score the customer's satisfaction as the messages arrive.",
+   "inside": "Support tickets",
+   "files": [
+    "src/Backend/Services/TicketSummarizer.cs",
+    "src/StaffWebUI/Components/Pages/Tickets/SatisfactionIndicator.razor",
+    "src/StaffWebUI/Components/Pages/Tickets/SatisfactionIndicator.razor.css"
+   ],
+   "may": [
+    "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor.css",
+    "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor"
+   ],
+   "seen_at": [
+    "src/Backend/Services/TicketSummarizer.cs:10",
+    "src/Backend/Services/TicketSummarizer.cs:43",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor:13",
+    "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:25"
+   ]
+  },
+  {
+   "name": "AI assistant",
+   "kind": "feature",
+   "does": "Answers the staff's questions about a ticket, citing the product manual, and proposes replies to the customer.",
+   "inside": null,
+   "files": [
+    "src/Backend/Api/AssistantApi.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor.css",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor.js",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor.css",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor.js"
+   ],
+   "may": [
+    "src/Backend/Services/ProductManualSemanticSearch.cs",
+    "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor"
+   ],
+   "seen_at": [
+    "src/Backend/Api/AssistantApi.cs:17",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor:31",
+    "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:40",
+    "README.md:9"
+   ]
+  },
+  {
+   "name": "Product catalogue",
+   "kind": "feature",
+   "does": "Keeps the products and their categories and finds them by meaning when someone picks a product or filters the tickets.",
+   "inside": null,
+   "files": [
+    "src/Backend/Api/CatalogApi.cs",
+    "src/Backend/Data/Product.cs",
+    "src/Backend/Data/ProductCategory.cs",
+    "src/Backend/Services/ProductSemanticSearch.cs"
+   ],
+   "may": [
+    "src/Backend/Data/AppDbContext.cs",
+    "src/Backend/Data/AsyncEnumerableExtensions.cs",
+    "src/CustomerWebUI/Program.cs",
+    "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor",
+    "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs",
+    "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs",
+    "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor",
+    "src/StaffWebUI/Components/Pages/Tickets/TicketsFilter.razor"
+   ],
+   "seen_at": [
+    "src/Backend/Api/CatalogApi.cs:17",
+    "src/Backend/Api/CatalogApi.cs:18",
+    "src/Backend/Services/ProductSemanticSearch.cs:12",
+    "src/CustomerWebUI/Program.cs:65"
+   ]
+  },
+  {
+   "name": "Product manuals",
+   "kind": "feature",
+   "does": "Stores the product manuals, finds the passages that answer a question and opens the PDF at the cited page.",
+   "inside": null,
+   "files": [
+    "src/Backend/Services/ProductManualSemanticSearch.cs",
+    "src/Backend/Data/ManualChunk.cs",
+    "src/StaffWebUI/wwwroot/manual.html"
+   ],
+   "may": [
+    "src/Backend/Api/CatalogApi.cs",
+    "src/Backend/Data/AsyncEnumerableExtensions.cs",
+    "src/DataIngestor/ManualIngestor.cs",
+    "src/DataIngestor/ManualZipIngestor.cs",
+    "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs",
+    "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs",
+    "src/StaffWebUI/Program.cs",
+    "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor"
+   ],
+   "seen_at": [
+    "src/Backend/Services/ProductManualSemanticSearch.cs:15",
+    "src/Backend/Api/CatalogApi.cs:16",
+    "src/StaffWebUI/Program.cs:74",
+    "src/StaffWebUI/wwwroot/manual.html:14"
+   ]
+  },
+  {
+   "name": "Language model access",
+   "kind": "component",
+   "does": "Gives the backend one chat client for the language model, run locally with Ollama or reached at OpenAI.",
+   "inside": null,
+   "files": [
+    "src/ServiceDefaults/Clients/ChatCompletion/",
+    "src/AppHost/Ollama/"
+   ],
+   "may": [
+    "src/AppHost/Program.cs",
+    "src/AppHost/appsettings.json",
+    "src/AppHost/appsettings.Development.json",
+    "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs"
+   ],
+   "seen_at": [
+    "src/ServiceDefaults/Clients/ChatCompletion/ChatCompletionServiceExtensions.cs:7",
+    "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:13",
+    "src/AppHost/Ollama/OllamaResourceExtensions.cs:10",
+    "src/AppHost/Program.cs:27"
+   ]
+  },
+  {
+   "name": "Local inference service",
+   "kind": "component",
+   "does": "Runs small local models in Python that label a text, used to give each new ticket its type, and turn sentences into vectors.",
+   "inside": null,
+   "files": [
+    "src/PythonInference/routers/",
+    "src/ServiceDefaults/Clients/PythonInference/PythonInferenceClient.cs",
+    "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs"
+   ],
+   "may": [
+    "src/PythonInference/main.py",
+    "src/AppHost/Program.cs",
+    "src/Backend/Api/TicketApi.cs"
+   ],
+   "seen_at": [
+    "src/PythonInference/routers/classifier.py:13",
+    "src/PythonInference/routers/embedder.py:11",
+    "src/Backend/Api/TicketApi.cs:176",
+    "src/AppHost/Program.cs:46"
+   ]
+  },
+  {
+   "name": "Identity and access control",
+   "kind": "component",
+   "does": "Says who is a customer and who is staff, issues the tokens and lets each reach only its own pages and calls.",
+   "inside": null,
+   "files": [
+    "src/IdentityServer/Config.cs",
+    "src/IdentityServer/HostingExtensions.cs",
+    "src/IdentityServer/Pages/",
+    "src/IdentityServer/Pages/Account/AccessDenied.cshtml",
+    "src/IdentityServer/Pages/Account/AccessDenied.cshtml.cs",
+    "src/IdentityServer/wwwroot/css/site.css",
+    "src/IdentityServer/wwwroot/css/site.scss",
+    "src/Backend/HttpContextUserIdentityExtensions.cs",
+    "src/ServiceDefaults/Clients/HttpClientExtensions.cs",
+    "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor"
+   ],
+   "may": [
+    "src/IdentityServer/Program.cs",
+    "src/IdentityServer/appsettings.json",
+    "src/IdentityServer/Properties/launchSettings.json",
+    "src/IdentityServer/Pages/IdentityServerSuppressions.cs",
+    "src/IdentityServer/Pages/TestUsers.cs",
+    "src/IdentityServer/wwwroot/css/site.min.css",
+    "src/Backend/Program.cs",
+    "src/CustomerWebUI/Program.cs",
+    "src/CustomerWebUI/Components/_Imports.razor",
+    "src/StaffWebUI/Program.cs",
+    "src/StaffWebUI/Components/Routes.razor",
+    "src/StaffWebUI/Components/_Imports.razor",
+    "src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs"
+   ],
+   "seen_at": [
+    "src/IdentityServer/Config.cs:20",
+    "src/IdentityServer/HostingExtensions.cs:11",
+    "src/Backend/Program.cs:41",
+    "src/Backend/HttpContextUserIdentityExtensions.cs:7"
+   ]
+  },
+  {
+   "name": "Login and logout",
+   "kind": "feature",
+   "does": "Signs people in with a local or an external account, creates accounts and signs them out of the sites.",
+   "inside": "Identity and access control",
+   "files": [
+    "src/IdentityServer/Pages/Account/",
+    "src/IdentityServer/Pages/ExternalLogin/",
+    "src/IdentityServer/Pages/Redirect/",
+    "src/IdentityServer/Pages/TestUsers.cs",
+    "src/IdentityServer/wwwroot/js/",
+    "src/StaffWebUI/Components/Layout/LoginDisplay.razor",
+    "src/StaffWebUI/Components/Layout/LoginDisplay.razor.css",
+    "src/CustomerWebUI/Components/Layout/UserMenu.razor",
+    "src/CustomerWebUI/Components/Layout/UserMenu.razor.css"
+   ],
+   "may": [
+    "src/IdentityServer/Pages/Account/AccessDenied.cshtml",
+    "src/IdentityServer/Pages/Account/AccessDenied.cshtml.cs",
+    "src/IdentityServer/Pages/Extensions.cs",
+    "src/StaffWebUI/Program.cs",
+    "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor",
+    "src/CustomerWebUI/Program.cs"
+   ],
+   "seen_at": [
+    "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs:61",
+    "src/IdentityServer/Pages/Account/Logout/Index.cshtml.cs:62",
+    "src/StaffWebUI/Program.cs:80",
+    "src/CustomerWebUI/Components/Layout/UserMenu.razor:11"
+   ]
+  },
+  {
+   "name": "Consent and granted permissions",
+   "kind": "feature",
+   "does": "Asks a person which data an application may use, and shows and revokes the permissions already given.",
+   "inside": "Identity and access control",
+   "files": [
+    "src/IdentityServer/Pages/Consent/",
+    "src/IdentityServer/Pages/Grants/"
+   ],
+   "may": [
+    "src/IdentityServer/Pages/Redirect/"
+   ],
+   "seen_at": [
+    "src/IdentityServer/Pages/Consent/Index.cshtml.cs:54",
+    "src/IdentityServer/Pages/Grants/Index.cshtml.cs:74",
+    "src/IdentityServer/Pages/Index.cshtml:21"
+   ]
+  },
+  {
+   "name": "Device authorization",
+   "kind": "feature",
+   "does": "Lets a person allow a device by typing the code it shows.",
+   "inside": "Identity and access control",
+   "files": [
+    "src/IdentityServer/Pages/Device/"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/IdentityServer/Pages/Device/Index.cshtml:23",
+    "src/IdentityServer/Pages/Device/Index.cshtml.cs:64"
+   ]
+  },
+  {
+   "name": "Backchannel login requests",
+   "kind": "feature",
+   "does": "Shows a person the login requests (CIBA) that an application starts for them from elsewhere, and lets them allow or refuse.",
+   "inside": "Identity and access control",
+   "files": [
+    "src/IdentityServer/Pages/Ciba/"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/IdentityServer/Pages/Index.cshtml:27",
+    "src/IdentityServer/Pages/Ciba/All.cshtml.cs:24",
+    "src/IdentityServer/Pages/Ciba/Consent.cshtml.cs:53"
+   ]
+  },
+  {
+   "name": "User sessions",
+   "kind": "feature",
+   "does": "Shows the claims of the current session, and lists and ends the sessions kept on the server.",
+   "inside": "Identity and access control",
+   "files": [
+    "src/IdentityServer/Pages/Diagnostics/",
+    "src/IdentityServer/Pages/ServerSideSessions/"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/IdentityServer/Pages/Index.cshtml:18",
+    "src/IdentityServer/Pages/Index.cshtml:24",
+    "src/IdentityServer/Pages/Diagnostics/Index.cshtml.cs:17",
+    "src/IdentityServer/Pages/ServerSideSessions/Index.cshtml.cs:56"
+   ]
+  },
+  {
+   "name": "Light and dark theme",
+   "kind": "feature",
+   "does": "Lets the staff switch their site between light and dark and keeps the choice.",
+   "inside": null,
+   "files": [
+    "src/StaffWebUI/Components/Layout/ThemePicker.razor",
+    "src/StaffWebUI/Components/Layout/ThemePicker.razor.css",
+    "src/StaffWebUI/wwwroot/theme-info.js"
+   ],
+   "may": [
+    "src/StaffWebUI/Components/App.razor",
+    "src/StaffWebUI/wwwroot/app.css"
+   ],
+   "seen_at": [
+    "src/StaffWebUI/Components/Layout/ThemePicker.razor:8",
+    "src/StaffWebUI/wwwroot/theme-info.js:5"
+   ]
+  },
+  {
+   "name": "Data ingestion",
+   "kind": "component",
+   "does": "Turns the raw catalogue, manuals, tickets and evaluation questions into the files that the backend and the evaluation load, with the texts to search already turned into vectors.",
+   "inside": null,
+   "files": [
+    "src/DataIngestor/"
+   ],
+   "may": [
+    "src/Backend/Data/AppDbContext.cs",
+    "src/Backend/Services/ProductSemanticSearch.cs",
+    "src/Backend/Services/ProductManualSemanticSearch.cs"
+   ],
+   "seen_at": [
+    "src/DataIngestor/Program.cs:40",
+    "src/DataIngestor/ManualIngestor.cs:11"
+   ]
+  },
+  {
+   "name": "Synthetic data generation",
+   "kind": "feature",
+   "does": "Invents with a language model the catalogue, the manuals, the tickets and the evaluation questions the sample runs on.",
+   "inside": null,
+   "files": [
+    "seeddata/DataGenerator/Program.cs",
+    "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs",
+    "seeddata/DataGenerator/Generators/",
+    "seeddata/DataGenerator/Model/"
+   ],
+   "may": [
+    "seeddata/DataGenerator/appsettings.json"
+   ],
+   "seen_at": [
+    "README.md:8",
+    "seeddata/DataGenerator/Program.cs:13",
+    "seeddata/DataGenerator/Generators/GeneratorBase.cs:10"
+   ]
+  },
+  {
+   "name": "Assistant evaluation",
+   "kind": "feature",
+   "does": "Asks the assistant prepared questions and scores its answers against the true ones.",
+   "inside": null,
+   "files": [
+    "src/Evaluator/Program.cs",
+    "src/Evaluator/EvalQuestion.cs"
+   ],
+   "may": [
+    "src/Evaluator/appsettings.json",
+    "src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs",
+    "src/DataIngestor/EvalQuestionIngestor.cs",
+    "seeddata/DataGenerator/Generators/EvalQuestionGenerator.cs",
+    "seeddata/DataGenerator/Model/EvalQuestion.cs",
+    "test/EvaluationTests/"
+   ],
+   "seen_at": [
+    "README.md:18",
+    "src/Evaluator/Program.cs:69",
+    "src/Evaluator/Program.cs:146"
+   ]
+  }
+ ],
+ "shared": [
+  "src/AppHost/Program.cs",
+  "src/AppHost/Properties/launchSettings.json",
+  "src/AppHost/appsettings.json",
+  "src/AppHost/appsettings.Development.json",
+  "src/Backend/Program.cs",
+  "src/Backend/Properties/launchSettings.json",
+  "src/Backend/appsettings.json",
+  "src/Backend/appsettings.Development.json",
+  "src/Backend/Data/AppDbContext.cs",
+  "src/Backend/Data/AsyncEnumerableExtensions.cs",
+  "src/CustomerWebUI/Program.cs",
+  "src/CustomerWebUI/Properties/launchSettings.json",
+  "src/CustomerWebUI/appsettings.json",
+  "src/CustomerWebUI/appsettings.Development.json",
+  "src/CustomerWebUI/Components/App.razor",
+  "src/CustomerWebUI/Components/Routes.razor",
+  "src/CustomerWebUI/Components/_Imports.razor",
+  "src/CustomerWebUI/Components/Layout/",
+  "src/CustomerWebUI/Components/Pages/Error.razor",
+  "src/CustomerWebUI/wwwroot/css/app.css",
+  "src/StaffWebUI/Program.cs",
+  "src/StaffWebUI/Properties/launchSettings.json",
+  "src/StaffWebUI/appsettings.json",
+  "src/StaffWebUI/appsettings.Development.json",
+  "src/StaffWebUI/Components/App.razor",
+  "src/StaffWebUI/Components/Routes.razor",
+  "src/StaffWebUI/Components/_Imports.razor",
+  "src/StaffWebUI/Components/Layout/MainLayout.razor",
+  "src/StaffWebUI/Components/Layout/MainLayout.razor.css",
+  "src/StaffWebUI/Components/Layout/Title.razor",
+  "src/StaffWebUI/Components/Pages/Error.razor",
+  "src/StaffWebUI/wwwroot/app.css",
+  "src/IdentityServer/Program.cs",
+  "src/IdentityServer/Properties/launchSettings.json",
+  "src/IdentityServer/appsettings.json",
+  "src/PythonInference/main.py",
+  "src/Evaluator/appsettings.json",
+  "seeddata/DataGenerator/appsettings.json",
+  "src/ServiceDefaults/Extensions.cs",
+  "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs",
+  "src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs",
+  "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs"
+ ],
+ "other": [
+  ".config/",
+  ".editorconfig",
+  ".gitignore",
+  "CODE_OF_CONDUCT.md",
+  "Directory.Build.props",
+  "Directory.Packages.props",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "docs/",
+  "eShopSupport.sln",
+  "nuget.config",
+  "seeddata/dev/",
+  "seeddata/test/",
+  "seeddata/DataGenerator/.gitignore",
+  "seeddata/DataGenerator/DataGenerator.csproj",
+  "test/",
+  "src/AppHost/.gitignore",
+  "src/AppHost/AppHost.csproj",
+  "src/Backend/Backend.csproj",
+  "src/CustomerWebUI/CustomerWebUI.csproj",
+  "src/CustomerWebUI/wwwroot/css/normalize.css",
+  "src/CustomerWebUI/wwwroot/fonts/",
+  "src/CustomerWebUI/wwwroot/icons/",
+  "src/CustomerWebUI/wwwroot/images/",
+  "src/DataIngestor/DataIngestor.csproj",
+  "src/Evaluator/.gitignore",
+  "src/Evaluator/Evaluator.csproj",
+  "src/IdentityServer/.gitignore",
+  "src/IdentityServer/IdentityServer.csproj",
+  "src/IdentityServer/Pages/IdentityServerSuppressions.cs",
+  "src/IdentityServer/wwwroot/lib/",
+  "src/IdentityServer/wwwroot/duende-logo.svg",
+  "src/IdentityServer/wwwroot/favicon.ico",
+  "src/IdentityServer/wwwroot/css/site.min.css",
+  "src/PythonInference/PythonInference.pyproj",
+  "src/PythonInference/requirements.txt",
+  "src/ServiceDefaults/ServiceDefaults.csproj",
+  "src/StaffWebUI/StaffWebUI.csproj",
+  "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/"
+ ]
+}

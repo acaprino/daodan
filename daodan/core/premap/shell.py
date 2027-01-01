@@ -268,6 +268,45 @@ def direct_commands(script: str, *, prefix: bool = False) -> tuple:
     return _direct_commands_cached(script, prefix, id(loaded[0]))
 
 
+def without(script: str, drop) -> str:
+    """`script` with `:` in the place of each simple command whose words `drop` accepts. The rest stays as written, what
+    follows a `&&` or stands in the same condition too."""
+    source, end, parts = script.encode("utf-8"), 0, []
+    for node, (_, words, _, _) in command_sites(masked(script)) or ():  # in the order written: one inside another follows
+        if node.start_byte >= end and drop(words):
+            parts += [source[end:node.start_byte], b":"]
+            end = node.end_byte
+    return b"".join([*parts, source[end:]]).decode("utf-8")
+
+
+def nothing(script: str) -> bool:
+    """Whether each statement of `script` is `:` alone, which does nothing."""
+    groups = direct_commands(script)
+    if not groups or any(words != [":"] for group in groups for _, words in group):
+        return False
+    root = _treesitter.get_parser("bash")[0].parse(script.encode("utf-8")).root_node
+    return len(groups) == sum(node.type != "comment" for node in root.named_children)  # none it leaves out
+
+
+def before_expression(script: str) -> str:
+    """The statements of `script` before the one that holds its first GitHub expression, whose text can change how the
+    shell reads what follows (`direct_commands`): all of them where it holds none, none where the shell cannot read them
+    whole."""
+    at = script.find("${{")
+    if at < 0:
+        return script
+    loaded = _treesitter.get_parser("bash")
+    root = loaded and loaded[0].parse(masked(script).encode("utf-8")).root_node
+    if not root or root.has_error:
+        return ""
+    certain, end = len(script[:at].encode("utf-8")), 0
+    for node in root.named_children:
+        if node.end_byte > certain:
+            break
+        end = node.end_byte
+    return script.encode("utf-8")[:end].decode("utf-8")
+
+
 def chdir(words, cwd):
     if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
             or any(c in words[1] for c in "$`*?[")):
@@ -278,6 +317,7 @@ def chdir(words, cwd):
 
 SAFE_LEADING = frozenset({"set", "true", ":"})
 FOLDER_CHANGERS = frozenset({"cd", "pushd", "popd"})
+OWN_SHELLS = frozenset({"subshell", "command_substitution", "process_substitution", "function_definition"})
 SKIPPED_LEADING = frozenset({"comment", "declaration_command", "unset_command", "variable_assignment"})
 
 
@@ -299,6 +339,41 @@ def _and_commands(node) -> list | None:
             return None
         chain.append(part)
     return chain
+
+
+def place(node, source: bytes, cwd: str | None) -> tuple[str | None, str]:
+    """Where `node`, a command of `source` started in `cwd`, runs, and how it is left in the background. The folder
+    follows each literal `cd` before it in its own shell, and is None where one is computed or conditional. The
+    second is "top" for a statement of the script itself followed by `&`, "inner" for one of a group or a subshell,
+    and empty where a later `wait` of the same shell keeps it."""
+    def named(one) -> str:
+        name = one.child_by_field_name("name") if one.type == "command" else None
+        return _word(name, source) if name is not None else ""
+
+    def behind(one) -> bool:
+        return one.next_sibling is not None and one.next_sibling.type == "&"
+
+    left, above, top = "", [], node
+    while top.parent is not None:
+        if not left and behind(top) and not any(
+                named(one) == "wait" for one in top.parent.children if one.start_byte > top.start_byte):
+            left = "top" if top.parent.type == "program" else "inner"
+        top = top.parent
+        above.append(top)
+    for command in _treesitter.nodes_of_types("bash", top, ("command",)):
+        if command.start_byte >= node.start_byte or named(command) not in FOLDER_CHANGERS:
+            continue
+        around, scope = [], command.parent
+        while scope not in above:
+            around.append(scope)
+            scope = scope.parent
+        if any(part.type in OWN_SHELLS for part in around) or any(behind(part) for part in (command, *around)):
+            continue  # `cd web && npm ci &` runs in a shell of its own too
+        plain = all(part.type == "list" for part in around) and not any(
+            child.type == "||" for part in (*around, scope) for child in part.children)
+        words = _words(command, source)
+        cwd = chdir(words, cwd) if plain and words[0] == "cd" else None
+    return cwd, left
 
 
 def folder(script, cwd):

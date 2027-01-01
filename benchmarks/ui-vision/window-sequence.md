@@ -45,10 +45,9 @@ Python index and the comparison is incomplete.
 
 ## Reproduce
 
-Run `modal run benchmarks/ui-vision/modal_generalize.py --live openrouter-sonnet --sequence`
-from the repository root. This can spend model credits. It uses the two desktop inputs,
-an independent Frontier baseline for each, and a fresh Kiri launch for each guided visit.
-The [one-point configuration](window-vision.md) remains available with `--vision`.
+The [archived launcher](README.md) selected `--sequence` for the two desktop inputs, with an
+independent Frontier baseline for each and a fresh Kiri launch for each guided visit.
+The [one-point comparison](window-vision.md) used `--vision`.
 
 The [approved crops](visual-regions.json) are local evidence for this pinned revision.
 The first contains the Tools heading. The second contains the menu entry that opens

@@ -1,0 +1,1712 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 17,
+    "path": "frontend/src/lib/update.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 206,
+    "path": "scripts/routines/service/server.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 323,
+    "path": "frontend/src/lib/update.test.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 365,
+    "path": "frontend/src/lib/update.test.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 46,
+    "path": "frontend/src/lib/update.test.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 6,
+    "path": "website/site.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 9,
+    "path": "frontend/src/lib/net-log.test.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 234,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 25,
+    "path": "api/test/chatgpt-plan.test.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 26,
+    "path": "api/coach/core/providers.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 27,
+    "path": "api/coach/chatgpt-plan.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 576,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 72,
+    "path": "frontend/src/lib/coach-local.test.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 73,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 912,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "openai"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 185,
+    "path": "scripts/routines/service/server.mjs",
+    "tech": "telegram"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 150,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "geminiai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 36,
+    "path": "api/coach/core/providers.js",
+    "tech": "geminiai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 589,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "geminiai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 89,
+    "path": "api/test/adapters-http.test.js",
+    "tech": "geminiai"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "opengym",
+  "commit": "e4a68a94c42a3c17cbd560d66ce2e46a7048ab99",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "ca5bbeb52a3749870731e8e4678bc64d95582677e874d0d097442685b099baac",
+   "premap": "762ff0b17e3c079c4f0cfe467213956421b8ce586c8232b17adc1aa8ee1ca0f9",
+   "stack": "70704577dc91df87dedd6c1a6273fa0af3afc7230e440da229e2557ab7ad346d",
+   "technologies": "3f3f19feb3e0c8284ad3e58669cc6d890cff1c9bb5daabc465e6ed3195c5e23b"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 5,
+    "directory_missing": 8,
+    "manifest_unreadable": 2,
+    "member_missing": 8,
+    "model_partial": 53,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 6,
+    "compose_not_read": 2,
+    "dependency_check_unavailable": 5,
+    "image_build_unstated": 1,
+    "manifest_unreadable": 2,
+    "model_partial": 53,
+    "no_analyzer": 6,
+    "not_executed": 3,
+    "toolchain_unavailable": 4,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 15
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 15
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.032,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.045,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 208.76,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.034,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 31.284,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.067,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.08,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@8.14.3": {
+    "seconds": 106.776,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.265,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.028,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.056,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.033,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.041,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.5,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.089,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 151.104,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 51.244,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.123,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 34.803,
+    "state": "ran"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.074,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.034,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.1,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 110.087,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.2,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.033,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.035,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/DuarteSantos8/openGym",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 703.2,
+   "snapshot": 167.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cueaudiocore",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "frontend/ios/App/CueAudioCore/Package.swift",
+   "provenance": "build",
+   "root": "frontend/ios/App/CueAudioCore",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "CueAudioCore",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gymremindercore",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "frontend/ios/App/GymReminderCore/Package.swift",
+   "provenance": "build",
+   "root": "frontend/ios/App/GymReminderCore",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "GymReminderCore",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "watchcore",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "frontend/ios/App/WatchCore/Package.swift",
+   "provenance": "build",
+   "root": "frontend/ios/App/WatchCore",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "WatchCore",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "android",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "frontend/android/build.gradle",
+   "provenance": "build",
+   "root": "frontend/android",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "api",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "api",
+   "used_by": [
+    "mcp",
+    "web"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "app",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "frontend/android/app/build.gradle",
+   "provenance": "build",
+   "root": "frontend/android/app",
+   "source_files": 82,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "gym-api",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "api/package.json",
+   "provenance": "build",
+   "root": "api",
+   "source_files": 246,
+   "surfaces": [],
+   "unit": "gym-api",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mcp",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mcp",
+   "used_by": [],
+   "uses": [
+    "api"
+   ]
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "capacitorjs",
+    "mapkit",
+    "react",
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": true,
+   "id": "opengym-frontend",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "frontend/package.json",
+   "provenance": "build",
+   "root": "frontend",
+   "source_files": 1520,
+   "surfaces": [
+    "web",
+    "android"
+   ],
+   "unit": "opengym-frontend",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "opengym-mcp",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "mcp/package.json",
+   "provenance": "build",
+   "root": "mcp",
+   "source_files": 21,
+   "surfaces": [],
+   "unit": "opengym-mcp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "opengym-zepp",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "watch-zepp/package.json",
+   "provenance": "build",
+   "root": "watch-zepp",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "opengym-zepp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android",
+    "compose-for-wear-os"
+   ],
+   "has_tool_start": false,
+   "id": "wear",
+   "kind": "gradle-project",
+   "languages": [
+    "javascript",
+    "kotlin"
+   ],
+   "manifest": "frontend/android/wear/build.gradle",
+   "provenance": "build",
+   "root": "frontend/android/wear",
+   "source_files": 31,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "wear",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "web",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "web",
+   "used_by": [],
+   "uses": [
+    "api"
+   ]
+  },
+  {
+   "command_nodes_count": 19,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 29,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "work",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 69,
+   "surfaces": [],
+   "unit": "work",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "geminiai",
+   "github",
+   "openai",
+   "telegram"
+  ],
+  "modules": [
+   {
+    "id": "android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:compose-compiler-gradle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-gradle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-serialization"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "api",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.coordinatorlayout:coordinatorlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-splashscreen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.health.connect:connect-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.ext:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.garmin.connectiq:ciq-companion-app-sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-wearable"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.play:asset-delivery"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.json:json"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 9
+     },
+     "junit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cueaudiocore",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gym-api",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "undici"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "web-push"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@anthropic-ai/claude-agent-sdk"
+     }
+    ],
+    "mentioned": [
+     "geminiai",
+     "openai"
+    ],
+    "resolved_libraries": 4,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 13
+     },
+     "node-test": {
+      "source/declared": 131
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gymremindercore",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mcp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "opengym-frontend",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "capacitorjs",
+      "name": "@capacitor/app"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zustand",
+      "name": "zustand"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@aparajita/capacitor-secure-storage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor-mlkit/barcode-scanning"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/filesystem"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/local-notifications"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/share"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsqr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "leaflet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lean-qr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@capacitor/android"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@capacitor/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@capacitor/ios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fast-check"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "linkedom"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "openai"
+    ],
+    "resolved_libraries": 25,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "capacitorjs": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 4
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 18
+     },
+     "jsx": {
+      "extension/declared": 6
+     },
+     "mapkit": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1
+     },
+     "swift": {
+      "extension/declared": 6
+     },
+     "swiftui": {
+      "source/declared": 15
+     },
+     "uikit": {
+      "source/declared": 15
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "xcode": {
+      "file/declared": 1
+     },
+     "zustand": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "opengym-mcp",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "opengym-zepp",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@zeppos/device-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@zeppos/zeus-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@zeppos/zml"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 3,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 8
+     },
+     "node-test": {
+      "source/declared": 4
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "watchcore",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wear",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-foundation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-material3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-json"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.activity:activity-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.fragment:fragment"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.health:health-services-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.protolayout:protolayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.protolayout:protolayout-expression"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.tiles:tiles"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.watchface:watchface-complications-data-source"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear:wear"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear:wear-ongoing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-wearable"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "compose-for-wear-os": {
+      "package/declared": 2
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 4
+     },
+     "kotlinx-serialization": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "web",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/configure-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gradle",
+      "name": "gradle/actions/setup-gradle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "contributor-assistant/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "js-yaml"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "telegram"
+    ],
+    "resolved_libraries": 1,
+    "technologies": {
+     "bash": {
+      "extension/declared": 6
+     },
+     "css": {
+      "extension/declared": 4
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 3,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 9
+     },
+     "github.pages": {
+      "package/declared": 3
+     },
+     "gitlab.ci": {
+      "file/declared": 1
+     },
+     "gradle": {
+      "package/declared": 1
+     },
+     "helm": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 14
+     },
+     "kubernetes": {
+      "file/declared": 1
+     },
+     "nginx": {
+      "package/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "node-test": {
+      "source/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 6
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 4
+     },
+     "renovate": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 5,
+   "scope": 32
+  },
+  "technologies": [
+   "android",
+   "bash",
+   "capacitorjs",
+   "compose-for-wear-os",
+   "css",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "github.pages",
+   "gitlab.ci",
+   "gradle",
+   "helm",
+   "ios",
+   "java",
+   "javascript",
+   "jsx",
+   "junit",
+   "kotlin",
+   "kotlinx-serialization",
+   "kubernetes",
+   "mapkit",
+   "mcp",
+   "nginx",
+   "nix",
+   "node-test",
+   "nodejs",
+   "npm",
+   "openapi",
+   "python",
+   "react",
+   "react-dom",
+   "reactrouterdom",
+   "renovate",
+   "ruby",
+   "swift",
+   "swiftpm",
+   "swiftui",
+   "uikit",
+   "vite",
+   "vitest",
+   "xcode",
+   "zod",
+   "zustand"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "api/package.json#scripts.start",
+    "image": false,
+    "line": 9,
+    "mode": "start",
+    "program": "npm",
+    "root": "api",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "mcp/package.json#scripts.start",
+    "image": false,
+    "line": 13,
+    "mode": "start",
+    "program": "npm",
+    "root": "mcp",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "frontend/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "npm",
+    "root": "frontend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/test.yml#jobs.images.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "api",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/test.yml#jobs.images.steps.5",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/test.yml#jobs.images.steps.6",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.api",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "api",
+    "service": "api",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.web",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "web",
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   "frontend": [
+    "web",
+    "android"
+   ],
+   "frontend/android/app": [
+    "android"
+   ],
+   "frontend/android/wear": [
+    "android"
+   ]
+  }
+ }
+}

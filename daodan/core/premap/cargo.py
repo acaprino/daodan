@@ -15,9 +15,12 @@ also yields Cargo's package graph, including development, build and target-speci
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
 wait for its port is no compile). Cargo knows no program's arguments: where the project's systemd services start that
-binary with a subcommand, a second start has it, declared by the service (`_service_words`). A direct winit event-loop
-import in a bin with a matching Cargo dependency requests a private display. The window probe establishes whether the
-program actually displayed a window.
+binary with a subcommand, a second start has it, declared by the service (`_service_words`). A binary whose entry file
+names a crate that leads to one of `WINDOWS` in the resolved graph is on the `desktop` surface (`_window_crates`,
+`_display`). Naming a crate is not opening a window: `reaches` says the surface is inferred (`dynamic.app.stated`), and
+the window probe says whether one showed. A program with a window gets the development packages of the libraries that the
+crates it is built with declare (`_system_packages`): a program in GTK does not compile without them. A window drawn by a
+web view (Tauri, wry) is not read here: Tauri's own command starts it (`npm_start`).
 Each workspace's tests are `cargo test` in its root, declared by its manifest, with `--workspace` where it has more
 than one member: Cargo's own command for the tests of every member, the binaries' included.
 """
@@ -31,16 +34,26 @@ import tomllib
 from urllib.parse import urlsplit
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
-from daodan.core.languages.semantic import rust_attributes, rust_bindings
+from daodan.core import graph_algorithms
+from daodan.core.languages import _treesitter
+from daodan.core.languages.semantic import rust_attributes, rust_bindings, rust_path
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import shell
+from daodan.core.premap import desktop_entries, shell
 from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
+from daodan.core.preparation import pkgconfig, system_packages
 from daodan.core.test_runners import RUST_RUNNER
+from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
-CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v3", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v3")
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
+              "cargo-package-origins-v3", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1")
+SERVICE = ".service"  # a systemd unit (`_service_words`)
+PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
+                 "rust": register.sources("rust"), None: f"*{SERVICE}"}
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
+# The crates the windows of a program come from, at the bottom of its toolkit's dependencies: winit (iced, Slint, egui's
+# eframe, floem, Bevy) and the bindings of GTK 4.
+WINDOWS = ("winit", "gtk4-sys")
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 # `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
 # Cargo names, compared as Cargo's own paths are, physical) asks for it, a member prints the root's folder. Each folder
@@ -91,30 +104,98 @@ def _package_graph(data, packages, manifest, rel):
     return {"ecosystem": "crates", "path": manifest, "nodes": nodes}
 
 
-def _display(inventory, path: str, dependency: dict | None, gaps: list) -> dict:
-    """Use only unconditional top-level imports in the selected binary, never another target of its crate."""
-    if not dependency or path not in inventory.headers:
+def _window_crates(data, packages) -> dict[str, dict[str, tuple[str, str]]]:
+    """By workspace member, the crates its code can open a window with: each one's name in that code, with the start of
+    the paths that say so and the crate of `WINDOWS` below it. A dependency counts when the program always has it (not
+    for one platform, a test or a build) and its own dependencies lead to that crate; the member's library too, where
+    the member has such a dependency. Of winit itself only `event_loop` counts: its other modules open no window."""
+    def one(name: str, package: str, crate: str) -> dict:
+        return {name: (f"{name}::event_loop" if package == "winit" else f"{name}::", crate)}
+
+    if data.get("resolve") is None:  # no lock: what the manifests write, where a toolkit's own dependencies are unknown
+        return {package["id"]: one((dep.get("rename") or dep["name"]).replace("-", "_"), "winit", "winit")
+                for package in data["packages"] for dep in package["dependencies"] if dep["name"] == "winit" and not (
+                    dep.get("kind") or dep.get("optional") or dep.get("target") or dep.get("path"))}
+    nodes, users = {node["id"]: node for node in data["resolve"]["nodes"]}, {}
+    for ident, node in nodes.items():
+        for dep in node["deps"]:
+            if any(kind["kind"] is None for kind in dep["dep_kinds"]):
+                users.setdefault(dep["pkg"], []).append(ident)
+    below = {ident: crate for crate in WINDOWS for ident in graph_algorithms.reachable(
+        [ident for ident in nodes if packages[ident]["name"] == crate], lambda ident: users.get(ident, ()))}
+    found = {}
+    for member in data["workspace_members"]:
+        crates = {}
+        for dep in nodes[member]["deps"]:
+            if dep["pkg"] in below and any(kind["kind"] is None and kind["target"] is None for kind in dep["dep_kinds"]):
+                crates |= one(dep["name"], packages[dep["pkg"]]["name"], below[dep["pkg"]])
+        library = next((target["name"].replace("-", "_") for target in packages[member]["targets"]
+                        if {"lib", "rlib"} & set(target["kind"])), None)
+        found[member] = {**crates, **(one(library, "", next(iter(crates.values()))[1]) if library and crates else {})}
+    return found
+
+
+def _system_packages(data, packages, member: str) -> list[str]:
+    """The Ubuntu packages of the libraries that the crates `member` is built with declare for system-deps
+    (`[package.metadata.system-deps]`, https://docs.rs/system-deps: a library of pkg-config, or a table with its `name`
+    and the `feature` that asks for it). The gtk-rs crates do, GTK's first. A library in several packages is left out.
+
+    shortcut: a table for one platform (`cfg(...)`) and a name that a version changes are not read, until a crate of a
+    window toolkit uses one. A dependency for another platform counts too, and its libraries are installed for nothing:
+    `cargo metadata --filter-platform` would tell, a second run of each workspace for the few that have one. A crate that
+    asks pkg-config by itself (`alsa-sys`) declares nothing: its build script does (`preparation/native_libraries.py`)."""
+    nodes = {node["id"]: node for node in (data.get("resolve") or {}).get("nodes", ())}
+    known, found = pkgconfig.table(), set()
+    for ident in graph_algorithms.reachable([member], lambda ident: [
+            dep["pkg"] for dep in nodes.get(ident, {}).get("deps", ())
+            if any(kind["kind"] != "dev" for kind in dep["dep_kinds"])]):
+        metadata = packages.get(ident, {}).get("metadata")  # any value: Cargo checks neither it nor its tables
+        declared = metadata.get("system-deps") if isinstance(metadata, dict) else None
+        for name, one in declared.items() if isinstance(declared, dict) else ():
+            one = one if isinstance(one, dict) else {}
+            if name.startswith("cfg(") or one.get("optional") or (
+                    one.get("feature", "") not in ("", *nodes.get(ident, {}).get("features", ()))):
+                continue
+            owners = known.get(str(one.get("name", name)), ())
+            found.update(owners if len(owners) == 1 else ())
+    return sorted(found)
+
+
+def _display(inventory, path: str, crates: dict[str, tuple[str, str]], gaps: list) -> dict:
+    """The surface of the binary whose entry file is `path`: `desktop` where that file names one of `crates` outside
+    conditional code, with the first path that does. Another target of its package says nothing of it."""
+    if not crates or path not in inventory.headers:
         return {}
-    crate = (dependency.get("rename") or dependency["name"]).replace("-", "_")
     source = inventory.text(path)
     try:
         root, text, _ = tree("rust", source)
     except ValueError:
         gaps.append({"kind": "model_partial", "path": path, "detail": "could not parse Rust window imports"})
         return {}
-    event = None
+
+    def conditional(node) -> bool:
+        return any(name in ("cfg", "cfg_attr", "test") for name, _ in rust_attributes(node, text))
+
+    named, shadowed = [], set()
     for item in root.named_children:
-        if item.type == "mod_item" and text(item.child_by_field_name("name")) == crate:
-            return {}
-        if item.type != "use_declaration" or any(
-                name in ("cfg", "cfg_attr", "test") for name, _ in rust_attributes(item, text)):
+        if item.type == "mod_item":
+            shadowed.add(text(item.child_by_field_name("name")))
+        if conditional(item):
             continue
-        for local, name, _, site in rust_bindings(item, text):
-            if local == crate:
-                return {}  # the dependency name is shadowed
-            if local != "_" and name.rpartition("::")[0] == f"{crate}::event_loop" and event is None:
-                event = {"chain": [path], "tech": dependency["name"], "import": name, "line": site.start_point[0] + 1}
-    return {"surface": "desktop", "reaches": event} if event else {}
+        if item.type == "use_declaration":
+            for local, name, _, site in rust_bindings(item, text):
+                shadowed |= {local} - {name.partition("::")[0]}
+                named += [(name, site)] if local != "_" else []
+            continue
+        named += [(rust_path(node, text), node) for node in _treesitter.descendants(
+            item, descend=lambda node: node.type != "scoped_identifier" and not conditional(node))
+            if node.type == "scoped_identifier"]
+    for name, site in named:
+        crate = name.partition("::")[0]
+        if crate in crates and crate not in shadowed and name.startswith(crates[crate][0]):
+            return {"surface": "desktop", "reaches": {"chain": [path], "tech": crates[crate][1], "import": name,
+                                                      "line": site.start_point[0] + 1}}
+    return {}
 
 
 def _service_words(inventory) -> dict[str, tuple[str, str]]:
@@ -127,7 +208,7 @@ def _service_words(inventory) -> dict[str, tuple[str, str]]:
     from daodan.core import secret_mask  # its container runner imports this source
 
     said: dict[str, dict[str, str]] = {}
-    for rel in sorted(rel for rel in inventory.headers if rel.endswith(".service")):
+    for rel in sorted(rel for rel in inventory.headers if rel.endswith(SERVICE)):
         unit = configparser.ConfigParser(allow_no_value=True, delimiters=("=",), interpolation=None, strict=False)
         try:
             # systemd ignores a line's indentation, and a comment even inside a command that a backslash continues
@@ -165,8 +246,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         else:
             by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     gaps, units, workspaces, toolchains = [], [], [], []
-    starts, builds, tests, graphs, statements = [], [], [], [], []
-    service_words = _service_words(context.inventory)
+    starts, builds, tests, graphs, statements, system = [], [], [], [], [], {}
+    service_words, opened = _service_words(context.inventory), desktop_entries.programs(context.inventory)
 
     for folder, answers in sorted(by_folder.items(), key=lambda item: (len(PurePosixPath(item[0]).parts), item[0])):
         locked, plain = answers.get("--locked"), answers.get("--no-deps")
@@ -196,12 +277,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         members = [packages[i] for i in data["workspace_members"] if i in packages]
         ws_root = rel(data["workspace_root"])
         ws_manifest = rel(posixpath.join(data["workspace_root"], "Cargo.toml"))
-        if data.get("resolve") is not None:
-            try:
+        windows = {}
+        try:
+            if data.get("resolve") is not None:
                 graphs.append(_package_graph(data, packages, ws_manifest, rel))
-            except (KeyError, TypeError, ValueError):
-                gaps.append({"kind": "model_partial", "path": folder,
-                             "detail": "cargo metadata returned an incomplete resolved package graph"})
+            windows = _window_crates(data, packages)
+        except (KeyError, TypeError, ValueError):
+            gaps.append({"kind": "model_partial", "path": folder,
+                         "detail": "cargo metadata returned an incomplete resolved package graph"})
         if not members:  # a virtual manifest that lists none: no crate, test or workspace
             continue
         locks = data.get("resolve") is not None
@@ -240,17 +323,22 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 unit["registries"] = hosts.get("registries", [])
             units.append(unit)
             bins = [t for t in targets if t["kind"] == "bin"]
-            winit = next((dep for dep in package["dependencies"] if dep["name"] == "winit"
-                          and not (dep.get("kind") or dep.get("optional") or dep.get("target") or dep.get("path"))), None)
             for t in bins:
                 start = {"root": unit_root, "mode": "run", "runner": "cargo",
                          "argv": ["cargo", "run", "--bin", t["name"]],
                          "declared_in": t["path"], "port": None, "needs_build": True,
-                         **_display(context.inventory, t["path"], winit, gaps)}
+                         **_display(context.inventory, t["path"], windows.get(package["id"], {}), gaps)}
                 starts.append(start)
                 if t["name"] in service_words and "surface" not in start:  # a window opens without the service's word
                     word, place = service_words[t["name"]]
                     starts.append({**start, "mode": "start", "argv": [*start["argv"], "--", word], "declared_in": place})
+            # The workspace's tests build it too. An entry of the menu gives a window later (`desktop_entries.attach`).
+            if (any(t["name"] in opened for t in bins) or any(
+                    start.get("surface") == "desktop" for start in starts if start["root"] == unit_root)) and (
+                    names := _system_packages(data, packages, package["id"])):
+                for facet, items in system_packages.lacked(unit_root, names, manifest, "Cargo",
+                                                           {"tests": [{"root": ws_root}]}).items():
+                    system.setdefault(facet, []).extend(items)
             if bins:
                 builds.append({"root": unit_root, "runner": "cargo", "argv": ["cargo", "build"], "declared_in": manifest})
             declared = (tomllib.loads(context.inventory.text(manifest)).get("package", {})
@@ -275,4 +363,4 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                       **({"package_origins": statements} if statements else {}),
                       **({"starts": sorted(starts, key=lambda e: (e["root"], e["declared_in"])), "builds": builds}
                          if starts else {}),
-                      **({"tests": sorted(tests, key=lambda e: e["root"])} if tests else {})}, "gaps": gaps}
+                      **({"tests": sorted(tests, key=lambda e: e["root"])} if tests else {}), **system}, "gaps": gaps}

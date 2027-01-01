@@ -30,6 +30,13 @@ def _planner_peak(name: str, model: dict) -> int:
     return max(totals.values(), default=0)
 
 
+def _failed(run: dict, gaps: list[dict]) -> bool:
+    """Whether the observer says in `gaps` that `run`, a command and its folder, failed: one that ends well can hold a
+    failure (`cargo test || true`)."""
+    command = f"{' '.join(run.get('argv') or ())} in {run.get('root')}:"
+    return any(gap["kind"] == "tests_failed" and (gap.get("detail") or "").startswith(command) for gap in gaps)
+
+
 def _cell(value: str | None) -> str:
     value = value or ""
     return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
@@ -236,12 +243,13 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                 else "avvio_proposto" if model_starts else "rilevamento_llm_incompleto" if model.get("state") == "failed"
                 else "avvio_non_rilevato" if has_catalog_start else "senza_avvio"
             )
+            observed = [*row.get("test_only", ()), row.get("stages") or {}]
+            failures = [gap for suite in observed for gap in suite.get("gaps") or ()]
             tests = [test for app in apps for test in app.get("tests") or ()]
-            tests += [test for suite in row.get("test_only", ()) for test in suite.get("runs") or ()]
-            tests += (row.get("stages") or {}).get("runs") or []
+            tests += [test for suite in observed for test in suite.get("runs") or ()]
             passed = sum(test.get("state") == "passed" or (test.get("state") == "ran"
-                         and test.get("exit_code") == 0 and not (test.get("failures") or test.get("errors")))
-                         for test in tests)
+                         and test.get("exit_code") == 0 and not (test.get("failures") or test.get("errors"))
+                         and not _failed(test, failures)) for test in tests)
             versions = sorted({f"{key} {value}" for app in apps for key, value in (app.get("versions") or {}).items()})
             gaps = sorted({gap["kind"] for gap in row.get("gaps", ())})
             premap_gaps = sorted({gap["kind"] for gap in row.get("premap_gaps", ())})

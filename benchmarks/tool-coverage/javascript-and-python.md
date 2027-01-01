@@ -25,9 +25,8 @@ Decisions: [Install Node packages without lifecycle scripts, then rebuild](../..
 
 Tests of [`tests/test_real_package_build_tools.py`](../../tests/test_real_package_build_tools.py),
 [`tests/test_real_extra_build_tools.py`](../../tests/test_real_extra_build_tools.py) and
-[`tests/test_real_monorepo_build_tools.py`](../../tests/test_real_monorepo_build_tools.py), on Modal with Daodan's
-engine, on public repositories at pinned commits. [replay-and-scope.md](replay-and-scope.md) has the commands that
-replay the folder.
+[`tests/test_real_monorepo_build_tools.py`](../../tests/test_real_monorepo_build_tools.py) used Daodan's
+engine on public repositories at pinned commits. See [the historical test groups](replay-and-scope.md).
 
 ## Decision rule
 

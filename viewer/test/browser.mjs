@@ -34,7 +34,7 @@ try {
   // opens in place.
   const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Chiamate', 'Punti di ingresso', 'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze'];
   const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, at ? `${at}. ${name}` : name]));
-  const failing = id => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause: 'memoria', remedy: undefined } : one)) });
+  const failing = (id, cause = 'memoria') => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause, remedy: undefined } : one)) });
   const path = main.getByRole('list', { name: 'Percorso di analisi', exact: true });
   const step = name => path.getByRole('listitem').filter({ hasText: new RegExp(name) });
   const stage = name => path.getByRole('button', { name: new RegExp(`^${name}`) });  // a step that can be opened
@@ -77,7 +77,7 @@ try {
     await page.keyboard.press('Escape');
     await palette.waitFor({ state: 'detached' });
     // The frame: the places in the sidebar, the context in the row at the top, the service and the keys at the foot.
-    for (const name of ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore']) await tab(name).waitFor();
+    for (const name of ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore', 'Macchine']) await tab(name).waitFor();
     assert.equal(await tab('Analisi').getAttribute('aria-current'), 'page');
     await page.evaluate(() => document.fonts.ready);
     const beside = (await tab('Motore').boundingBox()).y;  // before there is a graph to count
@@ -528,6 +528,9 @@ try {
     await says(activity, 'Nessun evento ancora.');  // the step's own events
     await forward('Continua').waitFor();
     // A run under way: the progress of a step, the cause of one that failed, the percent, the events to read and copy.
+    mode.machine = { state: 'on', busy: true, quiet: 200, analysis: true, containers: [  // what its container does: the machine is read while the step runs
+      { name: 'daodan-0123456789ab', role: 'phase', phase: 'prepare', state: 'running', image: 'python:3.13', since: null, readable: true,
+        cpu: 0, memory_used: '3.3GiB / 8GiB', network: '1.2GB / 3MB', disk: '2.5GB / 1.1GB' }] };
     await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan } });
     await send([
       { kind: 'step.started', step: 'recognize_stack', message: '', at }, { kind: 'step.finished', step: 'recognize_stack', message: '', at },
@@ -535,8 +538,26 @@ try {
     ]);
     await step('Chiamate').getByText('In corso · 1/4', { exact: true }).waitFor();  // the path says how far the step under way is
     const doing = run.getByRole('progressbar', { name: 'Azione in corso', exact: true });  // and the step, which action
-    assert.equal(await doing.getAttribute('aria-valuetext'), '25%');
+    assert.equal(await doing.getAttribute('aria-valuetext'), 'In corso');  // 1 of 4 is of the step's actions, and its tool counts nothing
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
+    const work = run.getByRole('list', { name: 'Container al lavoro', exact: true });
+    assert.match(await work.innerText(), /Preparazione di strumenti e dipendenze[\s\S]*CPU 0%[\s\S]*Scaricati 1\.2GB[\s\S]*Scritti su disco 1\.1GB/);
+    await says(run, 'Fermo da 3 min');  // a long step told from a stuck one
+    await says(run, 'CPU, rete e disco sono fermi.');
+    mode.machine = { ...mode.machine, quiet: 0 };
+    await says(run, 'Sta lavorando');
+    mode.machine = null;
+    // What the tool in the container counts takes the bar, as finely as it gives it: of the whole, with the percentage, or so far.
+    const far = async (within, value, now) => {
+      await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4, within }, plan } });
+      await run.locator(`[role="progressbar"][aria-valuetext="${value}"]`).waitFor();
+      assert.deepEqual([await doing.count(), await doing.getAttribute('aria-valuenow')], [1, now]);
+      if (within) await says(run, 'web · Ricerca delle chiamate nel codice');
+    };
+    await far({ phase: 'execute', root: 'web', unit: 'tests', done: 612, total: 1840 }, '612 di 1840 test, 33%', '33');
+    await says(run, '612 di 1840 test, 33%');
+    await far({ phase: 'execute', root: 'web', unit: 'targets', done: 142 }, '142 target finora', null);
+    await far(undefined, 'In corso', null);
     assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: run the analysis on Windows with WSL 2[\s\S]*Non possibile/);
     await says(run, /1 azione non conclusa: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not
@@ -592,6 +613,12 @@ try {
     await line('Analisi incompleta').waitFor();
     await serve({ run: { pass: { state: 'running' }, plan } });
     await page.waitForFunction(() => [...document.querySelectorAll('main button')].some(one => one.textContent === 'Rianalizza' && one.disabled));
+    // turned off with the machine it is over, and is made again from here
+    await serve({ run: { pass: { state: 'stopped' }, plan: failing('link_calls', 'the analysis was stopped: the person turned the Linux machine off') } });
+    await line('Analisi fermata').filter({ hasText: 'Per rifarla premi «Rianalizza»' }).waitFor();
+    await says(run, /Il passo è stato fermato\.$/);
+    assert.equal(await alertIn(run, 'Il passo non è riuscito.').count(), 0);
+    assert.ok(await again.isEnabled());
     await serve({ run: { pass: { state: 'failed', reason: 'memoria' }, plan: failing('link_calls') } });
     await page.reload();
     await run.waitFor();
@@ -1517,7 +1544,18 @@ try {
     await findAction.fill('Chiamate: go');
     await findAction.press('Enter');
     await detail('Azione').getByText('scip-go · 3 file', { exact: true }).waitFor();
+    // A step with several items is a frame that holds them, and an item says what it reads, through its frame too.
+    await planCanvas.getByRole('group', { name: /^Moduli, .*contiene 2 elementi$/ }).waitFor();
+    await findAction.fill('Test: python');
+    await findAction.press('Enter');
+    await detail('Azione').getByText('Chiamate: python · Moduli', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
+    // The same plan on one time scale: a step with its time, and the way back to the graph.
+    await button(page, 'Tempi').click();
+    await page.getByRole('tree', { name: 'Analisi', exact: true }).getByRole('treeitem', { name: /^Chiamate, / }).waitFor();
+    await page.getByText(/^Elenco dei file e Lettura del codice: /).waitFor();
+    await button(page.getByRole('region', { name: 'Passo attivo', exact: true }), 'Grafo').click();  // «Grafo» is also a view of the app
+    await planCanvas.waitFor();
     await button(page, 'Torna al passo').click();
     await button(page, 'Grafo del piano').waitFor();
     await tab('Panoramica').click();
@@ -1529,6 +1567,17 @@ try {
     await detail('Che cosa manca').getByText(/Copertura parziale/).waitFor();
     await page.keyboard.press('Escape');
     for (const card of ['Snodi', 'Dove sta il codice', 'Tecnologie']) await overview.getByText(card, { exact: true }).waitFor();
+    // On a phone the project is named once, by the row of the state, and the figures stand in two columns.
+    const named = overview.getByText('demo/shop', { exact: true }).filter({ visible: true });  // the screens left behind stay mounted, unseen
+    assert.equal(await named.count(), 1);
+    await page.setViewportSize({ width: 390, height: 820 });
+    const figures = overview.getByRole('group', { name: 'Cifre del run', exact: true });
+    await figures.waitFor();
+    assert.equal(await named.count(), 0);
+    const [first, second] = await Promise.all(['File analizzati', 'Relazioni'].map(name => figures.getByText(name, { exact: true }).boundingBox()));
+    assert.ok(second.x > first.x && Math.abs(second.y - first.y) < 1, JSON.stringify([first, second]));
+    await page.setViewportSize({ width: 1280, height: 850 });
+    await figures.waitFor({ state: 'detached' });
     await overview.getByRole('button', { name: /^Client/ }).click();
     await groupIs('Client');
     await clear.click();

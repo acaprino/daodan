@@ -1,0 +1,1163 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "bootzooka",
+  "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "3a0e2f5f42abdf15d184f4f26de879e67ede52f047334fba06dfa6cc020b0f20",
+   "premap": "3df232ac9407e894238d2a7f8104a7f19ccc2404c07766dac3c97411974cf5ba",
+   "stack": "b0cbf062ec8380a8792567bbb8cd33b20cfd76f86b6e6736360cecf999708eaf",
+   "technologies": "48fef4e2ac68596b94c20ae46db379f08b53b84c877f327d35e4b536f40505f5"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 3,
+    "model_partial": 4,
+    "source_failed": 2
+   },
+   "premap": {
+    "model_failed": 3,
+    "model_partial": 4,
+    "no_analyzer": 3,
+    "source_failed": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 5
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 5
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "scala.jfrog.io",
+    "port": "443",
+    "tool": "sbt"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 138.352,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 5.934,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.172,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.163,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 31.318,
+    "state": "failed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.183,
+    "state": "ran"
+   },
+   "npm@yarn": {
+    "seconds": 20.594,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 9.84,
+    "state": "ran"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 84.134,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 72.694,
+    "state": "ran"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 101.632,
+    "state": "failed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/softwaremill/bootzooka",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 465.4,
+   "snapshot": 3.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "bootzooka",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "bootzooka",
+   "used_by": [],
+   "uses": [
+    "bootzooka-db"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "bootzooka-db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "bootzooka-db",
+   "used_by": [
+    "bootzooka"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "bootzooka-ui",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "ui/package.json",
+   "provenance": "build",
+   "root": "ui",
+   "source_files": 69,
+   "surfaces": [],
+   "unit": "bootzooka-ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "observability",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "observability",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 10,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "bootzooka",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "bootzooka-db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "bootzooka-ui",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dropdown-menu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-label"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-navigation-menu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "simpleicons",
+      "name": "@icons-pack/react-simple-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hookform/resolvers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@uidotdev/usehooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "immer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sonner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@openapi-codegen/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@openapi-codegen/typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react-swc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "chokidar-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tw-animate-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "concurrently": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 19
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "radixui": {
+      "package/declared": 5
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "shadcn": {
+      "file/declared": 1
+     },
+     "simpleicons": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 2
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 23,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "observability",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "grafana.lgtm": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "helm",
+      "name": "azure/setup-helm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "helm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "helm/chart-testing-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "helm/kind-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sbt/setup-sbt"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softwaremill/github-actions-workflows"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softwaremill/github-actions-workflows/.github/workflows/auto-merge.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softwaremill/github-actions-workflows/.github/workflows/label.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softwaremill/github-actions-workflows/.github/workflows/scala-steward.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softwaremill/helm-docs-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "scalatest",
+      "name": "org.scalatest:scalatest"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "ch.qos.logback:logback-classic"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.augustnagro:magnum"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.plokhotnyuk.jsoniter-scala:jsoniter-scala-macros"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.pureconfig:pureconfig-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.opentable.components:otj-pg-embedded"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.password4j:password4j"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.macwire:macros"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.ox:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.ox:mdc-logback"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.ox:otel-context"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.quicklens:quicklens"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.client4:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.client4:jsoniter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.client4:opentelemetry-backend"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.client4:slf4j-backend"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-files"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-jsoniter-scala"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-netty-server-sync"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-opentelemetry-metrics"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-opentelemetry-tracing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-sttp-client4"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-sttp-stub4-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.softwaremill.sttp.tapir:tapir-swagger-ui-bundle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.sun.mail:javax.mail"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.zaxxer:HikariCP"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry-java17"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-exporter-otlp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-exporter-sender-jdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.flywaydb:flyway-database-postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:jul-to-slf4j"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-jdk-platform-logging"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "sbt/sbt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "scala"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "helm": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "mergify": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "package/declared": 1
+     },
+     "sbt": {
+      "file/declared": 1
+     },
+     "scalatest": {
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 3,
+   "scope": 28
+  },
+  "technologies": [
+   "bash",
+   "concurrently",
+   "css",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "eslint",
+   "github.actions",
+   "grafana.lgtm",
+   "helm",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "lucideicons",
+   "mergify",
+   "nodejs",
+   "postgresql",
+   "prettier",
+   "python",
+   "radixui",
+   "react",
+   "react-dom",
+   "react-hook-form",
+   "reacticons",
+   "reactrouterdom",
+   "sbt",
+   "scalatest",
+   "shadcn",
+   "simpleicons",
+   "tailwind",
+   "tanstackquery",
+   "testinglibrary",
+   "typescript",
+   "vite",
+   "vitest",
+   "yarn",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "f65ae32f42121a9b2278142c7aa1b11f9cca34e59b912bb79cff192ab0c3effb",
+    "declared_in": "ui/package.json#scripts.start",
+    "image": false,
+    "line": 11,
+    "mode": "start",
+    "program": "yarn",
+    "root": "ui",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

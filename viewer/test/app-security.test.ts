@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { receipt, securityRows } from '../app/security.ts';
+import { neededFor, receipt, securityRows } from '../app/security.ts';
 import type { SecurityReport } from '../app/security.ts';
 
 test('tag targets, declarations and end of support are separate from selected package warnings', () => {
@@ -43,6 +43,18 @@ test('a package of another source says where it comes from, once, in the invento
   assert.deepEqual(rows.map(row => row.label), Array(2).fill('codec · 1.0.0 · Fonte non pubblica o non provata'));
   assert.match(rows[0].lines[0], /Da https:\/\/npm\.example/);
   assert.match(rows[1].lines[0], /Da una cartella locale/);
+});
+
+test('what needs a package stands beside its version and its advisories, and is said only as far as it is known', () => {
+  assert.deepEqual([['runtime'], ['runtime', 'dev'], ['dev', 'unknown'], ['dev', 'optional'], ['build'], [], undefined].map(neededFor), [
+    'Per la produzione', 'Per la produzione e lo sviluppo', 'Per lo sviluppo, forse anche per altro',
+    'Per lo sviluppo e una parte opzionale', 'Per la compilazione', '', '']);
+  const demo = { ecosystem: 'npm', name: 'demo', version: '1.0.0', scope: ['runtime', 'dev'], evidence: [{ kind: 'locked', path: 'yarn.lock' }] };
+  const report: SecurityReport = { run_id: 'a', state: 'ready', unresolved: [], releases: [], tags: [],
+    components: [{ ...demo, category: 'package', state: 'checked' }, { ...demo, name: 'other', scope: undefined, category: 'package', state: 'checked' }],
+    findings: [{ ...demo, id: 'GHSA-a', malware: false, sources: {}, kev: {}, epss: {} }] };
+  assert.deepEqual(securityRows(report).map(row => row.label), ['npm · demo@1.0.0 · GHSA-a · Per la produzione e lo sviluppo',
+    'demo · 1.0.0 · Verificato · Per la produzione e lo sviluppo', 'other · 1.0.0 · Verificato']);
 });
 
 test('one workspace lock keeps each member searchable in the inventory', () => {

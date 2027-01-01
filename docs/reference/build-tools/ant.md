@@ -41,6 +41,15 @@ timeout -k 30 3600 ant <target>
 
 The command of a node, a build or a start is `ant <target>`.
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+A [`BuildListener`](https://ant.apache.org/manual/listeners.html) loaded with `-listener` and `-lib` hears each target
+and task start and end. No event carries a total, and a nested `<ant>` or `<antcall>` adds targets while the build runs.
+Tests on the JUnit Platform have the total of [a listener](../languages.md#progress-of-the-tools-without-a-card), which
+Daodan does not add under Ant yet.
+
 ## Code
 
 - `daodan/core/premap/ant.py`, `daodan/core/premap/AntModel.java`

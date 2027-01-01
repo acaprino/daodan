@@ -63,7 +63,7 @@ The departures of the `commands` task itself are in
 | Module | Role |
 |---|---|
 | `dynamic/__init__.py` | The step (`run`), the alternatives (`offered`, `preselected`, `picked`), CI services and steps (`services`, `ci_steps`), the join by position (`join`), the observer contract (`malformed`) |
-| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
+| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py` with `callgrind_run.py` and `callgrind_sites.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
 | `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
@@ -84,7 +84,7 @@ the container). The resolver of its rows is `NAME@VERSION`.
 | `dynamic-record-jvm` | Java, Kotlin | Gradle, Maven, Ant, sbt (`jvm.RUNNERS`) | a Java agent |
 | `dynamic-record-go` | Go | `go test` on an instrumented, disposable copy of the sources | source instrumentation |
 | `dynamic-record-dotnet` | C# | `dotnet test` | [Daodan's IL rewriter and a startup hook](../../adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) |
-| `dynamic-callgrind-rust` | Rust | `cargo test` | Valgrind Callgrind |
+| `dynamic-callgrind-rust` | Rust | `cargo test`, also for a suite of [cargo-nextest](../../reference/build-tools/cargo.md#a-suite-of-cargo-nextest) | Valgrind Callgrind |
 | `dynamic-callgrind-clang` | C, C++ | `ctest`, `meson test`, `bazel test`, a makefile's `check` or `test` goal | Valgrind Callgrind |
 
 Every recorder is exact: a site is `{file, line, column, name, role, callees}`, never a stack sample, which names
@@ -95,9 +95,23 @@ no call site
 Cargo starts the test under Callgrind once. The child is followed by that recorder
 even if the test starts it with a clean environment.
 
-The [Cargo runner removes its own setting](../../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)
-before starting the test. A failed suite reports its recorded outcome. Instrumentation
-can affect timed assertions. Daodan keeps the recorded calls and does not repeat the command.
+The [Cargo runner removes its own setting](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)
+before starting the test. A failed suite reports its recorded outcome, and its recorded calls are kept.
+
+Callgrind slows a program tens of times, so a deadline of the project can pass for that alone. Where CTest gives a test
+the status `Timeout`, or the error a Rust test ended with holds the words of a timeout value, `dynamic/callgrind_run.py`
+runs that test once more, alone and without Callgrind, in the same container. No test of Bazel, Make, Autotools or a C
+or C++ script runs again: a timeout there is `tests_failed`. Meson has no time limit under Callgrind. No limit gets
+longer, and the command is not repeated. The two outcomes stay apart: `tests` are the recorded run's, and `normal_speed`
+has each second one beside the exit code its program had under Callgrind. A test that then passes is named by the gap
+`recorder_timeouts`. Every other failure stays `tests_failed`. The run's `exit_code` is the one its command ends with.
+Cargo and CTest end with 0 where the second runs explain every failure. A script can also go on after a failed test and
+end with 0: the gap is then still `tests_failed`.
+
+**Example.** Cedar's test gives the shop server five seconds to answer. Under Callgrind it fails with `operation timed
+out`. It runs again at normal speed and passes, so you read that Callgrind made it late, not that the shop is broken.
+What it would have called after those five seconds is missing from the map, and the gap says so. A test that fails with
+`left: 3, right: 4` does not run again.
 
 ### The run
 
@@ -202,14 +216,14 @@ from Kiri and keeps its first execution if network approval arrives late.
 Preparation can still retry. An exploration with explicit choices bypasses
 the exploration result cache for both reading and writing.
 
-**Reuse and retry** (`execution_cache.py`,
-[Retry observation failures caused by the environment](../../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)).
-A run whose tests ended `ran`, whatever their exit code, is reused on the same key even if it placed no row. Every
-other outcome, and a run with an unplanned gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`,
-`ci_step_not_run`, `approval_required`, `host_unreachable`, `host_denied`, `toolchain_unavailable`,
-`memory_limit_reached`, `passive_scan_not_started`, `passive_scan_not_finished`),
-runs again at the next analysis where its slot is picked. So does a run
-whose observed rows a rebuild of the static graph replaced.
+**Reuse and retry** (`execution_cache.py`, [Retry observation failures caused by the
+environment](../../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)). A run whose tests ended
+`ran`, whatever their exit code, is reused on the same key even if it placed no row. Every other outcome, and a run with
+an unplanned gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`, `ci_step_not_run`,
+`approval_required`, `host_unreachable`, `host_denied`, `toolchain_unavailable`, `memory_limit_reached`,
+`passive_scan_not_started`, `passive_scan_not_finished`, `proxy_connections_full`, `execution_not_repeated`,
+`display_failed`), runs again at the next analysis where its slot is picked. So does a run whose observed rows a rebuild
+of the static graph replaced.
 
 **Example.** One test of the shop fails. The suite still ran to its end, so the next analysis of the same code does
 not run it again: Daodan expects the same result. A suite stopped by the time limit or by lack of memory does run
@@ -240,22 +254,28 @@ ones in `ACTIVE` and records a gap for the others.
 |---|---|---|
 | `web` | Active | Headless Chromium with Playwright |
 | `webview` | Active | Electron through Playwright's `_electron` pilot, Tauri through WebKitGTK's Web Inspector (`webkit.cjs`) |
-| `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`), or where what starting a Python program runs uses a desktop toolkit, walked on Python's graph of `link_calls` (scip-python): what importing its module runs and what its function calls (`script_discovery/launchers.py`, `reaches`; the same walk puts a start on any surface the registry gives the toolkit it reaches, `tui` or `webview` too), unless `ui.json` ran and gives the folder no desktop target (`app.stated`) | The start runs on a private X11 display, inside a session bus of its own, and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. Its controls are then read by the reader of its toolkit ([Desktop windows](../services/desktop-windows.md#readers)): Tk's own `send` for a Tk application (`window_tk.py`), the accessibility bus for the others (`window_reader.py`, AT-SPI: Qt 6, GTK 3 and GTK 4 put them there; Kivy and Dear PyGui put none). A Python start runs under the call recorder: the calls made until the window showed are saved as observed edges of the run `app`, apart from the tests' (`edge_store.RUNS`); each start's replace only its own (`app.startup`). Where the exploration is asked, the driver presses each control a press is the use of (a button, a menu item, a check box, a tab), through the reader that read it, between two marks of the recorder (`pressWindow`, `app.cjs`): the presses are kept as one page of the exploration, `window:/`, and a pressed control whose interval holds calls of the project is an observed entry as a page's control is. One start and one reading: a press that ends the app leaves the controls after it unpressed, and what a press reveals (a dialog, a second window) is not read again |
-| `tui`, `android`, `ios`, `windows` | Deferred, whether a module's technology, a platform target of the pre-map (`record['targets']`) or a `ui.json` target names it | Not run: the gap `ui_execution_deferred:<surface>` names the folder, the technology and, where known, the module and the file that declares it |
+| `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`), or where what starting a Python program runs uses a desktop toolkit, walked on Python's graph of `link_calls` (scip-python): what importing its module runs and what its function calls (`script_discovery/launchers.py`, `reaches`; the same walk puts a start on any surface the registry gives the toolkit it reaches, `tui` or `webview` too), unless the targets `ui.json` gives the folder are all on other surfaces (`app.stated`) | The start runs on a private X11 display, inside a session bus of its own, and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. Its controls are then read by the reader of its toolkit ([Desktop windows](../services/desktop-windows.md#readers)): Tk's own `send` for a Tk application (`window_tk.py`), the accessibility bus for the others (`window_reader.py`, AT-SPI: Qt 6, GTK 3 and GTK 4 put them there; Kivy and Dear PyGui put none). A Python start runs under the call recorder: the calls made until the window showed are saved as observed edges of the run `app`, apart from the tests' (`edge_store.RUNS`); each start's replace only its own (`app.startup`). Where the exploration is asked, the driver presses each control a press is the use of (a button, a menu item, a check box, a tab), through the reader that read it, between two marks of the recorder (`pressWindow`, `app.cjs`): the presses are kept as one page of the exploration, `window:/`, and a pressed control whose interval holds calls of the project is an observed entry as a page's control is. One start and one reading: a press that ends the app leaves the controls after it unpressed, and what a press reveals (a dialog, a second window) is not read again |
+| `tui`, `android`, `ios`, `windows` | Deferred, whether a start, a module's technology, a platform target of the pre-map (`record['targets']`) or a `ui.json` target names it | Not run: the gap `ui_execution_deferred:<surface>` names the folder and, where known, the technology, the module and the file that declares it. A start's own gap takes the place of its technology's |
 
 - **Which surface a start runs on (`app.surface`):** the surface the start states, else the first surface of its
-  folder (`app.surfaces`: the `ui.json` targets of the folder when `ui.json` ran, else the technologies of the
+  folder (`app.surfaces`: the `ui.json` targets of the folder where there are any, else the technologies of the
   module there, active ones first), else `web`. A module's technologies never give `desktop`: a toolkit among them
   says its files use it, not that the start opens a window.
-- **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
-  Chromium is not installed when no planned start needs it.
+- **A folder the UI model does not name** is started and explored as when no model ran
+  ([decision](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)). Chromium is not installed when no planned
+  start needs it.
+
+  **Example.** The shop has two sites, `apps/shop` and `apps/admin`, and the model names `apps/shop` alone. Daodan explores
+  both, and the map shows `admin` as an application found by the run.
 - **Webview coverage.** The [Kiri controls](../../../benchmarks/minimum-product/w3.md#web-and-webviews)
   verify the appearance of a new button after a click in Chromium, Electron and Tauri.
   The WebKitGTK driver observes only the first Tauri window and its main document.
   Other windows, frames and shadow roots remain outside this measurement.
-- **Rust desktop starts.** A [Cargo binary with a direct window import](../../adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md)
-  uses a private X11 display unless an explicit UI assessment rules out that surface.
-  A visible window, test completion and an observed interaction are separate facts.
+- **Desktop starts that are not Python.** Those that [the build tool or a desktop entry](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)
+  puts on `desktop` (Rust, C and C++, .NET, Go, Gradle, Maven, or any program a menu entry runs) use a private X11
+  display, unless an explicit UI assessment rules out an inferred surface. A Go one is compiled first, in the time of a
+  build. Their controls are read and not pressed. A visible window, test completion and an observed interaction are
+  separate facts.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
   of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
@@ -368,7 +388,8 @@ failed for this reason alone, so do not read it as a defect of the shop.
 
 **Example.** The shop also has an Android app in `mobile/`. Daodan starts the web page and not the phone app, because
 it runs no emulator. The gap `ui_execution_deferred:android` names the folder and the file that declares the app. The
-phone app was not tried, so the map says nothing about whether it works.
+phone app was not tried, so the map says nothing about whether it works. The shop's `TillAdmin`, written in .NET with WPF,
+has the gap `ui_execution_deferred:windows` for the same reason: it is for Windows alone, and Daodan's container is Linux.
 
 [Gap kinds](../../reference/gap-kinds.md#run_and_observe) has more examples: a test that fails, a missing service, a
 page behind a login.

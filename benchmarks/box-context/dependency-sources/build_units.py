@@ -1,4 +1,4 @@
-"""Cold step 4, with step 3 already recorded. Run only on Modal.
+"""Cold step 4 in the historical worker, with step 3 already recorded.
 
 `--phases` adds, for each wrapped function, the highest traced memory above what was allocated when it was entered
 (`tracemalloc.reset_peak` around each call, the inner peak folded into the caller's)."""

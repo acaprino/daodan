@@ -1,0 +1,756 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "android-architecture",
+  "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "d94767289d9a838e6edb2577d87066c10bd38639cd2c2cde28702aa6e265e5d9",
+   "premap": "a426606e9cf7b6a8498c54ee85d791abd22107972f26101fbd0779d71d6abd36",
+   "stack": "231d61404b52adff052fa9ffb999fcd78b135c4e83f8db192c9fe86bdf766417",
+   "technologies": "d9e2fcaf46a0f27b8c8b904d4c83cc1fcf982f6b8e9123c9aeb93c5597cdd3cf"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_partial": 1
+   },
+   "premap": {
+    "manifest_partial": 1,
+    "no_analyzer": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@8.11.1": {
+    "seconds": 120.378,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.51,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 103.905,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/android/architecture-samples",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 226.1,
+   "snapshot": 4.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android",
+    "jetpack-compose"
+   ],
+   "has_tool_start": false,
+   "id": "app",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "app/build.gradle.kts",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 48,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [
+    "shared-test"
+   ],
+   "uses": [
+    "shared-test"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "shared-test",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "shared-test/build.gradle.kts",
+   "provenance": "build",
+   "root": "shared-test",
+   "source_files": 8,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "shared-test",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "app"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "build.gradle.kts",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "work",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jetpack-compose",
+      "name": "androidx.compose.ui:ui-tooling"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jetpack-compose",
+      "name": "androidx.compose.ui:ui-tooling-preview"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.activity:activity-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.arch.core:core-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.animation:animation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.foundation:foundation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.foundation:foundation-layout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.material3:material3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.material:material-icons-extended"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui-test-junit4"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui-test-manifest"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose:compose-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.hilt:hilt-navigation-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.lifecycle:lifecycle-runtime-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.lifecycle:lifecycle-viewmodel-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.navigation:navigation-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.navigation:navigation-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-compiler"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso.idling:idling-concurrent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-contrib"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-idling-resource"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-intents"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.ext:junit-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:rules"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.accompanist:accompanist-appcompat-theme"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.accompanist:accompanist-swiperefresh"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger.hilt.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger.hilt.android:com.google.dagger.hilt.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger:hilt-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger:hilt-android-compiler"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger:hilt-android-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.truth:truth"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.jakewharton.timber:timber"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "jetpack-compose": {
+      "package/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 22
+     }
+    }
+   },
+   {
+    "id": "shared-test",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-compiler"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room:room-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.ext:junit-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:rules"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger.hilt.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger.hilt.android:com.google.dagger.hilt.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger:hilt-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger:hilt-android-compiler"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger:hilt-android-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 6
+     }
+    }
+   },
+   {
+    "id": "work",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "gradle",
+      "name": "gradle/actions/setup-gradle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "android-actions/setup-android"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reactivecircus/android-emulator-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.diffplug.spotless:spotless-plugin-gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.dagger.hilt.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 2
+     },
+     "gradle": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     },
+     "renovate": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 6
+  },
+  "technologies": [
+   "android",
+   "github.actions",
+   "gradle",
+   "jetpack-compose",
+   "junit",
+   "kotlin",
+   "renovate"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   "app": [
+    "android"
+   ],
+   "shared-test": [
+    "android"
+   ]
+  }
+ }
+}

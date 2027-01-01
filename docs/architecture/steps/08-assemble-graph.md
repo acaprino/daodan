@@ -18,7 +18,7 @@ out, the languages no analyzer lists, the calls between separately indexed langu
 |---|---|
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (the result of Step 7), and `flow-rules.json` when it is beside the manifest |
-| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); during full passes (`fast_scan=False`) with an AI profile configured, `flow-rules.json`, `entry-reviews.sqlite`, `system-map.json`, `flow-cards.json` and `cards.sqlite` (`graph_consolidation`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run independent checks within the selected analysis steps](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)): `pipeline._run` writes its verdict into `engine-report.json` |
+| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); `flow-rules.json`, when the rules a model wrote are no longer valid (any pass) and, during full passes (`fast_scan=False`) with an AI profile configured, when it is asked again; in those full passes also `entry-reviews.sqlite`, `system-map.json`, `flow-cards.json` and `cards.sqlite` (`graph_consolidation`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run independent checks within the selected analysis steps](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)): `pipeline._run` writes its verdict into `engine-report.json` |
 | **Executes project code** | Never (`EXECUTES = "no"`) |
 | **Failure** | Fatal at the step's boundary (`WITHOUT = None`). Inside it, one language's unreadable report and links that cannot be computed are gaps that stop no other report. A module graph that is not fresh is a gap too: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`pipeline._fresh`): `pipeline.runtime()` reads the runtime gaps from the journal's last `graph.ready` or `graph.failed` |
@@ -28,6 +28,158 @@ The step's result holds `languages`, `module_graph`, `assembly` (`{state, gaps, 
 pass report and this step returned, `pipeline._run` adds `assembly`, `module_graph`, `failed_steps`, `complete`
 (true only for the state `ready`) and `pipeline_complete: true` to `engine-report.json`, a `failed` verdict
 included.
+
+### Static addresses
+
+**Example.** A shop builds `https://{host}/orders/{order.id}` in its payment function. A unique binding gives
+`host` the value `pay.example`. The flow shows the inferred host and the line of its declaration even though
+the order is unknown. The address adds no call step.
+
+**Example.** The shop reads the host from an environment variable. If an index identifies the standard
+library reader and the key is a public literal, the flow can show the key and its source line.
+The analysis machine's own environment never supplies the value.
+
+**Example.** A payment helper receives `os.environ["PAY_HOST"]`. Another caller reads
+`os.environ.get("PAY_HOST", "test.example")`. Each can identify the key and its line.
+The fallback alone leaves the host unresolved. A matching deployment can supply a host
+for one profile without giving the helper a universal destination.
+
+Python's index must identify the standard library mapping at the receiver, including
+when the import uses an alias. The `get` method of a generic dictionary is insufficient.
+The syntax tree must supply one literal text key. Byte strings, interpolation,
+multiple subscripts, secret names and conflicting identities leave the key open.
+The [whole repository checks](../../../benchmarks/service-hosts/repositories.md)
+measure deployment, import and direct caller evidence separately.
+
+For `process.env.PAY_HOST` and `process.env["PAY_HOST"]` the index must identify Node's
+global `process`. Explicit `node:process` core module imports (`import * as process`,
+`import process`, `import { env }`, `require("node:process")`) and unambiguous local
+aliases to `process.env` are also accepted because `node:` is a reserved Node core scheme,
+while unprefixed `'process'` imports still require SCIP `@types/node` proof (refusing npm
+polyfills). A shadowing parameter, `eval`, a computed key or a credential name provides no key.
+
+**Example.** The shop's build config writes `import * as process from "node:process"` and
+reads `process.env.SHOP_HOST || "127.0.0.1"`. Even when npm restore is partial, Daodan
+identifies `SHOP_HOST` and keeps the host open; inside `function f(process)`, the parameter
+shadows the import and Daodan abstains.
+
+**Example.** Checkout reads `PAY_HOST`, stores it in a variable and passes it to a helper. Refunds
+pass another host to the same helper. Tracing checkout shows its own call site, variable, parameter
+and destination. Starting at the helper alone leaves the parameter unresolved.
+
+**Example.** The shop calls a helper with `region="eu"` by default. A call that omits the
+argument inherits the public literal and records its line. A call that passes a value read
+at runtime leaves the region open. Module initializers can supply arguments when their own
+direct edge appears in the trace.
+
+**Example.** The shop gives a client the entire `PAY_URL` variable. The address can be absent from
+source strings. An indexed HTTP client's URL argument and an indexed environment read establish
+which key the code requests. Looking up an arbitrary function with the same spelling gives no proof.
+
+**Example.** The shop defines `PAY_HOST = os.getenv("PAY_HOST") or "sandbox.example"` in
+`config.py` and imports it into `checkout.py` to build `http://{PAY_HOST}:{PORT}/pay`.
+Daodan follows the import, records `PAY_HOST` and its declaration line in `config.py`, ignores
+the dynamic port when checking the host, and leaves the host open unless Compose assigns it.
+If another module mutates a shared config object (`Object.assign(config, ...)` or
+`config.host = ...`), Daodan abstains instead of keeping its initial literal.
+
+[`address_bindings.py`](../../../daodan/core/address_bindings.py) follows unambiguous cross-file
+declarations (direct, aliased, default, namespace and CommonJS `require`/`module.exports`
+imports, named/wildcard/namespace re-exports, unmutated object/dict/class members, constant
+concatenation and template chains, destructured `process.env`, logical fallbacks `||`,
+`??`, `or` without promoting fallbacks to hosts, and unconditional Python module bindings
+written strictly after every `from ... import *` when no namespace writer such as `exec`,
+`eval`, `globals()`, `locals()` or `vars()` appears in the module) and up to four hops of
+direct callers through the existing edge view. Calls inside anonymous callbacks fold onto
+their unique enclosing named function or `<module>` to match `flows.py`, without forwarding
+unresolved parameters across anonymous callbacks. A parameter needs an exact lexical binding
+or an indexed parameter read.
+
+**Example.** A Django deployment file starts with `from .settings import *` and then sets
+`RENDER_HOST = os.environ.get("RENDER_HOST")` unconditionally on line 19 before using it in
+`https://{RENDER_HOST}`. Daodan identifies `RENDER_HOST` because no star import or namespace
+writer can overwrite line 19; an assignment written above the star import, inside an `if`
+branch, or beside `exec(...)` stays open.
+Python's `inspect.Signature.bind` matches syntax nodes to parameters by position or name without
+importing the project. Python, JavaScript and TypeScript can supply literal defaults for omitted
+arguments. Each alternative in `arguments` belongs to one call chain, and the trace selects only
+direct, certain edges it traversed end to end. A slash at the start of a path argument can close
+the authority even if a later path segment is computed, and a dynamic port (`:${PORT}`) is split
+from the host template while userinfo (`@`), extra colons and credential-named port variables
+still leave the authority open.
+
+**Example.** A service stores its settings in `config` and assigns `live = config`.
+Writing `live.host` can invalidate the original host. A write to an unrelated object
+does not invalidate it.
+
+`address_bindings._scan_mutations` follows possible aliases backwards from writes in the
+same syntax tree. The walk can block a claim and cannot establish one. Unknown computed
+accessors also block a unique match. Static ports must have one to five ASCII digits and
+be in the range 1–65535. When one function calls a helper twice, each host claim needs
+the corresponding call position and all the direct edges in its chain.
+
+**Example.** The shop passes `build("eu", ...options)`. The prefix is known even if the
+options are computed. With `build(...options, "eu")` the prefix could be another argument.
+Python calls with unpacking or conflicting keywords are left open.
+
+**Example.** The shop's live and test profiles set different hosts for the same service. Both
+profiles appear even when their functions and calls coincide. Selecting test in a saved flow
+shows the test address. Two services with the same build context in that profile leave the host open.
+When a root service uses `build: .` and a frontend service uses `build: ./frontend`, a file inside
+`frontend/` uses the narrower `./frontend` context as long as that nearest context is unique and no
+enclosing context also declares the same key.
+
+For Compose the join requires the Step 4 image start, its unique nearest build context covering the
+file that reads the key (with no conflicting declaration for that key in a broader enclosing
+context), and a literal `services.<unit>.environment` mapping or `- KEY=VALUE` sequence entry in
+the snapshot (bare `- KEY` passthroughs never supply a literal host). When profiles are declared,
+their service and value must also agree. Each matching `source` gives file, line, unit and optional
+profile. The trace keeps the checked host and exact catalog matches. The deployment remains
+conditional. Nothing here proves that a profile ran.
+
+**Example.** The shop's help text says `Read https://docs.example.org/start. Or ask @shop`. The flow shows the host
+`docs.example.org`. A string with two addresses gives two rows at the same position, each with its own host and grade.
+Two pages of the same site in one string give one row, because a row holds the host and not the page.
+
+**Example.** The shop writes `"https://shop-" + region + ".example.org"`. The first string holds `shop-`, the beginning of
+a host whose rest is computed. The flow leaves the host unresolved. Daodan does not put the strings together. For
+`"https://api." + domain` it shows `api`, which is only the beginning of the host.
+
+[`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
+[Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
+`flow-links.json` v5 keeps a separate `addresses` list. A row holds the site, the unique enclosing function
+when available, the host or null, the grade and any exact registry matches. A fixed host is `mentioned`.
+An `inferred` host requires a unique literal binding for every variable in the authority. Missing proof,
+an invalid authority, a host that ends with `-` or `_`, or withheld text leaves `unresolved`. Module-level sites
+and ambiguous functions stay in the list without contributing to function traces.
+
+**Example.** The shop publishes a sample `PAY_URL` and reads a variable of that name in its checkout
+function. The sample address stays separate. The name alone cannot identify the active configuration.
+
+Rows from public settings keep their file, line, optional key and example flag in `configuration`.
+They have no enclosing function. Only functions reached by the trace contribute addresses to the flow. The App flow API and saved
+`.daodan` keep those rows. MCP limits the rows and reports the total as `address_count`.
+An address alone cannot establish that the service was used, identify an internal route or confirm a
+network connection. The HTTP client and wrapper readers retain responsibility for route edges.
+
+**Example.** A shop adds a tenant label to `api.telegram.org`. The catalog names that exact
+suffix. The flow shows Telegram as a candidate for the suffix and leaves the destination
+unresolved. If two entries share the suffix, the flow lists both candidates.
+
+`registry_suffix` is separate from `services`. Only one variable label followed by a dot and
+the entire fixed catalog host qualifies. A proven full host in a caller or profile takes precedence.
+No suffix adds a call, service or route.
+
+**Example.** The shop's refund and payment functions call one builder. Payment reads a key
+with different live and test settings. The evidence shows both profile references under payment
+and keeps the refund argument separate.
+
+`address_links.contexts` renders unresolved rows on demand, outside the persisted links.
+It checks each file against the snapshot, masks the whole text before selecting the use
+and three lines on either side, and adds proven definitions, parameter and call locations.
+A configuration contributes the key and deployment coordinates. A failed check withholds
+the packet. The [cold comparison](../../../benchmarks/service-hosts/README.md#cold-step-8-comparison--1-january-2027)
+measures line coverage without a model.
 
 ### Contract departures
 
@@ -70,8 +222,9 @@ included.
 3. **Report the seams.** The languages no analyzer lists, and the pairs of `AssembleGraph.APART` both present in
    the store: `java`/`kotlin`, `go`/`c`, `python`/`c`, `python`/`cpp`, `java`/`c`, `java`/`cpp`
    ([Report calls between separately indexed languages as `not-joined`](../../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
-4. **Consolidate link rules and count the routes** (`graph_consolidation.consolidate_links` when `fast_scan=False` and
-   an AI profile is configured, followed by `AssembleGraph.routes` → `flows.cached_links` → `flows.link_facts` on a
+4. **Consolidate link rules and count the routes** (`graph_consolidation.consolidate_links`, which in every pass drops
+   the [rules of a model that are no longer valid](../services/ai-touchpoints.md#when-the-link-rules-are-asked-again)
+   and asks for new ones when `fast_scan=False` and an AI profile is configured, followed by `AssembleGraph.routes` → `flows.cached_links` → `flows.link_facts` on a
    cache miss; after `routes`, `consolidate_system_map` and `consolidate_cards` verify event paths, record
    `system-map.json`, and write `flow-cards.json` and Meta-Code symbol cards in `cards.sqlite`):
    - **Offered:** the bound routes of Step 6 after `entry_points.one_entry`, the routes of the recorded rules, and
@@ -133,7 +286,9 @@ The step takes no part in the reference corpus: a case's `<case>.daodan` is writ
 
 ## Gaps
 
-Every gap is a `gap` event of the step and a row of `assembly.gaps`.
+Every gap of this table is a `gap` event of the step and a row of `assembly.gaps`. A model call that failed is an event
+only, and stays in `consolidation.<name>.gaps`
+([Link rules, system map and documentation cards](../services/ai-touchpoints.md#link-rules-system-map-and-documentation-cards)).
 
 | Kind | Cause |
 |---|---|

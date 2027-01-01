@@ -1,15 +1,16 @@
 """From a project's own files to the security report: a package is compared with the public advisories only where the
-files say, or nothing denies, that it comes from the public registry (D09.2). Synthetic projects, no network, no tool:
-what a tool answers in Daodan's container is replayed."""
+files say, or nothing denies, that it comes from the public registry (D09.2). Synthetic projects, no network.
+Cargo runs are replayed. Mercury reads the fixture from its verified archive."""
 import copy
 import gzip
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
 from daodan.core import premap, snapshot, stack_analyser, technologies
-from daodan.core.premap import cargo, module_graph, npm, npm_lock, python_build, renovate, requirements
+from daodan.core.premap import cargo, module_graph, npm, npm_lock, python_build, requirements, stack_packages
 from daodan.security import scan
 from test_security import _feeds, _update
 
@@ -368,29 +369,22 @@ def test_a_package_under_another_name_is_the_one_that_its_own_request_names(
 @pytest.mark.parametrize("seen", [True, False])
 def test_the_line_of_a_catalog_asks_for_nothing_by_itself(
         database, tmp_path, entry, peers, theirs, installed, importing, origin, candidates, seen):
-    """Renovate gives the line as a package, with the files that take their version from it: those that the project's own
-    settings let it read (`seen`). The module that holds the catalog's file has one of the two lines among its libraries."""
+    """The catalog itself is never evidence that a package is in use, even beside a disabled bot."""
     catalogs = {"default": entry, "next": "^2.1.0 || ^3"}
-    answer = {"repositories": {"local": {"packageFiles": {"npm": [
-        {"packageFile": "pnpm-workspace.yaml", "deps": [
-            {"depName": NAME, "currentValue": text, "depType": f"pnpm.catalog.{title}"} for title, text in catalogs.items()]},
-        *([{"packageFile": "web/package.json", "deps": [
-            {"depName": NAME, "currentValue": text, "skipReason": "unspecified-version"} for text in ("catalog:", peers) if text]}]
-          if seen else [])]}}}}
     _, facts = record(tmp_path, {
-        "package.json": {}, "web/index.js": "x\n", "scripts/seed.js": "x\n", "pnpm-workspace.yaml": "packages: [web, api]\ncatalogs:\n"
+        "renovate.json": {"enabled": seen}, "package.json": {}, "web/index.js": "x\n", "scripts/seed.js": "x\n", "pnpm-workspace.yaml": "packages: [web, api]\ncatalogs:\n"
         + "".join(f"  {title}:\n    '{NAME}': {text}\n" for title, text in catalogs.items()),
         "web/package.json": {"devDependencies": {NAME: "catalog:"}, "peerDependencies": {NAME: peers} if peers else {}},
         "api/package.json": {"dependencies": {NAME: theirs} if theirs else {}}},
-        (npm_lock, renovate), lambda commands, **_: [{"returncode": 0, "stderr": "", "stdout": json.dumps(answer)} for _ in commands])
+        (npm_lock,))
     facts["workspace"] = [{"tool": "pnpm", "root": ".", "members": ["web", "api"]}]
     facts["node_installations"] = [{"root": "api" if theirs else "web", "observed_at": 1, "installed": [
         {"name": NAME, "version": installed, "direct": True, "location": f"node_modules/{NAME}"}]}] if installed else []
     held = [{**{key: row[key] for key in ("ecosystem", "name", "version", "catalog") if key in row}, "path": row["declared_in"]}
             for row in facts["packages"] if row["declared_in"] == "pnpm-workspace.yaml"]
     assert len(held) == 2
-    assert {row.get("version_from") for row in facts["packages"] if row["declared_in"].startswith("web/")} == (
-        set() if seen else {"pnpm-workspace.yaml"})
+    uses = [site for row in facts["packages"] for site in row.get("used_in", [])]
+    assert len(uses) == (2 if peers else 1) and all(site.startswith("web/package.json") for site in uses)
     report = scan.report(database, {"modules": [{"id": "root", "libraries": held[:1]}]}, facts, references=[
         {"manager": "npm", "package": NAME, "version": installed, "path": importing, "source": "scip-typescript",
          "language": "javascript"}] if importing else [])
@@ -398,15 +392,6 @@ def test_the_line_of_a_catalog_asks_for_nothing_by_itself(
     assert {found for found, site in sites if site["kind"] != "declared" or not installed} == {origin} and not report["findings"]
     assert not any(site.get("path") == "pnpm-workspace.yaml" for _, site in sites)
     assert sum(len(row["candidates"]) for row in report["unresolved"]) == candidates
-
-
-def renovated(files):
-    """Renovate's answer for the npm files of a project: every entry of a catalog and every request, as they are written."""
-    rows = [{"packageFile": path, "deps": [{"depName": name, "currentValue": text, "depType": kind,
-                                            **({"skipReason": "unspecified-version"} if text.startswith("catalog:") else {})}
-                                           for kind, name, text in deps]} for path, deps in files.items()]
-    answer = json.dumps({"repositories": {"local": {"packageFiles": {"npm": rows}}}})
-    return lambda commands, **_: [{"returncode": 0, "stderr": "", "stdout": answer} for _ in commands]
 
 
 @pytest.mark.parametrize("installed", [True, False], ids=["installed", "not installed"])
@@ -428,19 +413,20 @@ def renovated(files):
 ], ids=["Bun below pnpm", "a fork below pnpm", "Bun below Yarn's registry", "npm's lock beside pnpm", "npm named beside Bun"])
 def test_a_project_inside_another_reads_the_catalog_of_its_own_manager(
         database, tmp_path, manager, settings, entry, below, origin, installed):
-    """Renovate ties the request of `tools` to the catalog above, whose file says nothing of who serves it."""
+    """A nested project can choose a different manager from the outer workspace."""
     held = {"pnpm": "pnpm-workspace.yaml", "yarn": ".yarnrc.yml"}[manager]
     _, facts = record(tmp_path, {
         "package.json": {"packageManager": f"{manager}@10.28.0"}, held: f"{settings}\ncatalog:\n  '{NAME}': {entry}\n",
-        "web/package.json": FROM_CATALOG, **below}, (npm_lock, renovate), renovated({
-            held: [(f"{manager}.catalog.default", NAME, entry)],
-            **{f"{member}/package.json": [("dependencies", NAME, "catalog:")] for member in ("web", "tools")}}))
+        "web/package.json": FROM_CATALOG, **below}, (npm_lock,))
     facts["node_installations"] = [{"root": "tools", "observed_at": 1, "installed": [
         {"name": NAME, "version": "2.1.0", "direct": True, "location": f"tools/node_modules/{NAME}"}]}] if installed else []
     report = scan.report(database, {"modules": []}, facts)
     mine = {(site["kind"], row.get("version") or row.get("requirement"), row.get("origin")) for row in report["components"]
             for site in row["evidence"] if (site.get("root") or site["path"]).startswith("tools")}
-    assert ("installed" if installed else "declared", "2.1.0", origin) in mine and {found for *_, found in mine} == {origin}
+    # A Git fork has no literal release until the install supplies one.
+    version = "2.1.0" if installed or not origin else None
+    assert ("installed" if installed else "declared", version, origin) in mine
+    assert {found for *_, found in mine} == {origin}
     assert bool(report["findings"]) == (installed and not origin)
 
 
@@ -449,9 +435,7 @@ def test_an_override_asks_the_catalog_of_its_own_file(database, tmp_path):
     _, facts = record(tmp_path, {
         "package.json": {}, "web/package.json": CONSUMER, "pnpm-workspace.yaml":
         f"packages: [web]\ncatalog:\n  '{NAME}': 2.1.0\n  unused: 1.0.0\noverrides:\n  '{NAME}': 'catalog:'\n"},
-        (npm_lock, renovate), renovated({"pnpm-workspace.yaml": [
-            ("pnpm.catalog.default", NAME, "2.1.0"), ("pnpm.catalog.default", "unused", "1.0.0"),
-            ("pnpm-workspace.overrides", NAME, "catalog:")]}))
+        (npm_lock,))
     libraries = [{key: row[key] for key in ("ecosystem", "name", "version", "catalog")} | {"path": "pnpm-workspace.yaml"}
                  for row in facts["packages"] if row.get("catalog")]
     assert len(libraries) == 2
@@ -566,11 +550,24 @@ CRATES = "registry+https://github.com/rust-lang/crates.io-index"
 MODEL = Path(__file__).parent / "fixtures/benchmarks/project-model"
 
 
+@pytest.fixture(scope="module")
+def cargo_scanner(tmp_path_factory):
+    """Verify runs security sources with --noconftest. Use the shipped CLI and the runner's Node offline."""
+    from daodan.core import engine_tools
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Mercury requires Node on PATH")
+    folder = tmp_path_factory.mktemp("cargo-mercury")
+    engine_tools.unpack(stack_analyser.verified_archive(), folder)
+    return folder / stack_analyser.PROGRAM, Path(node)
+
+
 @pytest.mark.parametrize("crate,index,origin", [
     ("widget", CRATES, None), ("widget", f"registry+https://user:token@{CORP.partition('//')[2]}/index", CORP),
     ("corp-widget", f"registry+{CORP}/index", CORP), ("other", CRATES, None)])
-def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(database, tmp_path, crate, index, origin):
-    """The recorded answers of Cargo and Renovate, with one dependency of the workspace, `widget = { package = … }`, from
+def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(
+        database, tmp_path, crate, index, origin, cargo_scanner, monkeypatch):
+    """The recorded answer of Cargo and the actual manifest, with one dependency of the workspace, `widget = { package = … }`, from
     another registry. `Cargo.toml` at the root declares it and has no unit."""
     with gzip.open(MODEL / "results/premap-runs/sys-rust-workspace.json.gz") as stream:
         runs = json.load(stream)["runs"]
@@ -590,17 +587,21 @@ def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(da
                 for need in package["dependencies"]:
                     if need["name"] == "itoa":
                         need.update(name=crate, rename="widget", source=index)
-            for file in data.get("repositories", {}).get("local", {}).get("packageFiles", {}).get("cargo", ()):
-                for need in file["deps"]:
-                    if need["depName"] == "itoa":
-                        need.update(depName="widget", packageName=crate, **(
-                            {"currentValue": "1.9", "lockedVersion": "1.9.9"} if file["packageFile"] == "Cargo.toml" else {}))
             answer["stdout"] = json.dumps(data)
         return answers
 
     fixture = MODEL / "fixtures/sys-rust-workspace"
     files = {path.relative_to(fixture).as_posix(): path.read_text() for path in fixture.rglob("*") if path.is_file()}
-    manifest, facts = record(tmp_path, files, (cargo, renovate), replay)
+    from daodan.core import stack_recognition
+    files["Cargo.toml"] = files["Cargo.toml"].replace('itoa = "1.0"',
+                                                     f'widget = {{ package = "{crate}", version = "1.9" }}')
+    files = {path: text.replace("itoa = { workspace", "widget = { workspace") for path, text in files.items()}
+    manifest, _ = record(tmp_path, files, ())
+    cli, node = cargo_scanner
+    monkeypatch.setattr(stack_analyser, "cli", lambda: cli)
+    monkeypatch.setattr(stack_analyser, "node", lambda project: node)
+    assert stack_packages.NAME in stack_recognition.ensure(manifest)["ran"]
+    facts = premap.write(manifest, sources=(cargo, stack_packages), runner=replay)
     assert "token" not in json.dumps(facts)
     stack = technologies.ensure(manifest, facts=facts)
     report = scan.report(database, stack, facts)

@@ -17,6 +17,7 @@ detail behind the [safety model](../../overview/safety-model.md); environment-fi
 | Module | Role |
 |---|---|
 | [`daodan/core/container.py`](../../../daodan/core/container.py) | The run (`run_in_container`, `run_once`, `run_commands`, `build_image`), the copy (`copy_perimeter`), phases, the proxy and pod containers, the run registry, and Kiri in WSL 2 on Windows |
+| [`daodan/core/machine.py`](../../../daodan/core/machine.py) | The Linux machine as the App shows it on Windows: state, consumption, lines, on and off [by hand](#the-machine-by-hand) |
 | [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Kiri on Linux as root: host checks, engine root, namespaces, entry checks |
 | [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 6 (`runner`, `TOOLS`, `IMAGE`) |
 | [`daodan/core/preparation/`](../../../daodan/core/preparation/), `node_preparation.py`, `docker_build.py` | Toolchains and dependency restores, the Node restore shared by one analysis, a Dockerfile's build stage replayed as a preparation |
@@ -74,6 +75,7 @@ downloaded. The engine is reached only through its Docker-compatible command lin
   WSL 2 distribution `daodan-kiri`, with automount and Windows interop off (`WSL_CONF`). The daemon runs in a network
   namespace of its own that `pasta` joins to the outside (`DAEMON`), so it changes nothing of the namespace all WSL
   distributions share. `engine.lock` allows one operation at a time; stopping the engine terminates the distribution.
+  A person can also keep it on [by hand](#the-machine-by-hand).
 - **Linux as root** (`kiri_linux.start`). The daemon runs in private mount, PID, cgroup, UTS, IPC and network
   namespaces, after `pivot_root` into an engine root made of the Alpine base, Kiri's binaries and `pasta`, with a
   `daemon` cgroup leaf and a copy of `/etc/resolv.conf`. Each entry through `nsenter` first verifies the launcher's PID
@@ -83,6 +85,72 @@ downloaded. The engine is reached only through its Docker-compatible command lin
 
 `lease` and `SandboxSession` stop an engine they acquired when they exit. `node_preparation.analysis` keeps one engine
 and the two Node seed volumes for a whole analysis.
+
+### The machine by hand
+
+On Windows the App's place «Macchine» shows the distribution and turns it on and off
+([`daodan/core/machine.py`](../../../daodan/core/machine.py),
+[ADR](../../adr/2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md)).
+
+- **On** (`Machine.start`, `own_engine(kept=True)`). The daemon runs and `engine.lock` is free. The next operation
+  takes the lock, terminates the distribution and starts it for itself.
+- **Off** (`App.machine_stop`, `Machine.stop`). The selected analysis is stopped, then the distribution is terminated,
+  whoever holds the lock. Closing the App turns off only a machine turned on by hand that no operation holds.
+- **Read** (`Machine.read`). `wsl --list --running` first, which starts nothing; then one command for the memory, the
+  containers and what each uses. The callers share a reading for 3 seconds. A machine that does not answer within 20
+  seconds is the state `no_answer`, and «Spegni» does not wait for it.
+- **A container's lines** (`Machine.log`). `hold_phase` writes in the run's registry entry each phase and whether its
+  output is private. Lines are read only for a phase that is not, of a run still alive, and shown after
+  `_checked_output`.
+
+**Example.** The person presses «Avvia» and the page says «Accesa», with no container. They analyse the shop: the page
+now lists «Preparazione di strumenti e dipendenze» with its CPU and memory, and its last lines. They press «Spegni»:
+the window says «Analisi fermata», the step under way that they turned the machine off, and «Rianalizza» starts the
+analysis again.
+
+Limits:
+
+- An analysis that is not the selected one, or one started outside the App, loses its containers while its process
+  goes on. It can turn the machine on again.
+- A bare `password=…` in the lines is not masked: the common detector has no rule for it.
+- Outside Windows the page says that the machine is not available.
+
+### How a long step goes
+
+A step that downloads or compiles for minutes must not look stuck, whatever tool works in it
+([ADR](../../adr/2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md)).
+
+- **The phase.** Each phase that the container of an analyzer (step 5) or of an observer (step 7) opens is a `progress`
+  event of the step with `within` (`Bus.within`): its name and when it began. Where the tool of that phase says
+  [how far it is](../analysis-playbook.md#report-the-progress-of-a-tool), the same event has it, in numbers alone. No
+  line the container prints reaches the page.
+- **The figures.** While the step runs on the screen the App reads the machine (`Machine.read`) and shows, for each
+  container that runs, its CPU, its memory, the bytes it received and the bytes it wrote, as `docker stats` gives them.
+  They are on the step's page and in its «Attività». The proxy and the services' network are left out: they only pass
+  on what the others do. Nothing is shown while no operation holds the machine, or when a reading fails.
+- **It works or it stands still** (`Machine._quiet`). `quiet` is the seconds in which no running container used at least
+  1% of a core nor wrote to its disk nor moved 300 kB a minute on the network, counted from the first reading that found
+  them so. The page says «Sta lavorando», and from 60 seconds on «Fermo da 1 min», with what is still (`machineWork` in
+  `viewer/app/machine.ts`). A tool's count that has just moved is a movement too: tests that wait for a clock use nothing
+  and go on. `quiet` is null while neither is known, and the page says neither: no reading has seen a movement and a
+  minute has not passed. Two readings more than 60 seconds apart say nothing of the time between them.
+  A network is never silent, so the 300 kB leave out what keeps connections alive: a hung `npm install` sends a probe
+  a second on each of its connections.
+
+**Example.** The shop's `api` needs a library of 800 MB. Step 5 says «Preparazione degli strumenti e delle
+dipendenze», «Fase iniziata alle 16:20», and under it «Sta lavorando», with «CPU 12%», «Memoria 504MiB di 8GiB», «Scaricati
+412MB» and «Scritti su disco 398MB», which change at each reading. If the download hangs, after a minute the page says
+«Fermo da 1 min» and «CPU, rete e disco sono fermi.»
+
+Limits:
+
+- These figures give no percentage: the container does not know how much is left. Only its tool can
+  [say it](../analysis-playbook.md#report-the-progress-of-a-tool).
+- A download under 300 kB a minute counts as still if the CPU is idle too. `docker stats` gives three digits, so past
+  100 MB the same holds under 1 MB a minute, and past 1 GB under 10 MB.
+- A process that spins without doing anything useful uses the CPU, and is not said to be still.
+- The figures come from the machine's page, so they exist on Windows only.
+- They are of every container that runs in the machine: those of an analysis started outside the App appear too.
 
 ### One run (`run_once`)
 
@@ -149,7 +217,7 @@ Symbols are in `container.py` unless another module is named.
     `ROOT_PREPARE` (seven capabilities). Node restores pass `--ignore-scripts` and their lifecycle scripts run in
     `generate` ([ADR](../../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)); toolchains
     come from `mise` ([ADR](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)). A CI job's steps
-    run at the end, beside the services. With `keep_root` (`docker_build.run`) the preparation's container is committed
+    run at the end, beside the services. With `keep_root` (`docker_build.run`, and the [system packages a configure lacks](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks)) the preparation's container is committed
     as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
     ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
     A Dockerfile build can receive its own declared arguments. It cannot inherit private start inputs.
@@ -184,17 +252,29 @@ Symbols are in `container.py` unless another module is named.
     App, `Asked.settle` waits what is left of each host’s own ten minutes. A late approval
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
-    output and reports `execution_not_repeated`.
+    output and reports `execution_not_repeated`. It does the same where the PC no longer has the memory
+    for a second run (`goes_again`).
+
+**Example.** A late approval without memory. The till showed its window while a request for the shop's prices still
+waited, and you allowed the host. By then another program has the PC's memory. Daodan keeps the window it saw and says
+that it did not repeat the run.
 
 **Example.** The time limit of step 12. A run may last ten minutes. After two it asks for a host that nobody has
 decided about, and you answer in the App five minutes later. The five minutes of waiting do not count, so the run
 still has eight.
 
-`run_commands` runs several commands as data in one run; a script longer than `SCRIPT_ARG_CAP` is staged as a file and
-verified by SHA-256 before it runs
-([ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). `build_image` builds a project
-image with a rootless BuildKit daemon and `buildctl`, both on the internal network with the run's resolver, so the
-daemon's base-image pulls and each `RUN` ask the proxy ([BuildKit](../../reference/build-tools/buildkit.md),
+In every run a script of the preparation, of the checks before the start or of the execution longer than
+`SCRIPT_ARG_CAP` is staged as a file and verified by SHA-256 before it runs (`staged`,
+[ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). Windows takes no command line
+longer than 32,767 characters, and the script of a shared Node restore, which is not staged,
+[can still pass them](../../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop adds three services built with Maven beside `billing`. The script that prepares the four is 42,000
+characters long. It travels as a file of the copy, and the command line has its path and its hash.
+
+`run_commands` runs several commands as data in one run. `build_image` builds a project image with a rootless BuildKit
+daemon and `buildctl`, both on the internal network with the run's resolver, so the daemon's base-image pulls and each
+`RUN` ask the proxy ([BuildKit](../../reference/build-tools/buildkit.md),
 [ADR](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)).
 
 ### Network egress with approval
@@ -356,11 +436,37 @@ stops at that line. Nothing reached the proxy: the App asks nothing, and no gap 
 
 #### Wire protocol
 
+**Example.** Checkout contacts a registry during build and opens another connection
+when the app starts. The module run reports two contacts, one at `build` and one at
+`start`. Approving another host leaves no contact until the proxy opens an upstream socket.
+
+**Example.** A request arrives in the millisecond when the app becomes ready. Either
+startup or the first visit could have caused it. The contact keeps a null phase and
+`contact_phase_unknown`. A transport can also serve several requests.
+
+The gateway timestamps the opening on Kiri's Linux clock. A separate image build is
+always `build`. The module runner marks installation, each build and each test with
+GNU date. Its Node driver marks startup until readiness and exploration during the
+visit on the same clock. A tag selects this run's markers. Only a timestamp strictly
+inside one finished interval counts. Ties, overlaps, missing markers, an overflow of
+the interval budget and uninstrumented commands leave the phase unknown. A background
+service can connect during any interval. The phase describes time alone.
+
+The container discards the contact timestamp and filters private destinations with
+the same active mask as network requests. Only host, numeric port and phase reach
+`contacts`. The outer dynamic run includes fresh attempts, including failed attempts,
+once, and keeps `contact_gaps` separately. The proxy emits up to 4,096 established
+contacts, then signals `contact_limit`. The [runtime benchmark](../../../benchmarks/connection-sites/README.md)
+left both observers disabled. `contact_origin_unknown` records the lack of a verified
+caller even when every phase is known.
+
 | Channel | Format | Helper |
 |---|---|---|
 | Startup, on stdout | `ready <dns> <http> <tls> <tunnel>`, the four ports it took | |
 | Refusal | `@@daodan-refused {"host": "...", "port": "..."}`, both empty where the client named no host and port number: what it wrote in their place can be a credential | `parse_events(log, MARK_REFUSED)`, which drops a row without a host |
 | Unreachable open host | `@@daodan-unreached {"host": "...", "port": "..."}` | `parse_events(log, MARK_UNREACHED)` |
+| Established transport | `@@daodan-allowed {"host": "...", "port": "...", "ms": 1234}` for each connection | `parse_events(log, MARK_ALLOWED)` preserves repetitions |
+| Contact budget exhausted | `@@daodan-contact-limit` once | `egress.contacts` reports a gap independently of decisions |
 | Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
 | Client left while held | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
 | Connection limit reached | `@@daodan-full` | `count_full(log)` |
@@ -435,8 +541,8 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | TLS is relayed blind, and canonical hosts such as `registry.npmjs.org` also accept uploads | high | `egress_proxy.relay`; `package-managers.json` | TLS interception with a CA in the container, or a read-only registry mirror | Yes ([ADR][tls]) |
 | Over HTTP/2 a client may send requests for a second host on the TLS connection the proxy opened for an allowed one, when that host's certificate also names the second and its server answers for it: every name resolves to the proxy's one address, and the proxy decides once per connection, by the server name of the greeting. The reach ends at the names the allowed host's own certificate and server cover. Not measured | medium | `egress_proxy.dns_answer`, `_serve_tls` | None known: the proxy cannot see inside TLS | No: a known limit with no code ([ADR, with an example][gateway]) |
 | The engine pulls service images, base images, BuildKit and Dockerfile stage images outside the project proxy without a separate host decision | medium | `container.pin`, `phase`, `docker_build.pinned`, `network_guard` | Check each image's registry host with `egress.decide` | Yes ([ADR][perimeter]) |
-| No `--dns` is set, since Kiri's resolver answers no outside name on an internal network with it: the run's resolver is the mounted `resolv.conf`. UDP, ICMP and the isolation of the bridge's own gateway from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A Modal probe from a prepare phase | Yes ([ADR][perimeter]) |
-| Part of the proxy's wiring in the engine has no run on a real Kiri: the mounted `resolv.conf` in a joiner of the pod. A phase's resolver, ports 53, 80 and 443 bound by uid `65532`, and BuildKit's base-image pull and `RUN` through the proxy are measured | medium | `name_resolver`, `resolver` | A Modal run of a pod with services | No: it waits for that run ([ADR][gateway]) |
+| No `--dns` is set, since Kiri's resolver answers no outside name on an internal network with it: the run's resolver is the mounted `resolv.conf`. UDP, ICMP and the isolation of the bridge's own gateway from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A probe from a prepare phase on a real Kiri | Yes ([ADR][perimeter]) |
+| Part of the proxy's wiring in the engine has no run on a real Kiri: the mounted `resolv.conf` in a joiner of the pod. A phase's resolver, ports 53, 80 and 443 bound by uid `65532`, and BuildKit's base-image pull and `RUN` through the proxy are measured | medium | `name_resolver`, `resolver` | A run of a pod with services on a real Kiri | No: it waits for that run ([ADR][gateway]) |
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
@@ -446,7 +552,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |
 | The BuildKit daemon runs with seccomp and AppArmor unconfined, `SETUID` and `SETGID`, without `no-new-privileges` | low | `BUILDKIT_FLAGS`, `BUILDKIT_ARGS` | None | Yes ([ADR][buildkit]) |
 | No `create` passes a proxy variable, so nothing overrides one that a proxy configuration of the engine's own command line would add | low | `phase`, `start_pod`, `start_services` | Pass empty proxy variables to every `create` | No |
-| Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic; only Node restores turn scripts off | low | `preparation.RESTORES` | None | Yes ([ADR][perimeter]) |
+| Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic, and Cargo runs the build scripts of a program with a window as `65532` in the preparation, which reaches the allowed hosts; only Node restores turn scripts off | low | `preparation.RESTORES`, `preparation/native_libraries.py` | None | Yes ([ADR][perimeter]) |
 | The proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the log | Yes ([ADR][perimeter]) |
 | A killed Daodan leaves its containers, its proxy and its temporary folder until the next run's `sweep` (a run killed with another temporary folder set leaves the folder); a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
 | Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive | low | `EgressProxy.fetch` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |

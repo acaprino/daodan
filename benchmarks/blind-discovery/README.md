@@ -1,5 +1,10 @@
 # Blind discovery of the system map
 
+**Historical runs.** Use [the saved results](results/) with [the offline scorer](score_blind.py).
+The [retired launcher at `c3f116eca`](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/blind-discovery/modal_blind.py)
+documents the original parameters and isolation. A new measurement needs an owner request
+and a GitHub Actions workflow that keeps project execution separate from model credentials.
+
 ## Question
 
 Given only a repository at a pinned commit, how much of a hand-written reference map (`examples/<case>/system.json`)
@@ -30,32 +35,74 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
   Each phase is closed after `--session-timeout` seconds, as when the person closes the App, and a closed App starts no
   map (`App._follow`): links closed at their time leave `mapped` empty. The App sends these two tasks with no system
   prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the only one with the
-  `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run there from the VM,
-  which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them apart). A short sandbox checks that the secret holds the profile's key before the VM starts, and the sessions'
-  sandbox starts only once the run is prepared.
+  model key. It never runs project code. The original launcher checked for the key in an isolated
+  process before starting the VM. Only after preparation did it transfer the run and its receipts
+  to the sessions sandbox. The VM never held the key.
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two
-  thirds of the reference nodes are present and at least half of the proposed nodes match, and as a directed flow
-  when a path over proved or declared arrows joins a matched entry to a matched effect over two thirds of the
-  reference nodes.
-- **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `janura-bench`; the models to
-  test on are the Janura model and Sonnet, and runs 1 to 6 used `openrouter-qwen4-35b`), `--commit`,
+  thirds of the reference nodes are present and at least half of the proposed nodes match. See the
+  [D20.4 rule](#decision-rule) for how directions and effects count.
+- **Historical parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `janura-bench`,
+  runs 1 to 6 used `openrouter-qwen4-35b`), `--commit`,
   `--run-commands` (default `preselected`), `--session-timeout` (seconds of each phase, default 3600), `--out`,
   `--handoff` (where the prepared run is kept on the launching machine, by default `daodan-blind-<case>.tgz` in its
   temporary folder; named with `--handoff` and present, it starts no VM and runs only the sessions again).
-- **Rerun.** From a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md, «Modal si lancia da
-  qui»), and only on the owner's request: a run pays one VM, and sessions run again on a kept handoff pay no VM.
-
-  ```sh
-  uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \
-      --case bank-of-anthos --endpoints janura-bench \
-      --out benchmarks/blind-discovery/results/bank-of-anthos-janura.json
-  ```
 
 ## Decision rule
 
-None is written. The benchmark reports the scores against the reference and decides nothing.
+### D20.4 · 27 December 2026, before the new runs
+
+Freeze both references at [`677d76cc7`](https://github.com/acaprino/daodan/tree/677d76cc7c26c9a6e45ed5a9872749ed8a7ac407/examples).
+Use the source revision in each case's `source.json`. Score Janura and Sonnet separately on fresh copies of the
+same preparation for each case. Record the date, Daodan revision, profile, source pin, files, maps and rule edges.
+Keep the four maps for rescoring if the references change. A missing or interrupted session leaves a gap.
+
+**Example.** A shop page calls the price and stock services and displays the result itself. The reference
+shows the two calls. Recovering both in the right direction reproduces that structure. Without a return arrow
+the benchmark counts no path back to the page and credits no displayed result.
+
+- Use only fresh proved or declared arrows between members of the proposed flow. Keep the shape cutoffs above.
+  A directed path from a matched entry to a matched effect must cover at least two thirds of the reference
+  participants (`flows_by_path`). Count entry and effect hits only on actual paths of positive length.
+- Some references describe side branches or omit a return. Also accept a full reconstruction of the directed
+  structure when **every** participant matches and **every** ordered pair in the reference appears. Count a
+  flow once, list matches by structure alone in `flows.structure_only` and never infer a reverse arrow.
+  This measures topology, not the meaning of the data on an arrow. Event cards still require a write.
+- Report the total and its two parts (`flows.with_write`, `flows.without_write`), each as found out of expected.
+  Classify by the **reference**. Any `scrive` arrow, including an intermediate save, puts that action in the first
+  group. The second has no recorded write. A missing write in the proposal never moves a flow between groups.
+  For instance, a search that saves its history belongs to the first group, a plain lookup to the second.
+  `flows.proved_store_writes` lists the stricter evidence for the decision below. A qualifying path reaches a
+  matched reference write effect through a fresh `proved` write with a store key (`via`).
+- Before scoring any model, both references rendered as proposals with declared arrows must recover all flows
+  (Bank of Anthos 41/41, 21 with writes and 20 without, Linkding 28/28, 19 and 9). Only for this self-check,
+  use the files in the published tree plus the manifests named by the reference. The Linkding tree lists the
+  documentation folder alone, while the reference names its package manifest. Score real proposals only on
+  captured files. A missing, reversed, stale or refused branch must fail the structure
+  check. No path and no complete structure means no credit.
+- For each profile, recommend keeping automatic mapping only if **both** projects recover at least half the
+  reference nodes with at least two thirds node precision and at least one directed path to a reference
+  store write, with zero wrong model-generated links. Otherwise recommend on-demand use. Compare integer counts
+  before rounding. Pending link judgements or missing runs leave the decision open. Report structure separately
+  from this minimum evidence. No profile setting changes in the benchmark.
+
+The [22 December scores](#two-references-on-one-day) predate this rule. They remain historical results.
+
+**Review and replay.** For every session the driver retains the links where
+[`edge_view.generators`](../../daodan/core/edge_view.py) includes `model`, even outside the final map.
+On a review copy of the output, check each `model_edges` item against the pinned source. Add `verdict`
+(`correct` or `wrong`) and a `citation` with the file and line that confirm or contradict the link.
+An unreviewed link stays pending even if Daodan marked it confirmed. No edge list means no measurement.
+Score both sessions with the original file list and the frozen reference, for example
+`python benchmarks/blind-discovery/score_blind.py --run reviewed.json examples/linkding/system.json`.
+Keep incomplete maps visible with their state. A timeout or failed final engine call is a gap.
+
+For the combined result run
+`python benchmarks/blind-discovery/score_blind.py --compare bank.json examples/bank-of-anthos/system.json linkding.json examples/linkding/system.json`.
+Each profile gets one total and its two subtotals. Sum counts before division so that each action weighs the
+same. A missing project leaves the total unavailable for that profile. The recommendation applies the cutoffs
+to each project separately. It stays pending until the link review is complete.
 
 ### Store reads beside a directed path
 

@@ -1,0 +1,118 @@
+{
+ "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+ "mentioned": [
+  "telegram"
+ ],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 26,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "codecov",
+    "github.actions",
+    "make",
+    "pip",
+    "python",
+    "requests",
+    "setuptools",
+    "slack",
+    "tkinter"
+   ],
+   "tool": "python",
+   "unit": "tqdm"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "telegram": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "tqdm": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "slack",
+     "scope"
+    ],
+    [
+     "tkinter",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "tqdm": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "slack",
+     "scope"
+    ],
+    [
+     "tkinter",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "codecov",
+  "github.actions",
+  "make",
+  "pip",
+  "python",
+  "requests",
+  "setuptools",
+  "slack",
+  "tkinter"
+ ]
+}

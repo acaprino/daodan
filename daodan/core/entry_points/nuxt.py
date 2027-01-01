@@ -37,11 +37,13 @@ import posixpath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core.entry_points import frameworks
+from daodan.formats import register
 
-NAME, VERSION, RANK = "nuxt", "daodan/premap/v3", "scanner"  # v3: the route's `schema`, a page is `page`
+NAME, VERSION, RANK = "nuxt", "daodan/premap/v4", "scanner"  # v4: an error is checked for secrets before it is cut
 ENTRY_KIND = "route"
 PACKAGES = ("nuxt",)  # the package a folder's `package.json` declares: the source runs there
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a handler import names, written with no extension
+PROJECT_FILES = {language: register.sources(language) for language in (*SCRIPTS, "vue")}  # the pages are components
 TYPES = ".nuxt/types"
 # shortcut: the file is read where Nuxt writes it by default; a project that sets `buildDir` is a gap saying so (measured: `build-dir`
 # of `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/nuxt-routes/`, where the command wrote the same files under the other folder), when one is met read the option

@@ -19,12 +19,14 @@ at that pom and the line of its version, `used_in` each module's pom and the lin
 nothing: Maven does not build it.
 
 A module whose effective pom's `build/plugins` holds a plugin of `STARTS` (the first one; a goal that needs a parameter,
-`exec:java` its `mainClass`, only with it in the plugin's configuration) is a `starts` entry `{root, mode, runner, argv,
+`exec:java` and `javafx:run` their `mainClass`, only with it in the plugin's configuration, or in that of its execution
+`default-cli`, the one Maven gives a goal run from the command line) is a `starts` entry `{root, mode, runner, argv,
 declared_in, port, needs_build}` in its folder: `mvn -pl <groupId:artifactId> <goals>` on the reactor the command read
 (`-f` its folder, relative, when that is not the module's), `declared_in` the module's pom and the plugin
 (`pom.xml#build.plugins.spring-boot-maven-plugin`: the effective pom says the plugin applies, not which pom writes it).
-The goals compile what they run (`spring-boot:run` forks the lifecycle to `test-compile`; `exec:java` forks none, so
-`compile` comes before it, as the plugin's documentation runs it): no build first, and no port.
+The goals compile what they run (`spring-boot:run` forks the lifecycle to `test-compile` and `javafx:run` to
+`process-classes`; `exec:java` forks none, so `compile` comes before it, as the plugin's documentation runs it): no build first, and no
+port. `javafx:run` runs a JavaFX application, so its start is on the `desktop` surface.
 """
 from __future__ import annotations
 
@@ -36,19 +38,24 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.premap.origins import origin
 from daodan.core.paths import outermost
+from daodan.formats import register
 
 NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
 CACHE_KEYS = (
     "jvm-model-display-and-wrapper-v2",
     "maven-model-description-v2",
     "maven-managed-versions-v1",
-    "maven-starts-v1",
+    "maven-starts-v2",
     "maven-direct-modules-v1",
 )
 MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
              "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff"),)  # what the runner carries
 FILE = "pom.xml"
+# With what `mvn` reads in `.mvn` by itself (maven.apache.org/configure.html). A source folder is one of the snapshot's
+# only when a file in it is (`source_roots`).
+PROJECT_FILES = {"maven": (FILE, ".mvn/maven.config", ".mvn/jvm.config", ".mvn/extensions.xml"),
+                 "java": register.sources("java"), "kotlin": register.sources("kotlin")}
 HELP = "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom"
 # `verbose`: each element with the pom and line it comes from, as a comment (the help plugin's InputLocation)
 SCRIPT = f'o=$(mktemp) && mvn -B -ntp -q {HELP} -Dverbose -Doutput="$o" >&2 && cat "$o"'
@@ -59,8 +66,11 @@ REPOSITORIES = (("repositories", "repository"), ("pluginRepositories", "pluginRe
 # What maven-compiler-plugin leaves out of the folder it compiles, its patterns relative to that folder.
 EXCLUDES = (("excludes", "exclude", "sourceDirectory"), ("testExcludes", "testExclude", "testSourceDirectory"))
 # The plugins whose goal starts a module, with the goals the command runs and the parameter of the plugin's configuration
-# the goal needs (None: none); the first one a module's build holds wins.
+# the goal needs (None: none); the first one a module's build holds wins. `javafx:run` before `exec:java`, which starts
+# the class without JavaFX's modules.
+JAVAFX = "javafx-maven-plugin"
 STARTS = (("spring-boot-maven-plugin", ("spring-boot:run",), None),
+          (JAVAFX, ("javafx:run",), "mainClass"),
           ("exec-maven-plugin", ("compile", "exec:java"), "mainClass"))
 
 
@@ -79,6 +89,13 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 def _text(node, path: str) -> str | None:
     found = node.find(path)
     return found.text.strip() if found is not None and found.text else None
+
+
+def _parameter(plugin, name: str) -> str | None:
+    """A parameter of `plugin` for a goal the command line runs: its configuration, else its execution `default-cli`."""
+    return _text(plugin, f"{NS}configuration/{NS}{name}") or next(
+        (_text(one, f"{NS}configuration/{NS}{name}") for one in plugin.iterfind(f"{NS}executions/{NS}execution")
+         if _text(one, f"{NS}id") == "default-cli"), None)
 
 
 def model_id(project) -> str:
@@ -211,13 +228,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     packages.append({"ecosystem": "maven", "name": coord, "declared_in": manifest})
             for artifact, goals, needs in STARTS:
                 plugin = plugins.get(artifact)
-                if plugin is None or (needs and not _text(plugin, f"{NS}configuration/{NS}{needs}")):
+                if plugin is None or (needs and not _parameter(plugin, needs)):
                     continue
+                if artifact == JAVAFX and _text(plugin, f"{NS}groupId") != "org.openjfx":
+                    continue  # JavaFX 8's plugin of the same name (`com.zenjava`), with other goals
                 reactor = posixpath.normpath(command["cwd"])
                 starts.append({"root": folder, "mode": "start", "runner": "mvn",
                                "argv": ["mvn", *(["-f", posixpath.relpath(reactor, folder)] if reactor != folder else []),
                                         "-pl", key, *goals],
-                               "declared_in": f"{manifest}#build.plugins.{artifact}", "port": None, "needs_build": False})
+                               "declared_in": f"{manifest}#build.plugins.{artifact}", "port": None, "needs_build": False,
+                               **({"surface": "desktop"} if artifact == JAVAFX else {})})
                 break
             description = _text(project, f"{NS}description")
             units.append({"name": key, "kind": "maven-module", "root": folder,

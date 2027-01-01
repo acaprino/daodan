@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import json
+import posixpath
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import memory_gb, quoted
-from daodan.core.paths import inside
+from daodan.core.paths import folder_of, nearest_first  # noqa: F401 - the frameworks take them from here
 
 
 _DEP_SECTIONS = ("dependencies", "devDependencies")
+LOCKS = {"npm": ("npm-shrinkwrap.json", "package-lock.json"), "pnpm": ("pnpm-lock.yaml",)}  # the first found is read
+PROJECT_FILES = {**LOCKS, "npm": ("package.json", *LOCKS["npm"])}
 
 
 def _alias_target(spec: object) -> tuple[str, str | None] | None:
@@ -124,21 +127,49 @@ def package_version(context, folder: str, names) -> str | None:
     return None
 
 
-def nearest_first(folders: list[str]) -> list[str]:
-    """The deepest first, the root last."""
-    return sorted(folders, key=lambda folder: (folder == ".", -len(folder), folder))
+def stated_versions(context, folders, name: str) -> dict[str, dict]:
+    """What each of `folders` says of the version of the npm package `name` before anything runs, each with the file that says it:
+    `declared`, the range in its `package.json`, and `resolved`, the one release the lockfile of its package manager selects for
+    that folder. A value no file gives is left out: it is unknown, never the other one.
+
+    **Example.** `web/package.json` asks for `next` `^14.2.0` and `pnpm-lock.yaml` selects `14.2.3` for `web`: the row holds both.
+    With Yarn it holds the range only, because `yarn.lock` is not read here."""
+    # shortcut: npm and pnpm; `bun.lock` and `yarn.lock` leave `resolved` unknown, read them when an operation depends on it
+    from daodan.core import preparation, versions
+    from daodan.core.premap import npm_lock, npm_start
+    inventory, documents, found = context.inventory, {}, {}
+    managers = npm_start.named(npm_lock.manifests(context))
+    for folder in folders:
+        row = found[folder] = {}
+        if declared := package_version(context, folder, (name,)):
+            row["declared"] = {"version": quoted(declared) if "://" in declared else declared,
+                               "from": posixpath.normpath(posixpath.join(folder, "package.json"))}
+        root, manager = npm_start.scope(folder, inventory, managers)
+        names = LOCKS.get(manager, ())
+        lock = next((rel for file in names if (rel := posixpath.normpath(posixpath.join(root, file))) in inventory.headers), None)
+        if lock is None:
+            continue
+        if lock not in documents:
+            documents[lock] = preparation.lock_document(inventory.text(lock), posixpath.basename(lock))
+        version = preparation.locked_direct(name, documents[lock], posixpath.basename(lock), posixpath.relpath(folder, root))
+        try:
+            versions.parse_version("npm", version)
+        except ValueError:  # none, or no release: `link:../next` is a folder
+            continue
+        row["resolved"] = {"version": version, "from": lock}
+    return found
 
 
-def folder_of(folders: list[str], file: str) -> str | None:
-    """The first of `folders` that holds `file` (the nearest, when they are `nearest_first`)."""
-    return next((folder for folder in folders if inside(file, folder)), None)
+def shortened(text: str) -> str:
+    """A text of the tool, checked whole for secrets (`quoted`), then both ends of it when it is long: the cause is first in React
+    Router's and the stack after it, and Remix writes its warnings first."""
+    text = quoted(text)
+    return text if len(text) <= 600 else f"{text[:300]} [...] {text[-300:]}"
 
 
 def excerpt(result: dict) -> str:
-    """What the tool said: both ends when it is long, the cause is first in React Router's and the stack after it, and Remix
-    writes its warnings first."""
-    text = quoted(result["stderr"] or result["stdout"])
-    return text if len(text) <= 600 else f"{text[:300]} [...] {text[-300:]}"
+    """What the tool said."""
+    return shortened(result["stderr"] or result["stdout"])
 
 
 def stopped(result: dict, script: str, seconds: str, least: int) -> str:

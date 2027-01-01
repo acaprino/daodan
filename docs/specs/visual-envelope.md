@@ -49,7 +49,7 @@ an English gloss.
 | `project_root` | string | The snapshot's `root` |
 | `run_id` | string | The name of the run folder |
 | `target` | string | The snapshot's `target`, relative to the root |
-| `git` | object or null | The Git metadata the module graph's binding holds |
+| `git` | object or null | The Git metadata the module graph's binding holds: `commit`, `branch`, `dirty` (null where `dirty_unknown` says why) and, where the origin gives one, `repository`, the repository's name there (`example/shop`) |
 | `snapshot_digest` | string | The snapshot's logical digest |
 | `modules_digest` | string | The module graph's `inputs_digest` |
 | `cards_digest` | string or null | SHA-256 of the card store's rows for this project; null without a card store |
@@ -175,6 +175,7 @@ No producer in `visual.py` writes an `address`. An entity that carries one has i
 | `uses` | module and technology | `inferred`, as the technology's node | `counts.uses` is 1 |
 | `uses` | application and its module | `inferred` | |
 | `on` | application and device | `inferred` | |
+| `on` | module and the Compose service that starts it | `inferred` | `generators` is `["model"]`; the evidence is the service's own |
 | `triggers` | screen and handler symbol | `confirmed`, or `observed` for a page a browser opened | |
 | `attiva` (triggers) | screen and the screen a press opened | `observed` | `control_name`, `control_role` (null when the control has none), `event` (`click`), optional `opened_by`. Suffix ` click:<control name>` |
 
@@ -198,7 +199,8 @@ Both are set for every relation in one place, `visual._finish_relations`, after 
   through a rule of `flow-rules.json` (`rule` on the edge of `flow-links.json`); `analysis` for a static relation
   with no such rule. A link relation lists the generators of every link it sums. The relations a target of
   `ui.json` gives (`on`, `contains` from its device, `uses`, and `contains` to the screen of an application with no
-  page) are `["model"]`, or `["run"]` where the target is a folder the browser explored with no `ui.json`.
+  page) are `["model"]`, or `["run"]` for a folder the browser explored and no target of `ui.json` names. The `on`
+  from a module to the Compose service that a model says starts it is `["model"]` too.
 - **The status rule.** A relation is never more certain than the weaker of its two nodes. The order, weakest first,
   is `uncertain`, `declared`, `observed`, `inferred`, `confirmed` (`node_model.STATUSES`); an entity with no
   `status`, or an `incomplete` one, is as certain as a `confirmed` one. A relation asked as `confirmed` beside an
@@ -304,7 +306,7 @@ Entry source gaps apply to the inventory of starting points. The following cases
 - an external module with no resolved evidence;
 - a member shared by several modules (`shared_member: <member>`);
 - every gap of the module graph and the entry sources, including stale or unreadable browser observations
-- an unreadable `runnable-box.json`;
+- an unreadable `runnable-box.json` or `compose-services-box.json`;
 - static links that could not be computed;
 - every gap of the links, as `flow: <reason> (<site>)`;
 - a relation of the finished envelope that names no entity, or is more certain than the weaker of its two nodes

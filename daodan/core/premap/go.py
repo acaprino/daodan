@@ -8,7 +8,13 @@ work edit -json`; in each folder holding a `go.mod`, `go mod edit -json` (requir
 the answers of the mode Go applies to it (workspace mode when a `go.work` uses it). A command that fails is a
 `model_failed` gap with its stderr. Each package the go command names `main` (`Name`) with files to build (`GoFiles`)
 is a start of its module, `go run ./<dir>` in the module's folder, its folder `Dir` as `go list` gives it, declared
-by the module's go.mod with the package's import path; no port, no surface, no build first (`go run` builds).
+by the module's go.mod with the package's import path; no port, no build first (`go run` builds), its `program` the
+file `go install` would write (`Target`). One that depends on a toolkit's application package (`WINDOWS`, among the
+`Deps` the go command resolves for it) is on the `desktop` surface: the toolkit opens its window there. `Deps` holds
+what the package imports, itself or through another, so a program that imports the package and opens no window reads as
+one too: `reaches` says the surface is inferred (`dynamic.app.stated`). These toolkits compile the C code of their
+window library the first time, which can take minutes, so the module's programs with windows are built first (`go build`
+into the go command's cache; `-o /dev/null` writes no program in the project): the start's wait is for its window alone.
 """
 from __future__ import annotations
 
@@ -20,9 +26,15 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.paths import inside
 from daodan.core.premap import origins
+from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v2",)
+CACHE_KEYS = ("go-starts-and-requirements-v3", "go-window-builds-v1")
+# `go list` reads the sources: a package's name and its imports.
+PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
+# The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
+# command and build tags to start, is no `go run`: left out.
+WINDOWS = {"fyne.io/fyne/v2/app": "fyne", "gioui.org/app": "gio"}
 ENV = {"GOFLAGS": "-mod=readonly", "GOTOOLCHAIN": "local", "CGO_ENABLED": "1"}
 OFF = {**ENV, "GOWORK": "off"}
 
@@ -64,7 +76,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], " ".join(c["argv"]), c["env"].get("GOWORK")): r for c, r in zip(commands, results)}
-    gaps, units, workspaces, toolchains, starts = [], [], [], [], []
+    gaps, units, workspaces, toolchains, starts, builds = [], [], [], [], [], []
     root = next((r["root"] for r in results if r.get("root")), "/")
 
     def rel(path: str) -> str:
@@ -194,14 +206,27 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if registries is not None and any(r["Path"] not in mains for r in requires):
             unit["registries"] = registries
         units.append(unit)
+        windows = []  # the packages of the module's programs with windows
         for package in packages:
             if package.get("Name") == "main" and package.get("GoFiles") and package.get("Dir"):
                 where = posixpath.relpath(rel(package["Dir"]), mod)
+                where = "." if where == "." else f"./{where}"
+                window = next((path for path in WINDOWS if path in (package.get("Deps") or ())), None)
                 starts.append({"root": mod, "mode": "run", "runner": "go",
-                               "argv": ["go", "run", "." if where == "." else f"./{where}"],
-                               "declared_in": f"{manifest}#{package['ImportPath']}", "port": None, "needs_build": False})
+                               "argv": ["go", "run", where],
+                               "declared_in": f"{manifest}#{package['ImportPath']}", "port": None,
+                               "needs_build": window is not None,
+                               **({"program": posixpath.basename(package["Target"])} if package.get("Target") else {}),
+                               **({"surface": "desktop", "reaches": {"chain": [rel(package["Dir"])],
+                                                                     "tech": WINDOWS[window], "import": window}}
+                                  if window else {})})
+                windows += [where] if window else []
+        if windows:
+            builds.append({"root": mod, "runner": "go", "argv": ["go", "build", "-o", "/dev/null", *windows],
+                           "declared_in": manifest})
         toolchains += [{"tool": "go", "version": v, "declared_in": manifest}
                        for v in (module.get("GoVersion"), (written or {}).get("Toolchain")) if v]
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
                       **({"packages": declarations} if declarations else {}),
-                      **({"starts": starts} if starts else {})}, "gaps": gaps}
+                      **({"starts": starts} if starts else {}),
+                      **({"builds": builds} if builds else {})}, "gaps": gaps}

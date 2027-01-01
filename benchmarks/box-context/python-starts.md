@@ -20,9 +20,8 @@ The decision is in the [ADR](../../docs/adr/2026-12-06-stack-and-manifests.md).
 
 ## Method
 
-```sh
-modal run tests/modal_pytest.py --command "python benchmarks/box-context/measure_python_starts.py /tmp/projects"
-```
+[measure_python_starts.py](measure_python_starts.py) ran in the retired environment.
+A new run requires [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 The script takes the six corpus cases that have a Python build manifest in a module and whose stack did not select
 the `python-build` reader: `czkawka`, `python-semver`, `atuin`, `elia`, `frogmouth`, `rich` (other cases are named

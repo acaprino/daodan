@@ -1,8 +1,8 @@
 """End-to-end unit tests for in-pipeline AI consolidation across Steps 4, 6, 7 and 8 (Slices 2-5).
 
 Covers:
-1. Step 4 (`find_modules`): `runnable` runs inside Step 4, `stack_review.CALLS == 64`, and `technologies.runtime_stack`,
-   `MapService.modules`, `app_view.premap`, and `visual.build_envelope` consolidate `runnable`, `stack_review` and
+1. Step 4 (`find_modules`): `runnable` runs inside Step 4, and `technologies.runtime_stack`,
+   `MapService.modules`, `app_view.premap`, and `visual.build_envelope` consolidate `runnable` and
    `ui.json` without mutating raw `technologies.json` declarations read by Step 9 security.
 2. Step 7 (`module_commands`): `FILES:` lists unparsed operational scripts, editor tasks, container/service configs and
    extensionless launchers, allows whole-file 2nd-turn `read`, and never exposes private `.env` values.
@@ -32,6 +32,7 @@ from daodan import ui  # noqa: E402
 from daodan.core import (  # noqa: E402
     app_view,
     delegated_tasks,
+    entries,
     flows,
     graph_consolidation,
     llm_orchestrator,
@@ -129,8 +130,7 @@ def test_static_steps_remain_purely_mechanical_with_zero_ai_imports() -> None:
 
 def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
-    assert pipeline.FindModules.TASKS == ("hosts", "stack_review", "runnable")
-    assert stack_review.CALLS == 64
+    assert pipeline.FindModules.TASKS == ("runnable", "compose_services")
 
     project = _write_files(
         tmp_path / "shop",
@@ -192,34 +192,10 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     )
 
     api_mod = next(m for m in raw_before["modules"] if "api" in m["paths"] or m["name"] == "shop-api")
-    fake_stack_review = {
-        "state": "ran",
-        "output": {
-            "proposals": [
-                {
-                    "module": api_mod["id"],
-                    "candidate": "fastapi",
-                    "current": "declared",
-                    "issue": "scope",
-                    "decision": "support",
-                    "scope": "application",
-                    "cited": [{"path": "api/pyproject.toml", "line": 4}],
-                    "uncited": [],
-                },
-                {
-                    "module": api_mod["id"],
-                    "candidate": "redis",
-                    "current": "unassigned",
-                    "issue": "omission",
-                    "decision": "suggest",
-                    "scope": "application",
-                    "component": False,
-                    "cited": [{"path": "api/app.py", "line": 1}],
-                    "uncited": [],
-                },
-            ]
-        },
-    }
+    # A review that an earlier version or `daodan delegate` left changes nothing: no view reads it.
+    fake_stack_review = {"state": "ran", "output": {"proposals": [{
+        "module": api_mod["id"], "candidate": "redis", "current": "unassigned", "issue": "omission", "decision": "suggest",
+        "scope": "application", "component": False, "cited": [{"path": "api/app.py", "line": 1}], "uncited": []}]}}
     monkeypatch.setattr(stack_review, "recorded", lambda _m, **_kw: fake_stack_review)
 
     consolidated = technologies.runtime_stack(manifest)
@@ -228,9 +204,7 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     assert api_enriched["module_kind"] == "service"
     assert api_enriched["runnable"] is True
     assert api_enriched["ai_description"].startswith("Modulo consolidato")
-    assert api_enriched["technology_scopes"] == {"fastapi": "application"}
-    assert api_enriched["suggested_technologies"][0]["id"] == "redis"
-    assert api_enriched["suggested_technologies"][0]["provenance"] == "model"
+    assert not {"stack_review", "host_review"} & set(consolidated)
 
     web_enriched = next((m for m in consolidated["modules"] if "web" in m["paths"]), None)
     if web_enriched is not None:
@@ -240,27 +214,18 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     mcp_mods = service.modules("r1")["modules"]
     mcp_api = next(m for m in mcp_mods if m["id"] == api_mod["id"])
     assert mcp_api["module_kind"] == "service"
-    assert mcp_api["suggested_technologies"][0]["id"] == "redis"
 
     pre_view = app_view.premap(consolidated, {"modules": mcp_mods}, *app_view.reading(run_dir))
     view_api = next(u for u in pre_view["units"] if u["id"] == api_mod["id"])
     assert view_api["module_kind"] == "service"
-    assert view_api["suggested_technologies"][0]["id"] == "redis"
+    assert not any(t.get("provenance") == "model" for t in pre_view["technologies"])
 
     envelope = visual.build_envelope(run_dir)
     by_ref = {e["ref"]: e for e in envelope["entities"]}
     api_entity = next(e for e in envelope["entities"] if e.get("technical") == api_mod["id"])
     assert api_entity["description"].startswith("Modulo consolidato")
     assert api_entity["field_provenance"]["description"]["origin"] == "model"
-    assert "technology:redis" not in by_ref
-    assert by_ref["external:redis"]["type"] == "external"
-    assert by_ref["external:redis"]["status"] == "inferred"
-    assert by_ref["external:redis"]["provenance"] == "model"
-    uses_redis = next(
-        r for r in envelope["relations"] if r["kind"] == "uses" and r["source"] == api_entity["ref"] and r["target"] == "external:redis"
-    )
-    assert "model" in uses_redis["generators"]
-    assert uses_redis["status"] == "inferred"
+    assert not {"technology:redis", "external:redis"} & set(by_ref)
 
     # Raw technologies.json on disk must remain 100% untouched for Step 9 dependency security.
     assert technologies.recorded(manifest) == raw_before
@@ -280,7 +245,8 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
             ".devcontainer/devcontainer.json": '{"name": "ops-dev", "forwardPorts": [8090]}\n',
             "Dockerfile": 'FROM python:3.12-slim\nCMD ["python", "-m", "app"]\n',
             "deploy/ops-worker.service": "[Service]\nExecStart=/usr/bin/python3 -m app\n",
-            ".builds/linux.yml": "image: ubuntu/lts\ntasks:\n  - test: |\n      pytest -q\n",
+            ".builds/linux.yml": "image: ubuntu/lts\nsources:\n  - https://git.sr.ht/~ops/ops-demo\ntasks:\n  - test: |\n      cd ops-demo\n      pytest -q\n",
+            ".circleci/config.yml": "version: 2.1\njobs:\n  test:\n    steps:\n      - run: pytest -q\n",
             ".env": f"APP_SECRET={secret_val}\n",
         },
     )
@@ -295,6 +261,8 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
         assert secret_val not in all_texts
         unit = next(u for name, u in given["modules"].items() if name != "")
         assert "\nFILES:\n" in unit["text"]
+        # Recognized SourceHut CI files appear whole in turn 1 via `CI:`, while unparsed CI files stay offered in `FILES:`.
+        assert "=== .builds/linux.yml ===" in unit["text"]
 
         expected_ops = (
             "scripts/dev-start.bat",
@@ -304,7 +272,7 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
             ".devcontainer/devcontainer.json",
             "Dockerfile",
             "deploy/ops-worker.service",
-            ".builds/linux.yml",
+            ".circleci/config.yml",
         )
         for rel in expected_ops:
             assert rel in unit["text"], f"missing operational file {rel} in module_commands prompt"
@@ -318,7 +286,7 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
                 {"path": "scripts/dev-start.bat", "from": None, "to": None},
                 {"path": "bin/dev-entry", "from": None, "to": None},
                 {"path": ".vscode/tasks.json", "from": None, "to": None},
-                {"path": ".builds/linux.yml", "from": None, "to": None},
+                {"path": ".circleci/config.yml", "from": None, "to": None},
                 {"path": ".env", "from": None, "to": None},
             ],
             proj.text,
@@ -326,7 +294,7 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
         assert "=== scripts/dev-start.bat ===" in blocks and "--port 8090" in blocks
         assert "=== bin/dev-entry ===" in blocks and "exec python -m app" in blocks
         assert "=== .vscode/tasks.json ===" in blocks and '"label": "serve"' in blocks
-        assert "=== .builds/linux.yml ===" in blocks and "pytest -q" in blocks
+        assert "=== .circleci/config.yml ===" in blocks and "pytest -q" in blocks
         assert secret_val not in blocks
         assert any("'.env' is no file this module's text offers to read" in n for n in notes)
 
@@ -425,7 +393,7 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
         name = task.get("schema_name")
         if name == "entry_shapes":
             rows = json.loads(task["prompt"].splitlines()[1])
-            return {"answers": [{"row": r["row"], "kind": "non è un ingresso"} for r in rows]}
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY} for r in rows]}
         if name == "flow_rules":
             if "Requested files:" not in task["prompt"]:
                 return {"rules": [], "read": ["web/api.ts"]}
@@ -570,7 +538,7 @@ def test_step_8_consolidation_handles_unconverged_rules_needs_structure_and_map_
     # 1. A5: invalid rule round keeps `project_rules: False` so future runs can retry.
     bad_rules_engine = _SchemaRouterEngine(
         lambda task: (
-            {"answers": [{"row": r["row"], "kind": "non è un ingresso"}
+            {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
                          for r in json.loads(task["prompt"].splitlines()[1])]}
             if task.get("schema_name") == "entry_shapes"
             else {"rules": [{"link": "bogus_kind", "written": "x"}], "read": []}
@@ -623,3 +591,314 @@ def test_step_8_consolidation_handles_unconverged_rules_needs_structure_and_map_
     loaded = system_map.load(manifest, fixture_rules)
     assert loaded is not None and len(loaded["flows"]) >= 1  # valid flows preserved, never wiped to []
     assert system_map.pending_work(loaded) == {} or "needs_structure" not in system_map.pending_work(loaded)
+
+
+class _FailingEngine(_SchemaRouterEngine):
+    """Fails every call whose `schema_name` is in `down` (every call when None) as Mukade reports it."""
+
+    def __init__(self, down=None, handler=None, **outcome):
+        super().__init__(handler)
+        self.down = down
+        self.outcome = {"state": "failed", "text": "", "session": None, "cause": "the provider answered HTTP 503", **outcome}
+
+    def run(self, task: dict, say=None, cancelled=lambda: False) -> dict:
+        if self.down is None or task["schema_name"] in self.down:
+            self.calls.append(task)
+            return self.outcome
+        return super().run(task, say, cancelled)
+
+
+@pytest.fixture
+def flow_manifest(tmp_path, monkeypatch) -> Path:
+    """The analysed flow-model fixture with its link rules, so there are flows, a map and symbols to ask about."""
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
+    app_dir = tmp_path / "app"
+    shutil.copytree(BENCH / "app", app_dir)
+    (app_dir / "pyproject.toml").write_text('[project]\nname = "shop-flow"\nversion = "0.1.0"\n', encoding="utf-8")
+    _git_init(app_dir)
+    mcp_service.MapService(app_dir).create_run(".", "s1", engine=False)
+    run = app_dir / ".daodan/map/runs/s1"
+    manifest = resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+    rules = json.loads((BENCH / "rules.json").read_text(encoding="utf-8"))["rules"]
+    manifest.with_name("flow-rules.json").write_text(
+        json.dumps({"schema": flows.RULES_SCHEMA, "rules": rules, "project_rules": True}), encoding="utf-8")
+    return manifest
+
+
+def test_step_8_says_why_no_card_was_written_and_stops_at_an_unreachable_provider(flow_manifest) -> None:
+    failing = _FailingEngine()
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=failing)
+    assert (result["state"], result["flow_cards"], result["meta_cards"]) == ("failed", 0, 0)
+    assert len([c for c in failing.calls if c["schema_name"] == "meta_cards"]) >= 2  # one refused call stops no other
+    assert [(g["kind"], g["detail"]) for g in result["gaps"]] == [  # one cause said once
+        ("box_engine_failed", "flow_cards: the provider answered HTTP 503"), ("box_engine_failed", "meta_cards: the provider answered HTTP 503")]
+
+    down = _FailingEngine(unreachable=True)
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=down)
+    assert result["state"] == "failed" and len(down.calls) == 1
+    assert down.calls[0]["retry_on_transient"] is True  # what lets the engine tell a provider that is down
+    assert result["gaps"][0]["remedy"]
+
+
+def test_step_8_lets_the_model_fill_every_object_it_asks_for(flow_manifest) -> None:
+    """Constrained decoding can read an object with no declared property as an empty one, so each says it takes more."""
+    engine = _SchemaRouterEngine(lambda task: {})
+    graph_consolidation.consolidate_system_map(flow_manifest, engine=engine)
+    graph_consolidation.consolidate_cards(flow_manifest, engine=engine)
+    flow_manifest.with_name("flow-rules.json").unlink()  # without the supplied rules the model is asked for them
+    graph_consolidation.consolidate_links(flow_manifest, engine=engine)
+
+    def bare(schema):
+        if isinstance(schema, dict):
+            if schema.get("type") == "object" and not schema.get("properties") and not schema.get("additionalProperties"):
+                yield schema
+            for value in schema.values():
+                yield from bare(value)
+
+    assert {"flow_rules", "system_map"} <= {task["schema_name"] for task in engine.calls}
+    assert [(task["schema_name"], one) for task in engine.calls for one in bare(task["schema"])] == []
+
+
+def test_step_8_keeps_the_cards_it_wrote_beside_the_failed_call(flow_manifest) -> None:
+    def cards(task):
+        symbols = json.loads(task["prompt"].split(":\n", 1)[1])
+        return {"cards": [{"symbol_id": s["symbol_id"], "purpose": "Verificato.", "confidence": "high", "preconditions": [],
+                           "postconditions": [], "side_effects": [], "failure_modes": []} for s in symbols]}
+
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=_FailingEngine({"flow_cards"}, cards))
+    assert result["state"] == "ran" and result["meta_cards"] >= 1
+    assert [g["detail"] for g in result["gaps"]] == ["flow_cards: the provider answered HTTP 503"]
+
+
+def test_step_8_map_says_why_it_was_not_drawn(flow_manifest) -> None:
+    failing = _FailingEngine()
+    result = graph_consolidation.consolidate_system_map(flow_manifest, engine=failing)
+    assert result["state"] == "failed" and result["mapped"] is False
+    assert {g["detail"] for g in result["gaps"]} == {"flow_review: the provider answered HTTP 503", "system_map: the provider answered HTTP 503"}
+
+    down = _FailingEngine(unreachable=True)
+    assert graph_consolidation.consolidate_system_map(flow_manifest, engine=down)["state"] == "failed"
+    assert len(down.calls) == 1
+
+
+@pytest.mark.parametrize("text,kind", [("no object", "box_answer_malformed"), ("[1]", "box_answer_malformed"),
+                                       ('{"cards": [{"index": 0}]}', "box_item_malformed")])
+def test_step_8_reports_an_answer_it_cannot_use(flow_manifest, text, kind) -> None:
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=_SchemaRouterEngine(lambda _task: text))
+    assert [g["kind"] for g in result["gaps"] if g["detail"].startswith("flow_cards: ")] == [kind]
+
+
+def test_step_8_sends_nothing_when_masking_fails_and_says_so(flow_manifest, monkeypatch) -> None:
+    def unavailable(_text, name=None):
+        raise ValueError("the secret check is unavailable")
+
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", unavailable)
+    engine = _FailingEngine()
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=engine)
+    assert engine.calls == [] and result["state"] == "failed"
+    assert {g["kind"] for g in result["gaps"]} == {"box_prompt_withheld"}
+
+
+def test_step_8_asks_for_the_link_rules_again_when_the_files_it_requested_were_never_answered(flow_manifest) -> None:
+    rules_path = flow_manifest.with_name("flow-rules.json")
+    rules_path.unlink()
+    asked = []
+
+    def handler(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                for r in json.loads(task["prompt"].splitlines()[1])]}
+        asked.append(task)
+        return {"rules": [], "read": ["web/api.ts"]} if len(asked) == 1 else "no object"
+
+    result = graph_consolidation.consolidate_links(flow_manifest, engine=_SchemaRouterEngine(handler))
+    assert len(asked) == 2 and result["project_rules"] is False and result["state"] == "incomplete"
+    assert [g["detail"] for g in result["gaps"]] == ["flow_rules: the answer holds no JSON object"]
+    assert json.loads(rules_path.read_text(encoding="utf-8"))["project_rules"] is False
+
+
+def test_step_6_names_the_no_entry_answer_the_schema_accepts(flow_manifest) -> None:
+    engine = _SchemaRouterEngine(lambda task: {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                               for r in json.loads(task["prompt"].splitlines()[1])]})
+    result = graph_consolidation.classify_entry_shapes(flow_manifest, engine=engine)
+    assert result["state"] == "ran" and "gaps" not in result
+    assert entries.NO_ENTRY in engine.calls[0]["system"]
+
+
+@pytest.mark.parametrize("answer", [{"answers": []}, {"answers": [{"row": 99999, "kind": entries.NO_ENTRY}]},
+                                    {"answers": [{"row": 0.0, "kind": entries.NO_ENTRY}]}])
+def test_step_6_says_why_an_answer_classified_no_shape(flow_manifest, answer) -> None:
+    result = graph_consolidation.classify_entry_shapes(flow_manifest, engine=_SchemaRouterEngine(lambda _task: answer))
+    assert result["state"] == "failed" and [g["kind"] for g in result["gaps"]] == ["box_answer_malformed"]
+
+
+@pytest.mark.parametrize("shapes_fail,rules", [(True, []), (False, ["x"])])
+def test_step_8_leaves_the_link_rules_open_after_a_failed_or_dropped_answer(flow_manifest, shapes_fail, rules) -> None:
+    rules_path = flow_manifest.with_name("flow-rules.json")
+    rules_path.unlink()
+
+    def handler(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                for r in json.loads(task["prompt"].splitlines()[1])]}
+        return {"rules": rules, "read": []}
+
+    engine = _FailingEngine({"entry_shapes"} if shapes_fail else set(), handler)
+    assert graph_consolidation.consolidate_links(flow_manifest, engine=engine)["project_rules"] is False
+    healthy = _FailingEngine(set(), lambda task: {"rules": [], "read": []} if task["schema_name"] == "flow_rules"
+                             else handler(task))
+    assert graph_consolidation.consolidate_links(flow_manifest, engine=healthy)["project_rules"] is True
+    assert healthy.calls
+
+
+def test_step_8_keeps_the_link_rules_of_an_earlier_pass_when_a_call_fails(flow_manifest) -> None:
+    rules_path = flow_manifest.with_name("flow-rules.json")
+    stored = json.loads(rules_path.read_text(encoding="utf-8"))
+    rules_path.write_text(json.dumps({**stored, "project_rules": False}), encoding="utf-8")
+    asked = []
+
+    def handler(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                for r in json.loads(task["prompt"].splitlines()[1])]}
+        asked.append(task)
+        return {"rules": [], "read": ["web/api.ts"]} if len(asked) == 1 else "no object"
+
+    result = graph_consolidation.consolidate_links(flow_manifest, engine=_SchemaRouterEngine(handler))
+    after = flows.load_rules(rules_path)
+    links = [r for r in flows.validate_rules(stored["rules"], recorded=True) if "shape" not in r]
+    assert result["project_rules"] is False and links and all(rule in after for rule in links)
+
+
+def test_step_8_links_send_nothing_after_the_entry_shapes_found_the_provider_down(flow_manifest) -> None:
+    flow_manifest.with_name("flow-rules.json").unlink()
+    down = _FailingEngine(unreachable=True)
+    result = graph_consolidation.consolidate_links(flow_manifest, engine=down)
+    assert result["state"] == "failed" and len(down.calls) == 1 and len(result["gaps"]) == 1
+
+
+# ------------------------------------------------------------------------- how long the model's link rules are reused
+
+def _asking(rules):
+    """An engine that leaves every shape out and answers the link rules with `rules`."""
+    return _SchemaRouterEngine(lambda task: {"answers": [
+        {"row": r["row"], "kind": entries.NO_ENTRY} for r in json.loads(task["prompt"].splitlines()[1])]}
+        if task["schema_name"] == "entry_shapes" else {"rules": rules, "read": []})
+
+
+def _links_asked(engine) -> int:
+    return len([c for c in engine.calls if c["schema_name"] == "flow_rules"])
+
+
+@pytest.fixture
+def model_rules(flow_manifest, monkeypatch):
+    """The same project with the link rules a model wrote in an earlier analysis, converged."""
+    for name in ("DAODAN_TASK", "DAODAN_TASK_FLOWS", "DAODAN_PROFILE", "DAODAN_ENGINE"):
+        monkeypatch.delenv(name, raising=False)
+    path = flow_manifest.with_name("flow-rules.json")
+    rules = [r for r in flows.load_rules(path) if "shape" not in r]
+    path.unlink()
+    engine = _asking(rules)
+    monkeypatch.setenv("DAODAN_TASK_FLOWS", '{"engine":"remote","endpoint":"one"}')
+    monkeypatch.setattr(graph_consolidation.delegated_tasks, "engine_of", lambda *_args, **_kwargs: engine)
+    made = graph_consolidation.consolidate_links(flow_manifest)
+    assert made["project_rules"] is True and _links_asked(engine) == 1, made
+    return flow_manifest, engine, rules
+
+
+def _new_file(manifest: Path, name="refund") -> None:
+    """Analyze again in the same place after the project gained a file, as `MapService.analyze` does."""
+    from daodan.core import snapshot
+    with open_snapshot(manifest) as store:
+        root = Path(store["root"])
+    (root / f"web/{name}.ts").write_text(f"export function {name}(): void {{}}\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
+    snapshot.read_project(root, manifest)
+    premap.write(manifest)
+
+
+def test_link_rules_are_asked_again_when_the_project_or_the_engine_changed(model_rules, monkeypatch) -> None:
+    manifest, engine, rules = model_rules
+    again = graph_consolidation.consolidate_links(manifest)
+    assert again["state"] == "fresh" and _links_asked(engine) == 1
+
+    _new_file(manifest)
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "ran" and _links_asked(engine) == 2
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "fresh" and _links_asked(engine) == 2
+
+    monkeypatch.setenv("DAODAN_TASK_FLOWS", '{"engine":"remote","endpoint":"two"}')
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "ran" and _links_asked(engine) == 3
+    assert [r for r in flows.load_rules(manifest.with_name("flow-rules.json")) if "shape" not in r] == rules
+
+
+def test_link_rules_of_another_state_of_the_project_do_not_outlive_a_failed_call(model_rules, monkeypatch) -> None:
+    manifest, _engine, _rules = model_rules
+    _new_file(manifest)
+    down = _FailingEngine()
+    assert graph_consolidation.consolidate_links(manifest, engine=down)["state"] == "failed"
+    path = manifest.with_name("flow-rules.json")
+    assert not [r for r in flows.load_rules(path) if "shape" not in r]
+    assert json.loads(path.read_text(encoding="utf-8"))["project_rules"] is False
+
+
+def test_link_rules_a_person_supplied_stay_when_the_project_changes(model_rules) -> None:
+    """Through the flows tool or in a file: the model is not asked in their place, with AI on or off."""
+    manifest, engine, rules = model_rules
+    run = manifest.parent.parent
+    mcp_service.MapService(run.parents[3]).flows(run.name, rules=rules[:1])
+    path = manifest.with_name("flow-rules.json")
+    shapes = [r for r in flows.load_rules(path) if "shape" in r]
+    assert [r for r in flows.load_rules(path) if "shape" not in r] == rules[:1]
+    _new_file(manifest)
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "fresh" and _links_asked(engine) == 1
+    assert [r for r in flows.load_rules(path) if "shape" in r] == shapes
+
+
+@pytest.mark.parametrize("ask", [True, False])
+def test_with_ai_off_only_the_supplied_rules_give_links(model_rules, monkeypatch, ask) -> None:
+    manifest, engine, _rules = model_rules
+    path = manifest.with_name("flow-rules.json")
+    assert any(edge.get("rule") for edge in flows.cached_links(manifest, flows.load_rules(path))["edges"])
+    calls = len(engine.calls)
+    monkeypatch.delenv("DAODAN_TASK_FLOWS")
+    graph_consolidation.consolidate_links(manifest, ask=ask)  # `ask=False` is a fast scan
+    assert flows.load_rules(path) == [] and len(engine.calls) == calls
+    assert not any(edge.get("rule") for edge in flows.cached_links(manifest, [])["edges"])
+
+
+def test_with_ai_off_supplied_rules_and_shapes_stay(flow_manifest, monkeypatch) -> None:
+    for name in ("DAODAN_TASK", "DAODAN_TASK_FLOWS", "DAODAN_PROFILE", "DAODAN_ENGINE"):
+        monkeypatch.delenv(name, raising=False)
+    path = flow_manifest.with_name("flow-rules.json")
+    before = path.read_bytes()
+    assert graph_consolidation.consolidate_links(flow_manifest)["state"] == "fresh"
+    assert path.read_bytes() == before
+
+
+def test_a_fast_scan_drops_link_rules_of_another_state_of_the_project_and_asks_nothing(model_rules) -> None:
+    manifest, engine, rules = model_rules
+    path = manifest.with_name("flow-rules.json")
+    calls = len(engine.calls)
+    graph_consolidation.consolidate_links(manifest, ask=False)
+    assert [r for r in flows.load_rules(path) if "shape" not in r] == rules
+    _new_file(manifest)
+    graph_consolidation.consolidate_links(manifest, ask=False)
+    assert not [r for r in flows.load_rules(path) if "shape" not in r] and len(engine.calls) == calls
+
+
+def test_a_rule_a_person_adds_beside_the_models_stays_when_the_models_are_asked_again(model_rules) -> None:
+    manifest, engine, rules = model_rules
+    path = manifest.with_name("flow-rules.json")
+    own = {"written": "nothing.calls.this", "link": "scrive", "store": "orders", "key": "arg0"}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**payload, "rules": [*payload["rules"], own]}), encoding="utf-8")
+    own = flows.validate_rules([own])[0]
+    for asked, name in ((2, "refund"), (3, "coupon")):
+        _new_file(manifest, name)
+        graph_consolidation.consolidate_links(manifest, ask=False)  # a fast scan in between
+        result = graph_consolidation.consolidate_links(manifest)
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        assert result["project_rules"] is True and _links_asked(engine) == asked, result
+        assert own in stored["rules"] and own not in stored["model_rules"]
+        assert [r for r in stored["model_rules"] if "shape" not in r] == rules
+        assert graph_consolidation.consolidate_links(manifest)["state"] == "fresh"

@@ -1,0 +1,786 @@
+{
+ "case": "notepad-next",
+ "modules": [
+  {
+   "name": "Text editor",
+   "kind": "component",
+   "does": "Holds each open text with its editing surface (Scintilla and the document behind it), sets up every new editor and applies the view choices to all of them.",
+   "inside": null,
+   "files": [
+    "src/ScintillaNext.cpp",
+    "src/ScintillaNext.h",
+    "src/EditorManager.cpp",
+    "src/EditorManager.h",
+    "src/RangeAllocator.cpp",
+    "src/RangeAllocator.h"
+   ],
+   "may": [
+    "src/ScintillaEnums.h",
+    "src/UndoAction.cpp",
+    "src/UndoAction.h",
+    "src/decorators/EditorDecorator.cpp",
+    "src/decorators/EditorDecorator.h",
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/ScintillaNext.h:33",
+    "src/EditorManager.cpp:249",
+    "src/dialogs/MainWindow.cpp:2115"
+   ]
+  },
+  {
+   "name": "Wheel zoom and sideways scrolling",
+   "kind": "feature",
+   "does": "Zooms every open text with Ctrl and the mouse wheel, and scrolls sideways with Shift and the wheel.",
+   "inside": "Text editor",
+   "files": [
+    "src/ZoomEventWatcher.cpp",
+    "src/ZoomEventWatcher.h",
+    "src/ShiftWheelToHorizontalScrollFilter.cpp",
+    "src/ShiftWheelToHorizontalScrollFilter.h",
+    "src/ShiftMiddleClickBlocker.cpp",
+    "src/ShiftMiddleClickBlocker.h"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/ZoomEventWatcher.cpp:49",
+    "src/ShiftWheelToHorizontalScrollFilter.cpp:40",
+    "src/dialogs/MainWindow.ui:263",
+    "src/dialogs/MainWindow.cpp:2131"
+   ]
+  },
+  {
+   "name": "Editor inspector",
+   "kind": "feature",
+   "does": "Shows the inner state of the current editor while it changes: position, selections, view and folding.",
+   "inside": "Text editor",
+   "files": [
+    "src/docks/EditorInspectorDock.cpp",
+    "src/docks/EditorInspectorDock.h",
+    "src/docks/EditorInspectorDock.ui"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/docks/EditorInspectorDock.h:38",
+    "src/dialogs/MainWindow.cpp:973"
+   ]
+  },
+  {
+   "name": "Typing assistance",
+   "kind": "feature",
+   "does": "Adds to what the keys do while a person types: keeps the indentation on a new line, wraps the selection in brackets or quotes, moves and edits with several carets at once.",
+   "inside": null,
+   "files": [
+    "src/decorators/AutoIndentation.cpp",
+    "src/decorators/AutoIndentation.h",
+    "src/decorators/SurroundSelection.cpp",
+    "src/decorators/SurroundSelection.h",
+    "src/decorators/BetterMultiSelection.cpp",
+    "src/decorators/BetterMultiSelection.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/EditorManager.cpp:393",
+    "src/decorators/AutoIndentation.cpp:42",
+    "src/decorators/SurroundSelection.cpp:34",
+    "src/decorators/BetterMultiSelection.cpp:81"
+   ]
+  },
+  {
+   "name": "Auto-completion",
+   "kind": "feature",
+   "does": "Suggests words of the text and keywords of its language while a person types, and closes HTML tags.",
+   "inside": "Typing assistance",
+   "files": [
+    "src/decorators/AutoCompletion.cpp",
+    "src/decorators/AutoCompletion.h",
+    "src/decorators/HTMLAutoCompleteDecorator.cpp",
+    "src/decorators/HTMLAutoCompleteDecorator.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/decorators/AutoCompletion.cpp:53",
+    "src/decorators/HTMLAutoCompleteDecorator.cpp:38",
+    "src/dialogs/PreferencesDialog.ui:224"
+   ]
+  },
+  {
+   "name": "Visual aids in the text",
+   "kind": "feature",
+   "does": "Draws helps around the text: line numbers, the matching brace, the other places of the selected word, and where they are on the scroll bar.",
+   "inside": null,
+   "files": [
+    "src/decorators/BraceMatch.cpp",
+    "src/decorators/BraceMatch.h",
+    "src/decorators/SmartHighlighter.cpp",
+    "src/decorators/SmartHighlighter.h",
+    "src/decorators/HighlightedScrollBar.cpp",
+    "src/decorators/HighlightedScrollBar.h",
+    "src/decorators/LineNumbers.cpp",
+    "src/decorators/LineNumbers.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/EditorManager.cpp:381",
+    "src/decorators/BraceMatch.cpp:59",
+    "src/decorators/SmartHighlighter.cpp:46",
+    "src/decorators/HighlightedScrollBar.cpp:63"
+   ]
+  },
+  {
+   "name": "Links in the text",
+   "kind": "feature",
+   "does": "Underlines the web addresses in the text, opens one with Ctrl and a click and copies one from the menu.",
+   "inside": "Visual aids in the text",
+   "files": [
+    "src/decorators/URLFinder.cpp",
+    "src/decorators/URLFinder.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/decorators/URLFinder.cpp:59",
+    "src/dialogs/MainWindow.ui:1165",
+    "src/dialogs/PreferencesDialog.ui:210"
+   ]
+  },
+  {
+   "name": "Marked occurrences",
+   "kind": "feature",
+   "does": "Colours every occurrence of a word or selection in one of three styles until the marks are cleared.",
+   "inside": "Visual aids in the text",
+   "files": [
+    "src/decorators/MarkerAppDecorator.cpp",
+    "src/decorators/MarkerAppDecorator.h"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/decorators/MarkerAppDecorator.cpp:56",
+    "src/dialogs/MainWindow.ui:226",
+    "src/dialogs/MainWindow.cpp:499"
+   ]
+  },
+  {
+   "name": "Opening and saving files",
+   "kind": "feature",
+   "does": "Opens, reloads, saves, renames and trashes files, with the file dialogs and the folder they start from.",
+   "inside": null,
+   "files": [
+    "src/FileDialogHelpers.cpp",
+    "src/FileDialogHelpers.h",
+    "src/DefaultDirectoryManager.cpp",
+    "src/DefaultDirectoryManager.h"
+   ],
+   "may": [
+    "src/ScintillaNext.cpp",
+    "src/ScintillaNext.h",
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/dialogs/MainWindow.ui:446",
+    "src/dialogs/MainWindow.cpp:1186",
+    "src/dialogs/MainWindow.cpp:1412",
+    "src/ScintillaNext.cpp:393"
+   ]
+  },
+  {
+   "name": "Recent files",
+   "kind": "feature",
+   "does": "Remembers the last files that were closed and offers them again in the File menu.",
+   "inside": "Opening and saving files",
+   "files": [
+    "src/RecentFilesListManager.cpp",
+    "src/RecentFilesListManager.h",
+    "src/RecentFilesListMenuBuilder.cpp",
+    "src/RecentFilesListMenuBuilder.h"
+   ],
+   "may": [
+    "src/NotepadNextApplication.cpp",
+    "src/NotepadNextApplication.h",
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/RecentFilesListManager.h:26",
+    "src/dialogs/MainWindow.ui:58",
+    "src/dialogs/MainWindow.cpp:217",
+    "src/NotepadNextApplication.cpp:136"
+   ]
+  },
+  {
+   "name": "Document tabs and split views",
+   "kind": "feature",
+   "does": "Shows the open texts as tabs that can be moved and placed side by side, with buttons for a new tab, the list of tabs and closing.",
+   "inside": null,
+   "files": [
+    "src/DockedEditor.cpp",
+    "src/DockedEditor.h",
+    "src/DockedEditorTitleBar.h",
+    "src/widgets/TabsQuickActionsBar.cpp",
+    "src/widgets/TabsQuickActionsBar.h"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui",
+    "src/stylesheets/npp.css"
+   ],
+   "seen_at": [
+    "src/DockedEditor.h:28",
+    "src/widgets/TabsQuickActionsBar.h:25",
+    "src/dialogs/MainWindow.ui:1560",
+    "src/dialogs/MainWindow.cpp:2373"
+   ]
+  },
+  {
+   "name": "File list panel",
+   "kind": "feature",
+   "does": "Lists the open texts in a side panel, in the order of the tabs or by name, and switches to the one clicked.",
+   "inside": "Document tabs and split views",
+   "files": [
+    "src/docks/FileListDock.cpp",
+    "src/docks/FileListDock.h",
+    "src/docks/FileListDock.ui"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/docks/FileListDock.h:34",
+    "src/dialogs/MainWindow.cpp:1002"
+   ]
+  },
+  {
+   "name": "Folder as workspace",
+   "kind": "feature",
+   "does": "Shows a chosen folder as a tree in a side panel and opens its files.",
+   "inside": null,
+   "files": [
+    "src/docks/FolderAsWorkspaceDock.cpp",
+    "src/docks/FolderAsWorkspaceDock.h",
+    "src/docks/FolderAsWorkspaceDock.ui"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/docks/FolderAsWorkspaceDock.h:29",
+    "src/dialogs/MainWindow.ui:1071",
+    "src/dialogs/MainWindow.cpp:1290"
+   ]
+  },
+  {
+   "name": "Session restore",
+   "kind": "feature",
+   "does": "Brings back at the next start the files and unsaved texts that were open, with their position and bookmarks.",
+   "inside": null,
+   "files": [
+    "src/SessionManager.cpp",
+    "src/SessionManager.h"
+   ],
+   "may": [
+    "src/NotepadNextApplication.cpp",
+    "src/NotepadNextApplication.h"
+   ],
+   "seen_at": [
+    "src/SessionManager.cpp:126",
+    "src/SessionManager.cpp:180",
+    "src/NotepadNextApplication.cpp:470",
+    "src/dialogs/PreferencesDialog.ui:58"
+   ]
+  },
+  {
+   "name": "Find and replace",
+   "kind": "feature",
+   "does": "Finds, counts, replaces and marks a text in one or all open documents, plain or by regular expression.",
+   "inside": null,
+   "files": [
+    "src/Finder.cpp",
+    "src/Finder.h",
+    "src/QRegexSearch.cpp",
+    "src/QRegexSearch.h",
+    "src/dialogs/FindReplaceDialog.cpp",
+    "src/dialogs/FindReplaceDialog.h",
+    "src/dialogs/FindReplaceDialog.ui"
+   ],
+   "may": [
+    "src/ISearchResultsHandler.h",
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/Finder.h:42",
+    "src/dialogs/FindReplaceDialog.h:40",
+    "src/dialogs/MainWindow.ui:896",
+    "src/dialogs/MainWindow.cpp:1651"
+   ]
+  },
+  {
+   "name": "Quick find",
+   "kind": "feature",
+   "does": "Searches in the current text from a small box over the editor and lights up the matches as the person types.",
+   "inside": "Find and replace",
+   "files": [
+    "src/widgets/QuickFindWidget.cpp",
+    "src/widgets/QuickFindWidget.h",
+    "src/widgets/QuickFindWidget.ui",
+    "src/FocusWatcher.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/widgets/QuickFindWidget.h:37",
+    "src/dialogs/MainWindow.ui:1018",
+    "src/dialogs/MainWindow.cpp:457"
+   ]
+  },
+  {
+   "name": "Search results",
+   "kind": "feature",
+   "does": "Lists what a search found, document by document, and goes to the line chosen.",
+   "inside": "Find and replace",
+   "files": [
+    "src/docks/SearchResultsDock.cpp",
+    "src/docks/SearchResultsDock.h",
+    "src/docks/SearchResultsDock.ui",
+    "src/ISearchResultsHandler.h",
+    "src/SearchResultData.h",
+    "src/SearchResultHighlighterDelegate.cpp",
+    "src/SearchResultHighlighterDelegate.h",
+    "src/SearchResultsCollector.cpp",
+    "src/SearchResultsCollector.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/docks/SearchResultsDock.h:34",
+    "src/dialogs/MainWindow.cpp:391",
+    "src/dialogs/MainWindow.cpp:2072",
+    "src/dialogs/PreferencesDialog.ui:96"
+   ]
+  },
+  {
+   "name": "Bookmarks",
+   "kind": "feature",
+   "does": "Marks lines to come back to, moves among them, and cuts, copies or deletes the marked lines.",
+   "inside": null,
+   "files": [
+    "src/decorators/BookMarkDecorator.cpp",
+    "src/decorators/BookMarkDecorator.h"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/decorators/BookMarkDecorator.cpp:58",
+    "src/dialogs/MainWindow.ui:209"
+   ]
+  },
+  {
+   "name": "Text and line operations",
+   "kind": "feature",
+   "does": "Rewrites the text from the Edit menu: sorts, reverses and removes lines, trims blanks, changes case and line endings, encodes and decodes.",
+   "inside": null,
+   "files": [
+    "src/ScintillaSorter.cpp",
+    "src/ScintillaSorter.h",
+    "src/Sorter.cpp",
+    "src/Sorter.h",
+    "src/ByteArrayUtils.h"
+   ],
+   "may": [
+    "src/ScintillaNext.cpp",
+    "src/ScintillaNext.h",
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/dialogs/MainWindow.ui:129",
+    "src/dialogs/MainWindow.cpp:302",
+    "src/ScintillaSorter.h:24",
+    "src/ScintillaNext.cpp:605"
+   ]
+  },
+  {
+   "name": "Line commenting",
+   "kind": "feature",
+   "does": "Comments and uncomments the selected lines with the comment sign of their language.",
+   "inside": "Text and line operations",
+   "files": [
+    "src/ScintillaCommenter.cpp",
+    "src/ScintillaCommenter.h",
+    "src/SelectionTracker.cpp",
+    "src/SelectionTracker.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/ScintillaCommenter.h:27",
+    "src/dialogs/MainWindow.ui:158",
+    "src/ScintillaNext.cpp:587"
+   ]
+  },
+  {
+   "name": "Column editor",
+   "kind": "feature",
+   "does": "Writes a text or a series of numbers in one column over several lines.",
+   "inside": "Text and line operations",
+   "files": [
+    "src/dialogs/ColumnEditorDialog.cpp",
+    "src/dialogs/ColumnEditorDialog.h",
+    "src/dialogs/ColumnEditorDialog.ui"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/dialogs/ColumnEditorDialog.h:30",
+    "src/dialogs/MainWindow.ui:1120",
+    "src/dialogs/MainWindow.cpp:330"
+   ]
+  },
+  {
+   "name": "Macros",
+   "kind": "feature",
+   "does": "Records what a person does in the text, plays it once or many times and keeps it with a name and a shortcut.",
+   "inside": null,
+   "files": [
+    "src/Macro.cpp",
+    "src/Macro.h",
+    "src/MacroStep.cpp",
+    "src/MacroStep.h",
+    "src/MacroRecorder.cpp",
+    "src/MacroRecorder.h",
+    "src/MacroManager.cpp",
+    "src/MacroManager.h",
+    "src/dialogs/MacroRunDialog.cpp",
+    "src/dialogs/MacroRunDialog.h",
+    "src/dialogs/MacroRunDialog.ui",
+    "src/dialogs/MacroSaveDialog.cpp",
+    "src/dialogs/MacroSaveDialog.h",
+    "src/dialogs/MacroSaveDialog.ui"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/dialogs/MainWindow.ui:337",
+    "src/MacroRecorder.cpp:32",
+    "src/MacroManager.cpp:120",
+    "src/dialogs/MacroRunDialog.h:33"
+   ]
+  },
+  {
+   "name": "Macro editor",
+   "kind": "feature",
+   "does": "Shows the saved macros in a window to rename, copy or delete them and change their steps.",
+   "inside": "Macros",
+   "files": [
+    "src/dialogs/MacroEditorDialog.cpp",
+    "src/dialogs/MacroEditorDialog.h",
+    "src/dialogs/MacroEditorDialog.ui",
+    "src/MacroListModel.cpp",
+    "src/MacroListModel.h",
+    "src/MacroStepTableModel.cpp",
+    "src/MacroStepTableModel.h"
+   ],
+   "may": [
+    "src/ComboBoxDelegate.cpp",
+    "src/ComboBoxDelegate.h"
+   ],
+   "seen_at": [
+    "src/dialogs/MacroEditorDialog.h:33",
+    "src/dialogs/MainWindow.ui:1100",
+    "src/dialogs/MainWindow.cpp:887"
+   ]
+  },
+  {
+   "name": "Languages and syntax highlighting",
+   "kind": "feature",
+   "does": "Recognises the language of a text and gives it its lexer, keywords, colours and comment sign.",
+   "inside": null,
+   "files": [
+    "src/languages/",
+    "src/scripts/init.lua",
+    "src/scripts.qrc"
+   ],
+   "may": [
+    "src/NotepadNextApplication.cpp",
+    "src/NotepadNextApplication.h",
+    "src/NppImporter.cpp",
+    "src/NppImporter.h",
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/scripts/init.lua:79",
+    "src/NotepadNextApplication.cpp:277",
+    "src/dialogs/MainWindow.cpp:1077",
+    "src/dialogs/MainWindow.ui:326"
+   ]
+  },
+  {
+   "name": "Language inspector",
+   "kind": "feature",
+   "does": "Shows the lexer, properties, keywords and styles of the current text's language and lets a person try other values.",
+   "inside": "Languages and syntax highlighting",
+   "files": [
+    "src/docks/LanguageInspectorDock.cpp",
+    "src/docks/LanguageInspectorDock.h",
+    "src/docks/LanguageInspectorDock.ui",
+    "src/LanguageStylesModel.cpp",
+    "src/LanguageStylesModel.h",
+    "src/ColorPickerDelegate.cpp",
+    "src/ColorPickerDelegate.h",
+    "src/SpinBoxDelegate.cpp",
+    "src/SpinBoxDelegate.h"
+   ],
+   "may": [
+    "src/ComboBoxDelegate.cpp",
+    "src/ComboBoxDelegate.h"
+   ],
+   "seen_at": [
+    "src/docks/LanguageInspectorDock.h:33",
+    "src/LanguageStylesModel.h:26",
+    "src/dialogs/MainWindow.cpp:977"
+   ]
+  },
+  {
+   "name": "Lua scripting",
+   "kind": "component",
+   "does": "Runs Lua inside the program and gives it the functions of the editor; the languages are set up through it.",
+   "inside": null,
+   "files": [
+    "src/LuaState.cpp",
+    "src/LuaState.h",
+    "src/LuaExtension.cpp",
+    "src/LuaExtension.h",
+    "src/IFaceTable.cpp",
+    "src/IFaceTable.h",
+    "src/IFaceTableMixer.cpp",
+    "src/IFaceTableMixer.h",
+    "src/SciIFaceTable.h"
+   ],
+   "may": [
+    "src/SciIFaceTable.cpp"
+   ],
+   "seen_at": [
+    "src/LuaState.h:30",
+    "src/LuaExtension.cpp:729",
+    "src/IFaceTable.h:104",
+    "src/NotepadNextApplication.cpp:130"
+   ]
+  },
+  {
+   "name": "Lua console",
+   "kind": "feature",
+   "does": "Lets a person type Lua commands in a panel, with a history, and shows what they answer.",
+   "inside": "Lua scripting",
+   "files": [
+    "src/docks/LuaConsoleDock.cpp",
+    "src/docks/LuaConsoleDock.h",
+    "src/docks/LuaConsoleDock.ui"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/docks/LuaConsoleDock.h:32",
+    "src/docks/LuaConsoleDock.cpp:304",
+    "src/dialogs/MainWindow.cpp:981"
+   ]
+  },
+  {
+   "name": "EditorConfig support",
+   "kind": "feature",
+   "does": "Follows the .editorconfig of a file: indentation, line endings, trailing blanks and final line.",
+   "inside": null,
+   "files": [
+    "src/decorators/EditorConfigAppDecorator.cpp",
+    "src/decorators/EditorConfigAppDecorator.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/decorators/EditorConfigAppDecorator.cpp:53",
+    "src/NotepadNextApplication.cpp:152"
+   ]
+  },
+  {
+   "name": "Export as HTML and RTF",
+   "kind": "feature",
+   "does": "Writes to a file or copies the text with its colours as HTML or RTF.",
+   "inside": null,
+   "files": [
+    "src/Converter.cpp",
+    "src/Converter.h",
+    "src/HtmlConverter.cpp",
+    "src/HtmlConverter.h",
+    "src/RtfConverter.cpp",
+    "src/RtfConverter.h"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/dialogs/MainWindow.ui:67",
+    "src/dialogs/MainWindow.ui:166",
+    "src/dialogs/MainWindow.cpp:1522",
+    "src/Converter.h:26"
+   ]
+  },
+  {
+   "name": "Printing",
+   "kind": "feature",
+   "does": "Prints the current text and shows its pages before printing.",
+   "inside": null,
+   "files": [
+    "src/EditorPrintPreviewRenderer.cpp",
+    "src/EditorPrintPreviewRenderer.h"
+   ],
+   "may": [
+    "src/dialogs/MainWindow.cpp",
+    "src/dialogs/MainWindow.h",
+    "src/dialogs/MainWindow.ui"
+   ],
+   "seen_at": [
+    "src/EditorPrintPreviewRenderer.h:29",
+    "src/dialogs/MainWindow.ui:1059",
+    "src/dialogs/MainWindow.cpp:1617"
+   ]
+  },
+  {
+   "name": "Preferences",
+   "kind": "feature",
+   "does": "Keeps the person's choices, tells the rest of the program when one changes and shows them in one window.",
+   "inside": null,
+   "files": [
+    "src/ApplicationSettings.cpp",
+    "src/ApplicationSettings.h",
+    "src/dialogs/PreferencesDialog.cpp",
+    "src/dialogs/PreferencesDialog.h",
+    "src/dialogs/PreferencesDialog.ui"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/ApplicationSettings.h:65",
+    "src/dialogs/PreferencesDialog.h:35",
+    "src/dialogs/MainWindow.ui:1006"
+   ]
+  },
+  {
+   "name": "Interface translation",
+   "kind": "feature",
+   "does": "Finds the translations the program carries and loads the one of the system or of the person's choice.",
+   "inside": null,
+   "files": [
+    "src/TranslationManager.cpp",
+    "src/TranslationManager.h"
+   ],
+   "may": [
+    "src/NotepadNextApplication.cpp",
+    "src/NotepadNextApplication.h"
+   ],
+   "seen_at": [
+    "src/TranslationManager.cpp:39",
+    "src/TranslationManager.cpp:74",
+    "src/NotepadNextApplication.cpp:114",
+    "src/dialogs/PreferencesDialog.ui:114"
+   ]
+  },
+  {
+   "name": "Status bar",
+   "kind": "feature",
+   "does": "Shows the length, position, selection, language, line ending and encoding of the current text.",
+   "inside": null,
+   "files": [
+    "src/widgets/EditorInfoStatusBar.cpp",
+    "src/widgets/EditorInfoStatusBar.h",
+    "src/widgets/StatusLabel.cpp",
+    "src/widgets/StatusLabel.h"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/widgets/EditorInfoStatusBar.h:32",
+    "src/dialogs/MainWindow.ui:429"
+   ]
+  },
+  {
+   "name": "Debug log",
+   "kind": "feature",
+   "does": "Catches the messages the program writes about itself and shows them in a panel.",
+   "inside": null,
+   "files": [
+    "src/DebugManager.cpp",
+    "src/DebugManager.h",
+    "src/docks/DebugLogDock.cpp",
+    "src/docks/DebugLogDock.h",
+    "src/docks/DebugLogDock.ui"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/DebugManager.cpp:47",
+    "src/docks/DebugLogDock.h:30",
+    "src/dialogs/MainWindow.cpp:985"
+   ]
+  }
+ ],
+ "shared": [
+  "src/dialogs/MainWindow.cpp",
+  "src/dialogs/MainWindow.h",
+  "src/dialogs/MainWindow.ui",
+  "src/NotepadNextApplication.cpp",
+  "src/NotepadNextApplication.h",
+  "src/main.cpp",
+  "src/ActionUtils.h",
+  "src/ComboBoxDelegate.cpp",
+  "src/ComboBoxDelegate.h",
+  "src/UndoAction.cpp",
+  "src/UndoAction.h",
+  "src/decorators/ApplicationDecorator.cpp",
+  "src/decorators/ApplicationDecorator.h",
+  "src/decorators/EditorDecorator.cpp",
+  "src/decorators/EditorDecorator.h",
+  "src/widgets/FadingIndicator.cpp",
+  "src/widgets/FadingIndicator.h",
+  "src/stylesheets/npp.css",
+  "src/resources.qrc"
+ ],
+ "other": [
+  ".github/",
+  ".gitignore",
+  "CMakeLists.txt",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "cmake/",
+  "crowdin.yml",
+  "deploy/",
+  "doc/",
+  "i18n/",
+  "icon/",
+  "installer/",
+  "scripts/",
+  "thirdparty/",
+  "updates.json",
+  "src/CMakeLists.txt",
+  "src/icons/",
+  "src/ScintillaEnums.h",
+  "src/SciIFaceTable.cpp",
+  "src/NppImporter.cpp",
+  "src/NppImporter.h"
+ ]
+}

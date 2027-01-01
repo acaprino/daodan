@@ -1,0 +1,194 @@
+{
+ "commit": "d1b889456de3c98c22de24642b6f836a29da3140",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 53,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "axios",
+    "create-react-app",
+    "dependabot",
+    "docker",
+    "github.actions",
+    "github.codeql",
+    "golang",
+    "googlefonts",
+    "javascript",
+    "jsx",
+    "make",
+    "materialui",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "redis",
+    "testinglibrary",
+    "typescript",
+    "yarn"
+   ],
+   "tool": null,
+   "unit": "asynqmon"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "asynqmon": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "create-react-app",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "materialui",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "asynqmon": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "create-react-app",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "materialui",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "axios",
+  "create-react-app",
+  "dependabot",
+  "docker",
+  "github.actions",
+  "github.codeql",
+  "golang",
+  "googlefonts",
+  "javascript",
+  "jsx",
+  "make",
+  "materialui",
+  "nodejs",
+  "react",
+  "react-dom",
+  "reactrouterdom",
+  "redis",
+  "testinglibrary",
+  "typescript",
+  "yarn"
+ ]
+}

@@ -44,12 +44,13 @@ import posixpath
 import re
 import shlex
 import tomllib
+from collections.abc import Sequence
 from pathlib import Path
 
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation, test_runners, versions
+from daodan.core import preparation, test_runners, tool_progress, versions
 from daodan.core.container import ANSI
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
@@ -92,6 +93,7 @@ RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
 VERSION_FILES = (".python-version", ".python-versions")  # what uv reads before a pyproject's requires-python
+PROJECT_FILES = {"python": (*VERSION_FILES, "pyproject.toml"), "setuptools": "setup.py", "uv": "uv.lock"}
 TOX_ONLY = preparation.python.TOX_ONLY
 
 
@@ -245,7 +247,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
             "detail": "no file of the project declares how its Python tests run (a pytest configuration, a "
                       "conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini "
                       "or a makefile): nothing is observed"}]}
-    # The snapshot keeps no lockfile: the ones the checkout holds beside a manifest name the folder's manager.
+    # A lockfile Git ignores is not in the snapshot: beside a manifest it still names the folder's manager.
     files = [*files, *preparation.python_locks(files, read)]
     held = preparation.python_environments(files)
     files, runs, gaps = set(files), [], []
@@ -320,6 +322,26 @@ def _interpreter(number: int, run: dict) -> str:
     return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
+def counted(argv: Sequence[str]) -> list[str]:
+    """What starts `argv`, unittest's tests or Django's, with the reader that counts them (`python_progress.py`); none
+    for another command. It is asked for its help first, without the recorder, and started as it is where that does not
+    answer as it should: `python -E` does not see the reader, and a project can have a `test` of its own that has no
+    `--testrunner`, or a TEST_RUNNER that does not run its tests as Django's."""
+    from daodan.core.premap import python_tests
+    runner, rest = python_tests.runner(list(argv))
+    plain = list(argv[:len(argv) - len(rest)])
+    if runner == "unittest":
+        told, answer = [*plain[:-1], tool_progress.PYTHON_MODULE], runner
+    elif runner == test_runners.DJANGO_RUNNER:
+        answer = "--testrunner"
+        told = [*plain, f"{answer}={tool_progress.PYTHON_MODULE}.Runner"]  # one of the project's after it prevails
+    else:
+        return []  # pytest finds its plugin by itself
+    told, plain = shlex.join(told), shlex.join(plain)
+    return ["sh", "-c", f'DYN_OUT= {told} --help "$@" 2> /dev/null | grep -q -e {answer} && exec {told} "$@"; '
+                        f'exec {plain} "$@"', "sh", *rest]
+
+
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
@@ -347,36 +369,39 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                *([] if apart else needs["lines"]), preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
                *(preparation.restore(manager, folders) for manager, folders in restores.items())]
 
+    environment = f"PYTHONPATH={SITE}:{tool_progress.READERS} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json"
+
     def function(name: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 its Python, then the words
         return [f"{name}() {{", "  n=$1; folder=$2; py=$3; shift 3",
                 '  [ -x "$py" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
                 "  echo \"DAODAN-DYNAMIC $n python $(\"$py\" -c 'import sys; print(\"%d.%d.%d\" % "
                 "sys.version_info[:3], int(hasattr(sys, \"monitoring\")))')\"",
                 "  \"$py\" -c 'import sys; sys.exit(not hasattr(sys, \"monitoring\"))' || return",
-                "  start=$(date +%s)",
+                "  start=$(date +%s)", f"  {tool_progress.watch('$n')}",
                 '  ( cd "/work/$folder" || exit 1',
                 preparation.python.activate('"$py"', "."),
-                f'    exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                f'    exec env {environment}'
                 f' timeout -s INT -k 30 {LIMIT} {command} ) > {OUT}/tests-$n.log 2>&1',
-                '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+                '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', f"  {tool_progress.UNWATCH}", "}"]
 
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
+               tool_progress.FUNCTIONS, tool_progress.python_module(f"{IN}/{tool_progress.PYTHON.name}"),
                *function("run", '"$py" "$@"'),
-               *(function("script", '"$@"')
-                 if any(run.get("script") for run in runs) else ()),
+               *function("script", '"$@"'),
                *(["toxrun() {", "  n=$1; folder=$2; work=$3; shift 3",
                   f'  vpy=$(ls "$work"/*/bin/python 2>/dev/null | head -n 1); vpy=${{vpy:-{PYTHON3}}}',
                   '  [ -x "$vpy" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
                   '  echo "DAODAN-DYNAMIC $n python $("$vpy" -c \'import sys; print("%d.%d.%d" % '
                   'sys.version_info[:3], int(hasattr(sys, "monitoring")))\')"',
                   '  "$vpy" -c \'import sys; sys.exit(not hasattr(sys, "monitoring"))\' || return',
-                  "  start=$(date +%s)",
-                  f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                  "  start=$(date +%s)", f"  {tool_progress.watch('$n')}",
+                  f'  ( cd "/work/$folder" && exec env {environment}'
                   f' timeout -s INT -k 30 {LIMIT} tox run --workdir "$work" --skip-pkg-install'
                   ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT'
+                  f' -x testenv.pass_env+={tool_progress.VARIABLE}'
                   f' -x {preparation.tox.PASS_ENV} "$@" )'
                   f' > {OUT}/tests-$n.log 2>&1',
-                  '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+                  '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', f"  {tool_progress.UNWATCH}", "}"]
                  if has_tox else ())]
 
     def started(number: int, run: dict, line: str) -> str:
@@ -410,8 +435,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         if run["runner"] == "pytest":
             prepare.append(f"{python} -c 'import pytest' 2>/dev/null || {{ uv pip install -q --python {python}"
                            f" pytest=={PYTEST} >&2 && echo 'DAODAN-DYNAMIC {number} brought pytest {PYTEST}' >&2; }}")
-        execute.append(started(number, run, f"{'script' if run.get('script') else 'run'} {number}"
-                                            f" {shlex.quote(run['root'])} {python} {shlex.join(run['argv'])}"))
+        told = counted(run["argv"] if run.get("script") else ["python", *run["argv"]])
+        execute.append(started(number, run, f"{'script' if told or run.get('script') else 'run'} {number}"
+                                            f" {shlex.quote(run['root'])} {python} {shlex.join(told or run['argv'])}"))
     declared = (planned.get("declared") or {}).get("hosts", ())
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*chains["files"], *needs["files"]], "gaps": chains["gaps"],
@@ -610,7 +636,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     interpreters = {run["root"]: _interpreter(i, run) for i, run in enumerate(runs) if run["runner"] != "tox"}
 
     def inputs() -> dict:
-        return {f"{IN}/{RECORDER.name}": RECORDER,
+        return {f"{IN}/{RECORDER.name}": RECORDER, f"{IN}/{tool_progress.PYTHON.name}": tool_progress.PYTHON,
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
     status_lines: list[str] = []
@@ -618,7 +644,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     def read_status(log_text: str) -> None:
         status_lines.extend(line for line in log_text.splitlines() if MARK.match(line))
 
-    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+    with container.phase_reporting(container.phase_listener(), read_status=read_status,
+                                   status_phases=("prepare", "execute")):
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
             **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),

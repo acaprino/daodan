@@ -1,0 +1,274 @@
+{
+ "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 79,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "azure",
+    "bash",
+    "c",
+    "css",
+    "dependabot",
+    "electron",
+    "eslint",
+    "github.actions",
+    "i18next",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "monacoeditor",
+    "node-test",
+    "nodejs",
+    "nvm",
+    "prettier",
+    "react",
+    "react-dom",
+    "sentry",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest",
+    "yarn",
+    "zod"
+   ],
+   "tool": null,
+   "unit": "electron-fiddle"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 13
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "electron-fiddle": [
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "electron",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm:@electron-internal/extract-zip",
+     "omission"
+    ],
+    [
+     "npm:@types/node",
+     "omission"
+    ],
+    [
+     "npm:@types/semver",
+     "omission"
+    ],
+    [
+     "npm:semver",
+     "omission"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "electron-fiddle": [
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "electron",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm:@types/node",
+     "omission"
+    ],
+    [
+     "npm:semver",
+     "omission"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ],
+  "packages/app": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "azure",
+  "bash",
+  "c",
+  "css",
+  "dependabot",
+  "electron",
+  "eslint",
+  "github.actions",
+  "i18next",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "monacoeditor",
+  "node-test",
+  "nodejs",
+  "nvm",
+  "prettier",
+  "python",
+  "react",
+  "react-dom",
+  "sentry",
+  "testinglibrary",
+  "typescript",
+  "vite",
+  "vitest",
+  "yarn",
+  "zod"
+ ]
+}

@@ -120,7 +120,7 @@ La copertura è misurata con pytest-cov 7.0.0, quattro worker e Python 3.13 su M
 
 Gli stessi dodici file raccolgono nove test in più dopo l'integrazione degli host. Le 18 regressioni di `tests/test_build_unit_evidence.py` portano il saldo a +0,24 punti sul perimetro misurato. Nel denominatore rientrano anche le modifiche concorrenti agli host e al passo 9. Nella misura finale erano presenti le variabili del launcher per Babel, Secretlint e Stack Analyzer. Una prova con 22 test saltati per variabili mancanti è esclusa.
 
-Per ripetere la misura nella stessa immagine Modal con pytest-cov, gli argomenti della prima selezione sono i seguenti.
+La prima selezione con pytest-cov usava questi argomenti.
 
 ```text
 tests/test_codebase_map_modules.py tests/test_codebase_map_modules_core.py tests/test_codebase_map_module_edges_in_connect.py tests/test_codebase_map_premap.py tests/test_codebase_map_premap_packages.py tests/test_codebase_map_premap_python_manifests.py tests/test_codebase_map_premap_npm.py tests/test_manifest_models.py tests/test_stack_package_declarations.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_rationalized.py tests/test_codebase_map_manifest_syntax.py --cov=daodan.core.build_units --cov=daodan.core.module_derive --cov=daodan.core.modules --cov=daodan.core.module_inventory --cov=daodan.core.python_manifests --cov=daodan.core.stack_recognition --cov=daodan.core.technologies --cov=daodan.core.premap.module_graph --cov=daodan.core.premap.stack_packages --cov=daodan.core.premap.npm_lock --cov=daodan.core.premap.python_build --cov-report=term -n 4
@@ -128,17 +128,9 @@ tests/test_codebase_map_modules.py tests/test_codebase_map_modules_core.py tests
 
 ### Riproduzione
 
-Eseguire da un ambiente autorizzato a lanciare Modal. Per la VM è stato usato il client Modal 1.7.0. L'analisi dei progetti e il codice dei tool restano remoti. Le opzioni di rete sono limitate alla singola analisi e le decisioni sono registrate nel risultato.
-
-```sh
-modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/build_units.py express python-semver js-npm-workspaces py-uv-workspace sys-rust-workspace'
-modal run tests/modal_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode stack /tmp/base.json express solid-hackernews python-semver rich ripgrep spring-petclinic lazydocker js-npm-workspaces py-uv-workspace sys-rust-workspace js-lerna js-pnpm-workspace js-yarn-berry jvm-gradle-kts-catalog-composite jvm-maven-multi-bom-profile mix-dotnet-central mix-swift-spm sys-cmake-targets sys-meson sys-go-buildtags sys-cpp-vcpkg-conan jvm-sbt-two-subprojects mix-infra-gha sys-bazel py-requirements-includes markers'
-uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_jvm_build_tools.py::test_real_jvm_build_tool -q --tb=short'
-uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_compiled_build_tools.py::test_compiled_build_tools_on_upstream_projects -q --tb=short'
-uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_extra_build_tools.py::test_real_lerna_model_graph_and_observed_tests tests/test_real_package_build_tools.py::test_real_poetry_show_gives_the_package_graph_of_the_lock tests/test_real_package_build_tools.py::test_real_uv_resolves_each_requirements_file_pip_is_given tests/test_real_package_build_tools.py::test_real_pnpm_scripts_and_typescript_configuration tests/test_real_monorepo_build_tools.py::test_real_turborepo_query_resolves_tasks_and_package_paths -q --tb=short'
-uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode native /tmp/native.json sys-rust-workspace py-uv-workspace sys-go-single jvm-maven-multi-bom-profile mix-dotnet-central'
-uv tool run --no-build --from modal==1.7.0 modal run tests/modal_engine_pytest.py --command 'python benchmarks/box-context/dependency-sources/audit.py --mode npm /tmp/npm.json js-npm-workspaces express solid-hackernews'
-```
+La [configurazione originale](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/box-context/dependency-sources/README.md#L131-L141)
+usava Modal 1.7.0. I risultati registrano le decisioni di rete per ogni analisi. Per ripetere
+la prova serve la [conversione](../../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 Per confrontare il codice iniziale usare lo stesso misuratore sul checkout di `eb8711e66`. Il programma di misura è stato aggiunto dopo la baseline funzionale. I casi reali sono fissati da `audit.project`. I casi sintetici sono nel corpus del modello. Le esecuzioni degli strumenti ufficiali sui casi riportati sopra sono separate dai test che riproducono risposte salvate.
 
@@ -303,28 +295,11 @@ I primi sette leggono lo snapshot, i sette successivi lanciano comandi e produco
 
 ## Riprodurre le misure
 
-Eseguire da una copia di Daodan configurata per Modal. Il client invia il benchmark, eseguito nella macchina remota. Solo i casi reali fanno parte dei totali per progetto. I casi sotto `tests/fixtures/benchmarks/project-model/fixtures` e l’input sintetico `markers` servono a isolare i comportamenti. I comandi scrivono un JSON per prova con le versioni degli adattatori, i commit, le differenze per fonte, esempi, stati, decisioni di rete e un estratto delle lacune.
-
-```bash
-base=benchmarks/box-context/dependency-sources
-modal run tests/modal_pytest.py --command "env PYTHONPATH=/repo DAODAN_CONTAINER=off python -B $base/audit.py --mode static $base/static.json" --fetch "$base/static.json"
-run_dependency_audit() {
-    local mode="$1" report="$2"
-    shift 2
-    modal run tests/modal_engine_pytest.py --command "python -B $base/audit.py --mode $mode $base/$report.json $*" --fetch "$base/$report.json"
-}
-run_dependency_audit live declarations
-run_dependency_audit live additional symfony-demo bookstack lobsters huginn hexpm teslamate localsend flutter-wonderous mix-swift-spm mix-dotnet-central jvm-gradle-kts-catalog-composite py-requirements-includes js-npm-workspaces
-run_dependency_audit native models markers fiber-go-template semver javapoet python-semver lazydocker ripgrep
-run_dependency_audit native moremodels markers py-requirements-includes ardalis-cleanarchitecture eartrumpet klaxon
-run_dependency_audit combined combined markers express solid-hackernews python-semver javapoet fiber-go-template mix-dotnet-central
-run_dependency_audit integrated integrated markers
-run_dependency_audit stack stack-a markers fiber-go-template lazydocker express solid-hackernews python-semver rich javapoet
-run_dependency_audit stack stack-b healthchecks linkding spring-petclinic klaxon semver ripgrep
-run_dependency_audit stack stack-c ardalis-cleanarchitecture eartrumpet symfony-demo bookstack
-run_dependency_audit stack stack-d lobsters huginn hexpm teslamate localsend flutter-wonderous
-run_dependency_audit npm npmfull js-npm-workspaces express solid-hackernews linkding
-```
+Solo i progetti reali entrano nei totali. Le fixture in `tests/fixtures/benchmarks/project-model/fixtures`
+e il caso `markers` isolano i singoli comportamenti. [audit.py](audit.py) distingue `static`, `live`,
+`native`, `combined`, `integrated`, `stack` e `npm`. La [selezione dei casi per modalità](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/box-context/dependency-sources/README.md#L308-L327)
+è conservata con il protocollo originale. I JSON registrano versioni, commit, differenze per fonte, esempi,
+stati, decisioni di rete e un estratto delle lacune.
 
 `static` usa solo i sette lettori. `live` aggiunge Renovate. `native` associa ai lettori Go, Cargo, uv, Poetry, uv pip, Gradle, Maven e MSBuild dove applicabili. `combined` unisce questi ultimi e Renovate, osserva il report grezzo e costruisce le righe della vista. `npm` isola il comando npm. Le prove hanno perimetri sovrapposti, quindi i loro totali non si sommano. La modalità combinata misura un sottoinsieme della pipeline. Poetry, Bazel, CMake e Compose sono descritti in base al codice e ai test disponibili, senza misure live di sostituibilità in questi gruppi.
 

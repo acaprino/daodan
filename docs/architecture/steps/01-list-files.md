@@ -40,7 +40,7 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | The single walk (`write`), the reasons a file is not the project's own code (`excluded`, `grouped`), the header |
 | [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `GIT_OPTIONS`, `program()` |
 | [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | The walk iterator (`iter_walked`), the kinds of file recorded (`is_inventory_path`), `MAX_FILE_BYTES`, the Git queries (`git_attributes`, `git_binary`, `git_info`), `scope_record` |
-| [`daodan/formats/`](../../../daodan/formats/README.md) | The format register (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
+| [`daodan/formats/`](../../../daodan/formats/README.md) | The one register of what is collected (`file-criteria.json`), what a format is (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
 | [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`is_env_file`); it forbids none |
 
 1. **Host programs.** `tree_scope.program()` resolves `git`, `docker` and `uv` only from absolute `PATH` entries, never
@@ -50,15 +50,15 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
      imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
-   - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.buildkite`, `.config`,
-     `.github`, `.maestro`, `.mise`, `.mvn`, `.pipelines`).
+   - a dot directory outside `READ_DOT_DIRECTORIES`: the dot folders the criteria of the register name, less `.git`
+     and `.daodan`. Git exclusions and link checks still apply inside them.
    - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
      `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
      (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.
      The project's `.gitattributes` can set or unset the label with
      `linguist-vendored`. Otherwise Linguist's expressions apply from the work tree's top. Without Git the
      name prunes. The walk allows `vendor/` even without Git so bundled sources can supply evidence.
-     The format register still identifies it as a dependency location for attribution.
+     `tree_scope.DEPENDENCY_DIRS` still names it as a dependency location for attribution.
 
      **Example.** The project commits `src/build/pack.py`, a script its authors wrote, so Daodan lists it and later
      steps read it. The `build/` folder at the top holds compiled output that nobody committed, and its files are left
@@ -66,21 +66,38 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
    - a symbolic link or a Windows junction, whether or not its target exists.
 
-     **Example.** The project commits `.storybook/main.ts`, and `docs/orders.py`, a link to `api/orders.py`. Neither
-     gets a row: the first is in a folder that begins with a dot and is not in the list above, the second would show
-     the same functions twice. The header names the folder and the link, so you can see what is missing.
+     **Example.** The shop commits `.storybook/main.ts` and `docs/orders.py`, a link to `api/orders.py`.
+     The scanner names `.storybook/`, so Daodan records `main.ts`. The header lists the link as skipped.
 
    `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
    and build folders Git does not ignore, the links and the count of ignored paths.
-3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
-   document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
-   folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
-   `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
-   The manifest list includes the exact names `Podfile` and `Podfile.lock` for CocoaPods.
-   Both remain file-level inputs. Inventory reads the files without evaluating Ruby, declaring a
-   build unit or resolving any pod versions. Other lockfiles still need their own format entry.
-   The [content checks](../services/secrets-and-masking.md#environment-files-by-name) apply when the
-   source reader, command discovery or Kiri uses it.
+3. **Which files get a row.** One question, asked of one register: does a criterion of
+   [`file-criteria.json`](../../../daodan/formats/data/file-criteria.json) hold for this path
+   (`source_files.is_inventory_path`, `daodan.formats.register.COLLECTED`)? A criterion is a file name (`Cargo.lock`), the
+   end of a path (`gradle/libs.versions.toml`), a name with `*` (`*.py`), a folder (`.meteor/`: every file directly in
+   it) or an expression ([how each is read](../../../daodan/formats/README.md#contract)). Nothing else decides: a name that suggests a
+   secret does not exclude a file, and the row has `language: null` unless a reader of Daodan reads that kind.
+
+   Each criterion names who needs it: modules of Daodan, which declare their files in `PROJECT_FILES` beside the code that
+   reads them, and Stack Analyzer, which exports the files of its rules and readers. `daodan formats criteria` writes the
+   register from the two, and step 1 only reads it: it loads no reader, runs no Node and asks the scanner nothing
+   ([ADR](../../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)).
+
+   **Example.** The register has the line
+   `"Cargo.lock": {"core/premap/cargo_facts.py": ["rust"], …, "stack-analyzer": ["rust"]}`. The shop has a Rust service,
+   so its `Cargo.lock` gets a row once, and the reader of Rust packages and the scanner both use it. If Daodan stopped using
+   the scanner, the line would lose that name and the file would still be collected.
+
+   **Example.** The shop keeps `docker/nginx.conf` and `docker/redis.conf`. A rule of the scanner names `nginx.conf`, so the
+   file gets a row, step 3 hands it to Stack Analyzer and nginx is in the stack. Nobody asks for `redis.conf`: it gets no
+   row, and the header counts it under `unread`.
+
+   **Example.** The shop is a Meteor app whose `.meteor/` folder holds only `packages`, a file without extension. The rule
+   that recognizes Meteor names the folder, so `.meteor/packages` gets a row and the scanner can see the folder.
+
+   The [content checks](../services/secrets-and-masking.md#environment-files-by-name) of environment files apply when the
+   source reader, command discovery or Kiri uses them. A lockfile's row resolves no version: `Podfile`, for one, is read as
+   text, and its Ruby is never run.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
    hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
 5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a
@@ -107,15 +124,26 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    the project's own code. `web/client.ts` counts as generated, because `.gitattributes` says so. To give the first
    file the same label, mark it there too.
 
+   A lockfile that `.gitattributes` marks as generated has the label too, and Steps 3 and 9 read it all the same: a
+   package manager writes every lockfile, and the mark only folds it in a diff. It always has an entry of its own. In a
+   folder where every file is generated, the entry of the folder leaves it out with the others.
+
+   **Example.** The shop's `.gitattributes` marks `*.lock` and `gen/**` as generated. `locks/poetry.lock` is the only file
+   of its folder, and Daodan reads it. `gen/poetry.lock` stands beside a generated client, and Daodan leaves both out.
+
    The path-based documentation label exempts Python dependency inputs directly under a top-level
-   `doc/`, `docs/` or `documentation/` folder. This covers `pyproject.toml`, `uv.lock` and pip requirements
-   files. Explicit attributes and binary detection still apply. Prose and examples below the folder
-   keep their labels. See the [three documentation projects](../../../benchmarks/stack-coverage/ownership.md).
+   `doc/`, `docs/` or `documentation/` folder. This covers `pyproject.toml`, the lockfiles of uv, Poetry, PDM and
+   `pylock.toml`, and pip requirements files. Explicit attributes and binary detection still apply. Prose and examples
+   below the folder keep their labels. See the [three documentation projects](../../../benchmarks/stack-coverage/ownership.md).
 7. **`unread`.** The header counts, by Linguist name and type, the walked files no language reader reads: files of a
    kind the snapshot does not record, and inventoried files with `language: null`. A suffix that several languages
    list stays under the suffix with its `candidates`.
-8. **`git`.** `source_files.git_info` records commit, branch and `dirty`. Where a tracked file declares a Git filter,
-   or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
+8. **`git`.** `source_files.git_info` records commit, branch, `dirty` and `repository`, the repository's name at its
+   origin. Where a tracked file declares a Git filter, or Git does not say, `git status` is not run and `dirty` is `null`
+   with `dirty_unknown`.
+
+   **Example.** The shop was cloned from `https://jane:word@host.example/example/shop.git`. The header says
+   `example/shop`. The host, the user and the password are left out. A clone of a folder of this machine has no name.
 
 Step 2 reads every inventoried file. A `vendored` label affects language statistics and records a dependency's
 origin in [the stylesheet graph](05-link-calls.md). The file still supplies declarations and references.

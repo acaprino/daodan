@@ -1,0 +1,106 @@
+{
+ "commit": "da3b739741cbf523c7583af356340f5aaade68bc",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 48,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "css",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "java",
+    "javascript",
+    "make",
+    "objectivec",
+    "testify",
+    "urfave-cli"
+   ],
+   "tool": null,
+   "unit": "fyne-lib"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "fyne-lib": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "urfave-cli",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "fyne-lib": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "urfave-cli",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "css",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "java",
+  "javascript",
+  "make",
+  "objectivec",
+  "testify",
+  "urfave-cli"
+ ]
+}

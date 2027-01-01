@@ -594,7 +594,7 @@ class PerimeterTests(unittest.TestCase):
     def test_a_dot_directory_below_the_target_never_enters_the_manifest(self):
         write(self.project, ".daodan/runs/r1/work.json", "{}\n")
         write(self.project, ".team-review/00-scope.md", "# Scope\n")
-        write(self.project, ".vscode/settings.json", "{}\n")
+        write(self.project, ".idea/workspace.xml", "<project/>\n")
         write(self.project, "src/.cache/stale.py", "def stale():\n    return 0\n")
         self.assertEqual(sorted(self.manifest()["files"]), ["src/app.py"])
 
@@ -794,6 +794,46 @@ class PerimeterTests(unittest.TestCase):
         self.control(["diff-command", "textconv"], "diff", "--no-ext-diff")
 
     @unittest.skipUnless(HAVE_GIT, "git is not installed")
+    def test_the_repository_has_its_name_at_the_origin_and_asking_it_runs_nothing(self):
+        """Git reads the project's configuration and calls nobody: the program of the project that the configuration
+        names for ssh leaves no mark. The host and the user of the address are not kept, and an old file of remotes,
+        which can link to any file of this machine, is not read."""
+        marks = self.marks()
+        ssh = write(self.project, "tools/ssh.sh", f"#!/bin/sh\ntouch {marks.as_posix()}/ssh\nexit 1\n")
+        ssh.chmod(0o755)
+        git(self.project, "init", "-q")
+        self.commit()
+        old = self.project / ".git/branches/origin"
+        old.parent.mkdir(exist_ok=True)
+        old.symlink_to(write(self.tmp, "home/.pgpass", "db.invalid:5432:shop:jane:a-word-of-hers\n"))
+        self.assertNotIn("repository", self.manifest()["git"])  # no origin in the configuration: no name
+        old.unlink()
+        git(self.project, "config", "core.sshCommand", ssh.as_posix())
+        git(self.project, "remote", "add", "origin", "jane@host.invalid:example/shop.git")
+        manifest = self.manifest()
+        self.assertEqual(manifest["git"]["repository"], "example/shop")
+        self.assertNotIn("host.invalid", json.dumps(manifest))
+        self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
+        with self.assertRaises(subprocess.CalledProcessError):  # a command that calls the host does run it
+            git(self.project, "ls-remote", "origin")
+        self.assertEqual(sorted(path.name for path in marks.iterdir()), ["ssh"])
+
+    def test_an_address_gives_the_name_of_the_repository_and_a_folder_of_this_machine_none(self):
+        from daodan.core.source_files import repository_name
+        for address, name in {
+            "https://host.example/example/shop.git": "example/shop",
+            "https://jane:word@host.example/group/team/shop.git/": "group/team/shop",
+            "ssh://git@host.example:7999/example/shop": "example/shop",
+            "git@host.example:example/shop.git": "example/shop",
+            "[git@host.example:2222]:example/shop.git": None, "git@[2001:db8::1]:example/shop.git": None,
+            "https://mirror.example/https://jane:word@host.example/example/shop.git": None,
+            "/srv/git/shop.git": None, "../shop": None, "file:///home/jane/shop": None, "C:/Users/jane/shop": None,
+            "C:\\Users\\jane\\shop": None, "ext::sh -c jane": None, "https://[::1/shop": None, "": None,
+        }.items():
+            with self.subTest(address=address):
+                self.assertEqual(repository_name(address), name)
+
+    @unittest.skipUnless(HAVE_GIT, "git is not installed")
     def test_a_subdirectory_the_repository_does_not_ignore_keeps_the_repository_root(self):
         git(self.project, "init", "-q")
         self.commit()
@@ -804,10 +844,10 @@ class PerimeterTests(unittest.TestCase):
         self.assertEqual(manifest["scope"]["git_ignore"], "applied")
 
     def test_the_manifest_names_the_dot_directories_it_skipped(self):
-        write(self.project, ".vscode/settings.json", "{}\n")
+        write(self.project, ".idea/workspace.xml", "<project/>\n")
         write(self.project, "src/.cache/stale.py", "def stale():\n    return 0\n")
         skipped = self.manifest()["scope"]["skipped"]
-        self.assertEqual(skipped["dot_directories"], [".vscode", "src/.cache"])
+        self.assertEqual(skipped["dot_directories"], [".idea", "src/.cache"])
 
     def link(self, rel: str, to, directory: bool = False) -> None:
         path = self.project / rel
@@ -884,7 +924,7 @@ class PerimeterTests(unittest.TestCase):
     def test_the_scope_command_counts_the_perimeter_without_writing_a_manifest(self):
         write(self.project, "README.md", "# Project\n")
         write(self.project, "web/index.html", "<div></div>\n")
-        write(self.project, ".vscode/settings.json", "{}\n")
+        write(self.project, ".idea/workspace.xml", "<project/>\n")
         code, out, err = run_script("scope", self.project, env=self.env)
         self.assertEqual(code, 0, err)
         report = json.loads(out)
@@ -894,7 +934,7 @@ class PerimeterTests(unittest.TestCase):
             {"parsed_source": 1, "configuration_and_documentation": 1, "presentation": 1},
         )
         self.assertEqual(report["languages"], {"python": 1})
-        self.assertEqual(report["scope"]["skipped"]["dot_directories"], [".vscode"])
+        self.assertEqual(report["scope"]["skipped"]["dot_directories"], [".idea"])
         self.assertEqual(report["scope"], self.manifest()["scope"])
 
 

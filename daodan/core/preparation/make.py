@@ -14,6 +14,8 @@ PLANNING = {
             "makefile defines. A generated Makefile needs its configure step first.",
 }
 
+# The names of `premap.make.own_configure`, which imports this package.
+PROJECT_FILES = {"make": ("Makefile.in", "configure"), "autotools": ("configure.ac", "configure.in")}
 NEED = None
 ENV = None
 # GNU Make runs one job at a time unless a recipe or MAKEFLAGS asks `-j`, and counts no CPUs; a recipe's `nproc` counts

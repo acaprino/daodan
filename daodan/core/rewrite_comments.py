@@ -42,6 +42,7 @@ from daodan.core.comment_rewriter import (
 from daodan.core.tree_scope import Perimeter
 
 VERSION = "1.0.0"
+PROJECT_FILES = {None: tuple(f"*{suffix}" for suffix in SUPPORTED_SUFFIXES)}
 
 # Directories we never recurse into during scans.
 _SKIP_DIRS = (

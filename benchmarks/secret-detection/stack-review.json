@@ -73,9 +73,11 @@
     "auth": ["mock-oauth2-server", "passport"],
     "automation": ["playwright", "puppeteer", "selenium"],
     "builder": [
-      "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "esbuild", "grunt", "gulp", "hatchling",
-      "just", "less", "make", "meson", "msbuild", "parceljs", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
-      "stylus", "swc", "task", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore", "xcode"
+      "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "concurrently", "esbuild", "foreman-procfile",
+      "grunt", "gulp", "hatchling", "honcho", "just", "less", "make", "meson", "msbuild", "npm-run-all", "overmind",
+      "parceljs", "poethepoet", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
+      "stylus", "swc", "task", "taskipy", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack",
+      "webpack-encore", "wireit", "xcode"
     ],
     "ci": ["codesandboxci", "styleci", "trufflesecurity"],
     "db": ["apache_iceberg", "duckdb", "h2", "hsqldb", "libsql", "litefs", "sqlite"],
@@ -129,7 +131,7 @@
       "vuepress", "zensical"
     ],
     "test": [
-      "archunit", "ava", "capybara", "chai", "dart-test", "detox", "exunit", "faker",
+      "archunit", "ava", "capybara", "cargo-nextest", "chai", "dart-test", "detox", "exunit", "faker",
       "flutter-test", "fscheck", "jest", "jsdom", "junit", "junit-jupiter", "kotest", "kotlin-test", "lighthouse",
       "locust", "mochajs", "mockall", "mockito", "mockk", "mockserver", "mstest", "node-test", "nunit", "phppest",
       "phpunit", "proptest", "protractor", "pytest", "pytest-cov", "reqnroll", "rest-assured", "robolectric", "rspec",
@@ -138,7 +140,7 @@
     ],
     "tool": [
       "alembic", "apache-beam", "apache_thrift", "avro", "axios", "broadway", "casbin", "cats", "clap", "click",
-      "cobra", "commitizen", "containerd", "crossterm", "dart-mappable", "dask", "docker-compose", "dompurify", "ecto", "effectjs",
+      "cobra", "commitizen", "containerd", "crossterm", "dart-mappable", "dask", "devcontainers", "docker-compose", "dompurify", "ecto", "effectjs",
       "elkjs", "elysiajs", "express", "fastify", "ffmpeg", "flutter-rust-bridge", "goacmelego", "graphiql",
       "graphql-client-rust", "grpc", "grpc-gateway", "gunicorn", "handlebars", "honojs", "horologist", "husky", "hyper-rust",
       "hyperscript", "i18next", "imago", "ios", "jackson", "jinja", "jmeter", "jms-serializer", "json-net", "juniper",
@@ -371,8 +373,11 @@
     "cocoapods": "Trunk reads COCOAPODS_TRUNK_TOKEN or the password for trunk.cocoapods.org in .netrc. The client does not specify a token shape. https://github.com/CocoaPods/cocoapods-trunk/blob/master/lib/pod/command/trunk.rb#L132-L133",
     "crates-io": "Cargo.lock records a package source. Authentication for publishing requires separate evidence. https://doc.rust-lang.org/cargo/reference/registry-authentication.html",
     "ecto": "config/dev.exs: Ecto.Repo (v3.15.0) shows the password, and the `ecto://` URL that carries it, only in config code: a chosen password in code, outside the owner's pact.",
+    "forgejo.actions": "A workflow names secrets by reference (`${{ secrets.NAME }}`), never their values, and the job's automatic token exists only while it runs. https://forgejo.org/docs/latest/user/actions/basic-concepts/",
+    "gitea.actions": "A workflow names secrets by reference (`${{ secrets.NAME }}`), never their values. The access token of the Gitea API is probed under gitea. https://docs.gitea.com/usage/actions/secrets",
     "googlefonts": "The CSS endpoint needs no key. The separate Google Fonts Developer API accepts a key in a query parameter. https://developers.google.com/fonts/docs/developer_api",
     "gravatar": "`.env GRAVATAR_API_KEY`: a conventional name, not on Gravatar's page, which sends the key only in an `Authorization: Bearer` header (the Bearer group).",
+    "hatch": "A project configuration establishes the build and environment tool only; publishing credentials (`HATCH_INDEX_AUTH` or PyPI tokens) need separate fixtures. https://hatch.pypa.io/latest/publish/#authentication",
     "istio": "A Gateway declaration alone supplies no credential fixture. TLS references need their own review. https://istio.io/latest/docs/reference/config/networking/gateway/",
     "jina-reader": "A Reader host mention supplies no verified API key form. https://jina.ai/reader/",
     "knex": "knexfile.js: a chosen password in code, outside the owner's pact. A connection string the guide takes from the environment (`process.env.PG_CONNECTION_STRING`) is the database's own URL, probed under that database.",
@@ -383,18 +388,21 @@
     "mysql": "PHP's PDO and mysqli (the review's matrix): a chosen password in code, outside the owner's pact.",
     "openzeppelin": "`.env DEFENDER_API_SECRET`: a conventional name (the SDK takes apiKey and apiSecret in code), and OpenZeppelin Defender, the service the Stack Analyzer finds through @openzeppelin/defender-sdk, sunset on 1 July 2026 (the SDK's README): no current form to probe.",
     "oracledatabase": "`.env ORACLE_PASSWORD` (the review's matrix): the setting of a community image (gvenzl/oci-oracle-free). Oracle's own image reads ORACLE_PWD (OracleDatabase/SingleInstance/README.md in oracle/docker-images), probed.",
+    "pdm": "A project configuration or pdm.lock records package metadata only; index and publishing credentials (`PDM_PUBLISH_PASSWORD`, `PDM_PUBLISH_TOKEN`) need separate fixtures. https://pdm-project.org/en/latest/usage/publish/",
     "postgresql": "Rails' `config/database.yml` and Django's `DATABASES` (the review's matrix): Rails' template takes the password from `ENV[\"<APP>_DATABASE_PASSWORD\"]` or `DATABASE_URL` and calls a password in the file source code (railties `config/databases/postgresql.yml.tt`, main 769a5e1a), and Django's settings are Python: a chosen password in code, outside the owner's pact.",
     "redis": "`redis-cli -a` (the review's matrix): a password typed in a command, code, outside the owner's pact. The variable redis-cli reads instead, REDISCLI_AUTH, is probed.",
     "sbt": "Credentials(realm, host, user, password) in build.sbt: a chosen password in code, outside the owner's pact. The credentials file is probed.",
     "sonatype": "Publishing plugin coordinates alone do not prove which credentials are in Maven settings. https://central.sonatype.org/publish/publish-portal-maven/",
+    "sourcehut": "A build manifest lists secret UUIDs, not credential values; personal access tokens and SSH keys need separate evidence. https://man.sr.ht/builds.sr.ht/#secrets",
     "typeorm": "ormconfig.json: TypeORM's current documentation (1.x) names no configuration file and defines the DataSource options, the password included, in code: a chosen password in code, outside the owner's pact."
   },
   "pending": {
     "auth": ["authelia"],
-    "ci": ["buildkite", "mergify"],
+    "builder": ["hatch"],
+    "ci": ["buildkite", "forgejo.actions", "gitea.actions", "mergify", "sourcehut"],
     "cms": ["fabric"],
     "iac": ["istio"],
-    "package_manager": ["cocoapods", "nix", "swiftpm"],
+    "package_manager": ["cocoapods", "nix", "pdm", "swiftpm"],
     "saas": ["crates-io", "jina-reader", "sonatype", "vialink"]
   },
   "protocol": {

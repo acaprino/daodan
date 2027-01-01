@@ -18,20 +18,15 @@ The decision is in the ADR
 
 - **Corpus:** the 66 public repositories that `examples/*/source.json` pinned at the time of the measure, each at its
   commit, and the 45 synthetic fixtures of `tests/fixtures/benchmarks/project-model/fixtures/`.
-- **Script:** [`modal_profiles.py`](modal_profiles.py) `--mode corpus` clones the repositories in parallel on Modal
-  and counts the mechanisms from the files. It reads manifests as data (`daodan.core.premap.compose.file_services`,
+- **Script:** the [historical launcher](README.md#status) in corpus mode counted the mechanisms
+  from manifests read as data (`daodan.core.premap.compose.file_services`,
   PyYAML `SafeLoader`, `xml.etree.ElementTree`, `tomllib`, `json`), with no regular expression on a manifest.
-- **Rerun:**
-
-  ```sh
-  modal run benchmarks/project-model/modal_profiles.py --mode corpus \
-      --out benchmarks/project-model/results/profile-mechanisms.json
-  ```
-
 - **Check in the repository:** [`test_profile_mechanisms.py`](test_profile_mechanisms.py) reads the results file and
   asserts the counts and the rule below.
 
 ## Decision rule
+
+This threshold applied to the 2026-12-01 comparison only.
 
 - Kubernetes manifests, Kustomize and Skaffold always enter: they are the acceptance case of following a flow across
   groups ([map model](../../docs/concepts/map-model.md#following-a-flow-across-groups)), Bank of Anthos.

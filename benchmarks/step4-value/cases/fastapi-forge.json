@@ -1,0 +1,152 @@
+{
+ "commit": "2052c6e1f6de18444fc6e97e9ca46f3431444732",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 19,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "click",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "make",
+    "mypy",
+    "nicegui",
+    "postgresql",
+    "pypi",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "ruff",
+    "setuptools",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "fastapi-forge"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "fastapi-forge": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:astral-sh/setup-uv",
+     "omission"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "nicegui",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "fastapi-forge": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:astral-sh/setup-uv",
+     "omission"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "nicegui",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "click",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "make",
+  "mypy",
+  "nicegui",
+  "postgresql",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "ruff",
+  "setuptools",
+  "uv"
+ ]
+}

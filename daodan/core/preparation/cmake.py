@@ -7,6 +7,7 @@ import posixpath
 import shlex
 from types import SimpleNamespace
 
+from . import display
 from .base import PreparationPlan, IN, T, TAR, failure_marker, folder, guarded, restore_log, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
@@ -29,14 +30,37 @@ NEED = {
     "caps": TAR,
 }
 PROJECT_MANAGERS = frozenset({"conan", "vcpkg"})
+# The names of `premap.cmake`, which imports this package.
+PROJECT_FILES = {"cmake": "CMakePresets.json", None: ("vcpkg.json", "conanfile.txt", "conanfile.py", "conan.lock")}
 ENV = None
+# CMake 4 refuses a project whose `cmake_minimum_required` is below 3.5. Its own remedy for who runs such a project,
+# which other projects and older versions do not feel (`preparation.ENV`):
+# https://cmake.org/cmake/help/latest/envvar/CMAKE_POLICY_VERSION_MINIMUM.html
+POLICY = {"CMAKE_POLICY_VERSION_MINIMUM": "3.5"}
+# The command whose version is the oldest CMake a project takes, not the one it asks for: a newer CMake keeps the
+# policies of that version (https://cmake.org/cmake/help/latest/command/cmake_minimum_required.html). CMake 3.10, which
+# many a project names, has no `cmake -S -B` (3.13).
+MINIMUM = "cmake_minimum_required"
 # cmake --build without -j delegates to the generator, which may count host CPUs.
 # Kiri limits memory across compilers. callgrind.stopped reports tests_killed.
 WORKERS = ("CMAKE_BUILD_PARALLEL_LEVEL",)
 
 
+def oldest(item: dict) -> bool:
+    """Whether a stated toolchain is the oldest CMake a project takes, and no request."""
+    return item.get("tool") == "cmake" and str(item.get("declared_in") or "").endswith(f"#{MINIMUM}")
+
+
 def used(one: dict) -> bool:
     return runs(one, "cmake")
+
+
+def command_argv(entry: dict) -> list[str] | None:
+    """A program with a window starts installed (`display.installed`), where the configure's prefix says."""
+    build = entry.get("build") or {}
+    if entry.get("runner") == build.get("runner") == "cmake" and (into := _build_dir(build)):
+        return display.installed(entry, ["cmake", "--install", into])
+    return None
 
 
 def _top(build: dict) -> str:

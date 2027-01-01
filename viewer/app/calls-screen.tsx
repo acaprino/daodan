@@ -71,7 +71,7 @@ function Languages() {
   const rows = actionsOf(s, STEP), without = (planOf(s)?.gaps ?? []).filter(gap => gap.kind === 'no-analyzer');
   return <Grid min="lg" gap="xl">
     <Section title="Linguaggi analizzati" level={3} icon={<Icon name="code" />}>
-      {rows.length ? <ItemList aria-label="Linguaggi analizzati">{rows.map(row =>
+      {rows.length ? <ItemList flush aria-label="Linguaggi analizzati">{rows.map(row =>
         <ItemRow key={row.id} title={row.title.replace('Chiamate: ', '')} wrapTitle description={row.detail} end={<Badge variant="secondary" tone={row.tone}>{row.state}</Badge>}
           onClick={() => show(actionDetail(row))} />)}</ItemList>
         : <Text as="p" variant="muted">Nessun linguaggio da analizzare.</Text>}

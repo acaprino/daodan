@@ -1,11 +1,11 @@
-"""Tests for `daodan.core.ui_context`, deterministic UI visual nodes, `no_ui` Chromium guard, and `dynamic.runner`.
+"""Tests for `daodan.core.ui_context`, deterministic UI visual nodes, the starts a UI answer decides, and `dynamic.runner`.
 
 Covers:
 1. Pre-Step-7 `ContextPacket` extraction and cached `ui.json` (< 5 ms read, zero secrets, zero host execution).
 2. `FindModules` pipeline wiring and freshness tracking for `ui.json`.
 3. Deterministic `dispositivo`, `applicazione`, and `schermata` nodes in `visual.build_envelope` (without `controllo`).
-4. `no_ui` Chromium/Playwright guard in `dynamic.app` and `pipeline.plan` when `ui.json` has `state == "ran"`,
-   preserving 100% backward compatibility in `state == "stub"`.
+4. What a `ui.json` with `state == "ran"` decides in `dynamic.app` and `pipeline.plan`: the surface of the folders it
+   names, nothing of the others.
 5. Extracted Playwright-free generic container runner in `daodan.core.dynamic.runner`.
 """
 from __future__ import annotations
@@ -29,6 +29,7 @@ from daodan.core import node_model
 from daodan.core import pipeline
 from daodan.core import premap
 from daodan.core import preparation
+from daodan.core import snapshot
 from daodan.core import ui_context
 from daodan.core import visual
 from daodan.core.dynamic import app, runner
@@ -207,6 +208,119 @@ def test_ui_context_ensure_caches_stub_and_custom_model_and_reads_fast(tmp_path:
     assert avg_ms < 5.0, f"ui_context.recorded took {avg_ms:.2f} ms (budget < 5 ms)"
 
 
+class _UIAnswer:
+    """An engine that names one interface and counts its calls."""
+    NAME = "remote"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def run(self, task, say=None, cancelled=lambda: False) -> dict:
+        self.calls += 1
+        target = {"name": "Demo", "technology": "react", "kind": "app", "surface": "web", "root": ".", "command": None}
+        return {"state": "done", "text": json.dumps({"targets": [target], "gaps": []}), "session": None, "cause": None}
+
+
+@pytest.fixture
+def ui_asked(tmp_path: Path, monkeypatch):
+    """A snapshot with no AI setting, and the engine every setting names, which counts its calls."""
+    from daodan.core import delegated_tasks, engines, llm_orchestrator
+    project = tmp_path / "shop"
+    write(project, {"package.json": json.dumps({"name": "shop", "scripts": {"dev": "vite"}})})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    for name in (ui_context.ENV_ENGINE, ui.ENV_URL, engines.PROFILE_ENV, "DAODAN_ENGINE", "DAODAN_TASK", "DAODAN_TASK_UI",
+                 "DAODAN_UI_GGUF_PATH", "DAODAN_UI_GGUF_URL"):
+        monkeypatch.delenv(name, raising=False)
+    engine = _UIAnswer()
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_args, **_kwargs: engine)
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
+    return manifest, engine
+
+
+@pytest.mark.parametrize("variable,before,after", [
+    (ui_context.ENV_ENGINE, {"engine": "remote", "endpoint": "one"}, {"engine": "remote", "endpoint": "two"}),
+    ("DAODAN_TASK", {"engine": "remote", "endpoint": "one", "model": "a"}, {"engine": "remote", "endpoint": "one", "model": "b"}),
+])
+def test_another_engine_is_asked_for_the_interfaces_again(ui_asked, monkeypatch, variable, before, after) -> None:
+    manifest, engine = ui_asked
+    if variable == "DAODAN_TASK":  # read once an engine is chosen for every task
+        monkeypatch.setenv("DAODAN_ENGINE", "remote")
+    monkeypatch.setenv(variable, json.dumps(before))
+    assert ui_context.ensure(manifest)["state"] == "ran" and engine.calls == 1
+    monkeypatch.setenv(variable, json.dumps(dict(reversed(before.items()))))  # the same setting, written another way
+    assert ui_context.state(manifest) == "fresh"
+    ui_context.ensure(manifest)
+    assert engine.calls == 1
+
+    monkeypatch.setenv(variable, json.dumps(after))
+    assert ui_context.state(manifest) == "stale"
+    assert ui_context.ensure(manifest)["state"] == "ran" and engine.calls == 2
+    assert ui_context.state(manifest) == "fresh"
+
+
+def test_the_engine_of_an_address_or_of_a_gguf_file_is_part_of_the_ui_answers_key(ui_asked, tmp_path, monkeypatch) -> None:
+    """Neither the address is called nor the server started to know that the engine changed."""
+    from daodan.core import ui_runtime
+    monkeypatch.setattr(ui_runtime, "model", lambda **_kwargs: pytest.fail("freshness starts no server"))
+    manifest, _engine = ui_asked
+    seen = {ui_context.packet_digest(manifest)}
+    monkeypatch.setenv(ui.ENV_URL, "http://127.0.0.1:8081")
+    seen.add(ui_context.packet_digest(manifest))
+    monkeypatch.setenv(ui.ENV_URL, "http://127.0.0.1:8082")
+    seen.add(ui_context.packet_digest(manifest))
+    monkeypatch.delenv(ui.ENV_URL)
+    weights = tmp_path / "model.gguf"
+    weights.write_bytes(b"one")
+    monkeypatch.setenv("DAODAN_UI_GGUF_PATH", str(weights))
+    seen.add(ui_context.packet_digest(manifest))
+    weights.write_bytes(b"other")
+    seen.add(ui_context.packet_digest(manifest))
+    assert len(seen) == 5
+
+
+def test_no_secret_of_the_ui_engine_reaches_its_record_or_its_key(ui_asked, monkeypatch) -> None:
+    manifest, engine = ui_asked
+
+    def setting(password: str, key: str) -> str:
+        return json.dumps({"engine": "remote", "base_url": f"https://anna:{password}@llm.example.com/v1?token={key}",
+                           "model": "m", "api_key": key})
+
+    monkeypatch.setenv(ui_context.ENV_ENGINE, setting("first-password", "first-key"))
+    first = ui_context.ensure(manifest)
+    text = ui_context.path(manifest).read_text(encoding="utf-8")
+    assert first["state"] == "ran" and not [s for s in ("anna", "first-password", "first-key") if s in text]
+    # The same key with other credentials: the digest was made without them, so it cannot be used to guess them.
+    monkeypatch.setenv(ui_context.ENV_ENGINE, setting("second-password", "second-key"))
+    assert ui_context.state(manifest) == "fresh"
+    ui_context.ensure(manifest)
+    assert engine.calls == 1
+
+
+def test_a_ui_answer_has_no_effect_once_ai_is_off(ui_asked, monkeypatch) -> None:
+    manifest, engine = ui_asked
+    monkeypatch.setenv(ui_context.ENV_ENGINE, '{"engine":"remote","endpoint":"one"}')
+    assert ui_context.ensure(manifest)["targets"]
+    monkeypatch.delenv(ui_context.ENV_ENGINE)
+    off = ui_context.ensure(manifest)
+    assert (off["state"], off["targets"], engine.calls) == ("stub", [], 1)
+
+
+def test_a_fast_scan_keeps_the_ui_answer_of_the_full_pass_with_the_same_engine(ui_asked, monkeypatch) -> None:
+    """A fast scan hides the shared settings from the step 4 models: it asks none and replaces no answer of theirs."""
+    manifest, engine = ui_asked
+    monkeypatch.setenv("DAODAN_ENGINE", "remote")
+    monkeypatch.setenv("DAODAN_TASK", '{"engine":"remote","endpoint":"one"}')
+    first = ui_context.ensure(manifest)
+    assert first["state"] == "ran"
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=False)
+    kept = ui_context.recorded(manifest)
+    calls = engine.calls
+    assert kept["state"] == "ran"
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)
+    assert ui_context.recorded(manifest) == kept and engine.calls == calls
+
+
 def test_find_modules_writes_ui_json_and_tracks_freshness(tmp_path: Path) -> None:
     project = tmp_path / "pipe"
     write(project, {
@@ -360,6 +474,48 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
     assert not any(n["kind"] in ("dispositivo", "applicazione", "schermata") for n in code_graph["nodes"])
 
 
+def test_the_map_shows_the_explored_apps_the_ui_model_does_not_name(tmp_path: Path) -> None:
+    """The pages of a folder no target names are an application of the run, whatever folder a target's command runs in.
+    A file under a named folder stays a screen of that target alone."""
+    from daodan.core import observed_entries
+    project = tmp_path / "shop"
+    write(project, {
+        "package.json": json.dumps({"name": "shop"}),
+        "admin/package.json": json.dumps({"name": "admin"}),
+        "web/package.json": json.dumps({"name": "web", "dependencies": {"react": "19"}}),
+        "web/checkout.tsx": "export function Checkout() {\n  return <button onClick={() => pay()}>Paga</button>;\n}\n"
+                            "function pay() { return 1; }\n",
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "n1", engine=False)
+    service.flows("n1", rules=[])
+    run_dir = project / ".daodan/map/runs/n1"
+    manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+    def model(_stack, *, context=None, root=None):
+        return (ui.UITarget(name="Shop", technology="react", kind="app", surface="web", root="web",
+                            command=ui.StartCommand(argv=("npm", "start"), cwd=".")),), ()
+
+    ui_context.ensure(manifest, model=model)
+    assert ui_context.recorded(manifest)["targets"][0]["command"]["cwd"] == "."
+    with open_snapshot(manifest) as store:
+        explored_on = logical_digest(store)
+    observed_entries.write(manifest, [{
+        "root": root, "declared_in": "package.json#scripts.start", "digest": explored_on,
+        "pages": [{"url": "http://localhost:5173/", "title": title, "controls": []}],
+    } for root, title in ((".", "api home"), ("admin", "admin home"), ("web", "shop home"))])
+
+    envelope = visual.build_envelope(run_dir)
+    visual.validate_envelope(envelope)
+    refs = {e["ref"]: e for e in envelope["entities"]}
+    shown = sorted((refs[r["source"]]["root"], refs[r["target"]]["name"]) for r in envelope["relations"]
+                   if r["kind"] == "contains" and r["target"].startswith("schermata:"))
+    assert shown == [(".", "api home"), ("admin", "admin home"), ("web", "checkout"), ("web", "shop home")]
+    producers = {e["root"]: e["version_producer"]["producer"] for e in envelope["entities"] if e["type"] == "applicazione"}
+    assert producers == {".": "observed_entries", "admin": "observed_entries", "web": "daodan.ui"}
+
+
 def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_path: Path) -> None:
     """An observed page must survive serialization. Only relations can carry the observed grade."""
     from daodan.core import observed_entries, project_rows
@@ -398,51 +554,26 @@ def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# 3. no_ui Chromium guard in dynamic.app and pipeline.plan
+# 3. What a `ui.json` that ran decides in dynamic.app and pipeline.plan
 # ---------------------------------------------------------------------------
 
-def test_no_ui_modules_skip_browser_exploration_and_chromium_installation(tmp_path: Path) -> None:
-    record = {"starts": [_start("api", "start", port=8000)]}
-    ran_other_ui = {
+@pytest.mark.parametrize("explore", [True, False])
+def test_a_start_the_ui_model_does_not_name_is_planned_as_with_no_model(explore: bool) -> None:
+    """DR-D23: an answer that names one app says nothing of the others. `apps/admin` is planned, and explored where
+    asked, exactly as when no model ran."""
+    record = {"starts": [_start("apps/admin", "dev", port=5174), _start("apps/shop", "dev", port=5173)]}
+    only_shop = {
         "schema": ui.SCHEMA,
         "state": "ran",
-        "targets": [{"root": "web", "surface": "web", "kind": "app", "technology": "react"}],
+        "targets": [{"root": "apps/shop", "surface": "web", "kind": "app", "technology": "react"}],
         "gaps": [],
     }
-
-    # Browser explore=True skips no_ui starts completely (zero 4 GiB browser container).
-    planned_explore = app.plan(record, explore=True, ui_record=ran_other_ui)
-    assert planned_explore["apps"] == []
-    assert planned_explore["no_ui"] == ["api"]
-
-    # Non-browser explore=False still plans api as a non-UI service without Playwright/Chromium.
-    planned_service = app.plan(record, explore=False, ui_record=ran_other_ui)
-    assert len(planned_service["apps"]) == 1
-    assert planned_service["apps"][0]["surface"] is None
-    assert planned_service["apps"][0]["ui_status"] == "no_ui"
-    assert planned_service["apps"][0]["explore"] is False
-
-    prepare, execute = app.scripts(planned_service, [])
-    assert "playwright" not in prepare
-    assert "chrome-headless-shell" not in prepare
-    assert "explore.cjs" not in execute
-    assert "app.cjs" in execute
-
-    # Even if a caller passes explore=True on a plan whose apps all have explore=False, no browser is carried.
-    played = Played({"app-0.json": _ready_app_json(8000)}, {"execute.log": "DAODAN-APP 0 exit 0 3\n"})
-    project = write(tmp_path / "proj", {"api/package.json": '{"name":"api"}\n'})
-    forced = {**planned_service, "explore": True}
-    with mock.patch.object(container, "run_in_container", played), \
-            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
-            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
-        seen = app.observe(project, forced, tmp_path / "runs")
-        inputs = played.given["inputs"]()
-    assert seen["state"] == "ran" and seen["apps"][0]["state"] == "ready"
-    assert seen["gaps"] == []
-    assert f"{app.IN}/{app.BROWSER[2]}" not in inputs
-    assert f"{app.IN}/explore.cjs" not in inputs
-    assert "PLAYWRIGHT_BROWSERS_PATH" not in played.given["env"]
-    assert played.given["keep_root"] is False
+    planned = app.plan(record, explore=explore, ui_record=only_shop)
+    without = app.plan(record, explore=explore, ui_record=None)
+    assert [one["root"] for one in planned["apps"]] == ["apps/admin", "apps/shop"]
+    assert planned["apps"][0] == without["apps"][0] and planned["apps"][0]["surface"] == "web"
+    assert [app._app_explore(planned, one) for one in planned["apps"]] == [explore, explore]
+    assert planned["gaps"] == without["gaps"]
 
 
 @pytest.mark.parametrize(
@@ -451,40 +582,20 @@ def test_no_ui_modules_skip_browser_exploration_and_chromium_installation(tmp_pa
     ids=["empty-targets", "no-valid-surface"],
 )
 def test_empty_ran_ui_record_decides_nothing_and_emits_gap(targets: list[dict]) -> None:
-    """DR-D23: a `ran` `ui.json` with zero valid targets never marks folders `no_ui` and records `ui_no_targets`."""
+    """DR-D23: a `ran` `ui.json` with zero valid targets keeps the starts as declared and records `ui_no_targets`."""
     record = {"starts": [_start("api", "start", port=8000)]}
     ran_empty = {"schema": ui.SCHEMA, "state": "ran", "targets": targets, "gaps": []}
 
     assert app.ui_targets_by_root(ran_empty) is None
-    assert app.ui_roots(ran_empty) is None
 
     for explore in (True, False):
         planned = app.plan(record, explore=explore, ui_record=ran_empty)
-        assert "no_ui" not in planned
         assert [a["root"] for a in planned["apps"]] == ["api"]
         assert planned["apps"][0]["surface"] == "web"
-        assert "ui_status" not in planned["apps"][0]
         assert any(g["kind"] == app.UI_NO_TARGETS_GAP for g in planned["gaps"])
 
 
-def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_path: Path) -> None:
-    record = {"starts": [_start("api", "start", port=8000), _start("web", "dev", port=5173)]}
-    ran_mixed = {
-        "schema": ui.SCHEMA,
-        "state": "ran",
-        "targets": [{"root": "web", "surface": "web", "kind": "app", "technology": "react"}],
-        "gaps": [],
-    }
-    stub_rec = {"schema": ui.SCHEMA, "state": "stub", "targets": [], "gaps": [{"kind": ui.STUB_GAP_KIND, "detail": "stub"}]}
-
-    # Ran: only web is planned for browser exploration; api is recorded in no_ui.
-    planned_ran = app.plan(record, explore=True, ui_record=ran_mixed)
-    assert [a["root"] for a in planned_ran["apps"]] == ["web"]
-    assert planned_ran["apps"][0]["ui_status"] == "app_ui"
-    assert planned_ran["apps"][0]["explore"] is True
-    assert planned_ran["no_ui"] == ["api"]
-
-    # Mixed script plan (one no_ui service + one app_ui): api runs app.cjs, web runs explore.cjs.
+def test_a_plan_runs_a_start_whose_exploration_is_not_asked_without_a_browser() -> None:
     mixed_scripts_plan = {
         "apps": [
             {**_start("api", "start", port=8000), "family": "node", "surface": None, "explore": False},
@@ -504,13 +615,8 @@ def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_pat
     assert "app.cjs" in driver_lines[0] and "/work/api" in driver_lines[0]
     assert "explore.cjs" in driver_lines[1] and "/work/web" in driver_lines[1]
 
-    # Stub: both api and web remain planned identically to legacy behavior.
-    planned_stub = app.plan(record, explore=True, ui_record=stub_rec)
-    assert [a["root"] for a in planned_stub["apps"]] == ["api", "web"]
-    assert "no_ui" not in planned_stub
 
-
-def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Path) -> None:
+def test_plan_shows_the_start_the_ui_model_does_not_name_on_its_surface(tmp_path: Path) -> None:
     project = tmp_path / "mono"
     write(project, {
         "api/package.json": json.dumps({"name": "api", "scripts": {"start": "node server.js"}}),
@@ -532,7 +638,7 @@ def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Pa
     ui_context.ensure(manifest, model=only_web)
     found = pipeline_plan._found(manifest, {}, {}, [], lambda *_: None)
     api, web = found["explore"]
-    assert (api["target"]["root"], api["target"]["surface"]) == ("api", None)
+    assert (api["target"]["root"], api["target"]["surface"]) == ("api", "web")
     assert (web["target"]["root"], web["target"]["surface"]) == ("web", "web")
     assert [one["root"] for action in (api, web) for one in action["alternatives"] if one["preselected"]] == ["api", "web"]
 
@@ -618,19 +724,6 @@ def test_app_reexports_runner_surface_for_backward_compatibility() -> None:
     assert app._command is runner.command_text
     assert app._image_service is runner.image_service
     assert app._merge_services is runner.merge_services
-
-
-def test_record_drops_stale_controls_for_folders_classified_no_ui(tmp_path: Path) -> None:
-    from daodan.core import observed_entries
-    manifest = tmp_path / "manifest.sqlite"
-    observed_entries.write(manifest, [
-        {"root": "api", "digest": "d1", "declared_in": "api/package.json#scripts.start", "pages": [{"url": "/"}]},
-        {"root": "web", "digest": "d1", "declared_in": "web/package.json#scripts.dev", "pages": [{"url": "/"}]},
-    ])
-    kept = app.record(manifest, {"apps": [], "no_ui": ["api"]}, tmp_path / "out", "d1")
-    assert kept == 0
-    saved = json.loads(manifest.with_name(observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
-    assert [item["root"] for item in saved] == ["web"]
 
 
 def test_runner_handles_process_entry_without_port_key(tmp_path: Path) -> None:
@@ -1060,8 +1153,8 @@ HTTPServer((host, port), H).serve_forever()
             assert ran["targets"][0]["name"] == "Runtime App"
             # Stop server and verify cached ensure hits disk without respawning.
             ui_runtime.shutdown()
-            monkeypatch.setenv(ui.ENV_GGUF_SHA256, "0" * 64)
-            cached = ui_context.ensure(manifest)
+            with mock.patch.object(ui_runtime, "model", side_effect=AssertionError("a cached answer starts no server")):
+                cached = ui_context.ensure(manifest)
             assert cached["state"] == "ran" and cached["targets"][0]["name"] == "Runtime App"
 
         # Bad SHA-256 on uncached run degrades gracefully to state='stub' with ui_runtime_error gap.
@@ -1249,7 +1342,7 @@ def test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap(tmp_p
 
 @pytest.mark.skipif(
     __import__("os").environ.get("DAODAN_LIVE_LLAMA_TEST") != "1",
-    reason="live download of pinned llama.cpp release runs only when DAODAN_LIVE_LLAMA_TEST=1 on Modal",
+    reason="live download of pinned llama.cpp release runs only when DAODAN_LIVE_LLAMA_TEST=1",
 )
 def test_ui_runtime_downloads_real_pinned_llama_server_on_modal(tmp_path: Path, monkeypatch) -> None:
     import subprocess

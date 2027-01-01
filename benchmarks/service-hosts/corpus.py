@@ -1,4 +1,4 @@
-"""One annotated site per pinned public project. Run on Modal (`tests/modal_pytest.py`), never in the LLM worker."""
+"""One annotated site per pinned public project. Keep the corpus separate from the model worker."""
 import json
 from pathlib import Path
 

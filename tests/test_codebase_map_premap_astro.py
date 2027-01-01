@@ -331,8 +331,8 @@ def test_nothing_of_astro_starts_on_the_host_without_an_engine(tmp_path, monkeyp
 def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_recorded_answer(tmp_path, version):
     """`tests/fixtures/benchmarks/astro-compiler/results/pipeline-scan-<version>.json`: the `scan` step of `modal_pipeline.py --folder-stop scan` on
     the fixture, in Daodan's container (the packages restored from the lockfile, the script with no network): its state for the source,
-    its rows and its gaps are what the script's recorded answer gives here."""
-    scan = json.loads((BENCHMARK / f"results/pipeline-scan-{version}.json").read_text(encoding="utf-8"))
+    its rows and its gaps are what the script's recorded answer gives here. The scan is of v2: v3 changes only how an error is quoted."""
+    scan = json.loads((BENCHMARK / f"results/pipeline-scan-{version}.json").read_text(encoding="utf-8").replace("astro@daodan/premap/v2", SOURCE))
     record, gaps, _ = read(tmp_path, recorded(version), project_files(version))
     key = lambda row: (row["site"], row["column"], row["shape"], row["event"], row["owner"], row["symbol"], row.get("gap"))
     assert sorted(map(key, scan["framework_entries"])) == sorted(map(key, record["framework_entries"]))

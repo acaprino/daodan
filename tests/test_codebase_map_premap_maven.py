@@ -181,6 +181,28 @@ def test_a_module_with_spring_boot_s_plugin_or_exec_s_with_its_main_class_starts
     assert all(s["sources"] == [LABEL] for s in record["starts"])
 
 
+def test_a_module_with_javafx_s_plugin_and_its_main_class_starts_on_the_desktop_surface(tmp_path):
+    """`javafx:run` needs `mainClass`, in the plugin's configuration or in that of the execution `default-cli`, the one
+    Maven gives a goal of the command line (the form JavaFX's archetype writes). It comes before exec's; without the
+    class, in another execution alone, or in the plugin of JavaFX 8 (`com.zenjava`), nothing starts."""
+    configuration = "<configuration><mainClass>com.acme.Desk</mainClass></configuration>"
+
+    def javafx(inside, group="org.openjfx"):
+        return f"<plugin><groupId>{group}</groupId><artifactId>javafx-maven-plugin</artifactId>{inside}</plugin>"
+
+    def execution(name):
+        return f"<executions><execution><id>{name}</id>{configuration}</execution></executions>"
+
+    runner = f"<plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId>{configuration}</plugin>"
+    record = reactor(tmp_path, {"desk": runner + javafx(configuration), "kiosk": javafx(execution("default-cli")),
+                                "bare": javafx(""), "phase": javafx(execution("package")),
+                                "old": javafx(configuration, "com.zenjava")})
+    assert [{k: v for k, v in s.items() if k != "sources"} for s in sorted(record["starts"], key=lambda s: s["root"])] == [
+        {"root": root, "mode": "start", "runner": "mvn", "argv": ["mvn", "-f", "..", "-pl", f"com.acme:{root}", "javafx:run"],
+         "declared_in": f"{root}/pom.xml#build.plugins.javafx-maven-plugin", "port": None, "needs_build": False,
+         "surface": "desktop"} for root in ("desk", "kiosk")]
+
+
 def test_a_module_at_the_reactor_s_folder_starts_there_with_no_other_pom_and_the_recorded_reactors_start_nothing(tmp_path):
     boot = "<plugin><artifactId>spring-boot-maven-plugin</artifactId></plugin>"
     project = tmp_path / "proj"

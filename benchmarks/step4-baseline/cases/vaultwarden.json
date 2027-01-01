@@ -1,0 +1,1165 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 712,
+    "path": "src/api/admin.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 719,
+    "path": "src/api/admin.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 731,
+    "path": "src/api/admin.rs",
+    "tech": "github"
+   },
+   {
+    "host": "icons.duckduckgo.com",
+    "line": 1518,
+    "path": "src/config.rs",
+    "tech": "duckduckgo-icons"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "vaultwarden",
+  "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "24e309d43b3e80432436eb32a9d56f241d88881507f7ec0d507d1060b05823de",
+   "premap": "24ee38eaef7bf74936533001582e01b92467d2c0a6134dce65aba89bc25a6f6c",
+   "stack": "fe54fa3bcbda6dfd49ea4a0aa139d82fcb527d1c6dd503ec4a5f7fd96cf1edbc",
+   "technologies": "80813b01aeebf06dcbe1d3a657a9eb15fc1c93d9ecbf3201c561825bfdda1370"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 1,
+    "manifest_unreadable": 7,
+    "model_failed": 3,
+    "model_partial": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 1,
+    "manifest_unreadable": 7,
+    "model_failed": 3,
+    "model_partial": 1,
+    "no_analyzer": 4,
+    "not_executed": 1,
+    "toolchain_unavailable": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 181.783,
+    "state": "ran"
+   },
+   "cargo@1.99.1": {
+    "seconds": 48.123,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 7.204,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 5.402,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 47.882,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@12.2.3": {
+    "seconds": 23.697,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.27,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 86.404,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/dani-garcia/vaultwarden",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 401.5,
+   "snapshot": 18.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "maildev",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "playwright/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Maildev",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "macros",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "macros/Cargo.toml",
+   "provenance": "build",
+   "root": "macros",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "macros",
+   "used_by": [
+    "vaultwarden"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "scenarios",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "playwright/package.json",
+   "provenance": "build",
+   "root": "playwright",
+   "source_files": 26,
+   "surfaces": [],
+   "unit": "scenarios",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 23,
+   "frameworks": [
+    "rocket"
+   ],
+   "has_tool_start": true,
+   "id": "vaultwarden",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "python",
+    "rust",
+    "sql"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 532,
+   "surfaces": [],
+   "unit": "vaultwarden",
+   "used_by": [],
+   "uses": [
+    "macros"
+   ]
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "duckduckgo-icons",
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "macros",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quote"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syn"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "maildev",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "scenarios",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mysql",
+      "name": "mysql2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postgresql",
+      "name": "pg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "otpauth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@timshel_npm/maildev"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dotenv-expand"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 7,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "docker": {
+      "file/declared": 4
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "keycloak": {
+      "package/declared": 1
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "env/mentioned": 1,
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postgresql": {
+      "env/mentioned": 1,
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "vaultwarden",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "build-essential",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "build-essential"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libmariadb-dev-compat"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libpq-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libssl-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libssl-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "openssl"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "pkg-config",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "pkg-config"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "dieselrs",
+      "name": "diesel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rocket",
+      "name": "rocket"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "libsqlite3-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argon2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aws-config"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aws-credential-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aws-smithy-runtime-api"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bigdecimal"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono-tz"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cookie_store"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dashmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "data-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "data-url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "diesel-derive-newtype"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "diesel_migrations"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dotenvy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "email_address"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fern"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "governor"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "handlebars"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hickory-resolver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "html5gum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ipnet"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "job_scheduler_ng"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jsonwebtoken"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lettre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mimalloc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "moka"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "num-derive"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "num-traits"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opendal"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opendal-http-transport-reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openidconnect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pastey"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pico-args"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "reqsign-aws-v4"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "reqsign-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ring"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmpv"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rocket_ws"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rpassword"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sasso-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_cbor_2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "subtle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "svg-hush"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syslog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "totp-lite_"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webauthn-rs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webauthn-rs-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webauthn-rs-proto"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "which"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "yubico_ng"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/delete-package-versions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "aquasecurity/trivy"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "aquasecurity/trivy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crate-ci/typos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/bake-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ghcr.io/zizmorcore/zizmor"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/upload-sarif"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "hadolint/hadolint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "zizmorcore/zizmor-action"
+     }
+    ],
+    "mentioned": [
+     "duckduckgo-icons",
+     "github"
+    ],
+    "resolved_libraries": 579,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dieselrs": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 9
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rocket": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "rustls": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 9,
+   "scope": 18
+  },
+  "technologies": [
+   "bash",
+   "cargo",
+   "crates-io",
+   "css",
+   "dieselrs",
+   "docker",
+   "docker-compose",
+   "dotenv",
+   "github.actions",
+   "javascript",
+   "keycloak",
+   "make",
+   "mariadb",
+   "mysql",
+   "nodejs",
+   "npm",
+   "playwright",
+   "postgresql",
+   "python",
+   "reqwest",
+   "rocket",
+   "rust",
+   "rustls",
+   "serde",
+   "serde-json",
+   "sqlite",
+   "tokio",
+   "tracing",
+   "typescript"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "0b04f1bda0988171b2132fe21214ee4863c06464dbce90e2307ade960b2bfdc1",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/hadolint.yml#jobs.hadolint.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

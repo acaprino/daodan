@@ -1,0 +1,1363 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "openbudgeteer",
+  "commit": "48eba0855d637f75364007f4e7912708b700e4d2",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "94cc470a49dcf48f8a3364e9df584fc1788b1196e55599b34a2fe61190fac3d3",
+   "premap": "0b07989711822d1e8b21f3f1e69851a19d40730132b8f84c6eeb6050a017e9e1",
+   "stack": "d95e2f98a0433ae12dd1968f0da7ab421d61b6113442b859753a7fb496d64442",
+   "technologies": "c14fba03083020c0957aca80daf153730eec6838d1c7f5e4a65297cac297afeb"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_partial": 1,
+    "no_analyzer": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 107.956,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 5.679,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 31.613,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 63.675,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/TheAxelander/OpenBudgeteer",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 209.2,
+   "snapshot": 5.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "blazor",
+    "mudblazor"
+   ],
+   "has_tool_start": true,
+   "id": "openbudgeteer",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Blazor",
+   "source_files": 79,
+   "surfaces": [],
+   "unit": "OpenBudgeteer",
+   "used_by": [
+    "OpenBudgeteer.Blazor.Test"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core",
+    "OpenBudgeteer.Core.Data.MySql.Migrations",
+    "OpenBudgeteer.Core.Data.Postgres.Migrations"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "openbudgeteer-api",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.API/OpenBudgeteer.API.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.API",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.API",
+   "used_by": [],
+   "uses": [
+    "OpenBudgeteer.Core.Data",
+    "OpenBudgeteer.Core.Data.Services"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": false,
+   "id": "openbudgeteer-blazor-test",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Blazor.Test/OpenBudgeteer.Blazor.Test.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Blazor.Test",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Blazor.Test",
+   "used_by": [],
+   "uses": [
+    "OpenBudgeteer"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core/OpenBudgeteer.Core.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core",
+   "source_files": 44,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core",
+   "used_by": [
+    "OpenBudgeteer",
+    "OpenBudgeteer.Core.Test"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data",
+    "OpenBudgeteer.Core.Data.Services"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data",
+   "used_by": [
+    "OpenBudgeteer.API",
+    "OpenBudgeteer.Core",
+    "OpenBudgeteer.Core.Test"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Entities",
+    "OpenBudgeteer.Core.Data.MySql.Migrations",
+    "OpenBudgeteer.Core.Data.Postgres.Migrations"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-contracts",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.Contracts/OpenBudgeteer.Core.Data.Contracts.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.Contracts",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.Contracts",
+   "used_by": [
+    "OpenBudgeteer.Core.Data.Repository",
+    "OpenBudgeteer.Core.Data.Services"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-entities",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.Entities/OpenBudgeteer.Core.Data.Entities.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.Entities",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.Entities",
+   "used_by": [
+    "OpenBudgeteer.Core.Data",
+    "OpenBudgeteer.Core.Data.Contracts",
+    "OpenBudgeteer.Core.Data.MySql.Migrations",
+    "OpenBudgeteer.Core.Data.Postgres.Migrations",
+    "OpenBudgeteer.Core.Data.Services",
+    "OpenBudgeteer.Core.Data.Sqlite.Migrations"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-mysql-migrations",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.MySql.Migrations/OpenBudgeteer.Core.Data.MySql.Migrations.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.MySql.Migrations",
+   "source_files": 43,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.MySql.Migrations",
+   "used_by": [
+    "OpenBudgeteer",
+    "OpenBudgeteer.Core.Data",
+    "OpenBudgeteer.Core.Test"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-postgres-migrations",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.Postgres.Migrations/OpenBudgeteer.Core.Data.Postgres.Migrations.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.Postgres.Migrations",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.Postgres.Migrations",
+   "used_by": [
+    "OpenBudgeteer",
+    "OpenBudgeteer.Core.Data"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-repository",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.Repository/OpenBudgeteer.Core.Data.Repository.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.Repository",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.Repository",
+   "used_by": [
+    "OpenBudgeteer.Core.Data.Services"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Contracts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-services",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.Services",
+   "source_files": 24,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.Services",
+   "used_by": [
+    "OpenBudgeteer.API",
+    "OpenBudgeteer.Core"
+   ],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Contracts",
+    "OpenBudgeteer.Core.Data.Entities",
+    "OpenBudgeteer.Core.Data.Repository"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-data-sqlite-migrations",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Data.Sqlite.Migrations/OpenBudgeteer.Core.Data.Sqlite.Migrations.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
+   "source_files": 27,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
+   "used_by": [],
+   "uses": [
+    "OpenBudgeteer.Core.Data.Entities"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "openbudgeteer-core-test",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj",
+   "provenance": "build",
+   "root": "OpenBudgeteer.Core.Test",
+   "source_files": 41,
+   "surfaces": [],
+   "unit": "OpenBudgeteer.Core.Test",
+   "used_by": [],
+   "uses": [
+    "OpenBudgeteer.Core",
+    "OpenBudgeteer.Core.Data",
+    "OpenBudgeteer.Core.Data.MySql.Migrations"
+   ]
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 17,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "OpenBudgeteer.sln",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "openbudgeteer",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "blazor",
+      "name": "MudBlazor"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "redis",
+      "name": "StackExchange.Redis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Blazor-ApexCharts"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "DotNetEnv"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "blazor": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 9
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mudblazor": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-api",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.OpenApi"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Mvc.ApiExplorer"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Scalar.AspNetCore"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-blazor-test",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "mysql",
+      "name": "Microting.EntityFrameworkCore.MySql"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "TinyCsvParser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 7
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "mysql",
+      "name": "Microting.EntityFrameworkCore.MySql"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.Binder"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.CommandLine"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.EnvironmentVariables"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 3
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-contracts",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-entities",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-mysql-migrations",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Relational"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "mysql",
+      "name": "Microting.EntityFrameworkCore.MySql"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-postgres-migrations",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Relational"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 3
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-repository",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-services",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-data-sqlite-migrations",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Design"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Relational"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "openbudgeteer-core-test",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.InMemory"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging.Console"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 6
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "mariadb",
+      "name": "mariadb"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "mariadb": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 5,
+   "scope": 24
+  },
+  "technologies": [
+   "aspnetcore",
+   "blazor",
+   "csharp",
+   "css",
+   "docker",
+   "dotnet",
+   "entity-framework-core",
+   "github.actions",
+   "googlefonts",
+   "javascript",
+   "mariadb",
+   "msbuild",
+   "mudblazor",
+   "mysql",
+   "nuget",
+   "postgresql",
+   "redis",
+   "xunit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "2b5958c77e85b5317d5cb61ae58d4d53e882162eeb7b21b5478afcbbb7fd331f",
+    "declared_in": "OpenBudgeteer.API/OpenBudgeteer.API.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "OpenBudgeteer.API",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7e8beab38a98aff7b087dfb30a78dacc117f5b8b86140f76c8b49a3045f5ae90",
+    "declared_in": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "OpenBudgeteer.Blazor",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker-image-pre-release.yml#jobs.deploy-docker-api.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker-image-pre-release.yml#jobs.deploy-docker-app.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

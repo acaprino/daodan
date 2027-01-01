@@ -19,6 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+PROJECT_FILES = {"python": "*.py"}
 SKIP = {".git", "node_modules", "__pycache__", ".venv", "venv", "site-packages"}  # folders that hold no project code
 SAID = re.compile(r"^\((\w[\w ]*)\) (?:def )?([\w.]+)(?:\((?:.|\n)*\))?(?:: (.+))?")  # `(kind) name: type`, `(kind) def name(...)`
 

@@ -11,7 +11,8 @@ controlled shift? How much does the file grow when one citation per symbol moves
 
 ## Method
 
-Run both scripts from the repository root with the test dependencies and `PYTHONPATH=.`.
+The replay and synthetic comparison use the test dependencies and `PYTHONPATH=.` at the repository root.
+The separate launcher for the unmeasured container comparison is archived at `c3f116eca`.
 
 ### Real revisions
 
@@ -47,16 +48,9 @@ does not read it. Every old object is one of these.
 | rewritten | Its line was edited, and its id went on to the only candidate. |
 | ended | Its line was edited or its object is no longer in the flows, and its id ended. |
 
-The engine links, the routes Noir declares and the framework tools need Daodan's container, so these records do not have
-them. `modal_revisions.py` maps the same commits with those analyzers, one VM per commit. It costs money, has not been
-run and waits for the owner:
-
-```bash
-uv run --with 'modal[api-proxy-support]' modal run benchmarks/project-history/modal_revisions.py \
-    --case linkding --clone <clone with both commits> --out <folder>
-```
-
-Repeat it with `--case actual`. It writes `<folder>/<case>.json`, which `revisions.py measure <file>` reads.
+The records exclude engine links, Noir routes and framework tools. The full comparison for Linkding
+and Actual never ran. It needs one Kiri environment per revision and
+[conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ### Controlled shift
 

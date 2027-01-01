@@ -1,4 +1,4 @@
-"""The bundled stack-analyser installs on first use, checked by its sha256, and starts outside the analysed
+"""The bundled Mercury installs on first use, checked by its sha256, and starts outside the analysed
 project (AGENTS.md): no path into the project but its argument, no `NODE_` variable of the caller.
 
 The stand-in `fake_stack_analyser` takes the place of Node; no test needs Node, the network or a container. That the
@@ -214,6 +214,21 @@ def test_item_budget_includes_every_nested_component_before_normalization(monkey
         stack_analyser.npm_aliases([(f"alias{i}", "npm:real@^1") for i in range(10)])
 
 
+def test_the_releases_of_the_lockfiles_have_the_same_budget_of_their_own(monkeypatch):
+    lock = {"path": "yarn.lock", "packages": [["one", "1.0.0"], ["two", "1.0.0", "dev"]]}
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 5)
+    stack_analyser._check_size({"lockfiles": [lock, lock, None, {"packages": None}]})
+    with pytest.raises(container.Gap, match="exceeds 5 locked packages"):
+        stack_analyser._check_size({"lockfiles": [lock] * 3})
+    with pytest.raises(container.Gap, match="exceeds 5 items"):
+        stack_analyser._check_size({"lockfiles": [{"packages": []}] * 5})
+    with pytest.raises(container.Gap, match="exceeds 5 items"):
+        stack_analyser._check_size({"lockfiles": [{**lock, "roots": [[0, "dev"]], "edges": [[0, 1]] * 3}]})
+    for field, value in (("conditional", [0, 1, 0]), ("extraComplete", True), ("markers", "")):
+        with pytest.raises(container.Gap, match="exceeds 5 items"):
+            stack_analyser._check_size({"lockfiles": [{**lock, field: [value] * 4}]})
+
+
 def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):
     project, program, _cli = started
     monkeypatch.setattr(stack_analyser, "node", lambda _project: program.parent / "absent" / "node")
@@ -399,7 +414,7 @@ def test_a_first_install_writes_nothing_on_stdout(tmp_path, monkeypatch, install
         shutil.rmtree(item)
     stack_analyser.catalogue()
     out, err = capfd.readouterr()
-    assert out == "" and err.count("installing stack-analyser") == 2 and err.count("installing node") == 2
+    assert out == "" and err.count("installing Mercury") == 2 and err.count("installing node") == 2
 
 
 def test_node_is_not_installed_when_the_release_cannot_be_had(started, monkeypatch):

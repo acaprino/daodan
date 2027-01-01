@@ -1,0 +1,4639 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 13,
+    "path": "scripts/getChangelog.py",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 16,
+    "path": "scripts/createContributors.py",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "antennapod",
+  "commit": "08d5fba29907fdbe2f39e27afaa5b7b5873604a9",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "8a1e1863e2fea8ca48de5a376d5159504aefce8b7041a6e127070f196b612a24",
+   "premap": "f00dcd48cd3e49d7ec64fb56e0f9597f1ac4eab5385238aa289bddc5d6ed20db",
+   "stack": "7320b131fd2ccb6082d303bdacde50b8506e8326689c74b2e029dc1a60c1c43b",
+   "technologies": "ae0457044d984aee84ca6e46f09f5f37b1deb69e11eb28817b61754eadd18ab8"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 2,
+    "model_partial": 2,
+    "submodule_absent": 1
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "manifest_unreadable": 2,
+    "model_partial": 2,
+    "no_analyzer": 2,
+    "submodule_absent": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.037,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.039,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.032,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.113,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.279,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.246,
+    "state": "ran"
+   },
+   "gradle@9.3.1": {
+    "seconds": 107.101,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.777,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.022,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.025,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 116.552,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.089,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/AntennaPod/AntennaPod",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 227.7,
+   "snapshot": 31.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "app",
+   "kind": "gradle-project",
+   "languages": [
+    "css",
+    "java"
+   ],
+   "manifest": "app/build.gradle",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 182,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [],
+   "uses": [
+    "event",
+    "model",
+    "net-common",
+    "net-discovery",
+    "net-download-service",
+    "net-download-service-interface",
+    "net-ssl",
+    "net-sync-service",
+    "net-sync-service-interface",
+    "net-sync-wear-interface",
+    "parser-feed",
+    "parser-transcript",
+    "playback-base",
+    "playback-cast",
+    "playback-service",
+    "storage-database",
+    "storage-database-maintenance-service",
+    "storage-importexport",
+    "storage-preferences",
+    "system",
+    "ui-app-start-intent",
+    "ui-chapters",
+    "ui-common",
+    "ui-discovery",
+    "ui-echo",
+    "ui-episodes",
+    "ui-glide",
+    "ui-i18n",
+    "ui-notifications",
+    "ui-preferences",
+    "ui-statistics",
+    "ui-transcript",
+    "ui-widget"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android",
+    "compose-for-wear-os"
+   ],
+   "has_tool_start": false,
+   "id": "app-wearos",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "app-wearos/build.gradle",
+   "provenance": "build",
+   "root": "app-wearos",
+   "source_files": 16,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app-wearos",
+   "used_by": [],
+   "uses": [
+    "model",
+    "net-sync-wear-interface",
+    "ui-common",
+    "ui-notifications"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "event",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "event/build.gradle",
+   "provenance": "build",
+   "root": "event",
+   "source_files": 24,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "event",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "net-sync-service",
+    "playback-cast",
+    "playback-service",
+    "storage-database",
+    "storage-importexport",
+    "ui-discovery",
+    "ui-preferences",
+    "ui-statistics"
+   ],
+   "uses": [
+    "model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "model",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "model/build.gradle",
+   "provenance": "build",
+   "root": "model",
+   "source_files": 34,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "model",
+   "used_by": [
+    "app",
+    "app-wearos",
+    "event",
+    "net-common",
+    "net-discovery",
+    "net-download-service",
+    "net-download-service-interface",
+    "net-sync-service",
+    "net-sync-service-interface",
+    "net-sync-wear-interface",
+    "parser-feed",
+    "parser-media",
+    "parser-transcript",
+    "playback-base",
+    "playback-cast",
+    "playback-service",
+    "storage-database",
+    "storage-importexport",
+    "storage-preferences",
+    "ui-chapters",
+    "ui-discovery",
+    "ui-echo",
+    "ui-episodes",
+    "ui-glide",
+    "ui-preferences",
+    "ui-statistics",
+    "ui-transcript",
+    "ui-widget"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "net",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "net",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "net",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-common",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/common/build.gradle",
+   "provenance": "build",
+   "root": "net/common",
+   "source_files": 10,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-common",
+   "used_by": [
+    "app",
+    "net-discovery",
+    "net-download-service",
+    "net-download-service-interface",
+    "net-sync-service",
+    "playback-base",
+    "playback-service",
+    "ui-chapters",
+    "ui-glide",
+    "ui-preferences",
+    "ui-transcript"
+   ],
+   "uses": [
+    "model",
+    "net-ssl",
+    "storage-preferences"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-discovery",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/discovery/build.gradle",
+   "provenance": "build",
+   "root": "net/discovery",
+   "source_files": 9,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-discovery",
+   "used_by": [
+    "app",
+    "ui-discovery"
+   ],
+   "uses": [
+    "model",
+    "net-common",
+    "storage-preferences",
+    "ui-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "net-download",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "net/download",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "net-download",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-download-service",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/download/service/build.gradle",
+   "provenance": "build",
+   "root": "net/download/service",
+   "source_files": 35,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-download-service",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-common",
+    "net-download-service-interface",
+    "net-sync-service-interface",
+    "parser-feed",
+    "parser-media",
+    "storage-database",
+    "storage-preferences",
+    "ui-app-start-intent",
+    "ui-chapters",
+    "ui-notifications",
+    "ui-transcript"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-download-service-interface",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/download/service-interface/build.gradle",
+   "provenance": "build",
+   "root": "net/download/service-interface",
+   "source_files": 11,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-download-service-interface",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "net-sync-service",
+    "storage-database",
+    "storage-importexport"
+   ],
+   "uses": [
+    "model",
+    "net-common",
+    "storage-preferences"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-ssl",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/ssl/build.gradle",
+   "provenance": "build",
+   "root": "net/ssl",
+   "source_files": 7,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-ssl",
+   "used_by": [
+    "app",
+    "net-common"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "net-sync",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "net/sync",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "net-sync",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-sync-gpoddernet",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/sync/gpoddernet/build.gradle",
+   "provenance": "build",
+   "root": "net/sync/gpoddernet",
+   "source_files": 13,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-sync-gpoddernet",
+   "used_by": [
+    "net-sync-service",
+    "ui-preferences"
+   ],
+   "uses": [
+    "net-sync-service-interface"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-sync-service",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/sync/service/build.gradle",
+   "provenance": "build",
+   "root": "net/sync/service",
+   "source_files": 8,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-sync-service",
+   "used_by": [
+    "app",
+    "ui-preferences"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-common",
+    "net-download-service-interface",
+    "net-sync-gpoddernet",
+    "net-sync-service-interface",
+    "storage-database",
+    "storage-preferences",
+    "ui-i18n",
+    "ui-notifications"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-sync-service-interface",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/sync/service-interface/build.gradle",
+   "provenance": "build",
+   "root": "net/sync/service-interface",
+   "source_files": 9,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-sync-service-interface",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "net-sync-gpoddernet",
+    "net-sync-service",
+    "playback-service",
+    "storage-database",
+    "ui-preferences"
+   ],
+   "uses": [
+    "model",
+    "storage-preferences"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "net-sync-wear-interface",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "net/sync/wear-interface/build.gradle",
+   "provenance": "build",
+   "root": "net/sync/wear-interface",
+   "source_files": 5,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "net-sync-wear-interface",
+   "used_by": [
+    "app",
+    "app-wearos"
+   ],
+   "uses": [
+    "model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "parser",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "parser",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "parser",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "parser-feed",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "parser/feed/build.gradle",
+   "provenance": "build",
+   "root": "parser/feed",
+   "source_files": 28,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "parser-feed",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "storage-database",
+    "ui-chapters"
+   ],
+   "uses": [
+    "model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "parser-media",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "parser/media/build.gradle",
+   "provenance": "build",
+   "root": "parser/media",
+   "source_files": 25,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "parser-media",
+   "used_by": [
+    "net-download-service",
+    "ui-chapters",
+    "ui-transcript"
+   ],
+   "uses": [
+    "model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "parser-transcript",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "parser/transcript/build.gradle",
+   "provenance": "build",
+   "root": "parser/transcript",
+   "source_files": 7,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "parser-transcript",
+   "used_by": [
+    "app",
+    "ui-chapters",
+    "ui-transcript"
+   ],
+   "uses": [
+    "model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "playback",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "playback",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "playback",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "playback-base",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "playback/base/build.gradle",
+   "provenance": "build",
+   "root": "playback/base",
+   "source_files": 5,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "playback-base",
+   "used_by": [
+    "app",
+    "playback-cast",
+    "playback-service",
+    "ui-widget"
+   ],
+   "uses": [
+    "model",
+    "net-common",
+    "storage-preferences",
+    "system",
+    "ui-episodes"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "playback-cast",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "playback/cast/build.gradle",
+   "provenance": "build",
+   "root": "playback/cast",
+   "source_files": 8,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "playback-cast",
+   "used_by": [
+    "app",
+    "playback-service"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "playback-base",
+    "ui-episodes"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "playback-service",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "playback/service/build.gradle",
+   "provenance": "build",
+   "root": "playback/service",
+   "source_files": 16,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "playback-service",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-common",
+    "net-sync-service-interface",
+    "playback-base",
+    "playback-cast",
+    "storage-database",
+    "storage-preferences",
+    "ui-app-start-intent",
+    "ui-chapters",
+    "ui-common",
+    "ui-episodes",
+    "ui-i18n",
+    "ui-notifications",
+    "ui-widget"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "storage",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "storage",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "storage",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "storage-database",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "storage/database/build.gradle",
+   "provenance": "build",
+   "root": "storage/database",
+   "source_files": 35,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "storage-database",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "net-sync-service",
+    "playback-service",
+    "storage-database-maintenance-service",
+    "storage-importexport",
+    "ui-chapters",
+    "ui-discovery",
+    "ui-echo",
+    "ui-statistics",
+    "ui-widget"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-download-service-interface",
+    "net-sync-service-interface",
+    "parser-feed",
+    "storage-preferences",
+    "system",
+    "ui-app-start-intent"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "storage-database-maintenance-service",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "storage/database-maintenance-service/build.gradle",
+   "provenance": "build",
+   "root": "storage/database-maintenance-service",
+   "source_files": 1,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "storage-database-maintenance-service",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "storage-database",
+    "ui-notifications"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "storage-importexport",
+   "kind": "gradle-project",
+   "languages": [
+    "html",
+    "java"
+   ],
+   "manifest": "storage/importexport/build.gradle",
+   "provenance": "build",
+   "root": "storage/importexport",
+   "source_files": 15,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "storage-importexport",
+   "used_by": [
+    "app",
+    "ui-preferences"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-download-service-interface",
+    "storage-database",
+    "storage-preferences",
+    "ui-i18n",
+    "ui-notifications"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "storage-preferences",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "storage/preferences/build.gradle",
+   "provenance": "build",
+   "root": "storage/preferences",
+   "source_files": 7,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "storage-preferences",
+   "used_by": [
+    "app",
+    "net-common",
+    "net-discovery",
+    "net-download-service",
+    "net-download-service-interface",
+    "net-sync-service",
+    "net-sync-service-interface",
+    "playback-base",
+    "playback-service",
+    "storage-database",
+    "storage-importexport",
+    "system",
+    "ui-common",
+    "ui-echo",
+    "ui-episodes",
+    "ui-notifications",
+    "ui-preferences",
+    "ui-widget"
+   ],
+   "uses": [
+    "model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "system",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "system/build.gradle",
+   "provenance": "build",
+   "root": "system",
+   "source_files": 3,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "system",
+   "used_by": [
+    "app",
+    "playback-base",
+    "storage-database",
+    "ui-preferences"
+   ],
+   "uses": [
+    "storage-preferences"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ui",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "ui",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-app-start-intent",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/app-start-intent/build.gradle",
+   "provenance": "build",
+   "root": "ui/app-start-intent",
+   "source_files": 5,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-app-start-intent",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "playback-service",
+    "storage-database",
+    "ui-discovery",
+    "ui-statistics",
+    "ui-widget"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-chapters",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/chapters/build.gradle",
+   "provenance": "build",
+   "root": "ui/chapters",
+   "source_files": 4,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-chapters",
+   "used_by": [
+    "app",
+    "net-download-service",
+    "playback-service"
+   ],
+   "uses": [
+    "model",
+    "net-common",
+    "parser-feed",
+    "parser-media",
+    "parser-transcript",
+    "storage-database"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-common",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/common/build.gradle",
+   "provenance": "build",
+   "root": "ui/common",
+   "source_files": 26,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-common",
+   "used_by": [
+    "app",
+    "app-wearos",
+    "playback-service",
+    "ui-discovery",
+    "ui-echo",
+    "ui-episodes",
+    "ui-preferences",
+    "ui-statistics",
+    "ui-widget"
+   ],
+   "uses": [
+    "storage-preferences",
+    "ui-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-discovery",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/discovery/build.gradle",
+   "provenance": "build",
+   "root": "ui/discovery",
+   "source_files": 5,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-discovery",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-discovery",
+    "storage-database",
+    "ui-app-start-intent",
+    "ui-common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-echo",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/echo/build.gradle",
+   "provenance": "build",
+   "root": "ui/echo",
+   "source_files": 18,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-echo",
+   "used_by": [
+    "app",
+    "ui-statistics"
+   ],
+   "uses": [
+    "model",
+    "storage-database",
+    "storage-preferences",
+    "ui-common",
+    "ui-episodes"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-episodes",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/episodes/build.gradle",
+   "provenance": "build",
+   "root": "ui/episodes",
+   "source_files": 3,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-episodes",
+   "used_by": [
+    "app",
+    "playback-base",
+    "playback-cast",
+    "playback-service",
+    "ui-echo",
+    "ui-widget"
+   ],
+   "uses": [
+    "model",
+    "storage-preferences",
+    "ui-common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-glide",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/glide/build.gradle",
+   "provenance": "build",
+   "root": "ui/glide",
+   "source_files": 9,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-glide",
+   "used_by": [
+    "app",
+    "ui-widget"
+   ],
+   "uses": [
+    "model",
+    "net-common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-i18n",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "ui/i18n/build.gradle",
+   "provenance": "build",
+   "root": "ui/i18n",
+   "source_files": 0,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-i18n",
+   "used_by": [
+    "app",
+    "net-discovery",
+    "net-sync-service",
+    "playback-service",
+    "storage-importexport",
+    "ui-common",
+    "ui-notifications",
+    "ui-preferences",
+    "ui-widget"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-notifications",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/notifications/build.gradle",
+   "provenance": "build",
+   "root": "ui/notifications",
+   "source_files": 1,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-notifications",
+   "used_by": [
+    "app",
+    "app-wearos",
+    "net-download-service",
+    "net-sync-service",
+    "playback-service",
+    "storage-database-maintenance-service",
+    "storage-importexport"
+   ],
+   "uses": [
+    "storage-preferences",
+    "ui-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-preferences",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/preferences/build.gradle",
+   "provenance": "build",
+   "root": "ui/preferences",
+   "source_files": 30,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-preferences",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "net-common",
+    "net-sync-gpoddernet",
+    "net-sync-service",
+    "net-sync-service-interface",
+    "storage-importexport",
+    "storage-preferences",
+    "system",
+    "ui-common",
+    "ui-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-statistics",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/statistics/build.gradle",
+   "provenance": "build",
+   "root": "ui/statistics",
+   "source_files": 13,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-statistics",
+   "used_by": [
+    "app"
+   ],
+   "uses": [
+    "event",
+    "model",
+    "storage-database",
+    "ui-app-start-intent",
+    "ui-common",
+    "ui-echo"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-transcript",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/transcript/build.gradle",
+   "provenance": "build",
+   "root": "ui/transcript",
+   "source_files": 1,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-transcript",
+   "used_by": [
+    "app",
+    "net-download-service"
+   ],
+   "uses": [
+    "model",
+    "net-common",
+    "parser-media",
+    "parser-transcript"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "ui-widget",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui/widget/build.gradle",
+   "provenance": "build",
+   "root": "ui/widget",
+   "source_files": 4,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ui-widget",
+   "used_by": [
+    "app",
+    "playback-service"
+   ],
+   "uses": [
+    "model",
+    "playback-base",
+    "storage-database",
+    "storage-preferences",
+    "ui-app-start-intent",
+    "ui-common",
+    "ui-episodes",
+    "ui-glide",
+    "ui-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 13,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "work",
+   "kind": "gradle-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "build.gradle",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "work",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.coordinatorlayout:coordinatorlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.documentfile:documentfile"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.drawerlayout:drawerlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.fragment:fragment"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.gridlayout:gridlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-common"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-session"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media:media"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.palette:palette"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.preference:preference"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.recyclerview:recyclerview"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.swiperefreshlayout:swiperefreshlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-contrib"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-intents"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.ext:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:rules"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:runner"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.transition:transition"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.viewpager2:viewpager2"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.bytehamster:lib.preferencesearch"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.skydoves:balloon"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-wearable"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.nanohttpd:nanohttpd"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-urlconnection"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "it.xabaras.android:recyclerview-swipedecorator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jsoup:jsoup"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 38
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "app-wearos",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-foundation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-material3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.activity:activity-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.runtime:runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.lifecycle:lifecycle-runtime-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.lifecycle:lifecycle-viewmodel-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear:wear"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-wearable"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jlleitschuh.gradle.ktlint"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jlleitschuh.gradle.ktlint:org.jlleitschuh.gradle.ktlint.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "compose-for-wear-os": {
+      "package/declared": 2
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "event",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "model",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media:media"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 6
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "net-common",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-urlconnection"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-discovery",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-download",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "net-download-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.documentfile:documentfile"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.preference:preference"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-urlconnection"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 8
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-download-service-interface",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-ssl",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-base"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.conscrypt:conscrypt-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "net-sync",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "net-sync-gpoddernet",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 6
+     },
+     "junit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-sync-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-sync-service-interface",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "net-sync-wear-interface",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-wearable"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parser",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "parser-feed",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jsoup:jsoup"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 7
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parser-media",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 9
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parser-transcript",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jsoup:jsoup"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "playback",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "playback-base",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-exoplayer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-session"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.preference:preference"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "playback-cast",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-cast"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-exoplayer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.mediarouter:mediarouter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-cast-framework"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "playback-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.car.app:app"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-exoplayer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-session"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media:media"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "storage",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "storage-database",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.documentfile:documentfile"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 4
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "storage-database-maintenance-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "storage-importexport",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.documentfile:documentfile"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "storage-preferences",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.fragment:fragment"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.preference:preference"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "system",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "ui",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "ui-app-start-intent",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-common"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-session"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-chapters",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-common",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-splashscreen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.viewpager2:viewpager2"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "junit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-discovery",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-echo",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "ui-episodes",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-glide",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.palette:palette"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:compiler"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:okhttp3-integration"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-i18n",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-notifications",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-preferences",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.fragment:fragment"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.preference:preference"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.recyclerview:recyclerview"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.bytehamster:lib.preferencesearch"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-urlconnection"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 6
+     }
+    }
+   },
+   {
+    "id": "ui-statistics",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.fragment:fragment"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.recyclerview:recyclerview"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.viewpager2:viewpager2"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.greenrobot:eventbus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 5
+     }
+    }
+   },
+   {
+    "id": "ui-transcript",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-widget",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.annotation:annotation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.media3:media3-common"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.bumptech.glide:glide"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-bom",
+      "role": "bom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions/wrapper-validation"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reactivecircus/android-emulator-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "checkstyle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.spotbugs"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jlleitschuh.gradle.ktlint"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "spotbugs"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 10
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 7,
+   "scope": 73
+  },
+  "technologies": [
+   "android",
+   "bash",
+   "compose-for-wear-os",
+   "css",
+   "github.actions",
+   "gradle",
+   "java",
+   "junit",
+   "kotlin",
+   "mockito",
+   "python",
+   "robolectric"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   "app": [
+    "android"
+   ],
+   "app-wearos": [
+    "android"
+   ],
+   "event": [
+    "android"
+   ],
+   "model": [
+    "android"
+   ],
+   "net/common": [
+    "android"
+   ],
+   "net/discovery": [
+    "android"
+   ],
+   "net/download/service": [
+    "android"
+   ],
+   "net/download/service-interface": [
+    "android"
+   ],
+   "net/ssl": [
+    "android"
+   ],
+   "net/sync/gpoddernet": [
+    "android"
+   ],
+   "net/sync/service": [
+    "android"
+   ],
+   "net/sync/service-interface": [
+    "android"
+   ],
+   "net/sync/wear-interface": [
+    "android"
+   ],
+   "parser/feed": [
+    "android"
+   ],
+   "parser/media": [
+    "android"
+   ],
+   "parser/transcript": [
+    "android"
+   ],
+   "playback/base": [
+    "android"
+   ],
+   "playback/cast": [
+    "android"
+   ],
+   "playback/service": [
+    "android"
+   ],
+   "storage/database": [
+    "android"
+   ],
+   "storage/database-maintenance-service": [
+    "android"
+   ],
+   "storage/importexport": [
+    "android"
+   ],
+   "storage/preferences": [
+    "android"
+   ],
+   "system": [
+    "android"
+   ],
+   "ui/app-start-intent": [
+    "android"
+   ],
+   "ui/chapters": [
+    "android"
+   ],
+   "ui/common": [
+    "android"
+   ],
+   "ui/discovery": [
+    "android"
+   ],
+   "ui/echo": [
+    "android"
+   ],
+   "ui/episodes": [
+    "android"
+   ],
+   "ui/glide": [
+    "android"
+   ],
+   "ui/i18n": [
+    "android"
+   ],
+   "ui/notifications": [
+    "android"
+   ],
+   "ui/preferences": [
+    "android"
+   ],
+   "ui/statistics": [
+    "android"
+   ],
+   "ui/transcript": [
+    "android"
+   ],
+   "ui/widget": [
+    "android"
+   ]
+  }
+ }
+}

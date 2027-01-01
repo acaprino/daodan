@@ -1353,10 +1353,10 @@ def test_node_runner_batches_pinned_parsers_in_one_container_run(tmp_path):
 
 
 def test_css_container_smoke_parses_real_project_in_kiri(tmp_path):
-    """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): batched pinned parsers + zero host marks."""
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): batched pinned parsers + zero host marks."""
     import os
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
-        pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
     project = tmp_path / "web"
     (project / "src").mkdir(parents=True)
     (project / "marks").mkdir()

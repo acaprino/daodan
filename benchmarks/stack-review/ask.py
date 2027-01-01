@@ -1,14 +1,9 @@
-"""Arms B and C on the frozen inputs, in the isolated live worker: one line per run, scored offline by score.py.
+"""Guard the indexed comparison's frozen calls and preserve the original B/C experiment.
 
-    modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k normcap-r1" \
-        | tee benchmarks/stack-review/results/<date>-normcap-r1.log
-
-B asks with the task contract only, C with the three guidance texts too; both send the same calls, numbered the same
-(`stack_review.build` reserves the longest instructions before it selects). Each call is checked before it leaves:
-one frozen call text, no tools. Nothing of a project is fetched or run here. One repetition per invocation: a call
-takes up to two minutes, and four calls of two arms stay within the worker's half hour. Each call keeps how it ended:
-the tool's state and exit code, Mukade's reason (an HTTP status, a transport error, a timeout or its error kind) and
-whether it cut the answer, and which frozen call it carried; never a message, which can quote the request.
+`compare_index.py` uses `guard` to allow only the expected masked inputs with tools disabled.
+Record usage and failure codes without messages that could quote the request.
+`score.py` replays the original B/C comparison from its 18 logs. The opt-in B/C test
+belongs to that historical profile. Current Janura trials use `compare_index.py`.
 """
 import json
 from pathlib import Path
@@ -32,6 +27,8 @@ def _ending(engines, state: str, payload: dict) -> dict:
     Mukade's error kind; and its cut answer."""
     error = payload.get("error") if isinstance(payload.get("error"), dict) else {}
     kind, message = error.get("kind"), error.get("message")
+    if kind == "answer" and isinstance(message, str) and "spent its output limit before writing an answer" in message:
+        return {"failure": "output_limit"}
     status = message.removeprefix(engines.HTTP_ANSWER) if isinstance(message, str) else ""
     failure = engines._remote_retry_cause(state, payload, True) or (
         f"http_{status}" if len(status) == 3 and status.isascii() and status.isdigit() else None) or (
@@ -99,6 +96,8 @@ def test_the_guard_lets_only_the_frozen_calls_through(monkeypatch):
 def test_a_call_keeps_how_it_ended_by_codes_only():
     from daodan.core import engines
     failed = {"schema": "mukade.ask/1", "ok": False}
+    limit = {"kind": "answer", "message": "the model spent its output limit before writing an answer: raise --max-tokens"}
+    assert _ending(engines, "done", {**failed, "error": limit}) == {"failure": "output_limit"}
     assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "429"}}) == {
         "failure": "http_429"}
     assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "402"}}) == {

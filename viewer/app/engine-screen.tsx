@@ -14,6 +14,7 @@ import type { Detail } from './frame.tsx';
 import { ctx, isOpenedFile, slug } from './snapshot.ts';
 import type { Asked, Snapshot } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
+import { useNarrow } from './work.tsx';
 
 function BackToStep() {
   const { go } = useFrame();
@@ -97,14 +98,14 @@ export function EngineScreen() {
   const read = useModelSlice(s => s.server !== null), serverError = useModelSlice(s => s.serverError);
   const context = useModelSlice(ctx);
   const { detail, show, close, asking } = useFrame();
-  const [panes, setPanes] = useState<1 | 2>(2);
+  const [panes, setPanes] = useState<1 | 2>(2), narrow = useNarrow();
   if (!read) {
     return <ScreenPanel title="Motore e domande">
       {!serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>}
     </ScreenPanel>;
   }
   const shown = detail?.id === SETUP.id && !asking;
-  return <ScreenPanel title="Motore e domande" subtitle={slug(context) || 'Nessuna repository'}
+  return <ScreenPanel title="Motore e domande" subtitle={!(narrow && context) && (slug(context) || 'Nessuna repository')}
     actions={panes === 1 && <Button variant="ghost" size="sm" aria-pressed={shown} onClick={() => (shown ? close() : show(SETUP))}><Icon name="sliders" />Impostazioni</Button>}>
     <Cell grow>
       <SplitPane start={<ScrollArea aria-label="Motore e server MCP" pad="lg"><Setup /></ScrollArea>} startLabel="Motore e server MCP" endLabel="Domande al motore"

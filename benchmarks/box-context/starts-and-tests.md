@@ -1,6 +1,7 @@
 # Starts and tests for the dynamic step
 
-Part of [box-context](README.md), which holds the cases, the needs (`needed/`) and the scoring rules.
+**Historical comparison, 5–6 December 2026.** [Cases and scoring](README.md) ·
+[Later planner decision](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
 
 ## Question
 
@@ -12,20 +13,14 @@ with fewer stray starts and no more characters, with a large model and with a sm
 
 - Version 6 of `daodan/core/delegated_tasks/commands.py` asked for starts and tests only (`ASKED`), by the
   index of a unit's files ([model-answers.md](model-answers.md)), and its answers reach the dynamic step as proposals
-  graded `proposto` (proposed), never preselected (`merged`). The pipeline asks it for every unit
-  (`script_discovery.assist`) unless the `commands` setting selects the per-module variant
-  ([ADR](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)).
+  graded `proposto` (proposed), never preselected (`merged`).
 - The per-module task: `daodan/core/delegated_tasks/module_commands.py`. One call per unit on a text Daodan builds
   ([module-text.md](module-text.md)); the answer names a command node ([command-nodes.md](command-nodes.md)) and
   `check` takes folder, words and place from the node. Before version 9 a `build` that did not hold dropped its
   command and a `prepare` that did not hold dropped itself alone (`_settled`). From version 9 the answer is each
   unit's ordered plan, and `check` keeps or drops each item alone: the record's output is
   `{modules: {unit: {root, plan, set_aside}}, revision}`, and `score.py` reads the starts and tests of each plan, with
-  the unit's commands as the builds and preparations they bring (`planned`). It is not a registered task
-  (`delegated_tasks.TASKS`): the pipeline asks it in place of the per-unit task only where the
-  `commands` setting selects it (`module_commands.enabled`), until it passes the gate of the
-  [module-runtime decision rule](../module-runtime/README.md#decision-rule)
-  ([ADR](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)).
+  the unit's commands as the builds and preparations they bring (`planned`).
 - The selection: `daodan/core/delegated_tasks/runnable.py`, `units`: every module but the ones the model said do not
   run ([ADR](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md);
   its instruction is measured in [runnable-taxonomy.md](runnable-taxonomy.md)).
@@ -39,7 +34,7 @@ The code gathers facts, the model judges, and only a person confirms
 python benchmarks/box-context/score.py <work> --out benchmarks/box-context/results/score-premap.json   # pre-map alone
 python benchmarks/box-context/ask.py <work> --needed-run <base|B|C|G> --model <sonnet|haiku>           # asks a model
 python benchmarks/box-context/score.py <work> --answers <work>/needed-<run>-<model> --out <score.json>
-python benchmarks/box-context/score.py <work> --answers <dir-C> --against <score-all-units.json> --out <score.json>
+python benchmarks/box-context/score.py <work> --answers <dir-C> --against <score-B.json> --out <score.json>
 ```
 
 | Run | What is asked |
@@ -52,7 +47,7 @@ python benchmarks/box-context/score.py <work> --answers <dir-C> --against <score
 `ask.py --needed-run` reads snapshots already prepared and keeps one record per case, with every call. `score.py`
 asks no model: it scores the pre-map joined with the answers, and each alone, with the rules of
 [README.md](README.md#scoring). `--against` applies the selection gate to a `C` run against a run on every unit of the
-same model. Every run is made with Sonnet and with Haiku: the task must work with a small model.
+same model. The scorer requires mode `B` in the comparison file, even though `G` also used every unit.
 
 Of the characters sent, the text repeated identically (the root's README files sent with each unit after the first,
 and a unit's text sent again by its second call) is counted apart (`repeated`).
@@ -70,7 +65,7 @@ and a unit's text sent again by its second call) is counted apart (`repeated`).
 
 ## Result
 
-The promotion fails with Haiku: the pipeline keeps its `commands` task.
+The Haiku run failed the promotion rule. The pipeline kept its `commands` task at the time.
 
 | Run | Model | Date, snapshots | Results file | Modules with a start | Modules with a test | Builds right | Cleanliness | Calls | Characters not repeated | Repeated |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

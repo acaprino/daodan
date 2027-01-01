@@ -1,0 +1,565 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "postal",
+  "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "8da9ee45004f861a73d57635674ff1ac85f35927e2a6cc337117bece817c18b6",
+   "premap": "f5b76b9ecacb03b20ee67c99ae0073f622ed2f94f087b22c5370a3d5839ea3f3",
+   "stack": "cfbc02c216a829a0ac08dc0accdcb2a217e27b1459d457a21d5373d5bb4313e1",
+   "technologies": "95c5103e0365327ad39c7cd5cd2753bae05204666899d86fafda88199b607d99"
+  },
+  "gaps": {
+   "modules": {
+    "model_failed": 2,
+    "model_partial": 2
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_failed": 2,
+    "model_partial": 2,
+    "no_analyzer": 4
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 174.285,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 5.305,
+    "state": "ran"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.301,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 79.636,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/postalserver/postal",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 260.2,
+   "snapshot": 4.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bundler"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [
+    "rails"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "ruby-bundle",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "Gemfile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 80,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google-github-actions/release-please-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "mysql",
+      "name": "mysql2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "prometheus",
+      "name": "prometheus-client"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rails",
+      "name": "rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rspec",
+      "name": "rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rspec",
+      "name": "rspec-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "sentry",
+      "name": "sentry-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "abbrev"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "annotaterb"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "authie"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "autoprefixer-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "benchmark"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "cgi"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "chronic"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "coffee-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "database_cleaner-active_record"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "domain_name"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "dynamic_form"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "execjs"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "factory_bot_rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "gelf"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "haml"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "hashie"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "highline"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "jquery-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "jwt"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "kaminari"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "klogger-logger"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "konfig-config"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "logger"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mail"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mutex_m"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nifty-utils"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nilify_blanks"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nio4r"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-rails_csrf_protection"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth_openid_connect"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ostruct"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "puma"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rackup"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "resolv"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "sass-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "secure_headers"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "shoulda-matchers"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "timecop"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "turbolinks"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "uglifier"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "webmock"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "webrick"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "prometheus": {
+      "package/declared": 1
+     },
+     "rails": {
+      "package/declared": 1
+     },
+     "rspec": {
+      "package/declared": 2
+     },
+     "rubocop": {
+      "file/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 51,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 5
+     },
+     "sentry": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 1,
+   "omission": 1,
+   "scope": 7
+  },
+  "technologies": [
+   "bash",
+   "bundler",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "javascript",
+   "mariadb",
+   "mysql",
+   "prometheus",
+   "rails",
+   "rspec",
+   "rubocop",
+   "ruby",
+   "scss",
+   "sentry"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "5247ef320bf5459fcd9f754225387b189055ccf75828cca3cf1491640803f8a2",
+    "declared_in": "Procfile.dev:1",
+    "image": false,
+    "line": 1,
+    "mode": "dev",
+    "program": "sh",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

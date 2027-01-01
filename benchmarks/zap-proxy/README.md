@@ -2,7 +2,11 @@
 
 ## Status
 
-**[Live capture stays disabled](#browser-and-restart-results).** The
+The results below are historical. The [retired launchers and parameters](https://github.com/acaprino/daodan/tree/c3f116eca/benchmarks/zap-proxy)
+describe the original environment. Keep the saved comparisons separate from new trials.
+Real trials require [GitHub Actions](../../docs/development.md#real-proofs) and the owner's request.
+
+**[The original live capture trial failed its rule](#browser-and-restart-results).** The
 [local redirect trial](#local-redirect-results) passed for two declared destinations.
 The [isolated proxy in Kiri](#kiri-isolation-results) kept the scanner private in the synthetic tests.
 The original routing rule still changes two local redirects. A benchmark-only client restored
@@ -73,11 +77,7 @@ cases also run the two declared in-tree test applications inside Kiri.
   Automation Framework report jobs (`traditional-json`, `sarif-json`) on the same session, allowing 30 s
   for the plan. Count unique (rule, URL) pairs for this origin and record the keys available. Only an exact
   match can substitute for the API. These checks do not change the decision below.
-- **Rerun**, one candidate per run (replace `core` with each of the other three names):
-
-  ```
-  modal run benchmarks/zap-proxy/modal_probe.py --candidate core --out benchmarks/zap-proxy/results/core.json
-  ```
+- **Selection.** Each run measured one candidate and saved its result separately.
 
 ### Diagnostic repeat (13 December, after the four runs, before repeating)
 
@@ -87,9 +87,7 @@ Try with and without the manual bypass flag. Require both destinations again. Al
 `/generic`, a 500 with no trace. Count only an alert unique to the former as evidence specific to a trace.
 Keep this run separate from the selection. It cannot change the original results.
 
-```
-modal run benchmarks/zap-proxy/modal_probe.py --candidate core --controls --out benchmarks/zap-proxy/results/controls.json
-```
+The [controls](results/controls.json) used the Core package.
 
 ### Registry and container control (13 December, before this separate run)
 
@@ -107,9 +105,7 @@ Use `ss -Hlnt` for TCP only and check it first on a temporary loopback listener.
 query printed a netlink warning, so the repeat with this positive control supplies the host measurements.
 This tests the image in Kiri independently of browser routing. It cannot qualify a browser rule.
 
-```
-modal run tests/modal_engine_pytest.py --command "python benchmarks/zap-proxy/kiri.py" --fetch benchmarks/zap-proxy/results/kiri.json
-```
+[Registry control result](results/kiri.json) · [Kiri fixture](kiri.py)
 
 ### Separate question, offline HAR import (13 December, before this run)
 
@@ -130,10 +126,7 @@ creates temporary requests for parent nodes. Check the actual types in the next 
 import (type 15) per fixture URL and only temporary records (type 0) beyond these. Keep the unfiltered
 count and check the tree after excluding the origin node. The server must still see zero replays.
 
-```
-modal run benchmarks/zap-proxy/modal_probe.py --candidate core --har
-modal run benchmarks/zap-proxy/modal_probe.py --candidate crossplatform --har
-```
+The two controls used [Core](results/har-core.json) and [Cross Platform](results/har-crossplatform.json).
 
 ### Direct execution in a VM (13 December, before this repeat)
 
@@ -144,9 +137,7 @@ Require the HAR checks above, removal of the raw file by collection time and exa
 (URL, plugin ID) pairs as [the original HAR test](results/har-crossplatform.json). Retrieve only
 the synthetic measurements and terminate the VM even on failure.
 
-```
-modal run benchmarks/zap-proxy/modal_probe.py --candidate crossplatform --har --out benchmarks/zap-proxy/results/z0-vm.json
-```
+[Direct VM result](results/z0-vm.json)
 
 ### Z0 · HAR acceptance tests (13 December, before the repeat)
 
@@ -164,15 +155,8 @@ as the reference for the ten distinct pairs. Do not write a repeat to the refere
 - In the verdict tests, remove one non-seed pair, introduce one unexpected pair and simulate a replay
   separately. Each must fail. Also test a substitution that leaves the number of pairs unchanged.
 
-Run the Cross Platform command above first. Check that the Core command produced a fresh result
-before testing the two saved measurements. The expected exit 1 is specific to the Core control.
-
-```sh
-status=0
-modal run benchmarks/zap-proxy/modal_probe.py --candidate core --har --out benchmarks/zap-proxy/results/z0-core.json || status=$?
-test "$status" -eq 1
-modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_modal_probe.py -q"
-```
+The expected exit 1 applies only to the [Core control](results/z0-core.json). The
+[offline tests](test_modal_probe.py) compare the saved measurements.
 
 ### Later comparisons (Z1–Z4, proposed limits set before measurement)
 
@@ -229,14 +213,7 @@ checks which interfaces are up, requires only `lo`, checks for an empty main IPv
 removes the worker's ability to bring other links up. This measures usable connectivity. The initial
 requirement about the total interface count remains unproven.
 
-Run the fixed fixture and the offline checks separately from the repository root.
-
-```
-modal run benchmarks/zap-proxy/modal_handoff.py
-modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_handoff.py benchmarks/zap-proxy/test_modal_probe.py -q"
-```
-
-The [launcher](modal_handoff.py) uses the engine test image and verifies the ZAP ZIP and the
+The original launcher used the engine test image and verified the ZAP ZIP and the
 `playwright-core` tarball. The [guest controller](handoff.py) pins the Playwright image by digest.
 Its bundled Chrome reported 156.0.8078.80 during setup. The benchmark stops on a version mismatch.
 Use Daodan's verified [Chrome archive](../../daodan/core/dynamic/app.py) for 156.0.8078.4 with that
@@ -274,10 +251,7 @@ Windows engine command before starting capture, and check again at the point of 
 Linux mounts, cgroups and the network namespace in this run still use the Modal kernel. This
 measurement cannot establish Windows host isolation, WSL forwarding or recovery after a WSL restart.
 
-```
-modal run benchmarks/zap-proxy/modal_handoff.py --alpine
-modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_handoff.py benchmarks/zap-proxy/test_modal_probe.py tests/test_codebase_map_container.py -q -k 'test_handoff or test_modal_probe or beside_a_running_kiri or distribution_gets_pasta or failed_pasta_install or imported_distribution or distribution_registered_in_the_old or no_engine_of_the_user or where_daodan_s_kiri or without_an_engine_the_gap'"
-```
+[Alpine result](results/z1-alpine.json) · [Handoff tests](test_handoff.py)
 
 ### Z1 private staging observation (13 December, before the repeat)
 
@@ -308,10 +282,7 @@ page, no other origin in ZAP history, an empty passive queue twice and the exact
 Check the API with and without a key. Measure browser and scanner time separately where possible.
 A match establishes feasibility for this synthetic case only. The original 20 results stay separate.
 
-```sh
-modal run benchmarks/zap-proxy/modal_handoff.py --kiri
-modal run tests/modal_pytest.py --args "benchmarks/zap-proxy -q"
-```
+[Kiri comparison](results/kiri-comparison.json) · [Offline tests](test_kiri_compare.py)
 
 ### Kiri isolation (13 December, before the run)
 
@@ -335,7 +306,7 @@ Neither the application nor the browser nor ZAP itself receives a socket volume.
   pairs and empty queue. Verify removal of the extra volumes, containers and run record,
   no forwarded port and no tunnel. Keep the shared path as a positive control only.
 
-Run `modal run benchmarks/zap-proxy/modal_handoff.py --kiri`. A pass is limited to this fixture.
+A pass is limited to this fixture.
 
 ### Extended checks (13 December, before the run)
 
@@ -473,8 +444,7 @@ driver or justify sharing responses between users.
 
 ### Local redirects (13 December, before the run)
 
-Run `modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects` in a fresh
-Linux VM. Compare the same toy service and Chromium visits in three configurations.
+The trial used a fresh Linux VM. Compare the same toy service and Chromium visits in three configurations.
 Require direct 200/200, the previous isolated 403/403 as a negative control and a new
 isolated 200/200. Test an alternative to the proposed all-egress rule only in the
 benchmark. Use the existing app relay and the fixture's two declared HTTP authorities
@@ -564,8 +534,8 @@ second control with the worker scoped to its own page and local responses.
 
 ### Linux boot boundary (13 December, before the run)
 
-Run `modal run benchmarks/zap-proxy/modal_boot.py` on a separate pair of
-2 CPU, 4 GiB Linux VMs. Use an empty Kiri installation with two disposable
+The restart control used two Linux VMs with 2 CPUs and 4 GiB each.
+Use an empty Kiri installation with two disposable
 volumes owned by this trial, one for each application slot. No application,
 browser, scanner, traffic, key or session goes into this image. Record PID 1
 as a deterministic stand-in for an owner whose PID will be occupied at the
@@ -810,37 +780,9 @@ passed again (`ap-1fFHVxyF3aKbKzhLYTfWt4`). Each scanner reproduced all ten refe
 Run each selection independently. A failed criterion writes the aggregate result and exits 1.
 The [driver](exercise.cjs), [reader](observe.py) and [controller](exercise.py) accept only
 the benchmark cases. No application address, raw HAR, headers or query values are returned.
-The launcher overwrites `results/exercise-<selection>.json` even on a failed verdict.
-Use a separate worktree for fresh measurements so the reference data stay intact.
-Run the following checks from the repository root with an authenticated Modal CLI.
-The second command also checks the VM image's dependencies before running the live trials.
-
-```sh
-modal run tests/modal_pytest.py --args "benchmarks/zap-proxy tests/test_codebase_map_egress.py tests/test_egress_proxy.py tests/test_codebase_map_container.py tests/test_codebase_map_container_runner.py -q -rs"
-modal run tests/modal_engine_pytest.py --command "python -B -m pytest -p no:cacheprovider benchmarks/zap-proxy/ tests/test_versions.py -q"
-```
-
-For the recovery comparison run `resilient-bun` and `resilient-vite`. Keep the initial
-control, every fault and the final healthy control together in each report.
-
-```sh
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise routing
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-vite
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise archive
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise interrupt
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise pending
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise bun-dev
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-react
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-optimized
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-node
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise vite-shared
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise maps
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise maps-node
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise script-cache
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise worker
-```
+The [saved runs](results/) use one `exercise-<selection>.json` per case, including failed verdicts.
+The recovery comparisons `resilient-bun` and `resilient-vite` keep the initial control, faults and final
+healthy control together in each report. See the [offline checks](test_exercise.py).
 
 **Routing.** [Live proxy](results/exercise-routing.json), `ap-ri8VVgh0r5dTQa2JFnKQpe`.
 The server, Chromium Network events and ZAP agreed on all twelve in-scope exchanges.
@@ -1105,7 +1047,7 @@ On 13 December the fixed fixtures from `b440f397` ran with the revised explorati
 Kiri 0.3.2 and the pinned HAProxy and ZAP Bare 2.17.1 images. Each result names the image
 digests and records the registry decisions. The driver now shares pending reads within a
 single script reader. Only the benchmark provides the isolated networks and private client.
-Use `modal run benchmarks/zap-proxy/modal_handoff.py --exercise NAME` with the names below.
+The table identifies each fixture by its original selection name.
 
 | Fixture | Modal run | Result |
 |---|---|---|
@@ -1155,7 +1097,7 @@ No live product scan or specialist review is exercised.
 
 ### Kiri receipts across Linux boots
 
-`modal run benchmarks/zap-proxy/modal_boot.py` restored an empty Kiri installation on
+The restart trial restored an empty Kiri installation on
 a second Linux VM with a different boot ID. Both receipts used PID 1 to reproduce PID
 reuse. The [original sweep](results/boot-initial.json) (`ap-V0mXHRycs7PgqdnQ0KzVH5`)
 mistook the new process for the old owner. With the recorded process start identity,
@@ -1227,10 +1169,7 @@ remove the gap on the next ordinary run.
 
 ## Browser and restart results
 
-```sh
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise mixed-root
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise mixed-scope
-```
+The two trials used the `mixed-root` and `mixed-scope` fixtures.
 
 The original [root worker control](results/mixed-initial.json) missed a request.
 Chromium's NetLog counts the second `GET /worker.js` with a completed response.
@@ -1260,7 +1199,7 @@ Kiri and Modal exposed on these interfaces. It does not inspect the physical hos
 
 ### Interrupting an active visit
 
-Run `modal run benchmarks/zap-proxy/modal_boot.py --visit`. In the [live control](results/boot-visit.json)
+In the [live control](results/boot-visit.json)
 (`ap-YEoqi9Rv7UzQU6G1Enzwsu`) Chromium received the response headers on the fixed
 local page. The server withheld the end of the body. The controller took a disk
 snapshot while the run was active, then terminated the VM without stopping Kiri
@@ -1625,7 +1564,7 @@ modal run tests/modal_pytest.py --args "benchmarks/zap-proxy/test_delivery.py te
 
 ### Scanner files across Linux boots (before measurement)
 
-Run `modal run benchmarks/zap-proxy/modal_boot.py --scanner`. In a Linux VM the
+In a Linux VM the
 controller writes one synthetic HAR whose query, header and body carry a
 marker the host draws at random and never writes to the guest's disk. ZAP
 imports it in its private namespaces, under the same limits and tmpfs as the
@@ -1678,11 +1617,7 @@ visit with `passive_scan_not_started`, ZAP lost after the visit gave
 `passive_scan_not_finished`, the healthy run was complete, and every receipt was
 removed.
 
-```sh
-modal run tests/modal_pytest.py --args "tests/test_codebase_map_zap.py benchmarks/zap-proxy -q"
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise redirects
-modal run benchmarks/zap-proxy/modal_handoff.py --exercise resilient-bun
-```
+The repeat covered redirects and the Bun recovery control.
 
 ### The private reader in the engine (before measurement)
 

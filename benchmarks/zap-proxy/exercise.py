@@ -501,7 +501,7 @@ def exercise(engine, work, report):
 
 def main():
     if not __debug__ or os.environ.get("Z1_RUNTIME") != "vm" or HERE != Path("/opt/probe") or SELECTION not in KIRI_CASES:
-        raise SystemExit("use modal_handoff.py --exercise")
+        raise SystemExit("Z1 requires the isolated benchmark VM and a fixed fixture")
     data = {"case": SELECTION, "passed": False}
     try:
         with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet):

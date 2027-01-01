@@ -1,0 +1,212 @@
+{
+ "versions": {
+  "dotnet": "10.0.404"
+ },
+ "image": "tests/modal_pytest.py",
+ "runs": [
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done",
+     "Admin.csproj",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
+     "-getProperty:TargetPlatformIdentifier",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
+    ],
+    "cwd": "Admin",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Admin\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net10.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\",\n    \"TargetPlatformIdentifier\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [],\n    \"PackageReference\": [\n      {\n        \"Identity\": \"gircore.adw-1\",\n        \"Version\": \"0.8.1\",\n        \"FullPath\": \"/work/Admin/gircore.adw-1\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"gircore\",\n        \"Extension\": \".adw-1\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Admin/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/work/Admin/Admin.csproj\",\n        \"DefiningProjectDirectory\": \"/work/Admin/\",\n        \"DefiningProjectName\": \"Admin\",\n        \"DefiningProjectExtension\": \".csproj\"\n      }\n    ],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Admin/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Admin/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done",
+     "Sync.csproj",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
+     "-getProperty:TargetPlatformIdentifier",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
+    ],
+    "cwd": "Sync",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Sync\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net10.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\",\n    \"TargetPlatformIdentifier\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [],\n    \"PackageReference\": [\n      {\n        \"Identity\": \"GirCore.Gio-2.0\",\n        \"Version\": \"0.8.1\",\n        \"FullPath\": \"/work/Sync/GirCore.Gio-2.0\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"GirCore.Gio-2\",\n        \"Extension\": \".0\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Sync/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/work/Sync/Sync.csproj\",\n        \"DefiningProjectDirectory\": \"/work/Sync/\",\n        \"DefiningProjectName\": \"Sync\",\n        \"DefiningProjectExtension\": \".csproj\"\n      }\n    ],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Sync/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Sync/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference || exit; done",
+     "Till.csproj",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
+     "-getProperty:TargetPlatformIdentifier",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
+    ],
+    "cwd": "Till",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Till\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net10.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\",\n    \"TargetPlatformIdentifier\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [],\n    \"PackageReference\": [\n      {\n        \"Identity\": \"GirCore.Gtk-4.0\",\n        \"Version\": \"0.8.1\",\n        \"FullPath\": \"/work/Till/GirCore.Gtk-4.0\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"GirCore.Gtk-4\",\n        \"Extension\": \".0\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Till/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/work/Till/Till.csproj\",\n        \"DefiningProjectDirectory\": \"/work/Till/\",\n        \"DefiningProjectName\": \"Till\",\n        \"DefiningProjectExtension\": \".csproj\"\n      }\n    ],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/Till/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/Till/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "Admin",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "Sync",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "Till",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}

@@ -2,21 +2,21 @@
 // the modules, the graph as it is built, the foot of the window, and the events of the journal, which are its chronicle.
 import { engineLabel } from './engine.ts';
 import { STEPS } from '../pipeline/data.ts';
-import { EVENT_LABEL, plural } from '../src/words.ts';
+import { EVENT_LABEL, number, plural } from '../src/words.ts';
 import { complete, isOpenedFile, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
-import type { Links, Mapped, Memory, ModulePhase, RunEvent } from './server.ts';
+import type { Links, Mapped, Memory, ModulePhase, RunEvent, Within } from './server.ts';
 
 export type Message = { tone: 'info' | 'warning' | 'error'; title: string; message: string };
 
-const PASS: Record<string, string> = { fresh: 'completato', partial: 'completato in parte', unavailable: 'non disponibile', failed: 'non riuscito', off: 'spento' };
+const PASS: Record<string, string> = { fresh: 'completato', partial: 'completato in parte', unavailable: 'non disponibile', failed: 'non riuscito', off: 'spento', stopped: 'fermato' };
 // The state of the pass that refines the graph of the calls; empty where the run says none.
 export function passWord(s: Pick<Snapshot, 'server'>): string {
   const { state } = pass(s);
   return state ? PASS[state] ?? 'in corso' : '';
 }
 
-const gigabytes = (bytes: number) => (bytes / 2 ** 30).toLocaleString('it-IT', { maximumFractionDigits: 1 });
+export const gigabytes = (bytes: number) => (bytes / 2 ** 30).toLocaleString('it-IT', { maximumFractionDigits: 1 });
 export const memoryWords = ({ free, needed }: Memory) => `Memoria insufficiente: ${gigabytes(free)} GB liberi, ne servono ${gigabytes(needed)}.`;
 export const MEMORY_REMEDY = 'chiudi dei programmi e premi «Rianalizza».';
 
@@ -84,6 +84,31 @@ export function phaseWords(d: ModulePhase): string | undefined {
   return parts[0] ? [d.root, ...parts].filter(Boolean).join(' · ') : undefined;
 }
 
+// The phases of the container of an analyzer, or of the tests that a recorder observes (`Bus.within`), in words, the folder first.
+const ANALYZER: Record<string, string> = { prepare: 'Preparazione degli strumenti e delle dipendenze', execute: 'Ricerca delle chiamate nel codice' };
+export function withinWords({ phase, at, root }: Within, step: string): { title: string; since: string } {
+  const from = at ? new Date(at) : null;
+  const words = step === 'run_and_observe' && phase === 'execute' ? TEST.running : ANALYZER[phase] ?? PHASE[phase] ?? 'Lavoro nel container';
+  return {
+    title: root && root !== '.' ? `${root} · ${words}` : words,
+    since: from && !Number.isNaN(from.getTime()) ? `Fase iniziata alle ${from.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : '',
+  };
+}
+
+// How far the tool of a phase says it is: how much of the whole, with its percentage, or how much so far where it does not know the
+// whole. Null where it says nothing. 100% is all of it: 1839 tests of 1840 are 99%.
+const UNIT: Record<string, readonly [one: string, many: string]> = {
+  tests: ['test', 'test'], files: ['file', 'file'], tasks: ['task', 'task'], steps: ['passo di build', 'passi di build'], modules: ['modulo', 'moduli'],
+  targets: ['target', 'target'], packages: ['pacchetto', 'pacchetti'], bytes: ['MB', 'MB'],
+};
+export function toolCount({ unit = '', done, total }: Within): { percent: number | null; said: string } | null {
+  if (done === undefined) return null;
+  const percent = total ? Math.floor(100 * done / total) : null;
+  if (unit === 'percent') return { percent, said: `${percent}%` };
+  const [one, many] = UNIT[unit] ?? ['', ''], size = (n: number) => (unit === 'bytes' ? Number((n / 1e6).toPrecision(3)) : n);
+  return { percent, said: total ? `${number(size(done))} di ${plural(size(total), one, many)}, ${percent}%` : `${plural(size(done), one, many)} finora` };
+}
+
 const isModulePhase = (e: RunEvent) => e.step === 'run_and_observe' && e.analyzer === 'app' && !!e.data?.phase;
 const said = (e: RunEvent) => (isModulePhase(e) && phaseWords(e.data!)) || e.message;
 
@@ -93,7 +118,11 @@ function phasesOfRun(s: Pick<Snapshot, 'events' | 'server'>): RunEvent[] {
   return s.events.filter(event => isModulePhase(event) && event.kind === 'log'
     && (!started || (event.at && Date.parse(event.at) >= Date.parse(started))));
 }
-export const modulePhase = (s: Pick<Snapshot, 'events' | 'server'>): string | undefined => phasesOfRun(s).map(said).at(-1);
+// The phase under way, in words. `root`: the folder of what its tool counts, for a phase of every module, which names none.
+export function modulePhase(s: Pick<Snapshot, 'events' | 'server'>, root?: string): string | undefined {
+  const last = phasesOfRun(s).at(-1);
+  return last && said(root && root !== '.' ? { ...last, data: { root, ...last.data } } : last);
+}
 // The steps of that run that ended with a process killed at the container's memory limit, each once, in words.
 export const memoryKills = (s: Pick<Snapshot, 'events' | 'server'>): string[] =>
   [...new Set(phasesOfRun(s).filter(event => event.data?.phase === 'memory').map(said))];

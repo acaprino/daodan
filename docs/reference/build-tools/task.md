@@ -41,6 +41,13 @@ In steps 4 and 7, [mise](mise.md) prepares the release in Kiri before the comman
 
 Step 7: the node's call, `task <name>`.
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+The [output modes](https://taskfile.dev/docs/guide/output) arrange text for people, and `--json` belongs to the list of
+tasks. A task is as far as the tool it starts.
+
 ## Code
 
 - [`daodan/core/premap/task_commands.py`](../../../daodan/core/premap/task_commands.py): the `task` source and the

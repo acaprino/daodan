@@ -84,6 +84,13 @@ class Bus:
         data = {"done": done, "total": total, **({"phase": phase} if phase else {})}
         return self.emit("progress", message or f"{done} of {total}", step=step, analyzer=analyzer, **data)
 
+    def within(self, step: str, analyzer: str) -> callable:
+        """`report(phase, **data)`: a phase the action under way opens in its container, or how far the tool of that
+        phase is (`module_runtime.Progress`). It is a `progress` event with `within`, beside the step's own count."""
+        def report(phase: str, **data) -> None:
+            self.emit("progress", f"{analyzer}: {phase}", step=step, analyzer=analyzer, within={"phase": phase, **data})
+        return report
+
 
 def read(journal: Path, after: int = 0, limit: int | None = None) -> tuple[list[dict], int]:
     """The events after the cursor `after` (a count of lines), and the cursor to read from next, each with its step's id

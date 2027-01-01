@@ -1,0 +1,777 @@
+[
+  {
+    "number": 1,
+    "repo": "AdguardTeam/PopupBlocker",
+    "repo_id": 97457101,
+    "owner_id": 8361145,
+    "commit": "2c20001ba4caff625851d087ea015a778f679e32",
+    "files": 235,
+    "path": "tasks/utils.ts",
+    "blob": "db89e2ccec8de8ad4109501a28bf7f5ce28820c2",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 17,
+    "category": "import",
+    "label": {
+      "host": "popupblocker.adguard.com",
+      "grade": "inferred",
+      "declaration": {
+        "file": "tasks/constants.ts",
+        "line": 6
+      }
+    },
+    "why": "The homepage template imports POPUPBLOCKER_CNAME exported via a named export list in tasks/constants.ts.",
+    "other": "tasks/constants.ts",
+    "other_blob": "36e4b2094173e41464377fe8443d8b55b0c9cd1a"
+  },
+  {
+    "number": 2,
+    "repo": "VJBots/VJ-File-Store",
+    "repo_id": 737162252,
+    "owner_id": 122880036,
+    "commit": "0a40f7cf637f9331f709ac33ac1768bc39a1bcc8",
+    "files": 40,
+    "path": "utils.py",
+    "blob": "bf58e05a2721bd4db1c90f14f582e02973ee1991",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 17,
+    "category": "import",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "SHORTLINK_URL",
+      "key_file": "config.py",
+      "key_line": 62,
+      "declaration": {
+        "file": "config.py",
+        "line": 62
+      }
+    },
+    "why": "utils.py imports SHORTLINK_URL from config.py where environ.get reads it with an empty default; no path narrowing is assumed.",
+    "other": "config.py",
+    "other_blob": "9abb06813d7d06384c650dee03fa9c706432f179"
+  },
+  {
+    "number": 3,
+    "repo": "Coding-Coach/find-a-mentor",
+    "repo_id": 169103331,
+    "owner_id": 43143751,
+    "commit": "6ff407ac9168f8494b83b61b6e92ebb98aeeb4dd",
+    "files": 373,
+    "path": "netlify/functions-src/functions/mcp.ts",
+    "blob": "2faa664443ed32d2b6e88c5d137ee991950950d2",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 17,
+    "category": "import",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "AUTH0_DOMAIN",
+      "key_file": "netlify/functions-src/functions/config/index.ts",
+      "key_line": 16,
+      "declaration": {
+        "file": "netlify/functions-src/functions/config/index.ts",
+        "line": 1
+      }
+    },
+    "why": "mcp.ts default-imports a nested config object from config/index.ts whose auth0.backend.DOMAIN reads process.env.AUTH0_DOMAIN.",
+    "other": "netlify/functions-src/functions/config/index.ts",
+    "other_blob": "9ea0cf126d0efc12f7e7cf5b70f5f3c419dbb18c"
+  },
+  {
+    "number": 4,
+    "repo": "jetbridge/sst-prisma",
+    "repo_id": 482546333,
+    "owner_id": 17418434,
+    "commit": "4c96b21a49a5470f0583b2e4f2820fea4acc50aa",
+    "files": 127,
+    "path": "stacks/auth.ts",
+    "blob": "1ddba662c4696b92eb221e9c0c8ff40c98c5425b",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 12,
+    "category": "import",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "WEB_DOMAIN",
+      "key_file": "stacks/config.ts",
+      "key_line": 4,
+      "declaration": {
+        "file": "stacks/config.ts",
+        "line": 4
+      }
+    },
+    "why": "stacks/auth.ts imports WEB_DOMAIN exported from stacks/config.ts where process.env.WEB_DOMAIN is read without a static host.",
+    "other": "stacks/config.ts",
+    "other_blob": "b68fb8d7fa305fc84b23cf90a7374559a349814b"
+  },
+  {
+    "number": 5,
+    "repo": "sorry-cypress/sorry-cypress",
+    "repo_id": 201356370,
+    "owner_id": 64430146,
+    "commit": "d59d6d7603356f5f5ed2ecb0c810d60bc2191560",
+    "files": 403,
+    "path": "packages/director/src/screenshots/s3/s3.ts",
+    "blob": "254e9b8d3fbec0cc933a437aed941a2434da3922",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 18,
+    "category": "import",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "S3_BUCKET",
+      "key_file": "packages/director/src/screenshots/s3/config.ts",
+      "key_line": 1,
+      "declaration": {
+        "file": "packages/director/src/screenshots/s3/config.ts",
+        "line": 1
+      }
+    },
+    "why": "s3.ts imports S3_BUCKET from config.ts where process.env.S3_BUCKET uses a fallback literal that must not become a fixed host.",
+    "other": "packages/director/src/screenshots/s3/config.ts",
+    "other_blob": "2b8c97a062f0d091970e6e92cbded8182441cf71"
+  },
+  {
+    "number": 6,
+    "repo": "zendesk/sunshine-conversations-shoplifter",
+    "repo_id": 66213126,
+    "owner_id": 11525,
+    "commit": "1e3336e0ac5d5123fcd99bc7f7ee8d270a46d17c",
+    "files": 20,
+    "path": "config.js",
+    "blob": "eb356a875ff998a7d38f2f3aadbad87f372fd1c0",
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "line": 22,
+    "category": "config",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "ZENDESK_DOMAIN",
+      "key_file": "config.js",
+      "key_line": 14,
+      "compose": null
+    },
+    "why": "config.js builds oauthBaseUrl from local zendeskDomain = process.env.ZENDESK_DOMAIN || 'zendesk.com'; neither fallback nor .env.example fixes the host.",
+    "other": ".env.example",
+    "other_blob": "0ec98d8199b5d72c10c865f8afd9ba283bc65283"
+  },
+  {
+    "number": 7,
+    "repo": "nageswar307/Agentic_RAG_POC",
+    "repo_id": 1083561644,
+    "owner_id": 63398007,
+    "commit": "f12de35fd4d5f000df4f4281b5bf9208a1127378",
+    "files": 39,
+    "path": "api.py",
+    "blob": "33fef44d34ad522887ac30bde6ee52b8d559a85f",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 53,
+    "category": "deployment",
+    "label": {
+      "host": "host.docker.internal",
+      "grade": "inferred",
+      "key": "PHOENIX_HOST",
+      "key_file": "api.py",
+      "key_line": 52,
+      "compose": {
+        "file": "docker-compose.yml",
+        "unit": "enhanced-rag-api",
+        "line": 26
+      }
+    },
+    "why": "api.py reads os.getenv('PHOENIX_HOST', 'localhost') and docker-compose.yml assigns PHOENIX_HOST: host.docker.internal to the unique build:. service enhanced-rag-api.",
+    "other": "docker-compose.yml",
+    "other_blob": "8ef857de1acc9a8b5e1d074e39a585875d6c04e5"
+  },
+  {
+    "number": 8,
+    "repo": "ErTasselli/OpenTerminal",
+    "repo_id": 1315292801,
+    "owner_id": 231684775,
+    "commit": "aed097c680cd8ec1c391ae06966babe7d6d91fc6",
+    "files": 89,
+    "path": "server/src/index.ts",
+    "blob": "493d807f9d7e39ccc2c82be9ff84d0349cb8301b",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 62,
+    "category": "deployment_ambiguous",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "API_HOST",
+      "key_file": "server/src/index.ts",
+      "key_line": 60,
+      "compose": null
+    },
+    "why": "server/src/index.ts reads process.env.API_HOST ?? '127.0.0.1' with dynamic PORT, and both Compose services api and web share build context '.', so deployment binding must abstain.",
+    "other": "docker-compose.yml",
+    "other_blob": "c18cb98a4efa0daa17765442a423649c3bbed596"
+  },
+  {
+    "number": 9,
+    "repo": "paulpierre/RasaGPT",
+    "repo_id": 632500708,
+    "owner_id": 142327,
+    "commit": "2f1051031a3883397879ae113ac9dd35b4c8d0cf",
+    "files": 74,
+    "path": "app/rasa-credentials/main.py",
+    "blob": "5ce2906efafd8e970f3e39d0189fcf46ffab976f",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 28,
+    "category": "deployment_absent",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "NGROK_HOST",
+      "key_file": "app/rasa-credentials/main.py",
+      "key_line": 24,
+      "compose": null
+    },
+    "why": "main.py reads NGROK_HOST with default 'ngrok' and dynamic NGROK_PORT; Compose builds ./app/rasa-credentials with env_file .env only, supplying no public literal host.",
+    "other": "docker-compose.yml",
+    "other_blob": "863751227e4b7cd708830dea69a5883c5c21ce1c"
+  },
+  {
+    "number": 10,
+    "repo": "brunolm/ts-react-redux-startup",
+    "repo_id": 64528684,
+    "owner_id": 706078,
+    "commit": "4253072e67cc96415aa7ccb75afdaf1fb2a93551",
+    "files": 42,
+    "path": "index.ts",
+    "blob": "4949f18c47032e6c086db9b183f0e4a8bdd8c6a0",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 15,
+    "category": "deployment_absent",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "VIRTUAL_HOST",
+      "key_file": "index.ts",
+      "key_line": 15,
+      "compose": null
+    },
+    "why": "index.ts reads process.env.VIRTUAL_HOST || 'localhost'; docker-compose.yml is legacy v1 with YAML anchors and image-only services (no build context), so host stays open.",
+    "other": "docker-compose.yml",
+    "other_blob": "de442f1fd6d72ed8613b091fd3696fe67d227a9f"
+  },
+  {
+    "number": 11,
+    "repo": "Barnie-Corps/barniebot",
+    "repo_id": 465883290,
+    "owner_id": 118086812,
+    "commit": "80c74eb4e7e0f240232441269a08c985e12a1449",
+    "files": 144,
+    "path": "ai.ts",
+    "blob": "86be556729a2cb9442b3c1506feb0896689d070c",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 8,
+    "category": "env",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "OLLAMA_HOST",
+      "key_file": "ai.ts",
+      "key_line": 8,
+      "compose": null
+    },
+    "why": "ai.ts interpolates process.env.OLLAMA_HOST || 'localhost' alongside a dynamic OLLAMA_PORT; neither the fallback nor .env.example fixes the host.",
+    "other": ".env.example",
+    "other_blob": "2058499bb1ba90d8a6952cf6c0bfdb238668467b"
+  },
+  {
+    "number": 12,
+    "repo": "dimfeld/ergo",
+    "repo_id": 347570059,
+    "owner_id": 1369558,
+    "commit": "af4aacc4daba37b577824b0a8a4bbbfabd20c8ed",
+    "files": 356,
+    "path": "web/src/hooks.server.ts",
+    "blob": "9c7a6f93eae29232d537306627e18cf4a0e749c1",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 4,
+    "category": "env",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "API_HOST",
+      "key_file": "web/src/hooks.server.ts",
+      "key_line": 4,
+      "compose": null
+    },
+    "why": "In this Rust+SvelteKit repo, hooks.server.ts reads process.env.API_HOST || 'localhost' with dynamic API_PORT; host remains open.",
+    "other": ".env.example",
+    "other_blob": "9d425db9b136689f152a669078b5480d5fe4f143"
+  },
+  {
+    "number": 13,
+    "repo": "minglyubyte/mlops-weather-forecasting",
+    "repo_id": 734053777,
+    "owner_id": 25161684,
+    "commit": "e45ea4198a0c189f1fd0f61a4c57800fe71a6a38",
+    "files": 26,
+    "path": "app.py",
+    "blob": "4a49b465b024960a5318ab2f4c2ae6b41fc96406",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 30,
+    "category": "env",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "EC2_TRACKING_SERVER_HOST",
+      "key_file": "app.py",
+      "key_line": 28,
+      "compose": null
+    },
+    "why": "app.py assigns TRACKING_SERVER_HOST = os.environ.get('EC2_TRACKING_SERVER_HOST') and formats http://{TRACKING_SERVER_HOST}:5000 with no Compose binding.",
+    "other": "docker-compose.yml",
+    "other_blob": "23df62126577aeca9e9a7d63dd3e41aff1088342"
+  },
+  {
+    "number": 14,
+    "repo": "lobehub/sd-webui-lobe-theme",
+    "repo_id": 606329910,
+    "owner_id": 131470832,
+    "commit": "8a5861a33258af0698532de1efe47ca5ffebf37d",
+    "files": 191,
+    "path": "vite.config.ts",
+    "blob": "842702aa128487ec208a97d1a56b0575b2dc7043",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 15,
+    "category": "env",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "SD_HOST",
+      "key_file": "vite.config.ts",
+      "key_line": 12
+    },
+    "why": "vite.config.ts uses namespace import 'import * as process from \"node:process\"' to read SD_HOST || '127.0.0.1' with dynamic SD_PORT."
+  },
+  {
+    "number": 15,
+    "repo": "Molunerfinn/PicGo",
+    "repo_id": 113965016,
+    "owner_id": 12621342,
+    "commit": "bfc66ee62728ab35852315d3d3001d3581f08b7e",
+    "files": 556,
+    "path": "scripts/upload-dist.js",
+    "blob": "85f9d01b3b61d11ddb7f37de19ec5a1c81a846ed",
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "line": 32,
+    "category": "env",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "PICGO_ENV_S3_ACCOUNT_ID",
+      "key_file": "scripts/upload-dist.js",
+      "key_line": 22
+    },
+    "why": "upload-dist.js reads process.env.PICGO_ENV_S3_ACCOUNT_ID into S3_ACCOUNT_ID and interpolates it into a partial R2 authority."
+  },
+  {
+    "number": 16,
+    "repo": "django-helpdesk/django-helpdesk",
+    "repo_id": 985638,
+    "owner_id": 22762644,
+    "commit": "afbc9ca818b99307ed83ff2e7d5a901cdf1247e2",
+    "files": 596,
+    "path": "demodesk/config/settings_render.py",
+    "blob": "f46bcce5cf6fd19164eba97211520f015bd9099d",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 22,
+    "category": "env",
+    "label": {
+      "host": null,
+      "grade": "unresolved",
+      "key": "RENDER_EXTERNAL_HOSTNAME",
+      "key_file": "demodesk/config/settings_render.py",
+      "key_line": 19
+    },
+    "why": "settings_render.py reads os.environ.get('RENDER_EXTERNAL_HOSTNAME') after 'from .settings import *' and uses it inside an if-guard; real-world wildcard-scope stress test.",
+    "other": "demodesk/config/settings.py",
+    "other_blob": "fe48667c2069e4f492cf5d0539464a518da17050"
+  },
+  {
+    "number": 17,
+    "repo": "steveyeow/Feynman",
+    "repo_id": 1153708685,
+    "owner_id": 119841097,
+    "commit": "10cd50a8f12210001e203fc062f29e845cc49cab",
+    "files": 294,
+    "path": "app/core/sources.py",
+    "blob": "386331518d62703184da22a20c1386dc8a7da7a9",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 15,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "callers": [
+        {
+          "file": "app/core/sources.py",
+          "line": 199,
+          "host": "en.wikipedia.org",
+          "hops": 1
+        },
+        {
+          "file": "app/main.py",
+          "line": 4145,
+          "host": null,
+          "hops": 1
+        }
+      ]
+    },
+    "why": "fetch_wikipedia_summary receives keyword lang='en' from sources.py:199 and runtime payload.language from app/main.py:4145; helper alone must stay open.",
+    "other": "app/main.py",
+    "other_blob": "a002a3b82b8851bb742d6eb71feb9dfe23603664"
+  },
+  {
+    "number": 18,
+    "repo": "EdwardBetts/osm-wikidata",
+    "repo_id": 84632044,
+    "owner_id": 3818,
+    "commit": "09c8c24765608c374aaf782b4d5c85a9096be0ea",
+    "files": 154,
+    "path": "matcher/wikipedia.py",
+    "blob": "d5129176b132abbc6e104594935c483271ec6be4",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 58,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "callers": [
+        {
+          "file": "matcher/wikipedia.py",
+          "line": 107,
+          "host": "en.wikipedia.org",
+          "hops": 2,
+          "via_line": 96
+        },
+        {
+          "file": "matcher/wikipedia.py",
+          "line": 122,
+          "host": "en.wikipedia.org",
+          "hops": 2,
+          "via_line": 96
+        }
+      ]
+    },
+    "why": "page_category_iter (107) and get_items_with_cats (122) call get_cats omitting language_code (default 'en'), which forwards it at line 96 to run_query (58)."
+  },
+  {
+    "number": 19,
+    "repo": "nbd-wtf/nostr-tools",
+    "repo_id": 326755371,
+    "owner_id": 105998108,
+    "commit": "a9a07f7efffaeea719396123774288bc313b7aaf",
+    "files": 113,
+    "path": "nip05.ts",
+    "blob": "1af067aa82965494d80ae26509481e2be6d77d6b",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 30,
+    "category": "caller",
+    "label": {
+      "host": null,
+      "callers": [
+        {
+          "file": "nip05.test.ts",
+          "line": 66,
+          "host": "example.com",
+          "hops": 1
+        }
+      ]
+    },
+    "why": "searchDomain builds https://${domain}/.well-known/nostr.json and nip05.test.ts:66 calls it across files with literal 'example.com'; helper alone must stay open.",
+    "other": "nip05.test.ts",
+    "other_blob": "2c0f9a3058546716584cea8fbae3c7ba42237bce"
+  },
+  {
+    "number": 20,
+    "repo": "nlf/dlite",
+    "repo_id": 40147107,
+    "owner_id": 424045,
+    "commit": "d0ee08c326039e7c8e8586580fd4536e38ec9fdb",
+    "files": 172,
+    "path": "os.go",
+    "blob": "64ed8f3dd0f262242c5adeff3d4f9f4846741bbf",
+    "language": "go",
+    "required_languages": [
+      "go"
+    ],
+    "line": 43,
+    "category": "literal",
+    "label": {
+      "host": "api.github.com",
+      "grade": "mentioned",
+      "services": [
+        "github"
+      ]
+    },
+    "why": "Go http.Get call contains fixed literal https://api.github.com/repos/nlf/dlite-os/releases."
+  },
+  {
+    "number": 21,
+    "repo": "PolinaMarkacheva/Java_Homeworks",
+    "repo_id": 875375401,
+    "owner_id": 122078900,
+    "commit": "e2017955c7e127334df8261be0637344cc0fbc97",
+    "files": 6,
+    "path": "HttpClient.java",
+    "blob": "6c095dc80a4041255ddff818e29e6d47c22c5dbb",
+    "language": "java",
+    "required_languages": [
+      "java"
+    ],
+    "line": 63,
+    "category": "literal",
+    "label": {
+      "host": "dummy-json.mock.beeceptor.com",
+      "grade": "mentioned"
+    },
+    "why": "Buildless Java file contains literal https://dummy-json.mock.beeceptor.com/todos (also tests SCIP behavior on buildless Java repos)."
+  },
+  {
+    "number": 22,
+    "repo": "vazw/siamstr",
+    "repo_id": 722895541,
+    "owner_id": 8637706,
+    "commit": "53fac269af4c68cba52d7c212d9fb8da674fa290",
+    "files": 46,
+    "path": "src/api.rs",
+    "blob": "7194f59ad7f584ea463acd9e02e1dc077e69dff3",
+    "language": "rust",
+    "required_languages": [
+      "rust"
+    ],
+    "line": 13,
+    "category": "literal",
+    "label": {
+      "host": "relay.siamdev.cc",
+      "grade": "mentioned"
+    },
+    "why": "Rust lazy_static relay list contains fixed WebSocket literal wss://relay.siamdev.cc."
+  },
+  {
+    "number": 23,
+    "repo": "piratebayproxy/UnblockedPiratebayClean",
+    "repo_id": 9312158,
+    "owner_id": 3180128,
+    "commit": "ba14b15652a69ef0f339d91ffbcdc72988657499",
+    "files": 42,
+    "path": "api.php",
+    "blob": "e30300997aa49674ed1d801ee35c7c7db9d9a94c",
+    "language": "php",
+    "required_languages": [],
+    "line": 2,
+    "category": "literal",
+    "label": {
+      "host": "apibay.org",
+      "grade": "mentioned"
+    },
+    "why": "PHP script assigns fixed literal https://apibay.org (syntax-only language with no SCIP indexer)."
+  },
+  {
+    "number": 24,
+    "repo": "psi-4ward/psitransfer",
+    "repo_id": 89137502,
+    "owner_id": 1191572,
+    "commit": "99a6b853352a8b603f78ed3d726395b3ae448d5b",
+    "files": 109,
+    "path": "app.js",
+    "blob": "16f6ec798225cd075226f1e6b129e267b3410aa1",
+    "language": "javascript",
+    "required_languages": [
+      "javascript"
+    ],
+    "line": 18,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "config.js initializes iface to '0.0.0.0' then mutates config via Object.assign and dynamic config[k] = process.env[envName]; must abstain.",
+    "other": "config.js",
+    "other_blob": "50e7d815ead45a8e098edfd20daf73fb37ca39a7"
+  },
+  {
+    "number": 25,
+    "repo": "kawarimidoll/bluestream",
+    "repo_id": 629712834,
+    "owner_id": 8146876,
+    "commit": "ff3f3983534e09022aaa2d7e44ce2faf62589319",
+    "files": 15,
+    "path": "utils.ts",
+    "blob": "41d8f0daab844c08e60a18197b3a7e49879cf8a0",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 17,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "origin is chosen by runtime boolean ternary (usePsky ? 'psky.app' : 'bsky.app'); neither branch may be selected statically."
+  },
+  {
+    "number": 26,
+    "repo": "codeacme17/examor",
+    "repo_id": 664655564,
+    "owner_id": 67408722,
+    "commit": "51de0b7ce1c65ea46f622b1b14e8dd166a790f33",
+    "files": 429,
+    "path": "app/vite.config.ts",
+    "blob": "0f8b437f41085dcf29aa31f8c29a8b3cd54a3836",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 46,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "Host uses boolean env switch (process.env.DOCKER ? 'server' : '0.0.0.0'); must neither fix host nor misreport DOCKER as a host key."
+  },
+  {
+    "number": 27,
+    "repo": "funmaker/Hybooru",
+    "repo_id": 344622499,
+    "owner_id": 3338680,
+    "commit": "21f04e9e1626e921caf90feded957b93796a9ad4",
+    "files": 156,
+    "path": "server.ts",
+    "blob": "302f7aa895e93a9206f62b61cff3b62727e6c87b",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 27,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "host is declared with let, conditionally reassigned from process.env.HOST, and transformed in a ternary; must abstain."
+  },
+  {
+    "number": 28,
+    "repo": "algolia/firestore-algolia-search",
+    "repo_id": 348493901,
+    "owner_id": 2034458,
+    "commit": "c3ee943ee088b985e4e6bf2986660c6a1f637810",
+    "files": 58,
+    "path": "functions/src/transform.ts",
+    "blob": "dd498a820f3b24ef5cc7f5da9b81c9186f3b619e",
+    "language": "typescript",
+    "required_languages": [
+      "typescript"
+    ],
+    "line": 26,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "Authority combines two runtime function calls (${location.value()}-${projectID.value()}.cloudfunctions.net); statically unresolvable."
+  },
+  {
+    "number": 29,
+    "repo": "assetnote/react2shell-scanner",
+    "repo_id": 1109700440,
+    "owner_id": 35264812,
+    "commit": "20915a21ae8b1f78870982ef9f752fe90199e650",
+    "files": 4,
+    "path": "scanner.py",
+    "blob": "9d0bdb27260b1fadf3461d4df0c0cdc0b39f58a3",
+    "language": "python",
+    "required_languages": [
+      "python"
+    ],
+    "line": 88,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "normalize_host reassigns its runtime parameter host = host.strip() before formatting f'https://{host}'; statically unresolvable."
+  },
+  {
+    "number": 30,
+    "repo": "shaicoleman/aws-ruby-examples",
+    "repo_id": 35283374,
+    "owner_id": 127225,
+    "commit": "5f97e50c311e541e867b18ec6cefd7d1f4654ad3",
+    "files": 26,
+    "path": "s3.rb",
+    "blob": "fa73f73687ddce4876eb81e548a92aeda4d0a2ec",
+    "language": "ruby",
+    "required_languages": [],
+    "line": 62,
+    "category": "control",
+    "label": {
+      "host": null,
+      "grade": "unresolved"
+    },
+    "why": "Ruby interpolated instance variable https://#{@bucket}.s3.amazonaws.com/index.html (syntax-only language, runtime instance state)."
+  }
+]

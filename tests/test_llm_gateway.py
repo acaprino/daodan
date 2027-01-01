@@ -1,8 +1,8 @@
 """Portable Mukade endpoint config (`.mukade/endpoints.json`), core `--endpoint` support, and opt-in live gateway tests.
 
 Offline tests run in every suite with zero network calls. Live tests (`@pytest.mark.live_llm`) run only when
-`DAODAN_LIVE_LLM=1` and `JANURA_LLM_API_KEY` are set alongside a real `mukade` binary (locally via
-`python tests/llm_gateway.py setup` or on Modal via `python tests/modal_pytest.py --live-llm`).
+`DAODAN_LIVE_LLM=1` and `JANURA_LLM_API_KEY` are set alongside a real `mukade` binary
+(`python tests/llm_gateway.py setup` on Windows, `DAODAN_MUKADE` elsewhere).
 """
 from __future__ import annotations
 

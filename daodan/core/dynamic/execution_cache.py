@@ -25,7 +25,7 @@ def recorder_fingerprint(module: str) -> str:
             elif asset.is_dir():
                 files.update(path for path in asset.rglob("*") if path.is_file())
     if name in ("clang", "rust"):
-        files.update((folder / "callgrind.py", folder / "callgrind_sites.py"))
+        files.update(folder.glob("callgrind*.py"))
     if name == "javascript":
         files.update((folder / "control_coverage.js", folder / "playwright_controls.cjs",
                       folder / "playwright_prepare.cjs", core / "node_preparation.py"))

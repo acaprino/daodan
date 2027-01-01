@@ -5,11 +5,10 @@ from __future__ import annotations
 import hashlib
 import os
 import subprocess
-from pathlib import Path, PurePath, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Iterator
+from urllib.parse import urlsplit
 
-from daodan import secrets
-from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
 from daodan.formats import register as file_formats
 
@@ -19,30 +18,15 @@ MAX_PARSE_BYTES = 2_000_000
 # Not recorded at all above this size: a file this large is not what a claim cites.
 MAX_FILE_BYTES = 20_000_000
 
-
-# Non-source files a phase file legitimately cites. API contracts (protobuf,
-# GraphQL, Prisma, XML schemas and WSDL), build files (Gradle, CMake, make,
-# .NET project files), infrastructure as code (Terraform, `.tfvars`) and
-# application config (`.properties`, `.config`) are inventoried as file-level
-# entries: a claim can cite them and a diff notices their edits, with no symbols
-# invented for them. Outbound reads and reviews pass through the secret check
-# (`secret_mask` / `review_guard`).
-DOC_EXTENSIONS = file_formats.DOCUMENTS
-
-# Build manifests without an extension of their own. They declare the modules
-# of a project (modules.py reads them), or how it runs (a Dockerfile), so they
-# enter the manifest as file-level entries like any other configuration file.
-MANIFEST_FILES = file_formats.MANIFESTS
-# Makefiles: the ones GNU Make reads, and the other dialects and templates, which the pre-map names as gaps
-MAKEFILES = file_formats.MAKEFILES
-
-
-BUILD_FOLDERS = file_formats.BUILD_FOLDERS  # folders whose files without a suffix are build files: Conan's profiles
+PROJECT_FILES = {None: file_formats.BUILD_FILES}
+_BUILD_FILES = file_formats.Criteria(file_formats.BUILD_FILES)
 
 
 def is_build_file(name: str) -> bool:
-    """A build file without a suffix the snapshot records by its name."""
-    return name in MANIFEST_FILES or bool(MAKEFILES.match(name))
+    """A build file its name alone tells: a manifest without an extension of its own, a lockfile, a makefile in any of
+    the dialects the pre-map names. It says what a collected file is, not which files are collected."""
+    return PurePath(name) in _BUILD_FILES
+
 
 # Presentation files no adapter parses: Pug and Stylus. They carry no symbols,
 # but they decide whether a screen renders, scrolls and can be completed, so
@@ -54,19 +38,21 @@ def is_build_file(name: str) -> bool:
 # every rule as a symbol.
 PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name before 2016
 
-# File-level sources whose explicit module references are read by the stack checker.
-STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
+_NAMED = file_formats.Criteria(criterion for criterion in file_formats.CRITERIA if not (
+    "*" in criterion or criterion.endswith("/") or file_formats.is_expression(criterion)))
+
+
+def is_collected_by_name(path: PurePath) -> bool:
+    """Whether a criterion gives this file's whole name: `bun.lockb` is binary, and its name alone already says Bun."""
+    return path in _NAMED
 
 
 def is_inventory_path(path: PurePath) -> bool:
-    """Whether the snapshot records this kind of file, independent of its contents and perimeter. An environment
-    file is one by its name (`secrets.is_env_file`: `.env.local` has no extension of a kind): a file of the project as
-    any other (the owner's rule of 10 December 2026), and where `compose.env_examples` finds which ones it holds."""
-    suffix = path.suffix.lower()
-    return (suffix in SUPPORTED_EXTENSIONS or suffix in DOC_EXTENSIONS or suffix in PRESENTATION_EXTENSIONS
-            or suffix in STACK_SOURCE_LANGUAGES or is_build_file(path.name)
-            or not suffix and path.parent.name in BUILD_FOLDERS or secrets.is_env_file(path.name))
+    """Whether step 1 collects this file, by its path alone: a criterion of the one register holds for it
+    (`daodan/formats/data/file-criteria.json`, which says for each who needs it). The perimeter, the size limit and the
+    file's contents are asked elsewhere."""
+    return path in file_formats.COLLECTED
 
 
 def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:
@@ -88,7 +74,7 @@ def iter_files(target: Path, perimeter: Perimeter | None = None) -> Iterator[Pat
 
     Which directories are descended into is the perimeter's rule, in
     tree_scope.py, and not this function's: nothing Git ignores, no directory
-    whose name starts with a dot but those the stack tool reads, no dependency or build output. Pass a
+    whose name starts with a dot but those the register names, no dependency or build output. Pass a
     perimeter to read back afterwards what the walk left out.
     """
     for path in iter_walked(target, perimeter):
@@ -240,10 +226,35 @@ FILTERED = "the checkout declares a Git filter, which Daodan does not run on the
 UNASKED = "Git did not say which filters the checkout declares"
 
 
+def repository_name(address: str) -> str | None:
+    """
+    The path of the repository `address` names at its host (`owner/name`, or
+    deeper), without `.git`. Never the host, nor the user or the password an
+    address can hold; None for a folder of this machine, whose path is the
+    person's, and where a `:` or an `@` is left, which can belong to a host or
+    to another address in the path. The forms are those of git-clone(1), "GIT
+    URLS": Git gives an address whole and splits none, and `repository.parse`
+    takes GitHub's https form alone.
+    """
+    if "://" in address:
+        try:
+            parts = urlsplit(address)
+        except ValueError:
+            return None
+        path = parts.path if parts.netloc and parts.scheme != "file" else ""
+    else:  # [user@]host:path, where no slash comes before the first colon
+        host, _, path = address.partition(":")
+        if "/" in host or path.startswith(":") or PureWindowsPath(address).drive:
+            return None
+    name = path.strip("/").removesuffix(".git")
+    return name if name and not {":", "@"} & set(name) else None
+
+
 def git_info(root: Path) -> dict | None:
     """
-    Commit, branch and dirtiness, as metadata, of the work tree that holds the
-    root: none for a root no work tree holds. Nothing in the diff depends on it.
+    Commit, branch, the repository's name at its origin (`repository_name`) and
+    dirtiness, as metadata, of the work tree that holds the root: none for a
+    root no work tree holds. Nothing in the diff depends on it.
 
     `git status` reads the content of a changed file through the filter the
     checkout declares for it (.gitattributes, its configuration's program),
@@ -264,6 +275,11 @@ def git_info(root: Path) -> dict | None:
     if not commit:
         return None
     info = {"commit": commit[:12], "branch": (run("rev-parse", "--abbrev-ref", "HEAD") or b"").decode().strip() or None}
+    # The project's own configuration alone: `remote get-url` also reads old files beside it, which can link to any
+    # file of this machine, and rewrites the address as the person's settings say (`insteadOf`).
+    declared = (run("config", "--local", "--get-all", "remote.origin.url") or b"").decode("utf-8", "replace").split("\n")[0]
+    if name := repository_name(declared.strip()):
+        info["repository"] = name
     listed = run("ls-files", "-z", at=top)
     said = run("check-attr", "--stdin", "-z", "filter", at=top, given=listed) if listed is not None else None
     if said is None or any(value not in (b"unspecified", b"unset") for value in said.split(b"\0")[2::3]):

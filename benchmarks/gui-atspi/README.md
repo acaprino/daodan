@@ -2,11 +2,11 @@
 
 ## Status
 
-Spike measured on 15 December 2026 (Result), on toy apps and outside Daodan's container. AT-SPI reads and presses
+The first prototype was measured on 15 December 2026 on toy apps outside Daodan's container. AT-SPI reads and presses
 Qt 6, GTK 3 and GTK 4 windows; the PyQt5 wheel and tkinter give no tree. It is the spike of F4 of the plan in the
 project thread «Completare avvio e click delle GUI Python». The reading and the press are now in the product
-(`daodan/core/dynamic/window_reader.py`, measured in `benchmarks/gui-python`). A Tk window, which gives no tree
-here, is read and pressed through Tk's own `send` instead (`daodan/core/dynamic/window_tk.py`; the rule «F4, a
+(`daodan/core/dynamic/window_reader.py`, measured in [GUI Python](../gui-python/README.md)). A Tk window, which gives no tree
+here, is read and pressed through Tk's own `send` instead (`daodan/core/dynamic/window_tk.py`, the rule «F4, a
 toolkit's own reader» of `benchmarks/gui-python`).
 
 ## Question
@@ -101,7 +101,8 @@ longest a question to the app waits), the events heard (`object:` and `window:`,
 
 **Rule.** Written with the first measure, not before it. The wait replaces the pause in the driver if, on at least
 Qt and GTK, it loses no effect the pause had, has «Slow»'s where the pause has not, and takes no longer than the
-pause where the app is free. The rule for the corpus is M1 of the design, and waits for a run on Modal.
+pause where the app is free. The rule for the corpus is M1 of the design, and waits for the
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal) of the corpus's launcher.
 
 **Result.** Ubuntu 24.04, at-spi2-core 2.52.0, GTK 3.24.41, GTK 4.14.5, PyQt5 5.15.10 of the distribution, wheels
 PyQt6 6.12.1 and PySide6 6.12.1. Effect at the end of the turn, with the seconds of the turn and how the wait ended:
@@ -197,12 +198,10 @@ to that hidden control belongs to the actionability measurement in D12.4.
 A fixture can report its own process and events. This does not establish
 ownership for an arbitrary application's windows.
 
-Reproduce with the [Kiri test](test_window_sequence.py). The [app](apps/sequence.py)
-writes only the state needed to check the [native visit](sequence.cjs).
-
-```sh
-modal run tests/modal_engine_pytest.py --command "env DAODAN_SEQUENCE_SMOKE=1 python -B -m pytest -p no:cacheprovider -s benchmarks/gui-atspi/test_window_sequence.py -q --tb=short -rs"
-```
+The [Kiri test](test_window_sequence.py) used `DAODAN_SEQUENCE_SMOKE=1`. The [app](apps/sequence.py)
+writes only the state needed to check the [native visit](sequence.cjs). Revision `c3f116eca`
+preserves the retired launcher. New [real proofs](../../docs/development.md#real-proofs) run on
+GitHub Actions on request.
 
 ### Remaining actions from a previous window
 
@@ -227,8 +226,8 @@ independently of what the reader reports.
 Each stopped batch kept Open with its recorded calls and reported
 `window_not_explored` for the remaining control. No unexpected action reached the
 app in the six changed or ambiguous cases. The three guided visits still
-rejected the stale reference and reached Save. Reuse the command above for
-all 15 visits. [The Node test](../../tests/ui_gestures.test.cjs) checks that a
+rejected the stale reference and reached Save. The [Kiri test](test_window_sequence.py)
+covers all 15 visits. [The Node test](../../tests/ui_gestures.test.cjs) checks that a
 failed probe leaves two targets untouched without opening a new interval.
 [The host test](../../tests/test_codebase_map_dynamic_app.py) covers the Tk
 dialog and the PyQt5 window with no usable controls. The latter remains

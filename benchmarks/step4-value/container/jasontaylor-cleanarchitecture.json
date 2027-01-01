@@ -1,0 +1,802 @@
+{
+ "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "src/AppHost",
+   "signal": true,
+   "technologies": [
+    "azure",
+    "azure.containerapps",
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "msbuild",
+    "nuget",
+    "sqlite"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.AppHost"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "src/Application",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "entity-framework-core",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Application"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "tests/Application.FunctionalTests",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "msbuild",
+    "nuget",
+    "nunit"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Application.FunctionalTests"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "tests/Application.UnitTests",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "nunit"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Application.UnitTests"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "src/Domain",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Domain"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "tests/Domain.UnitTests",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "nunit"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Domain.UnitTests"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "src/Infrastructure",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "entity-framework-core",
+    "msbuild",
+    "nuget",
+    "postgresql",
+    "sqlite"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Infrastructure"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "tests/Infrastructure.IntegrationTests",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "nunit"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Infrastructure.IntegrationTests"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "src/ServiceDefaults",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "opentelemetry"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.ServiceDefaults"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "src/Shared",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Shared"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "tests/TestAppHost",
+   "signal": true,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "msbuild",
+    "nuget",
+    "sqlite"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.TestAppHost"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "src/Web",
+   "signal": true,
+   "technologies": [
+    "aspnetcore",
+    "azure",
+    "azure.keyvault",
+    "csharp",
+    "dotnet",
+    "entity-framework-core",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Web@src/Web"
+  },
+  {
+   "described": false,
+   "libraries": 21,
+   "root": "src/Web/ClientApp",
+   "signal": true,
+   "technologies": [
+    "angular",
+    "googlefonts",
+    "javascript",
+    "jsdom",
+    "lucideicons",
+    "nodejs",
+    "npm",
+    "pico-css",
+    "scss",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "angular",
+   "unit": "CleanArchitecture.Web@src/Web/ClientApp"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "tests/Web.AcceptanceTests",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "msbuild",
+    "nuget",
+    "nunit",
+    "playwright",
+    "reqnroll"
+   ],
+   "tool": "dotnet",
+   "unit": "CleanArchitecture.Web.AcceptanceTests"
+  },
+  {
+   "described": false,
+   "libraries": 17,
+   "root": "src/Web/ClientApp-React",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "googlefonts",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "npm",
+    "pico-css",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "sass",
+    "scss",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "cleanarchitecture.web"
+  },
+  {
+   "described": false,
+   "libraries": 28,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "csharp",
+    "devcontainers",
+    "github.actions",
+    "github.codeql",
+    "nodejs",
+    "renovate"
+   ],
+   "tool": "dotnet",
+   "unit": "project"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "CleanArchitecture.AppHost": [
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.containerapps",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Application": [
+    [
+     "entity-framework-core",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Application.FunctionalTests": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Application.UnitTests": [
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Domain.UnitTests": [
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Infrastructure": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Infrastructure.IntegrationTests": [
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.ServiceDefaults": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.TestAppHost": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Web.AcceptanceTests": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "nunit",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "reqnroll",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Web@src/Web": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.keyvault",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Web@src/Web/ClientApp": [
+    [
+     "angular",
+     "scope"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "pico-css",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "cleanarchitecture.web": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "pico-css",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:node",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "CleanArchitecture.AppHost": [
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.containerapps",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Application": [
+    [
+     "entity-framework-core",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Application.FunctionalTests": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Application.UnitTests": [
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Domain.UnitTests": [
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Infrastructure": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Infrastructure.IntegrationTests": [
+    [
+     "nunit",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.ServiceDefaults": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.TestAppHost": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Web.AcceptanceTests": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "nunit",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "reqnroll",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Web@src/Web": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.keyvault",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ]
+   ],
+   "CleanArchitecture.Web@src/Web/ClientApp": [
+    [
+     "angular",
+     "scope"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "pico-css",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "cleanarchitecture.web": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "pico-css",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:node",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "angular",
+  "aspnetcore",
+  "azure",
+  "azure.containerapps",
+  "azure.keyvault",
+  "csharp",
+  "devcontainers",
+  "dotnet",
+  "dotnet-aspire",
+  "entity-framework-core",
+  "eslint",
+  "github.actions",
+  "github.codeql",
+  "googlefonts",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "lucideicons",
+  "msbuild",
+  "nodejs",
+  "npm",
+  "nuget",
+  "nunit",
+  "opentelemetry",
+  "pico-css",
+  "playwright",
+  "postgresql",
+  "react",
+  "react-dom",
+  "reactrouterdom",
+  "renovate",
+  "reqnroll",
+  "sass",
+  "scss",
+  "sqlite",
+  "typescript",
+  "vite",
+  "vitest"
+ ]
+}

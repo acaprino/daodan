@@ -73,7 +73,7 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     runtime = restored["runtime"]
     docs, web = (runtime["scopes"][root] for root in ("docs", "web"))
     assert docs["bin"] != web["bin"]
-    assert docs["pnpm"] == {"version": "latest"}
+    assert docs["pnpm"] == {"version": "9"}  # the newest that reads the lockfile's format
     assert web["pnpm"] == {"version": "9.15.9", "declared_in": "web/package.json#engines.pnpm"}
     assert all(any(node_runtime.prefix(scope) in line for line in restored[key])
                for scope in (docs, web) for key in ("lines", "generate"))
@@ -144,7 +144,7 @@ def test_a_required_test_that_does_not_end_in_time_is_said_as_such_on_the_test(t
     assert _start["kind"] == "app_not_started" and "required test" not in _start["detail"]
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "units": []}
     for root, version in (("older", "3.11"), ("newer", "3.12")):
@@ -173,7 +173,7 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
     assert seen["apps"][0]["versions"]["pip"] == "24.3.1"
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path):
     """The kernel's own count read in a real container (`module_runtime.MEMORY_FUNCTION`): a test that takes memory
     without end is killed at the limit kept for the project, and the run says that, not an exit code; one that passes
@@ -322,9 +322,12 @@ def test_ci_steps_use_only_their_folders_prepared_tools_without_overwriting_expl
     assert bound == {**step, "run": "export " + preparation.node.prefix(scope).rstrip() + "\n" + step["run"]}
     assert others == untouched
     assert step["run"] == "bun install\npnpm run build"
+    # APT's names are installed apart: the rest of their step gets the same tools
+    [mixed] = preparation.node.scoped_steps([{**step, "packages": ["libvips-dev"]}], scopes)
+    assert mixed == {**bound, "packages": ["libvips-dev"]}
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
     for root, node, pnpm, lock, port in [
@@ -378,7 +381,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
     assert not any((project / root / "verified").exists() for root in ("legacy", "current"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("name", ["solid-hackernews", "spring-petclinic"])
 def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     from daodan.core import container_runner, premap, snapshot
@@ -390,9 +393,9 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     # npm supplies the package roots the runtime needs to restore the project's own lockfile.
-    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate, premap.npm)
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.mercury_manifests, premap.npm)
     if name == "spring-petclinic":
-        sources = (premap.jvm_files, premap.renovate, premap.maven)
+        sources = (premap.jvm_files, premap.mercury_manifests, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
     # The smoke test expects a web service. Its limited source list has no UI discovery.
     ui = {"state": "ran", "targets": [{"root": ".", "surface": "web"}]}
@@ -419,7 +422,7 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 
 # --- the plan --------------------------------------------------------------------------------------------------
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp_path):
     from daodan.core import egress, observed_entries
     project = write(tmp_path / "site", {
@@ -447,7 +450,7 @@ def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp
         ("Read", "/ok", 200), ("Missing", "/missing", 404)}
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
     from daodan.core import egress, observed_entries
     project = write(tmp_path / "toy", {
@@ -476,7 +479,7 @@ def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_i
     assert not (out / "explore.json").exists() and not list(out.glob("served-*"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report(tmp_path):
     from daodan.core import egress, observed_entries
     marker = "PRIVATE-ZAP-QUERY"
@@ -512,7 +515,7 @@ def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_rep
     assert not list(out.rglob("passive-*.json.tmp")) and not list(out.rglob("reader-*.log"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("runner", ["python", "node"])
 def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
     from daodan.core import egress, observed_entries
@@ -603,7 +606,7 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation(wit
     assert any(g["kind"] == "passive_scan_not_piloted" for g in unsupported["gaps"])
     for plan in (ordinary, planned(None, None, passive_scan=True), planned([yes], []), planned([yes], explore=False),
                  planned([yes], None), planned([{**yes, "argv": ["npm", "changed"]}]), planned([yes, selected]),
-                 planned([yes], ui_status="no_ui", surface="web", grade="proposto"),
+                 planned([yes], surface="web", grade="proposto"),
                  planned([{**yes, "kind": "tests"}])):
         assert not any(g["kind"].startswith("passive_scan") for g in plan["gaps"])
         assert "passive_requested" not in plan
@@ -694,10 +697,39 @@ def test_a_start_that_needs_a_build_runs_the_modules_build_first():
     assert one["build"]["declared_in"] == "a/package.json#scripts.build" and "build" not in other
 
 
+def test_where_two_tools_build_in_a_folder_a_start_runs_the_build_of_its_own():
+    """**Example.** The folder has a Cargo.toml and a meson.build. The program Meson installs starts after `meson
+    compile`, not after `cargo build`. A build the person set goes first all the same."""
+    cargo = {**build("."), "runner": "cargo", "argv": ["cargo", "build"], "declared_in": "Cargo.toml"}
+    meson = {**build("."), "runner": "meson", "argv": ["meson", "compile", "-C", "/b"], "declared_in": "meson.build"}
+    till = {**start(".", "run", runner="meson"), "needs_build": True, "declared_in": "meson.build#shop-till"}
+    assert app.build_of({"builds": [cargo, meson]}, till, ".") is meson
+    assert app.build_of({"builds": [cargo, meson]}, {**till, "runner": "npm"}, ".") is cargo
+    own = {**cargo, "by": "user"}
+    assert app.build_of({"builds": [meson, own]}, till, ".") is own
+    assert app.build_of({"builds": [meson]}, till, "till") is None
+
+
+def test_two_net_projects_of_a_folder_are_built_each_before_its_own_start():
+    """As `premap/dotnet.py` writes them: the project file declares both the start and its build. A proposal has the words
+    of its start, with the port the README gives (`commands._proposed`), and another tool's start has neither build."""
+    till, admin = ({"root": ".", "runner": "dotnet", "argv": ["dotnet", "run", "--project", f"{name}.csproj"],
+                    "declared_in": f"{name}.csproj"} for name in ("Till", "Admin"))
+    builds = [{**one, "argv": ["dotnet", "build", one["declared_in"]]} for one in (admin, till)]
+    page = start(".", "start", needs_build=True)
+    record = {"starts": [till, admin, page], "builds": builds}
+    proposed = {**till, "port": 5000, "declared_in": "commands-box.json#a", "grade": "proposto"}
+    assert [app.build_of(record, one, ".") for one in (admin, till, proposed)] == [*builds, builds[1]]
+    assert app.build_of(record, page, ".") is None
+    assert app.build_of({**record, "builds": [*builds, build(".")]}, page, ".") == build(".")
+    own = {**builds[0], "by": "user"}  # the person's goes first, whatever file it names
+    assert app.build_of({**record, "builds": [*builds, own]}, page, ".") is own
+
+
 def test_a_start_that_names_its_build_runs_that_one_whatever_its_grade():
     """A start of a model's plan after a command of its folder names that build (`built_by`,
     `module_commands.merged`) and, picked, runs it, `proposto` as both are: choosing the start chose the pair. Any
-    other start runs the module's (`builds_of`), never a proposed one, even one that names it; and a chosen start whose
+    other start runs the module's (`build_of`), never a proposed one, even one that names it; and a chosen start whose
     build the record does not hold does not run, and says so."""
     proposed = {"by": "assistant", "grade": "proposto"}
     built = {**build("a"), "argv": ["npm", "run", "build:prod"], "declared_in": "commands-box.json#b", **proposed}
@@ -781,6 +813,20 @@ def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_w
     assert [one["build"]["argv"] for one in planned["apps"] if one.get("build")] == [["cargo", "build"]]  # before `cargo run`
     assert [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [("start_runner_not_supported", "uvicorn")]
     assert planned["roots"] == []  # no Node start: the project's Node restore does not run, Node is only the driver's
+
+
+def test_a_go_program_with_a_window_is_built_before_its_start_and_waited_for_by_its_window():
+    """As `premap/go.py` writes it: the toolkit's C code compiles in the build's time, not in the start's wait."""
+    window = {**GO, "needs_build": True, "surface": "desktop", "reaches": {"chain": ["cmd/api"], "tech": "fyne"}}
+    build_of_it = {"root": ".", "runner": "go", "argv": ["go", "build", "-o", "/dev/null", "./cmd/api"],
+                   "declared_in": "go.mod"}
+    planned = app.plan({"starts": [window], "builds": [build_of_it]})
+    [one] = planned["apps"]
+    assert (one["family"], one["surface"], one["build"]) == ("go", "desktop", build_of_it) and app.runner.by_window(one)
+    prepare, execute = app.scripts(planned, [], app._restored(Path("/nowhere"), planned))
+    assert " xorg-dev" in prepare and "xvfb-run" in execute
+    assert execute.index("timeout -k 30 900 go build -o /dev/null ./cmd/api") < execute.index("go run ./cmd/api")
+    assert app.plan({"starts": [GO], "builds": [build_of_it]})["apps"][0].get("build") is None  # a start with no window
 
 
 def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder():
@@ -1224,6 +1270,33 @@ def test_a_desktop_toolkit_of_a_module_is_no_start_s_surface_until_a_start_state
     assert [(one["root"], one["surface"]) for one in stated["apps"]] == [("app", "desktop")] and stated["gaps"] == []
     detected = {"state": "ran", "targets": [{"root": "app", "surface": "desktop"}]}
     assert app.surfaces(units, ui_record=detected) == {"app": ["desktop"]}  # the UI detector states it for the folder
+
+
+def test_a_program_for_windows_alone_is_named_once_with_the_reason_it_does_not_start():
+    """**Example.** `src/Admin` is a WPF program and `src/Till` opens on Linux too. Daodan starts Till, and one gap names
+    `Admin.csproj` and says that it is for Windows alone; its technology, WPF, adds no second one."""
+    from daodan.core import service_registry
+    toolkit = next(ident for ident, held in service_registry.surfaces().items() if held == ["windows"])
+    admin = {**start("src/Admin", "run", runner="dotnet"), "declared_in": "src/Admin/Admin.csproj", "surface": "windows"}
+    till = {**start("src/Till", "run", runner="dotnet"), "surface": "desktop"}
+    planned = app.plan({"starts": [admin, till]}, units=[module("src/Admin", toolkit)])
+    assert [one["root"] for one in planned["apps"]] == ["src/Till"]
+    [gap] = planned["gaps"]
+    assert (gap["kind"], gap["root"], gap["path"]) == ("ui_execution_deferred:windows", "src/Admin", "src/Admin/Admin.csproj")
+    assert "for Windows alone, and Daodan's container is Linux" in gap["detail"]
+    # a start of the same folder that runs here goes before it, a container image too
+    image = {**start("src/Admin", "image", runner="docker"), "declared_in": "src/Admin/Dockerfile"}
+    for starts in ([admin, image], [image, admin]):
+        assert app.chosen({"starts": starts}) == {"src/Admin": image}
+
+
+def test_a_surface_daodan_infers_does_not_put_a_command_after_its_container_image():
+    """**Example.** The command `stock` reaches Textual, so Daodan infers a terminal surface, which `ui.json` can take away.
+    It stays before the Dockerfile's image, as a command with no surface does."""
+    stock = {**start("tool", "run", runner="python"), "surface": "tui", "reaches": {"tech": "textual"}}
+    image = {**start("tool", "image", runner="docker"), "declared_in": "tool/Dockerfile"}
+    for starts in ([stock, image], [image, stock]):
+        assert app.chosen({"starts": starts}) == {"tool": stock}
 
 
 def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_nothing_read_it(tmp_path):
@@ -2052,7 +2125,56 @@ def test_native_start_requires_a_visible_window(tmp_path, script, detail):
     assert result["state"] == "not_started" and detail in gap["detail"], gap
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+# Stands in for the X11 probe: the window is there once the program wrote `shown`.
+SHOWN = """import json, pathlib, sys, time
+until = time.monotonic() + float(sys.argv[1])
+while time.monotonic() < until:
+    if pathlib.Path("shown").exists():
+        sys.exit(print(json.dumps({"id": "0x1", "title": "Till"})))
+    time.sleep(0.05)
+sys.exit(2)
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node") or not Path("/proc/self/stat").exists(), reason="needs Node and Linux's /proc")
+@pytest.mark.parametrize(("command", "state", "said"), [
+    ("(sleep 0.5; touch shown; exec sleep 30) & exit 0", "ready", {"stopped": "term", "left": []}),
+    ("(sleep 0.5) & exit 0", "exited", {"exit": 0, "stopped": "exited"}),
+    ("(exec sleep 30) & exit 0", "not_launched", {"stopped": "term", "left": []}),
+    ("(sleep 0.5; touch shown; exec sleep 30) & exit 3", "exited", {"exit": 3, "stopped": "term", "left": []}),
+    ("exit 0", "exited", {"exit": 0, "stopped": "exited"}),
+])
+def test_a_start_with_a_window_ends_with_the_last_of_its_processes(tmp_path, command, state, said):
+    """**Example.** The shop's editor starts itself again with `--wait` and ends, to give the terminal back. Its window is
+    the second process's: Daodan waits for it, and stops that process at the end."""
+    driver = tmp_path / "in" / app.DRIVER.name
+    write(driver.parent, {driver.name: app.DRIVER.read_text(encoding="utf-8"), "window_probe.py": SHOWN})
+    (tmp_path / "work").mkdir()
+    subprocess.run(["node", str(driver), str(tmp_path / "out"), "0", str(tmp_path / "work"), "-", "2", command],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, cwd=tmp_path / "work", check=True, timeout=30)
+    record = json.loads((tmp_path / "out" / "app-0.json").read_text(encoding="utf-8"))
+    assert (record["state"], {key: record.get(key) for key in said}) == (state, said), record
+
+
+@pytest.mark.skipif(not shutil.which("node") or not Path("/proc/self/stat").exists(), reason="needs Node and Linux's /proc")
+def test_a_program_that_ends_well_after_its_window_has_ended_whatever_it_leaves(tmp_path):
+    """**Example.** The shop's till starts a helper for its printer and shows its window. A press of «Quit» ends the till:
+    Daodan says so at once, without a wait for the helper."""
+    driver = tmp_path / "in" / app.DRIVER.name
+    write(driver.parent, {driver.name: app.DRIVER.read_text(encoding="utf-8"), "window_probe.py": SHOWN})
+    (tmp_path / "work").mkdir()
+    done = subprocess.run(["node", "-e", """const { run } = require(process.argv[1]);
+        run(process.argv.slice(2), async (ready, out, name, app) => {
+          await new Promise(resolve => app.child.once('exit', () => setTimeout(resolve, 300)));
+          console.log(JSON.stringify([ready.state, app.ended])); }).then(() => process.exit(0));""", str(driver),
+                           str(tmp_path / "out"), "0", str(tmp_path / "work"), "-", "5",
+                           "(exec sleep 30) & touch shown; sleep 1; exit 0"],
+                          env={**os.environ, "DAODAN_READY_WINDOW": "1"}, cwd=tmp_path / "work", check=True, timeout=30,
+                          capture_output=True, text=True)
+    assert json.loads(done.stdout) == ["ready", {"code": 0, "signal": None}]
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
     project = write(tmp_path / "project", {"main.py": "import tkinter as tk\nr = tk.Tk()\n"
                            "r.title('Kiri Tk test')\nr.mainloop()\n"})

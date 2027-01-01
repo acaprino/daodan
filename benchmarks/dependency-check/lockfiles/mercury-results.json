@@ -1,0 +1,140 @@
+{
+  "mercury": "1.27.6-daodan.41",
+  "sha256": "79af64d94532e217bd09110e1ede6590e4ff63d537960c091f72c1c6a3fd1ad9",
+  "osv": "2.8.1",
+  "cases": [
+    {
+      "case": "js-npm-single",
+      "locked": 2,
+      "osv_npm": 2,
+      "osv_non_npm": 0,
+      "only_osv_npm": [],
+      "only_mercury": [],
+      "checked_locked": 2,
+      "reader_gaps": []
+    },
+    {
+      "case": "js-npm-workspaces",
+      "locked": 3,
+      "osv_npm": 5,
+      "osv_non_npm": 0,
+      "only_osv_npm": [
+        [
+          "@acme/cli",
+          "1.0.0"
+        ],
+        [
+          "@acme/core",
+          "1.2.0"
+        ]
+      ],
+      "only_mercury": [],
+      "checked_locked": 3,
+      "reader_gaps": []
+    },
+    {
+      "case": "js-pnpm-workspace",
+      "locked": 3,
+      "osv_npm": 3,
+      "osv_non_npm": 0,
+      "only_osv_npm": [],
+      "only_mercury": [],
+      "checked_locked": 3,
+      "reader_gaps": [],
+      "direct_edges": 3,
+      "dev_only": 1,
+      "osv_dev": 1,
+      "dev_symmetric_difference": 0
+    },
+    {
+      "case": "js-yarn-berry",
+      "locked": 2,
+      "osv_npm": 4,
+      "osv_non_npm": 0,
+      "only_osv_npm": [
+        [
+          "@acme/app",
+          "0.0.0-use.local"
+        ],
+        [
+          "@acme/lib",
+          "0.0.0-use.local"
+        ]
+      ],
+      "only_mercury": [],
+      "checked_locked": 2,
+      "reader_gaps": [],
+      "direct_edges": 2,
+      "dev_only": 0,
+      "osv_dev": 0,
+      "dev_symmetric_difference": 0
+    },
+    {
+      "case": "js-bun",
+      "locked": 2,
+      "osv_npm": 2,
+      "osv_non_npm": 0,
+      "only_osv_npm": [],
+      "only_mercury": [],
+      "checked_locked": 2,
+      "reader_gaps": [],
+      "direct_edges": 2,
+      "dev_only": 1,
+      "osv_dev": 0,
+      "dev_symmetric_difference": 1
+    },
+    {
+      "case": "memos",
+      "locked": 314,
+      "osv_npm": 314,
+      "osv_non_npm": 0,
+      "only_osv_npm": [],
+      "only_mercury": [],
+      "checked_locked": 313,
+      "reader_gaps": [],
+      "direct_edges": 54,
+      "dev_only": 139,
+      "osv_dev": 139,
+      "dev_symmetric_difference": 0
+    },
+    {
+      "case": "hoppscotch",
+      "locked": 2678,
+      "osv_npm": 2678,
+      "osv_non_npm": 2,
+      "only_osv_npm": [],
+      "only_mercury": [],
+      "checked_locked": 2678,
+      "reader_gaps": [
+        "model_partial"
+      ],
+      "direct_edges": 551,
+      "dev_only": 1196,
+      "osv_dev": 1196,
+      "dev_symmetric_difference": 0
+    },
+    {
+      "case": "full-stack-fastapi",
+      "locked": 590,
+      "osv_npm": 592,
+      "osv_non_npm": 0,
+      "only_osv_npm": [
+        [
+          "emails",
+          "workspace:packages/react-email"
+        ],
+        [
+          "frontend",
+          "workspace:frontend"
+        ]
+      ],
+      "only_mercury": [],
+      "checked_locked": 590,
+      "reader_gaps": [],
+      "direct_edges": 54,
+      "dev_only": 238,
+      "osv_dev": 0,
+      "dev_symmetric_difference": 238
+    }
+  ]
+}

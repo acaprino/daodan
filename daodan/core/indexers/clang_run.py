@@ -68,6 +68,7 @@ ABSENT = "submodule-absent"  # a folder the configure reads is a submodule the c
 OWN_BUILTINS = {"-nostdinc", "-nobuiltininc"}  # a command that drops the builtin headers itself
 # The project's own configure (no Autotools'), as the pre-map ran it (`premap/make.py`, CONFIGURE).
 CONFIGURE = "if [ -x ./configure ]; then ./configure; else sh ./configure; fi"
+PROJECT_FILES = {"make": "configure"}
 ERROR_TAIL = 4000
 UNCOVERED = "FetchContent asked for nothing; file(DOWNLOAD) and ExternalProject are not recorded"
 PROVIDER = r"""# Written by Daodan: records each dependency the project asks FetchContent_MakeAvailable

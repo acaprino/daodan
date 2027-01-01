@@ -1,4 +1,4 @@
-"""Cross-project UI benchmark, inside a fresh Modal VM with Kiri."""
+"""Historical cross-project UI benchmark. The original VM environment is archived at c3f116eca."""
 import asyncio
 import base64
 from contextlib import contextmanager, nullcontext
@@ -398,7 +398,7 @@ def visit(project, manifest, folder, result):
 
 def main(case, stage, *, vision=False, sequence=False, automatic=False, scripted=False):
     if ROOT != Path("/repo") or os.environ.get("UI_BENCHMARK") != "modal":
-        raise SystemExit("run in the benchmark Modal VM")
+        raise SystemExit("This benchmark requires the retired VM environment and awaits conversion to GitHub Actions")
     work = Path("/work") / case
     source = json.loads((ROOT / SOURCES[case] / "source.json").read_text())
     project, manifest = work / "project", work / "snapshot" / "manifest.sqlite"

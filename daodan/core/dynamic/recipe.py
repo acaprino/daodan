@@ -194,11 +194,16 @@ class Needs:
                       if step.get("optional") and dynamic.offers_step(step, folder, roots)
                       and step["declared_in"] in selected]
         steps = [step for number, step in enumerate(steps) if step not in steps[:number]]
+        needed = dynamic.needed_steps(record)
+        if not explicit and all(step in needed for step in steps):
+            steps += stepped["steps"]  # the packages a configure lacked take the place of no step of the CI
+        if one.get("image"):  # its own system: those packages are for Daodan's image
+            steps = [step for step in steps if step not in needed]
         # A login the vault does not give stops no start: the app is explored as a visitor (`start_dialogue`).
         written = [(folder, name) for name in sorted(resolved["secret_env"])
                    if name not in LOGIN or name in self.values(folder)]
         return {
-            **found, "env": {**resolved["env"], **({} if one.get("image") else resolved.get("deployed_env") or {})}, "steps": steps if explicit else steps or stepped["steps"],
+            **found, "env": {**resolved["env"], **({} if one.get("image") else resolved.get("deployed_env") or {})}, "steps": steps,
             "gaps": [*found["gaps"], *(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])],
             "dotenv_env": resolved["dotenv_env"],
             **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),
@@ -239,8 +244,6 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
     found = []
     for root, entry in sorted(starts.items()):
         folder, one = dynamic.slot(entry)[0], going.get(root)
-        if one is None and picked is None and choices is None and folder in planned.get("no_ui", ()):
-            continue  # an exploration alone asks only for the starts with an interface
         reasons = [] if one else [{"kind": _refusal(entry, planned, record), "state": INCOMPLETE}]
         start = one or entry
         beside, facts = needs.of(start), needs.services(folder)["facts"]

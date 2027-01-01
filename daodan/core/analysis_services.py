@@ -10,10 +10,18 @@ from pathlib import Path
 from typing import Literal, NotRequired, Protocol, TypedDict, runtime_checkable
 
 
+class Gap(Exception):
+    """No engine can run here: what is missing and what makes it possible."""
+
+    def __init__(self, cause: str, remedy: str, gaps: list[dict] = ()):
+        super().__init__(cause)
+        self.cause, self.remedy, self.gaps = cause, remedy, list(gaps)  # `gaps`: the declared gaps that say it
+
+
 class FactContext:
     """What a source reads: the snapshot (`store`, `inventory`, hash-verified text) and its build modules
     (`module_derive.build_graph`, in memory: no `modules.json`); for a model command's source, `stated`, the facts
-    the sources that ran before it state, joined (`compose` reads the steps `renovate` reads)."""
+    the sources that ran before it state, joined (`compose` reads the steps `mercury_ci` reads)."""
 
     def __init__(self, manifest: Path, store, inventory=None):
         from daodan.core import modules
@@ -55,6 +63,7 @@ class CommandResult(TypedDict):
     root: NotRequired[str]
     memory: NotRequired[int]
     gaps: NotRequired[list[dict]]
+    packages: NotRequired[list[str]]  # the Ubuntu packages its folder's configure lacked, installed before it ran
 
 
 def memory_gb(result: CommandResult, least: int) -> str:

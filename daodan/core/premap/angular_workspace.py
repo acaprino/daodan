@@ -35,6 +35,7 @@ COMMAND_NODES = True
 SCRIPT = "daodan-angular-workspace"  # what `container_runner.TOOLS` installs: `angular_workspace.mjs` run by its Node
 FILES = ("angular.json", ".angular.json")  # the workspace files the Angular CLI looks for, in its order
 COMMAND_MANIFESTS = FILES
+PROJECT_FILES = {"angular": FILES}
 MODEL_FACETS = ("units", "workspace", "starts", "builds", "tests")
 CLI = ("npx", "--no", "ng")
 

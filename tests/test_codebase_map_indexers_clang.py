@@ -649,10 +649,10 @@ def test_the_preparation_reaches_the_hosts_the_project_declares(tmp_path):
 
 
 def test_a_cmake_the_pre_map_states_above_the_pin_is_installed_by_the_preparation(tmp_path):
-    """A CMake minimum the pin does not meet: mise installs the version stated in the preparation, the only
+    """A CMake minimum the pin does not meet: mise installs the newest CMake in the preparation, the only
     phase with a network (mise's hosts), and the configure runs with it, with no network."""
     result, seen = _index_stated(tmp_path, STATED)
-    assert "install cmake@3.31" in seen["prepare"][-1]
+    assert "latest cmake" in seen["prepare"][-1] and "cmake@3.31" not in seen["prepare"][-1]
     assert "github.com" in seen["registries"]
     assert seen["inputs"][f"{preparation.IN}/mise"] == Path("mise")
     assert seen["command"][-1] == f"{preparation.T}/bin/cmake"
@@ -666,11 +666,19 @@ def test_a_cmake_the_pin_meets_runs_in_one_phase_with_no_network(tmp_path):
 
 
 def test_a_cmake_the_preparation_could_not_install_is_a_gap_and_the_pin_configures(tmp_path):
-    result, _seen = _index_stated(tmp_path, STATED, prepared="DAODAN-MISSING cmake@3.31\n")
+    result, seen = _index_stated(tmp_path, STATED, prepared="DAODAN-MISSING cmake@latest\n")
+    [install] = [line for line in seen["prepare"][-1].splitlines() if "latest cmake" in line]
+    assert "|| echo 'DAODAN-MISSING cmake@latest'" in install and "exit 1" not in install  # the run goes on
     assert result["indexes"]
     assert [(gap["kind"], gap["tool"], gap["version"]) for gap in result["gaps"]] == [
-        ("toolchain_unavailable", "cmake", "3.31")]
+        ("toolchain_unavailable", "cmake", "latest")]
     assert clang_run.cmake_tool(str(tmp_path / "absent"), tmp_path) == "cmake"  # the pin, unpacked
+
+
+def test_a_cmake_the_project_asks_for_wins_over_a_minimum_of_the_same_version():
+    least = {"tool": "cmake", "version": "3.31.6", "declared_in": "CMakeLists.txt#cmake_minimum_required"}
+    asked = {**least, "declared_in": ".tool-versions"}
+    assert clang.wanted([least, asked], []) == clang.wanted([asked, least], []) == [asked]
 
 
 def test_the_stage_is_handed_the_cmake_the_pre_map_states():
@@ -1100,6 +1108,36 @@ def test_the_stage_is_handed_the_go_modules_whose_c_files_cgo_compiles():
     given = clang.structure(record)
     assert given["units"] == [cgo] and [item["tool"] for item in given["toolchains"]] == ["bazel", "go"]
     assert "go-module" in clang.UNIT_KINDS
+
+
+def test_the_packages_the_configure_of_step_4_lacked_are_installed_before_the_index_run(tmp_path):
+    """Step 5 configures in a container of its own: the run gets them as the steps that install system packages do
+    (`container.beside`), with a preparation. A step the CI only offers is not one of them, nor the libraries of a
+    program in Rust beside them."""
+    step = {"declared_in": "CMakeLists.txt#install-1", "optional": True, "packages": ["qt6-base-dev"], "sources": ["cmake@4.4.5"]}
+    record = {"units": [UNIT], "ci_steps": [{**step, "needed": True}, {**step, "packages": ["doxygen"]},
+                                            {**step, "needed": True, "packages": ["libgtk-4-dev"], "sources": ["cargo@1.99.1"]}]}
+    given = clang.structure(record)
+    assert given["packages"] == ["qt6-base-dev"] and clang.structure({"units": [UNIT]})["packages"] == []
+    run, seen = _fake_run(tmp_path, INDEXED)
+    beside = []
+
+    def noted(*args, **options):
+        beside.append(container.BESIDE.get())
+        return run(*args, **options)
+    with mock.patch.object(container, "run_in_container", noted), mock.patch.object(clang, "tools", return_value=TOOLS), \
+            mock.patch.object(container, "architecture", return_value="x64"):
+        clang.index(tmp_path / "project", tmp_path / "work", units=[UNIT], packages=given["packages"])
+        clang.index(tmp_path / "project", tmp_path / "work", units=[UNIT])
+    assert [[one["packages"] for one in steps] for _, _, steps, _ in beside] == [[["qt6-base-dev"]], []]
+    assert seen["prepare"] and container.BESIDE.get() is None
+
+    def refused(*args, **options):
+        return {**run(*args, **options), "ci_steps": [{"outcome": "exited", "exit_code": 100, "cause": "apt-get: exit 100"}]}
+    with mock.patch.object(container, "run_in_container", refused), mock.patch.object(clang, "tools", return_value=TOOLS), \
+            mock.patch.object(container, "architecture", return_value="x64"):
+        result = clang.index(tmp_path / "project", tmp_path / "work", units=[UNIT], packages=given["packages"])
+    assert {"kind": "system_packages_failed", "detail": "apt-get: exit 100"} in result["gaps"]
 
 
 BAZEL_UNITS = [{"name": "//lib:greet", "kind": "bazel-target", "root": "lib"}]

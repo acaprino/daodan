@@ -1,0 +1,736 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "winui-gallery",
+  "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "df543601cfcd1acce3ba272a0ab370ef1afc1aee3716d0866c67821be29e4de0",
+   "premap": "5df7be26ece97443631d0f25c22bc23570b7802f56c584026b1d72516d4af3e8",
+   "stack": "ccbf6fbca108f3dce4a030058a1f28e33fa1046dcae4c99ebe3a3fb3f5440895",
+   "technologies": "a75e42c284b58af224e77ffe08c32b1c4ae5f90d182caf32c15cc0a4ad3c0e52"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_unresolved": 1,
+    "member_missing": 1,
+    "model_failed": 1,
+    "toolchain_undeclared": 2
+   },
+   "premap": {
+    "ci_not_read": 1,
+    "code_outside_units": 1,
+    "dependency_unresolved": 1,
+    "model_failed": 1,
+    "no_analyzer": 1,
+    "toolchain_undeclared": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "e7bvsblobprodcus348.vsblob.vsassets.io",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "pkgs.dev.azure.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.041,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 28.971,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.068,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 57.084,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/microsoft/WinUI-Gallery",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 86.9,
+   "snapshot": 9.6
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "winuigallery-catalogexporter",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tools/CatalogExporter/CatalogExporter.csproj",
+   "provenance": "build",
+   "root": "tools/CatalogExporter",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "WinUIGallery.CatalogExporter",
+   "used_by": [
+    "WinUIGallery.CatalogExporter.Tests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "winuigallery-catalogexporter-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+   "provenance": "build",
+   "root": "tests/WinUIGallery.CatalogExporter.Tests",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "WinUIGallery.CatalogExporter.Tests",
+   "used_by": [],
+   "uses": [
+    "WinUIGallery.CatalogExporter"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "winuigallery-sourcegenerator",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj",
+   "provenance": "build",
+   "root": "WinUIGallery.SourceGenerator",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "WinUIGallery.SourceGenerator",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "winuigallery-uitests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj",
+   "provenance": "build",
+   "root": "tests/WinUIGallery.UITests",
+   "source_files": 21,
+   "surfaces": [],
+   "unit": "WinUIGallery.UITests",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "winui"
+   ],
+   "has_tool_start": true,
+   "id": "winuigallery-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/WinUIGallery.UnitTests",
+   "source_files": 8,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "WinUIGallery.UnitTests",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winui"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "WinUIGallery.slnx",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 246,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "ColorCode.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ColorCode.WinUI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Animations"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.Primitives"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.SettingsControls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Converters"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Build.CentralPackageVersions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Graphics.Win2D"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWinRT"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools.MSIX"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsAppSDK"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure.ci": {
+      "file/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 147
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winui": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "winuigallery-catalogexporter",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "winuigallery-catalogexporter-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mstest",
+      "name": "MSTest.TestFramework"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MSTest.TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "winuigallery-sourcegenerator",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Text.Json"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "winuigallery-uitests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mstest",
+      "name": "MSTest.TestFramework"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Appium.WebDriver"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Axe.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MSTest.TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "winuigallery-unittests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mstest",
+      "name": "MSTest.TestFramework"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MSTest.TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.TestPlatform.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools.MSIX"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsAppSDK"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winui": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 3
+  },
+  "technologies": [
+   "azure.ci",
+   "csharp",
+   "dotnet",
+   "msbuild",
+   "mstest",
+   "nuget",
+   "winui"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "c354930d0609a54969866357bf8e8c6a85ed2b0b10154ae7cd26f0af208026e7",
+    "declared_in": "tools/CatalogExporter/CatalogExporter.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tools/CatalogExporter",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d73b10ce76faf0b700131d43c696adf1ab5a9d4858e2b464524d610ae895d3f7",
+    "declared_in": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/WinUIGallery.UnitTests",
+    "service": null,
+    "surface": "windows"
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "windows"
+   ],
+   "tests/WinUIGallery.UnitTests": [
+    "windows"
+   ]
+  }
+ }
+}

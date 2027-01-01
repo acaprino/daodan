@@ -2,9 +2,18 @@
 
 `service-registry.json` is built by `daodan/core/registry_build.py` from the sources below, at the versions recorded in the file's `versions` field.
 
-## stack-analyser (Daodan's bundled recognizer)
+## Mercury manager metadata and reader references
 
-The ids, names, types and hosts of entries made from a rule come from [Daodan's Stack Analyzer](../../stack-analyzer/), derived from [specfy/stack-analyser](https://github.com/specfy/stack-analyser). The registry records the bundled version in `versions`. The module holds the detection rules.
+The [manager metadata](../../mercury/src/managers.json) records identifiers, categories and the presence
+of default file criteria from [Renovate](https://github.com/renovatebot/renovate) 44.239.1, AGPL-3.0-only.
+Mercury maintains its own selectors. [OSV-Scalibr](https://github.com/google/osv-scalibr), Apache-2.0,
+informs the lockfile cases and reachability semantics. The [pins](../../mercury/upstream/sources.json)
+identify the reviewed archives. Maintenance hashes stay outside the runtime package. Neither upstream program
+is bundled in Mercury. The full Daodan model still installs Renovate separately during migration.
+
+## Mercury (serialized as stack-analyser)
+
+The ids, names, types and hosts of entries made from a rule come from [Daodan's Mercury](../../mercury/), derived from [specfy/stack-analyser](https://github.com/specfy/stack-analyser). The registry records the bundled version in `versions`. The module holds the detection rules.
 
 ```
 The MIT License

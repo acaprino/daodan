@@ -233,6 +233,8 @@ def test_an_endpoint_is_asked_through_mukade_with_mcp_and_keyless_local_ollama(t
         {"prompt": "p", "system": "s", "tools": [{"name": "codebase_map_read"}], "mcp": mcp},
         lambda kind, **data: said.append(kind),
     )
+    [one] = outcome.pop("attempts")
+    assert set(one) == {"ms"}  # this reply gives no usage
     assert outcome == {"state": "done", "text": "answered", "session": None, "cause": None} and said == ["text"]
     # Local Ollama (OpenAI-compatible, keyless loopback HTTP) also goes strictly through MukadeRemote
     ollama = engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, env)
@@ -711,6 +713,8 @@ def test_a_mukade_engine_answer_and_error_become_its_outcome(tmp_path):
     outcome = engines.MukadeHarness("claude_code", environment={"DAODAN_MUKADE": str(ok_bin), "PATH": ""}).run(
         {"prompt": "p", "cwd": str(tmp_path)}, lambda kind, **data: said.append(kind)
     )
+    [one] = outcome.pop("attempts")
+    assert set(one) == {"ms"}  # this reply gives no usage
     assert outcome == {"state": "done", "text": "the answer", "session": None, "cause": None} and said == ["text"]
     err_bin = _fake_mukade(
         tmp_path,
@@ -874,7 +878,7 @@ def test_pre_map_files_carry_their_technology_or_language_mark():
         "include/a.h": "cplusplus", "include/b.h": "c", "translations/it.ts": None,
         "src/App.tsx": "typescript", "src/Page.svelte": "sveltejs", "src/Card.vue": "vue",
         "src/index.php": "php", "lib/app.ex": "elixir", "Gemfile": "ruby", "scripts/run.sh": "bash",
-        "lib/main.rb": "ruby", "setup.cfg": None, "README.md": None, ".env": None,
+        "lib/main.rb": "ruby", "setup.cfg": None, "README.md": None, ".env": "dotenv",
     }
     assert {row["path"]: row.get("mark") for row in found["excluded"]} == {"dist/": None, "vendor/lib.py": "python"}
 
@@ -1536,7 +1540,7 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
     asked = []
 
     class Service:
-        def __init__(self, root):
+        def __init__(self, root, **_):
             asked.append(("root", Path(root).name))
 
         def runs(self):
@@ -1572,7 +1576,7 @@ def test_an_analysis_runs_the_project_s_commands_unless_the_person_turned_that_o
     asked, there = [], []
 
     class Service:
-        def __init__(self, root):
+        def __init__(self, root, **_):
             pass
 
         def runs(self):
@@ -1926,7 +1930,7 @@ class Doing:
 
 def selecting(tmp_path, monkeypatch, service):
     """An app that selects a commit whose run's service is `service`, reading the pass and the work at short turns."""
-    monkeypatch.setattr(launcher, "MapService", lambda root: service)
+    monkeypatch.setattr(launcher, "MapService", lambda root, **_: service)
     monkeypatch.setattr(repository, "checkout", lambda address, branch, work: {
         "repository": {}, "branch": branch, "commit": "a" * 40, "path": str(tmp_path / "commit" / "source")})
     monkeypatch.setattr(launcher.App, "_warm", lambda self: None)
@@ -1987,6 +1991,22 @@ def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_a
     assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
     assert app.linked["state"] == "done" and engine.started == []
     assert service.asked == [None, "system_map"]  # what is recorded is read, nothing is written
+
+
+def test_links_the_person_asks_for_reach_the_project_file_when_the_engine_ends(tmp_path, monkeypatch):
+    """The chain of a pass records once, at its end; a request of the person after it records again."""
+    service = Passing(("fresh",))
+    app = selecting(tmp_path, monkeypatch, service)
+    engine = Doing(app, cause="the model is not reached")
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.linked["state"]))
+    app._prepare("https://github.com/o/n", "main")
+    assert recorded == ["failed"]
+    engine.cause = None
+    app.link({})
+    assert settled(app)["state"] == "done"
+    assert recorded == ["failed", "running"]  # recorded before the page reads that the links are done
 
 
 CI = {"kind": "tests", "root": ".", "runner": "pytest", "source": "ci", "declared_in": ".github/workflows/ci.yml",
@@ -2310,6 +2330,29 @@ def test_the_stream_reads_the_run_again_only_when_one_of_its_journals_changes(tm
     assert reads == [1, 6]
 
 
+def test_the_stream_gives_a_long_journal_with_no_wait_between_its_pages(tmp_path, monkeypatch):
+    """An hour of counted tests is 1,800 events, a hundred a turn: the last gap of the run is behind them."""
+    class Service:
+        root = tmp_path / "map"
+
+        def status(self, run_id, *, delivery=True):
+            return {"engine": {"state": "fresh", "reason": None}}
+
+    asked = []
+
+    def explorer(query, should_stop):
+        asked.append(query["pipeline_after"])
+        [(name, found)] = quiet(query, should_stop)
+        found["run_events"]["pipeline"] = {"events": [], "next_cursor": 100 * len(asked), "has_more": len(asked) < 4}
+        return [(name, found)]
+
+    monkeypatch.setattr(launcher, "TURN", 60)
+    app = launcher.App(tmp_path / "work", environment={})
+    app.service, app.context = Service(), {"run_id": "r", "path": str(tmp_path / "checkout")}
+    list(app.stream(explorer)({"run": "r", "max_seconds": "0.5"}, lambda: False))
+    assert asked == [0, 100, 200, 300, 400]  # the last one after the wait
+
+
 def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers_busy(tmp_path, monkeypatch):
     """Another helper holding the project's lock is busy now: the stream reads again at its next turn and a route
     answers 503, which the page reads as «Daodan è occupato»."""
@@ -2348,7 +2391,7 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
         server.server_close()
 
 
-@pytest.mark.parametrize("state", ["fresh", "partial", "unavailable", "failed", "off"])
+@pytest.mark.parametrize("state", ["fresh", "partial", "unavailable", "failed", "off", "stopped"])
 def test_the_stream_reads_a_pass_that_is_over_once(tmp_path, monkeypatch, state):
     """A pass that is over, also with a graph an engine left partial, is not read again until a journal changes."""
     class Service:

@@ -6,11 +6,11 @@
 
 For [support percentages](../technology-support.md#languages-and-runtimes) or a
 [framework lookup](stack-catalog.md#frameworks), start with the support guide and catalog.
-This page lists source readers, analyzers, recorders and pinned tool versions. The mechanics
-are in the step pages ([02 read code](../architecture/steps/02-read-code.md),
-[05 link calls](../architecture/steps/05-link-calls.md),
-[07 run and observe](../architecture/steps/07-run-and-observe.md)); the defects of the tools are in the
-[register of upstream gaps](../upstream-gaps.md).
+This page lists source readers, analyzers, recorders and Daodan's own pins. For the versions of tools and
+libraries in the project, see [version support by operation](../upstream-gaps.md#version-support).
+The step pages explain how Daodan [reads code](../architecture/steps/02-read-code.md),
+[links calls](../architecture/steps/05-link-calls.md) and [observes runs](../architecture/steps/07-run-and-observe.md).
+See the [register of upstream gaps](../upstream-gaps.md#register-of-forks-and-gaps) for known defects.
 
 ## Supported languages
 
@@ -50,7 +50,9 @@ Files outside the 17 languages:
 - The [format register](../../daodan/formats/data/file-formats.json) also names Dart (`.dart`), Elixir (`.ex`, `.exs`),
   PHP (`.php`), Ruby (`.rb`), Swift (`.swift`) and Python window scripts (`.pyw`) for stack detection.
   An entry in `stack_sources` alone supplies no step 2 symbols.
-- The 50 `documents` extensions (configuration, build and text files) are recorded without symbols.
+- Every other file [a reader or Stack Analyzer needs](../architecture/steps/01-list-files.md#mechanics) (configuration,
+  build and text files, `nginx.conf`, a Haskell `.hs`) is recorded with no language and never parsed. Its row exists so
+  that whoever asked for it can read it.
 
 ### What step 2 extracts
 
@@ -125,6 +127,8 @@ The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kin
 | Tool | Version | Pin | Licence | Runs |
 |---|---|---|---|---|
 | Stack Analyzer, derived from Specfy's stack-analyser | [Bundled version](stack-catalog.md) | `VERSION`, `ARCHIVE`, `SHA256` in [`stack_analyser.py`](../../daodan/core/stack_analyser.py) | MIT ([registry notices](../../daodan/data/REGISTRY-NOTICES.md)) | host, on Daodan's Node, in a folder of its own outside the project |
+| OSV-SCALIBR, 25 of its lockfile readers inside Mercury | Commit `51620443f66a` | [`go.mod`](../../mercury/scalibr/go.mod) | Apache-2.0, with the licences of the Go modules in `scalibr/LICENSES.txt` of the archive | host, compiled to WebAssembly, on the text of one lockfile at a time |
+| Yarn's parser (`@yarnpkg/parsers`) inside Mercury | `3.1.0` | [`package.json`](../../mercury/package.json) | BSD-2-Clause, in `licenses/yarnpkg-parsers.txt` of the archive | host, on the text of `yarn.lock` |
 | Node.js for the host | `v22.23.4` | `NODE_VERSION`, `NODE_SHA256` in `daodan/core/indexers/runtime.py` | — | host |
 
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
@@ -166,19 +170,22 @@ Every observer runs in the container. The resolver of its rows is `NAME@VERSION`
 
 | Observer (`NAME`) | `VERSION` | Recorder and its pinned parts | Pin | Licence |
 |---|---|---|---|---|
-| `dynamic-record-python` | `1` | Daodan's recorder on `sys.monitoring`; needs Python 3.12 or later | `VERSION` in `dynamic/python_record.py`; `MONITORING` in `dynamic/python.py` | — |
+| `dynamic-record-python` | `4+2` | Daodan's recorder on `sys.monitoring`; needs Python 3.12 or later | `VERSION` in `dynamic/python_record.py`; `MONITORING` in `dynamic/python.py` | — |
 | `dynamic-record-javascript` | `3` | Daodan's Babel plugin, printed with `@babel/core` `7.29.7` | `BABEL` in `dynamic/javascript.py` | `@babel/core`: MIT |
 | `dynamic-record-go` | `1` | Daodan's rewrite of the copy's sources (`go_record.go`), built with Daodan's Go | `dynamic/go.py` | — |
-| `dynamic-record-jvm` | `1` | Daodan's Java agent on ASM `9.11.1`, class files for Java 8 | `ASM`, `RELEASE` in `dynamic/jvm.py` | ASM: BSD-3-Clause |
+| `dynamic-record-jvm` | `3` | Daodan's Java agent on ASM `9.11.1`, class files for Java 8 | `ASM`, `RELEASE` in `dynamic/jvm.py` | ASM: BSD-3-Clause |
 | `dynamic-record-dotnet` | `1` | Daodan's assembly rewriter on Mono.Cecil `0.11.6` and a startup hook | `CECIL` in `dynamic/dotnet.py` | Mono.Cecil: MIT |
-| `dynamic-callgrind-rust` | `3.22.0+1` | Valgrind Callgrind `3.22.0`; pyelftools `0.33` reads the line tables | `VALGRIND`, `PYELFTOOLS` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; pyelftools: public domain |
-| `dynamic-callgrind-clang` | `3.22.0+2` | as above | as above | as above |
+| `dynamic-callgrind-rust` | `3.22.0+8` | Valgrind Callgrind `3.22.0`; elfutils `0.194` reads the line tables; `libc6-dbg` `2.39-0ubuntu8.9` names the dynamic linker's functions | `VALGRIND`, `ELFUTILS`, `LOADER` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; elfutils: GPL-3.0-or-later for the tools, LGPL-3.0-or-later or GPL-2.0-or-later for the libraries; glibc: LGPL-2.1-or-later |
+| `dynamic-callgrind-clang` | `3.22.0+7` | as above | as above | as above |
 
 Web and Electron exploration uses Playwright `1.64.1` (`PLAYWRIGHT` in `dynamic/app.py`).
 See [drivers by interface](../architecture/steps/07-run-and-observe.md#active-surfaces)
 and [why Daodan writes its own recorders](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md).
 
 ### Container engine and toolchains
+
+These are bundled inputs. [Project version selection](tool-playbook.md#how-versions-and-toolchains-are-resolved)
+can give a project command a different release from the one a Daodan helper runs.
 
 | Tool | Version | Pin | Runs |
 |---|---|---|---|
@@ -199,6 +206,74 @@ A toolchain is carried into the container only where a command needs it (`NEEDS`
 `daodan/core/preparation/__init__.py`). The engine is described in
 [Container isolation and egress](../architecture/services/container-and-egress.md#the-engine); the build tools in
 [Build tools](build-tools/README.md).
+
+### Progress of the tools without a card
+
+Whether each tool tells a program how far it is, in the
+[five states](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) of every integration. The build tools
+have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, the eight marked `returned` have a
+reader, tried on the tools themselves. All were checked on the official documentation on 25 December 2026, and again the
+day after the JUnit Platform, unittest, Django, Vitest, Jest, Playwright and Node's test runner. cargo-nextest has no
+row: Daodan does not start it, and counts its suites as [`cargo test`](build-tools/cargo.md#a-suite-of-cargo-nextest).
+
+| Tool | State | What it gives, and the limit |
+|---|---|---|
+| pytest | `total`, returned in step 7 | The [hooks](https://docs.pytest.org/en/stable/reference/reference.html) `pytest_collection_finish` (the tests to run, after the project's selection) and `pytest_runtest_logfinish` (each end, a test tried again once), in a plugin that pytest finds [as an installed one](https://docs.pytest.org/en/stable/how-to/writing_plugins.html) on `PYTHONPATH`. Under pytest-xdist the total comes from xdist's `pytest_xdist_node_collection_finished`. Nothing during the collection. A command that runs pytest twice starts again. The module tests under [tox](build-tools/tox.md#progress) have no count |
+| unittest | `total`, returned in step 7 | [`countTestCases()`](https://docs.python.org/3/library/unittest.html#unittest.TestSuite.countTestCases) of the suite and [`stopTest()`](https://docs.python.org/3/library/unittest.html#unittest.TestResult.stopTest) of the result. `python -m unittest` has no option for the runner, so Daodan starts in its place a module that calls [`unittest.main`](https://docs.python.org/3/library/unittest.html#unittest.main) with one that counts. The tests of a class whose `setUpClass` fails never start: that count ends below its total |
+| Django | `total`, returned in step 7 | The same two, in a test runner given with [`--testrunner`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-test-testrunner) that inherits from the project's and changes only its [`test_runner`](https://docs.djangoproject.com/en/6.1/topics/testing/advanced/#django.test.runner.DiscoverRunner.test_runner). With `--parallel` the tests of a class are counted together, as it ends. Nothing while the test databases are created |
+| JUnit Platform | `total`, returned in step 7 under Maven and Gradle | A [`TestExecutionListener`](https://docs.junit.org/current/api/org.junit.platform.launcher/org/junit/platform/launcher/TestExecutionListener.html) has the plan and each end. The Platform [finds it on the class path](https://docs.junit.org/6.0.0/advanced-topics/launcher-api.html) of the tests, so JUnit 5 and later, JUnit 4 through Vintage and every other engine of the Platform count alike. A parameterized method, or another container whose tests are known only as it runs, counts once. The total is of a plan: where a JVM runs more than one, as Surefire does [with JUnit 3 and 4](build-tools/maven.md#progress), the count goes on without a total. There is a count only where one JVM runs all the tests: the cards of Maven and [Gradle](build-tools/gradle.md#progress) say when. [Ant](build-tools/ant.md#progress) and [sbt](build-tools/sbt.md#progress) have none yet |
+| Playwright | `total`, returned in step 7 from 1.63 | The [reporter](https://playwright.dev/docs/api/class-reporter)'s `onBegin` and `onTestEnd` (each attempt, a test tried again once). [`--add-reporter`](https://playwright.dev/docs/test-cli) adds it to the project's. Before 1.63 there is only `--reporter`, which takes their place |
+| Vitest | `total`, returned in step 7 from 3.0 | The [reporter](https://vitest.dev/api/advanced/reporters)'s `onTestRunStart` and `onTestModuleEnd`. The unit is `files`: the tests of a file are known only when it loads. [`--reporter`](https://vitest.dev/guide/reporters) takes the place of the configuration's, which the reader names again as [`resolveConfig`](https://vitest.dev/guide/advanced/) lists them |
+| Jest | `total`, returned in step 7 | A [reporter](https://jestjs.io/docs/configuration) has `numTotalTestSuites` and a call as each suite ends. The unit is `files`. [`--reporters`](https://jestjs.io/docs/cli) takes the place of the configuration's, which the reader names again as `--showConfig` prints them |
+| Mocha | `total` | A reporter named in `MOCHA_OPTIONS` (10.5) or with `--reporter`: [`runner.grepTotal(suite)`](https://legacy.mochajs.org/api/runner) at the start and each `EVENT_TEST_END`. With [`--parallel`](https://mochajs.org/features/parallel-mode/) it is `events`: Mocha does not know the total |
+| Node's test runner | `total`, returned in step 7 from 22.15, and from 23.11 in Node 23 | The events `test:enqueue` and `test:complete` that a [reporter](https://nodejs.org/docs/latest-v24.x/api/test.html#test-reporters) gets. Each file is a test too, and all the files are in the queue before the first test of theirs. The unit is `files`: the tests of a file are known only when it runs. [More than one](https://nodejs.org/docs/latest-v24.x/api/test.html#multiple-reporters) can be named, each with its destination, and then the usual one runs only if it is named too: the reader names it |
+| webpack | `percent` | The handler of [`ProgressPlugin`](https://webpack.js.org/plugins/progress-plugin/), which must be in the configuration. The page warns that the percentage can be inaccurate |
+| Vite | `events` | The plugin hook [`moduleParsed`](https://rolldown.rs/reference/Interface.Plugin) for each module, with no total. It must be in the configuration |
+| APT | `percent` | [`APT::Status-Fd`](https://salsa.debian.org/apt-team/apt/-/raw/main/doc/progress-reporting.md), from 0 to 100 twice: the downloads, then the installation |
+| dpkg | `events` | [`--status-fd`](https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html), a line as each package changes state |
+| apk, for the container engine | `undocumented` | [`--progress-fd`](https://man.archlinux.org/man/extra/apk-tools/apk.8.en) is documented, the form of its lines is not |
+| Image download | `events` | The [Engine API](https://docs.docker.com/reference/api/engine/version/v1.52.yaml) gives the bytes of each layer as its download starts. The size of every layer from the start is only in Kiri's source, and `docker pull`, which Daodan runs, gives neither |
+| Git | `events` | [Trace2](https://git-scm.com/docs/api-trace2) says when a phase starts and ends. The counts come at its end |
+| The `scip-*` indexers and rust-analyzer | `none` | At most a bar or lines for people. scip-java starts the project's [Gradle](build-tools/gradle.md#progress) or [Maven](build-tools/maven.md#progress) |
+| OWASP Noir, Corepack, `playwright install` | `none` | Text for people |
+
+pytest, unittest and Django have one reader, [`python_progress.py`](../../daodan/core/dynamic/python_progress.py).
+pytest finds it by itself. For the other two Daodan changes the command that it starts, also behind `uv run` or
+`coverage run`. It first asks the changed command for its help. A run of these two has no count, and goes as it would
+without the reader, where:
+
+- another program starts the tests, such as `make`, tox or a script, or `env` for a `uv run --locked` in the check before
+  a start;
+- the help does not answer: Python ignores `PYTHONPATH` (`-E`, `-I`), the `test` command is one of the project's own
+  with no `--testrunner`, or its `TEST_RUNNER` has no `test_runner`;
+- the command names its own `--testrunner`, which prevails, or the runner makes its result in its own way, as
+  unittest-xml-reporting does.
+
+**Example.** The shop's `catalog` runs `python manage.py test --parallel`. Daodan starts
+`python manage.py test --testrunner=daodan_progress.Runner --parallel`, which prints the same and does what the
+project's `TEST_RUNNER` does, and the page says «24 di 60 test, 40%». Its `make test` would run the same tests, and the
+page would say «Sta lavorando».
+
+Vitest, Jest, Playwright and Node's test runner have one reader,
+[`javascript_progress.cjs`](../../daodan/core/dynamic/javascript_progress.cjs). Node loads it with `--require` before the
+tool, whichever package manager runs the script. It adds the option to the tool's own command line and takes it away once
+the tool has read it, so the tests see the command that the project wrote. To say which reporters a configuration has,
+Vitest and Jest read it once more before the run. Node has already read its own options when the reader comes, so the
+same process starts over with the option added
+([`process.execve`](https://nodejs.org/docs/latest-v24.x/api/process.html#processexecvefile-args-env), which Node calls
+experimental). A run has no count, and goes as it would without the reader, where:
+
+- the script names none of the four, or hands the tests to Turborepo, Nx or Lerna, which run more of them at once;
+- the script sets `NODE_OPTIONS` itself, or another program runs the tool in its own process, as `react-scripts` does;
+- the reader cannot name again a reporter of Vitest's or Jest's configuration: one with options of its own («Reporter
+  options are not available via CLI», says Jest), and in Vitest also a relative path or an object;
+- Node's test runner is older, runs all the files in one process (`--test-isolation=none`), or takes options from a
+  configuration file ([`--config-file`](https://nodejs.org/docs/latest-v24.x/api/cli.html#--config-filepath---config-file),
+  once `--experimental-config-file`), which can name reporters of its own.
+
+**Example.** The shop's `admin` runs `jest`, and its configuration has `["jest-junit", { "outputName": "admin.xml" }]`.
+Jest takes no options on its command line, so Daodan adds nothing: the report is written as always, and the page says
+«Sta lavorando». With `"jest-junit"` alone both would run, and the page would say «3 di 12 file, 25%».
 
 ## Cross-language bridges
 

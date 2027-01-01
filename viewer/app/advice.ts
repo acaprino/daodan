@@ -3,7 +3,7 @@
 import { entriesVerdict, entryRows } from './entries.ts';
 import { graphVerdict } from './graph.ts';
 import { mapNotice, memoryKills } from './notices.ts';
-import { actionsOf, gapRows, planSteps } from './plan.ts';
+import { actionsOf, gapRows, planSteps, STOPPED } from './plan.ts';
 import { dependencyRows, fileRows, filesVerdict, modulesVerdict, OUT, readRows, readVerdict, technologiesVerdict, technologyRows } from './premap.ts';
 import { complete } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -40,6 +40,7 @@ export function foundAdvice(stage: string, { premap, entries }: Found): Advice |
 export function runAdvice(s: Snapshot, stage: string): Advice[] {
   const row = planSteps(s).find(step => step.id === stage), found: Advice[] = [];
   if (row?.status === 'error') found.push({ tone: 'error', title: 'Il passo non è riuscito.', text: row.note });
+  if (row?.said === STOPPED) found.push({ tone: 'warning', title: 'Il passo è stato fermato.', text: row.why });
   if (stage === 'assemble_graph' && s.graph && complete(s)) {
     const { sure, title } = graphVerdict(s.graph, gapRows(s).length);
     found.push({ tone: sure ? 'success' : 'warning', title, text: sure ? '' : 'Una relazione incerta può essere sbagliata; ogni informazione mancante è un pezzo che il grafo non mostra.',
@@ -52,7 +53,7 @@ export function runAdvice(s: Snapshot, stage: string): Advice[] {
     found.push({ tone: 'warning', title: 'Memoria dei container esaurita.', items: killed,
       text: 'Rimedio: aumenta «Memoria dei container (GB)», o libera memoria su questo PC, ed esegui di nuovo i comandi.' });
   }
-  const undone = actionsOf(s, stage).filter(action => action.note !== '' && !action.waiting);
+  const undone = actionsOf(s, stage).filter(action => action.note !== '' && !action.waiting && action.state !== STOPPED);
   if (undone.length) {
     found.push({ tone: 'warning', title: `${plural(undone.length, 'azione non conclusa', 'azioni non concluse')}: il risultato è parziale.`, text: '',
       items: undone.map(action => `${action.title}: ${action.note}`) });

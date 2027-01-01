@@ -1,0 +1,102 @@
+{
+ "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 9,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "matplotlib",
+    "numpy",
+    "pyqt",
+    "python",
+    "pyyaml",
+    "scipy",
+    "setuptools"
+   ],
+   "tool": "python",
+   "unit": "suncal"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "suncal": [
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "pyqt",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "scipy",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "suncal": [
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "pyqt",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "scipy",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "matplotlib",
+  "numpy",
+  "pyqt",
+  "python",
+  "pyyaml",
+  "scipy",
+  "setuptools"
+ ]
+}

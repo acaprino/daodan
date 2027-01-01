@@ -1,0 +1,2489 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "quarkus-super-heroes",
+  "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "37c3d749c179b271739bb585b2fef525363f1c6ae0004002c23025c8587a633a",
+   "premap": "2512e06f0c17221b03744dd1f16e490ccca798b0cf21dd206a5d089a4d28821d",
+   "stack": "bfb1080266acfebee0c3e89aa16ee9ae80346f61ac60cdd0cd4a9087179c1245",
+   "technologies": "0fade6a6db3cbe164e51a8954d290c1b5da79668ea9058c9eac760eb328659fb"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_check_unavailable": 1,
+    "model_failed": 9,
+    "model_partial": 35
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "dependency_check_unavailable": 1,
+    "model_failed": 9,
+    "model_partial": 35,
+    "no_analyzer": 2,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "repo.gradle.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "repository.jboss.org",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 131.475,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.056,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.066,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.059,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 38.387,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.011,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.03,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 75.045,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 22.922,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.553,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 17.074,
+    "state": "ran"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 68.899,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/quarkusio/quarkus-super-heroes",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 355.3,
+   "snapshot": 12.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "quarkus-sample-super-heroes-user-interface-react-frontend",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "ui-super-heroes/src/main/webui/package.json",
+   "provenance": "build",
+   "root": "ui-super-heroes/src/main/webui",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "Quarkus Sample -- Super-Heroes -- User Interface -- React Frontend",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "docs",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "docs/pom.xml",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "docs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "quarkus",
+    "quarkus-rest",
+    "quarkus-websockets-next"
+   ],
+   "has_tool_start": false,
+   "id": "event-statistics",
+   "kind": "maven-module",
+   "languages": [
+    "html",
+    "java"
+   ],
+   "manifest": "event-statistics/pom.xml",
+   "provenance": "build",
+   "root": "event-statistics",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "event-statistics",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "quarkus"
+   ],
+   "has_tool_start": false,
+   "id": "grpc-locations",
+   "kind": "maven-module",
+   "languages": [
+    "kotlin",
+    "sql"
+   ],
+   "manifest": "grpc-locations/pom.xml",
+   "provenance": "build",
+   "root": "grpc-locations",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "grpc-locations",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "jmeter-scripts",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "scripts/jmeter/pom.xml",
+   "provenance": "build",
+   "root": "scripts/jmeter",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "jmeter-scripts",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "quarkus",
+    "quarkus-rest"
+   ],
+   "has_tool_start": false,
+   "id": "rest-fights",
+   "kind": "maven-module",
+   "languages": [
+    "java",
+    "javascript"
+   ],
+   "manifest": "rest-fights/pom.xml",
+   "provenance": "build",
+   "root": "rest-fights",
+   "source_files": 45,
+   "surfaces": [],
+   "unit": "rest-fights",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "quarkus",
+    "quarkus-rest"
+   ],
+   "has_tool_start": false,
+   "id": "rest-heroes",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "sql"
+   ],
+   "manifest": "rest-heroes/pom.xml",
+   "provenance": "build",
+   "root": "rest-heroes",
+   "source_files": 42,
+   "surfaces": [],
+   "unit": "rest-heroes",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "langchain4j",
+    "quarkus",
+    "quarkus-rest"
+   ],
+   "has_tool_start": false,
+   "id": "rest-narration",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "rest-narration/pom.xml",
+   "provenance": "build",
+   "root": "rest-narration",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "rest-narration",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "quarkus",
+    "quarkus-rest"
+   ],
+   "has_tool_start": false,
+   "id": "rest-villains",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "sql"
+   ],
+   "manifest": "rest-villains/pom.xml",
+   "provenance": "build",
+   "root": "rest-villains",
+   "source_files": 43,
+   "surfaces": [],
+   "unit": "rest-villains",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 17,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "super-heroes",
+   "kind": "maven-module",
+   "languages": [
+    "java",
+    "javascript"
+   ],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "super-heroes",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "quarkus",
+    "quarkus-rest"
+   ],
+   "has_tool_start": false,
+   "id": "ui-super-heroes",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "ui-super-heroes/pom.xml",
+   "provenance": "build",
+   "root": "ui-super-heroes",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "ui-super-heroes",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "docs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "event-statistics",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "avro",
+      "name": "io.quarkus:quarkus-apicurio-registry-avro"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "io.quarkus:quarkus-junit-mockito"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-messaging-kafka"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-test-kafka-companion"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-websockets"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-websockets-next"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "smallrye-reactive-messaging",
+      "name": "io.smallrye.reactive:smallrye-reactive-messaging-in-memory"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.strimzi:kafka-oauth-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.strimzi:kafka-oauth-common"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avro": {
+      "package/declared": 1
+     },
+     "helm": {
+      "file/declared": 4
+     },
+     "java": {
+      "extension/declared": 5
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 20
+     },
+     "quarkus-rest": {
+      "package/declared": 1
+     },
+     "quarkus-websockets-next": {
+      "package/declared": 1
+     },
+     "smallrye-reactive-messaging": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "grpc-locations",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "io.quarkus:quarkus-hibernate-orm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "io.quarkus:quarkus-hibernate-orm-panache-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockk",
+      "name": "io.quarkiverse.mockk:quarkus-junit5-mockk"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pact",
+      "name": "io.quarkiverse.pact:quarkus-pact-provider"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-config-yaml"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-grpc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jdbc-mariadb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.protobuf:protobuf-kotlin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-maven-allopen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "helm": {
+      "file/declared": 4
+     },
+     "hibernate": {
+      "package/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 10
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockk": {
+      "package/declared": 1
+     },
+     "pact": {
+      "package/declared": 1
+     },
+     "panache": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 20
+     }
+    }
+   },
+   {
+    "id": "jmeter-scripts",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "jmeter",
+      "name": "com.lazerycode.jmeter:jmeter-maven-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jmeter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "quarkus-sample-super-heroes-user-interface-react-frontend",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "create-react-app",
+      "name": "react-scripts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-svg-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/react-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-promise-tracker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-proposal-private-property-in-object"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 13,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "create-react-app": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 6
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     }
+    }
+   },
+   {
+    "id": "rest-fights",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "avro",
+      "name": "io.quarkus:quarkus-apicurio-registry-avro"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mapstruct",
+      "name": "org.mapstruct:mapstruct"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pact",
+      "name": "io.quarkiverse.pact:quarkus-pact-consumer"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pact",
+      "name": "io.quarkiverse.pact:quarkus-pact-provider"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "panache",
+      "name": "io.quarkus:quarkus-mongodb-panache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-grpc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes-client"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-liquibase-mongodb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-messaging-kafka"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-panache-mock"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-client-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-fault-tolerance"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-openapi"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-stork"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-test-kafka-companion"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rest-assured",
+      "name": "io.rest-assured:rest-assured"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "smallrye-reactive-messaging",
+      "name": "io.smallrye.reactive:smallrye-reactive-messaging-in-memory"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "wiremock-java",
+      "name": "org.wiremock:wiremock"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.microcks.quarkus:quarkus-microcks"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.openapi.generator:quarkus-openapi-generator-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-load-balancer-least-requests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-load-balancer-least-response-time"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-load-balancer-power-of-two-choices"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-load-balancer-random"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-service-discovery-consul"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-service-discovery-eureka"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-service-discovery-knative"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-service-discovery-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.smallrye.stork:stork-service-discovery-static-list"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.strimzi:kafka-oauth-client"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.strimzi:kafka-oauth-common"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mapstruct:mapstruct-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.wiremock:wiremock-grpc-extension"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avro": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "helm": {
+      "file/declared": 8
+     },
+     "java": {
+      "extension/declared": 12
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "mapstruct": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "pact": {
+      "package/declared": 2
+     },
+     "panache": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 27
+     },
+     "quarkus-rest": {
+      "package/declared": 1
+     },
+     "rest-assured": {
+      "package/declared": 1
+     },
+     "smallrye-reactive-messaging": {
+      "package/declared": 2
+     },
+     "wiremock-java": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rest-heroes",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate-reactive",
+      "name": "io.quarkus:quarkus-hibernate-reactive-panache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mapstruct",
+      "name": "org.mapstruct:mapstruct"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "io.quarkus:quarkus-junit-mockito"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pact",
+      "name": "io.quarkiverse.pact:quarkus-pact-provider"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "playwright",
+      "name": "io.quarkiverse.playwright:quarkus-playwright"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-config-yaml"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-reactive-pg-client"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-qute"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-openapi"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-test-vertx"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rest-assured",
+      "name": "io.rest-assured:rest-assured"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.openapi.generator:quarkus-openapi-generator-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mapstruct:mapstruct-processor"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 4
+     },
+     "helm": {
+      "file/declared": 4
+     },
+     "hibernate-reactive": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 11
+     },
+     "jquery": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "mapstruct": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "pact": {
+      "package/declared": 1
+     },
+     "panache": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 22
+     },
+     "quarkus-rest": {
+      "package/declared": 2
+     },
+     "qute": {
+      "package/declared": 1
+     },
+     "rest-assured": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "rest-narration",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "langchain4j",
+      "name": "io.quarkiverse.langchain4j:quarkus-langchain4j-openai"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mapstruct",
+      "name": "org.mapstruct:mapstruct"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "io.quarkus:quarkus-junit-mockito"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pact",
+      "name": "io.quarkiverse.pact:quarkus-pact-provider"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-fault-tolerance"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-openapi"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rest-assured",
+      "name": "io.rest-assured:rest-assured"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "wiremock-java",
+      "name": "io.quarkiverse.wiremock:quarkus-wiremock"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.langchain4j:quarkus-langchain4j-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.openapi.generator:quarkus-openapi-generator-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.wiremock:quarkus-wiremock-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mapstruct:mapstruct-processor"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "helm": {
+      "file/declared": 4
+     },
+     "java": {
+      "extension/declared": 8
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "langchain4j": {
+      "package/declared": 1
+     },
+     "mapstruct": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "pact": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 18
+     },
+     "quarkus-rest": {
+      "package/declared": 1
+     },
+     "rest-assured": {
+      "package/declared": 1
+     },
+     "wiremock-java": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rest-villains",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "io.quarkus:quarkus-hibernate-orm-panache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mapstruct",
+      "name": "org.mapstruct:mapstruct"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "io.quarkus:quarkus-junit-mockito"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "pact",
+      "name": "io.quarkiverse.pact:quarkus-pact-provider"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "playwright",
+      "name": "io.quarkiverse.playwright:quarkus-playwright"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jdbc-postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-panache-mock"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-qute"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-openapi"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rest-assured",
+      "name": "io.rest-assured:rest-assured"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.openapi.generator:quarkus-openapi-generator-server"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.junit:junit-virtual-threads"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mapstruct:mapstruct-processor"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 4
+     },
+     "helm": {
+      "file/declared": 4
+     },
+     "hibernate": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 10
+     },
+     "jquery": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "mapstruct": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "pact": {
+      "package/declared": 1
+     },
+     "panache": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 21
+     },
+     "quarkus-rest": {
+      "package/declared": 2
+     },
+     "qute": {
+      "package/declared": 1
+     },
+     "rest-assured": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "super-heroes",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "azure",
+      "name": "Azure/static-web-apps-deploy"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/configure-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dependabot/fetch-metadata"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "graalvm/setup-graalvm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "quarkusio/.github"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "quarkusio/.github/.github/workflows/quarkus-ecosystem-ci.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "quarkusio/quarkus-super-heroes"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "quarkusio/quarkus-super-heroes/.github/workflows/create-deploy-resources.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 1
+     },
+     "azure.staticwebapps": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 9
+     },
+     "github.pages": {
+      "package/declared": 3
+     },
+     "helm": {
+      "file/declared": 7
+     },
+     "java": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui-super-heroes",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "io.quarkus:quarkus-junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "playwright",
+      "name": "io.quarkiverse.playwright:quarkus-playwright"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus.platform:quarkus-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-arc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-container-image-docker"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-info"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-jacoco"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-kubernetes"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-micrometer-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-minikube"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-observability-devservices-lgtm"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-openshift"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-opentelemetry"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-rest-jackson"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quarkus",
+      "name": "io.quarkus:quarkus-smallrye-health"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quinoa",
+      "name": "io.quarkiverse.quinoa:quarkus-quinoa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "quinoa",
+      "name": "io.quarkiverse.quinoa:quarkus-quinoa-testing"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rest-assured",
+      "name": "io.rest-assured:rest-assured"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.microcks.quarkus:quarkus-microcks"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkiverse.helm:quarkus-helm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.quarkus.platform:quarkus-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "me.fabriciorby:maven-surefire-junit5-tree-reporter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-failsafe-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "helm": {
+      "file/declared": 4
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "quarkus": {
+      "package/declared": 15
+     },
+     "quarkus-rest": {
+      "package/declared": 2
+     },
+     "quinoa": {
+      "package/declared": 2
+     },
+     "rest-assured": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 73
+  },
+  "technologies": [
+   "avro",
+   "axios",
+   "azure",
+   "azure.staticwebapps",
+   "bash",
+   "create-react-app",
+   "css",
+   "dependabot",
+   "docker",
+   "fontawesome",
+   "github.actions",
+   "github.pages",
+   "helm",
+   "hibernate",
+   "hibernate-reactive",
+   "java",
+   "javascript",
+   "jmeter",
+   "jquery",
+   "junit-jupiter",
+   "kotlin",
+   "langchain4j",
+   "mapstruct",
+   "maven",
+   "maven-central",
+   "mockito",
+   "mockk",
+   "nodejs",
+   "npm",
+   "openapi",
+   "pact",
+   "panache",
+   "playwright",
+   "quarkus",
+   "quarkus-rest",
+   "quarkus-websockets-next",
+   "quinoa",
+   "qute",
+   "react",
+   "react-dom",
+   "rest-assured",
+   "scss",
+   "smallrye-reactive-messaging",
+   "testinglibrary",
+   "wiremock-java"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "ui-super-heroes/src/main/webui/package.json#scripts.start",
+    "image": false,
+    "line": 16,
+    "mode": "start",
+    "program": "npm",
+    "root": "ui-super-heroes/src/main/webui",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

@@ -1,0 +1,1887 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 41,
+    "path": "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 57,
+    "path": "ShareX.UploadersLib/TextUploaders/GitHubGist.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 121,
+    "path": "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 164,
+    "path": "ShareX.Tools/Tools/AnalyzeImage/OpenAILegacyProvider.cs",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 200,
+    "path": "ShareX.Tools/Tools/AnalyzeImage/OpenAIProvider.cs",
+    "tech": "openai"
+   },
+   {
+    "host": "api.pushbullet.com",
+    "line": 63,
+    "path": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs",
+    "tech": "pushbullet"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 134,
+    "path": "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs",
+    "tech": "geminiai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 80,
+    "path": "ShareX.Tools/Tools/AnalyzeImage/GeminiProvider.cs",
+    "tech": "geminiai"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "sharex",
+  "commit": "9a806cad31da045b8d474f406a2ddc20280a86df",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "e65da9c20c76e3878bc2536358d73448ca910ecd9ec0934490e74778672b5fb2",
+   "premap": "890322bd961dd4f4a2057a5afee996f494b1476c298bb8fc0ccb47805fe4cb72",
+   "stack": "1de7e912e813469a6b554a4673daa60b5f6d8105ad256d5e31938a08976ed639",
+   "technologies": "3af1d5b3caa89fe6229557131241ace814388b0feacf16104943ac885d586b92"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 1,
+    "modules_sharing_a_unit": 1,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "model_partial": 1,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.099,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 41.974,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.02,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.022,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.028,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 92.458,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/ShareX/ShareX",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 136.2,
+   "snapshot": 77.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": true,
+   "id": "sharex",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX/ShareX.csproj",
+   "provenance": "build",
+   "root": "ShareX",
+   "source_files": 140,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX",
+   "used_by": [],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib",
+    "ShareX.HistoryLib",
+    "ShareX.ImageEditor",
+    "ShareX.ImageEffectsLib",
+    "ShareX.PhotoEditor",
+    "ShareX.PixelEditor",
+    "ShareX.ScreenCaptureLib",
+    "ShareX.ScreenRecordingLib",
+    "ShareX.Tools",
+    "ShareX.UploadersLib",
+    "ShareX_NativeMessagingHost"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-avalonia",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.Avalonia/ShareX.Avalonia.csproj",
+   "provenance": "build",
+   "root": "ShareX.Avalonia",
+   "source_files": 20,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.Avalonia",
+   "used_by": [
+    "ShareX",
+    "ShareX.HelpersLib",
+    "ShareX.HistoryLib",
+    "ShareX.ImageEditor",
+    "ShareX.ImageEditor.App",
+    "ShareX.ImageEffectsLib",
+    "ShareX.PhotoEditor",
+    "ShareX.PixelEditor",
+    "ShareX.ScreenCaptureLib",
+    "ShareX.Tools",
+    "ShareX.UploadersLib"
+   ],
+   "uses": [
+    "ShareX.Icons"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-helperslib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.HelpersLib/ShareX.HelpersLib.csproj",
+   "provenance": "build",
+   "root": "ShareX.HelpersLib",
+   "source_files": 180,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.HelpersLib",
+   "used_by": [
+    "ShareX",
+    "ShareX.HistoryLib",
+    "ShareX.ImageEffectsLib",
+    "ShareX.PhotoEditor",
+    "ShareX.PixelEditor",
+    "ShareX.ScreenCaptureLib",
+    "ShareX.ScreenRecordingLib",
+    "ShareX.Setup",
+    "ShareX.Tools",
+    "ShareX.UploadersLib",
+    "ShareX_NativeMessagingHost"
+   ],
+   "uses": [
+    "ShareX.Avalonia"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "sharex-historylib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.HistoryLib/ShareX.HistoryLib.csproj",
+   "provenance": "build",
+   "root": "ShareX.HistoryLib",
+   "source_files": 23,
+   "surfaces": [],
+   "unit": "ShareX.HistoryLib",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-icons",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "html"
+   ],
+   "manifest": "ShareX.Icons/ShareX.Icons.csproj",
+   "provenance": "build",
+   "root": "ShareX.Icons",
+   "source_files": 16,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.Icons",
+   "used_by": [
+    "ShareX.Avalonia"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-imageeditor",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.ImageEditor/ShareX.ImageEditor.csproj",
+   "provenance": "build",
+   "root": "ShareX.ImageEditor",
+   "source_files": 439,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.ImageEditor",
+   "used_by": [
+    "ShareX",
+    "ShareX.ImageEditor.App",
+    "ShareX.PhotoEditor",
+    "ShareX.ScreenCaptureLib"
+   ],
+   "uses": [
+    "ShareX.Avalonia"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": true,
+   "id": "sharex-imageeditor-app",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj",
+   "provenance": "build",
+   "root": "ShareX.ImageEditor.App",
+   "source_files": 2,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.ImageEditor.App",
+   "used_by": [],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.ImageEditor"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-imageeffectslib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj",
+   "provenance": "build",
+   "root": "ShareX.ImageEffectsLib",
+   "source_files": 69,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.ImageEffectsLib",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "sharex-ocr",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.OCR/ShareX.OCR.csproj",
+   "provenance": "build",
+   "root": "ShareX.OCR",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "ShareX.OCR",
+   "used_by": [
+    "ShareX.Tools"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-photoeditor",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj",
+   "provenance": "build",
+   "root": "ShareX.PhotoEditor",
+   "source_files": 124,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.PhotoEditor",
+   "used_by": [
+    "ShareX",
+    "ShareX.PixelEditor"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib",
+    "ShareX.ImageEditor"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-pixeleditor",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.PixelEditor/ShareX.PixelEditor.csproj",
+   "provenance": "build",
+   "root": "ShareX.PixelEditor",
+   "source_files": 50,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.PixelEditor",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib",
+    "ShareX.PhotoEditor"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "sharex-screencapturelib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj",
+   "provenance": "build",
+   "root": "ShareX.ScreenCaptureLib",
+   "source_files": 36,
+   "surfaces": [],
+   "unit": "ShareX.ScreenCaptureLib",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib",
+    "ShareX.ImageEditor"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "sharex-screenrecordinglib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.ScreenRecordingLib/ShareX.ScreenRecordingLib.csproj",
+   "provenance": "build",
+   "root": "ShareX.ScreenRecordingLib",
+   "source_files": 31,
+   "surfaces": [],
+   "unit": "ShareX.ScreenRecordingLib",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.HelpersLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sharex-setup",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.Setup/ShareX.Setup.csproj",
+   "provenance": "build",
+   "root": "ShareX.Setup",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ShareX.Setup",
+   "used_by": [],
+   "uses": [
+    "ShareX.HelpersLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-tools",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css"
+   ],
+   "manifest": "ShareX.Tools/ShareX.Tools.csproj",
+   "provenance": "build",
+   "root": "ShareX.Tools",
+   "source_files": 156,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.Tools",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib",
+    "ShareX.OCR"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "sharex-uploaderslib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "html"
+   ],
+   "manifest": "ShareX.UploadersLib/ShareX.UploadersLib.csproj",
+   "provenance": "build",
+   "root": "ShareX.UploadersLib",
+   "source_files": 186,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ShareX.UploadersLib",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.Avalonia",
+    "ShareX.HelpersLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sharex-launcher",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.Steam/ShareX.Steam.csproj",
+   "provenance": "build",
+   "root": "ShareX.Steam",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "ShareX_Launcher",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sharex-nativemessaginghost",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj",
+   "provenance": "build",
+   "root": "ShareX.NativeMessagingHost",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ShareX_NativeMessagingHost",
+   "used_by": [
+    "ShareX"
+   ],
+   "uses": [
+    "ShareX.HelpersLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "ShareX.ImageEditor.sln",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project@.@dotnet",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "geminiai",
+   "github",
+   "openai",
+   "pushbullet"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "azure",
+      "name": "azure/login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "azure/artifact-signing-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     }
+    }
+   },
+   {
+    "id": "project@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "azure",
+      "name": "azure/login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "azure/artifact-signing-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     }
+    }
+   },
+   {
+    "id": "sharex",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ZXing.Net"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 33
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-avalonia",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Themes.Fluent"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Controls.ColorPicker"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Fonts.Inter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 7
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-helperslib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 26
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-historylib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 6
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-icons",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-imageeditor",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Themes.Fluent"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Controls.ColorPicker"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Fonts.Inter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.Direct2D1"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 31
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-imageeditor-app",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Themes.Fluent"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Fonts.Inter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AvaloniaUI.DiagnosticsSupport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-imageeffectslib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Controls.ColorPicker"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 8
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-launcher",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-nativemessaginghost",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-ocr",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.ML.OnnxRuntime.DirectML"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-photoeditor",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Controls.ColorPicker"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 10
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-pixeleditor",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 8
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-screencapturelib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.Direct3D11"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 8
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-screenrecordinglib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.Direct3D11"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.MediaFoundation"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-setup",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-tools",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.ML.OnnxRuntime.DirectML"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.DXGI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.Direct3D11"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Vortice.MediaFoundation"
+     }
+    ],
+    "mentioned": [
+     "geminiai",
+     "openai"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 37
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sharex-uploaderslib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "FluentFTP"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SSH.NET"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "pushbullet"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 22
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 2,
+   "omission": 8,
+   "scope": 16
+  },
+  "technologies": [
+   "avalonia",
+   "azure",
+   "csharp",
+   "css",
+   "dotnet",
+   "github.actions",
+   "json-net",
+   "msbuild",
+   "nuget"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "5a0610a2c918e963c87cae42237e40e72889f622ef3908cd59baef44f65a9158",
+    "declared_in": "ShareX.Setup/ShareX.Setup.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ShareX.Setup",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8e54cfccf3c99d3a5e0dfc8c9a26daf2c45fdeb0696684acce0089dcacde3b42",
+    "declared_in": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ShareX.NativeMessagingHost",
+    "service": null,
+    "surface": "windows"
+   },
+   {
+    "argv_sha256": "c1c5e18865de75964e2b49bdd1c506d1e2cc3735ab9fb4735d63bf7c206b2115",
+    "declared_in": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ShareX.ImageEditor.App",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "d59f606bad2c31bfd389bf6f15f013e4a6c34a616a44a1e7743027b3d75220cc",
+    "declared_in": "ShareX.Steam/ShareX.Steam.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ShareX.Steam",
+    "service": null,
+    "surface": "windows"
+   },
+   {
+    "argv_sha256": "e93438bfbc44eb262dd9c62806d4c1895cf0f6a0f161ba26fef981908697b176",
+    "declared_in": "ShareX/ShareX.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ShareX",
+    "service": null,
+    "surface": "windows"
+   }
+  ],
+  "surfaces_by_root": {
+   "ShareX": [
+    "desktop"
+   ],
+   "ShareX.Avalonia": [
+    "desktop"
+   ],
+   "ShareX.HelpersLib": [
+    "desktop"
+   ],
+   "ShareX.Icons": [
+    "desktop"
+   ],
+   "ShareX.ImageEditor": [
+    "desktop"
+   ],
+   "ShareX.ImageEditor.App": [
+    "desktop"
+   ],
+   "ShareX.ImageEffectsLib": [
+    "desktop"
+   ],
+   "ShareX.PhotoEditor": [
+    "desktop"
+   ],
+   "ShareX.PixelEditor": [
+    "desktop"
+   ],
+   "ShareX.Tools": [
+    "desktop"
+   ],
+   "ShareX.UploadersLib": [
+    "desktop"
+   ]
+  }
+ }
+}

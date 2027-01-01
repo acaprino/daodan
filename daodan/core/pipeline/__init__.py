@@ -61,6 +61,7 @@ See docs/specs/pipeline-contract.md, «The nine steps».
 from __future__ import annotations
 
 import contextlib
+import importlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -127,17 +128,22 @@ class ReadCode(Step[SnapshotContext]):
 
 
 class FindModules(Step[Context]):
-    TASKS = ("hosts", "stack_review", "runnable")
+    TASKS = ("runnable", "compose_services")
     NAME, INPUTS, OPTIONAL = "find_modules", ("inventory", "stack"), ("stack",)
     PRODUCTS = {
         "modules": Product({"count": COUNT}, lambda r: {"count": r["modules"]}),
         "premap": Product({"units": COUNT, "gaps": COUNT}, lambda r: {"units": r["units"], "gaps": r["gaps"]}),
         "technologies": Product({"count": COUNT}, lambda r: {"count": r["technologies"]} if "technologies" in r else None),
-        "hosts": Product({}, lambda r: {} if r.get("hosts_ready") else None),
         "ui": Product({}, lambda r: {} if r.get("ui_ready") else None),
     }
     DISCOVERY = True
     EXECUTES = "container"
+    _SHARED_TASK_ENV = ("DAODAN_TASK", "DAODAN_PROFILE", "DAODAN_ENGINE")
+
+    @staticmethod
+    def _fast_env() -> dict[str, str]:
+        import os
+        return {k: v for k, v in os.environ.items() if k not in FindModules._SHARED_TASK_ENV}
 
     @staticmethod
     def components() -> list[dict]:
@@ -173,7 +179,6 @@ class FindModules(Step[Context]):
         from daodan.core import stack_recognition
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts, stack_review
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         from daodan.core.snapshot_store import open_snapshot
@@ -208,56 +213,53 @@ class FindModules(Step[Context]):
         if isinstance(found, str):
             bus.emit("log", f"the technologies of the modules: {found}", step=FindModules.NAME, level="error", cause=found,
                      remedy=RecognizeStack.WITHOUT)
-        hosts_ready = ui_ready = False
-        if isinstance(found, dict):
+        import os
+        from daodan.core import delegated_tasks
+        fast_env = FindModules._fast_env() if context.fast_scan else None
+        ui_ready = False
+        ready = {}
+        # The model's questions on the modules: what each is (`runnable`, reused by Step 7 and the visual envelope) and
+        # which one each Compose service starts (`compose_services`).
+        for name in FindModules.TASKS:
             try:
-                review = hosts.ensure(manifest, record=found)
-                hosts_ready = review["state"] != "failed"
-                if review["state"] != "stub":
-                    for gap in review["gaps"]:
+                task = importlib.import_module(delegated_tasks.TASKS[name])
+                if fast_env is not None and not os.environ.get(f"{delegated_tasks.ENV}{name.upper()}"):
+                    if task.state(manifest, graph=synced, premap_record=record) == "fresh":
+                        asked = task.recorded(manifest)
+                    else:
+                        asked = task.ensure(manifest, graph=synced, premap_record=record, environment=fast_env)
+                else:
+                    asked = task.ensure(manifest, graph=synced, premap_record=record)
+                ready[name] = asked["state"] != "failed"
+                if asked["state"] != "stub":
+                    for gap in asked["gaps"]:
                         bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-            except Exception as error:  # A provider exception can include its entire input.
-                gap = {"kind": "box_hosts_failed", "detail": f"host review unavailable ({type(error).__name__})"}
+            except Exception as error:  # noqa: BLE001 - a question that fails never blocks module discovery
+                gap = {"kind": f"box_{name}_failed", "detail": f"the answers of {name} are unavailable ({type(error).__name__})"}
                 bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-            try:  # proposals beside the records, never a change to them; a stub with no engine set
-                review = stack_review.ensure(manifest, records=(found, record, synced))
-                if review["state"] != "stub":
-                    for gap in review["gaps"]:
-                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-            except Exception as error:  # noqa: BLE001 - the same: only the exception's type is said
-                gap = {"kind": "box_stack_review_failed", "detail": f"stack review unavailable ({type(error).__name__})"}
-                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-        runnable_ready = False
-        try:  # Step 4 module role/category/surface/runnable classification, reused by Step 7 and visual envelope
-            from daodan.core.delegated_tasks import runnable
-            run_rec = runnable.ensure(manifest, graph=synced, premap_record=record)
-            runnable_ready = run_rec["state"] != "failed"
-            if run_rec["state"] != "stub":
-                for gap in run_rec["gaps"]:
-                    bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-        except Exception as error:  # noqa: BLE001 - classification failure never blocks module discovery
-            gap = {"kind": "box_runnable_failed", "detail": f"module classification unavailable ({type(error).__name__})"}
-            bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
-            ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
+            ui_kw = {"graph": synced, "tech_record": found if isinstance(found, dict) else None}
+            if fast_env is None:
+                ui_context.ensure(manifest, **ui_kw)
+            elif ui_context.state(manifest, **ui_kw) != "fresh":  # a full pass's answer stays, as for the other tasks
+                ui_context.ensure(manifest, environment=fast_env, **ui_kw)
             ui_ready = True
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
                      cause=f"{type(error).__name__}: {error}",
                      remedy="the analysis goes on without the detected interfaces; analyze again")
         return {**FindModules.summary(manifest, graph, synced, record, found),
-                "hosts_ready": hosts_ready, "runnable_ready": runnable_ready, "ui_ready": ui_ready}
+                "runnable_ready": ready.get("runnable", False), "ui_ready": ui_ready}
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies,
-        `runnable` and `ui.json` are fresh and the graph holds this pre-map; else None."""
+        the step's questions (`TASKS`) and `ui.json` are fresh and the graph holds this pre-map; else None."""
         from daodan.core import delegated_tasks
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts, runnable, stack_review
         manifest = context.manifest
         try:
             record = premap.current(manifest, runner=context.runner)
@@ -269,26 +271,26 @@ class FindModules(Step[Context]):
         synced = modules.load_graph(Path(graph["graph"]))
         if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
+        import os
+        fast_env = FindModules._fast_env() if getattr(context, "fast_scan", False) else None
         tech = technologies.fresh(manifest, facts=record)
-        if not tech or stack_review.state(manifest, records=(tech, record, synced)) != "fresh":
+        if not tech:
             return None
-        review = hosts.recorded(manifest, tech)
-        if delegated_tasks.raw_setting(hosts.NAME) is not None and (
-                not review or review["state"] != "ran"
-                or any(g.get("kind") == "box_engine_failed" for g in review.get("gaps") or ())):
-            return None
-        if runnable.state(manifest, graph=synced, premap_record=record) != "fresh":
-            return None
-        if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
+        for name in FindModules.TASKS:
+            task = importlib.import_module(delegated_tasks.TASKS[name])
+            if task.state(manifest, graph=synced, premap_record=record) != "fresh" and not (
+                    fast_env is not None
+                    and not os.environ.get(f"{delegated_tasks.ENV}{name.upper()}")
+                    and task.state(manifest, graph=synced, premap_record=record, environment=fast_env) == "fresh"):
+                return None
+        if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh" and not (
+                fast_env is not None
+                and ui_context.state(manifest, graph=synced, tech_record=tech, environment=fast_env) == "fresh"):
             return None
         if context.runner is not None:
             premap.ask_again(record)
-        # In offline/stub mode hosts stays optional; a partial review reuses the build model unless its engine failed.
-        run_rec = runnable.recorded(manifest)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
-                "hosts_ready": bool(review and review["state"] != "failed"),
-                "runnable_ready": bool(run_rec and run_rec["state"] != "failed"),
-                "ui_ready": True}
+                "runnable_ready": True, "ui_ready": True}
 
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
@@ -304,9 +306,18 @@ class FindEntryPoints(Step[Context]):
     AFTER_FAILURE = ("check_dependencies",)
     NAME, INPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot", "edges")
     OPTIONAL = ("stack", "snapshot", "edges")
-    PRODUCTS = {"entry_points": Product({"gaps": COUNT}, lambda r: {"gaps": r["gaps"]})}
+    PRODUCTS = {
+        "entry_points": Product({"gaps": COUNT}, lambda r: {"gaps": r["gaps"]}),
+        "address_sites": Product({"count": COUNT, "gaps": COUNT}, lambda r: r.get("address_sites")),
+    }
     DISCOVERY = True
-    EXECUTES = "container"  # Noir and the frameworks' own tools
+    EXECUTES = "container"
+    _SHARED_TASK_ENV = ("DAODAN_TASK", "DAODAN_PROFILE", "DAODAN_ENGINE")
+
+    @staticmethod
+    def _fast_env() -> dict[str, str]:
+        import os
+        return {k: v for k, v in os.environ.items() if k not in FindModules._SHARED_TASK_ENV}  # Noir and the frameworks' own tools
     WITHOUT = "the analysis goes on without routes; analyze again"  # the steps after it go on without them
 
     @staticmethod
@@ -316,7 +327,7 @@ class FindEntryPoints(Step[Context]):
 
     @staticmethod
     def run(context: Context) -> dict:
-        from daodan.core import entry_points
+        from daodan.core import address_sites, entry_points
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         _require_premap(context.manifest)
         bus, manifest = context.bus, context.manifest
@@ -327,31 +338,36 @@ class FindEntryPoints(Step[Context]):
 
         # on the pre-map, with `find_modules`'s runner; `write` binds the routes (`entry_points.bound`) once the snapshot is read
         found = entry_points.ensure(manifest, runner=context.runner, report=source)
-        for gap in (*found.get("gaps", ()), *found.get("declaration_gaps", ())):
+        addresses = address_sites.write(manifest, found["binding"]["inventory_digest"])
+        for gap in (*found.get("gaps", ()), *found.get("declaration_gaps", ()), *addresses["gaps"]):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindEntryPoints.NAME, gap=gap)
         if not context.fast_scan:
             from daodan.core import graph_consolidation
             try:
-                graph_consolidation.classify_entry_shapes(manifest)
+                for gap in graph_consolidation.classify_entry_shapes(manifest).get("gaps") or ():
+                    bus.emit("gap", gap["detail"], step=FindEntryPoints.NAME, gap=gap)
             except Exception as error:  # noqa: BLE001 - model shape classification never blocks entry discovery
                 bus.emit("log", "entry classification unavailable", step=FindEntryPoints.NAME, level="warning",
                          cause=type(error).__name__, remedy="check the configured profile and retry entry discovery")
-        return FindEntryPoints.summary(manifest, found)
+        return FindEntryPoints.summary(manifest, found, addresses)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh, with `run`'s runner (`entry_points.state`); else None."""
-        from daodan.core import entry_points, premap
+        from daodan.core import address_sites, entry_points, premap
         if entry_points.state(context.manifest, runner=context.runner)["state"] != "fresh":
             return None
         record = entry_points.read_record(context.manifest)
-        summary = FindEntryPoints.summary(context.manifest, record, cached_only=True)
+        addresses = address_sites.for_inventory(context.manifest, record["binding"]["inventory_digest"])
+        if not addresses:
+            return None
+        summary = FindEntryPoints.summary(context.manifest, record, addresses, cached_only=True)
         if summary is not None and context.runner is not None:
             premap.ask_again(record)
         return summary
 
     @staticmethod
-    def summary(manifest: Path, found: dict, *, cached_only: bool = False) -> dict | None:
+    def summary(manifest: Path, found: dict, addresses: dict, *, cached_only: bool = False) -> dict | None:
         """Only desktop projects with edges need the syntax cache before observation. Routes need neither."""
         from daodan.core import edge_store, entries, entry_points, flows
         from daodan.core.entry_points import desktop
@@ -361,7 +377,8 @@ class FindEntryPoints(Step[Context]):
             if entries._stored_rows(manifest, cached_only=cached_only) is None:
                 return None
         return {"entry_points": str(entry_points.path(manifest)),
-                "gaps": len(found["gaps"]) + len(found.get("declaration_gaps", ()))}
+                "address_sites": {"count": len(addresses["sites"]), "gaps": len(addresses["gaps"])},
+                "gaps": len(found["gaps"]) + len(found.get("declaration_gaps", ())) + len(addresses["gaps"])}
 
 
 def _runner(manifest: Path) -> CommandRunner:
@@ -423,7 +440,13 @@ class LinkCalls(Step[Context]):
     PRODUCTS = {"edges": Product({"languages": COUNT, "available": FLAG},
                                  lambda r: {"languages": len(r["languages"]), "available": r["available"]})}
     AFTER_FAILURE = ("find_entry_points", "check_dependencies")
-    EXECUTES = "container"  # an analyzer that builds the project builds it there (`EngineSpec.needs_container`)
+    EXECUTES = "container"
+    _SHARED_TASK_ENV = ("DAODAN_TASK", "DAODAN_PROFILE", "DAODAN_ENGINE")
+
+    @staticmethod
+    def _fast_env() -> dict[str, str]:
+        import os
+        return {k: v for k, v in os.environ.items() if k not in FindModules._SHARED_TASK_ENV}  # an analyzer that builds the project builds it there (`EngineSpec.needs_container`)
 
     @staticmethod
     def components() -> list[dict]:
@@ -646,15 +669,18 @@ class AssembleGraph(Step[Context]):
         def consolidate(name, operation):
             try:
                 consolidation[name] = operation(context.manifest)
+                # Events only: a call the model left unanswered makes no hole in the static graph's verdict.
+                for gap in consolidation[name].get("gaps") or ():
+                    context.bus.emit("gap", gap["detail"], step=AssembleGraph.NAME, gap=gap)
             except Exception as error:  # noqa: BLE001 - optional enrichment must not block static assembly
                 context.bus.emit("log", f"{name} consolidation unavailable", step=AssembleGraph.NAME,
                                  level="warning", cause=type(error).__name__,
                                  remedy="check the snapshot and configured profile, then retry graph assembly")
 
         enrich = state is not None and not context.fast_scan
-        if enrich:
+        if state is not None:
             from daodan.core import graph_consolidation
-            consolidate("links", graph_consolidation.consolidate_links)
+            consolidate("links", lambda manifest: graph_consolidation.consolidate_links(manifest, ask=enrich))
         routes = AssembleGraph.routes(context, say) if state is not None else None
         if enrich and graph["state"] == "fresh":
             consolidate("system_map", graph_consolidation.consolidate_system_map)
@@ -1012,7 +1038,7 @@ def _fresh(step, context: Context) -> dict | None:
     try:
         result = step.fresh(context)
         return step.checked(result, views=context.views) if result is not None else None
-    except (OSError, ValueError, KeyError, TypeError):
+    except Exception:  # noqa: BLE001 - whatever the error, the step runs, and says it as its own where it meets it again
         return None
 
 

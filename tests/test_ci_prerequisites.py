@@ -1,4 +1,4 @@
-"""Installations attached to a module. Real project code runs only in Kiri on a Modal VM."""
+"""Installations attached to a module. Real project code runs only in Kiri."""
 import json
 import os
 import subprocess
@@ -9,17 +9,17 @@ import pytest
 from daodan.core import container, container_runner, dynamic, egress, preparation, premap, snapshot
 from daodan.core.delegated_tasks import commands
 from daodan.core.dynamic import app, recipe
-from daodan.core.premap import renovate
+from daodan.core.premap import mercury_ci
 from daodan.core.preparation import system_packages
 
 WORKFLOW = ".github/workflows/tests.yml"
 TEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 
 
-def workflow(steps, *, tests=(TEST,)):
+def workflow(steps, *, tests=(TEST,), runs_on="ubuntu-latest"):
     # The fixture stands in for workflow_linux.mjs. A resolved step also needs a resolved job.
-    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": steps}}}
-    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
+    doc = {"jobs": {"check": {"runs-on": runs_on, "daodanUbuntu": True, "steps": steps}}}
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
                                       "stderr": ""}, lambda _: None, list(tests))
     return {"tests": list(tests), "gaps": gaps, **facts}
 
@@ -37,6 +37,113 @@ def test_mixed_install_before_a_test_reaches_the_start_and_observer_once():
     assert "apt-get" not in step["run"]
     assert [entry["argv"] for entry in commands.declared(record)["prepares"]] == [
         ["apt-get", "install", *step["packages"]], ["uv", "sync"]]
+
+
+def test_a_job_on_another_ubuntu_release_runs_its_whole_step_and_names_the_release():
+    """The job runs on `ubuntu-26.04`; one step installs three libraries with APT and the tests' tools with pip.
+    Correct: the names go to the preparation, where dpkg checks each on Ubuntu 24.04; the pip lines stay in the step;
+    the step's name says the CI's release, so a name the image lacks fails beside it."""
+    steps = [{"daodanUbuntu": True, "name": "Install Dependencies", "run": "sudo apt-get update -qq\n"
+              "sudo apt-get install -y libcurl4-openssl-dev libpython3-dev libssl-dev\n"
+              "pip install -r requirements.txt\npip install coverage coveralls"},
+             {"daodanUbuntu": True, "run": "pytest"}]
+    record = workflow(steps, runs_on="ubuntu-26.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    [step] = plan["steps"]
+    assert step["packages"] == ["libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"]
+    assert step["run"] == ":\n:\npip install -r requirements.txt\npip install coverage coveralls"
+    assert "ubuntu-26.04" in step["name"] and record["gaps"] == [] and plan["gaps"] == []
+    [failed] = dynamic._step_gaps([{"declared_in": step["declared_in"], "name": step["name"], "outcome": "exited",
+                                    "exit_code": 1, "cause": "APT could not install libssl-dev"}])
+    assert failed["kind"] == "ci_step_failed" and "ubuntu-26.04" in failed["detail"]
+    # the image's own release needs no word
+    [same] = dynamic.ci_steps(workflow(steps), [TEST])["steps"]
+    assert same["packages"] == step["packages"] and same["run"] == step["run"] and "ubuntu" not in same["name"]
+
+
+def test_another_ubuntu_release_does_not_lift_an_install_over_the_command_before_it():
+    """The order guard is the image's own: a PPA added first may be the only source of the name."""
+    record = workflow([{"daodanUbuntu": True, "run": run} for run in (
+        "sudo add-apt-repository -y ppa:team/tools", "sudo apt-get install -y custom-tool", "pytest")],
+        runs_on="ubuntu-22.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    assert not any(step.get("packages") for step in plan["steps"])
+    [gap] = plan["gaps"]
+    assert gap["kind"] == "ci_step_not_run" and "custom-tool" in gap["detail"] and "Another command" in gap["detail"]
+
+
+def test_the_test_steps_own_install_on_another_ubuntu_release_is_kept():
+    record = workflow([{"daodanUbuntu": True, "run": "sudo apt-get install -y liba\npytest"}], runs_on="ubuntu-22.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    [step] = plan["steps"]
+    assert step["packages"] == ["liba"] and "ubuntu-22.04" in step["name"] and plan["gaps"] == []
+
+
+@pytest.mark.parametrize("steps", [
+    # held back after another command, offered at the suite's second run
+    [{"run": "pip install -r requirements.txt"}, {"run": "sudo apt-get install -y python3.8-dev"}, {"run": "pytest"}],
+    # its condition is the CI's: only offered
+    [{"daodanUbuntu": None, "run": "sudo apt-get install -y python3.8-dev"}, {"run": "pytest"}],
+    # in the tests' own step, after another command of the job
+    [{"run": "pip install tox"}, {"run": "sudo apt-get install -y python3.8-dev\npytest"}],
+])
+def test_an_install_daodan_does_not_run_says_the_ci_release_once_and_never_that_it_was_installed(steps):
+    """The job runs on `ubuntu-20.04` and Daodan does not run its APT line. Correct: a gap names the CI's release,
+    since the package may not exist on Ubuntu 24.04, and no text says that Daodan installs it there."""
+    record = workflow([{"daodanUbuntu": True, **step} for step in steps], runs_on="ubuntu-20.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    said = [gap["detail"] for gap in (*record["gaps"], *plan["gaps"])]
+    assert sum("APT targets ubuntu-20.04" in detail for detail in said) == 1
+    assert not any("the CI installs on" in detail for detail in said)
+    assert not any(step.get("packages") for step in plan["steps"])
+
+
+def test_a_job_whose_packages_another_job_installs_says_nothing_of_its_image():
+    """Two `ubuntu-22.04` jobs install the same library, one runs the tests. Correct: the first job's step installs and
+    checks it, so the second one has no offer and no sentence about its release. An unresolved condition keeps its own."""
+    install = {"daodanUbuntu": True, "run": "sudo apt-get install -y libpq-dev"}
+
+    def record(**second):
+        doc = {"jobs": {"unit": {"runs-on": "ubuntu-22.04", "daodanUbuntu": True,
+                                 "steps": [install, {"daodanUbuntu": True, "run": "pytest"}]},
+                        "lint": {"runs-on": "ubuntu-22.04", "daodanUbuntu": True,
+                                 "steps": [{**install, **second}, {"daodanUbuntu": True, "run": "ruff check ."}]}}}
+        facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
+                                          "stderr": ""}, lambda _: None, [TEST])
+        return [step for step in facts["ci_steps"] if step.get("optional")], [gap["detail"] for gap in gaps]
+
+    assert record() == ([], [])
+    offers, said = record(run="sudo apt-get install -y libxml2-dev")
+    assert [offer["packages"] for offer in offers] == [["libxml2-dev"]]
+    assert sum("APT targets ubuntu-22.04" in detail for detail in said) == 1
+    assert record(daodanUbuntu=None) == ([], [mercury_ci.UNRESOLVED])
+
+
+def test_a_gitlab_setup_that_installs_after_another_command_names_its_image():
+    """The job runs on `python:3.12`; its `before_script` adds an archive, then installs a library and the project.
+    Correct: the lines run in their own shell on Ubuntu 24.04, and the step's name says the job's image."""
+    lines = ["./add-archive.sh", "apt-get update", "apt-get install -y libasound2", "pip install -r requirements.txt"]
+    record = gitlab(unit={"image": "python:3.12", "before_script": lines, "script": ["pytest"]})
+    plan = dynamic.ci_steps(record, [TEST])
+    [step] = plan["steps"]
+    assert step["run"] == "\n".join(lines) and "packages" not in step
+    assert "python:3.12" in step["name"]
+    [gap] = plan["gaps"]
+    assert "libasound2" in gap["detail"] and "APT targets python:3.12" in gap["detail"]
+    [same] = dynamic.ci_steps(gitlab(unit={"image": "ubuntu:24.04", "before_script": lines, "script": ["pytest"]}),
+                              [TEST])["steps"]
+    assert same["name"] == "unit"
+
+
+def test_a_gap_and_a_step_of_one_ci_line_are_both_kept():
+    """The setup installs a library after another command (a gap), and the tests' line installs a tool first (a step),
+    both at that line. Correct: the tool is installed and the gap is said; one never hides the other."""
+    record = gitlab(unit={"image": "ubuntu:24.04", "before_script": ["./add-archive.sh", "apt-get install -y liba"],
+                          "script": ["pip install pytest-cov && pytest"]})
+    plan = dynamic.ci_steps(record, [TEST])
+    assert [step["run"] for step in plan["steps"]] == ["./add-archive.sh\napt-get install -y liba",
+                                                       "pip install pytest-cov"]
+    assert [gap["kind"] for gap in plan["gaps"]] == ["ci_step_not_run"] and "liba" in plan["gaps"][0]["detail"]
 
 
 def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_choice():
@@ -68,6 +175,51 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
     app_entry = {"root": ".", "verify": [{"path": TEST["declared_in"]}]}
     assert recipe.Needs(record, choices=[test]).together([app_entry])["steps"] == [selected]
     assert recipe.Needs(record, choices=[test, {**choice, "ci_steps": []}]).together([app_entry])["steps"] == []
+
+
+def test_the_packages_a_configure_lacked_go_to_each_command_of_its_build_and_to_no_other_folder():
+    """`system_packages.lacked`: the starts of a build and its tests take them by themselves, in the folder each has;
+    the person can leave them out."""
+    declared = {"starts": [{"root": "shop/app", "declared_in": "shop/app/CMakeLists.txt"}], "tests": [
+        {"root": "shop", "runner": "ctest", "declared_in": "shop/CMakeLists.txt"}]}
+    record = {**declared, **system_packages.lacked("shop", ["qt6-base-dev"], "shop/CMakeLists.txt", "CMake", declared)}
+    assert [step["cwd"] for step in record["ci_steps"]] == ["shop", "shop/app"]
+    for kind, root, declared_in in (("starts", "shop/app", None), ("tests", "shop", "shop/CMakeLists.txt")):
+        [step] = dynamic.variables_of(record, None, kind, root, declared_in=declared_in)["ci_steps"]
+        assert step["preselected"] and step["chosen"] and step["packages"] == ["qt6-base-dev"], kind
+        [left] = dynamic.variables_of(record, None, kind, root, declared_in=declared_in,
+                                      choice={"kind": kind, "root": root, "ci_steps": []})["ci_steps"]
+        assert left["preselected"] and not left["chosen"], kind
+    assert dynamic.variables_of(record, None, "starts", "docs")["ci_steps"] == []
+    # a build at the project's root offers its packages to no other folder either
+    top = system_packages.lacked(".", ["qt6-base-dev"], "CMakeLists.txt", "CMake", {})
+    assert dynamic.variables_of(top, None, "starts", "docs")["ci_steps"] == []
+    needs = recipe.Needs(record, choices=[])
+    [step] = needs.together([{"root": "shop/app"}])["steps"]
+    assert step["packages"] == ["qt6-base-dev"]
+    # one installation for the whole build, so that the starts of two of its folders share a run
+    assert needs.of({"root": "shop"})["steps"] == [step] and step["declared_in"] == "shop/CMakeLists.txt"
+    # a start on the project's own image: that system has what its Dockerfile installs
+    assert needs.of({"root": "shop/app", "image": {"env": {}}})["steps"] == []
+    # Daodan makes the list: a longer one is the same installation, which the person has already seen
+    longer = system_packages.lacked("shop", ["qt6-base-dev", "gettext"], "shop/CMakeLists.txt", "CMake", declared)
+    assert [one["declared_in"] for one in longer["ci_steps"]] == [one["declared_in"] for one in record["ci_steps"]]
+    assert not any(package.get("optional") for package in record["packages"])  # facts of the module, as a CI job's are
+
+
+def test_the_packages_a_configure_lacked_replace_no_step_of_the_ci():
+    """A suite and a start whose variables nobody saved run the steps the CI has before the tests: they keep them."""
+    from_ci = workflow([{"daodanUbuntu": True, "run": "apt-get install -y liba\n./make-data"},
+                        {"daodanUbuntu": True, "run": "pytest"}])
+    found = system_packages.lacked(".", ["qt6-base-dev"], "CMakeLists.txt", "CMake", from_ci)
+    record = {**from_ci, "ci_steps": [*from_ci["ci_steps"], *found["ci_steps"]]}
+    given = [["qt6-base-dev"], ["liba"]]
+    for choices in (None, [], [{"kind": "tests", **TEST, "argv": ["pytest"], "env": []}]):
+        run = {**TEST, "argv": ["pytest"]}
+        assert [step["packages"] for step in dynamic._test_context(record, None, run, choices, {}, {})[0]["steps"]] == given
+    assert sorted(step["packages"] for step in recipe.Needs(record, choices=[]).of({"root": "."})["steps"]) == sorted(given)
+    left = [{"kind": "tests", **TEST, "argv": ["pytest"], "ci_steps": []}]  # the person left everything out
+    assert dynamic._test_context(record, None, {**TEST, "argv": ["pytest"]}, left, {}, {})[0]["steps"] == []
 
 
 def test_pip_install_in_a_proposal_uses_the_prepared_python_environment():
@@ -127,7 +279,7 @@ def test_unresolved_jobs_do_not_replay_language_installs_even_when_the_suite_is_
     github = workflow([{"daodanUbuntu": None, "run": "pip install pytest"},
                        {"daodanUbuntu": None, "run": "pytest"}])
     doc = {"unit": {"only": ["tags"], "before_script": ["pip install pytest"], "script": ["pytest"]}}
-    gitlab = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    gitlab = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
     for steps in (github["ci_steps"], gitlab):
         setup = dynamic.ci_steps({"ci_steps": steps}, [TEST])
         assert setup["steps"] == [] and setup["gaps"][0]["kind"] == "ci_step_not_run"
@@ -136,18 +288,18 @@ def test_unresolved_jobs_do_not_replay_language_installs_even_when_the_suite_is_
 def test_gitlab_before_script_keeps_the_rest_and_the_test_binding():
     doc = {"default": {"before_script": ["apt-get update", "apt install -y ffmpeg", "export KEEP=yes"]},
            "unit": {"script": ["pytest"]}}
-    facts = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
     [step] = dynamic.ci_steps({"ci_steps": facts}, [TEST])["steps"]
     assert step["packages"] == ["ffmpeg"] and step["run"].endswith("export KEEP=yes")
     doc["unit"]["rules"] = [{"if": "$CI_PIPELINE_SOURCE"}]
-    facts = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
     assert "cause" in facts[0] and "packages" not in facts[0]
 
 
 def test_gitlab_without_a_known_test_offers_only_the_installation_and_preserves_its_source():
     doc = {"unit": {"before_script": ["sudo apt-get update && sudo apt install -y ffmpeg libssl-dev"],
                     "script": ["./checks"]}}
-    record, gaps = renovate._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
+    record, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
                                         "stderr": ""}, lambda _: None)
     assert not gaps
     [fact] = record["ci_steps"]
@@ -168,7 +320,7 @@ def test_shared_workflow_reports_packages_only_on_the_module_that_runs_the_suite
     record = workflow([{"daodanUbuntu": True, "run": "apt install graphviz"},
                        {"daodanUbuntu": True, "working-directory": "api", "run": "pytest"}], tests=[suite])
     site = WORKFLOW + "#jobs.check.steps.0"
-    facts = premap.join([{"source": premap.label(renovate), "rank": renovate.RANK,
+    facts = premap.join([{"source": premap.label(mercury_ci), "rank": mercury_ci.RANK,
                           "facts": {k: v for k, v in record.items() if k != "gaps"}}])
     facts.update(inputs_digest="scan", sources=[], gaps=[], units=[
         {"kind": "npm-package", "root": ".", "name": "root", "manifest": "package.json"},
@@ -187,7 +339,7 @@ def test_shared_workflow_reports_packages_only_on_the_module_that_runs_the_suite
     libraries = {m["paths"][0]: m["libraries"] for m in stack["units"]}
     assert libraries["ui"] == libraries["."] == []
     assert libraries["api"] == [{"ecosystem": "apt", "name": "graphviz", "path": WORKFLOW,
-                                 "line": None, "declared_in": site, "sources": [premap.label(renovate)]}]
+                                 "line": None, "declared_in": site, "sources": [premap.label(mercury_ci)]}]
     assert [m["paths"] for m in graph["modules"] if "graphviz" in m["external"]] == [["api"]]
     assert technologies.state(manifest, facts=facts) == "fresh"
     assert technologies.state(manifest, facts={**facts, "packages": []}) == "stale"
@@ -308,7 +460,7 @@ GITLAB_DEFAULTS = {"image": "ubuntu:24.04"}
 
 def gitlab(*tests, **jobs):
     doc = {name: {**GITLAB_DEFAULTS, **job} for name, job in jobs.items()}
-    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{renovate.GITLAB}\n{json.dumps(doc)}\n",
+    facts, gaps = mercury_ci._workflows({"returncode": 0, "stdout": f"{mercury_ci.GITLAB}\n{json.dumps(doc)}\n",
                                        "stderr": ""}, lambda _: None, list(tests or (TEST,)))
     return {"tests": list(tests or (TEST,)), "gaps": gaps, **facts}
 
@@ -324,7 +476,7 @@ def test_the_offers_of_a_suites_other_job_are_in_the_folder_its_shell_is_in():
 
 
 def test_an_install_lost_before_a_suites_first_run_is_still_offered_at_its_second():
-    """After another command, or for another Ubuntu, Daodan does not run it: the person can still choose it."""
+    """After another command Daodan does not run it: the person can still choose it."""
     steps = [{"daodanUbuntu": True, "run": run} for run in ("pip install -r requirements.txt", "sudo apt-get install -y libpq-dev",
                                                             "pytest tests/unit", "pytest tests/integration")]
     record = workflow(steps)
@@ -338,7 +490,7 @@ def test_a_start_keeps_the_packages_of_the_job_that_installs_its_project():
     doc = {"jobs": {name: {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
         {"daodanUbuntu": True, "run": run} for run in runs]} for name, runs in (
             ("unit", ["pytest"]), ("integration", [f"{install}\npytest tests/integration"]), ("build", [install, "pip install ."]))}}
-    facts, _ = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+    facts, _ = mercury_ci._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                    lambda _: None, [TEST])
     assert [step.get("project") for step in facts["ci_steps"] if step.get("packages")] == [True]
 
@@ -361,12 +513,12 @@ def test_a_suites_run_in_a_compose_service_leaves_the_offers_of_a_later_step_of_
 def test_a_suites_other_job_on_another_platform_says_it_beside_its_offers():
     record = gitlab(TEST, {**TEST, "declared_in": "tox.ini"}, unit={"script": ["apt-get install -y liba", "pytest"]},
                     old={"image": "debian:12", "script": ["apt-get install -y libb", "pytest"]})
-    [said] = [gap["detail"] for gap in record["gaps"] if gap["path"] == f"{renovate.GITLAB}#old.script.0"]
+    [said] = [gap["detail"] for gap in record["gaps"] if gap["path"] == f"{mercury_ci.GITLAB}#old.script.0"]
     assert "APT targets debian:12" in said  # once for the two suites
     steps = [{"daodanUbuntu": True, "run": run} for run in ("sudo apt-get install -y libb", "pytest")]
     doc = {"jobs": {"new": {"runs-on": "ubuntu-24.04", "daodanUbuntu": True, "steps": steps},
                     "old": {"runs-on": "ubuntu-20.04", "daodanUbuntu": True, "steps": steps}}}
-    causes = [step["cause"] for step in renovate._ci_steps(WORKFLOW, doc, [TEST], lambda _: None, set()) if step.get("cause")]
+    causes = [step["cause"] for step in mercury_ci._ci_steps(WORKFLOW, doc, [TEST], lambda _: None, set()) if step.get("cause")]
     assert len(causes) == 1 and "ubuntu-20.04" in causes[0]
 
 
@@ -394,39 +546,53 @@ def test_a_second_job_of_a_suite_offers_what_its_test_step_installs_first():
     doc = {name: {"image": "ubuntu:24.04", "before_script": [f"apt-get install -y {package}"],
                   "script": [f"apt-get install -y {package}-dev && pytest"]}
            for name, package in (("unit", "liba"), ("integration", "libb"))}
-    steps = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    steps = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
     assert offered(steps) == [["libb"], ["libb-dev"]] and sum(bool(step.get("test")) for step in steps) == 1
 
 
 def test_a_gitlab_test_line_names_its_own_install_when_the_setup_before_it_does_not_run():
+    doc = {"unit": {**GITLAB_DEFAULTS, "before_script": ["docker compose up -d"],
+                    "script": ["apt-get install -y b1 && pytest"]}}
+    causes = [step["cause"] for step in mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+              if step.get("cause")]
+    assert len(causes) == 2 and "docker compose" in causes[0] and "b1" in causes[1]
+    # A job on another APT image keeps both: each name is checked on Daodan's image, beside the job's.
     doc = {"unit": {"image": "debian:12", "before_script": ["apt-get install -y a1"],
                     "script": ["apt-get install -y b1 && pytest"]}}
-    causes = [step["cause"] for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
-              if step.get("cause")]
-    assert len(causes) == 2 and "a1" in causes[0] and "b1" in causes[1]
+    steps = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    assert [step["packages"] for step in steps if "packages" in step] == [["a1"], ["b1"]]
+    assert not any("cause" in step for step in steps) and all("debian:12" in step["name"] for step in steps[:2])
     # Both lost at the test's own line: one gap for it, as one place has one.
     doc = {"unit": {**GITLAB_DEFAULTS, "before_script": ["echo hi", "apt-get install -y a1"],
                     "script": ["apt-get install -y b1 && pytest"]}}
-    [cause] = [step["cause"] for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    [cause] = [step["cause"] for step in mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
                if step.get("cause")]
     assert "a1 b1" in cause
 
 
 @pytest.mark.skipif(os.name == "nt", reason="a POSIX shell")
-def test_the_check_of_an_install_finds_the_package_an_install_suffix_names(tmp_path):
-    """APT reads `curl+` as «install curl» and `g++` as a name; dpkg knows `curl` and `g++`."""
-    query = tmp_path / "dpkg-query"
-    query.write_text('#!/bin/sh\nfor name; do :; done\ncase "$name" in curl|g++) printf installed;; *) exit 1;; esac\n')
-    query.chmod(0o755)
+@pytest.mark.skipif(not all(map(os.path.exists, ("/usr/bin/dpkg-query", "/usr/bin/dpkg-checkbuilddeps"))),
+                    reason="needs dpkg and dpkg-dev, which the preparation image has")
+def test_the_check_of_an_install_is_dpkgs_own_on_what_the_image_has(tmp_path):
+    """APT reads `curl+` as «install curl» and `g++` as a name, and installs `libssl3t64` for `libssl3`, which Ubuntu
+    24.04 renamed. Correct: a name is there when its package, or one that provides it, is installed; one that is
+    neither is named. The programs are dpkg's, on a database of three packages."""
+    fields = "Status: install ok installed\nArchitecture: amd64\nMaintainer: x\nDescription: x\n"
+    (tmp_path / "status").write_text("\n".join(f"Package: {name}\nVersion: 3.0\n{fields}{more}" for name, more in (
+        ("curl", ""), ("g++", ""), ("libssl3t64", "Provides: libssl3 (= 3.0)\n"))))
 
     def checked(*names):
-        command = system_packages.checked_install(list(names)).replace("/usr/bin/dpkg-query", str(query))
+        command = system_packages.checked_install(list(names))
+        for program in ("/usr/bin/dpkg-query", "/usr/bin/dpkg-checkbuilddeps"):
+            command = command.replace(program, f"{program} --admindir={tmp_path}")
         assert (installed := system_packages.install(list(names))) in command
         return subprocess.run(["sh", "-c", command.replace(installed, "true")], capture_output=True, text=True, timeout=30)
 
-    assert checked("curl+", "g++").returncode == 0
-    missing = checked("curl", "wget+")
-    assert missing.returncode == 1 and "Package not installed: wget+" in missing.stderr
+    done = checked("curl+", "g++", "libssl3", "libssl3t64")
+    assert done.returncode == 0 and done.stderr == ""
+    for name in ("wget+", "libasound2", "clang++"):
+        missing = checked("curl", name)
+        assert missing.returncode == 1 and missing.stderr == f"Package not installed: {name}\n"
 
 
 def test_a_github_expression_is_one_word_and_stops_what_is_read_after_it():
@@ -448,7 +614,7 @@ def test_an_offer_keeps_a_glob_open_and_everything_else_quoted():
 def test_the_exports_of_a_gitlab_job_reach_its_tests_the_last_word_winning():
     doc = {"unit": {"variables": {"MODE": "ci", "LEVEL": "1"}, "script": [
         "export MODE=fast KEEP='a b'", 'export WHERE="$PWD/x"', "if true; then export LEVEL=2; fi", "MODE=now pytest"]}}
-    [test] = [step for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set()) if step.get("test")]
+    [test] = [step for step in mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set()) if step.get("test")]
     assert test["env"] == {"MODE": "now", "LEVEL": "2", "KEEP": "a b", "WHERE": "$PWD/x"}
     assert test["computed"] == ["WHERE", "LEVEL"]
 
@@ -459,7 +625,7 @@ def test_an_export_the_shell_decides_is_said_and_an_unset_variable_does_not_reac
     doc = {"unit": {"variables": {"PYTEST_ADDOPTS": "-q", "HTTP_PROXY": "http://p:1", "HOLD": "x", "KEPT": "1"}, "script": [
         "export PYTHONPATH=~/lib PYTEST_ADDOPTS+=' -x' \"MODE=ci\" WHERE='~/x' LIST=(a b)", "unset HTTP_PROXY NEVER",
         "export A=1 && export -n A", "if true; then unset HOLD NONE; fi", "export $(cat .env | xargs)", "export B", "pytest"]}}
-    steps = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    steps = mercury_ci._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
     record = {"ci_steps": steps}
     given = dynamic.ci_steps(record, [TEST])
     assert given["env"] == {"KEPT": "1", "MODE": "ci", "WHERE": "~/x"}
@@ -494,7 +660,7 @@ def test_a_service_beside_the_tests_does_not_bring_back_what_their_job_changed()
     assert not {"HTTP_PROXY", "MODE"} & {item["name"] for item in bundle["items"]}
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
     root = tmp_path / "source"
     workflow_file = root / WORKFLOW
@@ -523,7 +689,7 @@ def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
     snapshot.read_project(root, manifest)
     with egress.analysis(str(root), allow_all_hosts=True):
         try:
-            facts = premap.write(manifest, sources=(renovate,), runner=container_runner.runner(manifest))
+            facts = premap.write(manifest, sources=(mercury_ci,), runner=container_runner.runner(manifest))
             # the unresolved step's literal installation is offered beside its cause (C01.3), never chosen
             unknown, step = sorted(facts["ci_steps"], key=lambda one: one.get("packages") != ["unknown"])
             assert unknown["packages"] == ["unknown"] and unknown["optional"]
@@ -542,7 +708,7 @@ def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
             print("network_decisions", egress.answered(str(root)), flush=True)
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("case,required", [
     ("normcap", {"tesseract-ocr", "tesseract-ocr-eng", "tesseract-ocr-jpn", "tesseract-ocr-chi-sim"}),
     ("healthchecks", {"libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"}),
@@ -557,7 +723,7 @@ def test_real_ubuntu_job_in_kiri(tmp_path, case, required, real_stack):
     with egress.analysis(str(project), allow_all_hosts=True):
         try:
             record = premap.write(manifest, sources=(premap.module_graph, premap.requirements, premap.python_tests,
-                                                      renovate), runner=container_runner.runner(manifest))
+                                                      mercury_ci), runner=container_runner.runner(manifest))
             steps = [step for step in record.get("ci_steps", []) if required <= set(step.get("packages", []))]
             assert steps, record["gaps"][:6]
             picked = steps[0]
@@ -653,7 +819,7 @@ def test_normcap_desktop(tmp_path):
             print("network_decisions", egress.answered(str(project)), flush=True)
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("case", ["baseline", "root", "child", "no_manifest", "linked_pip"])
 def test_observed_python_imports_the_selected_installation(tmp_path, case):
     from daodan.core.dynamic import python
@@ -699,11 +865,11 @@ def test_guarded_jobs_cannot_claim_a_suite_or_leak_setup_and_variables(line):
                "steps": [{"daodanUbuntu": None, "run": s} for s in (line, "pytest")]}
     known = {"daodanUbuntu": True, "steps": [{"daodanUbuntu": True, "run": s}
                                              for s in ("apt install jq", "pytest")]}
-    github = renovate._ci_steps(WORKFLOW, {"jobs": {"release": unknown, "qa": known}}, [TEST], lambda _: None, set())
+    github = mercury_ci._ci_steps(WORKFLOW, {"jobs": {"release": unknown, "qa": known}}, [TEST], lambda _: None, set())
     pipeline = {"release": {"rules": [{"if": "$CI_COMMIT_TAG"}], "variables": {"FROM_RELEASE": "yes"},
                             "before_script": [line], "script": ["pytest"]},
                 "qa": {"script": ["apt install jq", "pytest"]}}
-    gitlab = renovate._gitlab_steps(".gitlab-ci.yml", pipeline, [TEST], lambda _: None, set())
+    gitlab = mercury_ci._gitlab_steps(".gitlab-ci.yml", pipeline, [TEST], lambda _: None, set())
     for steps in (github, gitlab):
         cfg = dynamic.ci_steps({"ci_steps": steps}, [TEST])
         assert not cfg["env"] and cfg["gaps"][0]["kind"] == "ci_step_not_run"
@@ -718,7 +884,7 @@ def test_directory_and_source_survive_installation_discovery():
         (".", "ui", ["npm", "ci"]), (".", "admin", ["npm", "ci"])]
     doc = {"qa": {"before_script": ["echo starting"], "script": ["apt update", "apt install graphviz",
                                                                     "pip install colorama", "pytest"]}}
-    facts, _ = renovate._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
+    facts, _ = mercury_ci._workflows({"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(doc)}\n",
                                     "stderr": ""}, lambda _: None, [TEST])
     assert facts["packages"][0]["declared_in"] == ".gitlab-ci.yml#qa.script.1"
     assert [s["declared_in"] for s in facts["prepares"]] == [".gitlab-ci.yml#qa.script.1", ".gitlab-ci.yml#qa.script.2"]
@@ -755,7 +921,7 @@ def test_selecting_an_extra_install_keeps_a_step_shared_with_another_suite():
     assert sorted(s["packages"] for s in after["steps"]) == [["graphviz"], ["jq"]]
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("events,unresolved", [("push", False), ("[push, release]", True)])
 def test_real_actions_conditions_and_stack_scope(tmp_path, real_stack, events, unresolved):
     from daodan.core import modules, technologies
@@ -790,7 +956,7 @@ jobs:
     with egress.analysis(str(project), allow_all_hosts=True):
         try:
             record = premap.write(manifest, sources=(premap.module_graph, premap.requirements, premap.python_tests,
-                                                      renovate), runner=container_runner.runner(manifest))
+                                                      mercury_ci), runner=container_runner.runner(manifest))
             selected = dynamic.ci_steps(record, record["tests"])
             assert [s["packages"] for s in selected["steps"]] == [["jq"]]
             assert not selected["env"]
@@ -805,7 +971,7 @@ jobs:
             print("network_decisions", egress.answered(str(project)), flush=True)
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 def test_python_web_start_without_a_manifest_uses_the_selected_install(tmp_path):
     project = tmp_path / "source"
     project.mkdir()

@@ -1,0 +1,726 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "requests",
+  "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "d6beb131d658824406c9633cf8951289c5aadbfde5225ee43f412d548d3b9470",
+   "premap": "110c6fbe76e61ee67f4695fb0ac62d99f2e85841e19f92b765700c7e83e6da81",
+   "stack": "0de53608d98566a418ce4e5b010eb50c010eb81e30b247cf0ddcd0ad914ac366",
+   "technologies": "762b3317c657977115db2cf980094f8ec8d598413e5fa2c9cdf34e64844028ba"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_unresolved": 2,
+    "model_partial": 3,
+    "not_executed": 2,
+    "ownership_ambiguous": 3
+   },
+   "premap": {
+    "model_partial": 3,
+    "no_analyzer": 2,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 3.295,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.011,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.022,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 59.963,
+    "state": "ran"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 10.126,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 8.082,
+    "state": "ran"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/psf/requests",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 81.8,
+   "snapshot": 2.6
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "client-csr",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/mtls/client/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/mtls/client",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "client.csr",
+   "used_by": [
+    "client.pem"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "client-pem",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/mtls/client/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/mtls/client",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "client.pem",
+   "used_by": [],
+   "uses": [
+    "client.csr"
+   ]
+  },
+  {
+   "command_nodes_count": 50,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 15,
+   "frameworks": [
+    "sphinx"
+   ],
+   "has_tool_start": false,
+   "id": "requests",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 39,
+   "surfaces": [],
+   "unit": "requests",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-csr",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/expired/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/expired/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.csr@tests/certs/expired/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-csr@tests/certs/valid/server",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/valid/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/valid/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.csr@tests/certs/valid/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-pem",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/expired/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/expired/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.pem@tests/certs/expired/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-pem@tests/certs/valid/server",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/valid/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/valid/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.pem@tests/certs/valid/server",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "client-csr",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "client-pem",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "requests",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "zizmorcore/zizmor-action"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "httpbin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-httpbin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-mock"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-xdist"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "trustme"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typecheck",
+      "name": "PyOpenSSL"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typecheck",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typecheck",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typecheck",
+      "name": "pyright"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.typecheck",
+      "name": "typing_extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "charset_normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.socks",
+      "name": "PySocks"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.use_chardet_on_py3",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpbin"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytest-httpbin"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "trustme"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wheel"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 27,
+    "technologies": {
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 4
+     },
+     "pytest": {
+      "package/declared": 2
+     },
+     "pytest-cov": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 1
+     },
+     "tox": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-csr",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-csr@tests/certs/valid/server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-pem",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-pem@tests/certs/valid/server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 1,
+   "omission": 6,
+   "scope": 6
+  },
+  "technologies": [
+   "dependabot",
+   "github.actions",
+   "github.codeql",
+   "make",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "requests",
+   "setuptools",
+   "sphinx",
+   "tox"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

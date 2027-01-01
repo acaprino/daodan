@@ -11,7 +11,6 @@ from pathlib import Path, PurePosixPath
 import re
 
 from daodan.core import confinement
-from daodan.core import snapshot
 from daodan.core import source_files
 from daodan.core.paths import inside
 from daodan.core.tree_scope import DEPENDENCY_DIRS, READ_DOT_DIRECTORIES, Perimeter, workspace_glob
@@ -79,7 +78,7 @@ class _Inventory:
         header = self.headers.get(rel)
         return header.get("raw_hash") if header else None
 
-    def text(self, rel: str) -> str:
+    def text(self, rel: str, *, cache: bool = True) -> str:
         if rel not in self._text:
             expected = self.hash(rel)
             if not expected:
@@ -94,7 +93,10 @@ class _Inventory:
             _, data = read
             if hashlib.sha256(data).hexdigest() != expected:
                 raise StaleSource(f"source changed since the snapshot: {rel}; refresh the manifest")
-            self._text[rel] = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            text = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            if not cache:
+                return text
+            self._text[rel] = text
         return self._text[rel]
 
     def line_of(self, path: str, value: str) -> int | None:
@@ -147,10 +149,7 @@ class _Inventory:
             return "ignored by Git, outside the map perimeter"
         if is_dir:
             return EMPTY_DIRECTORY
-        suffix = path.suffix.lower()
-        if (suffix not in snapshot.SUPPORTED_EXTENSIONS and suffix not in snapshot.DOC_EXTENSIONS
-                and suffix not in snapshot.PRESENTATION_EXTENSIONS
-                and not source_files.is_build_file(path.name)):
+        if not source_files.is_inventory_path(path):
             return "file type the map does not inventory"
         return "present on disk but not in this snapshot; refresh the snapshot"
 

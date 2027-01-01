@@ -1,4 +1,4 @@
-"""Verify build tools on pinned upstream checkouts through Daodan's engine on Modal."""
+"""Verify build tools on pinned upstream checkouts through Daodan's engine."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -22,7 +22,7 @@ from real_build_tools import checkout, report
 
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's container engine on Modal",
+    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container",
 )
 
 TASK_CASES = (
@@ -246,8 +246,8 @@ def _approving(name, monkeypatch):
     def answer():
         while not stopped.wait(egress.POLL):
             for request in egress.pending(name):
-                egress.respond(request["host"], name, "once")
                 asked.add(request["host"])
+                egress.respond(request["host"], name, "once")
 
     with egress.analysis(name), monkeypatch.context() as settings:
         settings.setenv(egress.ANSWERS, "app")
@@ -268,7 +268,7 @@ def test_real_stage_a_ci_step_builds_by_name_is_built_as_its_tests(tmp_path, mon
     checkout(project, *case)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(premap.renovate, premap.dockerfile),
+    record = premap.write(manifest, sources=(premap.mercury_manifests, premap.dockerfile),
                           runner=container_runner.runner(manifest))
     entries = [test for test in record.get("tests", ()) if test.get("runner") == "buildkit"
                and test["image"].get("target") == "test"]
@@ -580,14 +580,14 @@ def test_real_make_check_runs_under_callgrind_after_the_projects_own_configure(t
     (OUTAGES, "serve", None, 8000),
 ], ids=["brunost", "outages"])
 def test_real_mise_task_is_built_and_started_by_the_dynamic_step(tmp_path, case, start, build, port):
-    """mise's own listing gives the tasks, Renovate's mise manager the toolchains mise.toml states; the dynamic step
+    """mise's own listing gives the tasks, Mercury the toolchains mise.toml states; the dynamic step
     installs the exact ones with mise in the preparation, then runs `mise run <build>` and `mise run <start>` in the
     mise family, offline and with no install, until the port answers."""
     project = tmp_path / "project"
     checkout(project, *case)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(premap.renovate, task_commands.mise),
+    record = premap.write(manifest, sources=(premap.mercury_manifests, task_commands.mise),
                           runner=container_runner.runner(manifest))
     run = _find_target(record, "mise.toml", start)
     made = _find_target(record, "mise.toml", build) if build else None

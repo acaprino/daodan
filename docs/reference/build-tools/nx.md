@@ -71,6 +71,13 @@ Step 7, a recorded test:
 NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true exec npx --no nx run <project>:test'
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Nx writes a percentage of the finished tasks only from its own terminal interface, and Daodan's runs have no terminal.
+None of the [output styles](https://nx.dev/docs/reference/nx-commands) is for programs.
+
 ## Code
 
 - [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v5`) and
@@ -93,7 +100,7 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true ex
 
 - [`tests/test_codebase_map_premap_nx_lerna.py`](../../../tests/test_codebase_map_premap_nx_lerna.py),
   [`tests/test_codebase_map_modules.py`](../../../tests/test_codebase_map_modules.py).
-- With the real tools, on Modal:
+- With the real tools, in a [real proof](../../development.md#real-proofs):
   [`tests/test_real_monorepo_build_tools.py`](../../../tests/test_real_monorepo_build_tools.py).
 - Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/javascript-and-python.md)
   (`results/nx-lerna-real.json`, `results/nx-real.json`).

@@ -16,7 +16,7 @@ The decision is in the ADR
 
 ## Method
 
-Two measures on Modal, in Daodan's container, with Bun `1.4.4`.
+Two [historical trials](README.md#shared-corpus-and-reproduction) used Daodan's container with Bun `1.4.4`.
 
 1. **The inspector locates a call.** The fixture `tests/fixtures/dynamic/bun-inspector` has a test that chooses at
    run time one of two functions of the same name in two files. The probe compares the exit of `bun test` without a
@@ -30,10 +30,8 @@ Two measures on Modal, in Daodan's container, with Bun `1.4.4`.
    | Elysia | `e212071ad419` | `bun test`, case `returns properties for Object schema` | `test/schema/schema-utils.test.ts:13` to `src/schema.ts:1143` (`getSchemaProperties`) |
    | IDR Exchange Rates | `a439f70bac50` | `npm run test`, which runs `bun test --isolate` | `test/utils/errors.test.ts:7` to `src/utils/errors.ts:34` (`mapErrorToHttp`) |
 
-```sh
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k real_bun_inspector -q" --report benchmarks/tool-coverage/results/bun-inspector.json
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k real_bun_records_calls_without_pausing -q" --report benchmarks/tool-coverage/results/bun-recorded-tests.json
-```
+The [package tests](../../tests/test_real_package_build_tools.py) used the selectors
+`real_bun_inspector` and `real_bun_records_calls_without_pausing`, respectively.
 
 ## Decision rule
 

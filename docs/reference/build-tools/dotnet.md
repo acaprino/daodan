@@ -25,7 +25,8 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [3 `recognize_stack`](../../architecture/steps/03-recognize-stack.md) | Host | Reads the releases of `packages.lock.json`, `packages.config` and `paket.lock`. They come out without the framework or the group that needs them | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference`, `OutputType` and `TargetPlatformIdentifier` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe` or `WinExe` ([programs with a window](#programs-with-a-window)), a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
 
@@ -38,10 +39,53 @@ The restore is `dotnet restore`, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The SDK follows `global.json`. Without a project constraint mise installs the latest stable SDK
 ([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+An SDK brings the runtime of its own version alone. A program for an older .NET runs on that one, because every run has
+`DOTNET_ROLL_FORWARD=Major` ([decision](../../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)).
+
+**Example.** The shop's `Till` targets `net10.0` and has no `global.json`. Daodan installs the SDK 11, and `Till` runs on
+.NET 11. With a `global.json` that asks for the SDK 10, it runs on .NET 10.
+
 The reasons for the fork and for the recorder are in
 [Build scip-dotnet from the owner's fork at a pinned commit](../../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)
 and
 [Record .NET calls with Daodan's own IL rewriter and startup hook](../../adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md).
+
+## Programs with a window
+
+`OutputType` says what MSBuild makes: `Exe` is a console program or a server, `WinExe` a program with a window and no
+console. Avalonia's template writes `WinExe` for Linux too, so its start is on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). So is a program
+for `net10.0-desktop`, the platform that [Uno's SDK adds](https://platform.uno/docs/articles/features/using-skia-desktop.html)
+for Windows, macOS and Linux. The preparation installs the X11, font, OpenGL and EGL libraries that Avalonia and Uno load.
+
+[GirCore](https://gircore.github.io/docs/get-started.html) binds GTK 4 and the other GNOME libraries, and its programs are
+`Exe`. A project that references `GirCore.Gtk-4.0`, or its package for libadwaita, GtkSourceView or WebKitGTK, is on the `desktop` surface too. Its packages bring no
+library, so after the restore Daodan asks `dotnet list package --include-transitive` for them. Each has the name of the
+library it binds: for `GirCore.WebKit-6.0` Daodan installs Ubuntu's `gir1.2-webkit-6.0`, which brings WebKitGTK 6.
+
+- `GtkSharp`, the older binding of GTK 3, is not read: a program that uses it and is a `WinExe`, as its template writes, starts
+  without GTK 3 and stops. A window that only a referenced project's packages open is not read either, nor one whose package is conditioned on one of
+  several target frameworks.
+- A `WinExe` whose target framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, .NET
+  Framework) is on the `windows` surface. Daodan's container is Linux, so step 7 does not start it and names it in the gap
+  `ui_execution_deferred:windows`. Step 7 starts one program for each folder, so in a folder with another one the gap may
+  not be there.
+- A program is built before it starts (`dotnet build <file>`, for the framework of the start). `dotnet run` would compile it
+  too, but in the 90 seconds in which Daodan waits for its window or its port, and a large program needs more.
+- The build of one project does not see an order that only the solution states (`ProjectDependencies` in the `.sln`, with no
+  `ProjectReference`): where that order makes another project first, the build fails.
+- A build can run a program that the container does not have, such as PowerShell (`pwsh`). It then fails, and the message of the
+  gap `build_failed` names the command, with its code 127.
+- `dotnet run` refuses a project with several target frameworks unless one is named. Daodan names the first one the
+  container can run (`--framework`), or the first one for Windows where all its programs are for Windows.
+- For .NET Core 3.1 and earlier, out of support, MSBuild answers `Windows` for every project. A `WinExe` there has no
+  start, and nothing says that it is for Windows.
+
+**Example.** The shop's `Till` targets `net10.0` with `OutputType` `WinExe`, and `TillAdmin` targets `net10.0-windows`
+with WPF. Daodan builds `Till`, starts it on a private screen and waits for its window. It does not start `TillAdmin`: a gap names
+`TillAdmin.csproj` and says that it is for Windows alone. `Kiosk`, an Uno project, targets `net10.0-windows10.0.26100` and
+`net10.0-desktop`: Daodan starts the second. `Stock` is an `Exe` that references `GirCore.Gtk-4.0`: Daodan installs GTK 4 and
+waits for its window.
 
 ## Commands Daodan runs
 
@@ -53,10 +97,12 @@ MSBUILDDISABLENODEREUSE=1`:
 dotnet msbuild <project file> -nologo \
   -getProperty:AssemblyName -getProperty:OutputType -getProperty:TargetFramework \
   -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally -getProperty:IsCrossTargetingBuild \
+  -getProperty:TargetPlatformIdentifier \
   -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion \
   -getItem:FrameworkReference
 # in the same command, where IsCrossTargetingBuild is true (MSBuild's outer build), for each of TargetFrameworks:
-dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> -getItem:FrameworkReference
+dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> \
+  -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference
 dotnet sln <solution> list                    # in the folder of each solution
 dotnet nuget list source --format short       # once per project folder
 ```
@@ -67,6 +113,12 @@ folder, and where that fails each project the solution lists:
 ```sh
 dotnet restore <solution>
 dotnet sln <solution> list      # then `dotnet restore <project>` for each
+```
+
+After it, for a start with a window, the packages it was restored with (`--format` is in the SDK from 7.0.200):
+
+```sh
+dotnet list <project> package --include-transitive --format json
 ```
 
 Step 5, with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false
@@ -85,14 +137,17 @@ Step 7, with the environment of step 5; each project's tests stop after 1800 sec
 dotnet build record -c Release -o out/record -nologo                    # preparation: the recorder
 dotnet build rewrite -c Release -o out/rewrite -nologo -p:DaodanRuntime=<SDK major.minor>
 dotnet build <test project> -nologo                                     # preparation: each test project
+dotnet build /daodan/state/dotnet-progress -nologo                      # preparation: the logger that counts the tests
 dotnet Daodan.Rewrite.dll "$WORK" /daodan/out/table.tsv "$WORK"         # execution
+DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test <test project> --no-build --list-tests    # how many there are
 DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test [--project] <test project> --no-build
-dotnet run --project <project file>                                     # the start
+dotnet build <project file> [--framework <framework>]                   # before the start
+dotnet run --project <project file> [--framework <framework>]           # the start
 ```
 
-`--project` is added where `global.json` states Microsoft.Testing.Platform as the test runner. A `tests` entry of the
-pre-map that declares its own `dotnet test` command runs in place of the convention: the preparation builds it with
-`--list-tests` and the execution runs it with `--no-build`.
+`--project` is added where `global.json` states Microsoft.Testing.Platform as the test runner. There the logger is not
+built and the tests are not listed first. A `tests` entry of the pre-map that declares its own `dotnet test` command runs
+in place of the convention: the preparation builds it with `--list-tests` and the execution runs it with `--no-build`.
 
 ## CPU and memory in the container
 
@@ -118,6 +173,35 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
     the time limit.
   - Step 7, starts: the gap is `memory_limit_reached`, with the limit and the remedy.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) for the tests, returned in step 7 with
+VSTest.
+
+**Example.** The shop's `Shop.Tests` has 18 tests. At half of them the page says «9 di 18 test, 50%», and it goes to 18
+although some fail or are skipped, because they have ended too. Its CI runs `dotnet test --filter Category=Fast`: the page
+says «4 test finora», with no percentage.
+
+- **Tests with VSTest.** A [logger](https://github.com/microsoft/vstest/blob/main/docs/report.md#create-a-test-logger)
+  of Daodan's hears each test end, and the list of
+  [`--list-tests`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest) says how many there are. The
+  unit is `tests`, summed over the projects of a solution and their target frameworks. The preparation builds the logger
+  with the SDK that answers in the project's folder, and `dotnet test` takes it beside those of the project and of the
+  command: MSBuild imports the file that adds it from the property
+  [`CustomAfterMicrosoftCommonTargets`](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-properties).
+- **No total** for a command that builds, since the list has 60 seconds and would leave a build half done, nor for one with
+  `--filter`, since NUnit lists the tests it leaves out too. NUnit does the same with a filter in the run settings
+  (`Where`), which Daodan does not see: there the count ends below its total.
+- **No count** where the project gives `CustomAfterMicrosoftCommonTargets` a value of its own, or its SDK does not build
+  the logger. The tests run as without it.
+- **Tests with Microsoft.Testing.Platform.** Not returned yet. Its
+  [protocol](https://github.com/microsoft/testfx/blob/main/docs/mstest-runner-protocol/001-protocol-intro.md) lists the
+  tests on request, then gives each one as it ends: Daodan would start the test program itself in place of `dotnet test`.
+- **Build.** An MSBuild [logger](https://learn.microsoft.com/en-us/visualstudio/msbuild/build-loggers) hears each project
+  and target start and end, with no total.
+- **Restore.** Nothing: NuGet waits for a progress interface in MSBuild
+  ([NuGet/Home#4346](https://github.com/NuGet/Home/issues/4346)).
+
 ## Code
 
 - [`daodan/core/premap/project_files.py`](../../../daodan/core/premap/project_files.py): the static reader.
@@ -125,6 +209,8 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - [`daodan/core/preparation/dotnet.py`](../../../daodan/core/preparation/dotnet.py): the pin with its SHA-256 and the
   restore line; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["dotnet"]`).
 - [`daodan/core/indexers/csharp.py`](../../../daodan/core/indexers/csharp.py): the analyzer.
+- [`daodan/core/preparation/dotnet_progress/`](../../../daodan/core/preparation/dotnet_progress/): the logger that counts
+  the tests of VSTest.
 - [`daodan/core/dynamic/dotnet.py`](../../../daodan/core/dynamic/dotnet.py) and
   [`dotnet_record/`](../../../daodan/core/dynamic/dotnet_record/): the observer and its recorder;
   [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py): starts (family `dotnet`).
@@ -168,6 +254,7 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - [`tests/test_codebase_map_premap_dotnet.py`](../../../tests/test_codebase_map_premap_dotnet.py)
 - [`tests/test_codebase_map_indexers_csharp.py`](../../../tests/test_codebase_map_indexers_csharp.py)
 - [`tests/test_codebase_map_dynamic_dotnet.py`](../../../tests/test_codebase_map_dynamic_dotnet.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py) (`dotnet`), with the SDK of the machine.
 - [`tests/test_real_jvm_build_tools.py`](../../../tests/test_real_jvm_build_tools.py), with the real tools.
 
 Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md).

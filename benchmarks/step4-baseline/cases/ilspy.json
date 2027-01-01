@@ -1,0 +1,2446 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "ilspy",
+  "commit": "4008485e638a9554c7b913fb61af462d69cc718b",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
+  "digests": {
+   "modules": "b36b7cec2f19c235184e8b15608a7601d81675d8917a316a21ba586f56e90791",
+   "premap": "86168d7425b1dbb744f22758ce20ca045c06bcd06185f4844dcf72c966a78f08",
+   "stack": "e1172fcd759d23c8da3a5883059c072d12d70bb84757e1233f96d490b6c2deea",
+   "technologies": "bfefd58d8739621c7531ab41fbadc59f562126ce9aa4b52efb062b49724fd94f"
+  },
+  "gaps": {
+   "modules": {
+    "model_partial": 20,
+    "modules_sharing_a_unit": 2,
+    "ownership_ambiguous": 2,
+    "submodule_absent": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_partial": 20,
+    "no_analyzer": 8,
+    "submodule_absent": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 161.748,
+    "state": "ran"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.122,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.272,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 43.692,
+    "state": "ran"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.216,
+    "state": "ran"
+   },
+   "just@1.59.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.024,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.228,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 64.007,
+    "state": "ran"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@12.2.3": {
+    "seconds": 24.394,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.041,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.031,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 87.305,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/icsharpcode/ILSpy",
+  "scan_mode": "container",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 383.4,
+   "snapshot": 76.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "generate",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "TestFixtures.Resources/Generate.csproj",
+   "provenance": "build",
+   "root": "TestFixtures.Resources",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "Generate",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "icsharpcode-bamldecompiler",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.BamlDecompiler/ICSharpCode.BamlDecompiler.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.BamlDecompiler",
+   "source_files": 72,
+   "surfaces": [],
+   "unit": "ICSharpCode.BamlDecompiler",
+   "used_by": [
+    "ILSpy",
+    "ILSpy.BamlDecompiler.Tests",
+    "ILSpy.BamlDecompiler.Tests.Windows",
+    "ilspycmd"
+   ],
+   "uses": [
+    "ICSharpCode.Decompiler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "icsharpcode-decompiler",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.Decompiler",
+   "source_files": 583,
+   "surfaces": [],
+   "unit": "ICSharpCode.Decompiler",
+   "used_by": [
+    "ICSharpCode.BamlDecompiler",
+    "ICSharpCode.Decompiler.AotTest",
+    "ICSharpCode.Decompiler.PowerShell",
+    "ICSharpCode.Decompiler.Tests",
+    "ICSharpCode.ILSpyX",
+    "ILSpy",
+    "ILSpy.Installer",
+    "ILSpy.ReadyToRun.Plugin",
+    "Test.Plugin",
+    "ilspycmd"
+   ],
+   "uses": [
+    "ICSharpCode.Decompiler.Generators"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "icsharpcode-decompiler-aottest",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.Decompiler.AotTest/ICSharpCode.Decompiler.AotTest.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.Decompiler.AotTest",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ICSharpCode.Decompiler.AotTest",
+   "used_by": [],
+   "uses": [
+    "ICSharpCode.Decompiler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "icsharpcode-decompiler-generators",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.Decompiler.Generators/ICSharpCode.Decompiler.Generators.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.Decompiler.Generators",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "ICSharpCode.Decompiler.Generators",
+   "used_by": [
+    "ICSharpCode.Decompiler"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "icsharpcode-decompiler-powershell",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.Decompiler.PowerShell",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "ICSharpCode.Decompiler.PowerShell",
+   "used_by": [],
+   "uses": [
+    "ICSharpCode.Decompiler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "icsharpcode-decompiler-testrunner",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.Decompiler.TestRunner/ICSharpCode.Decompiler.TestRunner.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.Decompiler.TestRunner",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ICSharpCode.Decompiler.TestRunner",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "icsharpcode-decompiler-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.Decompiler.Tests/ICSharpCode.Decompiler.Tests.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.Decompiler.Tests",
+   "source_files": 406,
+   "surfaces": [],
+   "unit": "ICSharpCode.Decompiler.Tests",
+   "used_by": [
+    "ILSpy.BamlDecompiler.Tests.Windows"
+   ],
+   "uses": [
+    "ICSharpCode.Decompiler",
+    "ICSharpCode.ILSpyX"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "icsharpcode-ilspycmd-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.ILSpyCmd.Tests/ICSharpCode.ILSpyCmd.Tests.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.ILSpyCmd.Tests",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "ICSharpCode.ILSpyCmd.Tests",
+   "used_by": [],
+   "uses": [
+    "ilspycmd"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "icsharpcode-ilspyx",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.ILSpyX",
+   "source_files": 93,
+   "surfaces": [],
+   "unit": "ICSharpCode.ILSpyX",
+   "used_by": [
+    "ICSharpCode.Decompiler.Tests",
+    "ILSpy",
+    "ILSpy.ReadyToRun.Plugin",
+    "ilspycmd"
+   ],
+   "uses": [
+    "ICSharpCode.Decompiler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": true,
+   "id": "ilspy",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy/ILSpy.csproj",
+   "provenance": "build",
+   "root": "ILSpy",
+   "source_files": 387,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ILSpy",
+   "used_by": [
+    "ILSpy.ReadyToRun.Plugin",
+    "ILSpy.Tests",
+    "ILSpy.Tests.Windows",
+    "Test.Plugin"
+   ],
+   "uses": [
+    "ICSharpCode.BamlDecompiler",
+    "ICSharpCode.Decompiler",
+    "ICSharpCode.ILSpyX"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ilspy-addin-vs2022",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.AddIn.VS2022/ILSpy.AddIn.VS2022.csproj",
+   "provenance": "build",
+   "root": "ILSpy.AddIn.VS2022",
+   "source_files": 19,
+   "surfaces": [],
+   "unit": "ILSpy.AddIn.VS2022",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ilspy-bamldecompiler-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.BamlDecompiler.Tests/ILSpy.BamlDecompiler.Tests.csproj",
+   "provenance": "build",
+   "root": "ILSpy.BamlDecompiler.Tests",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "ILSpy.BamlDecompiler.Tests",
+   "used_by": [],
+   "uses": [
+    "ICSharpCode.BamlDecompiler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": true,
+   "id": "ilspy-bamldecompiler-tests-windows",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.BamlDecompiler.Tests.Windows/ILSpy.BamlDecompiler.Tests.Windows.csproj",
+   "provenance": "build",
+   "root": "ILSpy.BamlDecompiler.Tests.Windows",
+   "source_files": 15,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "ILSpy.BamlDecompiler.Tests.Windows",
+   "used_by": [],
+   "uses": [
+    "ICSharpCode.BamlDecompiler",
+    "ICSharpCode.Decompiler.Tests"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ilspy-installer",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.Installer/ILSpy.Installer.csproj",
+   "provenance": "build",
+   "root": "ILSpy.Installer",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "ILSpy.Installer",
+   "used_by": [],
+   "uses": [
+    "ICSharpCode.Decompiler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "ilspy-readytorun-plugin",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj",
+   "provenance": "build",
+   "root": "ILSpy.ReadyToRun",
+   "source_files": 7,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ILSpy.ReadyToRun.Plugin",
+   "used_by": [],
+   "uses": [
+    "ICSharpCode.Decompiler",
+    "ICSharpCode.ILSpyX",
+    "ILSpy"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": true,
+   "id": "ilspy-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.Tests/ILSpy.Tests.csproj",
+   "provenance": "build",
+   "root": "ILSpy.Tests",
+   "source_files": 291,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "ILSpy.Tests",
+   "used_by": [
+    "ILSpy.Tests.Windows"
+   ],
+   "uses": [
+    "ILSpy",
+    "Test.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "avalonia",
+    "winforms"
+   ],
+   "has_tool_start": true,
+   "id": "ilspy-tests-windows",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.Tests.Windows/ILSpy.Tests.Windows.csproj",
+   "provenance": "build",
+   "root": "ILSpy.Tests.Windows",
+   "source_files": 8,
+   "surfaces": [
+    "desktop",
+    "windows"
+   ],
+   "unit": "ILSpy.Tests.Windows",
+   "used_by": [],
+   "uses": [
+    "ILSpy",
+    "ILSpy.Tests"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "avalonia"
+   ],
+   "has_tool_start": false,
+   "id": "test-plugin",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "TestPlugin/TestPlugin.csproj",
+   "provenance": "build",
+   "root": "TestPlugin",
+   "source_files": 6,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "Test.Plugin",
+   "used_by": [
+    "ILSpy.Tests"
+   ],
+   "uses": [
+    "ICSharpCode.Decompiler",
+    "ILSpy"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "testfixtures-resources",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "TestFixtures.Resources/TestFixtures.Resources.csproj",
+   "provenance": "build",
+   "root": "TestFixtures.Resources",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "TestFixtures.Resources",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "html",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json",
+   "provenance": "build",
+   "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "html",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ilspycmd",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj",
+   "provenance": "build",
+   "root": "ICSharpCode.ILSpyCmd",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "ilspycmd",
+   "used_by": [
+    "ICSharpCode.ILSpyCmd.Tests"
+   ],
+   "uses": [
+    "ICSharpCode.BamlDecompiler",
+    "ICSharpCode.Decompiler",
+    "ICSharpCode.ILSpyX"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ILSpy.Installer.slnx",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "project@.@dotnet",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "generate",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Magick.NET-Q8-AnyCPU"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 2
+     },
+     "nuget": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "html",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "gulp",
+      "name": "gulp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "gulp-less"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "gulp": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdelivr": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-bamldecompiler",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Sbom.Targets"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 7
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-decompiler",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.NetAnalyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Sbom.Targets"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.SourceLink.GitHub"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Collections.Immutable"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Reflection.Metadata"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "TunnelVisionLabs.ReferenceAssemblyAnnotator"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 33
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-decompiler-aottest",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-decompiler-generators",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-decompiler-powershell",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mono-cecil",
+      "name": "Mono.Cecil"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PowerShellStandard.Library"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Memory"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "mono-cecil": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-decompiler-testrunner",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-decompiler-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mono-cecil",
+      "name": "Mono.Cecil"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AwesomeAssertions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CliWrap"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "DiffLib"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.VisualBasic"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.ILAsm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.ILDAsm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.TrxReport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.VSTestBridge"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NuGet.Protocol"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Collections.Immutable"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Memory"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Reflection.Metadata"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Resources.Extensions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.MTP"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 19
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "mono-cecil": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-ilspycmd-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.TrxReport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.VSTestBridge"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "icsharpcode-ilspyx",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mono-cecil",
+      "name": "Mono.Cecil"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "K4os.Compression.LZ4"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Sbom.Targets"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.SourceLink.GitHub"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Composition.AttributedModel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Reflection.Metadata"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Runtime.CompilerServices.Unsafe"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 17
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "mono-cecil": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Desktop"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Themes.Simple"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.AvaloniaEdit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AvaloniaEdit.TextMate"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AvaloniaUI.DiagnosticsSupport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Dock.Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Dock.Avalonia.Themes.Simple"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Dock.Controls.Recycling"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Dock.Model.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "McMaster.Extensions.CommandLineUtils"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.DependencyInjection.Abstractions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NuGet.Frameworks"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NuGet.Protocol"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ProDataGrid"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Svg.Controls.Skia.Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Composition.AttributedModel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Composition.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Composition.TypedParts"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Formats.Nrbf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Xaml.Behaviors.Avalonia"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 26
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-addin-vs2022",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mono-cecil",
+      "name": "Mono.Cecil"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VSSDK.BuildTools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.LanguageServices"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.SDK"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "TunnelVisionLabs.ReferenceAssemblyAnnotator"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "mono-cecil": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-bamldecompiler-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AwesomeAssertions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.TrxReport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.VSTestBridge"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.MTP"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-bamldecompiler-tests-windows",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AwesomeAssertions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.TrxReport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.VSTestBridge"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.MTP"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-installer",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "WixSharp_wix4"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-readytorun-plugin",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ILCompiler.Reflection.ReadyToRun.Experimental"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Iced"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Reflection.Metadata"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Runtime.CompilerServices.Unsafe"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Themes.Simple"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Headless.NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AwesomeAssertions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.TrxReport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.VSTestBridge"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.MTP"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 35
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspy-tests-windows",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia.Themes.Simple"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Headless.NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "AwesomeAssertions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.TrxReport"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Testing.Extensions.VSTestBridge"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Resources.Extensions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.MTP"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ilspycmd",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "McMaster.Extensions.Hosting.CommandLine"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Security.Cryptography.Pkcs"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 3
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/upload-sarif"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ossf/scorecard-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "test-summary/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/upload-sarif"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ossf/scorecard-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "test-summary/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project@.+",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/upload-sarif"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ossf/scorecard-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "test-summary/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-plugin",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "avalonia",
+      "name": "Avalonia"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.AvaloniaEdit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "testfixtures-resources",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Magick.NET-Q8-AnyCPU"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 2
+     },
+     "nuget": {
+      "file/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 3,
+   "omission": 20,
+   "scope": 18
+  },
+  "technologies": [
+   "avalonia",
+   "bash",
+   "csharp",
+   "css",
+   "dependabot",
+   "docker",
+   "dotnet",
+   "eslint",
+   "github.actions",
+   "github.codeql",
+   "gulp",
+   "javascript",
+   "jsdelivr",
+   "mono-cecil",
+   "msbuild",
+   "nodejs",
+   "nuget",
+   "nunit",
+   "ruby",
+   "winforms",
+   "wpf"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "094293f17c9056b0e186eb295fb12341c7fa4cbe8d37729ae7b476996f0fdcc0",
+    "declared_in": "ILSpy/ILSpy.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ILSpy",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "16abf0adafd0854e51516b11d8999850e35282e030aa25e52fd2f4587027485e",
+    "declared_in": "ILSpy.Tests/ILSpy.Tests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ILSpy.Tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1d9db36c63f4af1b7af178303011a0dcaa390dc23330988037af777f29b5e7e6",
+    "declared_in": "ICSharpCode.Decompiler.AotTest/ICSharpCode.Decompiler.AotTest.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ICSharpCode.Decompiler.AotTest",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3aa30738348ab87637805bc8ca2c47645eafe2b4ceed5f4adeca0d7e3bd62f9b",
+    "declared_in": "ILSpy.BamlDecompiler.Tests/ILSpy.BamlDecompiler.Tests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ILSpy.BamlDecompiler.Tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "57d98b3574e1d06cb8fc7dc5ae52e66a7befa24b2c82d367718cd597b792ccbd",
+    "declared_in": "ILSpy.Tests.Windows/ILSpy.Tests.Windows.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ILSpy.Tests.Windows",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8122e5e087d6ea1578ce69092eaccacd7ef0c057619ec94fc26606527bebb5e9",
+    "declared_in": "TestFixtures.Resources/Generate.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "TestFixtures.Resources",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "958c91a6f8662a7012017e1092e9fea9863618a76c3f46c40811e4397f6b1d8a",
+    "declared_in": "ILSpy.BamlDecompiler.Tests.Windows/ILSpy.BamlDecompiler.Tests.Windows.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ILSpy.BamlDecompiler.Tests.Windows",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9fbc29b08e35f9bbd9fdbf13009c3c2768fb6a10db22397607e3fef4705e7e91",
+    "declared_in": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ICSharpCode.ILSpyCmd",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b9181f10b3cb5efddce79482fb38e69bcf999ccec58ec6dc960ce906a87740a6",
+    "declared_in": "ICSharpCode.Decompiler.TestRunner/ICSharpCode.Decompiler.TestRunner.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ICSharpCode.Decompiler.TestRunner",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bce60d274718516ee7e3417ebd4318483adda096ad6238408fb527b5d3dac5d7",
+    "declared_in": "ICSharpCode.Decompiler.Tests/ICSharpCode.Decompiler.Tests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ICSharpCode.Decompiler.Tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cc2f613e24c7711c5dfd70d33461d91915562f1ba2289979029f4458d9cfbbd9",
+    "declared_in": "ICSharpCode.ILSpyCmd.Tests/ICSharpCode.ILSpyCmd.Tests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ICSharpCode.ILSpyCmd.Tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf7ecda3a1a5fe114ac766da0578354a1b5fcea23f186fd73f810733119ba2b1",
+    "declared_in": "ILSpy.Installer/ILSpy.Installer.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ILSpy.Installer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "ICSharpCode.ILSpyCmd/AsContainer",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   "ILSpy": [
+    "desktop"
+   ],
+   "ILSpy.BamlDecompiler.Tests.Windows": [
+    "windows"
+   ],
+   "ILSpy.ReadyToRun": [
+    "desktop"
+   ],
+   "ILSpy.Tests": [
+    "desktop"
+   ],
+   "ILSpy.Tests.Windows": [
+    "desktop",
+    "windows"
+   ],
+   "TestPlugin": [
+    "desktop"
+   ]
+  }
+ }
+}

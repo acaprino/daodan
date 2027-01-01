@@ -62,8 +62,8 @@ Projects of `examples/`, at the commit of their `source.json`. `CASES` in `modal
 
 ### What is counted
 
-Each project runs in a Modal VM Sandbox of its own (4 CPU, 16 GiB, at most two hours), as root, through the product's
-path: the pinned commit fetched, then the eight steps with `run_commands="preselected"`. No code of a project runs
+Each project ran in its own VM (4 CPUs, 16 GiB, at most two hours), as root, through the product's
+first eight steps at the pinned commit with `run_commands="preselected"`. No code of a project ran
 outside Daodan's container. The counts come from `observed-controls.json` and the events of `run_and_observe`:
 
 - **`apps`**: the counts of each explored app. The project's own counts are those of the app `CASES` names (`app`) or,
@@ -83,22 +83,11 @@ outside Daodan's container. The counts come from `observed-controls.json` and th
 
 ### Rerun
 
-The measure starts with `modal run` from a cloud session or the owner's computer, never from GitHub Actions
-(AGENTS.md, «Modal si lancia da qui»), and only when the owner asks for it:
-
-```sh
-modal run benchmarks/ui-flows-auth/modal_measure.py                        # every project of CASES
-modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,umami
-```
-
-The script starts from the committed [`measure.json`](measure.json), replaces the rows of the projects it ran, writes
-the file after each project, also when the run fails, and recomputes `decision`; a run with `--only` therefore keeps
-the other rows. The written file replaces the committed one. `--parallel` (default 4) sets the VMs at once, and each
-run costs one VM per project.
-
-The counts are tested without Modal: `python -m pytest benchmarks/ui-flows-auth/test_measure.py -q`.
-
-`--layout` is another trial on the same projects: [what a press moves, covers or replaces](layout.md).
+[test_measure.py](test_measure.py) checks the stored counts without a live environment.
+New observations await [conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+The historical launcher ran up to four projects at once, updated only the selected rows of
+[measure.json](measure.json) and recomputed `decision` after each project, including failures.
+The [layout experiment](layout.md) has its own records and decision.
 
 ## Decision rule
 

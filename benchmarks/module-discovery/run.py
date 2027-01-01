@@ -1,7 +1,7 @@
-"""Run Step 4 on the cases of `cases.json` (or `--only`) on this machine, `--repeat` times each, and keep one result
-per run in `--out` for `compare.py`. Only the fast scan runs here (`--mode fast`, the readers): a model source needs
-Daodan's container, and Kiri needs cgroup v2, which a cloud session lacks; the full scan is `modal_discovery.py`.
-Nothing of a project runs on this machine either way.
+"""Run the Step 4 fast scan of `cases.json` (or `--only`), `--repeat` times each.
+
+Write one result per run in `--out/fast` for `compare.py`. This uses readers only, without executing project code.
+The full scan needs Daodan's Kiri container.
 
     uv run python benchmarks/module-discovery/run.py --out <folder> [--only a,b] [--repeat 3]
 """

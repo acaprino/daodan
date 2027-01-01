@@ -1,14 +1,16 @@
 # Daodan: piano completo verso il prodotto minimo
 
-Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
+**Prospetto storico del 20 dicembre 2026**, nato su `develop` a `4bb14d02`. Per riprendere il lavoro
+leggi lo [stato delle fasi](README.md) e il [registro di avanzamento](ciclo/registro.json).
+Le istruzioni e le attese nelle singole schede descrivono il momento in cui sono state scritte.
 
-**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
+**Modal non si usa più dal 26 dicembre 2026.** Dove una scheda o un prompt chiede una corsa a pagamento su Modal, vale una [prova vera su GitHub Actions](../../development.md#real-proofs), sempre e solo su tua richiesta. Gli script che esistono solo per Modal aspettano la loro [conversione](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
-**Avanzamento al 25 dicembre 2026.** Il [registro](ciclo/registro.json) conta 62 attività principali completate su 63 del prodotto minimo (59 su 60 originali più D07.9, D16.4 e [D28.6](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026)): **resta aperta solo la release D28.5 in W5**. [W0](../../../benchmarks/minimum-product/w0.md), W1, [W2](../../../benchmarks/minimum-product/w2.md), [W3](../../../benchmarks/minimum-product/w3.md) e [W4](../../../benchmarks/minimum-product/w4.md) sono tutti **passati** al giro 121 (`b01b7dc80`): le PR #236 e #237 e i rilanci mirati `DR-D28` del 25 dicembre hanno chiuso tutti e sette i rilievi `R-0017`–`R-0023` (`actual` `3/3` `18/18` unità `31/31` archi, `javapoet` e `klaxon` statici `fresh` e dinamici `confirmed` con `9/10` dirette, `8/20` osservate, `13/20` unione W4 e `0/20` false certezze, `lldap` `ran` in `1.939,8 s` con Callgrind `170/5`, `paperless-ngx` `ran` su Python `3.14.6` con `3.996` pytest passati, `503/503` suite non-Kiri, `6/6` `DOTENV` e `46/46` `MODULE_RUNTIME`). La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) descrive i criteri di chiusura di D28.5.
-
-**Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
-
-**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue della deep review, di cui quattro ancora aperte. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) ne aggiunge sette, da DR-D24 a DR-D30, tutte decise il 24 dicembre, e quattro attività nuove con il numero a lettera (41a, 50a, 59a e 69a): D07.9 (41a), D16.4 (50a) e D28.6 (59a) sono nel prodotto minimo e D20.4 (69a) è accettata in W7 dal 25 dicembre. Le attività sono 114, di cui 63 del prodotto minimo; D29.4, in W10, è parcheggiata. La numerazione da 1 a 110 non cambia. D28.3 parte dopo D07.9, senza aspettare il cancello di W3 (DR-D29).
+**Perimetro finale.** La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026)
+ha aggiunto alle 110 attività originali D07.9 (41a), D16.4 (50a), D28.6 (59a) e D20.4 (69a).
+Le prime tre rientrano nel prodotto minimo, D20.4 in W7. Gli identificativi originali restano invariati.
+Il [rilancio mirato DR-D28](../../../benchmarks/minimum-product/README.md#dr-d28-targeted-recheck-at-b01b7dc80-25-december-2026)
+ha chiuso i sette rilievi da R-0017 a R-0023 prima della pubblicazione.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -31,7 +33,9 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 ## 1. Il piano in breve
 
-Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi della deep review del 13 dicembre, che il 20 dicembre contavano 92 marcatori `xfail` in 12 dei 13 file `tests/test_findings_*.py`. Il 24 dicembre ne restano tre, uno di F10 e due attribuiti a F10, in `tests/test_findings_model_tasks.py`.
+Il piano iniziale contava 60 attività in sei fasi da W0 a W5. Con le tre aggiunte sono diventate 63.
+Ogni fase ha un criterio di uscita misurabile. Il piano riunisce il backlog Jira del 20 dicembre e gli
+interventi della deep review del 13 dicembre.
 
 ### 1.1 Perimetro del prodotto minimo
 
@@ -168,7 +172,7 @@ Questa è la classificazione proposta dalla revisione. Si conferma obiettivo per
 | Chiede un valore della persona | 2 | L’avvio di LLDAP senza il segreto JWT; l’avvio del backend di Paperless, che risponde HTTP 302 solo con l’extra `webserver` e un valore temporaneo |
 | Limite dell’ambiente o del perimetro | 4 | Suite e avvio di Healthchecks (`coverage` saltato: la CI chiede Ubuntu 26.04 e l’immagine fissa di DR-D1 è la 24.04); suite di NormCap (398 passati, 3 falliti, 13 saltati); finestra di Alacritty senza controlli |
 | Regressione recente | 2 | Suite 4 di Alacritty, fuori dal piano da `e7bbd476`; suite del backend di Paperless, che non parte su Python 3.15.3. La correzione è entrata dopo la corsa (PR #220) e non è rimisurata: sul 3.12 la suite aveva 142 fallimenti |
-| Dipende da come si misura | 2 | Workspace di LLDAP sotto il registratore; avvio di NormCap con l’esplorazione spenta |
+| Dipende da come si misura | 2 | Workspace di LLDAP sotto il registratore, [risolto il 26 dicembre](../../../benchmarks/recording-time/README.md#result); avvio di NormCap con l’esplorazione spenta |
 
 Gli obiettivi persi rispetto a una corsa precedente sono due e chiedono una decisione scritta: la suite 4 di Alacritty e l’avvio verificato di Healthchecks. Una sola causa non è scritta per intero in nessuna pagina: i 142 o 143 fallimenti del backend di Paperless, di cui il driver conserva solo i due capi del log.
 
@@ -203,7 +207,7 @@ Proposta per DR-D26. Le promesse della sezione 1.2 non cambiano. Cambia come la 
 
 Su `develop`, e quindi nella release del prodotto minimo, ci sono dal 23 e 24 dicembre funzioni che la scheda non misura. La 0.0.7 pubblicata non le contiene.
 
-- Il modello in ogni passo non meccanico, quando un profilo è configurato ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
+- Il modello in ogni passo non meccanico, quando un profilo è configurato ([ADR del 23 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 - Il [piano dei comandi dal modello](../../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md), con la sua correzione, e la [ricetta di avvio](../../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md).
 - Gli [avvii dai manifesti Kubernetes](../../adr/2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md).
 - La [conversazione che chiede variabili e accessi](../../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md), con la [cassaforte](../../adr/2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md), solo nell’App.
@@ -268,7 +272,7 @@ Tutte e 30 le decisioni (DR-D1–DR-D23 della deep review e DR-D24–DR-D30 dell
 | DR-D7 | Come ricostruire i workspace pnpm, Yarn e Bun? | F7 | W2 | D04.5 | [ADR del 21 dicembre](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md). Usare in Kiri il gestore ufficiale del progetto. |
 | DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | [ADR del 21 dicembre](../../adr/2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md). Conservare i collegamenti e le fonti rilevanti, incluse librerie, CSS e JavaScript in `vendor/` e `cache/`. |
 | DR-D18 | Come verificare l’interprete GitLab? | F3, F14 | W2 | D04.6 | [ADR del 21 dicembre](../../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md). Misurare su più progetti e segnalare le parti senza prova. |
-| DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | [Immagine Ubuntu fissa](../../adr/2026-12-22-verify-apt-installs-within-their-ci-job.md). Segnalare le versioni incompatibili e verificare ciascuna installazione con `dpkg-query`. |
+| DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | [Immagine Ubuntu fissa](../../adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md). Verificare ciascuna installazione con `dpkg-query`. Dal 26 dicembre 2026 (scelta del proprietario) il passo di un job scritto per un'altra release gira sull'immagine con i suoi altri comandi, e il suo nome dice la release del job. |
 | DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | «Pronto» indica che il servizio risponde. Stato HTTP e percorso restano nella ricevuta. Osservazione parziale se la sonda dà errore o l'esplorazione manca. [ADR](../../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md) |
 | DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Verifica separata per le sole suite selezionate](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md). [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). |
 | DR-D4 | Più moduli condividono un container (APT, variabili, servizi) con conflitti segnalati, o girano separati? | F6, F15 | W3 | D10.3 | Condividere l'ambiente solo a parità di preparazione, servizi e variabili. Separare gli avvii che usano configurazioni diverse o dati privati. Ogni servizio segue le cartelle delle suite associate al job. Un job senza associazione resta alla radice. La rete temporanea appartiene alla singola analisi. [ADR](../../adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md) |
@@ -285,9 +289,9 @@ Tutte e 30 le decisioni (DR-D1–DR-D23 della deep review e DR-D24–DR-D30 dell
 | DR-D17 | Valutazione scritta di osv-scanner offline contro `daodan/security`. | F14 | W5 | D09.2, D28.3 | [Conservare il catalogo verificato e il confronto centralizzato](../../../benchmarks/minimum-product/README.md#dr-d17--offline-comparison). Valutazione documentale, senza prova di velocità o precisione. |
 | DR-D22 | `docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)? | F14, F17 | W5 | D28.3, D28.4 | Togliere da `docker_build` la seconda implementazione HTTP e delegare il digest a `container.pin` con l’istanza di Kiri. Un fallimento resta una lacuna, senza ripiego sull’host. [Container e rete](../../architecture/services/container-and-egress.md) |
 | DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività | Decisa il 25 dicembre: tenere l’[ADR del 12 dicembre](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) (`confirmed`, origine `dedotto`, generatore `model`, etichetta «regola proposta da IA») e rivalutare dopo la misura di D20.4, senza modifiche al codice. |
-| DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività | Decisa il 25 dicembre: confermare lo stato attuale su `develop` ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)): `hosts` e `runnable` restano nel passo 4 con profilo IA configurato, con `hosts` dichiarato non misurato fino a W7 (`runnable` ha 68/72 con Sonnet in [box-context](../../../benchmarks/box-context/README.md)). |
+| DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività | Decisa il 25 dicembre: confermare lo stato attuale su `develop` ([ADR del 23 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)): `hosts` e `runnable` restano nel passo 4 con profilo IA configurato, con `hosts` dichiarato non misurato fino a W7 (`runnable` ha 68/72 con Sonnet in [box-context](../../../benchmarks/box-context/README.md)). |
 | DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Decisa il 21 dicembre. Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. |
-| DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività | Decisa il 25 dicembre: una risposta del modello senza bersagli validi non decide `no_ui` e lascia la lacuna esplicita `ui_no_targets` ([`app.py`](../../../daodan/core/dynamic/app.py), [ADR dell’11 dicembre](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)); la misura della rilevazione resta lavoro di W7. |
+| DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività | Decisa il 25 dicembre, estesa il 27 dicembre 2026 (scelta del proprietario): la risposta del modello decide solo per le cartelle che nomina. Un’app non nominata si avvia e si esplora come senza modello, e `no_ui` non esiste più. Una risposta `ran` senza bersagli lascia anche la lacuna esplicita `ui_no_targets` ([`app.py`](../../../daodan/core/dynamic/app.py), [ADR del 27 dicembre](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)); la misura della rilevazione resta lavoro di W7. |
 | DR-D24 | Come si giudica il cancello di W3: sugli obiettivi di D07.1 raggiunti, o su esiti, cause classificate e conservazione? D07.9 entra nel prodotto minimo? | R-0002 | W3 | D07.9 | Decisa il 24 dicembre: esiti, cause classificate e conservazione. W3 passa quando ogni obiettivo ha esito e causa e nulla si perde ([testo](#9-w3--esecuzione-affidabile)). D07.9 entra nel prodotto minimo e fa il lavoro, senza corse complete. Scartate: tenere il testo di prima, aggiungere una visita assistita, cambiare i progetti del pilota |
 | DR-D25 | Una sola corsa di candidatura su un commit fermo giudica W3 e riconferma W2 e W4? I moduli si misurano sui riferimenti di oggi? D28.6 entra nel prodotto minimo? | R-0003 | W5 | D28.6 | Decisa il 24 dicembre: sì, una sola corsa di candidatura (D28.6) su un commit fermo con Verify verde giudica W3 e riconferma W2 e W4, misura le 45 mappe dei moduli sui riferimenti di oggi e non ripete Atuin e GeoLibre. D28.6 entra nel prodotto minimo |
 | DR-D26 | Come dichiara la release la promessa 4, e con quale denominatore la riga «lacune spiegate»? | R-0004 | W5 | D28.5 | Decisa il 24 dicembre: la promessa 4 resta una e si dichiara come prova guidata; ogni promessa porta numero assoluto e limite ([testo](#come-la-release-dichiara-le-promesse)); le lacune si contano sui record della corsa di candidatura |
@@ -376,7 +380,7 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 |  | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Sì | Fatta il 24 dicembre · `fa44b825f` |
-| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta correzioni DR-D28 sui cancelli W2–W4 |
+| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Fatta · [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) |
 | 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | PR #138 unita il 20 dicembre · aspetta la tua risposta sulla prova indipendente |
 | 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Su richiesta | Da fare |
 | 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | Su richiesta | Da fare |
@@ -386,11 +390,11 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  | Fatta · tre piani incompleti |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  | Fatta · prova estesa rinviata |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì | Fatta · 11/47 e 0/55 nodi, su riferimenti poi rivisti |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Su richiesta | Da fare · accettata il 25 dicembre |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Su richiesta | In corso · punteggio e regola |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
-| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Su richiesta | Da fare |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Su richiesta | In corso · controllo degli ingressi |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  | Fatta · PR #163 |
-| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Su richiesta | Da fare |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Su richiesta | In corso · consegna dei gesti |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 |  | Da fare |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed | W8 | correzione | D09.2 | Su richiesta |  |
 | 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Su richiesta |  |
@@ -671,7 +675,7 @@ Stato dell'area nel foglio: In prova. Attività: 4, di cui 2 nel prodotto minimo
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Fatta · PR #160 |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Fatta · 11/47 e 0/55 nodi, su riferimenti poi rivisti |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Da fare · accettata il 25 dicembre |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | In corso · punteggio e regola |
 
 ### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
 
@@ -680,7 +684,7 @@ Stato dell'area nel foglio: In prova. Attività: 2, di cui 0 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Fatta · PR #162 |
-| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Da fare |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | In corso · controllo degli ingressi |
 
 ### 22 Navigazione guidata da IA · `daodan-guida-ui-ia`
 
@@ -689,7 +693,7 @@ Stato dell'area nel foglio: In prova. Attività: 5, di cui 0 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Fatta · PR #163 |
-| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | In corso · consegna dei gesti |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
 | 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
 | 93 | D22.5 Intake di Cua Driver e Playwright MCP (nuova) | W9 | misura | D22.2 | Da fare |
@@ -757,7 +761,7 @@ Stato dell'area nel foglio: Nuova. Attività: 6, di cui 6 nel prodotto minimo.
 | 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Fatta il 24 dicembre · `fa44b825f` |
-| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta correzioni DR-D28 sui cancelli W2–W4 |
+| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Fatta · [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) |
 
 ### 29 Mappa del flusso applicativo · `daodan-mappa-flusso`
 
@@ -4642,20 +4646,16 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 **Condizioni prima della richiesta.**
 
 - Verify è verde sul commit della candidata. Il 24 dicembre due pre-release (`dev-f409bfe` e `dev-9e0dd35`) sono nate da commit senza un Verify verde.
-- I comandi `modal run` di ogni lancio sono scritti qui sotto, uno per riga, con il costo atteso:
-  - Pilota dei cinque progetti (`base-1`, ~2.747 s di VM e ~43 min di Kiri): `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --out <cartella-candidata>/pilot`
-  - Visita desktop separata del pilota con esplorazione (fuori dai totali `base-1`, ~240 s di VM): `KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0 uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-runtime/modal_corpus.py --only alacritty,normcap --parallel 2 --out <cartella-candidata>/pilot-desktop.json`
-  - Prove di isolamento sull'host e sul gateway trasparente (`D10.1`/`D10.2`, ~420 s totali): `modal run tests/modal_pytest.py --args "tests/test_codebase_map_host_programs.py tests/test_codebase_map_host_tools.py tests/test_codebase_map_egress.py tests/test_egress_proxy.py tests/test_codebase_map_kiri_linux.py tests/test_codebase_map_python_newer.py tests/test_codebase_map_dynamic.py::test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goes_on tests/test_codebase_map_premap_react_router.py::test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine tests/test_xray_snapshot.py tests/test_senior_review_guard.py tests/test_codebase_map_docker_build.py tests/test_codebase_map_app.py::test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_names tests/test_codebase_map_app.py::test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in tests/test_ui_pipeline_and_runner.py::test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server tests/test_ui_pipeline_and_runner.py::test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap -q --tb=short -rs"` e `modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q --tb=short -rs"`
-  - Test dei rilievi in Kiri (`W3`, ~946 s di VM): `modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_findings_ci.py tests/test_findings_execution.py tests/test_findings_requirements.py tests/test_findings_selection.py tests/test_w3_controls.py -k real_kiri -q --tb=short -rs"` e `modal run tests/modal_engine_pytest.py --smoke CI_PACKAGES --args "tests/test_ci_prerequisites.py -k 'test_actions_evaluates_ or normcap or healthchecks' -q --tb=short -rs"` e `modal run tests/modal_engine_pytest.py --smoke DOTENV --args "tests/test_kiri_dotenv.py -q --tb=short -rs"`
-  - Test dei rilievi senza Kiri (`W2`–`W5`, ~9 s di pytest, misurati con `--durations=0`): `modal run tests/modal_pytest.py --args "tests/test_findings_perimeter.py tests/test_findings_premap.py tests/test_findings_ci.py tests/test_findings_ci_conditions.py tests/test_findings_system_packages.py tests/test_findings_environment.py tests/test_findings_outcomes.py tests/test_findings_reuse.py tests/test_findings_selection.py tests/test_findings_pipeline.py -k 'not real_kiri' -q --durations=0"`
-  - Due flussi web guidati con controlli negativi (`W4`, ~265 s di VM): `modal run tests/modal_engine_pytest.py --command "env W4_FLOW=linkding python -B -m pytest --noconftest -p no:cacheprovider -s -q benchmarks/minimum-product/test_flow_probe.py -k linkding"` e `modal run tests/modal_engine_pytest.py --command "env W4_FLOW=robot-shop python -B -m pytest --noconftest -p no:cacheprovider -s -q benchmarks/minimum-product/test_flow_probe.py -k robot-shop"`
-  - Chiamate osservate e dopo la modifica (`W1`/`W2`/`W4`, ~1.800 s di VM): `uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --observed --out <cartella-candidata>/gate` e `uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --edited --out <cartella-candidata>/gate`
-  - 45 mappe dei moduli (`W2`, ~14.490 s di VM, esclusi i tentativi ripetuti su Atuin e GeoLibre): `modal run benchmarks/module-discovery/modal_discovery.py --out <cartella-candidata>/modules --repeat 1 --parallel 4`
-- Il profilo della corsa è quello scritto in [D07.9](../../../benchmarks/minimum-product/pilot.md#candidate-run-profile-criterion-5-for-d286).
+- Il [profilo di D07.9](../../../benchmarks/minimum-product/pilot.md#candidate-run-profile-criterion-5-for-d286)
+  e la [scheda della candidata](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026)
+  documentano la misura conclusa. I [comandi originali](https://github.com/acaprino/daodan/blob/c3f116eca/docs/plans/prodotto-minimo/piano.md#L4649-L4657)
+  descrivono l'ambiente dismesso. Le nuove prove reali richiedono [GitHub Actions](../../development.md#real-proofs).
 
-**Che cosa gira dove.**
+**Costi storici stimati.** Pilota di cinque progetti, 2.747 secondi di VM e 43 minuti di Kiri.
+Visita desktop separata, 240 secondi. Isolamento, 420 secondi. Test W3 in Kiri, 946 secondi.
+Due flussi web, 265 secondi. Chiamate osservate e dopo la modifica, 1.800 secondi.
+Le 45 mappe dei moduli richiedevano circa 14.490 secondi, esclusi i tentativi ripetuti.
 
-- Su Modal, su tua richiesta, solo ciò che chiede Kiri: il pilota dei cinque progetti, i test in Kiri, le prove di isolamento di D10.1 e D10.2, i due flussi guidati con i controlli negativi, le chiamate osservate e le 45 mappe dei moduli. Ordine di costo noto: pilota 2.747 secondi di VM e 43 minuti di Kiri, test in Kiri 946 secondi, 45 mappe circa 14.490 secondi.
 - Nella sessione cloud o in Verify, senza costo, i test dei rilievi che non chiedono Kiri: i 31 nomi di W3 girano in 8,98 secondi.
 - Atuin e GeoLibre non si ripetono: due tentativi sono finiti al limite di 3.480 secondi.
 
@@ -4684,6 +4684,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Wave successive |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 26 dicembre 2026 · [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) pubblicata il 25 dicembre su `main` (`a66b122b1`) con [corsa di release `51794072977`](https://github.com/acaprino/daodan/actions/runs/51794072977) verde (wheel `daodan-0.1.0-py3-none-any.whl` e zip `Daodan-0.1.0-windows-x64.zip`, incluso `window-recovery.mjs`), [scheda completa](../../../benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026) e avvio di `Daodan.exe` dallo zip pubblicato verificato su Windows il 26 dicembre. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Preparare la release che dichiara il prodotto minimo, con la scheda a prova.
@@ -4725,10 +4726,12 @@ Chiudi con: scheda, link alla corsa, ciò che non hai verificato, stato (complet
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La scheda è tutta verde con una prova per riga
-- [ ] La pre-release dev-<commit> contiene wheel e zip della stessa versione
-- [ ] Il testo della pull request è pronto
-- [ ] Il controllo «version and changelog» passerebbe
+- [x] La scheda è tutta verde con una prova per riga
+- [x] La pre-release dev-<commit> contiene wheel e zip della stessa versione
+- [x] Il testo della pull request è pronto
+- [x] Il controllo «version and changelog» passerebbe
+- [x] La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata (DR-D26)
+- [x] Il flusso di release Windows esegue il driver automatico di riapertura nella finestra (DR-D30) e lo zip stabile pubblicato è stato avviato una volta
 
 ## 12. Roadmap dopo il prodotto minimo
 
@@ -4948,9 +4951,14 @@ I [due casi di D17.1](../../../benchmarks/review-recall/README.md) hanno chiavi 
 
 ### W7 · Funzioni con il modello
 
-Le quattro funzioni che usano un modello restano spente di default nel prodotto minimo. W7 decide per ciascuna se entra, resta sperimentale o si ferma.
+**27 dicembre 2026 · giro 124.** Sei attività chiuse su dieci. Sono in corso D20.4, D21.2 e D22.2.
+D22.3 aspetta il confronto di navigazione su app reali. Con un profilo configurato restano attive la mappa,
+la revisione dello stack e la pianificazione dei comandi. La navigazione guidata rimane sperimentale.
+La [roadmap per passo](../../roadmap.md#ia-nei-nove-passi) separa ciò che il modello sa già fare dagli obiettivi
+che ha effettivamente sbloccato. Per l’esplorazione dinamica D22.2 può procedere senza aspettare D20.4.
+Per le nuove misure servono le [verifiche su GitHub Actions](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
-**Revisione del 24 dicembre.** La premessa qui sopra non descrive più `develop`. Con un profilo IA scelto per l’analisi il modello lavora in ogni passo non meccanico ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)): host, revisione dello stack, `runnable` e rilevazione dell’interfaccia nel passo 4, classificazione degli ingressi nel passo 6, piano dei comandi nel passo 7, regole di link, mappa del sistema e schede nel passo 8. Senza profilo nessun modello viene chiamato. Resta rinviata la navigazione UI guidata. Sono scelte tue: la revisione dello stack è predefinita dal 18 dicembre, il piano dei comandi segue la tua direzione del 13 dicembre. Le misure fatte non mostrano un guadagno. Il piano dei comandi non ha recuperato né perso obiettivi in tre coppie ([D19.3](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)), e la sua promozione era legata al cancello F5 del [piano dell’avvio](../avvio-guidato-dal-modello.md), ancora aperto. Nessun braccio della revisione dello stack avanza ([18 dicembre](../../../benchmarks/stack-review/README.md#result)). La mappa ha trovato 11 nodi su 47 su Bank of Anthos; lo 0 su 55 di Linkding viene da un difetto di Daodan poi corretto, e le mappe non sono state rifatte ([D20.3](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day)). `runnable` ha una misura che passa con Sonnet, 68 unità su 72 ([box-context](../../../benchmarks/box-context/README.md)). Host, rilevazione dell’interfaccia, classificazione degli ingressi e schede non hanno né una misura né un’attività.
+**Revisione del 24 dicembre.** Con un profilo IA scelto per l’analisi il modello lavora in ogni passo non meccanico ([ADR del 23 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). Senza profilo nessun modello viene chiamato. Il piano dei comandi non ha recuperato né perso obiettivi in tre coppie ([D19.3](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)). La sua promozione era legata al cancello F5 del [piano dell’avvio](../avvio-guidato-dal-modello.md), ancora aperto. Nessuna variante della revisione dello stack avanza ([18 dicembre](../../../benchmarks/stack-review/README.md#result)). La mappa ha trovato 11 nodi su 47 su Bank of Anthos. Lo 0 su 55 di Linkding viene da un difetto di Daodan poi corretto ([D20.3](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day)). `runnable` ha una misura che passa con Sonnet, 68 unità su 72 ([box-context](../../../benchmarks/box-context/README.md)). Host, rilevazione dell’interfaccia, classificazione degli ingressi e schede non hanno né una misura né un’attività.
 
 **Cancello di uscita.** Ogni funzione ha una decisione scritta con la misura che la sostiene: entra nell'analisi ordinaria, resta su richiesta, oppure si chiude.
 
@@ -5169,18 +5177,20 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 | Wave | W7 · Funzioni con il modello |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: produce numeri e non cambia il prodotto |
-| Etichette | `daodan-mappa-ia`, `w7`, `misura`, `modal` |
+| Etichette | `daodan-mappa-ia`, `w7`, `misura`, `github-actions` |
 | Viene dopo | D20.3 Mappa generata contro due riferimenti indipendenti |
 | Sblocca | D31.2. Serve anche a DR-D11 |
 | Corsa a pagamento | Su richiesta: quattro mappe, due modelli per due progetti. Il costo con Sonnet non è misurato |
-| Stato | Da fare. Accettata il 25 dicembre 2026; la corsa parte solo quando la chiedi |
+| Stato al 27 dicembre | In corso. [Regola e riferimenti fissati](../../../benchmarks/blind-discovery/README.md#decision-rule) prima delle quattro mappe, che partono su richiesta |
 | Origine | Rilievo R-0009 del registro, nato dalla revisione del 24 dicembre. Una scheda nata da un rilievo non ha un prompt |
 
 **Obiettivo.** Rifare la misura di D20.3 con una regola scritta prima, un punteggio dei flussi che funziona e i riferimenti di oggi, così che la mappa del sistema abbia un numero su cui decidere.
 
 **Che cosa c’è già.** D20.3 ha misurato il 22 dicembre senza una regola di decisione. Contro i riferimenti di quel giorno la mappa aveva 11 nodi su 47 su Bank of Anthos e 0 su 55 su Linkding, per un difetto di Daodan poi corretto, e 0 flussi su 26 in tutti e due. Il punteggio dei flussi ha un difetto suo: il riferimento confrontato con sé stesso dà 18 e 13 su 26, non 26. In quei riferimenti 13 e 11 flussi su 26 non raggiungevano un archivio. Il 23 dicembre i riferimenti sono stati rivisti: 63 nodi e 41 flussi per Bank of Anthos, 28 flussi per Linkding.
 
-**Esempio.** Il riferimento di Linkding dice che «salva un segnalibro» va dalla pagina al database. Se la mappa generata disegna lo stesso percorso con un nome diverso per il servizio, oggi il punteggio conta zero. Con il punteggio corretto, il riferimento contro sé stesso dà il pieno e la mappa generata prende il punto.
+**Esempio.** Il negozio Cedar offre una ricerca semplice e una ricerca che salva la cronologia.
+Se la mappa trova soltanto la prima, il totale è 1 su 2, con 0 su 1 tra le azioni che salvano dati e 1 su 1 tra le altre.
+Anche se la mappa omette il salvataggio, la seconda ricerca rimane nel gruppo delle azioni che salvano.
 
 **Lavoro.**
 
@@ -5189,12 +5199,20 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 3. Rifai le due mappe con il modello Janura e con Sonnet, con la stessa cattura per ogni coppia.
 4. Conta gli archi corretti e sbagliati creati dalle regole di link del modello: è il numero che serve a DR-D11.
 
-**Fuori perimetro.** Come contare i flussi che non raggiungono un archivio: è una decisione tua nuova, e l’attività la aspetta solo per quel criterio. L’[ADR del 23 dicembre](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md) tiene fermo il criterio delle schede evento. D31.2 aspetta questa misura per tua scelta del 25 dicembre, scritta nel [blocco di W10](#w10--metagrafo-e-mappa-del-flusso).
+**Decisione del 27 dicembre.** Hai chiesto un totale e due dettagli separati per le azioni che salvano dati
+e quelle che non li salvano. Il gruppo dipende dal riferimento, anche quando il salvataggio è intermedio.
+Resta fermo il criterio delle [schede evento](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md).
+Il confronto distingue la struttura completa dal percorso fino all’effetto. Il driver conserva anche i collegamenti
+generati dalle regole del modello, da giudicare uno per uno. D31.2 aspetta la misura.
+
+**Verifica del punteggio.** Nel [controllo sui riferimenti](../../../tests/references/test_blind_score.py)
+la proposta riproduce le frecce con nomi diversi. Il confronto riconosce 41 azioni su 41 di Bank of Anthos
+(21 con salvataggi, 20 senza) e 28 su 28 di Linkding (19 e 9). Il totale di 69 su 69 riguarda solo questa prova.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La regola di decisione è scritta nel README del benchmark prima della prima corsa
-- [ ] Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test
+- [x] La regola di decisione è scritta nel README del benchmark prima della prima corsa
+- [x] Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test
 - [ ] Le due mappe sono rifatte con il modello Janura e con Sonnet sui riferimenti di oggi, con la data della corsa
 - [ ] Gli archi creati da regole del modello sono contati come corretti o sbagliati su tutti e due i progetti
 
@@ -5237,18 +5255,25 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 | Etichette | `daodan-verifica-stack-ia`, `w7`, `misura`, `dopo-mvp` |
 | Viene dopo | D21.1 Quali errori arrivano al modello: serve «errori effettivamente presentati al modello» |
 | Sblocca | Nessuna |
-| Corsa a pagamento | Sì, su richiesta: ricongelare gli ingressi sono sei corse su Modal con Kiri, senza modello |
-| Stato al 20 dicembre | Da fare. |
+| Nuove prove | Sei acquisizioni con Kiri su GitHub Actions, su richiesta, senza chiamare il modello |
+| Stato al 27 dicembre | In corso. [Controllo prima della spesa](../../../benchmarks/stack-review/README.md#d212--before-spending-on-another-comparison) sui sei progetti |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
-**Revisione del 24 dicembre.** La [misura del 18 dicembre](../../../benchmarks/stack-review/README.md#result) non fa avanzare nessun braccio, e la revisione dello stack è predefinita dallo stesso giorno per tua scelta. Ciò che resta è una decisione più che una misura: propongo di rinominare l’attività «Decidere il default della revisione dello stack». Il titolo resta quello di oggi finché non accetti. Numeri di partenza: al modello sono arrivati 1 errore su 132 e 0 assenze corrette su 52; gli ingressi sono congelati a `b0399769`, prima delle correzioni di W2. Lavoro: scrivere la soglia prima di ogni corsa; ricongelare gli ingressi dopo W2, su richiesta; ricontare senza costo con `python benchmarks/stack-review/received.py`. La [specifica](../../specs/proposed/stack-review.md) lascia aperto il default.
+**27 dicembre.** Sui 18 log storici le due varianti hanno corretto zero errori e la mediana è zero in ogni
+progetto. Una contestazione infondata su NormCap esclude la variante B. Nei dati di allora nessun progetto
+offre abbastanza errori correggibili per superare la base. Prima di interpellare il modello, servono nuovi
+ingressi dopo W2 e almeno due progetti su cui sia possibile migliorare. La configurazione resta invariata.
+
+La [misura del 18 dicembre](../../../benchmarks/stack-review/README.md#result) usa gli ingressi di `b0399769`,
+prima delle correzioni di W2. Al modello è arrivato un errore su 132. La [decisione del 28 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+mantiene la revisione dello stack disponibile su richiesta.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto
-- [ ] Un controllo alterato per errore impedisce la promozione
+- [x] Un controllo alterato per errore impedisce la promozione
 
 **Scheda originale del foglio Jira.** Titolo: Valutare le varianti di revisione dello stack. Bloccata da: D21.1. Sblocca: Nessuna.
 
@@ -5295,14 +5320,19 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 | Etichette | `daodan-guida-ui-ia`, `w7`, `misura`, `dopo-mvp` |
 | Viene dopo | D11.2 Controlli di Chromium, Electron e Tauri: serve «controlli web di riferimento»; D12.2 Finestre cambiate e controlli assenti: serve «gestione dei cambi di finestra»; D22.1 Condizioni di un gesto autorizzato: serve «protocollo di consenso» |
 | Sblocca | D22.3, D22.5 |
-| Corsa a pagamento | Su richiesta: `modal run benchmarks/ui-vision/modal_generalize.py --live openrouter-sonnet` |
-| Stato al 20 dicembre | Da fare. |
+| Corsa a pagamento | Su richiesta, dopo il passaggio a GitHub Actions |
+| Stato al 27 dicembre | In corso. [Prove con controlli simulati](../../../tests/ui_gestures.test.cjs) per il web e le finestre desktop |
 | Nel foglio Jira | Sì: livello 3, priorità Low |
 
 **Revisione del 24 dicembre.** Numeri di partenza. Nei tre avvii l’ibrido ha chiesto zero prestiti al modello e zero token. Sui due progetti misurabili, Healthchecks e CTk Theme Builder, ha premuto gli stessi controlli di Frontier; TAP ADQL Sandbox non aveva un lettore utilizzabile. Lo script ha raggiunto ogni funzione raggiunta dalle corse guidate. Quelle corse non dicono nulla sulle scelte di un modello. Prima del confronto: impronta rivista del ritaglio di ConvertX, causa giusta di `ui_buttons.cjs` e `ui_window.cjs` quando la schermata cambia, ripresa dopo `stale`. La sessione di sola lettura dipende dalla tua decisione 4 sugli effetti remoti ([piano](../esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio)): finché è aperta, il confronto salta le azioni a rischio e ne scrive la causa. Il bilancio del confronto R1–R3 (9 applicazioni, 117 corse, circa 10 milioni di token in ingresso) appartiene a questa attività. Criteri che propongo di aggiungere:
 
 - `stale` e `blocked` hanno zero eventi contati; `unknown` non basta
 - Ogni applicazione ha almeno un prestito al modello
+
+**27 dicembre.** Se il bersaglio cambia durante la preparazione, il gesto si ferma (`stale`).
+Se il lettore conferma che il gesto non è partito, l’esito è `blocked`. Se manca la ricevuta dopo l’invio,
+l’esito rimane `unknown` e il gesto non si ripete. Restano da verificare la ripresa dopo `stale`, il ritaglio di
+ConvertX e il confronto sulle app reali con i vincoli di consenso.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
@@ -5849,6 +5879,10 @@ Fonti, rischi e punti non verificati sono nella [nota di ricerca](../../research
 
 W9 finisce gli esploratori delle interfacce e chiude l'intake degli strumenti esterni: ogni toolkit, ogni piattaforma e ogni progetto valutato ha un esito misurato.
 
+**Guida IA nel passo 7.** [W7](#w7--funzioni-con-il-modello) confronta la guida con il pianificatore locale (D22.2)
+e decide quali piattaforme ammettere (D22.3). W9 integra solo quanto approvato (D22.4). La guida resta spenta
+all’avvio. Le prove e i limiti sono nella [roadmap dell’esplorazione dinamica](../../roadmap.md#esplorazione-dinamica).
+
 **Cancello di uscita.** Ogni toolkit e ogni piattaforma ha controlli letti oppure una lacuna con la causa. Ogni progetto dell'intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
 
 Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux con Tk, Qt 6 e GTK. Restano fuori Kivy, Dear PyGui e PyQt5 (finestra aperta senza controlli), la guida con il modello nell'analisi ordinaria e le piattaforme native.
@@ -5860,7 +5894,7 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 1. **Le famiglie di finestre non lette sono viste quasi tutte su un solo progetto.** Dear PyGui ha un caso, con 0 controlli. Kivy ha un caso, katrain, che non parte più. PyQt5 non ha un caso di partenza nel corpus. Le finestre Rust con winit sono due, Alacritty e Neovide, con 0 elementi letti. Per la regola contro l’overfitting un lettore entra solo per una famiglia vista su due progetti.
 2. **Il driver desktop preme solo le app Python.** Le altre finestre sono lette, non premute. Di Tauri legge la prima finestra. Il limite è di 40 pressioni per app.
 3. **La stessa app cambia da una corsa all’altra.** CTk Theme Builder ha dato 6 pressioni e poi 2 sullo stesso commit: una misura di W9 vale su tre corse, non su una.
-4. **Restano fuori dalla wave** la guida con il modello nell’analisi ordinaria, le piattaforme native oltre la prova minima e lo stream dal vivo dell’esplorazione (`docs/specs/proposed/stream-live-esplorazione.md`), che è una proposta senza attività.
+4. **Restano fuori dalla wave** l’attivazione automatica della guida con il modello, le piattaforme native oltre la prova minima e lo stream dal vivo dell’esplorazione (`docs/specs/proposed/stream-live-esplorazione.md`), che è una proposta senza attività.
 
 **Cancello che propongo.** Ogni famiglia di finestre vista su almeno due progetti, nel corpus desktop o nel pilota, ha controlli letti e almeno una pressione con chiamate, oppure la lacuna `window_not_explored` con la causa e lo strumento ufficiale valutato. Le famiglie viste su un solo progetto restano lacune contate, senza lettore. Le misure da M1 a M5 hanno ciascuna regola, progetti, numeri ed esito. La piattaforma nativa scelta in D27.1 ha la prova minima, oppure il rinvio con la causa misurata. Ogni progetto dell’intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
 
@@ -6004,7 +6038,7 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 
 **Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai.md` («Stato al 17 dicembre», riga «Futuro»).
 
-**Revisione del 24 dicembre.** I file del turno guidato a gesto singolo sono in `daodan/core/dynamic/` dal 17 dicembre e li chiamano solo benchmark e test. Il canale della conversazione è nel prodotto dal 18 dicembre. Questa attività collega al passo 7 solo ciò che D22.3 ha deciso, con R1–R3 misurati in D22.2. L’[ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) tiene rinviata l’esplorazione guidata. Criteri corretti: il primo vale su tre corse per braccio, e un esito `unknown` non conta.
+**Revisione del 24 dicembre.** I file del turno guidato a gesto singolo sono in `daodan/core/dynamic/` dal 17 dicembre e li chiamano solo benchmark e test. Il canale della conversazione è nel prodotto dal 18 dicembre. Questa attività collega al passo 7 solo ciò che D22.3 ha deciso, con R1–R3 misurati in D22.2. L’[ADR del 23 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) tiene rinviata l’esplorazione guidata. Criteri corretti: il primo vale su tre corse per braccio, e un esito `unknown` non conta.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
@@ -6182,7 +6216,7 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 **Revisione del 24 dicembre.** Nessuna attività di W10 è partita. Una review indipendente ha letto le otto schede contro codice e ADR: il rapporto è in [fonti/review-w10-2026-12-24.md](fonti/review-w10-2026-12-24.md), con 35 voci da C1 a C35. Un secondo lettore ha ricontrollato su codice e documenti i rilievi Blocker e Major di quattro stadi su cinque: 79 verdetti, 58 confermati e 21 in parte, nessuno smentito. I dieci Major dello stadio di comprensione e i Nit non sono verificati. Lo stesso giorno hai scelto di applicare solo fatti e criteri: le frasi inesatte sono corrette nell'introduzione e nelle schede di D29.1 e D29.3, e cinque criteri sono aggiunti a D31.1 e D29.1. D31.3 e D31.4 non cambiano. Ordine delle attività, immagine della schermata e D29.4 li hai decisi il 25 dicembre, insieme alle altre scelte elencate più sotto. Sei fatti cambiano la wave.
 
 1. **Le schermate sono già sul grafo dell'App.** Dove il grafo ha nodi dell'interfaccia la natura `persone` si vede di norma, un'applicazione si apre nelle sue schermate e ogni schermata elenca i suoi flussi (`daodan/core/app_view.py`). La pressione che porta a un'altra schermata è una freccia `attiva` con nome, ruolo ed evento del controllo (`daodan/core/visual.py`). La mappa del flusso aggiunge a questo, non parte da zero.
-2. **I livelli `logico` e `dati` aspettano la mappa del sistema, dove stanno anche i flussi con un nome.** Con un profilo IA scelto per l'analisi la scrive il passo 8 nelle passate complete, da App, CLI e MCP ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)); senza profilo nessun modello viene chiamato. La può portare anche il file `codebase-system-map.json` del progetto. Il grafo dell'App oggi non ne mostra i nodi (`SUPPORTED_LEVELS` in `daodan/core/app_view.py`). L'envelope ha già nodi di quelle due nature: un modulo di tipo `feature` è una `funzionalità`, uno `store` è `dati`, un servizio esterno è `logico` e `fisico` (`daodan/core/node_model.py`). D20.3 ha misurato la mappa generata contro due riferimenti poi rivisti, e [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione), accettata il 25 dicembre, la rifà: il cancello non può dare per certo che le cinque nature abbiano dati.
+2. **I livelli `logico` e `dati` aspettano la mappa del sistema, dove stanno anche i flussi con un nome.** Con un profilo IA scelto per l'analisi la scrive il passo 8 nelle passate complete, da App, CLI e MCP ([ADR del 23 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)); senza profilo nessun modello viene chiamato. La può portare anche il file `codebase-system-map.json` del progetto. Il grafo dell'App oggi non ne mostra i nodi (`SUPPORTED_LEVELS` in `daodan/core/app_view.py`). L'envelope ha già nodi di quelle due nature: un modulo di tipo `feature` è una `funzionalità`, uno `store` è `dati`, un servizio esterno è `logico` e `fisico` (`daodan/core/node_model.py`). D20.3 ha misurato la mappa generata contro due riferimenti poi rivisti, e [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione), accettata il 25 dicembre, la rifà: il cancello non può dare per certo che le cinque nature abbiano dati.
 3. **Dal flusso ai simboli le viste sono due.** Un flusso della mappa del sistema, visto alla natura `codice`, si ferma ai file dei suoi membri (`daodan/core/system_levels.py`). Nel grafo dell'App un file si apre già nei suoi simboli. «Da un flusso funzionale si arriva ai simboli» chiede di unirle.
 4. **La prova di W4 è guidata.** In D11.3 e D08.3 il driver dà avvii, utente e gesti, e le rotte vengono dai due grafi di riferimento ([web-flows.md](../../../benchmarks/minimum-product/web-flows.md)). Il 22 dicembre l'analisi ordinaria non ha avviato né il negozio di Robot Shop né il servizio dei segnalibri di Linkding ([web-starts.md](../../../benchmarks/minimum-product/web-starts.md)). D29.2 usa quindi un avvio guidato, per tua scelta del 25 dicembre, e la mappa lo dichiara. L'avvio ordinario delle due app non ha ancora un'attività.
 5. **L'esploratore non salva immagini.** `explore.cjs` non cattura immagini delle schermate e il file `.daodan` non ne conserva. La [proposta dell'esplorazione guidata](../esplorazione-ui-guidata-dall-ai.md) le tiene fuori dal file, con una sola eccezione dal 25 dicembre: la foto delle schermate nella mappa del flusso. Ricorda anche che le maschere lavorano sul testo e non proteggono i pixel. L'immagine che D29.2 e D29.3 chiedono è un dato nuovo: formato, peso massimo, posto nel file e controllo dei segreti li scrive D29.2.

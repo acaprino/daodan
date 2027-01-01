@@ -68,6 +68,14 @@ For a module the step 7 runner prepares (a start, a build or a test, verified or
 `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed "$v"` (`project_line`). `releases.astral.sh`
 is opened beside the registries only when one of the module's tests is verified.
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Daodan installs with [uv](uv.md#progress), and pip runs only as the installer of [tox](tox.md).
+[`--progress-bar=raw`](https://pip.pypa.io/en/stable/user_guide/) (pip 24.1) gives the bytes of one file at a time and
+does not name it: no total of the installation.
+
 ## Code
 
 - [`daodan/core/premap/requirements.py`](../../../daodan/core/premap/requirements.py): the source `requirements`,

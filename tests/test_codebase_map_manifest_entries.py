@@ -53,7 +53,7 @@ def test_manifest_declarations_survive_reopening_without_a_source_read(tmp_path,
 
 
 def test_frozen_workflow_triggers_and_service_sites_do_not_guess_a_function_from_a_command(tmp_path, monkeypatch):
-    from daodan.core.premap import module_graph, renovate
+    from daodan.core.premap import module_graph, mercury_ci
     from daodan.core.entry_points.flow_entries import evidence
     from test_codebase_map_container_runner import manifest_of
 
@@ -66,9 +66,8 @@ def test_frozen_workflow_triggers_and_service_sites_do_not_guess_a_function_from
         "sync.py": "def sync(): pass\n"})
     document = {"on": triggers, "jobs": {"sync": {"uses": "org/tools/.github/workflows/sync.yaml@v1"}}}
     run = Mock(return_value=[
-        {"returncode": 0, "stdout": "{}", "stderr": "", "root": "/work"},
         {"returncode": 0, "stdout": f"{workflow}\n{json.dumps(document)}\n", "stderr": "", "root": "/work"}])
-    premap.write(manifest, sources=(module_graph, renovate), runner=run)
+    premap.write(manifest, sources=(module_graph, mercury_ci), runner=run)
     premap.modules.ensure_graph(manifest)
     monkeypatch.setattr(premap.modules._Inventory, "text", Mock(side_effect=AssertionError("manifest reread")))
     rows, _ = evidence(manifest)
@@ -97,7 +96,7 @@ def next_links(tmp_path, files, noir_report=None):
     def run(commands):
         if commands[0]["tool"] == "noir":
             return [{"root": "/work", "returncode": 0, "stdout": json.dumps(noir_report), "stderr": ""}]
-        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else VALIDATOR}
+        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": VALIDATOR if c["argv"][0] == "cat" else ""}
                 for c in commands]
     _, manifest = manifest_of(tmp_path, files)
     premap.write(manifest)

@@ -1,0 +1,86 @@
+{
+ "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 21,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "github.actions",
+    "hatch",
+    "hatchling",
+    "kivy",
+    "pypi",
+    "pytest",
+    "python",
+    "ruff",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "katrain"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "katrain": [
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "kivy",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "katrain": [
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "github.actions",
+  "hatch",
+  "hatchling",
+  "kivy",
+  "pypi",
+  "pytest",
+  "python",
+  "ruff",
+  "uv"
+ ]
+}

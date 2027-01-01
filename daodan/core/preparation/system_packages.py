@@ -58,11 +58,21 @@ def requested(words: list[str]) -> list[str] | None:
     return None
 
 
+def idle(words: list[str]) -> bool:
+    """Whether a command changes nothing for those after it: `:`, or a program asked for its version alone
+    (`cargo --version --verbose`), which prints it and exits (GNU Coding Standards, 4.8.1). A word after the option can
+    be the version to install (`./install.sh --version 3`)."""
+    return words == [":"] or (words[1:2] == ["--version"] and all(word.startswith("-") for word in words[2:]))
+
+
 def extract(script: str) -> tuple[list[str], str]:
-    """Move only a leading sequence of literal APT commands. A preceding command can change the repositories."""
+    """Move only a leading sequence of literal APT commands. A preceding command can change the repositories, unless it
+    is `idle`."""
     from daodan.core.premap import shell
     names, ranges = [], []
     for node, words in itertools.chain.from_iterable(shell.direct_commands(script, prefix=True)):
+        if idle(words):
+            continue
         packages = requested(words)
         if packages is None:
             break
@@ -92,12 +102,16 @@ def install(names: list[str], *, recommends: bool = True) -> str:
 
 
 def checked_install(names: list[str], *, recommends: bool = True) -> str:
-    """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell."""
-    command, status = install(names, recommends=recommends), "/usr/bin/dpkg-query -W -f='${db:Status-Status}' --"
-    # dpkg knows no `curl+`, APT's way to ask for `curl`; it knows `g++`, which is tried first.
+    """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell: the package
+    of that name, or one that provides it (`libssl3t64` for `libssl3`, which Ubuntu 24.04 renamed), as dpkg-dev's own
+    check of a dependency answers (dpkg-checkbuilddeps(1); `preparation.IMAGE` has it)."""
+    command = install(names, recommends=recommends)
+    # Neither knows `curl+`, APT's way to ask for `curl`; both know `g++`, which is tried first.
     return (f"({command} && for pkg in {shlex.join(list(dict.fromkeys(names)))}; do "
-            f"""state=$({status} "$pkg" 2>/dev/null || {status} "${{pkg%+}}") && """
-            '[ "$state" = installed ] || { echo "Package not installed: $pkg" >&2; exit 1; }; done)')
+            """for name in "$pkg" "${pkg%+}"; do """
+            """[ "$(/usr/bin/dpkg-query -W -f='${db:Status-Status}' -- "$name" 2>/dev/null)" = installed ] || """
+            """/usr/bin/dpkg-checkbuilddeps -I -d "$name" -c "" /dev/null 2>/dev/null && continue 2; done; """
+            'echo "Package not installed: $pkg" >&2; exit 1; done)')
 
 
 # Other installers run as literal argument vectors at the usual CI step boundary, only on the person's choice.
@@ -118,11 +132,11 @@ def installer(words: list[str]) -> list[str] | None:
 
 
 def literal_install(words):
-    """A literal command, [] for an index refresh or placeholder, None for a different command."""
+    """A literal command, [] for an index refresh or an `idle` one, None for a different command."""
     packages = requested(words)
     if packages:
         return ["apt-get", "install", *packages]
-    if packages == [] or words == [":"]:
+    if packages == [] or idle(words):
         return []
     if installer(words) and not any(c in word for word in words for c in ("$", "`", "://", "\n")):
         return words
@@ -199,8 +213,9 @@ def declared(step: dict):
 
 def proposal(one: dict) -> dict | None:
     """A proposal is attached to a folder, never to the default list of a CI job."""
+    cited = bool(one["cited"]) if "cited" in one else bool(one.get("declared_in"))
     place = one.get("declared_in") or ", ".join(one.get("rests_on") or ())
-    return option(one["root"], one["argv"], place, assistant=True) if place else None
+    return option(one["root"], one["argv"], place, assistant=True, cited=cited) if place else None
 
 
 def invocation(argv):
@@ -228,9 +243,9 @@ def installs(words: list[str]) -> bool:
 
 
 def job_of(site: str) -> str:
-    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`): where the content of a job
-    lives. Any other site is its own."""
-    for marker in (".steps.", ".before_script.", ".script."):
+    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`, `<file>`): where the content
+    of a job lives. Any other site is its own."""
+    for marker in (".steps.", ".before_script.", ".script.", "#tasks.", "#packages"):
         if marker in site:
             return site.split(marker, 1)[0]
     return site
@@ -253,13 +268,13 @@ def _quoted(word: str) -> str:
     return shlex.quote(word)
 
 
-def option(root: str, argv: list[str], place: str, *, assistant=False, source="CI") -> dict | None:
+def option(root: str, argv: list[str], place: str, *, assistant=False, source="CI", cited=True) -> dict | None:
     """Bind the person's selection to the cited command, by its content (`content_identity`): a changed proposal
     requires a new selection, a moved one keeps it. `site` keeps the exact place it was read at."""
     words = invocation(argv)
     if not words or any(word in (";", "&&", "||", "|", "&", ">", ">>", "<") for word in words):
         return None
-    return _offer(root, words, place, source, assistant)
+    return _offer(root, words, place, source, assistant, cited=cited)
 
 
 def script_option(root: str, words: list[str], place: str, digest: str) -> dict:
@@ -268,11 +283,12 @@ def script_option(root: str, words: list[str], place: str, digest: str) -> dict:
     return {**offer, "prepares": [{"argv": words, "declared_in": place, "script_offer": offer["declared_in"]}]}
 
 
-def _offer(root, words, place, source, assistant, *identity):
+def _offer(root, words, place, source, assistant, *identity, cited=True):
     job, key = content_identity(place, [root, words, assistant, *identity])
-    title = "Proposta" if assistant else source
+    title = ("Proposta citata" if cited else "Proposta") if assistant else source
     step = {"declared_in": f"{job}#install-{key}", "site": place, "cwd": root,
-            "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}
+            "name": f"{title} · {shlex.join(words)} · {place}", "optional": True,
+            **({"cited": bool(cited)} if assistant else {})}
     if words[:2] == ["apt-get", "install"]:
         return {**step, "packages": words[2:]}
     return {**step, "run": " ".join(map(_quoted, words))}
@@ -317,6 +333,25 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
     return [{k: v for k, v in step.items() if k != "prepares"} for step in steps
             if step["declared_in"] not in redundant
             and (not step.get("optional") or offers[step["declared_in"], step.get("tests")] is step)], list(found.values())
+
+
+def lacked(top: str, names: list[str], place: str, tool: str, declared: dict) -> dict:
+    """The facts of the packages the configure of `top` lacked (`configure_packages`), or that its build declares
+    (`premap.cargo`), at the file `place` of its `tool`: an installation each start and each test the build has `declared`
+    takes by itself (`needed`). Its name is its file's and folder's alone: Daodan makes the list, and a longer one asks the
+    person nothing new."""
+    words = ["apt-get", "install", *names]
+    roots = dict.fromkeys((top, *(one["root"] for facet in ("starts", "tests") for one in declared.get(facet, ()))))
+    steps, prepares = installations([{**option(root, words, place, source=tool), "needed": True,
+                                      "declared_in": "#install-".join(content_identity(place, root))} for root in roots], [])
+    prepares = [one for one in prepares if one["root"] == top]
+    return {"ci_steps": steps, "prepares": prepares,
+            "packages": packages([{**one, "optional": False} for one in prepares])}
+
+
+def installed(result: dict) -> dict:
+    """What a gap of a configure that still fails says of the packages Daodan installed for it."""
+    return {"installed": result["packages"]} if result.get("packages") else {}
 
 
 def packages(prepares: list[dict]) -> list[dict]:

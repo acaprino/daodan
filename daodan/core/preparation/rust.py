@@ -53,6 +53,7 @@ RESTORE = {
     "hosts": (),
     "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi",
 }
+PROJECT_FILES = {"cargo": (*RESTORE["marks"], *RESTORE["locks"]), "rust": RUSTUP_FILES}
 ENV = None
 # Cargo's build jobs and libtest's threads are separate pools. Kiri limits their combined
 # memory, including rustc children. callgrind.stopped reports a killed run as tests_killed.
@@ -79,6 +80,15 @@ def roots(one: dict) -> list[str]:
 
 def used(one: dict) -> bool:
     return crates_root(one) is not None
+
+
+def oldest(item: dict) -> bool:
+    """Cargo's rust-version states the minimum supported Rust version (MSRV).
+
+    https://doc.rust-lang.org/cargo/reference/rust-version.html
+    """
+    return (item.get("tool") == "rust"
+            and posixpath.basename(str(item.get("declared_in") or "").partition("#")[0]) == "Cargo.toml")
 
 
 def toolchain_at(stated: Sequence[dict], root: str) -> list[dict]:
@@ -112,3 +122,16 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
         f"( cd {cwd} && v=$(cargo -V 2>/dev/null | awk '{{print $2}}')"
         f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} cargo %s\\n" "$v" || true )',
     ]
+
+
+def native_libraries(apps: Sequence[dict]) -> list[tuple[str, list[str]]]:
+    """For each program that opens a window, the command in which Cargo runs the build scripts of its crates
+    (`native_libraries.py`), with the options of the program's build, or of a `cargo run` that builds it."""
+    found = {}
+    for one in apps:
+        if one.get("surface") == "desktop" and (crates := crates_root(one)) is not None:
+            words = next((run["argv"] for run in (one.get("build"), one) if run and (run.get("argv") or ())[:2]
+                          in (["cargo", "build"], ["cargo", "run"])), [])
+            options = words[2:words.index("--") if "--" in words else None]
+            found[crates, *options] = ["cargo", "check", *options]
+    return [(root, command) for (root, *_), command in found.items()]

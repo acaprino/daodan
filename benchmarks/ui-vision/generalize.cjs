@@ -80,29 +80,33 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
     const target = before?.targets.find((_, i) => command.ref === 'r' + i);
     if (!target || command.snapshot_id !== before.snapshot_id) return { status: 'denied' };
     let after, status = 'blocked'; // as in convertx.cjs: only from the check that lets the press go can it have arrived
-    const pressed = await invoke(target, {
-      async current() {
-        status = same(before.view, await read()) ? 'unknown' : 'stale';
-        return status === 'unknown';
-      },
-      refused() { status = 'blocked'; }, // the reader's proof that the app was asked nothing, or said no
-      async delivered() {
-        after = await read();
-        return usable(after) && !same(before.view, after);
-      },
-    });
-    if (!pressed || !after) return { status };
-    // The effect can still be populating the window. Wait outside the recorded interval,
-    // without replaying the action, and re-check the entire reading again before dispatch.
-    for (let attempt = 0; attempt < 4; attempt++) {
-      await pause(500);
-      const next = await read();
-      if (!usable(next)) return { status: 'executed', hit: target.name, view: null };
-      if (same(after, next)) return { status: 'executed', hit: target.name, view: observe(next) };
-      after = next;
-    }
-    gap('unstable_tree');
-    return { status: 'executed', hit: target.name, view: null };
+    const confirmed = { status: 'executed', hit: target.name, view: null };
+    try {
+      const pressed = await invoke(target, {
+        async current() {
+          status = same(before.view, await read()) ? 'unknown' : 'stale';
+          return status === 'unknown';
+        },
+        refused() { status = 'blocked'; }, // the reader's proof that the app was asked nothing, or said no
+        async delivered() {
+          const next = await read();
+          if (!usable(next) || same(before.view, next)) return false;
+          after = next;
+          return true;
+        },
+      });
+      if (!pressed || !after) return { status };
+      // Wait outside the recorded interval. Losing the next view cannot undo a confirmed press.
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await pause(500);
+        const next = await read();
+        if (!usable(next)) return confirmed;
+        if (same(after, next)) return { ...confirmed, view: observe(next) };
+        after = next;
+      }
+      gap('unstable_tree');
+      return confirmed;
+    } catch { return after ? confirmed : { status }; }
   }
   return {
     observe: () => observe(first), press,
@@ -156,7 +160,7 @@ function visualAdapter(invoke, pixels, native) {
         status = 'unknown'; // A lost response after dispatch never authorizes a retry.
         try { ({ status } = await pixels({ ...current, x, y })); } catch { return false; }
         return status === 'executed';
-      });
+      }).catch(() => false);
       if (!hit) return { status: ['blocked', 'stale', 'denied'].includes(status) ? status : 'unknown' };
       const { name, server_sites } = hit;
       const code = Array.isArray(server_sites) && Buffer.byteLength(JSON.stringify(server_sites)) <= 32768

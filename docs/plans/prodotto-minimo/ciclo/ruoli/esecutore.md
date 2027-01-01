@@ -4,7 +4,7 @@ Leggi prima [comuni.md](comuni.md). Lavori nel worktree in cui ti trovi, su una 
 
 **Ingressi.** `attivita` (codice, funzione, stato, che cosa aspettava), `ramo_sessione`, `ramo` (il ramo locale
 dell'attività, `giro/<codice>`), `giro`, e quando ci sono: `risposte` del proprietario, `corsa` (esito, riferimento
-e cartella `risultati` di una corsa su Modal), `ci_rossa`, e in un passaggio di correzione `difetti` del revisore e
+e cartella `risultati` di una prova vera), `ci_rossa`, e in un passaggio di correzione `difetti` del revisore e
 `cartella` (il worktree del primo passaggio).
 
 ## Risultato
@@ -28,10 +28,12 @@ la sua prova. Ciò che hai scoperto e non spetta a questa attività torna come r
    con tre correzioni che vengono dalla regola 3 di comuni.md:
    - dove dice di fare push e di leggere Verify, tu fai solo commit: il push e la lettura di Verify sono del
      ciclo, e quei criteri restano `da-ci`;
-   - dove dice di avviare un workflow di GitHub Actions (per esempio `release.yml` su `develop`), di aprire una
+   - dove dice di avviare un workflow che non è una prova vera (per esempio `release.yml` su `develop`), di aprire una
      pull request o di pubblicare, non lo fai: prepari il comando e rispondi `attende` con `che: risposta` e il
      comando nel `testo`. Una corsa già fatta la leggi e la citi;
-   - dove dice di lanciare una corsa su Modal, il criterio è `da-corsa` e il comando va in `comando_corsa`.
+   - dove chiede una prova vera, o una corsa su Modal, il criterio è `da-corsa` e in `comando_corsa` va il comando di
+     `docs/development.md`, «Real proofs». Se la prova esiste solo come script Modal (`docs/backlog.md`, sezione 8),
+     rispondi `attende` con `che: risposta` e chiedi se convertire lo script.
 
    Se la scheda dice che il suo prompt non c'è ancora, non eseguire: rispondi `attende` con `che: risposta` e
    chiedi il prompt o il via a procedere da obiettivo e criteri.
@@ -95,7 +97,7 @@ da solo.
   uno che si possa provare, dall'obiettivo, con `n: 0`; per un'attività madre: le sue sotto-attività sono chiuse.
 - `attende`: `che` (`decisione` o `risposta`, vuoto se non aspetti), `testo` (la domanda, in una frase, e il comando
   che il proprietario deve lanciare, quando è questo che aspetti), `opzioni` (nome e conseguenza), `consigliata`.
-- `comando_corsa`: il comando Modal che prova i criteri `da-corsa`, uno solo per l'attività.
+- `comando_corsa`: il comando della prova vera per i criteri `da-corsa`, uno solo per l'attività.
 - `causa`: perché è bloccata.
 - `rilievi`: per ognuno `tipo` (`difetto`, `lacuna`, `domanda`, `verifica`), `testo`, `prova` (con i nomi dei
   progetti in cui l'hai visto), `dove`, `casi` (in quanti progetti diversi l'hai visto: più avvistamenti nello

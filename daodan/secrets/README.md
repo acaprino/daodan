@@ -143,7 +143,7 @@ have the same credential checks as private ones.
 
 Use the repository's `secret-catalog` agent in Codex or Claude. Its [shared instructions](../../.claude/agents/secret-catalog.md)
 also work for a manual review. Work on a short branch from `develop`. Builds and tests run in GitHub Actions,
-the benchmarks with external tools on Modal; locally only when the owner asks in the same request. Codex loads the
+the benchmarks with external tools in a cloud session; locally only when the owner asks in the same request. Codex loads the
 agent only in a trusted project and with the session's sandbox.
 
 1. On a new release and at least monthly, compare the pinned release, every newer tag and upstream HEAD.
@@ -183,8 +183,8 @@ agent only in a trusted project and with the session's sandbox.
    Read `intake.json`, the variant diff and every changed negative example. The report lists IDs added,
    removed or changed since the catalog in the checkout. A missing or unreadable baseline yields `null`. For a behavioral
    update use the [decision rules](../../benchmarks/secret-detection/README.md#decision-rule); the owner or that
-   session runs `sh benchmarks/secret-detection/run.sh <private-work>` on Modal, from the command the agent hands
-   over. Keep raw queues private.
+   session runs `sh benchmarks/secret-detection/run.sh <private-work>` in a cloud session, from the command the
+   agent hands over. Keep raw queues private.
 5. Commit the reviewed `daodan/data/secret-patterns.json` and, when warranted, the new
    `benchmarks/secret-detection/results/false-positives.json` from Actions. Check the clean comparison
    on the final revision. Change and roll back pins, register, adapters, tests and generated data together:
@@ -229,10 +229,8 @@ process, the three kinds on real names, `filter_env_paths`, what `engine_rule` w
 form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
 `build` joins, `check` on a file `build` would not write (also a hand edit with its checksum written again; a strict
 `xfail` keeps the edit of a variant read from a pinned catalogue, which only the workflow refuses) and
-`build` when the download fails. On Modal,
-`test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
-`tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the
-catalogues. `tests/test_secrets_engine.py` holds how `Engine` takes the secret, runs a rule by its keywords and path,
+`build` when the download fails. On the pull request, [Secret catalog](../../.github/workflows/secret-catalog.yml)
+compares `secret-patterns.json` with what `build` writes from the catalogues. `tests/test_secrets_engine.py` holds how `Engine` takes the secret, runs a rule by its keywords and path,
 counts offsets in characters, refuses what RE2 does not read and writes what RE2 reads another way: a group name
 regexp2 lets stand twice, renamed in its repeats, and a negated class inside a negation, written as its members.
 `tests/test_secrets_secretlint.py` holds

@@ -86,16 +86,9 @@ M6 holds when:
 
 ### Rerun
 
-```sh
-modal run benchmarks/kiri-everywhere/modal_probe.py --out benchmarks/kiri-everywhere/results/<file>.json
-modal run benchmarks/kiri-everywhere/modal_probe.py --cgroup plan --out benchmarks/kiri-everywhere/results/<file>.json
-modal run benchmarks/kiri-everywhere/modal_probe.py --root-mode chroot --out benchmarks/kiri-everywhere/results/<file>.json
-```
-
-The local entry point creates the sandbox, hands it the probe and writes the JSON that comes back: date, sandbox id,
-kernel, versions and measures. The probe runs only in the sandbox, as root. From a cloud session behind the
-environment's proxy, install `modal[api-proxy-support]` first. Each run costs one VM. Result files are named
-`<root-mode>-<cgroup>-<run>.json`.
+The [historical probe](modal_probe.py) used a fresh VM per run. Its [records](results/)
+name the root mode, cgroup layout and run number. Each records the kernel, versions and measures.
+Repeating the matrix requires [conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Decision rule
 

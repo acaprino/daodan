@@ -17,7 +17,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import dynamic  # noqa: E402
-from daodan.core.premap import renovate  # noqa: E402
+from daodan.core.premap import mercury_ci  # noqa: E402
 from daodan.core.preparation import system_packages  # noqa: E402
 
 WORKFLOW = ".github/workflows/tests.yml"
@@ -28,7 +28,7 @@ PPA = "sudo add-apt-repository -y ppa:deadsnakes/ppa\nsudo apt-get update\nsudo 
 
 def read(rel: str, doc: dict, tests=()) -> tuple[dict, list[dict]]:
     """The facts and gaps of the CI reader for one document as `workflow_linux.mjs` annotates it."""
-    return renovate._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
+    return mercury_ci._workflows({"returncode": 0, "stdout": f"{rel}\n{json.dumps(doc)}\n", "stderr": ""},
                                lambda _: None, list(tests))
 
 
@@ -179,32 +179,49 @@ def test_a_failed_ci_package_does_not_cancel_the_tests(monkeypatch):
     assert status["exit_code"] == 1 and "libgl1-mesa-glx" in status["cause"]
 
 
-def test_a_debian_job_does_not_install_on_the_ubuntu_runner():
-    doc = {"unit": {"image": "debian:bullseye", "before_script": ["apt-get install -y python3-distutils"],
-                    "script": ["pytest"]}}
-    facts = renovate._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
+def test_a_debian_job_installs_on_the_image_and_keeps_the_rest_of_its_setup():
+    """`python3-distutils` is a name of Debian 11 that Ubuntu 24.04 lacks. Correct: the name goes to the preparation,
+    where dpkg checks it, the setup's other line stays, and the step's name says the job's image."""
+    doc = {"unit": {"image": "debian:bullseye", "before_script": ["apt-get install -y python3-distutils",
+                                                                  "pip install coverage"], "script": ["pytest"]}}
+    facts = mercury_ci._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
     plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
-    assert not plan["steps"]
-    assert "debian:bullseye" in json.dumps(plan["gaps"])
+    [step] = plan["steps"]
+    assert step["packages"] == ["python3-distutils"] and step["run"] == ":\npip install coverage"
+    assert "debian:bullseye" in step["name"] and plan["gaps"] == []
 
 
 def test_an_inherited_image_keeps_its_private_reference_out_of_the_diagnostic():
     doc = {"default": {"image": {"name": "registry.internal/group/${IMAGE}"}},
            "unit": {"before_script": ["apt install libssl-dev"], "script": ["pytest"]}}
-    facts = renovate._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
+    facts = mercury_ci._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
     plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
-    assert not plan["steps"] and "libssl-dev" in json.dumps(plan["gaps"])
-    assert "registry.internal" not in json.dumps(plan["gaps"])
+    [step] = plan["steps"]
+    assert step["packages"] == ["libssl-dev"] and "unresolved image" in step["name"]
+    assert "registry.internal" not in json.dumps(plan)
 
 
 @pytest.mark.parametrize("release", ["ubuntu-22.04", "ubuntu-20.04"])
-def test_apt_reports_a_different_release_instead_of_running_there(release):
+def test_a_name_the_image_lacks_fails_its_step_beside_the_jobs_release(release, monkeypatch):
+    """The job is written for another Ubuntu release. Correct: its APT step runs on Daodan's image; when APT or dpkg
+    refuses a name there, the step fails with the job's release in its gap and the tests still run."""
+    from daodan.core import container, preparation
     job = {"runs-on": release, "daodanUbuntu": True, "steps": [
-        {"daodanUbuntu": True, "run": line} for line in ("apt install libssl-dev", "pytest")]}
+        {"daodanUbuntu": True, "run": line} for line in ("apt install libasound2", "pytest")]}
     facts, gaps = read(WORKFLOW, {"jobs": {"check": job}}, [PYTEST])
     plan = planned(facts, gaps)
-    assert not plan["steps"]
-    assert release in json.dumps(plan["gaps"])
+    [step] = plan["steps"]
+    assert step["packages"] == ["libasound2"] and plan["gaps"] == []
+    monkeypatch.setattr(system_packages, "UPDATE", "true")
+    monkeypatch.setattr(system_packages, "install", lambda names, recommends=True: "false")
+    with fake_engine() as (_kit, case):
+        (case.state / "run-apt-wrapper").write_text("", encoding="utf-8")
+        with container.beside([], {}, [step]) as said:
+            case.run_operation(["sleep", "0"], image=preparation.IMAGE, prepare=["exit", "0"])
+        created = case.created()
+    assert any(call[-2:] == ["sleep", "0"] for call in created)
+    [gap] = dynamic._step_gaps(said.ci_steps)
+    assert gap["kind"] == "ci_step_failed" and release in gap["detail"] and "libasound2" in gap["detail"]
 
 
 def test_a_step_after_repository_setup_is_not_moved_before_it():

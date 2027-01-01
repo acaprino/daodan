@@ -68,8 +68,9 @@ from pathlib import Path
 from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
-from daodan.core import preparation
+from daodan.core import engine_tools, preparation
 from daodan.core.paths import inside
+from daodan.formats import register
 
 VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
@@ -92,6 +93,9 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
 MODELS = ("uv", "uv-pip", "poetry")
 CONFIG_FILES = ("pyrightconfig.json",)
+# `_manifests` looks for the ones `engine_tools.python_manifests` keeps.
+PROJECT_FILES = {**engine_tools.PROJECT_FILES,
+                 "python": (*register.sources(*LANGUAGES), "pyproject.toml", *CONFIG_FILES)}
 MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
@@ -531,7 +535,6 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
 
 def _unit_manifests(project_dir: Path, unit: dict) -> tuple[dict, list[dict]]:
     """The manifests and pip requirements for `python_prep.py`, plus `manifest_unread` gaps."""
-    from daodan.core import engine_tools
     prefix = unit["root"]
     here = project_dir / prefix
     if "manifests" in unit:
@@ -622,13 +625,16 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
     """The runs' contract, with the gaps of their environments (`gaps`) and the folders they read (`configs`)."""
     from daodan.core.indexers import runtime
     gaps = [gap for run in runs for gap in run.pop("gaps")]
-    outcome = runtime.outcome("scip-python", VERSION, runs)
+    outcome = runtime.outcome("scip-python", VERSION, runs, gaps=gaps)
     # Preserve the classifier inputs with the index when the work directory is removed.
     outcome["sidecars"] = [str(file) for path, _ in outcome["indexes"]
                            for file in _sidecars(Path(path)).values() if file.is_file()]
     installed = {run["prefix"] or ".": run["packages"] for run in runs if run.get("packages")}
     if installed:
         outcome["indexer"]["installed_packages"] = installed
+    targets = {lock: target for run in runs for lock, target in run.pop("uv_targets", {}).items()}
+    if targets:
+        outcome["indexer"]["uv_targets"] = targets
     return {**outcome, "configs": [unit["root"] for unit in units],
             **({"gaps": gaps} if gaps else {})}
 
@@ -775,7 +781,7 @@ def _boxed(
             image=IMAGE,
             out_dir=out,
             prepare=["bash", "-c", prepare_script],
-            outputs=[OUT],
+            outputs=[OUT], scip_output=True,
             **budget,
             timeout=3000,
             prepare_timeout=1800,
@@ -867,9 +873,17 @@ def _boxed(
                       f"container reads it on {ran}",
         })
     done = result["state"] == "done" and result.get("exit_code") == 0 and output.is_file()
+    # One run can fold several units into the same environment. Never apply
+    # the interpreter to a sibling lock or a fallback for an unavailable Python.
+    targets = {}
+    if (done and ran and environment is None and not meta.get("python_unavailable") and admitted is not False
+            and (target := versions.python_environment(meta.get("marker_environment")))
+            and target.get("python_full_version") == ran):
+        targets = {rel: target for rel in read_manifests["manifests"] if Path(rel).name == "uv.lock"}
     combined_tail = "\n".join(part for part in (result.get("cause"), prep_text[-1200:] if not done else "", text[-2500:]) if part)
     run = {
         "prefix": prefix,
+        **({"uv_targets": targets} if targets else {}),
         "command": command[:2] + ["BOX", *command[3:]],
         "returncode": result.get("exit_code"),
         "seconds": round(sum(r.get("duration_seconds", 0) for r in rows), 1) if rows else 0,

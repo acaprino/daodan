@@ -13,7 +13,7 @@ from daodan.core import container_runner, egress, modules, premap, snapshot
 from real_build_tools import checkout_source
 
 
-@pytest.mark.skipif(os.getenv("DAODAN_UV_PATHS_SMOKE") != "1", reason="requires a Modal Kiri VM")
+@pytest.mark.skipif(os.getenv("DAODAN_UV_PATHS_SMOKE") != "1", reason="set DAODAN_UV_PATHS_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("repo, commit, caller, target, other", [
     ("polarsource/polar", "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
      "sdk/e2e", "sdk/python", "sdk/generator/python/template"),

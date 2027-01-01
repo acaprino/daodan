@@ -1,0 +1,62 @@
+{
+ "commit": "6de10e4e89c80fea5121a95ed163a2b7da1b51dd",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 3,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "npm",
+    "playwright",
+    "rust",
+    "scss",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "leptos-start-axum"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "leptos-start-axum": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "leptos-start-axum": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "nodejs",
+  "npm",
+  "playwright",
+  "rust",
+  "scss",
+  "typescript"
+ ]
+}

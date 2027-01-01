@@ -61,6 +61,14 @@ vcpkg list --x-json --x-manifest-root=. --x-install-root=<install folder>
 vcpkg x-package-info --x-installed --x-json --x-manifest-root=. --x-install-root=<install folder> <port:triplet>...
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+`Installing 3/20 …` is a message for people, translated with the rest of the output.
+[`vcpkg install`](https://learn.microsoft.com/en-us/vcpkg/commands/install) has no option that writes its progress for a
+program.
+
 ## Code
 
 - [`daodan/core/premap/vcpkg.py`](../../../daodan/core/premap/vcpkg.py): the manifest reader.

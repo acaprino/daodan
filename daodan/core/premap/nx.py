@@ -28,6 +28,7 @@ COMMAND_NODES = True
 SCRIPT = "nx_model.mjs"
 WORKSPACE = "nx.json"
 COMMAND_MANIFESTS = (WORKSPACE,)
+PROJECT_FILES = {"nxjs": (WORKSPACE, "project.json"), "npm": "package.json"}
 MODEL_FACETS = ("units", "workspace", "starts", "builds", "tests")
 CLI = ("npx", "--no", "nx")
 ENV = {"NX_DAEMON": "false", "NX_NO_CLOUD": "true", "npm_config_offline": "true"}

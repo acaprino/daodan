@@ -207,7 +207,7 @@ inherit that affinity. A JVM run allows 4,096 processes (`PIDS`).
 
 ## Code
 
-- `daodan/core/preparation/jvm.py`, `sbt.py`, `ant.py`, `clojure.py`, `base.py`
+- `daodan/core/preparation/jvm.py`, `jvm_progress/`, `sbt.py`, `ant.py`, `clojure.py`, `base.py`
 - `daodan/core/premap/jvm_files.py` and one source per tool
 - `daodan/core/indexers/jvm.py`, `java.py`, `kotlin.py`, `KotlinAsk.kt`; `daodan/core/engine_tools.py`
 - `daodan/core/dynamic/jvm.py`, `jvm_record/`, `runner.py`

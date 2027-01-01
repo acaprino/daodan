@@ -1,0 +1,612 @@
+{
+ "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/unity/test",
+   "signal": false,
+   "technologies": [
+    "c",
+    "make",
+    "rubocop",
+    "ruby"
+   ],
+   "tool": "make",
+   "unit": "build/testunityRunner.c"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "cJSON"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "cJSON_test@.@cmake"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "make",
+   "unit": "cJSON_test@.@make"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "cjson"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "cjson_add"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "compare_tests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "fuzzing",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "c",
+    "cmake"
+   ],
+   "tool": "cmake",
+   "unit": "fuzz_main"
+  },
+  {
+   "described": true,
+   "libraries": 0,
+   "root": "tests/json-patch-tests",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "npm",
+   "unit": "json-patch-test-suite"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "make",
+   "unit": "libcjson.a"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "make",
+   "unit": "libcjson.so.1.7.19"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "make",
+   "unit": "libcjson_utils.a"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "travisci"
+   ],
+   "tool": "make",
+   "unit": "libcjson_utils.so.1.7.19"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "minify_tests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "misc_tests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_array"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_examples"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_hex4"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_number"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_object"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_string"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_value"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "parse_with_opts"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "print_array"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "print_number"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "print_object"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "print_string"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "print_value"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "readme_examples"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/unity/examples/example_1",
+   "signal": false,
+   "technologies": [
+    "c",
+    "make"
+   ],
+   "tool": "make",
+   "unit": "test/test_runners/TestProductionCode2_Runner.c"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/unity/examples/example_1",
+   "signal": false,
+   "technologies": [
+    "c",
+    "make"
+   ],
+   "tool": "make",
+   "unit": "test/test_runners/TestProductionCode_Runner.c"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "c",
+    "cmake",
+    "make",
+    "python",
+    "ruby",
+    "travisci"
+   ],
+   "tool": "cmake",
+   "unit": "unity"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "cJSON": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "cJSON_test@.@cmake": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "cJSON_test@.@make": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "cjson": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson.a": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson.so.1.7.19": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson_utils.a": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson_utils.so.1.7.19": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "cJSON": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "cJSON_test@.@cmake": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "cJSON_test@.@make": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "cjson": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson.a": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson.so.1.7.19": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson_utils.a": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ],
+   "libcjson_utils.so.1.7.19": [
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "cmake",
+  "github.actions",
+  "make",
+  "nodejs",
+  "python",
+  "rubocop",
+  "ruby",
+  "travisci"
+ ]
+}

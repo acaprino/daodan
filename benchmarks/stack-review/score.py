@@ -1,5 +1,5 @@
 """Score the stack review offline: arm A from the frozen records, arms B and C from their logged runs, all against the
-labels read from the pinned sources. The decision rule is the spec's (docs/specs/proposed/stack-review.md).
+labels read from the pinned sources. See the decision rule in benchmarks/stack-review/README.md.
 
     python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log
 
@@ -236,13 +236,14 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
             scored = [run_score(case, wanted, base, run) for run in runs if run["case"] == name and run["arm"] == arm]
             totals = {key: sum(s[key] for s in scored) for key in
                       ("suggest", "suggest_true", "suggest_rows", "challenge", "challenge_true", "challenge_rows",
-                       "scoped", "scope_right")}
+                       "false_addition", "false_challenge", "scoped", "scope_right")}
             omissions = sum(row["error"] == "omission" for row in errors) * len(scored)
             wrong = sum(row["error"] == "wrong" for row in errors) * len(scored)
             arms[arm] = {"runs": len(scored), "corrected": [s["corrected"] for s in scored],
                          "components_corrected": [s["components_corrected"] for s in scored],
                          "median": median(s["corrected"] for s in scored) if scored else None,
-                         "false_on_controls": sum(s["false_addition"] + s["false_challenge"] for s in scored),
+                         "false_additions": totals["false_addition"], "false_challenges": totals["false_challenge"],
+                         "false_on_controls": totals["false_addition"] + totals["false_challenge"],
                          "suggest_precision": _ratio(totals["suggest_true"], totals["suggest"]),
                          "suggest_recall": _ratio(totals["suggest_rows"], omissions),
                          "challenge_precision": _ratio(totals["challenge_true"], totals["challenge"]),
@@ -363,6 +364,20 @@ def test_the_decision_rule():
     partial = [run for run in right + idle if run["repeat"] == 1]
     assert advances(summary(cases, labels, partial), "B", "A") == "not measured"
     assert advances(summary(cases, labels, [*right, *idle, right[0]]), "B", "A") == "not measured"
+
+
+def test_replay_the_six_saved_projects_before_refreshing_inputs():
+    from corpus import frozen, labels
+    cases = {name: frozen(name) for name in CASES}
+    per_case = summary(cases, {c["case"]: c for c in labels()["cases"]},
+                       read_runs((HERE / "results").glob("2026-12-18-*.log")))
+    for name, result in per_case.items():
+        for arm in ARMS:
+            assert result[arm]["corrected"] == [0, 0, 0] and result[arm]["median"] == 0
+            assert result[arm]["false_challenges"] == int(name == "normcap" and arm == "B")
+            assert result[arm]["false_additions"] == 0
+    assert advances(per_case, "B", "A") == "rejected: a false addition or challenge on a control"
+    assert advances(per_case, "C", "A") == "rejected: beats A in 0 repositories"
 
 
 def test_input_counts_that_leave_the_system_message_out_are_flagged():

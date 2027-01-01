@@ -1,0 +1,92 @@
+{
+ "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 7,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "codecov",
+    "css",
+    "deno",
+    "denodeploy",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "jsx",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "deno",
+   "unit": "saaskit-deno"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "saaskit-deno": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "deno",
+     "scope"
+    ],
+    [
+     "denodeploy",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "saaskit-deno": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "deno",
+     "scope"
+    ],
+    [
+     "denodeploy",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "css",
+  "deno",
+  "denodeploy",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "jsx",
+  "tailwind",
+  "typescript"
+ ]
+}
