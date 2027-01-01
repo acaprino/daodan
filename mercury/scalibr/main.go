@@ -69,7 +69,8 @@ const (
 type Lockfile struct {
 	Edges         [][2]int   `json:"edges,omitempty"`
 	Roots         [][2]any   `json:"roots,omitempty"`
-	Conditional   [][2]int   `json:"conditional,omitempty"`
+	Conditional   [][3]any   `json:"conditional,omitempty"` // uv source vertex or root group, destination, marker index
+	Markers       []string   `json:"markers,omitempty"`
 	ExtraComplete []bool     `json:"extraComplete,omitempty"` // uv extra vertices follow Packages, in graph order
 	Partial       bool       `json:"partial,omitempty"`
 	Type          string     `json:"type,omitempty"` // the type of its packages in a package URL

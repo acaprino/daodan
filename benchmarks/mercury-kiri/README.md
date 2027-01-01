@@ -5,7 +5,7 @@ in these 38 pairs. All 38 were faster. **Declaration parity failed.** The measur
 cover the migration from [Daodan 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb)
 (`1.27.6-daodan.35` with Renovate 44.239.1) to
 [Daodan c13de38e5](https://github.com/acaprino/daodan/tree/c13de38e55565b183f27598d615e9c4711e316aa)
-(`1.27.6-daodan.37` with Mercury). Later packages, including `.39`, need their own measurements.
+(`1.27.6-daodan.37` with Mercury). The [separate Rust check](#cargo-minimum-and-workspace-discovery) uses `.40` and is excluded from these totals.
 
 ## Time
 
@@ -107,3 +107,33 @@ on `python-semver` is excluded. Its subsequent measured pair is included.
 
 This records the input to later security checks. Advisory matching, actual vulnerability
 counts, a fully cold cache and repeated warm runs remain outside this checkpoint.
+
+## Cargo minimum and workspace discovery
+
+**Example.** A shop has two independent Rust workspaces. One crate supports Rust 1.77.2,
+the other uses edition 2024. Installing Cargo 1.77.2 for both prevents the second
+workspace from reporting its build, test and start commands.
+
+On 1 January 2027, the same AWS runner checked
+[Hoppscotch 55908a76](https://github.com/hoppscotch/hoppscotch/tree/55908a76a1d0555c9bbb5d74244c14173df95b06)
+with [Daodan 632806394](https://github.com/acaprino/daodan/tree/632806394ce03e086d53b36a192c69422def23ce)
+and again with the Rust selection change in this revision. Both runs used the identical
+Mercury `1.27.6-daodan.40` archive and matching project inventories. The `.35` values
+in [the comparison](cargo-minimum.csv) are from the same project in the original corpus
+run, outside the 38 cases above.
+
+The two `rust-version` minima were 1.77.2 and 1.85. The first became an installation
+request for the whole run. Cargo 1.77.2 rejected format 4 locks and the edition 2024
+manifest of `webapp-bundler`. Mercury's static lockfile records already contained
+all 2,840 of the original directory, name and version keys. The native graphs
+contained only 559. After excluding minima from version requests, the stable default
+recovered all 2,840, the 25th module and one command each for build, test and start.
+The exact stable Cargo version was not recorded. The two runs took 520.914 and
+520.357 seconds. One pair establishes no performance trend.
+
+Repeat the procedure above with [this source record](../../examples/hoppscotch/source.json)
+before and after the change. Compare the parent directory of each Cargo manifest
+with that of each lock, and require matching package names and versions. Check
+`cargo metadata --locked` and the remaining gaps in both runs. An example without
+a lock still had partial metadata and the secret check withheld an environment
+example. The change left the 80 missing package identities unchanged.

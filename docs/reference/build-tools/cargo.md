@@ -38,7 +38,12 @@ Without a declaration mise installs the current stable Rust release. A `rust-too
 `nightly`, `nightly-2026-08-13`) is installed by mise
 (the nearest file covering the root, `toolchain_at`)
 ([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
-A `rust-version` in `Cargo.toml` is a minimum and is never installed.
+The [`rust-version` field](https://doc.rust-lang.org/cargo/reference/rust-version.html) in `Cargo.toml`
+records the minimum supported Rust version. It stays in the inventory and does not select a toolchain.
+
+**Example.** One crate in the shop supports Rust 1.77.2 and another requires 1.85. With only these
+minimums, Daodan asks mise for the latest stable Rust. With an explicit `rust-toolchain.toml` pin of
+1.85.1, Daodan asks for 1.85.1.
 
 ## Commands Daodan runs
 

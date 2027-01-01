@@ -105,7 +105,6 @@ hooks:
 Follow the root `AGENTS.md`, [registry maintenance](../../docs/reference/service-registry.md#refreshing-the-registry),
 the [Specfy protocol](../../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy) and, for lockfiles, the
 [OSV-SCALIBR protocol](../../docs/upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr).
-This file is the brief of both the Claude and the Codex profile.
 
 For every upstream review, follow [Mercury's source matrix](../../mercury/upstream/README.md).
 Review Specfy, Renovate, OSV-Scalibr, the pinned OSV-Scanner reference, the parser publishers and

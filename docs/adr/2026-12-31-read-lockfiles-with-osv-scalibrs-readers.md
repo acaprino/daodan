@@ -58,6 +58,9 @@ Mercury takes the releases of a lockfile that it has no reader for from SCALIBR'
   In `uv.lock`, an explicit extra has a separate vertex reached from the request that names it. A marker
   makes the path conditional. [The inventory](../architecture/services/security.md) keeps the release even
   when the file alone cannot prove its group.
+  For an indexed Python environment, the same graph supplies groups for that target. The Python adapter
+  records the interpreter facts by lock path. A missing fact stays unknown and Daodan never substitutes
+  the host's platform. Without an index the existing cross-platform view remains available.
 - **A lockfile marked as generated.** `linguist-generated` in `.gitattributes` folds a file in a diff. A package manager
   writes every lockfile, so the mark leaves none out of steps 3 and 9. In a folder of generated files it stays out with
   them.

@@ -160,6 +160,9 @@ def inventory(stack, facts, environment, gaps, references=()):
     units, lockfiles, graphs = (
         [row for row in facts.get(facet, ()) if not service_registry._is_excluded(row.get(place), submodules)]
         for facet, place in (("node_declarations", "root"), ("lockfiles", "path"), ("node_lockfiles", "path")))
+    targets = (environment or {}).get("uv_targets")
+    if isinstance(targets, dict):
+        lockfiles = [mercury.targeted_lock(lock, targets) for lock in lockfiles]
     # npm puts at the root what a member of the workspace has not in its own folder.
     above, members = {}, {}
     for space in facts.get("workspace", ()):
@@ -320,7 +323,8 @@ def inventory(stack, facts, environment, gaps, references=()):
         for name, version, *groups in lock.get("packages", ()):
             for group in groups or (None,):
                 yield lock["ecosystem"], name, version, {
-                    "kind": "locked", "path": lock["path"], **({"group": group} if group else {})}
+                    "kind": "locked", "path": lock["path"], **({"group": group} if group else {}),
+                    **({"target": lock["target"]} if lock.get("target") else {})}
         gaps["ignored_lock_entries"] += lock.get("ignored", 0)
     for root, packages in python.items():
         for name, version in packages.items():
@@ -522,7 +526,12 @@ class Component:
         """What needs the package, as its evidence says. `unknown` beside `dev`, `build` or `optional`: production can
         need it too, since what selects the release does not say who does. Where a lockfile of the project holds it, only
         that counts for the project."""
-        said = [(project, site["kind"], _scope(site)) for project, site in zip(self.projects, self.evidence, strict=True)]
+        # A conditional declaration still documents the request. For this release
+        # its project's evaluated uv paths decide which groups apply on the target.
+        sites = list(zip(self.projects, self.evidence, strict=True))
+        targeted = {project for project, site in sites if site["kind"] == "locked" and site.get("target")}
+        said = [(project, site["kind"], _scope(site)) for project, site in sites
+                if not (project in targeted and site["kind"] == "declared" and site.get("marker"))]
         found = {scope for _, _, scope in said if scope}
         locked = {project for project, kind, _ in said if kind == "locked"}
         if found and "runtime" not in found and any(

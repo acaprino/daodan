@@ -82,6 +82,15 @@ def used(one: dict) -> bool:
     return crates_root(one) is not None
 
 
+def oldest(item: dict) -> bool:
+    """Cargo's rust-version states the minimum supported Rust version (MSRV).
+
+    https://doc.rust-lang.org/cargo/reference/rust-version.html
+    """
+    return (item.get("tool") == "rust"
+            and posixpath.basename(str(item.get("declared_in") or "").partition("#")[0]) == "Cargo.toml")
+
+
 def toolchain_at(stated: Sequence[dict], root: str) -> list[dict]:
     """Nearest `rust-toolchain` or `rust-toolchain.toml` declaration covering `root`."""
     found = [

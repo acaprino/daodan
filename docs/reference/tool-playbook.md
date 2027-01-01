@@ -165,6 +165,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
+   - **Rust's minimum.** The [Cargo manifest](https://doc.rust-lang.org/cargo/reference/rust-version.html) gives the oldest Rust a package supports. Keep `rust-version` in the inventory. Exclude it from installation requests before choosing the toolchain. An explicit toolchain still wins, otherwise mise selects the latest stable Rust.
    - **CMake's minimum (`cmake_minimum_required`):** says which release is too old, not which one to install: the tool counts as unconstrained, and the latest release keeps the minimum's policies ([decision](../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)).
    - **Unconstrained tool:** Kiri runs `mise latest <tool>`, admitting **only numeric stable releases** (never RC/preview/empty; failure -> `toolchain_unavailable`).
 3. **Coupled tools & incompatible lockfile generations (24 December 2026, `603b86fc`):**
@@ -523,6 +524,10 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 
 - **Wrong interpreter on `uv` (#220).** Dropping `uv.lock`'s range installed Python `3.15.3` and broke `hiredis` in
   `paperless-ngx`.
+- **Platform groups in `uv.lock` (#311).** Using `Marker.evaluate` fills absent facts from the host.
+  Pass the isolated target to `evaluate_prepared` in `versions.py`. Check the advisory too, since an
+  inactive manifest declaration can otherwise restore its group. Run `tests/test_mercury.py -k uv`,
+  `tests/test_codebase_map_indexers_ts_py.py -k uv` and `tests/test_security.py -k inactive_python`.
 - **`UV_FROZEN=1` (W3 C6)** conflicted with `--locked` on `uv 0.11.28`; fixed by `/usr/bin/env -u UV_FROZEN`.
 - **Trailing-folder `.in` matching (#173 -> reverted #174).** Matching compiled `requirements.txt` to `.in` files by
   trailing directory name risked cross-project provenance errors; uses explicit `-o`/`--output-file` headers only.
@@ -688,6 +693,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   stops nothing and the whole preparation is lost. That user must also read the crates: Cargo unpacks each file with the
   permissions of its package, and the `lib.rs` of `fnv` 1.0.7 is `rw-r-----`. Lapce's question failed there twice, and
   the log had no reason until Cargo printed the compiler's messages (`--message-format=json-render-diagnostics`).
+- **One crate can lower the Rust version for the whole run.** With Mercury 1.27.6-daodan.40 the minimum
+  `1.77.2` from one Cargo manifest selected Cargo 1.77.2 for all of Hoppscotch. It could not read lock
+  format 4 or the crate using edition 2024. The lockfile inventory still contained the releases, but
+  five workspace graphs and one module disappeared. Test both input orders and an explicit rustup pin
+  in [test_toolchain_defaults.py](../../tests/test_toolchain_defaults.py).
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing

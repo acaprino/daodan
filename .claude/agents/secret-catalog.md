@@ -103,8 +103,7 @@ hooks:
 ---
 
 Follow the root `AGENTS.md` and [secret catalog maintenance](../../daodan/secrets/README.md#maintenance).
-This file is the brief of both the Claude and the Codex profile. Start from the requested source, provider or
-symptom. Separate an upstream review from a change to the shipped catalog.
+Start from the requested source, provider or symptom. Separate an upstream review from a change to the shipped catalog.
 
 1. Read the register, source adapter, provider format and corresponding entry in `docs/upstream-gaps.md`.
    List every tag newer than the pin and upstream HEAD with `git ls-remote` as Maintenance step 1 shows,

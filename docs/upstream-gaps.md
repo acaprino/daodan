@@ -183,6 +183,7 @@ This case leaves execution with Go `1.22` unverified.
 | Node.js with npm and pnpm | Node 24.24.0, npm 11.21.3, pnpm 11.15.1 | **Benchmark.** [Paperless UI](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) started and all three UI suites passed on Daodan `7644a8117`. |
 | Python with hiredis | Python 3.15.3, hiredis 3.3.0 | **Benchmark · blocked.** [Package build failed](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) before test collection on Daodan `6b2966fe0`. |
 | Python | 3.14.6 | **Benchmark · partial.** [Paperless backend](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) on Daodan `7644a8117` ran with 3,996 tests passing, 141 failing and 13 skipped. |
+| Rust selection for Cargo metadata, step 4 | `rust-version` minima 1.77.2 and 1.85, edition 2024, lock format 4, Mercury 1.27.6-daodan.40 | **Benchmark · partial** (1 January 2027, Daodan `632806394` and the minimum selection change here, Kiri 0.3.2). [Hoppscotch](../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery) went from Cargo 1.77.2 and 559 resolved rows to 2,840 with the stable default. The exact stable version was not captured. A missing lock still leaves one partial model. [Policy tests](../tests/test_toolchain_defaults.py) cover explicit rustup pins and channels. |
 | Rust and Cargo | Both 1.91.0 | **Benchmark · partial.** [LLDAP on Daodan `7644a8117`](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) recorded 170 passes and five failures under Callgrind. The source label `cargo@1.99.1` identifies the metadata reader. |
 | Rust and Cargo with Callgrind | Both 1.91.0, Valgrind 3.22.0, elfutils 0.194 | **Benchmark · supported.** [LLDAP on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026: the five failures above were timeouts of the recorder. Each of the five ran once more at normal speed and passed. The recorded totals stay 170 passes and five failures, with the gap `recorder_timeouts` in place of `tests_failed`. Run it again with `tests/test_recording_time.py -k "costs and lldap and recorded"`. |
 | Rust and Cargo with Callgrind | Both 1.101.0, Valgrind 3.22.0, elfutils 0.194 | **Benchmark · supported.** [ripgrep, Bottom, Axum and Indicatif on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026. ripgrep, Axum and Indicatif keep the same calls on `067bfc3a`, which gives Valgrind the symbols of the dynamic linker (glibc 2.39). What the library does when a doctest calls it is [not observed](../benchmarks/module-runtime/priorities.md#open-after-later-runs). Bottom's tests kill the program they start: about half of its 73 programs end before their whole trace is written, and their other calls are not observed. Run it again with `-k "costs and axum and recorded"`, or another name. |
@@ -246,6 +247,16 @@ The remaining [build tool cards](reference/build-tools/README.md#capability-matr
 [mise, Compose and BuildKit](../benchmarks/tool-coverage/task-runners-and-containers.md#result).
 The [selection tests](../tests/test_toolchain_defaults.py) exercise version requests independently of installation.
 For these gaps, capture the tool's version in the same folder and run as the measured operation, then link the result.
+
+### Google Antigravity catalog subagents
+
+**1 January 2027 · Daodan base `501d4885c` · source evidence.** The four [maintenance profiles](development.md#local-agents)
+target the [workspace subagent format](https://antigravity.google/docs/subagents/) documented for
+[Antigravity CLI 1.6.7 and App 2.43.1](https://antigravity.google/docs/changelog/) in a trusted checkout.
+Run `pytest tests/test_secrets_agents.py -k antigravity` on Linux to check the declared tool limits and sandbox
+policy. Discovery, delegation and permission enforcement in the actual clients remain **unverified**.
+Repeat the [delegation example](development.md#local-agents) in each client and record its version,
+the selected agent and the returned report.
 
 ### Maintaining version support
 
@@ -377,7 +388,7 @@ IDs, credential types, advisory sources, licences or coverage mappings changed.
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
 the dependency check compares it with the advisories of PyPI. The map still says that nothing was installed.
 
-**Read the releases of a lockfile · 31 December 2026 · Mercury `1.27.6-daodan.40`, Node `22.23.4`, OSV-SCALIBR
+**Read the releases of a lockfile · 1 January 2027 · Mercury `1.27.6-daodan.41`, Node `22.23.4`, OSV-SCALIBR
 [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
 gives the name and the version of each package, the groups that the file writes, and where the package comes from.
 [Mercury's own readers](#mercury) come first: npm 2 and 3, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
@@ -390,7 +401,7 @@ a project's file is **unverified**, and so is a format version that the table do
 | `pnpm-lock.yaml` | 5.0–5.4, 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.0 directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
 | `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
 | `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
-| `uv.lock` | 1 | `prod`, `dev` | Explicit extras on unmarked paths, including workspace and nested requests. Ambiguous forks, marker evaluation and extras selected only at invocation remain unverified |
+| `uv.lock` | 1 | `prod`, `dev` | Dependency markers for the recorded Python index target, including explicit extras. Ambiguous forks, separate deployment and test targets, and extras selected only at invocation remain unverified |
 | `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
 | `Pipfile.lock` | `default` and `develop` | `prod`, `dev` | The packages of the project's own categories are neither listed nor counted. Of a package of a repository or a folder only the origin is kept. An address that the file writes with a variable, such as `$PIP_INDEX_URL`, has the origin `file:` too |
@@ -445,6 +456,20 @@ members, version forks, markers and an advisory. Run `python -B -m pytest -q tes
 with the [packaged CLI](https://github.com/acaprino/daodan/actions/runs/53045351875) in `DAODAN_STACK_ANALYSER`.
 The change preserves the existing PyPI identifiers, registry origins and advisory feed. No uv command ran.
 Roll back the graph reader, Python bridge, archive, pins and generated data together.
+
+**uv dependency markers · 1 January 2027 · Daodan `e98fdacc3`, Mercury `1.27.6-daodan.41`, Node `22.23.4`.**
+The [reader](../mercury/scalibr/graph.go) retains the dependency marker from the same uv format as above.
+The [indexer](../daodan/core/indexers/python_prep.py) asks the selected interpreter in isolation for
+its environment. [PyPA packaging 26.4](https://packaging.pypa.io/en/stable/markers.html) supplies
+`prepare_environment` and `Marker.evaluate_prepared` (BSD-2-Clause or Apache-2.0). Both are required.
+Missing fields, invalid expressions and withheld markers remain uncertain. With no recorded target the
+ordinary groups span all platforms. PyPI identity, origin, version comparison and advisory feeds stay unchanged.
+
+Use the [packaged CLI](https://github.com/acaprino/daodan/actions/runs/53049970925) in `DAODAN_STACK_ANALYSER`
+and run `python -B -m pytest -q tests/test_mercury.py tests/test_codebase_map_indexers_ts_py.py tests/test_security.py -k "uv or inactive_python or bound_index"`.
+The written cases cover Linux, Windows, version forks, nested conditions and missing targets.
+The container results are simulated. The producing uv binary, real Kiri and separate test and production
+interpreters are unverified. Roll back the reader, archive, generated data, index adapter and consumer together.
 
 **Packages of another source.** From the npm, Python and Cargo files Daodan reads where each package comes from, and it
 compares one that the public registry does not give with no advisory. From the other formats it does not. SCALIBR says

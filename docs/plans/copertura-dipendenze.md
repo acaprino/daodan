@@ -105,10 +105,18 @@ Se manca la voce corrispondente, la richiesta resta aperta.
 `debug` risultano di sviluppo anche negli avvisi. Il passo 4 segue gli extra chiesti esplicitamente in
 `uv.lock`, inclusi quelli di un altro membro del workspace. Un extra solo disponibile non assegna alcun gruppo.
 
+**Esempio.** Il servizio del negozio usa una libreria solo su Windows, i test la usano ovunque. Se il
+passo 5 ha indicizzato quel progetto su Linux, l’avviso riporta il gruppo di sviluppo e mostra nelle prove
+l’ambiente di Kiri. Senza indice restano visibili i gruppi ordinari di tutte le piattaforme.
+
+Per i collegamenti di `uv.lock` Daodan valuta le condizioni PEP 508 con i dati dell’interprete
+registrato per quel file. Tutte le versioni restano nell’inventario. Una condizione di produzione
+che i dati non bastano a verificare impedisce di indicare il solo sviluppo.
+
 Lavoro che resta:
 
-- valutare le condizioni di piattaforma per l’ambiente effettivo e riconoscere gli extra attivati solo
-  da un comando, separando gli ambienti di produzione e di test;
+- distinguere gli ambienti effettivi di avvio e di test da quello di indicizzazione e riconoscere gli
+  extra attivati solo da un comando;
 - fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
   pacchetti di una cartella, di un repository o di un server privato. Serve prima di abilitare i loro avvisi;
 - collegare i nomi di `Package.swift` agli indirizzi di `Package.resolved`, e quelli di `mix.lock` ai nomi di Hex.
