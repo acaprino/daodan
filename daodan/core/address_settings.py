@@ -65,17 +65,32 @@ def _documents(text, kind, *, environment=False):
                     # turn a key or a password into a public URL.
                     for name, value in reversed(node.value):
                         field = None
-                        if key is not None and isinstance(name, yaml.ScalarNode) and not secret_mask.named_credential(name.value, "x"):
+                        if (key is not None and None not in key and isinstance(name, yaml.ScalarNode)
+                                and not secret_mask.named_credential(name.value, "x")):
                             field = (*key, name.value) if environment else (name.value,)
                         pending.append((value, field))
                         pending.append((name, None))
                 elif isinstance(node, yaml.SequenceNode):
-                    pending.extend((value, None if environment else key) for value in reversed(node.value))
+                    seq_key = ((*key, None) if environment and key is not None and len(key) == 3
+                               and key[0] == "services" and key[2] == "environment"
+                               else (None if environment else key))
+                    pending.extend((value, seq_key) for value in reversed(node.value))
                 elif key is not None and isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:str":
                     start = node.start_mark
                     if environment:
                         if len(key) == 4 and key[0] == "services" and key[2] == "environment":
-                            yield (key[1], key[3]), node.value, start.line + 1, node.end_mark.line + 1
+                            if key[3] is not None:
+                                yield (key[1], key[3]), node.value, start.line + 1, node.end_mark.line + 1
+                            elif "=" in node.value:
+                                env_key, _, env_val = node.value.partition("=")
+                                if (env_key and env_key == env_key.strip()
+                                        and not secret_mask.named_credential(env_key, "x")):
+                                    yield (key[1], env_key), env_val, start.line + 1, node.end_mark.line + 1
+                            else:
+                                env_key = node.value.strip()
+                                if env_key and not secret_mask.named_credential(env_key, "x"):
+                                    # Bare `KEY` passes the host environment through: never a literal, still marks duplicates.
+                                    yield (key[1], env_key), None, start.line + 1, node.end_mark.line + 1
                     elif "://" in node.value:
                         column = len(lines[start.line][:start.column].encode("utf-8"))
                         yield key[-1] if key else "", node.value, start.line + 1, column, node.end_mark.line + 1

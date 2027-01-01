@@ -58,7 +58,9 @@ def path(manifest: Path) -> Path:
 
 def _reader_digest() -> str:
     # A cached gap can become obsolete even when no file in the snapshot changed. This file stands for its own version.
-    return _digest([Path(__file__).read_text(encoding="utf-8"), entries.QUERIES["grammars"], entries.QUERIES["strings"],
+    return _digest([Path(__file__).read_text(encoding="utf-8"),
+                    Path(address_settings.__file__).read_text(encoding="utf-8"),
+                    entries.QUERIES["grammars"], entries.QUERIES["strings"],
                     semantic_store.RESOLVER_VERSION, secret_mask.VERSION, stack_recognition.MAX_RECORD_BYTES,
                     address_settings.VERSION, STACK_SOURCES])
 
