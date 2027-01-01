@@ -1066,6 +1066,9 @@ def test_node_process_imports_and_requires_honor_shadowing_and_scip_guards(tmp_p
             'export const u4 = `http://${process.env.API_TOKEN}/a`;\n'
             'export const u5 = `http://${process.env[dynKey]}/a`;\n'
             'function shadowProc(process: any) { return `http://${process.env.SHADOW_HOST}/a`; }\n'
+        ),
+        "eval_refused.ts": (
+            'import * as process from "node:process";\n'
             'function withEval() { eval("1"); return `http://${process.env.EVAL_HOST}/a`; }\n'
         ),
         "def.ts": (
@@ -1112,7 +1115,8 @@ def test_node_process_imports_and_requires_honor_shadowing_and_scip_guards(tmp_p
         4: "SD_HOST", 6: "DESTR_HOST", 8: "ALIAS_HOST",
     }
     assert ns_rows[4]["configuration"] == {"key": "SD_HOST", "file": "ns.ts", "line": 2}
-    assert all("configuration" not in ns_rows[ln] for ln in (9, 10, 11, 12))
+    assert all("configuration" not in ns_rows[ln] for ln in (9, 10, 11))
+    assert "configuration" not in by_line(links, "eval_refused.ts")[2]
 
     def_rows = by_line(links, "def.ts")
     assert {ln: def_rows[ln]["configuration"]["key"] for ln in def_rows if "configuration" in def_rows[ln]} == {
