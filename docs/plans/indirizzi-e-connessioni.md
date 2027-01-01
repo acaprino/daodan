@@ -1,9 +1,10 @@
 # Piano di implementazione di indirizzi e connessioni
 
-**Stato al 31 dicembre 2026** · I1 ha trovato tutte le 20 righe etichettate. Il grafo statico recupera
+**Stato al 1° gennaio 2027** · I1 ha trovato tutte le 20 righe etichettate. Il grafo statico recupera
 16 insiemi di host esatti senza indice. Applicando SCIP ai quattro casi rimasti si arriva a 17
 ([caso 13](https://github.com/acaprino/daodan/actions/runs/52856615070), `8b89afacc`).
-Restano aperte le misure di I0, la revisione IA e la correlazione a runtime.
+La misura degli agganci di I0 ha escluso entrambi i registratori. Restano aperti il giudizio
+sul contesto, la revisione IA e la correlazione a runtime.
 Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
 **Prerequisito Kiri verificato.** Due progetti si autenticano leggendo il file autorizzato. Se stampano
 l'URL, nel log resta `[.env:DATABASE_URL]`. I0 ha misurato quali righe del sorgente dare al modello.
@@ -140,10 +141,12 @@ sconosciuto, vede i candidati condizionati al profilo o la chiave irrisolta.
   A contesto invariato provare la richiesta che esige i riferimenti alle prove per ogni host
   e consente di lasciare una destinazione irrisolta. Includere due host plausibili, una chiave
   senza valore e un profilo sconosciuto. A parità di fatti verificati e falsi preferire meno token.
-- [ ] **Agganci del runtime.** Nuovo benchmark `benchmarks/connection-sites/`, in Kiri dietro il proxy, per Python
-  (`sys.audit`) e Node (`diagnostics_channel`). Due domande per ogni chiamata: l'evento porta l'host chiesto dal
-  codice o l'indirizzo del proxy? Sulla pila c'è un frame del progetto, anche quando la richiesta parte in una
-  callback o dentro un pacchetto? I client HTTP provati sono casi della misura, mai righe di una tabella.
+- [x] **Agganci del runtime.** Il [benchmark](../../benchmarks/connection-sites/README.md)
+  in [Kiri su Windows](https://github.com/acaprino/daodan/actions/runs/53137893677) a `827f6027e`
+  ha verificato otto connessioni. Python 3.12.3 e Node 24.22.3 danno host, porta e riga
+  nello stesso evento in 3 casi su 4 ciascuno, inclusa la callback e la libreria.
+  Con TLS asincrono Python vede la destinazione e la riga in eventi separati.
+  A Node mancano host e porta. Serviva 4/4 per ciascun runtime.
 
 **Criterio di accettazione.** Ogni misura ha nel README del benchmark il protocollo e la regola di decisione,
 committati prima della corsa, e il risultato con il commit. Una misura fallita o negativa resta scritta: decide se
@@ -311,18 +314,26 @@ in `31a6eb5be` è passata nella corsa che ha rilevato un errore nella fixture de
 prove attribuisce il contatto al codice dell'applicazione. La [prova isolata della rotta](https://github.com/acaprino/daodan/actions/runs/52856917097)
 è passata in `b29a5886d` mantenendo gli stessi lettori di ingresso nelle due scansioni.
 
-Il proxy registra le connessioni di tutte le corse di Kiri. `run_and_observe` scrive nel suo record (`observed`)
-le chiamate attribuibili al codice senza rifare la scansione. La misura di I0 decide per ciascun runtime se
-attivare il registratore. Se la misura fallisce, resta l'evento del proxy e una lacuna sull'origine.
+**Esempio.** Il negozio contatta lo stesso dominio durante build e avvio. Il risultato
+conserva due righe con fasi diverse. Se il contatto coincide con il passaggio da una
+fase all'altra, la fase rimane ignota. In tutti e tre i casi manca la riga di origine.
 
-- [ ] In `tests/test_egress_proxy.py` provare due connessioni allo stesso host e porta, una richiesta di permesso
-  e un rifiuto. In `egress_proxy.py` aggiungere `MARK_ALLOWED` per ogni connessione consentita e stabilita.
-  Conservare le ripetizioni che oggi `parse_events` accorpa. Lasciare invariati i marcatori esistenti, le
-  autorizzazioni e l'indipendenza del proxy da Daodan.
-- [ ] In `container.py` e `dynamic/runner.py` associare a ogni evento la fase effettiva nella corsa, distinguendo
-  installazione, build, test, avvio ed esplorazione anche quando condividono il proxy. Conservare solo host,
-  porta e fase, con la mascheratura prevista. Niente URL completi, intestazioni o contenuti. Se l'attribuzione
-  è ambigua, dichiarare la lacuna senza indovinare la fase.
+- [x] Il proxy mantiene `MARK_ALLOWED` per ogni apertura riuscita fino al limite dichiarato.
+  Conserva le ripetizioni. Un permesso, un rifiuto o un tentativo fallito non contano.
+- [x] Il [runner dei moduli](../architecture/services/container-and-egress.md#wire-protocol)
+  distingue installazione, build, test, avvio ed esplorazione nella stessa rete.
+  Restano solo host, porta e fase dopo la mascheratura. Una finestra incompleta,
+  sovrapposta o assente lascia `contact_phase_unknown`. Vale anche per i comandi
+  senza marcatori e per l'avvio esterno di un servizio.
+  La [prova Kiri](https://github.com/acaprino/daodan/actions/runs/53139037312)
+  a `7e8b3a675` ha distinto 5 aperture su 5 allo stesso host, oltre a tre degli
+  strumenti in installazione. Il [primo tentativo](../../benchmarks/connection-sites/phases-first.jsonl)
+  aveva rilevato solo quattro aperture verso il dominio scelto.
+
+**Condizione per proseguire.** I0 ha dato esito negativo su entrambi i runtime.
+`contact_origin_unknown` segnala che il proxy non dimostra il chiamante. I punti
+seguenti restano sospesi finché la misura non supera la soglia.
+
 - [ ] `dynamic/python_record.py`: un aggancio su `sys.audit` scrive `{site, host, port}`, dove il sito è il primo
   frame sotto `DYN_ROOT`, nella forma dei siti che il file scrive già. `VERSION` del registratore cambia.
 - [ ] `dynamic/javascript_record.js`: lo stesso con i canali di `diagnostics_channel`.

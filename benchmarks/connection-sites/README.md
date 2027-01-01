@@ -88,3 +88,12 @@ For the isolated replay require the same five rows for the target in order. Disa
 connection pooling explicitly on each server request and require a completed local
 visit. Keep every additional destination in the evidence and require it to be an
 installation contact. The module driver uses run-specific markers for this replay.
+
+[Isolated Kiri replay](https://github.com/acaprino/daodan/actions/runs/53139037312)
+at `7e8b3a675` after merging `9ff0efe9b` passed. The [raw result](phases.jsonl)
+records the completed visit, five separate target transports on port 443 in
+`install`, `build`, `test`, `start` and `explore`, and three installer transports.
+All eight have phases. The one gap is `contact_origin_unknown`. No source site is
+inferred from phase or order. The [unit replay](https://github.com/acaprino/daodan/actions/runs/53139040907)
+on the same commit passed 388 tests and 128 subtests including overlap, ties, wrong
+run, missing time, approval without an established connection and private output.

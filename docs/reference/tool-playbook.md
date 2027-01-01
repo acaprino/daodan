@@ -347,6 +347,12 @@ not run anywhere.
 App asks for `fonts.example.org`, and the person allows it once. Written with `http://`, the same line fails at once
 with `403`, and allowing the host does not change that.
 
+**Example.** An async TLS call reaches the gateway and the client opens a socket.
+Matching that socket to a separate DNS lookup by order could assign the wrong caller.
+Keep the origin unknown. Repeat the [single-event controls](../../benchmarks/connection-sites/README.md)
+before enabling any observer on a new Python or Node version. A phase describes when
+the transport opened, even when a background process opened it.
+
 **Reference tests.** `tests/test_egress_proxy.py`, `tests/test_codebase_map_egress.py`, the
 [local trial](../../benchmarks/transparent-gateway/README.md) and `RealEngineSmokeTest` in
 `tests/test_codebase_map_container.py` (gate `CONTAINER`).

@@ -436,20 +436,36 @@ stops at that line. Nothing reached the proxy: the App asks nothing, and no gap 
 
 #### Wire protocol
 
-**Example.** A proxy opens two transports to the same host and declines another request. The container
-result keeps two contacts. An approval alone supplies none. A separate image build identifies the phase
-as `build`, while a proxy shared across phases leaves it unknown.
+**Example.** Checkout contacts a registry during build and opens another connection
+when the app starts. The module run reports two contacts, one at `build` and one at
+`start`. Approving another host leaves no contact until the proxy opens an upstream socket.
 
-The proxy writes a contact only after opening the upstream socket. The container applies private output
-filtering and keeps only host, numeric port and phase in `contacts`. It keeps coverage issues separately
-in `contact_gaps`. These records do not identify a source line or prove an application request succeeded.
+**Example.** A request arrives in the millisecond when the app becomes ready. Either
+startup or the first visit could have caused it. The contact keeps a null phase and
+`contact_phase_unknown`. A transport can also serve several requests.
+
+The gateway timestamps the opening on Kiri's Linux clock. A separate image build is
+always `build`. The module runner marks installation, each build and each test with
+GNU date. Its Node driver marks startup until readiness and exploration during the
+visit on the same clock. A tag selects this run's markers. Only a timestamp strictly
+inside one finished interval counts. Ties, overlaps, missing markers, an overflow of
+the interval budget and uninstrumented commands leave the phase unknown. A background
+service can connect during any interval. The phase describes time alone.
+
+The container discards the contact timestamp and filters private destinations with
+the same active mask as network requests. Only host, numeric port and phase reach
+`contacts`. The outer dynamic run includes fresh attempts, including failed attempts,
+once, and keeps `contact_gaps` separately. The proxy emits up to 4,096 established
+contacts, then signals `contact_limit`. The [runtime benchmark](../../../benchmarks/connection-sites/README.md)
+left both observers disabled. `contact_origin_unknown` records the lack of a verified
+caller even when every phase is known.
 
 | Channel | Format | Helper |
 |---|---|---|
 | Startup, on stdout | `ready <dns> <http> <tls> <tunnel>`, the four ports it took | |
 | Refusal | `@@daodan-refused {"host": "...", "port": "..."}`, both empty where the client named no host and port number: what it wrote in their place can be a credential | `parse_events(log, MARK_REFUSED)`, which drops a row without a host |
 | Unreachable open host | `@@daodan-unreached {"host": "...", "port": "..."}` | `parse_events(log, MARK_UNREACHED)` |
-| Established transport | `@@daodan-allowed {"host": "...", "port": "..."}` for each connection | `parse_events(log, MARK_ALLOWED)` preserves repetitions |
+| Established transport | `@@daodan-allowed {"host": "...", "port": "...", "ms": 1234}` for each connection | `parse_events(log, MARK_ALLOWED)` preserves repetitions |
 | Contact budget exhausted | `@@daodan-contact-limit` once | `egress.contacts` reports a gap independently of decisions |
 | Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
 | Client left while held | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
