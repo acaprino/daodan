@@ -1807,7 +1807,8 @@ class IndexerStageTests(unittest.TestCase):
             "install": "start Docker or Podman"})
 
     def python_contract(self, **outcome) -> dict:
-        indexer = {"name": "scip-python", "version": "0.6.8", "seconds": 1.0, "peak_mb": None}
+        from daodan.core.indexers import python
+        indexer = {"name": "scip-python", "version": python.VERSION, "seconds": 1.0, "peak_mb": None}
         return self.contract("python", indexer, **outcome)
 
     def test_c_reads_from_scip_clang_with_the_units_the_pre_map_names(self):
@@ -1838,6 +1839,7 @@ class IndexerStageTests(unittest.TestCase):
 
     def test_python_reads_from_its_index_and_an_entry_of_a_former_engine_is_not_fresh(self):
         from daodan.core import container
+        from daodan.core.indexers import python
         _project, manifest = self.project("python")
         write_answers(manifest, resolve_edges.default_edge_store(manifest), {}, resolver="jedi@0.20.1",
                       languages=("python",))
@@ -1846,7 +1848,7 @@ class IndexerStageTests(unittest.TestCase):
             "scip-python", manifest, lambda project_dir, work_dir, files=None, **given: self.python_contract(),
             engine=(container, "find_engine", lambda: container.Engine("fake", ("x",))))
         self.assertEqual(len(started), 1)
-        self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": "scip-python@0.6.8"})
+        self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": f"scip-python@{python.VERSION}"})
         state = resolve_edges.edge_state(manifest)
         self.assertEqual(state["languages"]["python"]["state"], "fresh")
         self.assertTrue(state["coverage"]["python"]["answered"].get("project-callable"))
@@ -1878,7 +1880,7 @@ class IndexerStageTests(unittest.TestCase):
             "scip-python", manifest, lambda project_dir, work_dir, files=None, **given: self.python_contract(),
             engine=(container, "find_engine", lambda: container.Engine("fake", ("x",))))
         self.assertEqual(len(started), 1)
-        self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": "scip-python@0.6.8"})
+        self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": f"scip-python@{python.VERSION}"})
 
     def test_memory_under_min_free_starts_no_stage(self):
         from daodan.core.indexers import go

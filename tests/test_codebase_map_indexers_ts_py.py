@@ -1263,8 +1263,8 @@ def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
         pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
     project = tmp_path / "py"
     shutil.copytree(FIXTURES / "python", project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
-    work = tmp_path / "work"
-    result = python.index(project, work)
+    with egress.analysis(str(project), allow_all_hosts=True):  # each host the steps ask for, allowed once
+        result = python.index(project, tmp_path / "work")
     assert "state" not in result, result
     assert len(result["indexes"]) == 1 and Path(result["indexes"][0][0]).stat().st_size > 0
     built = base._graphs(project, result["indexes"], ("python",), result["indexer"])
