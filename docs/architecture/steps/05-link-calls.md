@@ -190,6 +190,14 @@ answers.
 
 ## Gaps
 
+**Example.** A shop's private setting appears as a byte sequence in a library symbol. The
+original binary stays withheld. An unrelated local document can still establish a read
+without revealing that setting.
+
+For Python and TypeScript, the [SCIP output rule](../../adr/2027-01-01-keep-only-complete-safe-scip-records.md)
+allows a separate, rechecked index of complete surviving records. A successful recovery is
+partial, even when the tool exited successfully. It cannot populate the complete-index cache.
+
 The pass emits each gap as a `gap` event of `link_calls` and keeps it in the stage's entry of
 `engine-report.json`. A stage that cannot run is said with `analyzer.unavailable` or a failed `analyzer.finished`.
 
@@ -201,6 +209,7 @@ The pass emits each gap as a `gap` event of `link_calls` and keeps it in the sta
 | `host_denied` | A run of the stage reached a host the person refused, or an allowed host whose connection the proxy refused (`egress.requests`) |
 | `host_unreachable` | A failed restore names a declared host it could not reach (`preparation.unreached`) |
 | `build_not_indexed` | A build, unit or run of the indexer gave no index while another kept the language fresh |
+| `scip_records_withheld` | Protected documents or external symbols were excluded from a derived index |
 | `language_not_indexed` | The index holds none of a language's files while another language of the same analyzer is fresh |
 | `build_edited` | The index was made on a build Daodan edited: a raised Java level or a root pom without its compiler plugin's settings (`jvm.edited`), a Yarn Plug'n'Play project laid out in `node_modules` |
 
