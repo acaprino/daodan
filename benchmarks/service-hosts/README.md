@@ -949,3 +949,35 @@ in a test and an example retained `mentioned` and received the respective contex
 hint received `unclear` and generated no proposal. All three citations were answered without
 gaps. This checks abstention and the real transport. A positive dynamic proposal is covered
 by the controlled engine tests. The standard opt-in live test continues to use Janura.
+
+## Cold Step 8 comparison · 1 January 2027
+
+**Example.** Checkout and refunds share a URL builder. One caller reads a key with two
+deployment profiles. The other supplies a literal. The use window belongs to both, but
+only checkout should have a configuration line and the two profile references.
+
+Freeze these checks before the first run on top of `b99f013b0`. Run
+`gh workflow run mercury.yml --ref <branch> -f sites=all`. No project execution or model.
+Read the logs for `CONTEXT`, `ROUTES` and `SUFFIX`. Never print the source or its settings.
+
+1. For each of the 20 unchanged single-file cases, build an empty-cache snapshot as in
+   `test_flow_addresses`. Extract only unresolved sites from the links, before consulting
+   `proof`. Compare use ±3 by itself and with the graph locations against **all** annotated
+   lines per case. Count resolved exclusions, missing packets, missing lines and wrong
+   function separately. No judgement accuracy can be measured here. Retain the graph as
+   partial evidence if it loses no nearby line and misattributes nothing. Report a miss
+   even if the remaining text could suggest a host.
+2. On the shop fixture require web.py:4, parameter 3, checkout 7 → declaration and key 6
+   (live/test, line 5 in each Compose file), refund 9 alone. Require a separate imported
+   definition, no private text or runner values, and no packet on a failed check.
+3. On both HTTP fixtures load the saved SCIP index and offer only the router rules. Compare
+   (caller, target, site, route) with the hand-written wrapper rules, then disable wrapper
+   application and finally the client table too. Require the exact baseline with explicit
+   rules, six TypeScript and three Python wrapper caller/handler pairs and no invented edge.
+   Check the internal POST /api/orders both directly and via a wrapper, computed URL (gap)
+   and GET /api/twin (two candidates, no edge) independently with the recorded Noir routes.
+   Keep each reader if dropping it loses a proven edge.
+4. Compare a whole fixed suffix following a variable label with catalog hosts. Count one
+   unique and one shared catalog hit separately. Require abstention on a non-boundary,
+   unknown suffix, extra label, userinfo, bad port and dynamic tail. Reject any promotion
+   to a host, service or route. An exact literal remains the control.

@@ -1281,3 +1281,86 @@ def test_python_post_star_import_bindings_require_strict_order_and_clean_module(
         rows = by_line(links, refused)
         assert rows and all(r["host"] is None and "configuration" not in r for r in rows.values()), refused
     assert "runner-canary" not in json.dumps(links["addresses"])
+
+
+def test_registry_suffix_never_decides_an_unknown_destination(tmp_path, monkeypatch):
+    from daodan.core import service_registry
+
+    catalog = service_registry.load()
+    monkeypatch.setattr(service_registry, "load", lambda: {**catalog, "entries": [
+        *catalog["entries"], {"id": "second", "hosts": ["shared.example"]},
+        {"id": "first", "hosts": ["shared.example"]}]})
+    links = lexical_links(tmp_path, FILE, """def url(tenant, tail):
+    a = f"https://{tenant}.API.TELEGRAM.ORG:8443/path"
+    b = f"https://{tenant}.shared.example/"
+    c = f"https://{tenant}api.telegram.org/"
+    d = f"https://{tenant}.unknown.example/"
+    e = f"https://{tenant}.other.api.telegram.org/"
+    f = f"https://user@{tenant}.api.telegram.org/"
+    g = f"https://{tenant}.api.telegram.org:99999/"
+    h = f"https://{tenant}.api.telegram.org{tail}/"
+    i = "https://api.telegram.org/"
+""")
+    rows = by_line(links, FILE)
+    assert rows[2]["registry_suffix"] == {"host": "api.telegram.org", "candidates": ["telegram"]}
+    assert rows[3]["registry_suffix"] == {"host": "shared.example", "candidates": ["first", "second"]}
+    assert [i for i, row in rows.items() if "registry_suffix" in row] == [2, 3]
+    assert set(rows) == set(range(2, 11))
+    for line in range(2, 10):
+        row = rows[line]
+        assert (row["function"], row["grade"], row["host"], row["services"]) == (
+            f"{FILE}::url", "unresolved", None, [])
+    assert rows[10]["services"] == ["telegram"]
+    assert not [edge for edge in links["edges"] if edge.get("route")]
+
+
+def test_graph_context_separates_callers_and_profiles(tmp_path, monkeypatch):
+    from daodan.core import address_links
+
+    monkeypatch.setenv("PAY_HOST", "process-canary.example")
+    manifest = project(tmp_path)
+    packets = address_links.contexts(manifest, flows.cached_links(manifest, []))
+    row, = [p for p in packets if p["site"]["line"] == 4 and p["site"]["file"] == FILE]
+    assert row["site"]["function"] == f"{FILE}::endpoint"
+    assert [item["line"] for item in row["lines"]] == list(range(1, 8))
+    by_call = {a["caller"]["line"]: a for a in row["arguments"]}
+    assert set(by_call) == {7, 9}
+    assert by_call[7]["configuration"] == {"key": "PAY_HOST", "file": FILE, "line": 6}
+    assert {(p["profile"], p["line"]) for p in by_call[7]["profiles"]} == {("live", 5), ("test", 5)}
+    assert by_call[7]["parameter"]["line"] == 3
+    assert [item["line"] for item in by_call[9]["lines"]] == [9]
+    assert "configuration" not in by_call[9] and "profiles" not in by_call[9]
+    assert "refund.example" not in json.dumps(by_call[7])
+    assert "canary" not in json.dumps(packets) and "secret-path" not in json.dumps(packets)
+
+
+def test_graph_context_masks_whole_files_before_slicing_and_fails_closed(tmp_path, monkeypatch):
+    from daodan.core import address_links, secret_mask
+
+    links = lexical_project(tmp_path, {"base.ts": 'export const domain = "shop.example";\n',
+                                       "use.ts": """import {domain} from "./base";
+const example = 'nearby-canary';
+export function target(tenant: string) {
+  return `https://${tenant}.${domain}/`;
+}
+const home = 'https://shop.example/';
+""", ".env": "KEY=private-canary"})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    mask = secret_mask.mask_prompt
+
+    def protect(text, name=None):
+        if name == "use.ts":
+            assert text.startswith("import ") and "const home" in text
+            return text.replace("nearby-canary", "*************")
+        return mask(text, name)
+
+    monkeypatch.setattr(secret_mask, "mask_prompt", protect)
+    packet, = address_links.contexts(manifest, links)
+    assert "canary" not in json.dumps(packet)
+    assert ("base.ts", 1) in {(item["file"], item["line"]) for item in packet["lines"]}
+
+    def unavailable(*args):
+        raise ValueError("private diagnostic")
+
+    monkeypatch.setattr(secret_mask, "mask_prompt", unavailable)
+    assert address_links.contexts(manifest, links) == []
