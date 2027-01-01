@@ -52,7 +52,16 @@ The [whole repository checks](../../../benchmarks/service-hosts/repositories.md)
 measure deployment, import and direct caller evidence separately.
 
 For `process.env.PAY_HOST` and `process.env["PAY_HOST"]` the index must identify Node's
-global `process`. A shadowing parameter, a computed key or a credential name provides no key.
+global `process`. Explicit `node:process` core module imports (`import * as process`,
+`import process`, `import { env }`, `require("node:process")`) and unambiguous local
+aliases to `process.env` are also accepted because `node:` is a reserved Node core scheme,
+while unprefixed `'process'` imports still require SCIP `@types/node` proof (refusing npm
+polyfills). A shadowing parameter, `eval`, a computed key or a credential name provides no key.
+
+**Example.** The shop's build config writes `import * as process from "node:process"` and
+reads `process.env.SHOP_HOST || "127.0.0.1"`. Even when npm restore is partial, Daodan
+identifies `SHOP_HOST` and keeps the host open; inside `function f(process)`, the parameter
+shadows the import and Daodan abstains.
 
 **Example.** Checkout reads `PAY_HOST`, stores it in a variable and passes it to a helper. Refunds
 pass another host to the same helper. Tracing checkout shows its own call site, variable, parameter
@@ -77,9 +86,20 @@ If another module mutates a shared config object (`Object.assign(config, ...)` o
 [`address_bindings.py`](../../../daodan/core/address_bindings.py) follows unambiguous cross-file
 declarations (direct, aliased, default, namespace and CommonJS `require`/`module.exports`
 imports, named/wildcard/namespace re-exports, unmutated object/dict/class members, constant
-concatenation and template chains, destructured `process.env`, and logical fallbacks `||`,
-`??`, `or` without promoting fallbacks to hosts) and up to four hops of direct callers through
-the existing edge view. A parameter needs an exact lexical binding or an indexed parameter read.
+concatenation and template chains, destructured `process.env`, logical fallbacks `||`,
+`??`, `or` without promoting fallbacks to hosts, and unconditional Python module bindings
+written strictly after every `from ... import *` when no namespace writer such as `exec`,
+`eval`, `globals()`, `locals()` or `vars()` appears in the module) and up to four hops of
+direct callers through the existing edge view. Calls inside anonymous callbacks fold onto
+their unique enclosing named function or `<module>` to match `flows.py`, without forwarding
+unresolved parameters across anonymous callbacks. A parameter needs an exact lexical binding
+or an indexed parameter read.
+
+**Example.** A Django deployment file starts with `from .settings import *` and then sets
+`RENDER_HOST = os.environ.get("RENDER_HOST")` unconditionally on line 19 before using it in
+`https://{RENDER_HOST}`. Daodan identifies `RENDER_HOST` because no star import or namespace
+writer can overwrite line 19; an assignment written above the star import, inside an `if`
+branch, or beside `exec(...)` stays open.
 Python's `inspect.Signature.bind` matches syntax nodes to parameters by position or name without
 importing the project. Python, JavaScript and TypeScript can supply literal defaults for omitted
 arguments. Each alternative in `arguments` belongs to one call chain, and the trace selects only
