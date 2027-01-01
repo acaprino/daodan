@@ -3,10 +3,16 @@ import json
 
 import pytest
 
-from daodan.core import address_sites, flows, premap
+from daodan.core import address_links, address_sites, flows, premap
 from daodan.core.premap import compose
 from test_codebase_map_memory_stores import DEFINITION, READ, PY_PREFIX, _write_indexed_project
 import test_codebase_map_protocol_stores as protocols
+
+
+@pytest.mark.parametrize("port", ["²", "9" * 5000, "0", "65536"], ids=["unicode", "oversize", "zero", "overflow"])
+def test_invalid_port_abstains_before_resolving_the_host(port):
+    pattern = f"http://{address_sites.HOLE}:{port}/"
+    assert address_links._inference(None, None, pattern, [None]) is None
 
 
 SOURCE = """import os

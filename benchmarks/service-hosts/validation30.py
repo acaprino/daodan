@@ -128,7 +128,7 @@ def _score_callers(case: dict, links: dict, row: dict) -> tuple[int, list[dict],
         if hops == 1:
             direct = [e for e in candidates if e["to"] == row["function"]]
         else:
-            via = _direct_edges(links, cfile, spec["via_line"])
+            via = _direct_edges(links, spec.get("via_file", cfile), spec["via_line"])
             via_targets = {e["from"] for e in via if e["to"] == row["function"]}
             direct = [e for e in candidates if e["to"] in via_targets]
         if len(direct) != 1:
@@ -138,7 +138,17 @@ def _score_callers(case: dict, links: dict, row: dict) -> tuple[int, list[dict],
         edge, = direct
         trace = flows.trace(links, edge["from"], "from")
         reached = [item for item in trace.get("addresses", ()) if same_site(item, row)]
-        if not reached or edge not in trace.get("edges", ()):
+        # A trace contains all calls from the function. Exclude only reviewed siblings
+        # whose own edge was traversed. Each sibling is checked at its own position.
+        siblings = {other["line"] for other in expected_callers if other["file"] == cfile and other["line"] != cline
+                    and any(e["from"] == edge["from"] and e in trace["edges"]
+                            for e in _direct_edges(links, cfile, other["line"]))}
+        reached = [item for item in reached if not (
+            (caller := item.get("caller", {})).get("function") == edge["from"]
+            and caller.get("file") == cfile and caller.get("line") in siblings)]
+        via_seen = hops == 1 or any(v["from"] == edge["to"] and v["to"] == row["function"]
+                                    and v in trace["edges"] for v in via)
+        if not reached or edge not in trace.get("edges", ()) or not via_seen:
             fns.append(f"caller_not_traced:{cfile}:{cline}")
             details.append({"file": cfile, "line": cline, "want_host": want_host, "edge": True, "traced": False, "ok": False})
             continue
@@ -407,6 +417,21 @@ def test_protocol():
     res_c = score_case(caller_case, {"record": {"sites": [csite]}, "links": {"addresses": [crow], "edges": cedges, "gaps": []},
                                      "index_status": "fresh", "index_states": {"python": "fresh"}, "index_gaps": []})
     assert res_c["verdict"] == "complete" and res_c["callers_attributed"] == 1 and res_c["host_reconstructed"] is True
+
+    # Two distinct calls by the same function must not be scored against one another.
+    cedges.append({**cedges[0], "site": "w.py:31"})
+    first = crow["arguments"][0]
+    second = {**first, "host": "fr.wikipedia.org", "caller": {**first["caller"], "line": 31},
+              "chain": [{**first["chain"][0], "line": 31}, first["chain"][1]]}
+    crow["arguments"].append(second)
+    callers = caller_case["label"]["callers"]
+    callers.append({**callers[0], "line": 31, "host": second["host"]})
+    links = {"addresses": [crow], "edges": cedges, "gaps": []}
+    assert _score_callers(caller_case, links, crow)[2:] == ([], [])
+    second["host"] = first["host"]
+    assert _score_callers(caller_case, links, crow)[2]
+    crow["arguments"].pop()
+    assert _score_callers(caller_case, links, crow)[3]
 
 
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
