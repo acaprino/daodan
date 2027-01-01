@@ -193,14 +193,20 @@ def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in
     assert "mv tsconfig.json tsconfig.project.json" in execute and f"cp {typescript.CONFIG} tsconfig.json" in execute
     assert (f'{T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-typescript)" index --cwd /work'
             f" --output {typescript.OUT}/index.scip --no-progress-bar") in execute
+    # Before the index, the generated tsconfig as TypeScript could read it: one with an error gives no file at all.
+    configure = f'{T}/node/bin/node {typescript.CONFIGURE} /work "$(readlink -f {T}/npm/bin/scip-typescript)"'
+    assert (execute.index(f"cp {typescript.CONFIG} tsconfig.json") < execute.index(configure)
+            < execute.index("index --cwd /work"))
     # After the index, the checker's pass over the same program: the members it binds no declaration to, and why;
     # the run's exit code stays the indexer's.
     assert (f'{T}/node/bin/node {typescript.UNBOUND} /work "$(readlink -f {T}/npm/bin/scip-typescript)"'
             f" > {typescript.OUT}/unbound.jsonl") in execute and execute.rstrip().endswith('exit "$indexed"')
     assert "install" not in execute
     inputs = asked["inputs"]
-    assert set(inputs) == {f"{IN}/node.tar.gz", f"{IN}/mise", typescript.CONFIG, typescript.TYPES, typescript.UNBOUND}
+    assert set(inputs) == {f"{IN}/node.tar.gz", f"{IN}/mise", typescript.CONFIG, typescript.TYPES,
+                           typescript.UNBOUND, typescript.CONFIGURE}
     assert Path(inputs[typescript.UNBOUND]) == Path(typescript.__file__).with_name("typescript_unbound.js")
+    assert Path(inputs[typescript.CONFIGURE]) == Path(typescript.__file__).with_name("typescript_config.js")
     assert sandbox["fetched"] == ["node.tar.gz", "mise"]
     config = json.loads(Path(inputs[typescript.CONFIG]).read_text(encoding="utf-8"))
     assert config["extends"] == "./tsconfig.base.json" == result["tsconfig_extends"]
@@ -524,7 +530,7 @@ def test_the_project_runs_on_the_node_it_states_and_the_indexer_on_daodans(sandb
     assert f"{T}/node/bin/node " in asked["command"][2]
     assert asked["registries"] == (*preparation.NODE_REGISTRIES, *chains["hosts"])
     assert set(asked["inputs"]) == {f"{IN}/node.tar.gz", f"{IN}/mise", typescript.CONFIG, typescript.TYPES,
-                                    typescript.UNBOUND}
+                                    typescript.UNBOUND, typescript.CONFIGURE}
     typescript.index(project, sandbox["root"] / "work", roots={""}, toolchains=stated[1:])
     assert "mise ls-remote node" in box.asked[1]["prepare"][2] and f"{IN}/mise" in box.asked[1]["inputs"]
     typescript.index(project, sandbox["root"] / "work", roots={""},
@@ -577,6 +583,29 @@ def test_a_tsconfig_extending_a_file_no_install_step_generates_is_a_gap_that_nam
     result = typescript.index(project, sandbox["root"] / "work", **typescript.structure({"units": units}))
     assert [gap["detail"] for gap in result["gaps"]] == [
         "tsconfig.json extends gen/base.json, which the snapshot does not hold and no install step wrote"]
+
+
+def test_a_configuration_read_in_part_gives_an_index_that_says_what_it_lacks(sandbox):
+    """Case 13 of evidence30 lost its whole index to one unread `extends`. The files and the options TypeScript could
+    read give an index; what it could not read is a gap that keeps the index partial, whatever the reason: a file no
+    step wrote, a base of a package the restore did not install, a file another configuration extends."""
+    from daodan.core import engine_pass
+    project = _written(sandbox["root"] / "project" / "shop", {
+        "package.json": {"name": "shop"}, "src/a.ts": "export const a = 1;\n",
+        "tsconfig.json": {"extends": ["./gen/base.json", "@acme/tsconfig/base.json"]}})
+    said = ("error TS5083: Cannot read file '/work/gen/base.json'.\n"
+            "tsconfig.project.json(1,31): error TS6053: File '@acme/tsconfig/base.json' not found.\n"
+            "node_modules/@acme/ui/tsconfig.json(3,5): error TS5023: Unknown compiler option 'anOptionOfTomorrow'.\n"
+            "error TS5083: Cannot read file '/work/node_modules/@acme/ui/gone.json'.\n")
+    _contained(sandbox, index=FIXTURES / "ts/index.scip", execute=said)
+    result = typescript.index(project, sandbox["root"] / "work", roots={""})
+    assert "state" not in result and len(result["indexes"]) == 1
+    assert [(gap["kind"], gap["path"]) for gap in result["gaps"]] == [
+        ("config_not_generated", "tsconfig.json"), ("manifest_unreadable", "tsconfig.json"),
+        ("manifest_unreadable", "node_modules/@acme/ui/tsconfig.json"), ("manifest_unreadable", "tsconfig.json")]
+    assert "error TS6053: File '@acme/tsconfig/base.json' not found" in result["gaps"][1]["detail"]
+    assert "node_modules/@acme/ui/gone.json" in result["gaps"][3]["detail"]
+    assert {gap["kind"] for gap in result["gaps"]} <= set(engine_pass.INCOMPLETE_GAP_KINDS)
 
 
 VUE = {"src/main.ts": 'import { createApp } from "vue";\nimport App from "@/App.vue";\n\ncreateApp(App).mount("#app");\n',
@@ -1016,3 +1045,43 @@ def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
     assert len(result["indexes"]) == 1 and Path(result["indexes"][0][0]).stat().st_size > 0
     built = base._graphs(project, result["indexes"], ("python",), result["indexer"])
     assert built["python"]["edges"]
+
+
+def test_typescript_container_smoke_reads_what_it_can_of_a_configuration_in_kiri(tmp_path):
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): a base no step writes and an option the indexer's
+    TypeScript does not know leave the files, the other options and the alias of the base that is there."""
+    if not os.environ.get("DAODAN_INDEXER_SMOKE"):
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
+    project = _written(tmp_path / "shop", {
+        "package.json": {"name": "shop", "version": "1.0.0", "private": True},
+        "config/shared.json": {"compilerOptions": {"module": "esnext", "moduleResolution": "bundler",
+                                                   "paths": {"~/*": ["../src/*"]}}},
+        "tsconfig.json": {"extends": ["./gen/base.json", "./config/shared.json"],
+                          "compilerOptions": {"anOptionOfTomorrow": True}},
+        "src/price.ts": "export function price() {\n  return 1;\n}\n",
+        "src/cart.ts": 'import { price } from "~/price";\n\nexport const total = () => price();\n'})
+    result = typescript.index(project, tmp_path / "work", roots={""})
+    assert "state" not in result, result
+    assert [gap["kind"] for gap in result["gaps"]] == ["config_not_generated", "manifest_unreadable"], result["gaps"]
+    index = code_graph.Index(project)
+    index.load(Path(result["indexes"][0][0]))
+    called = {item.key for item in index.at[("src/cart.ts", 3, 27)]}
+    assert [place for key in called for place, _item in index.defs.get(key, ())] == ["src/price.ts"]
+
+
+def test_nuxt_container_smoke_indexes_a_project_whose_scripts_never_prepare_it_in_kiri(tmp_path):
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): Nuxt's own command writes the tsconfig the project's
+    extends, though no script of the project runs it, and the pages are in the index."""
+    if not os.environ.get("DAODAN_INDEXER_SMOKE"):
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
+    project = tmp_path / "nuxt3"
+    shutil.copytree(Path(__file__).resolve().parent / "fixtures/benchmarks/nuxt-routes/fixture/nuxt3", project)
+    manifest = json.loads((project / "package.json").read_text(encoding="utf-8"))
+    del manifest["scripts"]["postinstall"]
+    (project / "package.json").write_text(json.dumps(manifest), encoding="utf-8")
+    result = typescript.index(project, tmp_path / "work", roots={""})
+    assert "state" not in result and "gaps" not in result, result
+    assert [(item["command"], item["path"]) for item in result["indexer"]["generated"]] == [("nuxt prepare", ".")]
+    index = code_graph.Index(project)
+    index.load(Path(result["indexes"][0][0]))
+    assert {"app.vue", "nuxt.config.ts", "pages/index.vue", "server/api/hello.get.ts"} <= set(index.documents)

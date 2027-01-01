@@ -1478,7 +1478,8 @@ exports.__unstable__loadDesignSystem = async (css, { base, loadStylesheet }) => 
                                                        "text-base-x": "4.0.0"})
 
 
-@pytest.mark.parametrize("script", ["css_tailwind.js", "css_typescript.js", "typescript_unbound.js"])
+@pytest.mark.parametrize("script", ["css_tailwind.js", "css_typescript.js", "typescript_config.js",
+                                    "typescript_unbound.js"])
 def test_a_script_that_runs_only_in_the_container_parses(tmp_path, script):
     """No suite runs a container, so these scripts are parsed here (`node --check`, which runs nothing): a syntax
     error would otherwise reach only the real run."""
