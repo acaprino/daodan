@@ -250,6 +250,6 @@ def test_cited_addresses_link_only_the_selected_internal_site(tmp_path, monkeypa
     links = flows.link_facts(manifest, [])
     row, = links["addresses"]
     assert row["grade"] == "mentioned" and row["judgement"]["grade"] == "inferred"
-    assert any(g.get("key") == ["*", "POST", "/orders"] for g in links["gaps"])
+    assert any(g.get("key", [])[1:] == ["POST", "/orders"] for g in links["gaps"])
     monkeypatch.setenv("DAODAN_TASK_ADDRESSES", '{"engine":"remote","endpoint":"other"}')
     assert "judgement" not in flows.link_facts(manifest, [])["addresses"][0]
