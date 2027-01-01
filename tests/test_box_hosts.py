@@ -253,3 +253,64 @@ def test_cited_addresses_link_only_the_selected_internal_site(tmp_path, monkeypa
     assert any(g.get("key", [])[1:] == ["POST", "/orders"] for g in links["gaps"])
     monkeypatch.setenv("DAODAN_TASK_ADDRESSES", '{"engine":"remote","endpoint":"other"}')
     assert "judgement" not in flows.link_facts(manifest, [])["addresses"][0]
+
+
+def test_cited_addresses_internal_requests_use_the_same_route_join(tmp_path, monkeypatch):
+    from daodan.core import address_sites, entry_points, flows, premap
+    from daodan.core.delegated_tasks import addresses
+    from daodan.core.entry_points import noir
+    from test_codebase_map_flows_http_static import NOIR
+    from test_codebase_map_flows_http_wrapper import sources
+    from test_codebase_map_flows import read_project
+
+    manifest = read_project(tmp_path, {"src/server.ts": sources()["src/server.ts"], "src/request.ts":
+                            'export function pay() { return post("http://localhost/api/orders"); }\n'
+                            'export function twin() { return get("http://localhost/api/twin"); }\n'})
+    found = premap.write(manifest)
+    entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": json.dumps(NOIR), "stderr": ""}])
+    sites = address_sites.write(manifest, found["binding"]["inventory_digest"])
+    monkeypatch.setenv("DAODAN_TASK_ADDRESSES", '{"engine":"remote","endpoint":"review"}')
+    assert not [e for e in flows.cached_links(manifest, [])["edges"] if e.get("route")]
+    reviews = [cited(site=i, hosts=["localhost"], citations=[1], target="internal", method=method, path=path)
+               for i, method, path in [(1, "POST", "/api/orders"), (2, "GET", "/api/twin")]]
+    outcome = addresses.ensure(manifest, record=sites, engine=Said(json.dumps({"reviews": reviews})))
+    assert not outcome["gaps"]
+    links = flows.cached_links(manifest, [])
+    edge, = [e for e in links["edges"] if e.get("route")]
+    assert edge["from"] == "src/request.ts::pay" and edge["to"] == "src/server.ts::createOrder"
+    assert edge["generators"] == ["addresses"] and edge["grade"] == "inferred"
+    tie, = [g for g in links["gaps"] if g.get("key", [])[1:] == ["GET", "/api/twin"]]
+    assert len(tie["candidates"]) == 2
+
+
+def test_cited_addresses_protect_values_before_the_first_request(tmp_path, monkeypatch):
+    from daodan.core import commands, premap
+    from daodan.core.delegated_tasks import addresses
+    from test_address_sites import discover
+    from test_codebase_map_container_runner import manifest_of
+
+    _, manifest = manifest_of(tmp_path, {"pay.py": 'v = "private-canary"\nurl = "https://pay.example.org/orders"\n',
+                                        "auth.py": 'u = "https://john:private-value@private.example/abc"\n'})
+    premap.write(manifest)
+    record = discover(manifest)
+    monkeypatch.setattr(commands, "env_values", lambda *_: {"local": {"SHOP": "private-canary"}})
+    engine = Said('{"reviews":[]}')
+    addresses.ensure(manifest, record=record, engine=engine)
+    assert len(engine.tasks) == 1
+    text = engine.tasks[0]["prompt"]
+    assert "private-value" not in text and "private-canary" not in text and "[local:SHOP]" in text
+
+
+def test_cited_addresses_mixed_template_needs_both_labels():
+    from daodan.core.delegated_tasks import addresses
+    data = evidence()
+    lines = data["sites"][0]["lines"]
+    lines[0]["text"] = 'post(f"https://{zone}.example.org/orders")'
+    lines[1]["text"] = 'call("pay")'
+    lines.append({"file": "cfg.py", "line": 2, "text": 'call("refund")'})
+    both = ["pay.example.org", "refund.example.org"]
+    for citations, accepted in [([1, 2], False), ([1, 2, 3], True)]:
+        record = delegated_tasks.run(addresses.TASK, data, Said(json.dumps({"reviews": [
+            cited(hosts=both, citations=citations)]})))
+        assert bool(record["output"]["proposals"]) == accepted
