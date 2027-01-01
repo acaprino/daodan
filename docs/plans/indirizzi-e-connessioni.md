@@ -205,18 +205,22 @@ sfuggono sono tra i [buchi dichiarati](../architecture/services/secrets-and-mask
 
 ## I2 · Far giudicare ogni sito al modello
 
-- [ ] Un task delegato nuovo in `delegated_tasks/` al posto di `hosts.py`, chiamato da `find_entry_points` dopo la
+[Prova statica](https://github.com/acaprino/daodan/actions/runs/53148048737) in `e12658ff5`.
+Le due serie hanno 22 siti ciascuna. Mancano ancora prove automatiche negli esempi 8 e 13.
+Il risultato di qualità con motore è una misura separata.
+
+- [x] Un task delegato nuovo in `delegated_tasks/` al posto di `hosts.py`, chiamato da `find_entry_points` dopo la
   scansione. Per ogni sito chiede: host, metodo e path; la fonte di ogni parte non scritta (`constant`,
   `configuration` con il nome della chiave, `computed`); se la destinazione è una rotta del progetto o un indirizzo
   esterno; se il sito è applicazione, test o esempio.
-- [ ] Il codice tiene solo la forma (`delegated_tasks.commands._object`): lo schema del task, un sito che esiste
+- [x] Il codice tiene solo la forma (`delegated_tasks.commands._object`): lo schema del task, un sito che esiste
   nell'inventario, un nome o un testo citato che le righe citate contengono. Una risposta scartata è una lacuna con
   il motivo. Il codice non riscrive un giudizio.
-- [ ] In `tests/test_box_hosts.py` catturare il testo dato al motore. Deve contenere solo la chiamata e le
+- [x] In `tests/test_box_hosts.py` catturare il testo dato al motore. Deve contenere solo la chiamata e le
   dichiarazioni necessarie, con riferimenti al posto dei valori privati. Usare le protezioni del prerequisito
   in `delegated_tasks/__init__.py`. Se il controllo fallisce, zero invii e `box_prompt_withheld`. Senza motore
   il giudizio è la lacuna `box_engine_unavailable`.
-- [ ] Il grado di prova di un giudizio è `inferred`. Un letterale intero resta `mentioned` anche senza modello.
+- [x] Il grado di prova di un giudizio è `inferred`. Un letterale intero resta `mentioned` anche senza modello.
 
 **Criterio di accettazione.** La soglia scritta in [`judgement.md`](../../benchmarks/service-hosts/judgement.md)
 sui siti etichettati, più i siti interni aggiunti in I0. Un test prova che una risposta con un host non presente
@@ -267,7 +271,7 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
   misurabili. Quattro timeout al passo 5 e un indice TypeScript mancante restano fuori
   dal punteggio. Il recupero dei record SCIP sicuri conserva lo stato parziale.
 
-- [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
+- [x] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).
   Vince la destinazione più letterale. Un pareggio è un arco incerto con i candidati.
 - [x] **Host parziale.** `781037862` confronta il suffisso fisso completo dopo la prima etichetta
@@ -283,7 +287,7 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
   [Prova di invalidazione](https://github.com/acaprino/daodan/actions/runs/52855502208).
 - [x] **Client e wrapper.** Il [confronto](../../benchmarks/service-hosts/README.md#first-cold-reading--1-january-2027)
   confermato in `781037862` conserva entrambi i lettori. Dei 12 archi, 1 resta senza wrapper e
-  nessuno senza entrambi. Le rotte che dipendono dal giudizio restano in attesa di I2.
+  nessuno senza entrambi. La [prova I2](https://github.com/acaprino/daodan/actions/runs/53148048737) in `e12658ff5` copre anche la rotta dedotta e il pareggio.
 
 **Criterio di accettazione.** Sulle due fixture gli archi di oggi restano. Una fixture nuova con un host calcolato
 dà un indirizzo non risolto sulla funzione giusta e nessun servizio inventato. La lacuna «not a literal» di

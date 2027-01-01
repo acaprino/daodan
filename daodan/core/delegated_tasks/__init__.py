@@ -28,7 +28,7 @@ STATES = ("ran", "stub", "failed")
 ENV, ENV_EVERY = "DAODAN_TASK_", "DAODAN_TASK"
 # each task's module: `TASK`, `given`, `project`, `ensure`
 TASKS = {name: f"daodan.core.delegated_tasks.{name}"
-         for name in ("commands", "runnable", "compose_services", "hosts", "stack_review")}
+         for name in ("commands", "runnable", "compose_services", "hosts", "addresses", "stack_review")}
 GAP_TEXT = 300  # the characters of a message a gap keeps
 CUT = "Mukade says the model's answer was cut before its end: nothing of it is used"
 STOPPED = "the run was cancelled"
@@ -47,6 +47,9 @@ class Task:
     input_schema: dict | None = None
     auxiliary: dict | None = None
     settled: tuple[str, ...] = ()  # gap kinds of a private record that no new run removes (a budget's), so not stale
+
+    # A partial batch can hide a second, malformed answer to the same question.
+    atomic_reply: bool = False
 
     def accepts(self, given: dict) -> bool:
         from jsonschema import Draft202012Validator
@@ -283,7 +286,7 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         if ended == "done":
             output, dropped = well_formed(made["answer"], schema)
             failed.extend(dropped)
-            return output
+            return None if dropped and task.atomic_reply else output
         if ended == "unreachable":
             down.append(True)
             if not task.private:

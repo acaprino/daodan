@@ -29,6 +29,17 @@ pass report and this step returned, `pipeline._run` adds `assembly`, `module_gra
 (true only for the state `ready`) and `pipeline_complete: true` to `engine-report.json`, a `failed` verdict
 included.
 
+### Cited requests
+
+**Example.** An internal POST names `/api/orders`. The graph uses the same service,
+verb and path join as the indexed HTTP clients. The most literal route wins. Two equal
+handlers remain candidates in the gap. A review does not duplicate a known route.
+
+Only a current verified review of the exact string and occurrence can add a request.
+The resulting link records `addresses` as its generator and `inferred` as its grade.
+The site's own literal stays `mentioned`. A single cited host can fill a missing destination,
+except where the site has caller-specific evidence. Approval and execution remain separate.
+
 ### Static addresses
 
 **Example.** A shop builds `https://{host}/orders/{order.id}` in its payment function. A unique binding gives
@@ -147,7 +158,7 @@ a host whose rest is computed. The flow leaves the host unresolved. Daodan does 
 
 [`address_links.collect`](../../../daodan/core/address_links.py) joins the verified
 [Step 6 record](06-find-entry-points.md#candidate-addresses) to the current snapshot and edge view.
-`flow-links.json` v5 keeps a separate `addresses` list. A row holds the site, the unique enclosing function
+`flow-links.json` v6 keeps a separate `addresses` list. A row holds the site, the unique enclosing function
 when available, the host or null, the grade and any exact registry matches. A fixed host is `mentioned`.
 An `inferred` host requires a unique literal binding for every variable in the authority. Missing proof,
 an invalid authority, a host that ends with `-` or `_`, or withheld text leaves `unresolved`. Module-level sites

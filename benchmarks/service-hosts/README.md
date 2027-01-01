@@ -1036,3 +1036,26 @@ Same 16 exclusions, 4 packets, 0 owner changes and 0 lost nearby proofs. Nearby 
 a line with its inputs. This does not resolve either host. Case 8 still lacks caller lines
 74 and 104. Case 13 lacks the distant Python binding at 60 without the index. Keep this
 as partial evidence. Wrapper, internal route, suffix and exact-host results were unchanged.
+
+## Cited address judgements · decision before execution · 1 January 2027
+
+**Example.** One caller supplies `api`, another supplies `messaging`. A shared
+template contains the service domain. A proposed complete host must cite both
+parts. An absent caller, a guessed name or a conflicting route stays visible as
+missing evidence.
+
+Start with case 8, then score the same 20 pinned sites under the [original rule](judgement.md)
+and two synthetic internal requests (POST /api/orders and tied GET /api/twin).
+Use the production private task and one Janura draw per arm on Windows Actions.
+The reference arm supplies the labelled lines plus the use window. The cold arm
+supplies only graph-selected evidence from the single-file snapshot without SCIP.
+Give both the same question. Keep case 8's two reference callers separate from
+the broader full-file caller census. Do not repair answers or consult labels to
+collect cold evidence. Give each line a local number and withhold repository names.
+A missing citation, duplicate or unsupported host is unanswered. Keep exact host
+sets and target class separate from route method and path. Require all 20 exact and
+both internal methods and paths to claim parity. Report missing evidence separately
+from wrong answers with evidence, along with run time and available token counts.
+A failed transport leaves quality unmeasured. Use the existing automatic masking,
+no raw answers or excerpts in the log. Never replace a literal or enable a model by
+default. Require the internal tie to retain both candidates without a certain edge.
