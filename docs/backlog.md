@@ -119,7 +119,9 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
 ### 5. Scelte aperte non bloccanti
 - Chi prepara il modello degli embedding (ex scelta 10).
 - Ordine sorgenti (lista scritta vs bisogno dichiarato), `pass` vs `run`, colonna `producer` (ex ondata 4, voce 9).
-- Limite di tempo per stage e cursore in byte sul giornale (ex ondata 4, voci 5 e 6).
+- Limite di tempo per gli stage diversi dal passo 5, che ne ha uno per analizzatore
+  ([ADR](adr/2027-01-01-give-each-analyzer-one-time-limit-shared-by-its-units.md)), e cursore in byte sul giornale
+  (ex ondata 4, voci 5 e 6).
 - Renovate come terzo lettore pacchetti (ex ondata 2, voce 10); corsa settimanale confronto Linguist (ex ondata 1, voce 5).
 
 ### 5b. Ingressi dai manifesti di rilascio (deciso dal proprietario il 28 novembre 2026)

@@ -246,6 +246,7 @@ The pass emits each gap as a `gap` event of `link_calls` and keeps it in the sta
 | `host_denied` | A run of the stage reached a host the person refused, or an allowed host whose connection the proxy refused (`egress.requests`) |
 | `host_unreachable` | A failed restore names a declared host it could not reach (`preparation.unreached`) |
 | `build_not_indexed` | A build, unit or run of the indexer gave no index while another kept the language fresh |
+| `time_limit_reached` | The time of an analyzer or of one of its phases ended, with the phase named ([Time and phases](#time-and-phases)) |
 | `scip_records_withheld` | Protected documents or external symbols were excluded from a derived index |
 | `language_not_indexed` | The index holds none of a language's files while another language of the same analyzer is fresh |
 | `build_edited` | The index was made on a build Daodan edited: a raised Java level or a root pom without its compiler plugin's settings (`jvm.edited`), a Yarn Plug'n'Play project laid out in `node_modules` |
