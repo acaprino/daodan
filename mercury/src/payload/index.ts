@@ -14,8 +14,8 @@ import {
   findImplicitComponent,
   toEvidence,
 } from './helpers.js';
-import { detectInDotEnv } from '../rules/spec/dotenv/index.js';
 import { readDeclarations } from '../rules/spec/declarations.js';
+import { detectInDotEnv } from '../rules/spec/dotenv/index.js';
 import { detectPageReferences } from '../rules/spec/html/index.js';
 import { detectPythonImports } from '../rules/spec/python/imports.js';
 

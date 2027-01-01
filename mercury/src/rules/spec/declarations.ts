@@ -65,8 +65,7 @@ export async function readDeclarations(
   for (const file of files) {
     const name = file.name.toLowerCase();
     const grammar = grammars.get(path.extname(name).slice(1));
-    if (file.type !== 'file' || locks.has(name) || (!grammar && !configFile.test(name)))
-      continue;
+    if (file.type !== 'file' || locks.has(name) || (!grammar && !configFile.test(name))) continue;
     const relative = path.relative(provider.basePath, file.fp).split(path.sep).join('/');
     if (
       relative.startsWith('../') ||
@@ -91,8 +90,9 @@ export async function readDeclarations(
     );
     for (const [index, { file, relative, grammar, name }] of batch.entries()) {
       const content = contents[index];
-      if (!content || Buffer.byteLength(content) > MAX_SOURCE_BYTES || content.includes('\0')) continue;
-      const declare = (signal: Signal) => onDeclaration(file.fp, signal);
+      if (!content || Buffer.byteLength(content) > MAX_SOURCE_BYTES || content.includes('\0'))
+        continue;
+      const declare = (signal: Signal): void => onDeclaration(file.fp, signal);
       try {
         if (grammar) {
           if (!content.includes('node:test')) continue;
@@ -102,7 +102,11 @@ export async function readDeclarations(
           try {
             for (const literal of tree.rootNode.descendantsOfType('string')) {
               if (nodeTestImport(literal))
-                declare({ tech: 'node-test', value: 'node:test', line: literal.startPosition.row + 1 });
+                declare({
+                  tech: 'node-test',
+                  value: 'node:test',
+                  line: literal.startPosition.row + 1,
+                });
             }
           } finally {
             tree.delete();
@@ -114,8 +118,11 @@ export async function readDeclarations(
         ) {
           if (name.endsWith('.json')) JSON.parse(content);
           const counter = new LineCounter();
-          for (const doc of parseAllDocuments(content, { lineCounter: counter, logLevel: 'silent' })) {
-            if (!doc.errors.length) configurationSignals(doc, { path: relative, counter, declare });
+          for (const doc of parseAllDocuments(content, {
+            lineCounter: counter,
+            logLevel: 'silent',
+          })) {
+            if (doc.errors.length === 0) configurationSignals(doc, { path: relative, counter, declare });
           }
         }
       } catch {

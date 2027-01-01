@@ -1,8 +1,8 @@
 import { patternOf } from './catalogue.js';
 import { lockfiles } from './lockfiles.js';
 import { managerInputs } from './managerFiles.js';
-import { envTemplate } from './rules/spec/dotenv/index.js';
 import { grammars } from './rules/spec/declarations.js';
+import { envTemplate } from './rules/spec/dotenv/index.js';
 import { pageFile } from './rules/spec/html/index.js';
 
 import type { CataloguePattern } from './catalogue.js';
