@@ -1029,6 +1029,9 @@ def _not_indexed(result: dict, roots) -> list[dict]:
     says is not said twice. `code_graph.module_runs` runs first at the checkout's root whatever it holds: where no
     manifest is there (`roots`), that run's failure is no loss."""
     said, gaps = result.get("reason") or "", []
+    withheld = [gap["detail"] for gap in result.get("gaps") or ()
+                if gap.get("kind") == "output_withheld" and gap.get("detail")
+                and (not gap.get("path") or gap["path"].endswith(".scip"))]
     named = [*(result.get("builds") or ()), *(result.get("units") or ())]
     for item in named:
         cause = item.get("reason") or item.get("cause") or "no index"
@@ -1037,6 +1040,12 @@ def _not_indexed(result: dict, roots) -> list[dict]:
                          "detail": f"{item['root'] or '.'}: {item['state']}: {cause}"})
     for run in () if named else result.get("runs") or ():
         if "index" not in run or run["index"] or (not run.get("prefix") and roots and "" not in roots):
+            continue
+        if run.get("returncode") == 0 and withheld:
+            if any(detail in said for detail in withheld):
+                continue
+            gaps.append({"kind": "build_not_indexed", "path": run.get("prefix") or "", "state": "failed",
+                         "detail": f"{run.get('prefix') or '.'}: output withheld: {withheld[0][:300]}"})
             continue
         tail = (run.get("stderr_tail") or run.get("stdout_tail") or "").strip().splitlines()
         if tail and tail[-1] in said:

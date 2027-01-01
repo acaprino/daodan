@@ -1032,17 +1032,46 @@ def test_scip_scrub_retains_only_whole_unaffected_documents_and_never_marks_them
 
 def test_indexer_outcome_surfaces_output_withheld_and_sites_digest_tracks_settings(monkeypatch):
     from pathlib import Path
-    from daodan.core import address_settings
+    from daodan.core import address_settings, engine_pass
     from daodan.core.indexers import runtime
 
-    withheld_gap = {"kind": "output_withheld", "detail": "out/index.scip holds the value of .env:POSTGRES_USER"}
+    withheld_gap = {
+        "kind": "output_withheld",
+        "path": "out/index.scip",
+        "detail": "out/index.scip holds the value of .env:POSTGRES_USER",
+    }
     out = runtime.outcome("scip-python", "0.6.8", [{
-        "prefix": "", "index": None, "returncode": 0, "seconds": 0.1, "stderr_tail": "",
+        "prefix": "", "index": None, "returncode": 0, "seconds": 0.1,
+        "stderr_tail": "<unknown>:17: SyntaxWarning: invalid escape",
     }], gaps=[withheld_gap])
     assert out["state"] == "failed"
     assert out["reason"].startswith("scip-python output withheld:")
     assert ".env:POSTGRES_USER" in out["reason"]
     assert "wrote no index" not in out["reason"]
+
+    # Single withheld run already named in `reason` must not emit a misleading stderr `build_not_indexed` gap.
+    assert engine_pass._not_indexed({**out, "gaps": [withheld_gap]}, []) == []
+    # Multi-unit run where one unit succeeded and another had its index withheld still records `output withheld`.
+    partial_gaps = engine_pass._not_indexed({
+        "runs": [
+            {"prefix": "api", "index": "a.scip", "returncode": 0, "stderr_tail": ""},
+            {"prefix": "web", "index": None, "returncode": 0, "stderr_tail": "SyntaxWarning"},
+        ],
+        "gaps": [withheld_gap],
+    }, ["api", "web"])
+    assert len(partial_gaps) == 1 and "output withheld:" in partial_gaps[0]["detail"]
+    assert "SyntaxWarning" not in partial_gaps[0]["detail"]
+    # Non-zero exit or unrelated non-.scip withheld file still reports `no index`.
+    err_gaps = engine_pass._not_indexed({
+        "runs": [{"prefix": "", "index": None, "returncode": 1, "stderr_tail": "fatal error"}],
+        "gaps": [withheld_gap],
+    }, [])
+    assert len(err_gaps) == 1 and "no index (exit code 1): fatal error" in err_gaps[0]["detail"]
+    other_gaps = engine_pass._not_indexed({
+        "runs": [{"prefix": "", "index": None, "returncode": 0, "stderr_tail": "real problem"}],
+        "gaps": [{"kind": "output_withheld", "path": "out/other.bin", "detail": "other.bin withheld"}],
+    }, [])
+    assert len(other_gaps) == 1 and "no index (exit code 0): real problem" in other_gaps[0]["detail"]
 
     before = address_sites._reader_digest()
     real_read = Path.read_text
