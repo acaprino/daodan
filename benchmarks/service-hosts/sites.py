@@ -133,6 +133,7 @@ def test_flow_addresses(tmp_path, number):
                  (row["file"], row["line"], row["column"]) == (site["file"], site["line"], site["column"])]
     assert len(addresses) == 1
     row = addresses[0]
+    compare_context(number, manifest, links, row, site)
     expected = case.get("proof_hosts") or [case["host"]]
     grade = "unanswered" if not row["host"] else "exact" if {row["host"]} == set(expected) else "wrong"
     print("GRAPH", number, row["grade"], grade, "services", len(row["services"]))
@@ -238,3 +239,90 @@ def test_scanner(tmp_path, name):
         assert sites == sorted(["telegram", "api.telegram.org", path, line] for path, line in EXPECTED)
     else:
         assert digest == BASELINE[name]
+
+
+@pytest.mark.parametrize("language,pairs", [("typescript", 6), ("python", 3)])
+def test_wrapper_routes(language, pairs, monkeypatch):
+    """Reuse the recorded indices. Only the fixture's offered routes are input to the baseline."""
+    import sys
+    from pathlib import Path
+    from daodan.core import flows, http_wrappers
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tests"))
+    import test_codebase_map_flows_http_wrapper as fixture
+
+    suite, hand = ((fixture.WrapperTests, fixture.HAND) if language == "typescript"
+                   else (fixture.PythonWrapperTests, fixture.PY_HAND))
+    suite.setUpClass()
+    try:
+        def routes(extra=()):
+            links = flows.link_facts(suite.manifest, flows.validate_rules([*fixture.RULES, *extra]))
+            return sorted((e["from"], e["to"], e["site"], tuple(e["route"])) for e in links["edges"] if e.get("route"))
+
+        baseline = routes()
+        assert baseline == routes(hand)
+        monkeypatch.setattr(http_wrappers, "applied", lambda *_: ([], set()))
+        direct = routes()
+        monkeypatch.setattr(http_wrappers, "_TABLE", {})
+        empty = routes()
+        lost = set(baseline) - set(direct)
+        print("ROUTES", language, "all/direct/neither", len(baseline), len(direct), len(empty),
+              "wrapper pairs", len({edge[:2] for edge in lost}), "refusals", len(suite.report["gaps"]))
+        assert not empty and set(direct) <= set(baseline)
+        assert len({edge[:2] for edge in lost}) == pairs
+        assert bool(direct) == (language == "typescript")
+    finally:
+        suite.tearDownClass()
+
+
+def test_internal_routes(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tests"))
+    import test_codebase_map_flows_http_static as fixture
+
+    links = fixture.internal_routes(tmp_path)
+    target = ("src/server.ts::createOrder", ["*", "POST", "/api/orders"])
+    assert fixture.arcs(links, "src/static.ts::createDirect") == [target]
+    assert target in fixture.arcs(links, "src/callers.ts::useAll")
+    for caller, reason in (("twinDirect", "several handlers"), ("computedDirect", "not a literal")):
+        name = f"src/static.ts::{caller}"
+        assert not fixture.arcs(links, name)
+        gap, = fixture.gaps(links, name)
+        assert gap["reason"].endswith(reason)
+    print("ROUTES internal direct/wrapper/ambiguous/computed passed")
+
+
+def compare_context(number, manifest, links, row, site):
+    from daodan.core import address_links
+
+    if row["grade"] != "unresolved":
+        print("CONTEXT", number, "excluded", row["grade"])
+        return
+    packets = [p for p in address_links.contexts(manifest, links)
+               if all(p["site"][k] == site[k] for k in ("file", "line", "column"))]
+    if len(packets) != 1:
+        print("CONTEXT", number, "packets", len(packets))
+        return
+    packet, = packets
+    proof = CASES[number - 1]["proof"]
+    required = set(proof if isinstance(proof, list) else [proof])
+    near = set(range(site["line"] - RADIUS, site["line"] + RADIUS + 1))
+    found = {line["line"] for group in [packet, *packet.get("arguments", [])]
+             for line in group["lines"] if line["file"] == site["file"]}
+    wrong = packet["site"]["function"] != row["function"]
+    print("CONTEXT", number, "near", required <= near, "graph", required <= found,
+          "missing", sorted(required - found), "wrong owner", wrong)
+    assert not wrong and required & near <= found
+
+
+def test_suffix_comparison(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tests"))
+    from test_address_bindings import test_registry_suffix_never_decides_an_unknown_destination
+
+    test_registry_suffix_never_decides_an_unknown_destination(tmp_path, monkeypatch)
+    print("SUFFIX unique 1 shared 1 abstentions 6 exact 1 promotions 0")

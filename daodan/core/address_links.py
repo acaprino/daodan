@@ -353,8 +353,8 @@ def _split_authority(authority: str) -> tuple[str, str] | None:
     return None if ":" in port else (host, port)
 
 
-def _public_port_hole(bindings, tree, hole) -> bool:
-    """A skipped dynamic port expression must be public and hold no credential-named identifier."""
+def _public_hole(bindings, tree, hole) -> bool:
+    """A variable part of the authority must be public and hold no credential-named identifier."""
     if not bindings._public(tree, hole):
         return False
     for node in _treesitter.nodes_of_types(tree.grammar, hole, address_sites.NAMES):
@@ -383,7 +383,7 @@ def _inference(bindings, tree, pattern, holes):
     elif len(port_tpl) <= 5 and port_tpl.isascii() and port_tpl.isdigit() and 1 <= int(port_tpl) <= 65535:
         template = f"{url.scheme}://{host_tpl}:{port_tpl}"
     elif port_tpl == address_sites.HOLE:
-        if not _public_port_hole(bindings, tree, holes[host_count]):
+        if not _public_hole(bindings, tree, holes[host_count]):
             return None
         # Keep a syntactically valid numeric port so `urlsplit` still rejects host values containing `:port`.
         template = f"{url.scheme}://{host_tpl}:1"
@@ -396,7 +396,14 @@ def _inference(bindings, tree, pattern, holes):
         if len(children) != 1:
             return None
         names.append(children[0])
-    return bindings.evidence(tree, names, template)
+    proof = bindings.evidence(tree, names, template) or {}
+    # Only the complete fixed remainder of the DNS name can match a catalog key.
+    # A variable label could contain a delimiter. Even a unique match is no service proof.
+    first, _, suffix = host_tpl.lower().partition(".")
+    if (not proof.get("host") and first == address_sites.HOLE and host_count == 1
+            and suffix in bindings.registry and _public_hole(bindings, tree, holes[0])):
+        proof["registry_suffix"] = {"host": suffix, "candidates": sorted(bindings.registry[suffix])}
+    return proof
 
 
 def collect(manifest, facts, references):
@@ -441,3 +448,97 @@ def collect(manifest, facts, references):
     rows.extend(bindings.clients())
     # A text that names several pages of one host gives the same row for each.
     return list({repr(row): row for row in rows}.values())
+
+
+def _lexical_lines(sites):
+    """Step 6 can locate a parameter declaration even when no caller supplied a provable value."""
+    if len(sites) != 1:
+        return
+    site, = sites
+    pattern = site["pattern"]
+    if not pattern or site.get("computed_user") or len(site["parts"]) != pattern.count(address_sites.HOLE):
+        return
+    url = urlsplit(pattern)
+    if not url.scheme or not url.hostname:
+        return
+    for part in site["parts"][:url.hostname.count(address_sites.HOLE)]:
+        for ref in part:
+            if "line" in ref and not secret_mask.named_credential(ref["name"], "x"):
+                yield ref["file"], ref["line"]
+
+
+def contexts(manifest, links):
+    """Render unresolved Step 8 evidence on demand. Never put source lines in flow-links.json."""
+    from functools import lru_cache
+
+    from daodan.core import address_settings
+    from daodan.core.module_inventory import _Inventory
+    from daodan.core.snapshot_store import open_snapshot
+
+    with open_snapshot(manifest) as store:
+        inventory = _Inventory(store)
+        record = address_sites.for_inventory(manifest, inventory.digest)
+        if not record:
+            return []
+        hidden = defaultdict(set)
+        locations = defaultdict(list)
+        for site in record["sites"]:
+            locations[site["file"], site["line"], site["column"]].append(site)
+            if not site["pattern"] or site.get("computed_user"):
+                hidden[site["file"]].update(range(site["line"], site["end_line"] + 1))
+
+        @lru_cache(maxsize=8)
+        def source(file):
+            kind = address_settings.format_of(file)
+            if kind == "private":
+                raise ValueError("private source")
+            if kind == "example":
+                text = secret_mask.example_text(inventory.root, file, inventory.hash(file))
+                if text is None:
+                    raise ValueError("withheld example")
+            else:
+                text = inventory.text(file, cache=False)
+            masked = secret_mask.mask_prompt(text, file)
+            if masked.count("\n") != text.count("\n"):
+                raise ValueError("source coordinates changed")
+            return masked.split("\n")
+
+        def excerpt(points):
+            lines = []
+            for file, line in sorted(points):
+                text = source(file)
+                if 1 <= line <= len(text) and line not in hidden[file]:
+                    lines.append({"file": file, "line": line, "text": text[line - 1]})
+            return lines
+
+        def evidence(row, shared, *, use=False):
+            group = {k: row[k] for k in ("caller", "chain", "parameter", "parameters", "configuration") if k in row}
+            if "profiles" in row:
+                group["profiles"] = [choice["source"] for choice in row["profiles"]]
+            refs = [row[k] for k in ("caller", "parameter", "configuration") if k in row]
+            for key in ("declarations", "parameters", "chain"):
+                refs.extend(row.get(key, ()))
+            points = {(r["file"], r["line"]) for r in refs if "line" in r}
+            points.update((r["file"], r["default_line"]) for r in refs if "default_line" in r)
+            if use:
+                points.update(_lexical_lines(locations[row["file"], row["line"], row["column"]]))
+            group["lines"] = excerpt(points - shared)
+            return group
+
+        packets = []
+        for row in links.get("addresses", ()):
+            if row["grade"] != "unresolved" or row["line"] in hidden[row["file"]]:
+                continue
+            try:
+                site = {k: row[k] for k in ("file", "line", "column", "function")}
+                window = {(site["file"], i) for i in range(site["line"] - 3, site["line"] + 4)}
+                packet = {"site": site, **evidence(row, window, use=True)}
+                packet["lines"] = excerpt(window) + packet["lines"]
+                shared = {(item["file"], item["line"]) for item in packet["lines"]}
+                if "arguments" in row:
+                    packet["arguments"] = [evidence(a, shared) for a in row["arguments"]]
+            except ValueError:
+                continue  # Unavailable, changed or unmaskable source withholds the entire packet.
+            if safe := secret_mask.tool_result({"packet": packet}).get("packet"):
+                packets.append(safe)
+        return packets
