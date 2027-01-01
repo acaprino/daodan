@@ -934,7 +934,7 @@ def test_what_scip_python_cannot_evaluate_is_read_again_without_the_packages_stu
     assert "it does not end the types of one file" in done.stdout and not (out / "index.scip").exists()
     # Counterexamples, with one run alone: a long one that goes on saying where it is, one the memory ended, and an
     # error where no package has a stub.
-    done, out, runs, away = played("slow", 'for file in $(seq 20); do echo "$file / 3"; sleep 0.1; done; '
+    done, out, runs, away = played("slow", 'for file in $(seq 9); do echo "$file / 3"; sleep 0.2; done; '
                                             'echo whole > "$out"')
     assert (done.returncode, runs, away, (out / "index.scip").read_text()) == (0, 1, [], "whole\n"), done
     for name, code, typed in (("memory", 134, True), ("untyped", 3, False)):

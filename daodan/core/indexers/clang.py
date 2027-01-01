@@ -980,9 +980,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
              "timeout": timeout, "packages": packages}
     contract, gaps = _run(project_dir, work_dir, chosen, restored, states=states, **given)
     # A run that gave no report says its cause of every unit: a stage that indexes one (`_docker`) leaves the others'.
-    contract.setdefault("units", [*states, *(
-        {"root": unit["root"], "build": unit.get("build", "cmake"), "state": contract["state"],
-         "cause": contract["reason"]} for unit in chosen)])
+    if "units" not in contract:
+        contract["units"] = [*states, *({"root": unit["root"], "build": unit.get("build", "cmake"),
+                                         "state": contract["state"], "cause": contract["reason"]} for unit in chosen)]
     again, said = approved(contract.get("units") or (), egress.name(project_dir))
     gaps += said
     if again:  # the roots whose downloads the user allows: configured again, through the proxy

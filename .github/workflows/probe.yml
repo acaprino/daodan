@@ -19,15 +19,4 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pytest pytest-timeout hypothesis==6.177.1 "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-          one() { "$RUNNER_TEMP/venv/bin/pytest" -q -rP tests/test_codebase_map_code_graph.py -k "one_line" --timeout 900 | grep -E "seconds:|passed|failed|^E  " || true; }
-          echo "== as it is"; one
-          python3 - <<'PY'
-          p = "daodan/core/code_graph.py"; s = open(p).read()
-          old = "self._rx.callee_column(text[l1 - 1], "
-          assert s.count(old) == 1
-          open(p, "w").write(s.replace(old, 'self._rx.callee_column(text[l1 - 1].decode("utf-8"), '))
-          PY
-          echo "== the line encoded for each call"; one
-          git fetch -q --depth 1 origin develop
-          git checkout -q FETCH_HEAD -- daodan/core/code_graph.py daodan/core/edge_grading.py
-          echo "== the graph of develop"; one
+          "$RUNNER_TEMP/venv/bin/pytest" -q --timeout 900 tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_code_graph.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_resolve_edges.py tests/test_codebase_map_components.py tests/test_codebase_map_css_graph.py
