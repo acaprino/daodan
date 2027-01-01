@@ -1300,14 +1300,15 @@ def masker(values: dict[str, dict[str, str]], ports: Collection[int] = ()) -> Ca
 class ContactPhases:
     """Closed intervals from this run's drivers, on Kiri's clock. A phase never proves a caller."""
 
-    def __init__(self):
+    def __init__(self, token: str):
+        self.mark = f"DAODAN-CONTACT-{token} "
         self.windows: list[tuple[int, int, str]] = []
         self.overflow = False
 
     def read(self, text: str) -> None:
         # Keep only bounded numbers and known phases. Never copy log text into the proxy report.
         for line in text.splitlines():
-            if not line.startswith("DAODAN-CONTACT ") or len(line) > 64:
+            if not line.startswith(self.mark) or len(line) > 72:
                 continue
             fields = line.split()
             if len(fields) != 4 or fields[1] not in ("install", "build", "test", "start", "explore"):
@@ -1324,8 +1325,13 @@ class ContactPhases:
         if ms is None or self.overflow:
             return None
         # The clock rounds to milliseconds. Equal endpoints and overlapping runs are ambiguous.
-        found = [phase for begin, end, phase in self.windows if begin < ms < end]
-        return found[0] if len(found) == 1 else None
+        found = None
+        for begin, end, phase in self.windows:
+            if begin <= ms <= end:
+                if found is not None or ms in (begin, end):
+                    return None
+                found = phase
+        return found
 
 
 class RunOutput(NamedTuple):
@@ -3221,7 +3227,14 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": found.name}
     logged: list[str] = []  # the proxy whose refusals are still to read, in `finally`
 
-    windows = ContactPhases() if contact_phases else None
+    windows = ContactPhases(token) if contact_phases else None
+    if windows:
+        # Scope the driver's log protocol to this run, like the CI step marks. Keep the tag out of child env.
+        prefix = f"unset daodan_contact; daodan_contact={token}\n"
+        command, prepare, before_start = (
+            [*argv[:2], prefix + argv[2], *argv[3:]]
+            if argv and len(argv) >= 3 and argv[:2] == ["sh", "-c"] else argv
+            for argv in (command, prepare, before_start))
 
     def read_refusals() -> None:
         while logged:

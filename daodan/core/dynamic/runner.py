@@ -351,7 +351,7 @@ def build_scripts(
         window_probe = "DAODAN_READY_WINDOW=1 " if driver == DRIVER and by_window(one) else ""
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
-            f"DAODAN_CONTACT_FD=3 {node_env}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
+            f"DAODAN_CONTACT_TAG=${{daodan_contact:-}} {node_env}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
             f" {screen}{T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" 3>&1 > {OUT}/driver-{number}.log 2>&1"

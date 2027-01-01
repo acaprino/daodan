@@ -89,8 +89,13 @@ def test_phases(tmp_path, engine):
     phases = ("install", "build", "test", "start", "explore")
     contacts = result.get("contacts", [])
     gaps = [g["kind"] for g in result.get("contact_gaps", [])]
-    print("RESULT", json.dumps(dict(contacts=contacts, gaps=gaps, state=result["state"],
+    visited = (tmp_path / "result" / Path(preparation.OUT).name / "visited.json").is_file()
+    print("RESULT", json.dumps(dict(contacts=contacts, gaps=gaps, state=result["state"], visited=visited,
                                     issues=[g["kind"] for g in result["gaps"]])))
     assert result["state"] == "ran" and [a["state"] for a in result["apps"]] == ["ready"]
-    assert contacts == [{"host": HOST, "port": 443, "phase": phase} for phase in phases]
+    assert visited
+    # Tool resolution can contact its own hosts during setup. Keep those rows and check their phase too.
+    assert all(row["phase"] == "install" for row in contacts if row["host"] != HOST)
+    assert [row for row in contacts if row["host"] == HOST] == [
+        {"host": HOST, "port": 443, "phase": phase} for phase in phases]
     assert gaps == ["contact_origin_unknown"]

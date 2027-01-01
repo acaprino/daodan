@@ -234,7 +234,7 @@ function appEnv() {
 function startApp(cwd, command, more = {}) {
   const extra = { ...appEnv(), ...more };
   const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...extra };
-  for (const key of ['DAODAN_CONTACT_FD', 'DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
+  for (const key of ['DAODAN_CONTACT_TAG', 'DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
   for (const [key, sep] of [['NODE_OPTIONS', ' '], ['PYTHONPATH', path.delimiter]]) {
     if (extra[key] && process.env[key]) env[key] = `${extra[key]}${sep}${process.env[key]}`;
   }
@@ -631,8 +631,11 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
   const external = command === '--pod';
   // Only the driver has this descriptor. The app's output cannot write phase boundaries.
   function contact(phase, from, until) {
-    if (process.env.DAODAN_CONTACT_FD !== '3') return;
-    try { fs.writeSync(3, `DAODAN-CONTACT ${phase} ${from} ${until}\n`); } catch { /* leave phase unknown */ }
+    // Date.now() starts no workers and sizes no heap. The driver shares the module's cgroup grant.
+    // The launcher reads its memory.events and reports a kill through memory_gap.
+    const tag = process.env.DAODAN_CONTACT_TAG;
+    if (!tag) return;
+    try { fs.writeSync(3, `DAODAN-CONTACT-${tag} ${phase} ${from} ${until}\n`); } catch { /* leave phase unknown */ }
   }
   const requireHttp = process.env.DAODAN_VERIFY_HTTP === '1';
   if (requireHttp && !external && port !== '-' && await canConnect(Number(port))) {

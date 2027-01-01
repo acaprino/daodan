@@ -39,3 +39,52 @@ gh workflow run windows-containers.yml --ref <branch> -f 'tests=benchmarks/conne
 The pytest selectors accept one runtime and case. Only the runtime version, event
 name, address category, public port, project frame and safe transport summary
 leave the probe. No model or package install from a project is involved.
+
+## Runtime results · 1 January 2027
+
+[Decision at `f6877e28e`](https://github.com/acaprino/daodan/commit/f6877e28e) ·
+[Windows and Kiri 0.3.2 at `827f6027e`](https://github.com/acaprino/daodan/actions/runs/53137893677) ·
+[Eight original rows](events.jsonl). Each event array gives name, address category, port and
+first project line. Counts below are cases with at least one such event. All eight exchanges
+succeeded. Each opened one upstream transport to the already allowed registry.npmjs.org:443.
+No interactive answers were needed. The standalone probe has no phase markers.
+
+| Executed runtime | Requested host and port | Expected frame | Both in one event | Conflicts | Enable |
+|---|---:|---:|---:|---:|---|
+| Python 3.12.3 | 4/4 | 4/4 | 3/4 | 0 | No |
+| Node 24.22.3 | 3/4 | 4/4 | 3/4 | 0 | No |
+
+**Example.** Checkout opens asynchronous TLS on Python line 46. The name lookup has
+the requested host but no project frame. The connect event has line 46 and the gateway
+address. The result gives no source site.
+
+Direct HTTPS, callback and library cases meet the joint condition on both runtimes.
+Python's `http.client.connect` retains lines 13, 20 and 44. Node's
+`http.client.request.created` retains 13 and 17 and Undici's `undici:request:create`
+retains 21. Asynchronous TLS on Node yields only `net.client.socket` with line 24
+and neither host nor port. Neither runtime clears the 4/4 rule. Keep the proxy
+observation with `contact_origin_unknown`. No version rule or production hook follows.
+
+For a replay use a branch at the desired revision. The first selector runs just the
+eight controls. The second isolates one case. The third runs the separate phase control.
+
+```sh
+gh workflow run windows-containers.yml --ref <branch> -f 'tests=benchmarks/connection-sites/probe.py::test_event'
+gh workflow run windows-containers.yml --ref <branch> -f 'tests=benchmarks/connection-sites/probe.py::test_event[tls-node]'
+gh workflow run windows-containers.yml --ref <branch> -f 'tests=benchmarks/connection-sites/probe.py::test_phases'
+gh workflow run mercury.yml --ref <branch> -f 'sites=unit'
+```
+
+## Phase control · 1 January 2027
+
+[Before implementation](https://github.com/acaprino/daodan/actions/runs/53138270876)
+at `96df6c092` two checks lacked the phase reader. The [first unit run](https://github.com/acaprino/daodan/actions/runs/53138516101)
+at `faba8bf00` passed 384 tests and 128 subtests. The [first Kiri run](https://github.com/acaprino/daodan/actions/runs/53138513330)
+at that revision failed. Its [seven rows](phases-first.jsonl) include three tool downloads
+at install and only four transports to the target. There is no evidence for a fifth
+transport or a completed visit. The log cannot distinguish reuse from a missed visit.
+
+For the isolated replay require the same five rows for the target in order. Disable
+connection pooling explicitly on each server request and require a completed local
+visit. Keep every additional destination in the evidence and require it to be an
+installation contact. The module driver uses run-specific markers for this replay.

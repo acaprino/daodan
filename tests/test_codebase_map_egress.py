@@ -871,8 +871,8 @@ def test_phase_windows_keep_repetitions_mask_contacts_and_abstain_on_ties(tmp_pa
     from daodan.core import egress_proxy as proxy
 
     phases = ("install", "build", "test", "start", "explore")
-    windows = container.ContactPhases()
-    windows.read("\n".join(f"DAODAN-CONTACT {phase} {i * 10} {i * 10 + 10}" for i, phase in enumerate(phases)))
+    windows = container.ContactPhases("run")
+    windows.read("\n".join(f"DAODAN-CONTACT-run {phase} {i * 10} {i * 10 + 10}" for i, phase in enumerate(phases)))
     log = "\n".join(proxy.MARK_ALLOWED + json.dumps({"host": host, "port": "443", "ms": ms})
                     for host, ms in [("public.example", t) for t in (1, 11, 12, 21, 31, 41, 50, None)]
                     + [("private.example", 31)])
@@ -891,10 +891,12 @@ def test_phase_windows_keep_repetitions_mask_contacts_and_abstain_on_ties(tmp_pa
 
 
 def test_phase_windows_reject_overlap_invalid_or_open_markers():
-    windows = container.ContactPhases()
-    windows.read("DAODAN-CONTACT start 100 200\nDAODAN-CONTACT test 150 220\n"
-                 "DAODAN-CONTACT build 300\nDAODAN-CONTACT canary 400 450\nDAODAN-CONTACT test 500 490")
-    assert all(windows(t) is None for t in (100, 160, 220, 310, 420, 495, None))
+    windows = container.ContactPhases("run")
+    windows.read("DAODAN-CONTACT-run start 100 200\nDAODAN-CONTACT-run test 150 220\n"
+                 "DAODAN-CONTACT-run build 300\nDAODAN-CONTACT-run canary 400 450\nDAODAN-CONTACT-run test 500 490")
+    windows.read("DAODAN-CONTACT-other install 230 290")
+    assert all(windows(t) is None for t in (100, 150, 160, 200, 220, 250, 310, 420, 495, None))
+    assert windows(110) == "start" and windows(210) == "test"
 
 
 def test_phase_windows_only_keep_the_current_runs_contacts():

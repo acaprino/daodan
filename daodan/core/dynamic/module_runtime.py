@@ -259,12 +259,14 @@ def package_manager(scope: dict) -> str:
     return manager if manager in ("pnpm", "yarn", "bun") else "npm"
 
 
+# The clock probe starts no worker pool and needs no CPU or heap setting. The enclosing module's
+# shape limits the process. A cgroup kill appears in runner.memory_gap through the existing counters.
 # GNU date in the pinned preparation image and the gateway share the Kiri VM clock.
 CONTACT_BEGIN = 'daodan_begin=$(/usr/bin/date +%s%3N)'
 
 
 def contact_end(phase: str) -> str:
-    return f'echo "DAODAN-CONTACT {phase} $daodan_begin $(/usr/bin/date +%s%3N)"'
+    return f'echo "DAODAN-CONTACT-${{daodan_contact:-}} {phase} $daodan_begin $(/usr/bin/date +%s%3N)"'
 
 
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
