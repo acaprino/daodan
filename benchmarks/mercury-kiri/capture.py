@@ -172,6 +172,8 @@ else:
 
     import pytest
 
+    from daodan.core.repository import _unlock
+
     @pytest.fixture(scope="session")
     def runner():
         if "::test_pair[" not in os.environ.get("PYTEST_ADDOPTS", ""):
@@ -190,7 +192,7 @@ else:
                 checkout(root / key, commit)
             warm = pair(root, "python-semver", "ab")
             assert "renovate" in warm["before"]["ran"]
-            shutil.rmtree(root / "python-semver")
+            shutil.rmtree(root / "python-semver", onexc=_unlock)
             yield root
 
     @pytest.mark.parametrize("case", sorted(path.parent.name for path in (REPO / "examples").glob("*/source.json")))
@@ -204,4 +206,4 @@ else:
         assert "renovate" in result["before"]["ran"]
         (tmp_path / f"{case}.log").write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
         print("Measured", case, result["before"]["s"], result["after"]["s"], flush=True)
-        shutil.rmtree(runner / case)
+        shutil.rmtree(runner / case, onexc=_unlock)
