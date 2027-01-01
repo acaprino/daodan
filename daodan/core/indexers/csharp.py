@@ -600,7 +600,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
 
 
 def _cause(result: dict, run: dict | None, placed: Path | None) -> str | None:
-    """Why a run gave no index, None when it did: it never started, was cut off, failed, or wrote none."""
+    """Why a run gave no index, None when it did: it never started, was cut off, failed, or wrote none; or the
+    container run failed, which may have copied half of a file."""
     ended = result.get("cause") or f"the container run ended {result['state']}"
     if run is None:
         return ended if result["state"] != "done" else f"exit code {result.get('exit_code')}"
@@ -608,6 +609,8 @@ def _cause(result: dict, run: dict | None, placed: Path | None) -> str | None:
         return ended
     if run["returncode"]:
         return f"exit code {run['returncode']}"
+    if result["state"] == "failed":
+        return ended
     return None if placed is not None and placed.stat().st_size else "no index came back"
 
 

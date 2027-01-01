@@ -12,6 +12,8 @@ in each Cargo workspace's root and each crate outside one (`boxes`) the check ru
 own compiler wrapper, then `rust-analyzer scip` with its defaults (`BOXED`). A build script that fails, or a
 procedural macro that does not build, is a gap naming the crate and its error (`built`), and rust-analyzer reads
 that crate as with build scripts off; a root it writes no index of is a run without one, with its own words.
+A root's index is read only where its own rust-analyzer ended with exit code 0, also when the container's run was
+cut at its time limit: the other roots are runs without one, with that cause.
 Beside each index, `<index>.cfg.json` says whether the build scripts ran and the cfgs each crate's set, which
 `unanswered` and `missing` read to decide a `cfg`.
 
@@ -62,6 +64,7 @@ MIN_FREE = MEMORY = 8 * 2**30  # the container's memory, for the check and the i
 LIMIT = 3600  # the seconds one root's check, and its index, may take
 BUILD = 600  # the seconds the execution's own lines may take beside them
 FALLBACK = "rust-analyzer reads {} as with build scripts off: without the cfgs they set and the files they write"
+UNREACHED = "what the build scripts and procedural macros it had not reached give may be missing from the index"
 UNEXPANDED = "its macros are not expanded, as with procedural macros off"
 NO_SERVER = ("the sysroot holds no rust-analyzer-proc-macro-srv: rust-analyzer expands no procedural macro, as with "
              "procedural macros off")
@@ -441,7 +444,7 @@ def built(root: str, stdout: str, stderr: str, code: int | None) -> tuple[list[d
     """The gaps of one root's check, the folders of its crates read as with build scripts off, and the cfgs each
     of its crates' build scripts set (`{folder: [cfg]}`): a gap for each build script that failed (cargo's words on
     stderr) or did not build, each procedural macro that did not build (its compiler message), and the root itself
-    when the check ran nothing at all."""
+    when the check ran nothing at all or `timeout` cut it (124): what it had not reached is in no message."""
     messages = []
     for line in stdout.splitlines():
         try:
@@ -482,10 +485,15 @@ def built(root: str, stdout: str, stderr: str, code: int | None) -> tuple[list[d
                 failed.append(folder)
             gaps.append({"kind": "build_script_failed", "path": folder or root, "detail": (
                 f"the build script of {name} {version} did not build: {said.get('message')}: {FALLBACK.format(name)}")})
-    if code and not messages and not gaps:
+    nothing = code and not messages and not gaps
+    if nothing:
+        failed.append(root)
+    if code == 124:
+        gaps.append({"kind": "build_scripts_not_run", "path": root, "detail": (
+            f"cargo check in {root} was cut off at its time limit ({LIMIT} s): {UNREACHED}")})
+    elif nothing:
         words = [line.strip() for line in stderr.splitlines() if line.strip()]
         first = next((line for line in words if line.startswith("error")), words[-1] if words else "no output")
-        failed.append(root)
         gaps.append({"kind": "build_scripts_not_run", "path": root, "detail": (
             f"cargo check in {root} ran no build script (exit code {code}): {first[:300]}: {FALLBACK.format(root)}")})
     return gaps, failed, cfgs
@@ -531,7 +539,8 @@ def _code(path: Path) -> int | None:
 def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list[dict], declared: dict,
            engine) -> dict:
     """One container run: each root's check and index (`scripts`), read back. `{runs, gaps, build}`, a run per root,
-    with no index where rust-analyzer wrote none; without the container run, `{state, reason, gaps}`."""
+    with no index where rust-analyzer did not finish one. A container cut at its time limit keeps the roots that had
+    ended. Without the container run, or where the cut one finished no index, `{state, reason, gaps}`."""
     from daodan.core import container
     out = work_dir / "container"
     shutil.rmtree(out, ignore_errors=True)
@@ -553,10 +562,16 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
     prepared = _text(out / "prepare.log")
     gaps = [*needs["gaps"], *preparation.log_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
-    if result["state"] != "done":
+    back = out / Path(OUT).name
+    # The roots whose own rust-analyzer ended well: in a cut run the one at work has no code file, and its index may
+    # be cut too. A failed run's outputs may be half copied: none of them is read.
+    whole = {number for number in range(len(boxes)) if _code(back / f"scip-{number}.code") == 0
+             and (back / f"index-{number}.scip").is_file()} if result["state"] in ("done", "timeout") else set()
+    if result["state"] != "done" and not whole:
         return {"state": "failed", "gaps": gaps, "reason": f"the container run of rust-analyzer ended {result['state']}"
                 + (f": {result['cause']}" if result.get("cause") else "") + f" (see the logs in {out})"}
-    back = out / Path(OUT).name
+    ended = result.get("cause") or ("cut off at its time limit" if result["state"] == "timeout" else
+                                    f"the container's script ended with exit code {result.get('exit_code')}")
     if "rust-analyzer-proc-macro-srv" not in _text(back / "libexec.txt"):
         gaps.append({"kind": "proc_macros_not_expanded", "detail": NO_SERVER})
     runs = []
@@ -567,16 +582,20 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
         written, code, log = back / f"index-{number}.scip", _code(back / f"scip-{number}.code"), \
             _text(back / f"scip-{number}.log")
         target = work_dir / f"rust-analyzer-box-{number}.scip"
-        indexed = code == 0 and written.is_file()
+        indexed = number in whole
+        why = f"cut off at its time limit ({LIMIT} s)" if code == 124 else \
+            f"rust-analyzer did not end there: {ended}" if code is None else ""
         if indexed:
             os.replace(written, target)
             said = {"target": CONTAINER, "scripts": True, "failed": failed, "cfgs": cfgs}
             target.with_suffix(".cfg.json").write_text(json.dumps(said), encoding="utf-8")
         errors = [line[line.find(" ERROR ") + 7:][:200] for line in log.splitlines() if " ERROR " in line]
-        runs.append({"prefix": "" if root == "." else root, "returncode": code,
+        runs.append({"prefix": "" if root == "." else root, "returncode": code, **({"cause": why} if why else {}),
                      "command": [ANALYZER, "scip", ".", "--config-path", "config.json"],
                      "seconds": float(_code(back / f"scip-{number}.seconds") or 0), "peak_mb": None,
-                     "stdout_tail": "", "stderr_tail": log[-2500:], "stderr_errors": len(errors),
+                     # The cause ends the tail too: the reason of a result with no index quotes it (`runtime.outcome`).
+                     "stdout_tail": "", "stderr_tail": f"{log[-2500:]}\n{why}".strip() if why else log[-2500:],
+                     "stderr_errors": len(errors),
                      "stderr_error_examples": list(dict.fromkeys(errors))[:5], "image": IMAGE,
                      "index": str(target) if indexed else None,
                      "index_bytes": target.stat().st_size if indexed else 0})
@@ -603,9 +622,13 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     runs = boxed["runs"]
     rust = next((item["version"] for item in toolchains if item.get("tool") == "rust"),
                 preparation.NEEDS["rust"]["version"])
+    lost = {run["prefix"]: run.get("cause") or f"exit code {run['returncode']}" for run in runs if not run["index"]}
+    # A workspace's run is its members' too, and `missing` asks for the crate nearest a file.
+    homes = {root: code_graph.owner(posixpath.join(root, "Cargo.toml"), {run["prefix"] for run in runs})
+             for root in sorted(roots)}
     # Named by its pinned release, like every indexer; `build` is what the binary states; `configs` is for `tasks`.
     return {**runtime.outcome("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runs, gaps=boxed["gaps"]), "build": boxed["build"],
             "toolchain": rust, "config": BOXED, "image": IMAGE,
-            "configs": {"roots": sorted(roots), "failed": {run["prefix"]: f"exit code {run['returncode']}"
-                                                           for run in runs if not run["index"]}},
+            "configs": {"roots": sorted(roots),
+                        "failed": {**lost, **{root: lost[home] for root, home in homes.items() if home in lost}}},
             **({"gaps": boxed["gaps"]} if boxed["gaps"] else {})}

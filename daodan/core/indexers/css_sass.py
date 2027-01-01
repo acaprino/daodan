@@ -10,7 +10,8 @@ Every engine adapter runs its script through the `runner` the stage supplies (`c
 runs `node <script> IN OUT` in the project's root, where its packages are installed, IN being the payload with
 `engines` added, the folder of the installed `css_engines/package.json`, and returns `(OUT as data or None,
 {"seconds", "peak_mb", "stderr_tail"})`, with `state` and `reason` when there is no data: `unavailable` (a memory
-limit, an engine not installed) stops the graph, `failed` leaves the files of that run missing with the reason.
+limit, an engine not installed), which only the parsers' first run says, stops the graph; `failed` leaves the files
+of that run missing with the reason, and is a gap with its `cause`, else its `reason` (`css._reported`).
 Payloads and outputs name files by their path relative to the project's root, with `/`.
 """
 from __future__ import annotations

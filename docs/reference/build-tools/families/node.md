@@ -225,8 +225,8 @@ the scip-typescript index, the JavaScript recorder, and step 7's builds and star
 `@sourcegraph/scip-typescript`, pinned as `VERSION = "0.6.2"` in `daodan/core/indexers/typescript.py`
 (`NEEDS_CONTAINER = True`; unit kinds `npm-package` and `nx-project`).
 
-Preparation (limit 3600 s), in order: Daodan's Node; the indexer; the stated Node; the project's restore and
-lifecycle scripts; the framework generators; the missing type packages; the Vue tool.
+Preparation (limit 3600 s), in order: Daodan's Node; the indexer and the Vue tool, both on that Node; the stated Node;
+the project's restore and lifecycle scripts; the framework generators; the missing type packages.
 
 ```sh
 npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no-fund --loglevel=error @sourcegraph/scip-typescript@0.6.2
@@ -236,17 +236,23 @@ python3 /daodan/state/scip-typescript/typescript_types.py /work <node major> /da
 Execution (limit 3 hours), behind the run's proxy:
 
 ```sh
-NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node <scip-typescript> index --cwd /work --output /daodan/out/index.scip --no-progress-bar
-NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node /daodan/state/scip-typescript/typescript_unbound.js /work <scip-typescript> > /daodan/out/unbound.jsonl
+/daodan/state/tools/node/bin/node /daodan/state/scip-typescript/typescript_config.js /work <scip-typescript>
+NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node <scip-typescript> index --cwd /work --output /daodan/out.part/index.scip --no-progress-bar
+mv /daodan/out.part/index.scip /daodan/out/index.scip   # only after exit code 0
+NODE_OPTIONS=--max-old-space-size=<heap> timeout -k 30 900 /daodan/state/tools/node/bin/node /daodan/state/scip-typescript/typescript_unbound.js /work <scip-typescript> > /daodan/out/unbound.jsonl
 ```
 
 - One program holds every JS/TS file of the project. A generated `tsconfig.json` replaces the project's root one,
-  which is renamed `tsconfig.project.json` and extended.
+  which is renamed `tsconfig.project.json` and extended. What TypeScript cannot read of it costs that part, not the
+  index ([tsc](../tsc.md)).
 - A Yarn Plug'n'Play folder is laid out in `node_modules` for the index only ([Yarn](../yarn.md)).
 - Vue components go through `@vue/language-core`: the project's own, else Daodan's pin
   `@vue/language-core@3.3.14` (`components.PIN`). Svelte components are turned by scip-typescript itself.
 - Outputs: `scip-typescript-0.scip` and, beside it, the checker's pass `.unbound.jsonl`.
-- Gaps of its own: `alias_ambiguous`, `config_not_generated`, `build_edited`, plus the restore's.
+- The index is read when scip-typescript ended with code 0, also when the container was cut later, in the checker's
+  pass: that pass is then `checker_not_run`.
+- Gaps of its own: `alias_ambiguous`, `config_not_generated`, `manifest_unreadable`, `checker_not_run`, `build_edited`,
+  plus the restore's.
 
 Details of the generated tsconfig, type packages and generators are on the [tsc](../tsc.md) card. Versions in use
 are owned by [Languages and tools](../../languages.md).

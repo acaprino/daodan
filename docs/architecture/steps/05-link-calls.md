@@ -88,7 +88,7 @@ runs in Daodan's container, never on the host.
 | 2 | `scip-python` | `indexers/python.py`, `python_prep.py`, `python_unbound.py` | `@sourcegraph/scip-python` `0.6.8` with Pyright `1.1.414` | 1920 MiB |
 | 3 | `scip-clang` | `indexers/clang.py`, `clang_run.py` | `scip-clang` `v0.4.1` | 2 GiB |
 | 4 | `scip-java` | `indexers/java.py`, `jvm.py` | `scip-java` `0.14.2` | 2 GiB |
-| 5 | `scip-typescript` | `indexers/typescript.py`, `components.py`, `typescript_unbound.js` | `scip-typescript` `0.6.2` (TypeScript, JavaScript, Vue, Svelte) | 3 GiB |
+| 5 | `scip-typescript` | `indexers/typescript.py`, `components.py`, `typescript_config.js`, `typescript_unbound.js` | `scip-typescript` `0.6.2` (TypeScript, JavaScript, Vue, Svelte) | 3 GiB |
 | 6 | `scip-dotnet` | `indexers/csharp.py` | `scip-dotnet` `0.2.16`, [built from the owner's fork](../../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md) | 4 GiB |
 | 7 | `scip-go` | `indexers/go.py` | `scip-go` `v0.2.9` | 4 GiB |
 | 8 | `scip-kotlin` | `indexers/kotlin.py`, `jvm.py`, `KotlinAsk.kt` | `scip-java` `0.14.2` with the Kotlin Analysis API | 5 GiB |
@@ -111,9 +111,11 @@ runs in Daodan's container, never on the host.
 
 3. **One stage** (`index_stage`). The adapter takes the project's structure from the pre-map (`module.structure`).
    Before an indexer that builds starts, every host the project declares passes `egress.preflight`; then the stage
-   acquires the container engine and runs `module.index`. Both TypeScript and Python require a successful
-   exit and a readable index. The stage publishes the cache only after the graph passes validation and the
-   store is written. Incomplete restores, denied hosts and failed units are retried.
+   acquires the container engine and runs `module.index` within [the analyzer's time](#time-and-phases). Every
+   adapter follows [one rule for what it reads](#what-a-cut-or-failed-run-leaves). The stage publishes
+   the cache only after the graph passes validation and the store is written. Any gap of `INCOMPLETE_GAP_KINDS`
+   (`analyzer_strategy.py`) makes its languages `partial`: they are shown, never cached, and asked again. A snapshot
+   replaced while the indexer worked ends the stage: its index describes other files.
 4. **Build the graph** (`code_graph.build`), the same for every language:
    - The sites are the calls and reads of `sem_references`.
    - `Traversal` follows the definitions the index states, the adapter's `hops()` and `is_implementation` links,
@@ -122,6 +124,12 @@ runs in Daodan's container, never on the host.
      (`project-value`), a namespace, or a dead end.
    - The end's class is the edge's `verdict`. Its `confidence` is `confirmed`, `uncertain` (an adapter's `refine`
      marks it, with its candidates) or `observed` (written by Step 7).
+   - Indexers count a column in UTF-16 or UTF-32 units and the snapshot in bytes. Each line is read once for the whole
+     graph (`code_graph._wide`), so its length does not matter.
+
+     **Example.** The shop keeps a copy of its built frontend: one line of a megabyte, with an accented letter in it. Its
+     graph takes as long as that of the same program written on many lines. Daodan used to read the line again from its
+     start for every name on it, and the analysis ended at its time limit with no map.
    - A call whose callee has no name is read from its expression (`Snapshot.computed`): a function literal called
      where it is written is a certain edge, `super()` reaches the constructor the index names, and every other is a
      hole of its class.
@@ -131,6 +139,46 @@ runs in Daodan's container, never on the host.
    **Example.** The report says `lower-bound` for Python: the map has at least these arrows, and there may be others,
    because a call was left open or a file could not be read. A function that no arrow reaches may still have a caller.
    `complete` appears only when nothing was left open.
+
+#### Time and phases
+
+One analyzer has four hours in its containers (`engine_pass.TIME_LIMIT`, `container.StageTime`), beside each phase's own
+limit. Where each unit has container runs of its own (Python projects, Java and Kotlin builds), each one still to do gets
+an equal part of what is left, and its preparation leaves time for its execution. Where the units share one run (Go, Rust,
+C#, C and C++), they take the time in order. The seconds a connection waits for the person are not counted. Reading the
+index and writing the graph happen outside the containers and are measured, not limited.
+
+**Example.** The shop has two Python services. The first asks for a package from a host that never answers. Its install
+is cut, its files are indexed with what was installed, and the second service keeps its own half of the time. The map
+says which install was cut.
+
+`engine-report.json` lists under `phases` what each phase took and how it ended, with `graph` and `store` for Daodan's own
+work. The same line goes to `engine-pass.log` as the phase ends, and one as `graph` or `store` starts, so a pass stopped
+from outside has said where it was.
+[The benchmark](../../../benchmarks/scip-indexing/README.md) shows how to read them.
+
+#### What a cut or failed run leaves
+
+A run ends in one of four ways, and the adapters follow
+[one rule](../../adr/2027-01-01-read-an-index-only-when-its-own-indexer-ended.md):
+
+| Run | What is read |
+|---|---|
+| `done`: the script ended, with any exit code | The index of each indexer that ended well. C and C++ also keep the index of a scip-clang that ended with an error code, with an `analysis_failed` gap, and Kotlin that of a build that ended with an error, with a `build_failed` gap |
+| `timeout`: the container was cut | The index of each indexer that had ended with code 0 before the cut, and Kotlin's as above when the preparation had made it |
+| `failed`: the preparation, the engine or the copy of the outputs failed | Nothing: a file may be half copied |
+| `gap`: the engine cannot run | Nothing |
+
+One index that cannot be read, or one document outside the checkout, costs only itself (`GraphBatch.unread`).
+
+**Example.** The shop has three Go modules, and the analysis is cut while scip-go works on `tools`. The calls of the two
+finished modules stay on the map, Go is `partial`, and a gap says that `tools` was cut off at its time limit.
+
+**Example.** The shop's Maven build has Java and Kotlin. Its Java is indexed, and the step that adds the Kotlin runs out of
+disk. The Java calls stay on the map. Java is `partial`, and a `build_failed` gap names that step and its error.
+
+**Example.** scip-dotnet finishes the shop's solution, but the disk fills while the results are copied out. Daodan reads
+none of them and says that the copy failed.
 
 The [implementation decision](../../adr/2026-12-21-separate-call-declarations-from-implementation-evidence.md)
 uses the coverage of the language that supplied the static edges. For a known contract,
@@ -151,13 +199,15 @@ What each adapter adds:
   For each `uv.lock` among its inputs, a successful run records the selected interpreter's PEP 508
   environment in `uv_targets`. The [dependency check](../services/security.md) uses it only with the
   same snapshot and index. A fallback interpreter or a missing probe leaves the universal view in place.
+  Where scip-python is silent for three minutes, or ends with an error, it runs once more without the type stubs of the
+  installed packages ([when and why](../../reference/build-tools/families/python.md#the-index-step-5)).
   Pyright checks up to 16 member positions in flight, matching responses by request ID. A batch that
-  exceeds 120 seconds stops the checker. The stage retains usable SCIP edges, marks `checker_not_run`
-  and retries on the next pass. Diagnostics explain `Any` and
-  `Unknown` holes
+  exceeds 120 seconds, or a pass over 15 minutes, stops the checker. The stage retains usable SCIP edges, marks
+  `checker_not_run` and retries on the next pass. Diagnostics explain `Any` and `Unknown` holes
   ([Install Python environments with pinned uv, and never run pip](../../adr/2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md)).
-- **Stylesheets**: the pinned Node parsers of `css_engines/` run in one container session (`SandboxSession`), which
-  the project's Tailwind shares. An unresolved local plugin produces a hole. The adapter writes store rows directly.
+- **Stylesheets**: the pinned Node parsers of `css_engines/` run together in one container run, and again for the
+  sheets an `@import` adds. The project's Tailwind runs in a container of its own. An engine that gives no answer is an
+  `analysis_failed` gap and the others' answers stay. An unresolved local plugin produces a hole. The adapter writes store rows directly.
   The adapter receives every supported snapshot file, including bundled scripts, markup, components and sheets.
   `StylesheetStrategy` passes the `vendored` label separately. A reference to a bundled declaration keeps its
   source location and records an external checkout dependency. The banner or folder may supply a package and
@@ -209,6 +259,8 @@ The pass emits each gap as a `gap` event of `link_calls` and keeps it in the sta
 | `host_denied` | A run of the stage reached a host the person refused, or an allowed host whose connection the proxy refused (`egress.requests`) |
 | `host_unreachable` | A failed restore names a declared host it could not reach (`preparation.unreached`) |
 | `build_not_indexed` | A build, unit or run of the indexer gave no index while another kept the language fresh |
+| `library_types_unread` | The Python index was made without the packages' type stubs |
+| `time_limit_reached` | The time of an analyzer or of one of its phases ended, with the phase named ([Time and phases](#time-and-phases)) |
 | `scip_records_withheld` | Protected documents or external symbols were excluded from a derived index |
 | `language_not_indexed` | The index holds none of a language's files while another language of the same analyzer is fresh |
 | `build_edited` | The index was made on a build Daodan edited: a raised Java level or a root pom without its compiler plugin's settings (`jvm.edited`), a Yarn Plug'n'Play project laid out in `node_modules` |

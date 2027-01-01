@@ -1019,6 +1019,8 @@ def test_an_engine_that_cannot_run_makes_the_graph_unavailable(tmp_path):
 
 
 def test_a_failed_run_leaves_its_files_missing_with_the_runner_reason(tmp_path):
+    """The Sass engine crashes on the shop's sheets: each is missing with the crash, and the graph has one gap that
+    says so, so it is never taken for complete."""
     project, _recording = project_copy("css-sass", tmp_path)
 
     def runner(script, payload):
@@ -1027,6 +1029,8 @@ def test_a_failed_run_leaves_its_files_missing_with_the_runner_reason(tmp_path):
     graph = css.run(project, runner)
     reasons = {item["reason"] for item in graph["files"]["missing"]}
     assert graph["files"]["missing"] and reasons == {"not parsed: exit code 1: TypeError at css_sass.js:17"}
+    assert graph["gaps"] == [{"kind": "analysis_failed", "detail": "the stylesheet engine css_sass.js gave no answer: "
+                                                                   "exit code 1: TypeError at css_sass.js:17"}]
 
 
 # Project code runs only in Daodan's container: the project's Tailwind, its config and its plugins.
@@ -1478,7 +1482,8 @@ exports.__unstable__loadDesignSystem = async (css, { base, loadStylesheet }) => 
                                                        "text-base-x": "4.0.0"})
 
 
-@pytest.mark.parametrize("script", ["css_tailwind.js", "css_typescript.js", "typescript_unbound.js"])
+@pytest.mark.parametrize("script", ["css_tailwind.js", "css_typescript.js", "typescript_config.js",
+                                    "typescript_unbound.js"])
 def test_a_script_that_runs_only_in_the_container_parses(tmp_path, script):
     """No suite runs a container, so these scripts are parsed here (`node --check`, which runs nothing): a syntax
     error would otherwise reach only the real run."""

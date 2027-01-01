@@ -137,6 +137,7 @@ nothing: the repository is public and the runners are the standard ones.
 | A suite of cargo-nextest, through the whole analysis: an invented shop, or Neovide ([decision](adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_cargo_nextest.py -k "real_suite and shop"'` |
 | What Callgrind costs, by phase, on one project ([README](../benchmarks/recording-time/README.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_recording_time.py -k "lldap and recorded"'` |
 | What step 4 finds with no model, one case or one of 32 shards of the corpus ([README](../benchmarks/step4-baseline/README.md#in-kiri-on-github-actions)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/step4-baseline/test_baseline.py -k "container and s07-linkding"'` |
+| Where step 5 spends its time on one of 30 projects, phase by phase, and where a program that does not end is ([README](../benchmarks/scip-indexing/README.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/scip-indexing/replay.py::test_replay[3]'`, or `test_where[3]` for the second |
 | Daodan's window on a real project ([README](../benchmarks/app-on-windows/README.md)) | `gh workflow run windows-app.yml --ref develop -f version=<release>` |
 | A version to try ([Release](#release)) | `gh workflow run release.yml --ref develop` |
 

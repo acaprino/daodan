@@ -6,8 +6,10 @@ the languages are `unavailable`, with the gap's cause and remedy.
 
 - Preparation, on a network that reaches only npm's registry (`preparation.NODE_REGISTRIES`), the hosts a
   manager names and, for a Node the pre-map states at an exact version, mise's: Daodan's Node
-  (`preparation.NEEDS`), scip-typescript from npm without its install scripts, the stated Node (`mise`,
-  `preparation.toolchains`), then the project's own restore (`preparation.node_prepare`): in each package folder
+  (`preparation.NEEDS`), on it scip-typescript from npm without its install scripts and, with Vue components,
+  Daodan's pin of Vue's tool, which a project without its own needs (`components.PIN`), then the stated Node (`mise`,
+  `preparation.toolchains`), which may be too old for both, and the project's own restore
+  (`preparation.node_prepare`): in each package folder
   the pre-map names that no other holds, and in each with a lockfile of its own, with the manager the lockfile
   names, else the one its manifest names (`packageManager`, through corepack), else npm; a Yarn project on
   Plug'n'Play is laid out in node_modules, which TypeScript's resolver reads (`_prepared`, a `build_edited` gap
@@ -21,9 +23,9 @@ the languages are `unavailable`, with the gap's cause and remedy.
   TypeScript looks last, Node's named in a file the generated tsconfig includes (`REFERENCES`); the indexer's
   record lists those added (`types`). Where a tsconfig of the project extends a file a framework generates
   (`GENERATORS`: SvelteKit's `svelte-kit sync` writes `.svelte-kit/tsconfig.json` and the generated types,
-  svelte.dev/docs/kit/cli), the project's installed command writes it (`generator`), after the restore, whatever
-  its lifecycle scripts run; the record lists what it wrote with the version (`generated`). With Vue components,
-  Daodan's pin of Vue's tool, which a project without its own needs (`components.PIN`).
+  svelte.dev/docs/kit/cli; Nuxt's `nuxt prepare` the same in `.nuxt`, nuxt.com/docs/api/commands/prepare), the
+  project's installed command writes it (`generator`), after the restore, whatever its lifecycle scripts run; the
+  record lists what it wrote with the version (`generated`).
 - Execution, behind the run's proxy: scip-typescript on Daodan's Node (0.6.2 needs Node 22.23.4 or later, whatever the
   project runs on), with a generated tsconfig in place of the project's: it holds every JS/TS file of the
   snapshot (`allowJs`) and extends the project's own, or without a root `tsconfig.json` the one the pre-map
@@ -32,14 +34,15 @@ the languages are `unavailable`, with the gap's cause and remedy.
   folder. The program holds the Vue and Svelte components too (`indexers/components.py`): a Svelte one
   scip-typescript turns into TypeScript itself, a Vue one is first turned by Vue's own tool, in a generated file
   beside it whose index `components.rewrite` gives back to it; the record names each tool, its version and whose
-  (`frameworks`), `missing` why a component has no document. Then the checker's pass over the same program
+  (`frameworks`), `missing` why a component has no document. What TypeScript cannot read of the configuration costs
+  that part, not the index (`typescript_config.js`, `_unread`). Then the checker's pass over the same program
   (`typescript_unbound.js`): the members it binds no declaration to, where the index has no occurrence, and why
   (`unanswered`). Both come back as the run's output.
 
 What the run lacks is a gap of its contract (`gaps`): a restore that failed, an install whose lifecycle scripts
 failed, a Node the preparation could not install (the preparation's log, `preparation.log_gaps`),
-a package folder no restore serves, an alias two units give different targets, a tsconfig that extends a file no
-install step generated (`_not_generated`).
+a package folder no restore serves, an alias two units give different targets, what TypeScript could not read of
+the configuration (`_unread`).
 
 The container receives the memory and CPU budget `preparation.resources(preparation.node, ...)` grants (at least
 `MIN_FREE`, with `DAODAN_CPUS` and taskset affinity); Node's V8 heap is capped at
@@ -97,14 +100,18 @@ WORK, OUT = "/work", "/daodan/out"  # the copy (`container.WORKDIR`), and where 
 CONFIG = f"{preparation.STATE}/scip-typescript/tsconfig.json"  # the generated tsconfig, carried with the copy
 TYPES = f"{preparation.STATE}/scip-typescript/typescript_types.py"  # carried with the copy; installs into `TYPES_DIR`
 UNBOUND = f"{preparation.STATE}/scip-typescript/typescript_unbound.js"  # carried with the copy; the checker's pass
+CONFIGURE = f"{preparation.STATE}/scip-typescript/typescript_config.js"  # carried with the copy; CONFIG as it reads
 TYPES_DIR = f"{preparation.STATE}/types"
 REFERENCES = f"{TYPES_DIR}/references.d.ts"  # where it names the type packages the program loads (Node's)
-# A folder a framework generates its tsconfig in -> the command that writes it; the scripts an install runs.
-GENERATORS = {".svelte-kit": "svelte-kit sync"}
+# A folder a framework generates its tsconfig in -> the command that writes it, and the npm package that has it.
+GENERATORS = {".svelte-kit": "svelte-kit sync", ".nuxt": "nuxt prepare"}
+GENERATOR_PACKAGES = {"svelte-kit": "@sveltejs/kit", "nuxt": "nuxt"}
 GENERATED = re.compile(r"DAODAN-GENERATED (\S+) (\S+) (.+)")  # what `generator` prints: folder, version, command
 INDEXER = f"{preparation.T}/npm/lib/node_modules/@sourcegraph/scip-typescript"  # the package npm installs
-LIFECYCLE = ("preinstall", "install", "postinstall", "prepare")
-UNREAD = re.compile(r"error TS5083: Cannot read file '/work/([^']+)'")
+# An error in a configuration as TypeScript prints it, with its place, `web/tsconfig.json(1,31): error TS6053: …`, or
+# without one. A log line has no grammar to read it with.
+CONFIG_ERROR = re.compile(r"^(?:(.+?)\(\d+,\d+\): )?error (TS\d+: .+)$", re.M)
+NO_FILE = "TS5083: Cannot read file '/work/"
 NODE_TYPES = "scip-typescript npm @types/node "  # the symbols of the Node types, before their version
 # A member name's nodes, and the cause of one the index names with a local it defines nowhere (`classify`).
 MEMBERS = ("property_identifier", "private_property_identifier", "shorthand_property_identifier_pattern")
@@ -122,35 +129,43 @@ PEAK = "trap 'echo \"DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null ||
 INSTALL = f'''{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error\
  @sourcegraph/scip-typescript@{VERSION} ; }} >&2
 [ -e {T}/npm/bin/scip-typescript ] || {{ echo 'DAODAN-MISSING scip-typescript@{VERSION}' >&2; exit 70; }}'''
-# The preparation: Daodan's Node, the indexer (before a stated Node is first on the path), `{chains}`, `{restores}`,
-# the framework's `{generators}`, `{types}`, then the components' tools (`{frameworks}`).
+# The preparation: Daodan's Node, the indexer and the components' tools (`{frameworks}`), both before a stated Node is
+# first on the path (`{chains}`), `{restores}`, the framework's `{generators}`, `{types}`.
 PREPARE = f'''set -u
 {PEAK}
 mkdir -p {T}/bin "$HOME"
 {{node}}
 {{install}}
+{{frameworks}}
 {{chains}}
 cd {WORK} || exit 70
 {{restores}}
 {{generators}}
 {{types}}
-{{frameworks}}
 exit 0
 '''
+# Seconds a run may take: its preparation, its execution, and the checker's pass inside that, which comes after the
+# index.
+PREPARING, EXECUTING, CHECK = 3600, 3 * 3600, 900
 # The execution: the generated tsconfig in place of the project's, the Vue components' TypeScript
-# (`{components}`), the indexer on Daodan's Node, `{heap}` MB.
+# (`{components}`, before CONFIGURE, which keeps only TypeScript's options: Vue's own are read through the bases), the
+# indexer on Daodan's Node, `{heap}` MB. The index gets its name in OUT only once the indexer ended with 0: a run cut
+# after that, in the checker's pass, still gives it, and one cut before gives no half index.
 EXECUTE = f'''set -u
 {PEAK}
-mkdir -p {OUT}
+mkdir -p {OUT} {OUT}.part || exit 70
+[ -e {T}/npm/bin/scip-typescript ] || {{{{ echo 'the preparation ended before scip-typescript was there' >&2; exit 70; }}}}
 cd {WORK} || exit 70
 if [ -f tsconfig.json ]; then mv tsconfig.json tsconfig.project.json || exit 70; fi
 cp {CONFIG} tsconfig.json || exit 70
 {{components}}
+{T}/node/bin/node {CONFIGURE} {WORK} "$(readlink -f {T}/npm/bin/scip-typescript)"
 NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-typescript)" index\
- --cwd {WORK} --output {OUT}/index.scip --no-progress-bar
+ --cwd {WORK} --output {OUT}.part/index.scip --no-progress-bar
 indexed=$?
+[ "$indexed" -ne 0 ] || mv {OUT}.part/index.scip {OUT}/index.scip || indexed=70
 if [ "$indexed" -eq 0 ]; then
-  NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
+  NODE_OPTIONS=--max-old-space-size={{heap}} timeout -k 30 {CHECK} {T}/node/bin/node {UNBOUND} {WORK}\
  "$(readlink -f {T}/npm/bin/scip-typescript)" > {OUT}/unbound.jsonl || echo "DAODAN_UNBOUND $?"
 fi
 exit "$indexed"
@@ -460,51 +475,42 @@ def _extending(project_dir: Path, tsconfigs: list[str] | None = None):
 
 def generator(folder: str, command: str) -> str:
     """The preparation's line running the project's own `command` (`svelte-kit sync`) in `folder`, its binary the
-    one the restore installed (`npx --no` installs none; after `--` npm reads no flag of the command's, its
-    `--version` the first): `DAODAN-GENERATED folder version command` on stderr when it wrote, else its failure as
-    `preparation.generation_gaps` reads one."""
-    binary, rest = command.split(" ", 1)
+    one the restore installed (`npx --no` installs none; after `--` npm reads no flag of the command's), for the time
+    a folder's lifecycle scripts have: `DAODAN-GENERATED folder version command` on stderr when it ended well, the
+    version its package's as Node resolves it, else its failure as `preparation.generation_gaps` reads one."""
+    binary = command.split(" ", 1)[0]
     log, path = preparation.LOG, shlex.quote(posixpath.normpath(f"{WORK}/{folder}"))
-    return (f"( cd {path} && v=$(npx --no -- {binary} --version 2>/dev/null | tail -n 1)"
-            f" && {{ [ -n \"$v\" ] || {{ echo 'the project installs no {binary} here' > {log}; false; }}; }}"
-            f" && npx --no -- {command} > {log} 2>&1 && echo \"DAODAN-GENERATED {folder} ${{v##* }} {command}\" >&2 )"
-            f" || {{ printf 'DAODAN-GENERATE-FAILED {binary} %s\\n' {shlex.quote(folder)};"
+    version = f"node -p 'require(\"{GENERATOR_PACKAGES[binary]}/package.json\").version' 2>/dev/null"
+    return (f"( cd {path}"
+            f" && {{ v=$({version}) || {{ echo 'the project installs no {binary} here' > {log}; false; }}; }}"
+            f" && timeout {preparation.LIMIT} npx --no -- {command} > {log} 2>&1"
+            f" && echo \"DAODAN-GENERATED {folder} $v {command}\" >&2 )"
+            f" || {{ s=$?; printf 'DAODAN-GENERATE-FAILED {binary} %s\\n' {shlex.quote(folder)};"
+            # GNU timeout prints nothing when it stops the command: its status, 124, is said as the cause.
+            f" [ \"$s\" -ne 124 ] || echo 'stopped after {preparation.LIMIT} s, the time Daodan gives the command';"
             f" {{ grep -Ei 'error' {log} || tail -n 30 {log}; }} | head -n 30; echo DAODAN-GENERATE-END; }} >&2")
 
 
-def _not_generated(project_dir: Path, said: str, ran, extensions) -> list[dict]:
-    """A `config_not_generated` gap for each file a tsconfig of the project extends that TypeScript could not read
-    in the run (`said`, its output: TS5083): a file the framework generates (`GENERATORS`) that the preparation's
-    run of its command in that folder (`ran`) did not write, or that no lifecycle script of the package runs,
-    with the scripts that do, or else a file no install step wrote."""
-    unread = dict.fromkeys(UNREAD.findall(said))
-    if not unread:
-        return []
-    by_file = collections.defaultdict(list)
-    for here, folder, extended, command in extensions:
-        by_file[extended].append((here, folder, command))
+def _unread(said: str, extensions) -> list[dict]:
+    """A gap for each thing TypeScript could not read of the run's configuration (`said`, the run's output, with what
+    `typescript_config.js` prints). A file a tsconfig of the project extends is `config_not_generated`, with the
+    framework's command (`GENERATORS`), which the preparation ran and did not write it, or with no step that writes
+    it. Anything else, an option this TypeScript does not know or the base of a package, is `manifest_unreadable`
+    with TypeScript's words. The index holds every file, without what these parts state: it stays partial."""
+    holders = collections.defaultdict(list)
+    for here, _folder, extended, command in extensions:
+        holders[extended].append((here, command))
     gaps = []
-    for rel in unread:
-        for here, folder, command in by_file[rel]:
-            if command and folder in ran:
-                gaps.append({"kind": "config_not_generated", "path": here, "file": rel,
-                             "detail": f"{here} extends {rel}, which `{command}` did not write in the preparation"})
-                continue
-            package = (project_dir / here).parent
-            while package != project_dir and not (package / "package.json").is_file():
-                package = package.parent
-            try:
-                scripts = json.loads((package / "package.json").read_text(encoding="utf-8")).get("scripts") or {}
-            except (OSError, ValueError, AttributeError):
-                scripts = {}
-            named = [name for name, line in scripts.items() if command and command in str(line)]
-            if command and any(name in LIFECYCLE for name in named):
-                continue  # its install runs it: a failure is the generation's own gap
-            detail = (f"{here} extends {rel}, a file the framework generates (`{command}`), which no install step of "
-                      f"the project runs (no `prepare` script"
-                      + (f"; it is only in {', '.join(f'`{name}`' for name in named)})" if named else ")")
-                      if command else f"{here} extends {rel}, which the snapshot does not hold and no install step wrote")
-            gaps.append({"kind": "config_not_generated", "path": here, "file": rel, "detail": detail})
+    for stated, message in dict.fromkeys(CONFIG_ERROR.findall(said)):
+        rel = message.removeprefix(NO_FILE).split("'")[0] if message.startswith(NO_FILE) else None
+        gaps += [{"kind": "config_not_generated", "path": here, "file": rel, "detail": f"{here} extends {rel}, which "
+                  + (f"`{command}` did not write in the preparation" if command
+                     else "the snapshot does not hold and no install step wrote")}
+                 for here, command in holders.get(rel, ())]
+        if rel not in holders:
+            gaps.append({"kind": "manifest_unreadable",
+                         "path": "tsconfig.json" if stated in ("", "tsconfig.project.json") else stated,
+                         "detail": f"TypeScript could not read all of the configuration: error {message}"})
     return gaps
 
 
@@ -659,7 +665,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     pin = next((str(t["version"]) for t in stated if versions.tool_request(str(t["version"])) == "pin"), "")
     known = versions.npm_major(pin)
     major = str(known) if known is not None else """$(node -p 'process.versions.node.split(".")[0]')"""
-    types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
+    # Daodan's npm runs on Daodan's Node: on an older one the project states it stops before it installs.
+    types = " ".join([f"PATH={T}/node/bin:$PATH", "python3", TYPES, WORK, major, TYPES_DIR,
+                      *(shlex.quote(root or ".") for root in sorted(roots))])
     if files is None:
         files = sorted(path.relative_to(project_dir).as_posix() for path in _project_files(project_dir)
                        if path.suffix.lower() in READS)
@@ -686,12 +694,13 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                              components=components.generate(WORK, INDEXER) if parts else "")
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", prepare], outputs=[OUT], scip_output=True, **budget, timeout=3 * 3600,
-        prepare_timeout=3600, engine=engine, **shared,
+        prepare=["bash", "-c", prepare], outputs=[OUT], scip_output=True, **budget, timeout=EXECUTING,
+        prepare_timeout=PREPARING, despite_cut=True, engine=engine, **shared,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                         *(declared or {}).get("hosts", ())])),
         inputs=lambda: {CONFIG: config, TYPES: Path(__file__).with_name("typescript_types.py"),
                         UNBOUND: Path(__file__).with_name("typescript_unbound.js"),
+                        CONFIGURE: Path(__file__).with_name("typescript_config.js"),
                         **({components.LIST: plan_file, components.SCRIPT: Path(__file__).with_name("components.cjs")}
                            if parts else {}),
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
@@ -711,30 +720,20 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     gaps += chains["gaps"] + said
     generated = [{"command": command, "path": folder, "version": version}
                  for folder, version, command in GENERATED.findall(prepared)]
-    ran = {item["path"] for item in generated} | {
-        error["path"] for error in said if error["kind"] == "generation_failed"
-        and any(command.startswith(error["manager"] + " ") for _f, command in generators)}
     log = out_dir / "execute.log"
     exec_text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-    gaps += _not_generated(project_dir, exec_text, ran, extensions=extensions)
-    gaps += [
-        {
-            "kind": "checker_not_run",
-            "path": ".",
-            "detail": f"TypeScript's unbound-member pass ended with code {parts[1]} in the container: a member the index "
-                      "names nothing at keeps no cause",
-        }
-        for line in exec_text.splitlines()
-        if line.startswith("DAODAN_UNBOUND ") and len(parts := line.split()) >= 2 and parts[1].isdigit()
-    ]
+    gaps += _unread(exec_text, extensions)
     output = work_dir / "scip-typescript-0.scip"
-    if result["state"] == "done" and result.get("exit_code") == 0 and (out_dir / "out/index.scip").is_file():
+    # The index is there only once the indexer ended with 0 (`EXECUTE`): a run cut after that was in the checker's pass.
+    if (out_dir / "out/index.scip").is_file() and (
+            result["state"] == "timeout" or result["state"] == "done" and result.get("exit_code") == 0):
         os.replace(out_dir / "out/index.scip", output)
+        gaps += runtime.checker_gaps("TypeScript's checker", exec_text, result["state"], ".", CHECK)
     if (out_dir / "out/unbound.jsonl").is_file():  # beside its index, where `unanswered` reads it
         os.replace(out_dir / "out/unbound.jsonl", output.with_suffix(".unbound.jsonl"))
     # The Vue components' generated documents become theirs, with the checker's pass beside the index.
     report = components.rewrite(output, out_dir / "out/components.json", project_dir) if parts else {}
-    gaps += components.gaps(report)
+    gaps += components.gaps(report, exec_text)
     if runs and runs[-1]["phase"] == "execute":
         runs[-1].update(index=str(output) if output.is_file() else None,
                         index_bytes=output.stat().st_size if output.is_file() else 0)

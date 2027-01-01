@@ -35,6 +35,8 @@ the snapshot's files the stage hands it (`READS`) exclusively inside Daodan's co
 `container.lease`, `egress.preflight`), never on the host. Pinned stylesheet/component parsers (`node_runner`,
 batched into one container run) and the project's own Tailwind, TypeScript and restored package sheets
 (`tailwind_runner`) share the session's container lease; without a container engine the stage is `unavailable`.
+Past the parsers' first run an engine that gives no answer, whatever the cause, is an `analysis_failed` gap
+(`_reported`): what the others read stays, and the entry is partial.
 Its entry is in the pass when the snapshot holds a file of `SNAPSHOT_LANGUAGES`.
 
 What the code loads together is an input, never discovered here: `units`, the units of code the pre-map states
@@ -45,8 +47,8 @@ Nothing here reads the network, and nothing of the project runs on the host.
 Container runs receive the memory and CPU budget `preparation.resources(preparation.node, ...)` grants (`_resources`,
 at least 3 GiB, with `DAODAN_CPUS` and taskset affinity); Node's V8 heap is capped at
 `min(HEAP_MB, preparation.node.heap_mb(memory))` via `NODE_OPTIONS` so Node stays inside the container's limit.
-Past its heap Node aborts (reported in the run's failure); past the container's cgroup limit the kernel kills it
-(`memory_limit_reached`).
+Past its heap Node aborts and its engine gives no answer (`analysis_failed`, with the end of its log); past the
+container's cgroup limit the kernel kills it (`memory_limit_reached`, and the same gap for each engine it took).
 """
 from __future__ import annotations
 
@@ -63,7 +65,8 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from daodan.core.analysis_services import BatchParserRunner, IndexResult, ParserCall, ParserReply, ParserRunner
+from daodan.core.analysis_services import (BatchParserRunner, IndexResult, ParserCall, ParserReply, ParserRunner,
+                                           quoted)
 from daodan.core.analyzer_strategy import ModuleIndexerAdapter
 from daodan.core import graph_algorithms
 from daodan.core.languages import stylesheet
@@ -142,12 +145,12 @@ def _sha(path: Path) -> str:
 
 
 def _read_json(path: Path) -> dict:
-    """Read a JSON object from `path`, returning `{}` on unreadable, malformed, or non-dict files."""
+    """Read a JSON object from `path`, returning `{}` on unreadable, malformed, too deep, or non-dict files."""
     if not path.is_file():
         return {}
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return {}
     return loaded if isinstance(loaded, dict) else {}
 
@@ -258,7 +261,7 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
         except runtime.Unavailable as error:
             return runtime.refused(NAME, None, error)
     versions = built["indexer"]["version"]
-    gaps = [*list(getattr(runner, "gaps", ())), *list(getattr(tailwind, "gaps", ()))]
+    gaps = [*list(getattr(runner, "gaps", ())), *list(getattr(tailwind, "gaps", ())), *built.pop("gaps", ())]
     return {"graph": built, "indexer": {**built["indexer"], "versions": versions,
                                         "version": expected_version({"versions": versions})},
             **({"gaps": gaps} if gaps else {})}
@@ -359,17 +362,7 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, acquire=None,
                             "reason": f"stylesheet engines could not be installed in the container{f': {tail}' if tail else ''}",
                             "install": "check the network: Daodan installs stylesheet engines from the npm registry"})
                     for _ in calls]
-        answers, exec_log = [], None
-        for idx, script, _in_path in in_files:
-            output = box / Path(OUT).name / f"{idx}-{script.stem}-out.json"
-            if output.is_file():
-                answers.append((json.loads(output.read_text(encoding="utf-8")), measured))
-                continue
-            if exec_log is None:
-                exec_log = (box / "execute.log").read_text(encoding="utf-8", errors="replace") if (box / "execute.log").is_file() else ""
-            answers.append((None, {**measured, "state": "failed", "stderr_tail": exec_log[-2500:],
-                                   "reason": f"the container run ended {result['state']}: {exec_log.strip()[-300:]}"}))
-        return answers
+        return _answers(result, box, [f"{idx}-{script.stem}-out.json" for idx, script, _in_path in in_files], measured)
 
     def runner(script: Path, payload: dict) -> ParserReply:
         return ask([(script, payload)])[0]
@@ -463,32 +456,74 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
                     "returncode": result.get("exit_code"), "stderr_tail": ""}
         _record_gaps(result.get("gaps"))
         if result["state"] == "gap":
-            return [(None, {**measured, "state": "unavailable",
+            # never `unavailable`: only the parsers' first run refuses the stage (`_reported`)
+            return [(None, {**measured, "state": "failed",
                             "reason": f"{script.name} runs only in a container: {result['cause']}",
                             "install": result["remedy"]})
                     for script, _ in calls]
         prep_log = (box / "prepare.log").read_text(encoding="utf-8", errors="replace") if (box / "prepare.log").is_file() else ""
-        prep_gaps = preparation.restore_gaps(prep_log)
+        prep_gaps = preparation.log_gaps(prep_log)
         _record_gaps(prep_gaps)
-        answers, exec_log = [], None
-        for script, _ in calls:
-            output = box / Path(OUT).name / f"{script.stem}-out.json"
-            if output.is_file():
-                answers.append((json.loads(output.read_text(encoding="utf-8")), measured))
-                continue
-            if exec_log is None:
-                exec_log = (box / "execute.log").read_text(encoding="utf-8", errors="replace") if (box / "execute.log").is_file() else ""
-            said = "; ".join(gap["detail"] for gap in prep_gaps)
-            answers.append((None, {**measured, "state": "failed", "stderr_tail": exec_log[-2500:],
-                                   "reason": f"the container run ended {result['state']}"
-                                             f"{f' ({said})' if said else ''}: {exec_log.strip()[-300:]}"}))
-        return answers
+        return _answers(result, box, [f"{script.stem}-out.json" for script, _ in calls], measured,
+                        "; ".join(gap["detail"] for gap in prep_gaps))
 
     def runner(script: Path, payload: dict) -> ParserReply:
         return ask([(script, payload)])[0]
     runner.ask = ask  # several scripts after one restore (`run`: Tailwind's and the packages' sheets)
     runner.gaps = []  # restore and container gaps collected across runs
     return runner
+
+
+def _answers(result: dict, box: Path, names: list[str], measured: dict, said: str = "") -> list[ParserReply]:
+    """The answer of each engine of a container run, in the order of its output files (`names`): its data, else
+    `failed` with the run's `reason` (`said`: what its preparation could not do) and the `cause` a gap gives.
+    An engine writes one JSON object, closed by its last act, and no part of an object decodes: one that decodes is
+    whole, in a run cut at its time limit too. A run that `failed` may leave files half copied, and none is read."""
+    answers, log = [], None
+    for name in names:
+        if result["state"] in ("done", "timeout") and (data := _read_json(box / Path(OUT).name / name)):
+            answers.append((data, measured))
+            continue
+        if log is None:
+            file = box / "execute.log"
+            log = file.read_text(encoding="utf-8", errors="replace") if file.is_file() else ""
+        cut = result.get("cause") or ("cut off at its time limit" if result["state"] == "timeout" else None)
+        withheld = [f"output withheld: {gap['detail']}" for gap in result.get("gaps") or ()
+                    if gap.get("kind") == "output_withheld" and gap.get("detail")
+                    and (not gap.get("path") or gap["path"].endswith(name))]
+        cause = "; ".join([*([cut] if cut else ()), *withheld]) or " | ".join(
+            line.strip() for line in quoted(log).splitlines() if line.strip())[-300:] or "it wrote no whole result"
+        answers.append((None, {**measured, "state": "failed", "stderr_tail": log[-2500:], "cause": cause,
+                               "reason": f"the container run ended {result['state']}"
+                                         f"{f' ({said})' if said else ''}: {log.strip()[-300:]}"}))
+    return answers
+
+
+def _reported(runner: ParserRunner, gaps: list[dict], refusable: bool = False) -> ParserRunner:
+    """`runner`, with an `analysis_failed` gap in `gaps` for each engine that gives no data: without it the graph
+    lacks what that engine reads, so it is partial and the next analysis makes it again. Only the first run of a
+    `refusable` runner may say that no engine can run here (`unavailable`, which stops the stage, `css_sass.failure`):
+    nothing is read yet. A later run that cannot start is a failed engine, and what is read stays."""
+    def report(calls: list[ParserCall], replies: list[ParserReply]) -> list[ParserReply]:
+        nonlocal refusable
+        first, refusable, reported = refusable, False, []
+        for (script, _payload), (data, measured) in zip(calls, replies, strict=True):
+            if data is None and not (first and measured.get("state") == "unavailable"):
+                measured = {**measured, "state": "failed"}
+                cause = measured.get("cause") or measured.get("reason") or (measured.get("stderr_tail") or "")[-300:]
+                gap = {"kind": "analysis_failed",
+                       "detail": f"the stylesheet engine {Path(script).name} gave no answer: {cause}",
+                       **({"remedy": measured["install"]} if measured.get("install") else {})}
+                if gap not in gaps:
+                    gaps.append(gap)
+            reported.append((data, measured))
+        return reported
+
+    def reporting(script: Path, payload: dict) -> ParserReply:
+        return report([(script, payload)], [runner(script, payload)])[0]
+    if isinstance(runner, BatchParserRunner):
+        reporting.ask = lambda calls: report(calls, runner.ask(calls))
+    return reporting
 
 
 def _batched_runner(runner: ParserRunner, calls: list[ParserCall]) -> ParserRunner:
@@ -539,21 +574,26 @@ def _embedded(styles) -> list[dict]:
 def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None, units: list | None = None,
         remote: dict | None = None, tailwind=None, program: dict | None = None, bundled: dict | None = None) -> dict:
     """The adapters over a project, then the graph. `runner` runs an engine script in the project's root
-    (`css_sass`), and raises `runtime.Unavailable` when an engine cannot run; `tailwind`, the runner of the project's
-    Tailwind (`tailwind_runner`), which also runs the scripts' program, else `runner`; `program`, the scripts'
-    `tsconfig` and `paths` (`structure`); `units` and `remote` as `graph` takes them."""
+    (`css_sass`), and raises `runtime.Unavailable` when its first run over the project's sheets cannot start;
+    `tailwind`, the runner of the project's Tailwind (`tailwind_runner`), which also runs the scripts' program, else
+    `runner`; `program`, the scripts' `tsconfig` and `paths` (`structure`); `units` and `remote` as `graph` takes
+    them. The graph has `gaps` when an engine gave no answer (`_reported`)."""
     project_dir = Path(project_dir).resolve()
     files = walk(project_dir) if files is None else files
     own = parse(project_dir, files)
     grouped = REGISTRY.group(files)
     batch: list[ParserCall] = []
-    if isinstance(runner, BatchParserRunner):
-        for parser in REGISTRY.items:
-            items = _items(parser, grouped[parser.SCRIPT], words=parser is css_csstree)
-            if parser is css_csstree:
-                items.extend(_embedded(own["styles"]))
-            if items:
-                batch.append((parser.SCRIPT, {"items": items}))
+    for parser in REGISTRY.items:
+        items = _items(parser, grouped[parser.SCRIPT], words=parser is css_csstree)
+        if parser is css_csstree:
+            items.extend(_embedded(own["styles"]))
+        if items:
+            batch.append((parser.SCRIPT, {"items": items}))
+    gaps: list[dict] = []
+    on_host = getattr(runner, "is_host_runner", False)
+    # With nothing for the parsers to read first (only markup and scripts), no run refuses what the markup already gave.
+    runner = _reported(runner, gaps, refusable=bool(batch))
+    tailwind = _reported(tailwind, gaps) if tailwind is not None else None
     initial = _batched_runner(runner, batch)
     sheets = [engine_sheets(initial, parser, dialect, project_dir, grouped[parser.SCRIPT], words=dialect == "css",
                             styles=own["styles"] if dialect == "css" else ())
@@ -563,8 +603,7 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
         return None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "", "state": "failed",
                       "reason": f"{Path(script).name} runs only in a container"}
 
-    project_runner = tailwind if tailwind is not None else (_refused_on_host if getattr(runner, "is_host_runner", False)
-                                                            else runner)
+    project_runner = tailwind if tailwind is not None else (_reported(_refused_on_host, gaps) if on_host else runner)
     script_files = [rel for rel in files if rel.lower().endswith(css_typescript.SUFFIXES)]
     scripts = css_typescript.index(project_dir, project_runner, script_files, **(program or {})) \
         if script_files else {"indexer": None, "records": [], "missing": {}}
@@ -599,8 +638,9 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
         return found
     reader.single_item = not isinstance(runner, BatchParserRunner)
     try:
-        return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader,
-                     bundled=bundled)
+        built = graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader,
+                      bundled=bundled)
+        return {**built, **({"gaps": gaps} if gaps else {})}
     finally:
         _RESTORED.pop(project_dir, None)
         _CHECKOUT.pop(project_dir, None)

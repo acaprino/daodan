@@ -763,6 +763,62 @@ class PreparedEnvironmentTests(unittest.TestCase):
                                             "Wheels are required for `fastapi` because building from source is "
                                             "disabled for all packages"}])
 
+    def _prepared_in(self, seconds, answer):
+        """`python_prep.prepare` with `seconds` on a clock that only uv's commands move: `answer(words)` gives what an
+        install of those requirements (`-r` for all together) takes and its exit code. (What it returned, `env.json`.)"""
+        from daodan.core.indexers import python_prep
+        now = [0.0]
+
+        def uv(command, timeout=None, **kwargs):
+            took, code = answer(command[command.index(":all:") + 1:]) if command[1:3] == ["pip", "install"] else (0, 0)
+            if timeout is not None and took > timeout:
+                now[0] += timeout
+                raise subprocess.TimeoutExpired(command, timeout)
+            now[0] += took
+            if command[1] == "venv":
+                Path(command[3]).mkdir(parents=True, exist_ok=True)
+            return subprocess.CompletedProcess(command, code, "[]", "no version fits all" if code else "")
+
+        inputs = engine_tools.python_inputs(self.root, resolve_edges.python_manifests(self.root, self.names))
+        described = self.cache / "env.json"
+        with mock.patch.object(subprocess, "run", side_effect=uv), \
+                mock.patch.object(python_prep.time, "monotonic", side_effect=lambda: now[0]):
+            built = python_prep.prepare(self.root, inputs["manifests"], "uv", self.cache / "venv", described,
+                                        self.cache / "meta.json", requirements=inputs["requirements"], seconds=seconds)
+        self.assertEqual(json.loads((self.cache / "meta.json").read_text(encoding="utf-8"))["failed"], built["failed"])
+        return built, json.loads(described.read_text(encoding="utf-8"))
+
+    def test_packages_too_slow_together_are_installed_one_by_one_in_the_time_left(self):
+        """The whole set has two thirds of the time. Each package that then goes in alone is there, and one gap says
+        that the set as declared never was: an environment of single packages is never told as the declared one."""
+        alone = []
+
+        def answer(words):
+            return (10_000, 0) if words[0] == "-r" else (alone.append(words[0]) or 10, 0)
+        built, _packages = self._prepared_in(900, answer)
+        self.assertGreater(len(alone), 1)
+        self.assertEqual(alone, built["requirements"])
+        self.assertEqual(built["failed"], [{"requirement": "the requirements together",
+                                            "cause": "uv pip install timed out after 600s"}])
+
+    def test_packages_the_time_did_not_reach_are_each_named_and_the_environment_is_described(self):
+        """A download slower than all the time there is: the second package that does not answer takes what is left,
+        and the others are said, one by one, as not tried. Without this the phase was cut and nothing was written."""
+        built, packages = self._prepared_in(900, lambda words: (10_000, 0))
+        first, *others = built["failed"]
+        self.assertEqual([row["requirement"] for row in built["failed"]], built["requirements"])
+        self.assertEqual(first["cause"], "uv pip install timed out after 300s")
+        self.assertGreater(len(others), 0)
+        self.assertEqual({row["cause"] for row in others}, {
+            "not tried: the 900s for the packages were spent; all together: uv pip install timed out after 600s"})
+        self.assertEqual(packages, [])
+
+    def test_packages_that_install_together_have_no_failure(self):
+        built, _packages = self._prepared_in(900, lambda words: (300, 0))
+        self.assertEqual(built["failed"], [])
+        built, _packages = self._prepared_in(900, lambda words: (5, int(words[0] == "-r")))  # no set, each alone
+        self.assertEqual(built["failed"], [{"requirement": "the requirements together", "cause": "no version fits all"}])
+
     def test_a_python_the_project_states_is_the_one_uv_resolves_for_its_environment(self):
         """The Python a newer-syntax file states (`languages.python_newer`): uv resolves the statement as `uv sync`
         does (an installed Python that matches, else its download) into a cached interpreter-only environment in the

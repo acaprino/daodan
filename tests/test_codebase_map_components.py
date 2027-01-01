@@ -268,8 +268,17 @@ def test_an_import_of_a_component_typescript_resolves_to_nothing_is_a_counted_ga
     assert components.gaps({"unresolved": {}, "resolution": "Bundler"}) == []
 
 
+def test_components_whose_typescript_was_never_generated_are_a_gap_not_silence():
+    """The script that writes each component's TypeScript ended with an error: the index is read without the
+    components, and says so. A line of the project's own output that names the marker elsewhere is none."""
+    assert components.generate("/work", "/indexer").endswith(' || echo "DAODAN_COMPONENTS $?"')
+    [gap] = components.gaps({}, "indexing\nDAODAN_COMPONENTS 1\n")
+    assert (gap["kind"], gap["path"]) == ("analysis_failed", ".") and "(code 1)" in gap["detail"]
+    assert components.gaps({}, "said DAODAN_COMPONENTS 1\n") == []
+
+
 def _indexed(tmp_path: Path, monkeypatch, project: Path, prepared: str = "", executed: str = "",
-             brought: bool = True) -> tuple[dict, dict]:
+             brought: bool = True, toolchains=()) -> tuple[dict, dict]:
     """`typescript.index` over `project` with a container run that plays the two logs and brings back the
     recorded index and report."""
     seen: dict = {}
@@ -291,7 +300,7 @@ def _indexed(tmp_path: Path, monkeypatch, project: Path, prepared: str = "", exe
 
     monkeypatch.setattr(container, "run_in_container", run)
     monkeypatch.setattr(preparation, "fetched", lambda url, digest, name: tmp_path / name)
-    return typescript.index(project, tmp_path / "work", roots={""}), seen
+    return typescript.index(project, tmp_path / "work", roots={""}, toolchains=toolchains), seen
 
 
 def test_the_components_are_turned_into_typescript_in_the_run_and_their_index_given_back(tmp_path, monkeypatch):
@@ -301,12 +310,15 @@ def test_the_components_are_turned_into_typescript_in_the_run_and_their_index_gi
     result, seen = _indexed(tmp_path, monkeypatch, project)
     assert {"vue", "svelte"} <= set(typescript.LANGUAGES)
     prepare, execute = seen["prepare"][2], seen["command"][2]
-    # Daodan's Vue tool, installed after the restore: the execution takes the project's where it has one.
+    # Daodan's Vue tool is there whatever the project installs: the execution takes the project's where it has one.
     [install] = components.install(LISTED)
-    assert prepare.index(" latest npm") < prepare.index(preparation.RESTORES["npm"]["line"]) < prepare.index(install)
+    assert install in prepare and prepare.index(" latest npm") < prepare.index(preparation.RESTORES["npm"]["line"])
     # The generated files come before the indexer, in the copy, with no network, once the tsconfig is in place.
     generate = execute.index(components.generate(typescript.WORK, INDEXER))
     assert execute.index(f"cp {typescript.CONFIG} tsconfig.json") < generate < execute.index('scip-typescript)" index')
+    # Vue's tool reads its own options (`vueCompilerOptions`) through the bases, which a configuration read in part no
+    # longer names.
+    assert generate < execute.index(typescript.CONFIGURE)
     assert json.loads(Path(seen["inputs"][components.LIST]).read_text(encoding="utf-8")) == LISTED
     assert seen["inputs"][components.SCRIPT].name == "components.cjs"
     config = json.loads(Path(seen["inputs"][typescript.CONFIG]).read_text(encoding="utf-8"))
@@ -326,6 +338,20 @@ def test_the_components_are_turned_into_typescript_in_the_run_and_their_index_gi
     assert typescript.missing(index, ["src/Broken.vue", "src/Alone.vue", "src/x.ts"], configs) == {
         "src/Broken.vue": "@vue/language-core@3.3.14 could not turn it into TypeScript: Unexpected token",
         "src/Alone.vue": "@vue/language-core is installed neither by the project nor by Daodan"}
+
+
+def test_daodans_vue_tool_is_installed_before_the_projects_node_is_first_on_the_path(tmp_path, monkeypatch):
+    """A Nuxt project on Node 16 (case 13 of evidence30): installed after that Node, the tool was left to Daodan's npm
+    on the project's Node, which is too old for it (`tracingChannel is not a function`), and no component had a
+    document. Daodan installs its own tools first, the components' as the indexer."""
+    project = tmp_path / "project"
+    shutil.copytree(FIXTURE / "src", project / "src")
+    (project / "package.json").write_text('{"name": "probe", "private": true}', encoding="utf-8")
+    stated = [{"tool": "node", "version": "16.20.2", "declared_in": ".nvmrc"}]
+    _result, seen = _indexed(tmp_path, monkeypatch, project, toolchains=stated)
+    prepare = seen["prepare"][2]
+    [install] = components.install(LISTED)
+    assert prepare.index(typescript.INSTALL) < prepare.index(install) < prepare.index("mise install node@16.20.2")
 
 
 def test_without_components_the_run_is_the_same(tmp_path, monkeypatch):
@@ -349,7 +375,7 @@ def test_sveltekit_writes_its_tsconfig_in_the_preparation_with_the_projects_kit(
     prepare = seen["prepare"][2]
     sync = typescript.generator(".", typescript.GENERATORS[".svelte-kit"])
     assert prepare.index(" latest npm") < prepare.index(preparation.RESTORES["npm"]["line"]) < prepare.index(sync)
-    assert "npx --no -- svelte-kit sync" in sync and "npx --no -- svelte-kit --version" in sync  # the project's kit
+    assert "npx --no -- svelte-kit sync" in sync and "@sveltejs/kit/package.json" in sync  # the project's kit
     assert result["indexer"]["generated"] == [{"command": "svelte-kit sync", "path": ".", "version": "2.8.0"}]
     assert not [gap for gap in result.get("gaps", ()) if gap["kind"] == "config_not_generated"]
     # One that fails is the generation's gap, and the configuration it did not write is said with it.
@@ -363,9 +389,29 @@ def test_sveltekit_writes_its_tsconfig_in_the_preparation_with_the_projects_kit(
         "tsconfig.json extends .svelte-kit/tsconfig.json, which `svelte-kit sync` did not write in the preparation")
 
 
+def test_nuxt_writes_its_tsconfig_in_the_preparation_with_the_projects_nuxt(tmp_path, monkeypatch):
+    """nuxt.com/docs/api/commands/prepare: `nuxt prepare` creates `.nuxt`, its tsconfig.json and types. Nuxt's own
+    template runs it as `postinstall`, and a project may run it in no script (case 13 of evidence30), so the
+    preparation runs it after the restore. A tsconfig that extends another folder's file has no command."""
+    project = tmp_path / "project"
+    for rel, text in {"package.json": '{"name": "shop", "dependencies": {"nuxt": "3.0.0"}}',
+                      "src/a.ts": "export {};\n", "tsconfig.json": '{"extends": "./.nuxt/tsconfig.json"}',
+                      "tools/tsconfig.json": '{"extends": "../config/base.json"}'}.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    result, seen = _indexed(tmp_path, monkeypatch, project, prepared="DAODAN-GENERATED . 3.0.0 nuxt prepare\n",
+                            brought=False)
+    prepare = seen["prepare"][2]
+    written = typescript.generator(".", "nuxt prepare")
+    assert prepare.index(preparation.RESTORES["npm"]["line"]) < prepare.index(written)
+    assert prepare.count("npx --no") == written.count("npx --no") == 1
+    assert result["indexer"]["generated"] == [{"command": "nuxt prepare", "path": ".", "version": "3.0.0"}]
+
+
 @pytest.mark.skipif(not shutil.which("bash"), reason="the preparation's lines are bash")
 def test_the_generators_line_says_what_the_projects_command_wrote_or_why_not(tmp_path, monkeypatch):
-    """The line as the preparation runs it, with an `npx` that stands for the project's installed kit."""
+    """The line as the preparation runs it, with a `node` that resolves the project's installed kit and an `npx` that
+    stands for it."""
     bin_dir, work = tmp_path / "bin", tmp_path / "work"
     bin_dir.mkdir()
     (work / "app").mkdir(parents=True)
@@ -374,19 +420,41 @@ def test_the_generators_line_says_what_the_projects_command_wrote_or_why_not(tmp
     monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
     line = typescript.generator("app", "svelte-kit sync")
 
-    def played(npx: str) -> str:
-        (bin_dir / "npx").write_text(f"#!/bin/sh\n{npx}\n", encoding="utf-8")
-        (bin_dir / "npx").chmod(0o755)
+    def played(npx: str, node: str = "echo 2.8.0") -> str:
+        for name, script in (("npx", npx), ("node", node)):
+            (bin_dir / name).write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+            (bin_dir / name).chmod(0o755)
         done = subprocess.run(["bash", "-c", line], capture_output=True, text=True,
                               env={**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"})
         assert done.returncode == 0
         return done.stderr
 
-    said = played('if [ "$4" = --version ]; then echo "svelte-kit, 2.8.0"; else touch .svelte-kit-synced; fi')
+    said = played("touch .svelte-kit-synced")
     assert said == "DAODAN-GENERATED app 2.8.0 svelte-kit sync\n" and (work / "app/.svelte-kit-synced").is_file()
-    said = played("exit 1")
+    said = played("touch never", node="exit 1")
     assert preparation.generation_gaps(said) == [{"kind": "generation_failed", "manager": "svelte-kit", "path": "app",
                                                   "detail": "the project installs no svelte-kit here"}]
+    assert not (work / "app/never").exists()
+    said = played("echo 'Error: no adapter'; exit 1")
+    assert [gap["detail"] for gap in preparation.generation_gaps(said)] == ["Error: no adapter"]
+
+
+@pytest.mark.skipif(not (shutil.which("bash") and shutil.which("timeout")), reason="the line is bash, with GNU timeout")
+def test_a_generator_that_does_not_end_is_stopped_and_says_so(tmp_path, monkeypatch):
+    """A framework's command that waits (an answer, a network the run does not give) costs its file, not the run."""
+    bin_dir, work = tmp_path / "bin", tmp_path / "work"
+    bin_dir.mkdir()
+    (work / "app").mkdir(parents=True)
+    for name, script in (("npx", "sleep 60"), ("node", "echo 3.0.0")):
+        (bin_dir / name).write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+        (bin_dir / name).chmod(0o755)
+    monkeypatch.setattr(typescript, "WORK", str(work))
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    monkeypatch.setattr(preparation, "LIMIT", 1)
+    done = subprocess.run(["bash", "-c", typescript.generator("app", "nuxt prepare")], capture_output=True, text=True,
+                          timeout=30, env={**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"})
+    [gap] = preparation.generation_gaps(done.stderr)
+    assert (gap["manager"], gap["path"]) == ("nuxt", "app") and "stopped after 1 s" in gap["detail"]
 
 
 NODE_BIN = Path(os.path.realpath(shutil.which("node"))).parent if shutil.which("node") else Path("/nowhere")
@@ -394,13 +462,16 @@ NODE_BIN = Path(os.path.realpath(shutil.which("node"))).parent if shutil.which("
 
 @pytest.mark.skipif(not (NODE_BIN / "npx").is_file(), reason="npm's npx, beside Node, runs the line")
 def test_the_generators_line_reads_the_kits_version_not_npms(tmp_path, monkeypatch):
-    """npm reads `--version` wherever it stands, so `npx svelte-kit --version` printed npm's 11.19.1 on js-sveltekit
-    (round 2026-11-17-vue-svelte): after `--` the flag is the kit's. The kit here is the project's installed bin."""
+    """The version is the installed package's, as Node resolves it: `npx svelte-kit --version` printed npm's 11.19.1
+    on js-sveltekit (round 2026-11-17-vue-svelte), and Nuxt 3.0's command has no `--version` (nuxi 3.0.0,
+    dist/cli.mjs). The kit here is the project's installed package and bin."""
     work = tmp_path / "work"
     kit = work / "app/node_modules/.bin/svelte-kit"
-    kit.parent.mkdir(parents=True)
-    kit.write_text('#!/bin/sh\nif [ "$1" = --version ]; then echo "svelte-kit, 2.8.0"; else touch synced; fi\n',
-                   encoding="utf-8")
+    package = work / "app/node_modules/@sveltejs/kit/package.json"
+    for path, text in ((kit, "#!/bin/sh\ntouch synced\n"),
+                       (package, '{"name": "@sveltejs/kit", "version": "2.8.0"}')):
+        path.parent.mkdir(parents=True)
+        path.write_text(text, encoding="utf-8")
     kit.chmod(0o755)
     monkeypatch.setattr(typescript, "WORK", str(work))
     done = subprocess.run(["bash", "-c", typescript.generator("app", "svelte-kit sync")], capture_output=True,

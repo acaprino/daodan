@@ -16,6 +16,11 @@ The container has the memory `preparation.resources` gives, and Node's heap four
 through `NODE_OPTIONS`), as for the TypeScript and stylesheet indexers; no CPU count is passed. Past its heap Node
 aborts (exit 134, in the run's cause); past the container's limit the kernel kills it (`memory_limit_reached`).
 
+scip-python prints where it is between two files. Silent for `STILL` seconds, it is inside one file's types and is
+stopped: the Pyright it carries has no end for some generic classes of a package (numpy 2.6.0). After that, or after an
+error of its own, it runs once more in the same container without the type stubs (`.pyi`) of the installed packages, and
+its index is partial (`library_types_unread`).
+
 The container gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src` where
 it holds a package, unless the project declares a Pyright configuration. A file outside every project has no
 document (`missing` says so). What a run lacks is a gap of the contract (`gaps`): an unreadable manifest, a package
@@ -106,13 +111,35 @@ INSTALL = (
     f" @sourcegraph/scip-python@{VERSION} pyright@{PYRIGHT} ; }} >&2\n"
     f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}"
 )
+# Seconds a project's run may take: its preparation, uv's work inside it (less, so that the environment is always
+# described, `python_prep.py`), its execution, and the checker's pass inside that, which comes after the index.
+PREPARE, INSTALLING, EXECUTE, CHECK = 1800, 240, 3000, 900
+# Seconds scip-python may print nothing. It prints where it is whenever ten seconds went by, but only between two files
+# (`Program.analyze`, its `openFilesTimeInMs`): a silence is one file's types. No option of it or of Pyright ends that.
+# The longest silence of a run that ends was 33 s, on packages of 1,500 files (`benchmarks/scip-indexing`).
+STILL = 180
 # The container's execute script: $1 the project's name, $2 its version, $3 its folder.
 # Uses the wheel-only venv built during preparation, else an explicitly carried `/daodan/env` on python3.
+# What the preparation found is brought out first. The index gets its name in {OUT} only once scip-python ended with 0:
+# a run cut after that, in the checker's pass, still gives it, and one cut before gives no half index.
+# `index` is one run of scip-python, with 124 (GNU timeout's code) where it printed nothing for {STILL} s. After that, or
+# an error of its own (not memory: a code from 128 is a signal), it runs once more with the packages' type stubs away:
+# Pyright reads a package's own source instead (`useLibraryCodeForTypes`, which scip-python sets), so the types it could
+# not evaluate are gone and every package is still there by name.
 BOX = rf'''set -u
-mkdir -p {OUT} || exit 70
+mkdir -p {OUT} {OUT}.part || exit 70
+[ -e {T}/npm/bin/scip-python ] || {{ echo 'the preparation ended before scip-python was there' >&2; exit 70; }}
 ENV_JSON={IN}/environment.json
 if [ -f {STATE}/environment.json ]; then
   ENV_JSON={STATE}/environment.json
+  cp {STATE}/environment.json {OUT}/environment.json || exit 70
+fi
+if [ -f {STATE}/env-meta.json ]; then
+  cp {STATE}/env-meta.json {OUT}/env-meta.json || exit 70
+fi
+if [ ! -f "$ENV_JSON" ]; then
+  ENV_JSON={OUT}.part/environment.json
+  echo '[]' > "$ENV_JSON"
 fi
 if [ -x {STATE}/venv/bin/python ]; then
   PY={STATE}/venv/bin/python
@@ -130,16 +157,34 @@ cd "/work/$3" || exit 70
 if [ -f {IN}/pyrightconfig.json ] && [ ! -e pyrightconfig.json ]; then
   cp {IN}/pyrightconfig.json . || exit 70
 fi
-{T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . \
-  --project-name "$1" --project-version "$2" --output {OUT}/index.scip --environment "$ENV_JSON"
-code=$?
-echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"
-if [ -f {STATE}/env-meta.json ]; then
-  cp {STATE}/env-meta.json {OUT}/env-meta.json || true
-  cp {STATE}/environment.json {OUT}/environment.json || exit 70
+index() {{
+  exec 3< <(exec {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . --project-name "$1" \
+    --project-version "$2" --output {OUT}.part/index.scip --environment "$ENV_JSON" 2>&1)
+  local pid=$! line read=0
+  while [ $read -eq 0 ]; do
+    IFS= read -r -t {STILL} line <&3; read=$?
+    [ $read -ne 0 ] && [ -z "$line" ] || printf '%s\n' "$line"
+  done
+  [ $read -le 128 ] || kill -9 $pid
+  wait $pid
+  code=$?
+  [ $read -le 128 ] || code=124
+}}
+index "$1" "$2"
+if [ $code -ne 0 ] && [ $code -lt 128 ]; then
+  stubs={OUT}.part/stubs
+  find {STATE}/venv {STATE}/env -name '*.pyi' -type f > "$stubs" 2>/dev/null
+  if [ -s "$stubs" ] && tar -cPf "$stubs.tar" --remove-files -T "$stubs"; then
+    echo "DAODAN_STUBS_AWAY $(wc -l < "$stubs") $code"
+    index "$1" "$2"
+    tar -xPf "$stubs.tar"
+  fi
+  [ $code -ne 124 ] || echo 'scip-python printed nothing for {STILL} s: it does not end the types of one file'
 fi
+echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"
+[ $code -eq 0 ] && {{ mv {OUT}.part/index.scip {OUT}/index.scip || code=70; }}
 if [ $code -eq 0 ] && [ -f {T}/npm/lib/node_modules/pyright/langserver.index.js ]; then
-  "$PY" -I -S {IN}/python_unbound.py {T}/node/bin/node \
+  timeout -k 30 {CHECK} "$PY" -I -S {IN}/python_unbound.py {T}/node/bin/node \
     {T}/npm/lib/node_modules/pyright/langserver.index.js . "$PY" \
     > {OUT}/unbound.jsonl || echo "DAODAN_UNBOUND $?"
 fi
@@ -675,14 +720,20 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
             leased = stack.enter_context(container.lease(engine))
         except container.Gap as gap:
             leased = gap
-        try:
-            runs = [
-                _boxed(leased, project_dir, unit, number, work_dir, environment, declared_hosts)
-                for number, unit in enumerate(units)
-            ]
-        except runtime.Unavailable as error:
-            return runtime.refused("scip-python", VERSION, error)
-    return _outcome(runs, units)
+        runs, refusals = [], []
+        for number, unit in enumerate(units):
+            if clock := container.STAGE_TIME.get():
+                clock.unit(len(units) - number)
+            try:
+                runs.append(_boxed(leased, project_dir, unit, number, work_dir, environment, declared_hosts))
+            except runtime.Unavailable as error:  # this project's alone: the others' indexes stand
+                refusals.append((unit["root"], error))
+    if refusals and not runs:
+        return runtime.refused("scip-python", VERSION, refusals[0][1])
+    # The refused come first: `runtime.outcome` takes the reason of no index from the last run.
+    return _outcome([*({"prefix": root, "index": None, "returncode": None, "seconds": 0, "peak_mb": None,
+                        "stdout_tail": "", "stderr_tail": error.reason, "cause": f"{error.reason}: {error.install}",
+                        "gaps": []} for root, error in refusals), *runs], units)
 
 
 def _boxed(
@@ -709,11 +760,19 @@ def _boxed(
     needs = preparation.setup(["node", "uv"] if environment is None else ["node"])
     # The analyzer runs with the supplied environment or uv's project request when present.
     chains = preparation.toolchains([], required=("python",) if environment is None and not stated_version else ())
-    prepare_lines = ["set -u", f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL, *chains["lines"]]
+    prepared = PREPARE
+    if clock := container.STAGE_TIME.get():
+        clock.keep(EXECUTE)
+        prepared = clock.allow(PREPARE)
+    # What installing the tools took leaves uv's time. shortcut: a wait for the person's answer about a host counts
+    # here, not in the phase's own limit, give the script the run's clock if a long answer is seen to cost packages.
+    prepare_lines = ["set -u", f"until=$(( $(date +%s) + {max(int(prepared) - INSTALLING, 60)} ))",
+                     f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL, *chains["lines"]]
     if environment is None:
         prepare_lines.append(
             f"python3 {IN}/python_prep.py /work {shlex.quote(prefix)} {IN}/manifests.json"
             f" {T}/bin/uv {STATE}/venv {STATE}/environment.json {STATE}/env-meta.json {shlex.quote(stated_version)}"
+            " $(( until - $(date +%s) ))"
         )
     prepare_lines.append("exit 0")
     prepare_script = "\n".join(prepare_lines)
@@ -783,8 +842,9 @@ def _boxed(
             prepare=["bash", "-c", prepare_script],
             outputs=[OUT], scip_output=True,
             **budget,
-            timeout=3000,
-            prepare_timeout=1800,
+            timeout=EXECUTE,
+            prepare_timeout=PREPARE,
+            despite_cut=True,
             registries=registries,
             inputs=inputs,
             engine=leased,
@@ -854,15 +914,22 @@ def _boxed(
             "detail": f"Python environment preparation wrote no env-meta.json ({cause})",
         })
 
-    gaps.extend(
-        {
-            "kind": "checker_not_run",
+    # The index is there only once scip-python ended with 0 (`BOX`): a run cut after that was in the checker's pass.
+    done = output.is_file() and (result["state"] == "timeout"
+                                 or result["state"] == "done" and result.get("exit_code") == 0)
+    away = re.findall(r"^DAODAN_STUBS_AWAY (\d+) (\d+)$", text, re.M)
+    if done and away:
+        stubs, code = away[0]
+        ended = (f"was still at the types of one file, with no end after {STILL} s" if code == "124"
+                 else f"ended with an error (code {code})")
+        gaps.append({
+            "kind": "library_types_unread",
             "path": prefix or ".",
-            "detail": f"Pyright {PYRIGHT}'s pass ended with code {code} in the container: a member the index names "
-                      "nothing at keeps no cause",
-        }
-        for code in re.findall(r"DAODAN_UNBOUND (\d+)", text)
-    )
+            "detail": f"scip-python {VERSION} {ended}: the index was made without the {stubs} type stubs (.pyi) of the "
+                      "installed packages, and a value whose type only a stub states has no name in it",
+        })
+    if done:
+        gaps.extend(runtime.checker_gaps(f"Pyright {PYRIGHT}", text, result["state"], prefix or ".", CHECK))
     ran = (re.findall(r"DAODAN_PYTHON (\S+)", text) or [meta.get("python") or None])[-1]
     admitted = versions.admits("python", stated["version"], ran) if stated and ran else None
     if stated and admitted is False and not any(g.get("kind") == "python_unavailable" for g in gaps):
@@ -872,7 +939,6 @@ def _boxed(
             "detail": f"the project states Python {stated['version']} ({stated['declared_in']}) and the "
                       f"container reads it on {ran}",
         })
-    done = result["state"] == "done" and result.get("exit_code") == 0 and output.is_file()
     # One run can fold several units into the same environment. Never apply
     # the interpreter to a sibling lock or a fallback for an unavailable Python.
     targets = {}
@@ -894,6 +960,7 @@ def _boxed(
         "stderr_error_examples": list(dict.fromkeys(errors))[:5],
         "image": IMAGE,
         "index": str(output) if done else None,
+        **({"cause": result["cause"]} if result.get("cause") and not done else {}),
         "index_bytes": output.stat().st_size if output.is_file() else 0,
     }
     return {

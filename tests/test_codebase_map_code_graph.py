@@ -22,11 +22,13 @@ Rebuild a fixture's index after changing its sources (the snapshot is written by
 from __future__ import annotations
 
 import collections
+import itertools
 import json
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -375,6 +377,78 @@ def test_file_without_declarations_is_inside_the_snapshot(tmp_path):
     snapshot.paths, snapshot.inventory = {"a.kt": tmp_path / "a.kt"}, set()
     assert snapshot.grade("a.kt", 1, 0) == ("value", "file without declarations in the snapshot")
     assert snapshot.grade("b.kt", 1, 0) == ("outside", None)
+
+# Columns: an index counts UTF-16 or UTF-32 units, the snapshot bytes. A bundle is one line that holds a whole program.
+
+def test_a_column_is_converted_by_the_characters_before_it(tmp_path):
+    """Every line of up to three characters of one to four bytes, with and without the mark of a file's first line,
+    at every column up to past its end. Inside a pair of units the byte is the character's end, and inside a
+    character's bytes the unit is its start."""
+    texts = ["".join(chars) for size in range(4) for chars in itertools.product("aé€😀", repeat=size)]
+    for name, width in (("utf-16", lambda char: 2 if char > "\uffff" else 1), ("utf-32", lambda char: 1)):
+        index = code_graph.Index(tmp_path)
+        for mark, line in itertools.product((code_graph.BOM, ""), (1, 2)):
+            for text in texts if line == 1 or not mark else ():
+                index.units["a.x"], index._lines["a.x"] = name, [mark + text] * line
+                skipped = len(mark.encode("utf-8"))
+                starts = [(0, 0)]
+                for char in text:
+                    starts.append((starts[-1][0] + width(char), starts[-1][1] + len(char.encode("utf-8"))))
+                if (mark + text).isascii():
+                    continue  # a column is its byte
+                for column in range(starts[-1][0] + 3):
+                    byte = next((size for units, size in starts if units >= column), starts[-1][1])
+                    assert index.to_bytes("a.x", line, column) == skipped + byte, (name, mark, text, column)
+                for column in range(skipped + starts[-1][1] + 3):
+                    units = [units for units, size in starts if size <= max(0, column - skipped)][-1]
+                    assert index.from_bytes("a.x", line, column) == units, (name, mark, text, column)
+
+
+def _program(functions: int, calls: int, separator: str) -> tuple[str, bytes]:
+    """One program, its statements a line each or all on one, and its index in scip-typescript's units: each function
+    is called once for its value, which `calls` calls then receive."""
+    pieces, found, line, before = [], [], 1, 0
+    for n in range(functions):
+        piece = f'function f{n}(a){{return"é😀"+a}}var v{n}=f{n}(1);' + f"f{n}(v{n});" * calls
+        function, value, at = f"{P}`shop.js`/f{n}().", f"{P}`shop.js`/v{n}.", 0
+        for word, symbol, definition in ((f"f{n}", function, True), ("a", f"local {n}", True), ("a", f"local {n}", False),
+                                         (f"v{n}", value, True), (f"f{n}", function, False),
+                                         *((f"f{n}", function, False), (f"v{n}", value, False)) * calls):
+            at = piece.index(word, at)
+            start = before + len(piece[:at].encode("utf-16-le")) // 2
+            found.append(occurrence(line, start, start + len(word), symbol, definition))
+            at += len(word)
+        pieces.append(piece)
+        line, before = (line + 1, 0) if separator else (line, before + len(piece.encode("utf-16-le")) // 2)
+    return separator.join(pieces), document("shop.js", found, unit=2)
+
+
+def test_a_program_on_one_line_gives_the_same_graph_in_the_same_time(tmp_path):
+    """A minified bundle, with letters outside ASCII, saved with the mark of its encoding or without. The whole line
+    was read again to convert each column and to find each call's name: the time grew with the square of the line, and
+    Daodan was still at it an hour after the indexer had ended. The bound is the same program's own time on many
+    lines, so a slow machine moves both."""
+    from daodan.core import analyzer_strategy, snapshot
+    calls, graphs, seconds = 10, [], []
+    for name, mark, separator in (("lines", "", "\n"), ("bundle", "", ""), ("marked", code_graph.BOM, "")):
+        text, index = _program(2000, calls, separator)
+        folder = tmp_path / name
+        (folder / "project").mkdir(parents=True)
+        (folder / "project/shop.js").write_text(mark + text, encoding="utf-8")
+        (folder / "index.scip").write_bytes(index)
+        snapshot.read_project(folder / "project", folder / "manifest.sqlite")
+        with code_graph.Snapshot(folder / "manifest.sqlite") as snap:
+            began = time.perf_counter()
+            graph, _references = analyzer_strategy.adapter_for("typescript").build(
+                {"indexes": [[str(folder / "index.scip"), ""]]}, snap, "test", languages=("javascript",)
+            ).built["javascript"]
+            seconds.append(time.perf_counter() - began)
+        graphs.append(collections.Counter((edge["symbol"], edge["kind"], edge["end"], bool(edge["target"]),
+                                           tuple(edge["chain"])) for edge in graph["edges"]))
+    print("seconds:", seconds)
+    assert graphs[0] == graphs[1] == graphs[2] and sum(graphs[0].values()) == (2 * calls + 2) * 2000
+    assert max(seconds) < 2 * seconds[0] + 2, seconds
+
 
 # 5. A constructor names its class (requirement 14 of the engine specification): javapoet's 25 calls where the lexical
 # resolver gives the class and scip-java the constructor.
@@ -978,3 +1052,21 @@ def test_a_measured_indexer_ends_when_its_pass_is_ended(tmp_path):
             os.killpg(passed.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+
+
+@pytest.mark.parametrize("outside", ["../other/secret.py", "lib/../../other/secret.py", "/etc/hosts"])
+def test_a_document_whose_path_leaves_the_checkout_is_never_read(tmp_path, outside):
+    """An index is a tool's output over the project's files: one that names a path outside the checkout (a generated
+    file's, a hostile one's) makes Daodan read nothing there, and the other documents stand. What that file defines
+    is known to be outside the snapshot, never a symbol of the project that nothing defines."""
+    project, other = tmp_path / "proj", tmp_path / "other"
+    for folder in (project / "lib", other):
+        folder.mkdir(parents=True)
+    (project / "a.py").write_text("A = 1\n", encoding="utf-8")
+    (other / "secret.py").write_text("B = 1\n", encoding="utf-8")
+    index = load(project, document(outside, [occurrence(1, 0, 1, "local 1", True), occurrence(1, 0, 1, P + "B.", True),
+                                             occurrence(1, 0, 1, P + "C.")]),
+                 document("a.py", [occurrence(1, 0, 1, "local 1", True), occurrence(1, 0, 1, P + "A.", True)]))
+    assert set(index.documents) == {"a.py"} and {place for place, _line, _column in index.at} == {"a.py"}
+    assert [[(end.cls, end.detail) for end in ends(index, Snapshot({}), P + name)] for name in ("B.", "C.")] == [
+        [("external", "mgr pkg@1.0 (outside the snapshot)")], [("dead-end", "undefined-project-symbol")]]
