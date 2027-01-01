@@ -40,6 +40,9 @@ time limit ends has then already said what it was doing.
 gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/scip-indexing/replay.py::test_replay[3]'
 ```
 
+`test_corpus[bank-of-anthos]`, `[kuvasz]` and `[microservices-demo]` replay three projects of `examples/` in the same way,
+for the indexers the cohort has no project of: Java, Kotlin, Go, C# and C++.
+
 `test_where` does the same and looks inside an indexer that does not end. After 150 seconds it opens Node's own
 inspector in the container ([`where.mjs`](where.mjs)), prints the functions under way as `WHERE` lines and, after the
 second look, ends that process so that the other analyzers go on. It changes the result of the case, so it
@@ -79,7 +82,7 @@ the repaired code.
 | --- | --- | --- | --- |
 | 3 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132026606)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149726382)) | Indexing: [the types of numpy 2.6.0](#python-the-types-that-never-end), in three Python projects | 669 s ([run](https://github.com/acaprino/daodan/actions/runs/53163530435)) |
 | 21 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132064889)) | The same, in one Python project | 656 s ([run](https://github.com/acaprino/daodan/actions/runs/53163532503)) |
-| 22 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132038257)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149760056)) | The graph: [programs written on one line](#a-program-on-one-line) | 770 s ([run](https://github.com/acaprino/daodan/actions/runs/53166016413)) |
+| 22 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132038257)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149760056)) | The graph: [programs written on one line](#a-program-on-one-line) | 942 s ([run](https://github.com/acaprino/daodan/actions/runs/53169814475)) |
 | 24 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132075633)) | Indexing: the types of numpy 2.6.0 | 635 s ([run](https://github.com/acaprino/daodan/actions/runs/53163534850)) |
 | 13 | 266 s, and no TypeScript index ([run](https://github.com/acaprino/daodan/actions/runs/53129465337)) | Preparation: a configuration [Nuxt generates](../../docs/reference/build-tools/tsc.md) was missing | 143 s, every index fresh ([run](https://github.com/acaprino/daodan/actions/runs/53158999939)) |
 
@@ -89,14 +92,27 @@ What each language has now, and why some stay partial:
 | --- | --- | --- |
 | 3 | | Python: two packages have no wheel for its Python, and the type stubs were left out |
 | 21 | | Stylesheets, TypeScript, JavaScript and Python: the secret check withheld the values of `.env.example`. Python also lacks three packages and the type stubs |
-| 22 | | TypeScript and JavaScript: one folder asks for another Node. Python: five packages have no wheel. Stylesheets: @@CSS22@@ |
+| 22 | Stylesheets | TypeScript and JavaScript: one folder asks for another Node. Python: five packages have no wheel |
 | 24 | Stylesheets, TypeScript, JavaScript, Svelte | Python: the pinned packages have no wheel for its Python, and the type stubs were left out |
 | 13 | Stylesheets, TypeScript, JavaScript, Vue | |
 
 Cases 3, 22 and 24 name no Python version, so Daodan takes the latest stable one, 3.15, for which their old pinned
 packages publish no wheel. Each missing package is a `restore_failed` gap.
 
-@@FROZEN@@
+An earlier replay of case 22 ([run](https://github.com/acaprino/daodan/actions/runs/53166016413)) lost the network during
+one Yarn restore, after 136 MB (`connect EHOSTUNREACH`). Its stylesheets were `partial` with that cause, and the rest of
+the step went on. Neither later run of the case lost it.
+
+The frozen cases, each alone, with their own expectations and 2400 seconds for steps 2 to 8. Each meets every
+expectation of its label.
+
+| Case | Whole analysis | Index | Answer | Run |
+| --- | ---: | --- | --- | --- |
+| 3 | 895 s | partial | complete | [53169620730](https://github.com/acaprino/daodan/actions/runs/53169620730) |
+| 21 | 1,082 s | partial | complete | [53169636019](https://github.com/acaprino/daodan/actions/runs/53169636019) |
+| 22 | 1,475 s | partial | complete | [53169643812](https://github.com/acaprino/daodan/actions/runs/53169643812) |
+| 24 | 905 s | partial | complete | [53169651221](https://github.com/acaprino/daodan/actions/runs/53169651221) |
+| 13 | 377 s | fresh | complete | [53169628466](https://github.com/acaprino/daodan/actions/runs/53169628466) |
 
 ### A program on one line
 
@@ -104,22 +120,25 @@ Case 22 holds its built frontend: files of 158 KB with one line of 16,900 refere
 9 to 11 minutes with 73 MB of index, and Daodan was still building the graph an hour and 48 minutes later. It read the
 whole line again to convert each column and to find each call's name, so the time grew with the square of the line.
 
-The same program of 2,000 functions, 130 KB and 22 references each, gives one graph in three forms
-([run](https://github.com/acaprino/daodan/actions/runs/53165645731)):
+One program of 2,000 functions, with 22 references each and letters outside ASCII, gives the same graph in three forms
+([run](https://github.com/acaprino/daodan/actions/runs/53170582862), the last column with the code of `develop` at
+`6092a0af2`):
 
-| Form | Before | Now |
+| Form | Now | Before |
 | --- | ---: | ---: |
-| On many lines | 1.0 s | 1.0 s |
-| On one line, with letters outside ASCII | 71.9 s | 1.0 s |
+| On many lines | 2.4 s | 2.6 s |
+| On one line | 2.5 s | 250.9 s |
+| On one line, saved with the mark of its encoding | 2.5 s | 255.2 s |
 
-On the real project the graph and its store now take 200 of the 770 seconds.
+On the real project the graph and its store now take 296 of the 942 seconds.
 
 ### Python: the types that never end
 
 Cases 3, 21 and 24 have one cause. `test_where` found each scip-python in the same line for as long as it looked, with
 180 to 360 calls open. They alternate between `numpy.ndarray.__getitem__` and `numpy._typing._nested_sequence` in the
-function that compares a class with a protocol (`assignClassToProtocol`). None of the three projects fixes numpy's
-version, and numpy 2.6.0 had been out for four days. The memory stayed near 1 GB and the downloads had ended.
+function that compares a class with a protocol (`assignClassToProtocol`). All three got numpy 2.6.0, which had been out
+for four days: 3 and 21 leave its version open, and the 1.26.4 that 24 asks for has no wheel for Python 3.15. The memory
+stayed near 1 GB and the downloads had ended.
 
 Small programs of ours, on `ubuntu-latest` with Python 3.13, measured the limits of it
 ([first](https://github.com/acaprino/daodan/actions/runs/53160357994),

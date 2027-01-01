@@ -165,7 +165,7 @@ A run ends in one of four ways, and the adapters follow
 | Run | What is read |
 |---|---|
 | `done`: the script ended, with any exit code | The index of each indexer that ended well. C and C++ also keep the index of a scip-clang that ended with an error code, with an `analysis_failed` gap, and Kotlin that of a build that ended with an error, with a `build_failed` gap |
-| `timeout`: the container was cut | The index of each indexer that had ended with code 0 before the cut |
+| `timeout`: the container was cut | The index of each indexer that had ended with code 0 before the cut, and Kotlin's as above when the preparation had made it |
 | `failed`: the preparation, the engine or the copy of the outputs failed | Nothing: a file may be half copied |
 | `gap`: the engine cannot run | Nothing |
 
@@ -175,7 +175,7 @@ One index that cannot be read, or one document outside the checkout, costs only 
 finished modules stay on the map, Go is `partial`, and a gap says that `tools` was cut off at its time limit.
 
 **Example.** The shop's Maven build has Java and Kotlin. Its Java is indexed, and the step that adds the Kotlin runs out of
-disk. The Java calls stay on the map, and a `build_failed` gap says that the calls into the Kotlin are missing.
+disk. The Java calls stay on the map. Java is `partial`, and a `build_failed` gap names that step and its error.
 
 **Example.** scip-dotnet finishes the shop's solution, but the disk fills while the results are copied out. Daodan reads
 none of them and says that the copy failed.
