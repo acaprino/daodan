@@ -35,6 +35,11 @@ time limit ends has then already said what it was doing.
 gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/scip-indexing/replay.py::test_replay[3]'
 ```
 
+`test_where` does the same and looks inside an indexer that does not end. After 150 seconds it opens Node's own
+inspector in the container ([`where.mjs`](where.mjs)), prints the functions under way as `WHERE` lines and, after the
+second look, ends that process so that the other analyzers go on. It changes the result of the case, so it
+is for finding a cause and never for a score.
+
 **Example.** The shop's API restores 200 packages in 4 minutes, and its indexer writes the index in 1. A third program
 then asks the type checker about every member of every file. If the container ends during that last part, the lines show a
 finished `index.scip` beside a process that is still working: the index was there, and the time went elsewhere.
@@ -49,3 +54,55 @@ Written on 1 January 2027, before the first run.
 - **A repair stands** when the frozen `evidence30` case, whose expectations and 2400 seconds do not change, ends by itself
   with the index of every language whose indexer completed, and with the reason for what is missing.
 - **No state is promoted.** A language goes from `partial` to `fresh` only when what made it partial no longer happens.
+
+## Result
+
+### The five cases
+
+@@TABLE@@
+
+### Python: the types that never end
+
+Cases 3, 21 and 24 have one cause. `test_where` found each scip-python in the same line for as long as it looked, with
+180 to 360 calls open. They alternate between `numpy.ndarray.__getitem__` and `numpy._typing._nested_sequence` in the
+function that compares a class with a protocol (`assignClassToProtocol`). None of the three projects fixes numpy's
+version, and numpy 2.6.0 had been out for four days. The memory stayed near 1 GB and the downloads had ended.
+
+Small programs of ours, on `ubuntu-latest` with Python 3.13, measured the limits of it
+([first](https://github.com/acaprino/daodan/actions/runs/53160357994),
+[second](https://github.com/acaprino/daodan/actions/runs/53161344126),
+[third](https://github.com/acaprino/daodan/actions/runs/53164132071),
+[fourth](https://github.com/acaprino/daodan/actions/runs/53164387922)):
+
+| Installed | The program | scip-python 0.6.8 as published |
+| --- | --- | --- |
+| numpy 1.26.4, 2.0.2, 2.1.3, 2.2.6, 2.3.5, 2.4.6, 2.5.5 | `np.mean`, `np.max`, a pandas filter, a page of all three | Ends in 2 to 8 seconds |
+| numpy 2.6.0, on Python 3.13 and 3.15 | The same | Never ends: stopped after 60 seconds |
+| numpy 2.6.0 | `np.sqrt`, `np.dot`, `np.argsort`, slices | Ends |
+| scipy 1.18.1 with numpy 2.5.5 or 2.6.0 | `scipy.signal.get_window`, `scipy.cluster.hierarchy.linkage` | Overflows the stack and ends with code 1 |
+
+What a second run keeps, on the page of all three with numpy 2.6.0. The reference is the same page with numpy 2.5.5:
+74 names, 15 of them numpy's.
+
+| Second run | Names | numpy's |
+| --- | ---: | ---: |
+| The packages without their `.pyi` files (what Daodan does) | 70 | 6 |
+| No installed packages | 58 | 0 |
+| The published file with the repair of Pyright 1.1.317 | 72 | 13 |
+
+On the two scipy pages the second run ends in 3 to 5 seconds with numpy 2.5.5 and with 2.6.0, and keeps every name: 18 on
+`linkage` and 5 on `get_window`, as many as the repaired file gives where it ends. The repaired file still overflows on
+both with numpy 2.6.0, so the repair alone would not replace the second run.
+
+The repair was tried on a copy of the published file and is not in Daodan. It leaves the index of
+sqlalchemy (286,266 occurrences) and pandas (1,128,573) identical.
+
+The longest silence of a run that ends, on whole published packages:
+
+| Package | Files | Seconds | Longest silence |
+| --- | ---: | ---: | ---: |
+| pandas | 1,440 | 479 | 18 s |
+| sympy | 1,532 | 422 | 21 s |
+| sqlalchemy | 258 | 64 | 11 s |
+
+Daodan waits 180 seconds, more than eight times the longest.

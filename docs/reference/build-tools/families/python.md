@@ -164,7 +164,19 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
    itself, a `pyrightconfig.json` holding the source roots the unit states. Then `python_unbound.py` starts Pyright's
    language server (`node langserver.index.js --stdio`) over the same environment and asks its hover at every member
    the project's files read. It parses the files with `ast` and runs no project code. Its lines
-   (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member.
+   (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member. This pass has 15 minutes, and
+   the index is already written when it starts.
+
+scip-python prints where it is between two files. After 180 seconds without a line (`STILL`) it is inside the types of
+one file and has no option to leave them. Daodan then stops it and runs it once more with the `.pyi` files of the
+installed packages moved away, as it does after an error of scip-python's own. A kill by the memory limit is not run
+again. Pyright then reads the packages' sources, so their modules, classes and functions keep their names. The stubs
+come back before the checker's pass
+([decision](../../../adr/2027-01-01-index-python-again-without-package-stubs-when-scip-python-does-not-end.md)).
+
+**Example.** The shop's `stats.py` calls `np.mean(prices)` on numpy 2.6.0, and scip-python never ends that file. Three
+minutes later it starts again without numpy's stubs and ends in seconds. The call still leads to numpy's `mean`, Python
+is `partial`, and `library_types_unread` says why. With numpy 2.5 the first run ends and nothing of this happens.
 
 The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
 (`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables),
@@ -178,7 +190,8 @@ in the container. Editable installs, local paths, URLs and options stay out.
 | `manifest_unread` | A file the unit states that the environment does not read (a `.in` file, for one) |
 | `restore_failed` (manager `uv`) | A requirement uv could not install from wheels, with uv's words |
 | `python_unavailable` | See the table above |
-| `checker_not_run` | Pyright's pass ended with an error: a member the index names nothing at keeps no cause |
+| `library_types_unread` | The index was made without the packages' type stubs: scip-python did not end the types of one file, or ended with an error |
+| `checker_not_run` | Pyright's pass ended with an error or after its 15 minutes: a member the index names nothing at keeps no cause |
 
 See [Step 5](../../../architecture/steps/05-link-calls.md).
 

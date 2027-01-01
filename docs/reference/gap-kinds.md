@@ -243,6 +243,7 @@ Daodan gives no row for `/orders` and one `model_partial` with the two files. De
 | `analysis_failed` | `daodan/core/indexers/` (`clang.py`, `components.py`, `css.py`, `java.py`, `kotlin.py`) | a program that adds to the index ended with an error, did not end, or left no whole answer. `detail` names it and its cause | |
 | `workspace_failure` | `daodan/core/indexers/csharp.py` | the C# workspace reported a failure for a project | |
 | `restore_failed`, `python_unavailable`, `manifest_unread` | `daodan/core/indexers/python.py` | a package was not installed, the stated Python is not available, or a manifest is not read for the environment | |
+| `library_types_unread` | `daodan/core/indexers/python.py` | scip-python did not end the types of one file, or ended with an error, and indexed the project without the type stubs of its packages ([example](build-tools/families/python.md#the-index-step-5)) | |
 | `checker_not_run` | `daodan/core/indexers/runtime.py`, for Pyright and for TypeScript's checker | the pass that gives the cause of an unnamed member did not end well. The index stands | |
 | `build_script_failed`, `build_scripts_not_run`, `proc_macro_not_built`, `proc_macros_not_expanded` | `daodan/core/indexers/rust.py` | a build script or procedural macro did not build or run | |
 | `alias_ambiguous`, `config_not_generated`, `manifest_unreadable` | `daodan/core/indexers/typescript.py` | a path alias has several targets, a `tsconfig` extends a file nothing wrote, or TypeScript finds an error in a `tsconfig`. `detail` has its words | |

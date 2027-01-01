@@ -188,6 +188,8 @@ What each adapter adds:
   For each `uv.lock` among its inputs, a successful run records the selected interpreter's PEP 508
   environment in `uv_targets`. The [dependency check](../services/security.md) uses it only with the
   same snapshot and index. A fallback interpreter or a missing probe leaves the universal view in place.
+  Where scip-python is silent for three minutes, or ends with an error, it runs once more without the type stubs of the
+  installed packages ([when and why](../../reference/build-tools/families/python.md#the-index-step-5)).
   Pyright checks up to 16 member positions in flight, matching responses by request ID. A batch that
   exceeds 120 seconds, or a pass over 15 minutes, stops the checker. The stage retains usable SCIP edges, marks
   `checker_not_run` and retries on the next pass. Diagnostics explain `Any` and `Unknown` holes
@@ -246,6 +248,7 @@ The pass emits each gap as a `gap` event of `link_calls` and keeps it in the sta
 | `host_denied` | A run of the stage reached a host the person refused, or an allowed host whose connection the proxy refused (`egress.requests`) |
 | `host_unreachable` | A failed restore names a declared host it could not reach (`preparation.unreached`) |
 | `build_not_indexed` | A build, unit or run of the indexer gave no index while another kept the language fresh |
+| `library_types_unread` | The Python index was made without the packages' type stubs |
 | `time_limit_reached` | The time of an analyzer or of one of its phases ended, with the phase named ([Time and phases](#time-and-phases)) |
 | `scip_records_withheld` | Protected documents or external symbols were excluded from a derived index |
 | `language_not_indexed` | The index holds none of a language's files while another language of the same analyzer is fresh |

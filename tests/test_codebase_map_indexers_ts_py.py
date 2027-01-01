@@ -1262,10 +1262,9 @@ def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
     assert built["python"]["edges"]
 
 
-def test_python_container_smoke_ends_on_generic_classes_that_ask_of_each_other_in_kiri(tmp_path):
-    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): the numpy whose types the published scip-python never
-    ends and the scipy it overflows on (`python_protocols.js`). Each package's function is named, and nothing is
-    missing: the second run, without the packages' stubs, was not needed."""
+def test_python_container_smoke_reads_a_project_whose_library_types_never_end_in_kiri(tmp_path):
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): the numpy whose types scip-python never ends and the scipy
+    it overflows on. The second run, without the packages' stubs, names each package's function, and the gap says it."""
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
         pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
     project = _written(tmp_path / "shop", {
@@ -1273,8 +1272,8 @@ def test_python_container_smoke_ends_on_generic_classes_that_ask_of_each_other_i
         "prices.py": "import numpy as np\nfrom scipy.signal import get_window\n\n"
                      "print(np.mean(np.array([1.0, 2.0])), get_window(\"hann\", 8))\n"})
     result = python.index(project, tmp_path / "work", units=[{"root": "", "manifests": ["requirements.txt"]}])
-    assert "state" not in result and not result.get("gaps"), result
-    print("seconds:", result["runs"][0].get("seconds"))
+    print("seconds:", result.get("runs", [{}])[0].get("seconds"), "gaps:", result.get("gaps"))
+    assert "state" not in result and [gap["kind"] for gap in result["gaps"]] == ["library_types_unread"], result
     index = code_graph.Index(project)
     index.load(Path(result["indexes"][0][0]))
     named = {column: [item.key for item in index.at[("prices.py", 4, column)]] for column in (9, 17, 37)}

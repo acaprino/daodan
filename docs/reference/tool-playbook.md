@@ -561,6 +561,13 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   Python: the step under way now shows [what its container does](../architecture/services/container-and-egress.md#how-a-long-step-goes),
   the same for every tool. A tool's own count enters only through
   [the contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool), and `uv` gives none.
+- **`scip-python` that never ended, and one that overflowed (1 January 2027).** Three projects of `evidence30` spent
+  over half an hour in one file's types and had no Python index. They leave numpy open, so they got 2.6.0, four days
+  old, whose array types the old Pyright inside scip-python 0.6.8 compares without an end. With scipy 1.18.1 it
+  overflows its stack instead, with numpy 2.5.5 too. A longer limit changes nothing. Daodan stops a run that is silent
+  for three minutes and [reads the project again without the packages' stubs](build-tools/families/python.md#the-index-step-5).
+  To find such a file, `benchmarks/scip-indexing/replay.py::test_where` asks the stuck Node process what it is
+  evaluating. At each release of scip-python run `tests/test_codebase_map_indexers_ts_py.py -k "stubs or smoke"`.
 - **A pytest plugin that stopped the tests it counts (25 December 2026).** Named in `PYTEST_PLUGINS`, it made pytest fail
   wherever the project's command drops `PYTHONPATH`. It is now an installed plugin on that path: without the path pytest
   does not see it, and only the count is missing. A retry ends the same test twice, so it counts names. Under
