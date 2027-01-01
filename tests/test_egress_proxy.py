@@ -651,6 +651,7 @@ def test_a_host_nobody_decided_is_held_in_its_own_protocol_until_the_answer(http
         said(output, egress_proxy.MARK_ASKED + '{"host": "ok.example", "port": "443"}')
         time.sleep(1)
         assert https_site.reached == [] and answers == []  # held: nothing looked up, nothing sent on
+        assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ALLOWED) == []
         (tmp_path / egress_proxy.answer_filename("ok.example")).write_text("allow", encoding="ascii")
         waiting.join(timeout=10)
         assert answers and answers[0].endswith(b"hello")
@@ -659,6 +660,8 @@ def test_a_host_nobody_decided_is_held_in_its_own_protocol_until_the_answer(http
             said(output, egress_proxy.MARK_ASKED + '{"host": "gone.example", "port": "443"}')
         said(output, egress_proxy.MARK_GONE + '{"host": "gone.example", "port": "443"}')
     assert https_site.reached == [("ok.example", 443)]
+    assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ALLOWED) == [
+        {"host": "ok.example", "port": "443"}]
     assert egress_proxy.parse_events(output.getvalue()) == [{"host": "no.example", "port": "443"}]
     assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED) == [
         {"host": "ok.example", "port": "443"}, {"host": "gone.example", "port": "443"}]

@@ -96,7 +96,7 @@ import re
 import shlex
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from functools import cache
+from functools import cache, wraps
 from itertools import groupby
 from pathlib import Path
 
@@ -1771,6 +1771,30 @@ def _batch_result(results: list) -> dict:
     return {**valid[0], "gaps": gaps} if valid else results[0]
 
 
+def with_contacts(run):
+    """The outer run owns fresh proxy evidence, including failed attempts and separate private copies."""
+    @wraps(run)
+    def observed(*args, **kwargs):
+        from daodan.core import container
+
+        if container.CONTACTS.get() is not None:
+            return run(*args, **kwargs)
+        report = {}
+        token = container.CONTACTS.set(report)
+        try:
+            result = run(*args, **kwargs)
+        finally:
+            container.CONTACTS.reset(token)
+        if report.get("contacts"):
+            report.setdefault("contact_gaps", []).append({
+                "kind": "contact_origin_unknown",
+                "detail": "The proxy observed connections without a verified project call site.",
+            })
+        return {**result, **report}
+    return observed
+
+
+@with_contacts
 def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
     """The step on the snapshot `manifest`, said on `bus` (`pipeline.events`): `{"languages": {language: outcome}}`.
     The default uses the saved choices, falling back to the preselection only when no choice exists.

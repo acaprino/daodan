@@ -31,6 +31,26 @@ For Node.js, npm, pnpm, Yarn, Bun, TypeScript and Next.js the cases to measure, 
 still without proof, are in [`version-cases.json`](../benchmarks/tool-coverage/version-cases.json). The other technologies
 are in the [inventory](../benchmarks/tool-coverage/version-support.md).
 
+### Calling a public host behind Kiri
+
+**Example.** A payment client opens TLS asynchronously. The project line appears on a
+socket event that lacks the requested host. The analysis retains the contact and leaves
+the caller unknown.
+
+**1 January 2027 · Daodan `827f6027e` · [Windows Kiri 0.3.2](https://github.com/acaprino/daodan/actions/runs/53137893677).**
+The [benchmark](../benchmarks/connection-sites/README.md) declares no project version or
+package resolution. It reads the executed versions from Python in the preparation image
+and Daodan's Node distribution. Direct HTTPS, a callback and a library supplied both facts.
+
+| Executed runtime and interface | Requested host, port and first project line in one event | Decision |
+|---|---|---|
+| Python 3.12.3, `sys.addaudithook` | 3/4. Async TLS resolves in another thread and connects to the gateway IP. | Keep an origin gap. |
+| Node 24.22.3, `diagnostics_channel` | 3/4. Async TLS gives a socket without host or port. | Keep an origin gap. |
+
+Neither qualifies for an observer or a version rule. Other releases remain unverified.
+Repeat the four cases per runtime before changing this decision. These probes introduce
+no package dependency or change to the inventory, version comparison or advisory sources.
+
 ### Static addresses in settings and source strings
 
 **1 January 2027 · Daodan `781037862`.** [Mercury, sites=all](https://github.com/acaprino/daodan/actions/runs/53137775780)

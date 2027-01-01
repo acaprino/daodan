@@ -38,6 +38,7 @@ cannot turn it on.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import concurrent.futures
 import contextlib
 import contextvars
@@ -617,12 +618,12 @@ def refused(log: str, mark: str = MARK) -> list[dict]:
     return egress_proxy.parse_events(log, mark)
 
 
-def contacts(log: str, phase: str | None) -> tuple[list[dict], list[dict]]:
+def contacts(log: str, phase: str | None | Callable[[int | None], str | None]) -> tuple[list[dict], list[dict]]:
     """Only established transports. A single shared proxy cannot identify the command that opened one."""
     from daodan.core import secret_mask
 
     rows, gaps = [], []
-    events = egress_proxy.parse_events(log, egress_proxy.MARK_ALLOWED)
+    events = egress_proxy.parse_events(log, egress_proxy.MARK_ALLOWED, timed=True)
     safe = {}
     for event in events:
         raw, port = event["host"], event["port"]
@@ -636,12 +637,13 @@ def contacts(log: str, phase: str | None) -> tuple[list[dict], list[dict]]:
                 except ValueError:
                     pass
         if safe[raw] and port.isascii() and port.isdecimal() and len(port) <= 5 and 0 < int(port) <= 65535:
-            rows.append({"host": safe[raw], "port": int(port), "phase": phase})
+            current = phase(event.get("ms")) if callable(phase) else phase
+            rows.append({"host": safe[raw], "port": int(port), "phase": current})
     if len(events) != len(rows):
         gaps.append({"kind": "contact_private", "detail": "An invalid or sensitive destination was withheld."})
     if egress_proxy.MARK_CONTACT_LIMIT in log.splitlines():
         gaps.append({"kind": "contact_limit", "detail": "The proxy reached its established connection log limit."})
-    if rows and phase is None:
+    if any(row["phase"] is None for row in rows):
         gaps.append({"kind": "contact_phase_unknown", "detail": "The proxy cannot assign a phase to these connections."})
     return rows, gaps
 
