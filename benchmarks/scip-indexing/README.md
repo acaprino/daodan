@@ -30,6 +30,8 @@ time limit ends has then already said what it was doing.
 | `PHASE` | A phase ended: its outcome, exit code and seconds, from the run's own record |
 | `BOX`, `WORK`, `OUT` | The container's figures, the processes that worked since the last look, what the indexer has written |
 | `ENGINE`, `GAP`, `INDEX` | What the step reports at the end |
+| `STACK` | In `test_where`: where the analyzer's own Python process is, every 30 seconds |
+| `DENSE` | In `test_where`: the files with the most references on one line |
 
 ```sh
 gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/scip-indexing/replay.py::test_replay[3]'
@@ -97,12 +99,13 @@ both with numpy 2.6.0, so the repair alone would not replace the second run.
 The repair was tried on a copy of the published file and is not in Daodan. It leaves the index of
 sqlalchemy (286,266 occurrences) and pandas (1,128,573) identical.
 
-The longest silence of a run that ends, on whole published packages:
+The longest silence of the published file on whole packages, each with its requirements installed:
 
-| Package | Files | Seconds | Longest silence |
-| --- | ---: | ---: | ---: |
-| pandas | 1,440 | 479 | 18 s |
-| sympy | 1,532 | 422 | 21 s |
-| sqlalchemy | 258 | 64 | 11 s |
+| Package | Files | Seconds | Longest silence | End |
+| --- | ---: | ---: | ---: | --- |
+| pandas | 1,440 | 479 | 18 s | The whole index |
+| sympy | 1,532 | 456 | 21 s | Code 1, a stack overflow on two files that use scipy, with 312 files in the index |
+| sqlalchemy | 258 | 64 | 11 s | The whole index |
 
-Daodan waits 180 seconds, more than eight times the longest.
+Daodan waits 180 seconds, more than eight times the longest. sympy is what the second run after an error is for: with
+the repaired file the same package gives 1,532 files.

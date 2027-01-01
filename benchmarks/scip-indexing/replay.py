@@ -57,11 +57,23 @@ done"""
 LONG = 150  # seconds: in `test_where` an indexer older than this is asked what it is doing, `LOOKS` times, then killed
 LOOKS = 2
 NODE = "/daodan/state/tools/node/bin/node"  # Daodan's own, in the container of the indexer
-# Python reads this module when it starts: every analyzer, a process of its own, writes its stack down (`faulthandler`:
-# files, lines and function names, never a value).
-STACKS = f"""import faulthandler, os
+# Python reads this module when it starts: every analyzer, a process of its own, writes down where it is (files, lines
+# and function names, never a value). A thread does it, because `faulthandler.dump_traceback_later` reads the threads
+# that are ending too, and that ended a process of Daodan's in a run.
+STACKS = f"""import os
 if os.environ.get("DAODAN_STACKS"):
-    faulthandler.dump_traceback_later({EVERY}, repeat=True, file=open(os.environ["DAODAN_STACKS"], "a"))
+    import sys, threading, time
+    def watch(main=threading.main_thread().ident):
+        with open(os.environ["DAODAN_STACKS"], "a", encoding="utf-8") as out:
+            while True:
+                time.sleep({EVERY})
+                frame, calls = sys._current_frames().get(main), []
+                while frame and len(calls) < 7:
+                    code = frame.f_code
+                    calls.append(f"{{os.path.basename(code.co_filename)}}:{{frame.f_lineno}} {{code.co_name}}")
+                    frame = frame.f_back
+                print(" < ".join(calls), file=out, flush=True)
+    threading.Thread(target=watch, daemon=True).start()
 """
 DENSE = ("SELECT file, l0, count(*) AS n, max(c1) FROM sem_references WHERE kind IN ('call','read') "
          "GROUP BY file, l0 ORDER BY n DESC LIMIT 5")
@@ -153,12 +165,11 @@ class Watch:
                 self._ask(pid)
 
     def _stacks(self) -> None:
-        """The innermost calls of each stack an analyzer's process wrote since the last look."""
+        """The innermost calls an analyzer's process wrote since the last look."""
         text = self.stacks.read_text(encoding="utf-8", errors="replace") if self.stacks.is_file() else ""
         new, self.told = text[self.told:], len(text)
-        for stack in new.split("Timeout (")[1:]:
-            calls = re.findall(r'File ".*?([^\\/"]+)", line (\d+) in (\S+)', stack)
-            self.say("STACK", " < ".join(f"{name}:{line} {call}" for name, line, call in calls[:7]))
+        for calls in new.splitlines():
+            self.say("STACK", calls)
 
     def _ask(self, pid: str) -> None:
         """What the indexer `pid` evaluates, from Node's own inspector: SIGUSR1 opens it on the container's loopback,
