@@ -37,9 +37,9 @@ and the calls between the shop's own files were lost with it.
 - A version rule for numpy 2.6 that skips the first run: some projects with that numpy end well, and would lose names.
 - The repair of Pyright 1.1.317 inside scip-python, applied by Daodan: the owner's rule of 10 December 2026 keeps
   patches of a tool out of this repository
-  ([scip-dotnet](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)). A fork stays open to the
-  owner, and it would not replace the second run: with that repair numpy 2.6.0 ends, and scipy 1.18.1 on it still
-  overflows. Its measurements are in the [register](../upstream-gaps.md#register-of-forks-and-gaps).
+  ([scip-dotnet](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)). The owner chose a fork
+  the same day ([decision](2027-01-01-install-scip-python-from-the-owners-fork.md)). It does not replace the second run: with that
+  repair numpy 2.6.0 ends, and scipy 1.18.1 on it still overflows.
 
 ## Consequences
 
@@ -56,6 +56,7 @@ and the calls between the shop's own files were lost with it.
 
 ## Related
 
+- [Install scip-python from the owner's fork](2027-01-01-install-scip-python-from-the-owners-fork.md)
 - [Read an index only when its own indexer ended, and keep every one that did](2027-01-01-read-an-index-only-when-its-own-indexer-ended.md)
 - [Give each analyzer one time limit, shared by its units](2027-01-01-give-each-analyzer-one-time-limit-shared-by-its-units.md)
 - [Install Python environments with pinned uv, and never run pip](2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md)
