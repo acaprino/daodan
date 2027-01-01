@@ -20,7 +20,7 @@ import pytest
 import test_codebase_map_indexers as base
 from test_codebase_map_indexers import FIXTURES, Box, _environment, _project
 from daodan.core import code_graph  # noqa: E402
-from daodan.core import container  # noqa: E402
+from daodan.core import container, egress  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges as rx  # noqa: E402
 from daodan.core.engine_pass import INCOMPLETE_GAP_KINDS  # noqa: E402
@@ -1271,7 +1271,11 @@ def test_python_container_smoke_reads_a_project_whose_library_types_never_end_in
         "requirements.txt": "numpy==2.6.0\nscipy==1.18.1\n",
         "prices.py": "import numpy as np\nfrom scipy.signal import get_window\n\n"
                      "print(np.mean(np.array([1.0, 2.0])), get_window(\"hann\", 8))\n"})
-    result = python.index(project, tmp_path / "work", units=[{"root": "", "manifests": ["requirements.txt"]}])
+    with egress.analysis(str(project), allow_all_hosts=True):  # each host the steps ask for, allowed once
+        try:
+            result = python.index(project, tmp_path / "work", units=[{"root": "", "manifests": ["requirements.txt"]}])
+        finally:
+            print("network_decisions", egress.answered(str(project)), flush=True)
     print("seconds:", result.get("runs", [{}])[0].get("seconds"), "gaps:", result.get("gaps"))
     assert "state" not in result and [gap["kind"] for gap in result["gaps"]] == ["library_types_unread"], result
     index = code_graph.Index(project)
