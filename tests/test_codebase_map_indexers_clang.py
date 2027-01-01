@@ -705,16 +705,17 @@ def test_an_index_scip_clang_wrote_and_then_failed_is_read_only_from_a_run_that_
     assert _states(cut) == [("cart", "failed", "scip-clang ended with exit code 1"), ("till", "indexed", None)]
 
 
-def _index_in_stage(tmp_path, state: str, written: bytes | None = None, own=None, roots=("till",), **more) -> dict:
+def _index_in_stage(tmp_path, state: str, written: bytes | None = None, own=None, units=None, gaps=(), **more) -> dict:
     """`index()` of the shop's till, whose configure fails in Daodan's image: its Dockerfile's stage builds it and
     scip-clang writes an index of main.cpp there (or `written`), in a run that ends in `state`. The stage's compilation
-    database is half written unless the run is done. `own`: the run in Daodan's image, when it is another one."""
+    database is half written unless the run is done. `own`: the run in Daodan's image, when it is another one; `gaps`:
+    what the stage is not reproduced for."""
     from daodan.core import scip_pb2
     own = own or _fake_run(tmp_path, {"peak_mb": 90, "units": [
         {"root": "till", "build": "cmake", "state": "failed", "cause": "the configure ended with exit code 1",
          "steps": [], "compiled": {}, "index": None}]})[0]
     plan = {"dockerfile": "till/Dockerfile", "stage": "builder", "ran": [2], "workdir": "/till", "hosts": [],
-            "gaps": [], "copies": {"/till/main.cpp": "till/main.cpp"},
+            "gaps": list(gaps), "copies": {"/till/main.cpp": "till/main.cpp"},
             "build": {"argv": ["make"], "line": 5, "original": "RUN cmake . && make"}}
     database = json.dumps([{"directory": "/till", "file": "main.cpp", "command": "c++ -c main.cpp"}])
 
@@ -731,7 +732,7 @@ def _index_in_stage(tmp_path, state: str, written: bytes | None = None, own=None
             mock.patch.object(container, "architecture", return_value="x64"), \
             mock.patch.multiple(docker_build, run=staged, sourced=lambda plan, *_given, **_options: plan,
                                 plan=lambda _build, _project, files, _run: plan if "till" in files[0] else None):
-        return clang.index(tmp_path / "project", tmp_path / "work", units=[{**UNIT, "root": root} for root in roots],
+        return clang.index(tmp_path / "project", tmp_path / "work", units=units or [{**UNIT, "root": "till"}],
                            docker=[{}])
 
 
@@ -763,12 +764,32 @@ def test_a_root_indexed_in_its_dockerfile_s_stage_does_not_hide_the_others_when_
     cart is still failed, with that container's end as its cause, and the language is partial."""
     broke = f"output {clang.OUT} refused: No space left on device"
     result = _index_in_stage(tmp_path, "done", own=_fake_run(tmp_path, None, "failed", cause=broke)[0],
-                             roots=("cart", "till"))
+                             units=[{**UNIT, "root": root} for root in ("cart", "till")])
     assert len(result["indexes"]) == 1 and "state" not in result
     (cart, *why), till = _states(result)
     assert (cart, why[0], till) == ("cart", "failed", ("till", "indexed", None)) and broke in why[1]
     assert [(gap["kind"], gap["path"]) for gap in engine_pass._not_indexed(result, None)] == [
         ("build_not_indexed", "cart")]
+
+
+def test_the_cmake_unit_of_a_folder_takes_its_stage_s_index_beside_another_build_of_that_folder(tmp_path):
+    """till has an app.vcxproj beside its CMakeLists.txt, and the run here gave no report. The Dockerfile's stage builds
+    with CMake: that unit is indexed, and the MSBuild one keeps its own state and cause."""
+    result = _index_in_stage(tmp_path, "done", own=_fake_run(tmp_path, None, "failed", cause="no space")[0],
+                             units=[{"name": "app", "kind": "msbuild-project", "root": "till"},
+                                    {**UNIT, "root": "till"}])
+    assert [(unit.get("build"), unit["state"], unit.get("kind")) for unit in result["units"]] == [
+        (None, "unavailable", "no-database"), ("cmake", "indexed", None)]
+
+
+def test_a_stage_that_is_not_reproduced_leaves_the_remedy_of_the_run_that_could_not_start(tmp_path):
+    """scip-clang cannot be downloaded, and till's Dockerfile copies a folder from a stage Daodan does not reproduce: no
+    index, and what the person can do is still the network, never nothing."""
+    gone = _fake_run(tmp_path, None, "gap", cause="scip-clang could not be downloaded", remedy="check the network")[0]
+    why = {"kind": "not_reproduced", "path": "till/Dockerfile:5", "detail": "COPY --from=assets"}
+    result = _index_in_stage(tmp_path, "done", own=gone, gaps=[why])
+    assert (result["state"], result["install"]) == ("unavailable", "check the network")
+    assert "could not be downloaded" in result["reason"] and "COPY --from=assets" in result["reason"]
 
 
 INDEXED = {"peak_mb": 1, "units": [{"root": ".", "state": "indexed", "index": "index-0.scip", "compiled": {"a.c": 1},

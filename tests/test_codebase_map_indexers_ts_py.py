@@ -966,18 +966,21 @@ def test_a_python_project_whose_container_cannot_start_costs_no_other_its_index(
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
     assert "state" not in result and [prefix for _path, prefix in result["indexes"]] == ["lib"]
     cause = f"scip-python {python.VERSION} runs only in a container: the engine stopped answering"
-    assert [(run["prefix"], bool(run["index"]), run.get("cause")) for run in result["runs"]] == [
-        ("lib", True, None), ("svc", False, cause)]
+    refused = f"{cause}: start it again"
+    assert {run["prefix"]: (bool(run["index"]), run.get("cause")) for run in result["runs"]} == {
+        "lib": (True, None), "svc": (False, refused)}
     assert engine_pass._not_indexed(result, None) == [{
-        "kind": "build_not_indexed", "path": "svc", "state": "failed", "detail": f"svc: no index: {cause}"}]
+        "kind": "build_not_indexed", "path": "svc", "state": "failed", "detail": f"svc: no index: {refused}"}]
     project = _projects(sandbox, {"lib": gone, "svc": gone})
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
     assert (result["state"], result["reason"], result["install"]) == ("unavailable", cause, "start it again")
-    # One that ran and was cut has a cause of its own: the analyzer was there.
+    # One that ran and was cut has a cause of its own, which is the analyzer's reason: the analyzer was there.
     project = _projects(sandbox, {"lib": Container(codes=(0, None)), "svc": gone})
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
     assert result["state"] == "failed" and "install" not in result
-    assert [run["cause"] for run in result["runs"]] == ["execution: cut off at its time limit (60 s)", cause]
+    cut = "execution: cut off at its time limit (60 s)"
+    assert cut in result["reason"] and "stopped answering" not in result["reason"]
+    assert {run["prefix"]: run["cause"] for run in result["runs"]} == {"lib": cut, "svc": refused}
 
 
 def test_a_python_run_cut_at_its_time_limit_gives_its_index_when_it_was_written_and_its_cause_when_not(sandbox):

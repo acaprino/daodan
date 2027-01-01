@@ -1274,9 +1274,11 @@ def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict,
         if found is None:
             continue
         build, plan = found
-        changed, state = True, next((unit for unit in units if unit["root"] == root), None)
+        changed, state = True, next(
+            (unit for unit in units if unit["root"] == root and unit.get("build") == "cmake"), None)
         if state is None:
-            state = {"root": root, "state": "failed", "cause": contract.get("reason") or "not configured here"}
+            state = {"root": root, "build": "cmake", "state": "failed",
+                     "cause": contract.get("reason") or "not configured here"}
             units.append(state)
         key = (plan["dockerfile"], plan["stage"])
         if key not in seen:  # one plan and one run for the units one stage builds
@@ -1291,7 +1293,12 @@ def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict,
             continue
         state.pop("cause", None)
         state.update(outcome)
-    return (_assembled(indexes, runs, compiled, units), gaps) if changed else (contract, [])
+    if not changed:
+        return contract, []
+    whole = _assembled(indexes, runs, compiled, units)
+    if contract.get("state") == whole.get("state") == "unavailable":
+        whole["install"] = contract["install"]  # no stage gave an index: what the run here lacked is still the remedy
+    return whole, gaps
 
 
 def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: str, indexes: list, runs: list,

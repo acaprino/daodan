@@ -73,13 +73,13 @@ CASES = [
       for program in ("window", "linkage") for version in ("2.5.5", "2.6.0")),
 ]
 FILES = "https://files.pythonhosted.org/packages/"
-# A package, its wheel read as the project, and why its first run does not end. What it needs is installed beside it.
+# A package, its wheel read as the project, and why it has no index. What it needs is installed beside it.
 PACKAGES = [
     ("pandas", "74/7e/2bfa9e23353796bd3a2bae1056916de6bcf03eeef7f1dde9d01964d36f22/"
                "pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
      "8b019b0f4875226840cd5ccaed037214f3498f11a28429b62e0d484686ca194f", None),
     ("sympy", "a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
-     "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", BROKE),
+     "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", "JavaScript heap out of memory"),
     ("sqlalchemy", "1d/b2/f7d6a749946b0e032f322f2fa8088084717b5a1aa75432bd9496f2f58518/"
                    "sqlalchemy-2.1.10-py3-none-any.whl",
      "36e0fa81c6913ea27d3d7785a9ee93e3d136563cb70b24b87286de3cd37cf12c", None),
@@ -107,7 +107,7 @@ def _names(project: Path, result: dict) -> Counter:
     index = code_graph.Index(project)
     for path, prefix in result["indexes"]:
         index.load(Path(path), prefix)
-    return Counter("local" if item.key.startswith("local") else item.key.split(" ")[2]
+    return Counter("local" if "#local " in item.key else item.key.split(" ")[2]
                    for items in index.documents.values() for item in items)
 
 
@@ -147,7 +147,9 @@ def test_silence(tmp_path, monkeypatch, name, wheel, digest, why):
         archive.extractall(project, [item for item in archive.namelist() if item.startswith(f"{name}/")])
     (project / "requirements.txt").write_text(BESIDE, encoding="utf-8")
     result, gaps = _index(project, tmp_path / "work", "3.13")
-    assert "state" not in result, result
+    [run], index = result["runs"], code_graph.Index(project)
+    for path, _prefix in result["indexes"]:
+        index.load(Path(path))
     log = (tmp_path / "work/container-0/execute.log").read_text(encoding="utf-8", errors="replace")
     longest, before = (0, ""), None
     for line in log.splitlines():
@@ -155,9 +157,7 @@ def test_silence(tmp_path, monkeypatch, name, wheel, digest, why):
         if found and before and int(found[1]) - before[0] > longest[0]:
             longest = int(found[1]) - before[0], before[1][:150]
         before = (int(found[1]), found[2]) if found else None
-    index = code_graph.Index(project)
-    index.load(Path(result["indexes"][0][0]))
-    print("PACKAGE", name, f"{result['runs'][0]['seconds']:.0f}s", len(list(project.rglob("*.py"))), "files",
-          len(index.documents), "indexed, silent", longest, _why(gaps), flush=True)
-    assert len(_why(gaps)) == (why is not None) and all(why in detail for detail in _why(gaps)), gaps
+    print("PACKAGE", name, f"{run['seconds']:.0f}s", run["peak_mb"], "MB", len(list(project.rglob("*.py"))), "files",
+          len(index.documents), "indexed, silent", longest, "code", run["returncode"], _why(gaps), flush=True)
+    assert bool(index.documents) == (why is None) and (why or "") in run["stderr_tail"], result
     assert 0 < longest[0] * 4 < python.STILL, longest

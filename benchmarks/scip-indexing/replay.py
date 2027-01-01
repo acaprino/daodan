@@ -5,6 +5,9 @@
 It reads no label and scores no address: those stay in `../service-hosts/evidence30.py`, whose cases it takes unchanged.
 What it prints comes while the analysis runs, so a run its time limit ends has already said where the time went.
 
+`test_corpus[kuvasz]` does the same on a project of `examples/`, for the indexers the cohort has no project of: Kotlin in
+`kuvasz`, Java in `bank-of-anthos`, and Go, C#, C++ and Java in `microservices-demo`.
+
 `test_where[3]` runs the same case, asks an indexer on Node that is still working after `LONG` seconds what it is
 evaluating (`where.mjs`), and then ends that process: the rest of the step goes on as after any tool that was killed.
 It also says, every `EVERY` seconds, what Daodan's own process of an analyzer is running (`STACK`), and which files of
@@ -39,6 +42,7 @@ from daodan.core.pipeline import events  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 CASES = json.loads((HERE.parent / "service-hosts" / "evidence30.json").read_bytes())
+CORPUS = ("bank-of-anthos", "kuvasz", "microservices-demo")
 LIMIT = 8000  # seconds: under the job's own 150 minutes, so that the measure is the product's own time
 EVERY = 30  # seconds between two looks at the containers
 # The processes of every container, as the engine's own system sees them: pid, age, CPU seconds, MiB and words. Then
@@ -83,7 +87,7 @@ ENGINE_OWN = {"kiri", "kiri-init", "init", "pasta", "pasta.avx2", "docker", "nse
 class Watch:
     """A thread that prints what the analysis is doing. A look that fails is said and the next one is made."""
 
-    def __init__(self, number: int, manifest: Path, temporary: Path, kept: Path, where: bool = False):
+    def __init__(self, number: int | str, manifest: Path, temporary: Path, kept: Path, where: bool = False):
         self.number, self.temporary, self.kept, self.where = number, temporary, kept, where
         self.asked = Counter()
         self.journal, self.machine = manifest.with_name(events.JOURNAL), machine.Machine()
@@ -194,6 +198,13 @@ def test_replay(tmp_path, monkeypatch, number):
 
 
 @pytest.mark.timeout(LIMIT)
+@pytest.mark.parametrize("name", CORPUS)
+def test_corpus(tmp_path, monkeypatch, name):
+    """The same on a project of `examples/`, by its name."""
+    replay(tmp_path, monkeypatch, name)
+
+
+@pytest.mark.timeout(LIMIT)
 @pytest.mark.parametrize("number", range(1, len(CASES) + 1))
 def test_where(tmp_path, monkeypatch, number):
     """The same, with an indexer that does not end asked what it is evaluating, and then killed."""
@@ -203,8 +214,8 @@ def test_where(tmp_path, monkeypatch, number):
 def replay(tmp_path, monkeypatch, number, where=False):
     if os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1":
         pytest.skip("use the Windows Kiri workflow")
-    case = CASES[number - 1]
-    assert case["number"] == number
+    case = None if number in CORPUS else CASES[number - 1]
+    assert case is None or case["number"] == number
 
     def listener(event: dict) -> None:
         for answer in event["data"].get("answers", ()):
@@ -214,7 +225,12 @@ def replay(tmp_path, monkeypatch, number, where=False):
     with TemporaryDirectory(prefix=f"scip-{number}-", ignore_cleanup_errors=True) as work, static_analysis(monkeypatch):
         project, manifest, temporary = Path(work) / "input", Path(work) / "out/manifest.sqlite", Path(work) / "temp"
         temporary.mkdir()
-        checkout(project, case, monkeypatch)
+        if case:
+            checkout(project, case, monkeypatch)
+        else:
+            monkeypatch.syspath_prepend(str(HERE.parents[1] / "tests"))
+            from real_build_tools import checkout_source
+            checkout_source(project, json.loads((HERE.parents[1] / "examples" / number / "source.json").read_bytes()))
         began = time.monotonic()
         snapshot.read_project(project, manifest)
         found = pipeline.run(manifest, [listener], stop="find_modules", run_commands="none", allow_all_hosts=True)

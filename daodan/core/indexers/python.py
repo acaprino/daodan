@@ -727,12 +727,13 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
             try:
                 runs.append(_boxed(leased, project_dir, unit, number, work_dir, environment, declared_hosts))
             except runtime.Unavailable as error:  # this project's alone: the others' indexes stand
-                refusals.append(error)
-                runs.append({"prefix": unit["root"], "index": None, "returncode": None, "seconds": 0, "peak_mb": None,
-                             "stdout_tail": "", "stderr_tail": error.reason, "cause": error.reason, "gaps": []})
-    if refusals and len(refusals) == len(runs):  # one that ran says its own cause, also without an index
-        return runtime.refused("scip-python", VERSION, refusals[0])
-    return _outcome(runs, units)
+                refusals.append((unit["root"], error))
+    if refusals and not runs:
+        return runtime.refused("scip-python", VERSION, refusals[0][1])
+    # The refused come first: `runtime.outcome` takes the reason of no index from the last run.
+    return _outcome([*({"prefix": root, "index": None, "returncode": None, "seconds": 0, "peak_mb": None,
+                        "stdout_tail": "", "stderr_tail": error.reason, "cause": f"{error.reason}: {error.install}",
+                        "gaps": []} for root, error in refusals), *runs], units)
 
 
 def _boxed(

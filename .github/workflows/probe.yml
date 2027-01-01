@@ -1,5 +1,4 @@
-# Temporary: the tests of the review's findings on the code before them, and the one-line program with one old cost at a
-# time (removed before the pull request).
+# Temporary: the last fixes' tests, with the code and with the code before them (removed before the pull request).
 name: Probe
 on:
   push:
@@ -8,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  before:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -19,4 +18,9 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pytest pytest-timeout hypothesis==6.177.1 "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-          "$RUNNER_TEMP/venv/bin/pytest" -q --timeout 900 tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_code_graph.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_resolve_edges.py tests/test_codebase_map_components.py tests/test_codebase_map_css_graph.py
+          "$RUNNER_TEMP/venv/bin/pytest" -q --timeout 900 tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_ts_py.py tests/test_codebase_map_docker_build.py
+      - if: always()
+        run: |
+          git checkout -q e4fad79f -- daodan/core/indexers/clang.py daodan/core/indexers/python.py
+          "$RUNNER_TEMP/venv/bin/pytest" -q --tb=line tests/test_codebase_map_indexers_clang.py tests/test_codebase_map_indexers_ts_py.py -k "beside_another_build or not_reproduced_leaves or cannot_start_costs" && exit 1
+          echo "RED: the tests fail on the code before"
