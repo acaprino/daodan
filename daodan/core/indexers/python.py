@@ -79,9 +79,9 @@ from daodan.formats import register
 
 # scip-python's release 0.6.8 and one repair it lacks (sourcegraph/scip-python#260): the commit of the owner's fork, and
 # the package its workflow built from it. npm gives what the package depends on. `docs/upstream-gaps.md` says when it goes.
-COMMIT = "@@COMMIT@@"
+COMMIT = "0b3effba027c5a5c52cad84c316ee79cfc0deb3f"
 PACKAGE = ("https://github.com/acaprino/scip-python/releases/download/daodan-0.6.8-1/sourcegraph-scip-python-0.6.8.tgz",
-           "@@SHA@@", "scip-python.tgz")
+           "337025ce7167b217714f20ca4829a1b7a43aa88eb26e66daa76e0f100643fed7", "scip-python.tgz")
 VERSION = f"0.6.8+daodan.{COMMIT[:12]}"  # the version the index states
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
 # language server's hover: `Any`, `Unknown`, `bound`, `UNBOUND_CAUSES`); scip-python embeds its Pyright and exposes
