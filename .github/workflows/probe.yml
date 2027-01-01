@@ -1,0 +1,17 @@
+# Temporary: which numpy scip-python finishes reading (removed before the pull request).
+name: Probe
+on:
+  push:
+    branches: [claude/project-thread-eg14vq]
+    paths: [.github/workflows/probe.yml, benchmarks/scip-indexing/probe.sh]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash benchmarks/scip-indexing/probe.sh
