@@ -998,3 +998,31 @@ Read the logs for `CONTEXT`, `ROUTES` and `SUFFIX`. Never print the source or it
    unique and one shared catalog hit separately. Require abstention on a non-boundary,
    unknown suffix, extra label, userinfo, bad port and dynamic tail. Reject any promotion
    to a host, service or route. An exact literal remains the control.
+
+### First cold reading · 1 January 2027
+
+Protocol `b71f7ea24`. [Mercury at `052dec992`](https://github.com/acaprino/daodan/actions/runs/53137377177)
+passed 378 tests and 128 subtests, 113 registry/stack checks and 51 benchmark cases.
+The [pre-change checks](https://github.com/acaprino/daodan/actions/runs/53137210756)
+failed on the missing candidate and context fields.
+
+| Fixture | Route edges | Without wrapper proofs | Without either reader | Distinct wrapper pairs | Wrapper report gaps |
+|---|---:|---:|---:|---:|---:|
+| TypeScript | 7 | 1 | 0 | 6 | 53 |
+| Python | 5 | 0 | 0 | 3 | 9 |
+
+The explicit rules reproduced the same 12 edges. Keep both readers. Several calls can reach
+one handler. The report counts refusals to prove a wrapper, including rewritten parameters
+and computed paths. It does not count lost route edges. Both internal POSTs matched.
+The computed path stayed open and the tied GET kept both candidates. Catalog controls
+gave 1 unique and 1 shared suffix, 6 abstentions, 1 exact host and 0 promotions.
+
+Without SCIP, 11 inferred and 5 literal sites were outside the cold comparison. All four
+unresolved sites yielded packets with the graph owner. Both nearby and graph got **1/4**
+complete (9). Missing lines were 158 in 7, 74 and 104 in 8 and 60 in 13. The caller/profile
+and imported-definition fixtures passed. This measures line selection alone.
+
+**Follow-up rule before replay.** Step 6 already identifies the lexical declaration of
+a parameter even if Step 8 cannot determine its value. Include those coordinates only
+for unambiguous public authority holes. Keep the same scorers, annotations and exclusions.
+Require no lost nearby proof, no owner change and no changes to any host or edge.
