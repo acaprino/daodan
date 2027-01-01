@@ -1,21 +1,25 @@
-# Temporary: which numpy scip-python finishes reading (removed before the pull request).
+# Temporary: the graph of a program on one line, before and after the change (removed before the pull request).
 name: Probe
 on:
   push:
     branches: [claude/project-thread-eg14vq]
-    paths: [.github/workflows/probe.yml, benchmarks/scip-indexing/probe.sh]
+    paths: [.github/workflows/probe.yml]
 permissions:
   contents: read
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        what: [small]
+  graph:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash benchmarks/scip-indexing/probe.sh ${{ matrix.what }}
+          fetch-depth: 2
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pytest pytest-timeout hypothesis==6.177.1 "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+          git checkout -q HEAD~1 -- daodan/core/code_graph.py daodan/core/edge_grading.py
+          "$RUNNER_TEMP/venv/bin/pytest" -q -rP tests/test_codebase_map_code_graph.py -k "one_line or is_converted" --timeout 900 || true
+          git checkout -q HEAD -- daodan/core/code_graph.py daodan/core/edge_grading.py
+          "$RUNNER_TEMP/venv/bin/pytest" -q -rP tests/test_codebase_map_code_graph.py -k "one_line or is_converted" --timeout 900
+          "$RUNNER_TEMP/venv/bin/pytest" -q tests/test_codebase_map_code_graph.py tests/test_codebase_map_resolve_edges.py --timeout 900

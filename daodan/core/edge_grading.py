@@ -13,24 +13,22 @@ from daodan.core.snapshot_store import _unpack
 from daodan.core.source_positions import char_to_byte
 
 
-def callee_column(source_line: str, span: list[int], last_part: str) -> int | None:
-    """The UTF-8 byte column of the callee's name, the snapshot's unit.
+def callee_column(source_line: str | bytes, span: list[int], last_part: str) -> int | None:
+    """The UTF-8 byte column of the callee's name, the snapshot's unit, in a line given as text or as its bytes: a
+    caller that asks for many names of one line encodes it once.
 
     For a multiline expression, the supplied line is the span's final line. A
     callee ends at its span's end; a matching substring elsewhere in its receiver
     is insufficient evidence of its position.
     """
     start, end = (span[1] if span[0] == span[2] else 0), span[3]
-    encoded = source_line.encode("utf-8")
+    encoded = source_line.encode("utf-8") if isinstance(source_line, str) else source_line
     if not last_part or not 0 <= start < end <= len(encoded):
         return None
-    try:
-        window = encoded[start:end].decode("utf-8")
-    except UnicodeError:
+    if any(at < len(encoded) and encoded[at] & 0xC0 == 0x80 for at in (start, end)):  # inside a character
         return None
-    if not window.endswith(last_part):
-        return None
-    return end - len(last_part.encode("utf-8"))
+    name = last_part.encode("utf-8")
+    return end - len(name) if encoded.endswith(name, start, end) else None
 
 
 def _python_name_positions(source: str) -> dict:
