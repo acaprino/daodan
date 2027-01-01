@@ -19,12 +19,13 @@ del ripristino continua a leggere il lock effettivo. Il [ponte](../../daodan/cor
 collega le dipendenze condivise di Cargo ai membri. Restano da verificare la parità sull’intero corpus
 in Kiri, le varianti non coperte dai campioni e i costi sullo stesso runner delle misure storiche.
 
-**[Confronto intermedio in Kiri](../../benchmarks/mercury-kiri/README.md).** Su 38 dei 254 progetti,
-i passi 1–4 passano da 2 h 32 min 8 s a 1 h 49 min 19 s (−28,1%). Coincidono 415 moduli.
-La parità delle dichiarazioni manca. Fra le perdite verificate ci sono 686 dipendenze indirette Go,
-contate per progetto. Due `overrides` npm mancano in tre righe delle librerie risolte anche se
-i lock conservano le versioni. La prova confronta `.35` e `.37`. Ripetere i casi interessati sulla
-versione successiva prima di attribuirle lo stesso esito.
+**[Confronto intermedio in Kiri](../../benchmarks/mercury-kiri/README.md).** Su 148 dei 254 progetti,
+i passi 1–4 passano da 11 h 50 min 45 s a 8 h 35 min 18 s (−27,5%). La parità delle dichiarazioni manca.
+Fra le perdite verificate ci sono 1.670 dipendenze indirette Go, contate per progetto. Per npm mancano
+75 associazioni tra libreria risolta e unità anche se i lock conservano le versioni. Il confronto tra
+`.35` e `.37` perde anche 2.281 associazioni Cargo, un modulo e tre comandi in `hoppscotch`.
+La [prova mirata sulla correzione Rust](../../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery)
+li recupera. Ripetere gli altri casi sulla versione corrente prima di attribuirle lo stesso esito.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
 Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare
