@@ -903,102 +903,42 @@ def test_an_index_has_its_name_only_once_its_indexer_ended_well(tmp_path, which)
 
 
 @pytest.mark.skipif(not (shutil.which("bash") and shutil.which("timeout")), reason="the script is bash, with GNU timeout")
-def test_a_file_whose_types_scip_python_never_ends_is_read_again_without_the_packages_stubs(tmp_path, monkeypatch):
+def test_what_scip_python_cannot_evaluate_is_read_again_without_the_packages_stubs(tmp_path, monkeypatch):
     """scip-python says where it is after each file, and a type check of one file that does not end says nothing more:
-    it is stopped then, never for the time the whole project takes, and it runs once more with the packages installed
-    and their `.pyi` files away. The checker's pass, another Pyright, has them again."""
+    it is stopped then, never for the time the whole project takes. After that, or after an error of its own, it runs
+    once more with the packages installed and their `.pyi` files away. The checker's pass, another Pyright, has them
+    again."""
     monkeypatch.setattr(python, "BOX", python.BOX.replace(f"read -r -t {python.STILL} ", "read -r -t 1 "))
     stub = "lib/python3.13/site-packages/shop/prices.pyi"
 
-    def played(name: str, index: str):
+    def played(name: str, index: str, typed: bool = True):
         package = tmp_path / name / f"box{preparation.STATE}/venv" / stub
         package.parent.mkdir(parents=True)
-        package.write_text("def price() -> int: ...\n", encoding="utf-8")
         package.with_suffix(".py").write_text("def price(): return 3\n", encoding="utf-8")
-        done, out = _played(tmp_path / name, python.BOX, "shop", "1.0", "", index=index.format(stub=package),
-                            checker=f"cat {package}")
-        return done, out, package
+        if typed:
+            package.write_text("def price() -> int: ...\n", encoding="utf-8")
+        done, out = _played(tmp_path / name, python.BOX, "shop", "1.0", "", index=index.replace("STUB", str(package)),
+                            checker=f"ls {package.parent}")
+        return done, out, done.stdout.count("1 / 3"), re.findall(r"^DAODAN_STUBS_AWAY (.*)$", done.stdout, re.M)
 
-    # A file that ends only where the stubs are away: the index is the second run's, and the run says so.
-    done, out, package = played("stubs", 'echo "1 / 3"; [ -e {stub} ] && {{ echo half > "$out"; exec sleep 30; }}; '
-                                         'ls "$(dirname {stub})" > "$out"')
-    assert done.returncode == 0 and done.stdout.count("1 / 3") == 2 and "\nDAODAN_STUBS_AWAY 1\n" in done.stdout, done
-    assert (out / "index.scip").read_text() == "prices.py\n"
-    assert (out / "unbound.jsonl").read_text() == package.read_text() == "def price() -> int: ...\n"
+    # A file that ends only where the stubs are away, and one whose evaluation fails: the index is the second run's.
+    for name, ends, code in (("silent", "exec sleep 30", 124), ("overflows", "echo RangeError; exit 1", 1)):
+        done, out, runs, away = played(name, f'echo "1 / 3"; [ -e STUB ] && {{ echo half > "$out"; {ends}; }}; '
+                                             'ls "$(dirname STUB)" > "$out"')
+        assert (done.returncode, runs, away) == (0, 2, [f"1 {code}"]), done
+        assert (out / "index.scip").read_text() == "prices.py\n"
+        assert (out / "unbound.jsonl").read_text() == "prices.py\nprices.pyi\n"
     # One that ends with neither: two runs, no index, and the reason.
-    done, out, package = played("never", 'echo "1 / 3"; exec sleep 30')
-    assert done.returncode == 124 and done.stdout.count("1 / 3") == 2 and "DAODAN_STUBS_AWAY 1" in done.stdout, done
-    assert "it does not end the types of one file" in done.stdout
-    assert not (out / "index.scip").exists() and package.is_file()
-    # Counterexamples: a long run that goes on saying where it is, and one that fails by itself, have one run alone.
-    slow = 'for file in 1 2 3 4; do echo "$file / 4"; sleep 0.5; done; echo whole > "$out"'
-    done, out, _package = played("slow", slow)
-    assert done.returncode == 0 and done.stdout.count(" / 4") == 4 and "DAODAN_STUBS_AWAY" not in done.stdout, done
-    assert (out / "index.scip").read_text() == "whole\n"
-    done, out, _package = played("fails", 'echo "1 / 3"; exit 3')
-    assert done.returncode == 3 and done.stdout.count("1 / 3") == 1 and "DAODAN_STUBS_AWAY" not in done.stdout, done
-
-
-# `assignClassToProtocol` as the published scip-python 0.6.8 has it in dist/pyright-internal.js, with what it takes from
-# the rest of the file: a type is a name and its arguments, and `e` compares a class with a protocol member by member.
-PUBLISHED = r"""
-const r={maxTypeRecursionCount:32,isTypeSame:(a,b)=>a.name===b.name&&a.args===b.args},l=[];
-exports.assign=function(e,t,n,c,p,d,u,y,m){var g;const h=0!=(1&u);if(m>r.maxTypeRecursionCount)return!0;if(m++,l.some((e=>(0,r.isTypeSame)(e.srcType,n)&&(0,r.isTypeSame)(e.destType,t))))return!h;if(!h&&!y&&0===t.details.typeParameters.length&&0===n.details.typeParameters.length&&(null===(g=n.details.compatibleProtocols)||void 0===g?void 0:g.has(t.details.fullName)))return!0;l.push({srcType:n,destType:t});let f=!0;try{f=e(t,n,m)}catch(e){throw l.pop(),e}return l.pop(),f&&!y&&0===t.details.typeParameters.length&&0===n.details.typeParameters.length&&(n.details.compatibleProtocols||(n.details.compatibleProtocols=new Set),n.details.compatibleProtocols.add(t.details.fullName)),f},exports.other=function(){};
-"""
-ASKED = r"""
-const { assign } = require(process.argv[1]);
-const made = (name) => { const details = { fullName: name, typeParameters: ['T'] }; return (args) => ({ name, args, details }); };
-const array = made('numpy.ndarray'), sequence = made('numpy._NestedSequence'), closed = made('shop.Closed');
-let asked = 0;
-// An overload of an array's `__getitem__` for each shape, and each asks the same of every other shape.
-const shapes = (t, n, depth) => {
-  asked++;
-  return [0, 1, 2, 3, 4, 5, 6, 7].every((shape) => assign(shapes, sequence(shape), array(shape), undefined, undefined, undefined, 0, false, depth));
-};
-const count = (ask) => { const before = asked; const answer = ask(); return [answer, asked - before]; };
-const no = () => { asked++; return false; }, yes = () => { asked++; return true; };
-const one = (e, { said, filled, flags = 0, itself = false, args = 9 } = {}) =>
-  count(() => assign(e, closed(0), array(args), said, filled, undefined, flags, itself, 0));
-console.log(JSON.stringify({
-  shapes: count(() => assign(shapes, sequence(0), array(0), undefined, undefined, undefined, 0, false, 0)),
-  refused: [one(no), one(no), one(no, { said: {} })],
-  other: [one(yes, { flags: 2 }), one(yes, { itself: true }), one(yes, { args: 10 })],
-  known: [one(no, { args: 10 }), one(yes, { args: 10, filled: {} })],
-  same: [one(yes, { flags: 1 }), one(yes, { flags: 1 })],
-}));
-"""
-
-
-@pytest.mark.skipif(not shutil.which("node"), reason="the script runs on Node")
-def test_scip_python_remembers_what_it_found_of_a_protocol(tmp_path):
-    """The repair Pyright released in 1.1.317 (`python_protocols.js`): two generic classes that ask of each other are
-    compared once each, where the published file compares them in every order. What the answer depends on is asked
-    again: other arguments or flags, the words for a diagnostic, the type variables a caller wants filled."""
-    def asked(file: Path) -> dict:
-        done = subprocess.run(["node", "-e", ASKED, str(file)], capture_output=True, text=True, timeout=120)
-        assert done.returncode == 0, done.stderr
-        return json.loads(done.stdout)
-
-    def repaired(file: Path):
-        return subprocess.run(["node", str(python.PROTOCOLS), str(file)], capture_output=True, text=True, timeout=120)
-
-    file = tmp_path / "pyright-internal.js"
-    file.write_text(PUBLISHED, encoding="utf-8")
-    answer, times = asked(file)["shapes"]
-    assert answer is True and times > 10_000
-    done = repaired(file)
-    assert done.returncode == 0, done.stderr
-    assert asked(file) == {
-        "shapes": [True, 8],
-        "refused": [[False, 1], [False, 0], [False, 1]],
-        "other": [[True, 1], [True, 1], [True, 1]],
-        "known": [[True, 0], [True, 1]],
-        "same": [[True, 1], [True, 1]]}
-    # Another release, or a file repaired already: it stays as it is, and the run goes on with it.
-    text = file.read_text(encoding="utf-8")
-    done = repaired(file)
-    assert done.returncode == 1 and "stays as published" in done.stderr and file.read_text(encoding="utf-8") == text
-    assert python.INSTALL.splitlines()[-1].startswith(f"{T}/node/bin/node {IN}/python_protocols.js ")
+    done, out, runs, away = played("never", 'echo "1 / 3"; exec sleep 30')
+    assert (done.returncode, runs, away) == (124, 2, ["1 124"]), done
+    assert "it does not end the types of one file" in done.stdout and not (out / "index.scip").exists()
+    # Counterexamples, with one run alone: a long one that goes on saying where it is, one the memory ended, and an
+    # error where no package has a stub.
+    done, out, runs, away = played("slow", 'for file in 1 2 3 4; do echo "$file / 3"; sleep 0.5; done; echo whole > "$out"')
+    assert (done.returncode, runs, away, (out / "index.scip").read_text()) == (0, 1, [], "whole\n"), done
+    for name, code, typed in (("memory", 134, True), ("untyped", 3, False)):
+        done, out, runs, away = played(name, f'echo "1 / 3"; exit {code}', typed)
+        assert (done.returncode, runs, away, (out / "index.scip").exists()) == (code, 1, [], False), done
 
 
 # ---------------------------------------------------------------- Python
@@ -1065,15 +1005,18 @@ def test_the_time_of_an_analyzer_is_shared_among_the_python_projects(sandbox):
     assert shared == [2, 1] and len(result["indexes"]) == 2
 
 
-@pytest.mark.parametrize("said, kinds", [
-    ("", []), ("DAODAN_STUBS_AWAY 41\n", ["library_types_unread"]), ("the project prints DAODAN_STUBS_AWAY 7\n", [])])
-def test_an_index_made_without_the_packages_stubs_is_partial_and_says_why(sandbox, said, kinds):
+@pytest.mark.parametrize("said, why", [
+    ("", None), ("DAODAN_STUBS_AWAY 41 124\n", f"with no end after {python.STILL} s"),
+    ("DAODAN_STUBS_AWAY 41 1\n", "ended with an error (code 1)"), ("the project prints DAODAN_STUBS_AWAY 7 1\n", None)])
+def test_an_index_made_without_the_packages_stubs_is_partial_and_says_why(sandbox, said, why):
     project = _projects(sandbox, {"lib": Container(index=FIXTURES / "python/index.scip", execute=said)})
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS[:1])
     assert "state" not in result and len(result["indexes"]) == 1
-    assert [gap["kind"] for gap in result.get("gaps") or ()] == kinds and set(kinds) <= INCOMPLETE_GAP_KINDS
-    for gap in result.get("gaps") or ():
-        assert gap["path"] == "lib" and f"no end after {python.STILL} s" in gap["detail"] and "41" in gap["detail"]
+    gaps = result.get("gaps") or []
+    assert [gap["kind"] for gap in gaps] == (["library_types_unread"] if why else [])
+    assert "library_types_unread" in INCOMPLETE_GAP_KINDS
+    for gap in gaps:
+        assert gap["path"] == "lib" and why in gap["detail"] and "41 type stubs" in gap["detail"]
 
 
 @pytest.mark.parametrize("said, state, how", [
@@ -1221,7 +1164,6 @@ def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which
     assert "github.com" in asked["registries"] and "pypi.org" in asked["registries"]
     inputs = asked["inputs"]
     assert inputs[f"{IN}/python_unbound.py"] == python.UNBOUND
-    assert inputs[f"{IN}/python_protocols.js"] == python.PROTOCOLS
     assert inputs[f"{IN}/python_prep.py"] == python.PREP
     assert (work / "scip-python-0.unbound.jsonl").read_text(encoding="utf-8") == unbound  # beside its index
 

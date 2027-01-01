@@ -79,7 +79,6 @@ VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 PYRIGHT = "1.1.414"  # pyright on npm: the checker's pass (`python_unbound.py`)
 UNBOUND = Path(__file__).with_name("python_unbound.py")
 PREP = Path(__file__).with_name("python_prep.py")
-PROTOCOLS = Path(__file__).with_name("python_protocols.js")
 # Why the index names nothing at a member, by what the checker says of it (`python_unbound.py`).
 UNBOUND_CAUSES = {"Any": "a member the checker types Any (a dynamic attribute, `__getattr__`): only execution knows it",
                   "Unknown": "a member of a value the checker types Unknown: only execution knows it",
@@ -105,10 +104,7 @@ PYTHON_REGISTRIES = ("pypi.org", "files.pythonhosted.org")
 INSTALL = (
     f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
     f" @sourcegraph/scip-python@{VERSION} pyright@{PYRIGHT} ; }} >&2\n"
-    f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}\n"
-    # A repair it still lacks. Where it does not go in, scip-python runs as published (`STILL` bounds what it costs).
-    f"{T}/node/bin/node {IN}/python_protocols.js"
-    f" {T}/npm/lib/node_modules/@sourcegraph/scip-python/dist/pyright-internal.js >&2"
+    f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}"
 )
 # Seconds a project's run may take: its preparation, uv's work inside it (less, so that the environment is always
 # described, `python_prep.py`), its execution, and the checker's pass inside that, which comes after the index.
@@ -121,9 +117,10 @@ STILL = 180
 # Uses the wheel-only venv built during preparation, else an explicitly carried `/daodan/env` on python3.
 # What the preparation found is brought out first. The index gets its name in {OUT} only once scip-python ended with 0:
 # a run cut after that, in the checker's pass, still gives it, and one cut before gives no half index.
-# `index` is one run of scip-python, with 124 (GNU timeout's code) where it printed nothing for {STILL} s. It is then run
-# once more with the packages' type stubs away: Pyright reads a package's own source instead (`useLibraryCodeForTypes`,
-# which scip-python sets), so the types it could not end are gone and every package is still there by name.
+# `index` is one run of scip-python, with 124 (GNU timeout's code) where it printed nothing for {STILL} s. After that, or
+# an error of its own (not memory: a code from 128 is a signal), it runs once more with the packages' type stubs away:
+# Pyright reads a package's own source instead (`useLibraryCodeForTypes`, which scip-python sets), so the types it could
+# not evaluate are gone and every package is still there by name.
 BOX = rf'''set -u
 mkdir -p {OUT} {OUT}.part || exit 70
 [ -e {T}/npm/bin/scip-python ] || {{ echo 'the preparation ended before scip-python was there' >&2; exit 70; }}
@@ -169,11 +166,11 @@ index() {{
   [ $read -le 128 ] || code=124
 }}
 index "$1" "$2"
-if [ $code -eq 124 ]; then
+if [ $code -ne 0 ] && [ $code -lt 128 ]; then
   stubs={OUT}.part/stubs
   find {STATE}/venv {STATE}/env -name '*.pyi' -type f > "$stubs" 2>/dev/null
   if [ -s "$stubs" ] && tar -cPf "$stubs.tar" --remove-files -T "$stubs"; then
-    echo "DAODAN_STUBS_AWAY $(wc -l < "$stubs")"
+    echo "DAODAN_STUBS_AWAY $(wc -l < "$stubs") $code"
     index "$1" "$2"
     tar -xPf "$stubs.tar"
   fi
@@ -790,7 +787,7 @@ def _boxed(
             }
         except (OSError, ValueError) as error:
             raise container.Gap(str(error), "check the network and free disk space") from error
-        carried |= {f"{IN}/{script.name}": script for script in (UNBOUND, PROTOCOLS)}
+        carried[f"{IN}/python_unbound.py"] = UNBOUND
         configured = work_dir / f"pyrightconfig-{number}.json"
         held["config"] = _pyright_config(
             here, configured, unit.get("source_roots") or (), unit.get("unit_roots") or ()
@@ -914,14 +911,16 @@ def _boxed(
     # The index is there only once scip-python ended with 0 (`BOX`): a run cut after that was in the checker's pass.
     done = output.is_file() and (result["state"] == "timeout"
                                  or result["state"] == "done" and result.get("exit_code") == 0)
-    away = re.findall(r"^DAODAN_STUBS_AWAY (\d+)", text, re.M)
+    away = re.findall(r"^DAODAN_STUBS_AWAY (\d+) (\d+)$", text, re.M)
     if done and away:
+        stubs, code = away[0]
+        ended = (f"was still at the types of one file, with no end after {STILL} s" if code == "124"
+                 else f"ended with an error (code {code})")
         gaps.append({
             "kind": "library_types_unread",
             "path": prefix or ".",
-            "detail": f"scip-python {VERSION} was still at the types of one file, with no end after {STILL} s: the index "
-                      f"was made without the {away[0]} type stubs (.pyi) of the installed packages, and a value whose "
-                      "type only a stub states has no name in it",
+            "detail": f"scip-python {VERSION} {ended}: the index was made without the {stubs} type stubs (.pyi) of the "
+                      "installed packages, and a value whose type only a stub states has no name in it",
         })
     if done:
         gaps.extend(runtime.checker_gaps(f"Pyright {PYRIGHT}", text, result["state"], prefix or ".", CHECK))
