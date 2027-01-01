@@ -135,7 +135,7 @@ jobs:
           filter=()
           if [[ "$CASE" == unit:* ]]; then filter=(-k "${CASE#unit:}"); fi
           python -B -m pytest -q --tb=short tests/test_address_sites.py tests/test_address_readers.py tests/test_address_bindings.py tests/test_analysis_contracts.py \
-            tests/test_egress_proxy.py tests/test_codebase_map_egress.py \
+            tests/test_egress_proxy.py tests/test_codebase_map_egress.py tests/test_box_hosts.py \
             tests/test_codebase_map_flows_http_static.py tests/test_codebase_map_flows_http_wrapper.py \
             tests/test_codebase_map_protocol_stores.py \
             tests/test_codebase_map_entries.py::LabelTests::test_every_grammar_s_query_compiles \
