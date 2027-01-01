@@ -142,3 +142,26 @@ with that of each lock, and require matching package names and versions. Check
 `cargo metadata --locked` and the remaining gaps in both runs. An example without
 a lock still had partial metadata and the secret check withheld an environment
 example. The change left the 80 missing package identities unchanged.
+
+## Split a run across GitHub Actions and AWS
+
+**Example.** A shop uses npm on Windows. The same lock can give different
+installation results on Linux. Run both revisions on one machine and report times
+by runner. In a combined corpus count the project only once.
+
+Select explicit pairs on the manual [Windows containers workflow](../../.github/workflows/windows-containers.yml).
+Use `ab` for the older revision first and `ba` for Mercury first. Pass several
+space-separated test IDs to keep them on one runner. Retry a failed case by itself.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/mercury-kiri/capture.py::test_pair[ab-koa]'
+```
+
+[The driver](capture.py) checks out the two pinned Daodan revisions, warms both
+on `python-semver`, then times each full discovery with a fresh snapshot. Each
+case uses one source checkout and the packaged Kiri engine under WSL 2. The
+workflow's `logs` artifact contains a JSON record named `<case>.log` for each
+completed pair. [The comparison](kiri_evidence.py) records timings, counts, source
+errors, coverage differences and network decisions with hashed host names.
+Check the case commit, order, both pins and the reader states before adding a
+row to the report. Keep machine-specific evidence separate even for identical commits.
