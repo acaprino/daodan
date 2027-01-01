@@ -109,13 +109,20 @@ INSTALL = (
 # Seconds a project's run may take: its preparation, uv's work inside it (less, so that the environment is always
 # described, `python_prep.py`), its execution, and the checker's pass inside that, which comes after the index.
 PREPARE, INSTALLING, EXECUTE, CHECK = 1800, 240, 3000, 900
+# Seconds scip-python may print nothing. It prints where it is whenever ten seconds went by, but only between two files
+# (`Program.analyze`, its `openFilesTimeInMs`): a silence is one file's types. No option of it or of Pyright ends that.
+# The longest silence of a run that ends was 21 s, on packages of 1,500 files (`benchmarks/scip-indexing`).
+STILL = 180
 # The container's execute script: $1 the project's name, $2 its version, $3 its folder.
 # Uses the wheel-only venv built during preparation, else an explicitly carried `/daodan/env` on python3.
 # What the preparation found is brought out first. The index gets its name in {OUT} only once scip-python ended with 0:
 # a run cut after that, in the checker's pass, still gives it, and one cut before gives no half index.
+# `index` is one run of scip-python, with 124 (GNU timeout's code) where it printed nothing for {STILL} s. It is then run
+# once more with the packages' type stubs away: Pyright reads a package's own source instead (`useLibraryCodeForTypes`,
+# which scip-python sets), so the types it could not end are gone and every package is still there by name.
 BOX = rf'''set -u
 mkdir -p {OUT} {OUT}.part || exit 70
-[ -e {T}/npm/bin/scip-python ] || {{ echo 'the preparation ended before scip-python was installed' >&2; exit 70; }}
+[ -e {T}/npm/bin/scip-python ] || {{ echo 'the preparation ended before scip-python was there' >&2; exit 70; }}
 ENV_JSON={IN}/environment.json
 if [ -f {STATE}/environment.json ]; then
   ENV_JSON={STATE}/environment.json
@@ -144,9 +151,30 @@ cd "/work/$3" || exit 70
 if [ -f {IN}/pyrightconfig.json ] && [ ! -e pyrightconfig.json ]; then
   cp {IN}/pyrightconfig.json . || exit 70
 fi
-{T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . \
-  --project-name "$1" --project-version "$2" --output {OUT}.part/index.scip --environment "$ENV_JSON"
-code=$?
+index() {{
+  exec 3< <(exec {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . --project-name "$1" \
+    --project-version "$2" --output {OUT}.part/index.scip --environment "$ENV_JSON" 2>&1)
+  local pid=$! line read=0
+  while [ $read -eq 0 ]; do
+    IFS= read -r -t {STILL} line <&3; read=$?
+    [ $read -ne 0 ] && [ -z "$line" ] || printf '%s\n' "$line"
+  done
+  [ $read -le 128 ] || kill -9 $pid
+  wait $pid
+  code=$?
+  [ $read -le 128 ] || code=124
+}}
+index "$1" "$2"
+if [ $code -eq 124 ]; then
+  stubs={OUT}.part/stubs
+  find {STATE}/venv {STATE}/env -name '*.pyi' -type f > "$stubs" 2>/dev/null
+  if [ -s "$stubs" ] && tar -cPf "$stubs.tar" --remove-files -T "$stubs"; then
+    echo "DAODAN_STUBS_AWAY $(wc -l < "$stubs")"
+    index "$1" "$2"
+    tar -xPf "$stubs.tar"
+  fi
+  [ $code -ne 124 ] || echo 'scip-python printed nothing for {STILL} s: it does not end the types of one file'
+fi
 echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"
 [ $code -eq 0 ] && {{ mv {OUT}.part/index.scip {OUT}/index.scip || code=70; }}
 if [ $code -eq 0 ] && [ -f {T}/npm/lib/node_modules/pyright/langserver.index.js ]; then
@@ -882,6 +910,15 @@ def _boxed(
     # The index is there only once scip-python ended with 0 (`BOX`): a run cut after that was in the checker's pass.
     done = output.is_file() and (result["state"] == "timeout"
                                  or result["state"] == "done" and result.get("exit_code") == 0)
+    away = re.findall(r"^DAODAN_STUBS_AWAY (\d+)", text, re.M)
+    if done and away:
+        gaps.append({
+            "kind": "library_types_unread",
+            "path": prefix or ".",
+            "detail": f"scip-python {VERSION} was still at the types of one file, with no end after {STILL} s: the index "
+                      f"was made without the {away[0]} type stubs (.pyi) of the installed packages, and a value whose "
+                      "type only a stub states has no name in it",
+        })
     if done:
         gaps.extend(runtime.checker_gaps(f"Pyright {PYRIGHT}", text, result["state"], prefix or ".", CHECK))
     ran = (re.findall(r"DAODAN_PYTHON (\S+)", text) or [meta.get("python") or None])[-1]

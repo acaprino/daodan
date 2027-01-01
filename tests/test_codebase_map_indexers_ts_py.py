@@ -899,7 +899,44 @@ def test_an_index_has_its_name_only_once_its_indexer_ended_well(tmp_path, which)
     # A preparation cut before the indexer was there: the run says it, with the code Daodan's own failures have.
     done, out = _played(tmp_path / "none", *SCRIPTS[which], index=whole, checker="echo never", installed=False)
     assert done.returncode == 70 and not (out / "index.scip").exists()
-    assert f"the preparation ended before scip-{which} was installed" in done.stderr
+    assert f"the preparation ended before scip-{which} was there" in done.stderr
+
+
+@pytest.mark.skipif(not (shutil.which("bash") and shutil.which("timeout")), reason="the script is bash, with GNU timeout")
+def test_a_file_whose_types_scip_python_never_ends_is_read_again_without_the_packages_stubs(tmp_path, monkeypatch):
+    """scip-python says where it is after each file, and a type check of one file that does not end says nothing more:
+    it is stopped then, never for the time the whole project takes, and it runs once more with the packages installed
+    and their `.pyi` files away. The checker's pass, another Pyright, has them again."""
+    monkeypatch.setattr(python, "BOX", python.BOX.replace(f"read -r -t {python.STILL} ", "read -r -t 1 "))
+    stub = "lib/python3.13/site-packages/shop/prices.pyi"
+
+    def played(name: str, index: str):
+        package = tmp_path / name / f"box{preparation.STATE}/venv" / stub
+        package.parent.mkdir(parents=True)
+        package.write_text("def price() -> int: ...\n", encoding="utf-8")
+        package.with_suffix(".py").write_text("def price(): return 3\n", encoding="utf-8")
+        done, out = _played(tmp_path / name, python.BOX, "shop", "1.0", "", index=index.format(stub=package),
+                            checker=f"cat {package}")
+        return done, out, package
+
+    # A file that ends only where the stubs are away: the index is the second run's, and the run says so.
+    done, out, package = played("stubs", 'echo "1 / 3"; [ -e {stub} ] && {{ echo half > "$out"; exec sleep 30; }}; '
+                                         'ls "$(dirname {stub})" > "$out"')
+    assert done.returncode == 0 and done.stdout.count("1 / 3") == 2 and "\nDAODAN_STUBS_AWAY 1\n" in done.stdout, done
+    assert (out / "index.scip").read_text() == "prices.py\n"
+    assert (out / "unbound.jsonl").read_text() == package.read_text() == "def price() -> int: ...\n"
+    # One that ends with neither: two runs, no index, and the reason.
+    done, out, package = played("never", 'echo "1 / 3"; exec sleep 30')
+    assert done.returncode == 124 and done.stdout.count("1 / 3") == 2 and "DAODAN_STUBS_AWAY 1" in done.stdout, done
+    assert "it does not end the types of one file" in done.stdout
+    assert not (out / "index.scip").exists() and package.is_file()
+    # Counterexamples: a long run that goes on saying where it is, and one that fails by itself, have one run alone.
+    slow = 'for file in 1 2 3 4; do echo "$file / 4"; sleep 0.5; done; echo whole > "$out"'
+    done, out, _package = played("slow", slow)
+    assert done.returncode == 0 and done.stdout.count(" / 4") == 4 and "DAODAN_STUBS_AWAY" not in done.stdout, done
+    assert (out / "index.scip").read_text() == "whole\n"
+    done, out, _package = played("fails", 'echo "1 / 3"; exit 3')
+    assert done.returncode == 3 and done.stdout.count("1 / 3") == 1 and "DAODAN_STUBS_AWAY" not in done.stdout, done
 
 
 # ---------------------------------------------------------------- Python
@@ -925,15 +962,14 @@ def test_a_python_project_whose_container_cannot_start_costs_no_other_its_index(
     project = _projects(sandbox, {"lib": Container(index=FIXTURES / "python/index.scip"), "svc": gone})
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
     assert "state" not in result and [prefix for _path, prefix in result["indexes"]] == ["lib"]
+    cause = f"scip-python {python.VERSION} runs only in a container: the engine stopped answering"
     assert [(run["prefix"], bool(run["index"]), run.get("cause")) for run in result["runs"]] == [
-        ("lib", True, None), ("svc", False, "the engine stopped answering")]
+        ("lib", True, None), ("svc", False, cause)]
     assert engine_pass._not_indexed(result, None) == [{
-        "kind": "build_not_indexed", "path": "svc", "state": "failed",
-        "detail": "svc: no index: the engine stopped answering"}]
+        "kind": "build_not_indexed", "path": "svc", "state": "failed", "detail": f"svc: no index: {cause}"}]
     project = _projects(sandbox, {"lib": gone, "svc": gone})
     result = python.index(project, sandbox["root"] / "work", units=PROJECTS)
-    assert (result["state"], result["reason"], result["install"]) == (
-        "unavailable", "the engine stopped answering", "start it again")
+    assert (result["state"], result["reason"], result["install"]) == ("unavailable", cause, "start it again")
 
 
 def test_a_python_run_cut_at_its_time_limit_gives_its_index_when_it_was_written_and_its_cause_when_not(sandbox):
@@ -965,6 +1001,17 @@ def test_the_time_of_an_analyzer_is_shared_among_the_python_projects(sandbox):
     finally:
         container.STAGE_TIME.reset(token)
     assert shared == [2, 1] and len(result["indexes"]) == 2
+
+
+@pytest.mark.parametrize("said, kinds", [
+    ("", []), ("DAODAN_STUBS_AWAY 41\n", ["library_types_unread"]), ("the project prints DAODAN_STUBS_AWAY 7\n", [])])
+def test_an_index_made_without_the_packages_stubs_is_partial_and_says_why(sandbox, said, kinds):
+    project = _projects(sandbox, {"lib": Container(index=FIXTURES / "python/index.scip", execute=said)})
+    result = python.index(project, sandbox["root"] / "work", units=PROJECTS[:1])
+    assert "state" not in result and len(result["indexes"]) == 1
+    assert [gap["kind"] for gap in result.get("gaps") or ()] == kinds and set(kinds) <= INCOMPLETE_GAP_KINDS
+    for gap in result.get("gaps") or ():
+        assert gap["path"] == "lib" and f"no end after {python.STILL} s" in gap["detail"] and "41" in gap["detail"]
 
 
 @pytest.mark.parametrize("said, state, how", [

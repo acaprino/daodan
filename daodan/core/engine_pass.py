@@ -781,7 +781,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     options_digest = _key(options | resolutions)
     # The hosts the project declares for its dependencies, which the preparation of an indexer that builds in a
     # container reaches, as a CI does.
-    from daodan.core import egress
+    from daodan.core import container, egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     with contextlib.ExitStack() as stack:
@@ -796,7 +796,6 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
             stack.close()
             snap = None
         if result is None and spec.needs_container:
-            from daodan.core import container
             if options.get("roots") or options.get("units") or options.get("docker") or options.get("files"):  # preflight BEFORE acquiring engine
                 asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
                 if asked:  # a host the project declares that nobody decided: the stage does not start

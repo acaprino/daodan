@@ -154,7 +154,7 @@ PREPARING, EXECUTING, CHECK = 3600, 3 * 3600, 900
 EXECUTE = f'''set -u
 {PEAK}
 mkdir -p {OUT} {OUT}.part || exit 70
-[ -e {T}/npm/bin/scip-typescript ] || {{{{ echo 'the preparation ended before scip-typescript was installed' >&2; exit 70; }}}}
+[ -e {T}/npm/bin/scip-typescript ] || {{{{ echo 'the preparation ended before scip-typescript was there' >&2; exit 70; }}}}
 cd {WORK} || exit 70
 if [ -f tsconfig.json ]; then mv tsconfig.json tsconfig.project.json || exit 70; fi
 cp {CONFIG} tsconfig.json || exit 70
