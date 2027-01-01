@@ -40,8 +40,8 @@ time limit ends has then already said what it was doing.
 gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/scip-indexing/replay.py::test_replay[3]'
 ```
 
-`test_corpus[bank-of-anthos]`, `[kuvasz]` and `[microservices-demo]` replay three projects of `examples/` in the same way,
-for the indexers the cohort has no project of: Java, Kotlin, Go, C# and C++.
+`test_corpus[bank-of-anthos]` replays a project of `examples/` in the same way, by its folder's name: the cohort has no
+project for the indexers of Java, Kotlin, Go, C#, Rust, C and C++.
 
 `test_where` does the same and looks inside an indexer that does not end. After 150 seconds it opens Node's own
 inspector in the container ([`where.mjs`](where.mjs)), prints the functions under way as `WHERE` lines and, after the

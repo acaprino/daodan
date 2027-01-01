@@ -5,8 +5,7 @@
 It reads no label and scores no address: those stay in `../service-hosts/evidence30.py`, whose cases it takes unchanged.
 What it prints comes while the analysis runs, so a run its time limit ends has already said where the time went.
 
-`test_corpus[kuvasz]` does the same on a project of `examples/`, for the indexers the cohort has no project of: Kotlin in
-`kuvasz`, Java in `bank-of-anthos`, and Go, C#, C++ and Java in `microservices-demo`.
+`test_corpus[klaxon]` does the same on a project of `examples/`, for the indexers the cohort has no project of.
 
 `test_where[3]` runs the same case, asks an indexer on Node that is still working after `LONG` seconds what it is
 evaluating (`where.mjs`), and then ends that process: the rest of the step goes on as after any tool that was killed.
@@ -42,7 +41,7 @@ from daodan.core.pipeline import events  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 CASES = json.loads((HERE.parent / "service-hosts" / "evidence30.json").read_bytes())
-CORPUS = ("bank-of-anthos", "kuvasz", "microservices-demo")
+CORPUS = {path.parent.name: path for path in sorted((HERE.parents[1] / "examples").glob("*/source.json"))}
 LIMIT = 8000  # seconds: under the job's own 150 minutes, so that the measure is the product's own time
 EVERY = 30  # seconds between two looks at the containers
 # The processes of every container, as the engine's own system sees them: pid, age, CPU seconds, MiB and words. Then
@@ -230,7 +229,7 @@ def replay(tmp_path, monkeypatch, number, where=False):
         else:
             monkeypatch.syspath_prepend(str(HERE.parents[1] / "tests"))
             from real_build_tools import checkout_source
-            checkout_source(project, json.loads((HERE.parents[1] / "examples" / number / "source.json").read_bytes()))
+            checkout_source(project, json.loads(CORPUS[number].read_bytes()))
         began = time.monotonic()
         snapshot.read_project(project, manifest)
         found = pipeline.run(manifest, [listener], stop="find_modules", run_commands="none", allow_all_hosts=True)
