@@ -966,3 +966,73 @@ in a test and an example retained `mentioned` and received the respective contex
 hint received `unclear` and generated no proposal. All three citations were answered without
 gaps. This checks abstention and the real transport. A positive dynamic proposal is covered
 by the controlled engine tests. The standard opt-in live test continues to use Janura.
+
+## Cold Step 8 comparison · 1 January 2027
+
+**Example.** Checkout and refunds share a URL builder. One caller reads a key with two
+deployment profiles. The other supplies a literal. The use window belongs to both, but
+only checkout should have a configuration line and the two profile references.
+
+Freeze these checks before the first run on top of `b99f013b0`. Run
+`gh workflow run mercury.yml --ref <branch> -f sites=all`. No project execution or model.
+Read the logs for `CONTEXT`, `ROUTES` and `SUFFIX`. Never print the source or its settings.
+
+1. For each of the 20 unchanged single-file cases, build an empty-cache snapshot as in
+   `test_flow_addresses`. Extract only unresolved sites from the links, before consulting
+   `proof`. Compare use ±3 by itself and with the graph locations against **all** annotated
+   lines per case. Count resolved exclusions, missing packets, missing lines and wrong
+   function separately. No judgement accuracy can be measured here. Retain the graph as
+   partial evidence if it loses no nearby line and misattributes nothing. Report a miss
+   even if the remaining text could suggest a host.
+2. On the shop fixture require web.py:4, parameter 3, checkout 7 → declaration and key 6
+   (live/test, line 5 in each Compose file), refund 9 alone. Require a separate imported
+   definition, no private text or runner values, and no packet on a failed check.
+3. On both HTTP fixtures load the saved SCIP index and offer only the router rules. Compare
+   (caller, target, site, route) with the hand-written wrapper rules, then disable wrapper
+   application and finally the client table too. Require the exact baseline with explicit
+   rules, six TypeScript and three Python wrapper caller/handler pairs and no invented edge.
+   Check the internal POST /api/orders both directly and via a wrapper, computed URL (gap)
+   and GET /api/twin (two candidates, no edge) independently with the recorded Noir routes.
+   Keep each reader if dropping it loses a proven edge.
+4. Compare a whole fixed suffix following a variable label with catalog hosts. Count one
+   unique and one shared catalog hit separately. Require abstention on a non-boundary,
+   unknown suffix, extra label, userinfo, bad port and dynamic tail. Reject any promotion
+   to a host, service or route. An exact literal remains the control.
+
+### First cold reading · 1 January 2027
+
+Protocol `b71f7ea24`. [Mercury at `052dec992`](https://github.com/acaprino/daodan/actions/runs/53137377177)
+passed 378 tests and 128 subtests, 113 registry/stack checks and 51 benchmark cases.
+The [pre-change checks](https://github.com/acaprino/daodan/actions/runs/53137210756)
+failed on the missing candidate and context fields.
+
+| Fixture | Route edges | Without wrapper proofs | Without either reader | Distinct wrapper pairs | Wrapper report gaps |
+|---|---:|---:|---:|---:|---:|
+| TypeScript | 7 | 1 | 0 | 6 | 53 |
+| Python | 5 | 0 | 0 | 3 | 9 |
+
+The explicit rules reproduced the same 12 edges. Keep both readers. Several calls can reach
+one handler. The report counts refusals to prove a wrapper, including rewritten parameters
+and computed paths. It does not count lost route edges. Both internal POSTs matched.
+The computed path stayed open and the tied GET kept both candidates. Catalog controls
+gave 1 unique and 1 shared suffix, 6 abstentions, 1 exact host and 0 promotions.
+
+Without SCIP, 11 inferred and 5 literal sites were outside the cold comparison. All four
+unresolved sites yielded packets with the graph owner. Both nearby and graph got **1/4**
+complete (9). Missing lines were 158 in 7, 74 and 104 in 8 and 60 in 13. The caller/profile
+and imported-definition fixtures passed. This measures line selection alone.
+
+**Follow-up rule before replay.** Step 6 already identifies the lexical declaration of
+a parameter even if Step 8 cannot determine its value. Include those coordinates only
+for unambiguous public authority holes. Keep the same scorers, annotations and exclusions.
+Require no lost nearby proof, no owner change and no changes to any host or edge.
+
+### Lexical replay · 1 January 2027
+
+After merging #315, [Mercury at `781037862`](https://github.com/acaprino/daodan/actions/runs/53137775780)
+passed 385 tests and 128 subtests, 113 registry/stack checks and 51 benchmark cases.
+Same 16 exclusions, 4 packets, 0 owner changes and 0 lost nearby proofs. Nearby stayed at
+1/4. The graph reached **2/4 complete** (7 and 9). The callback parameter at 158 shares
+a line with its inputs. This does not resolve either host. Case 8 still lacks caller lines
+74 and 104. Case 13 lacks the distant Python binding at 60 without the index. Keep this
+as partial evidence. Wrapper, internal route, suffix and exact-host results were unchanged.

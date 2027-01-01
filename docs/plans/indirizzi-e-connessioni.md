@@ -123,9 +123,14 @@ sconosciuto, vede i candidati condizionati al profilo o la chiave irrisolta.
   (`533d6a4bc`, Janura, 27 dicembre 2026) aggiungere il valore della chiave selezionata a mano
   porta da 0 a 7 le risposte con host e tipo d'uso entrambi corretti, in tutte e tre le coppie.
   Costa 98 token d'ingresso in più per il gruppo. Per ogni URL il valore contiene già l'host.
-- [ ] **Rotte interne.** Aggiungere casi con una rotta del progetto. Né un database locale né
-  un servizio simulato su localhost dimostrano che il progetto esponga una rotta.
-- [ ] **Costruzione del contesto dal grafo.** Raggruppare le prove per meccanismo di risoluzione.
+- [x] **Rotte interne.** Nella [prova statica](https://github.com/acaprino/daodan/actions/runs/53137775780)
+  (`781037862`) due POST incontrano il gestore dichiarato. Il GET con due candidati e il percorso
+  calcolato restano senza arco.
+- [x] **Contesto statico dal grafo.** In `781037862` la [misura a freddo](../../benchmarks/service-hosts/README.md#lexical-replay--1-january-2027)
+  trova 4 pacchetti su 4 siti irrisolti senza indice, 2 completi contro 1 con la sola finestra.
+  Mancano due chiamate nel caso 8 e una definizione nel 13. I test separano chiamanti, chiavi
+  e profili, con mascheratura del file intero e del pacchetto.
+- [ ] **Giudizio sul contesto (I2).** Raggruppare le prove per meccanismo di risoluzione.
   La regola A offre la riga d'uso e in 15 casi su 20 omette la riga che lega la variabile.
   Partire dalla funzione e dall'espressione dell'indirizzo. Risalire alle definizioni
   (`flows.Facts.constants` dove disponibile), agli argomenti di ciascun chiamante e alle chiavi
@@ -262,8 +267,9 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
 - [ ] In `flows.link_facts` un sito giudicato chiede una rotta come oggi una chiamata della tabella
   [`http-clients.json`](../../daodan/data/http-clients.json): servizio, metodo e schema del path (`path_schema`, `REST`).
   Vince la destinazione più letterale. Un pareggio è un arco incerto con i candidati.
-- [ ] Host scritto in parte (`${tenant}.api.example.com`): confronto con gli host del registro
-  (`service_registry.load`, campo `hosts`). Un indirizzo che nessuna voce nomina resta un indirizzo.
+- [x] **Host parziale.** `781037862` confronta il suffisso fisso completo dopo la prima etichetta
+  variabile con `service_registry.load` (`hosts`). La [prova](https://github.com/acaprino/daodan/actions/runs/53137775780)
+  conserva i candidati separati, anche in caso di parità. Nessuna promozione a servizio o host.
 - [x] Per `configuration`, conservare la chiave e la sua provenienza nel grafo anche senza un valore
   pubblico verificabile. [Prova senza file privati](https://github.com/acaprino/daodan/actions/runs/52932962218)
   in `3e028294d`. La correlazione con una connessione osservata resta in I6.
@@ -272,8 +278,9 @@ di Compose, la lettura, la variabile, il parametro e il solo host di quel chiama
   e [funzioni omonime](https://github.com/acaprino/daodan/actions/runs/52856214763) in `7bb7003d3`.
 - [x] `LINKS_SCHEMA` v5 in `815249861` tiene conto del record e della ricevuta.
   [Prova di invalidazione](https://github.com/acaprino/daodan/actions/runs/52855502208).
-- [ ] Decidere con una misura che cosa diventa `http-clients.json` e la prova dei wrapper (`http_wrappers.py`):
-  confronto degli archi sulle fixture `tests/fixtures/http-wrapper` e `http-wrapper-python`.
+- [x] **Client e wrapper.** Il [confronto](../../benchmarks/service-hosts/README.md#first-cold-reading--1-january-2027)
+  confermato in `781037862` conserva entrambi i lettori. Dei 12 archi, 1 resta senza wrapper e
+  nessuno senza entrambi. Le rotte che dipendono dal giudizio restano in attesa di I2.
 
 **Criterio di accettazione.** Sulle due fixture gli archi di oggi restano. Una fixture nuova con un host calcolato
 dà un indirizzo non risolto sulla funzione giusta e nessun servizio inventato. La lacuna «not a literal» di

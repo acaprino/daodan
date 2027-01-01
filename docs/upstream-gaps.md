@@ -33,6 +33,14 @@ are in the [inventory](../benchmarks/tool-coverage/version-support.md).
 
 ### Static addresses in settings and source strings
 
+**1 January 2027 · Daodan `781037862`.** [Mercury, sites=all](https://github.com/acaprino/daodan/actions/runs/53137775780)
+on Python 3.13 tests catalog suffixes and masked contexts with the snapshot readers below.
+Without an index two of four unresolved sites lack annotated lines. The recorded
+`scip-typescript@0.6.2` and `scip-python@0.6.8` fixture indices preserve seven and five HTTP
+edges respectively. Requests 2.32.3 is the indexed dependency. Client execution and runtime
+versions remain unverified. See the [comparison](../benchmarks/service-hosts/README.md#lexical-replay--1-january-2027).
+
+
 **Example.** A shop lists its payment host in a YAML file and a Vue template. Daodan finds the two
 locations. The result gives no evidence that the running shop contacted the host.
 
