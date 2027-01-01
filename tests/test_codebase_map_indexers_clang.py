@@ -1102,10 +1102,10 @@ def test_the_preparation_runs_bazels_aquery_and_gos_download_and_records_each(tm
     assert (tmp_path / "prepared/1/aquery.json").is_file() and not (tmp_path / "prepared/3").exists()
 
 
-def _main(tmp_path, units, answers):
+def _main(tmp_path, units, answers, ended=0):
     """`clang_run.main` over `units` in a scratch copy, each command answered by the first of `answers` (a word of
     the command -> `(code, output, writes)`, or an exception, which ends the script there) it holds; scip-clang writes
-    an index."""
+    an index and ends with `ended`."""
     scratch, tools, work, out, plan = (tmp_path / name for name in ("scratch", "tools", "work", "out", "units.json"))
     _tools(tools)
     work.mkdir()
@@ -1116,7 +1116,7 @@ def _main(tmp_path, units, answers):
         calls.append(command)
         if any("--compdb-path=" in word for word in command):
             (work / "index.scip").write_bytes(b"\x0a\x00")
-            return 0, "", 1.0
+            return ended, "", 1.0
         answer = next((answer for word, answer in answers.items() if word in command), (0, "", {}))
         if isinstance(answer, Exception):
             raise answer
@@ -1178,6 +1178,16 @@ def test_a_unit_that_is_done_is_in_the_report_before_the_next_one_ends(tmp_path)
         _main(tmp_path, CART_AND_TILL, answers)
     assert _reported(tmp_path) == [("cart", "indexed", "index-0.scip")]
     assert sorted(path.name for path in (tmp_path / "out").iterdir()) == ["index-0.scip", "result.json"]
+
+
+@pytest.mark.parametrize("ended, state, cause", [
+    (None, "failed", "scip-clang wrote no index (timed out)"), (1, "indexed", "scip-clang ended with exit code 1")])
+def test_an_index_scip_clang_was_cut_on_is_not_one_it_finished(tmp_path, ended, state, cause):
+    """cart's scip-clang is cut at its own hour with a file begun: half an index looks like a whole one. One that
+    ended by itself with an error had written what it could, and is read with that said."""
+    units, _calls = _main(tmp_path, CART_AND_TILL[:1], _made_by_make(tmp_path, "cart"), ended)
+    assert [(unit["state"], unit["cause"]) for unit in units] == [(state, cause)]
+    assert (tmp_path / "out/index-0.scip").is_file() is (state == "indexed")
 
 
 def test_a_run_cut_while_it_writes_the_report_leaves_the_last_whole_one(tmp_path):
