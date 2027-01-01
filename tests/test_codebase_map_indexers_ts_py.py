@@ -1271,9 +1271,9 @@ def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
     assert built["python"]["edges"]
 
 
-def test_python_container_smoke_reads_a_project_whose_library_types_never_end_in_kiri(tmp_path):
-    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): the numpy whose types scip-python never ends and the scipy
-    it overflows on. The second run, without the packages' stubs, names each package's function, and the gap says it."""
+def test_python_container_smoke_reads_a_project_whose_library_types_it_cannot_evaluate_in_kiri(tmp_path):
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): the scipy whose types scip-python overflows on with this
+    numpy. The second run, without the packages' stubs, names each package's function, and the gap says it."""
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
         pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
     project = _written(tmp_path / "shop", {
