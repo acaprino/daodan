@@ -8,10 +8,14 @@ permissions:
   contents: read
 jobs:
   probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [small, sqlalchemy, sympy, pandas, scipy]
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash benchmarks/scip-indexing/probe.sh
+      - run: bash benchmarks/scip-indexing/probe.sh ${{ matrix.what }}

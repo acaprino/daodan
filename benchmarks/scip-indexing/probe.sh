@@ -89,6 +89,7 @@ made() { # the environment $1 of Python $2 with the packages that follow
   python3 "$work/environment.py" "$work/venv-$v" > "$work/venv-$v.json"
   echo "VENV $v $($uv pip list --python "$work/venv-$v" 2>/dev/null | grep -E '^(numpy|pandas|requests) ' | tr -s ' ' | tr '\n' ' ')"
 }
+if [ "$1" = small ]; then
 made 2.5 3.13 'numpy>=2.5,<2.6' pandas requests scipy
 made 2.6 3.13 'numpy>=2.6' pandas requests scipy
 $uv pip list --python "$work/venv-2.6" 2>/dev/null | grep -iE '^(numpy|pandas|scipy) '
@@ -104,6 +105,7 @@ one() {
 export -f one
 for t in published repaired; do for v in 2.5 2.6; do for s in "$work"/src/*; do echo "$t $v $(basename "$s")"; done; done; done \
   | xargs -P 4 -L 1 bash -c 'one "$0" "$1" "$2" > "$work/out-$0-$1-$2.txt" 2>&1; cat "$work/out-$0-$1-$2.txt"'
+exit; fi
 # Large published packages, each as the project, with its requirements beside it: the longest silence, and both indexes.
 made large 3.13 'numpy<2.5' pandas sympy scipy scikit-learn sqlalchemy
 big() {
@@ -118,5 +120,5 @@ big() {
   "$work/uv/bin/python" "$work/names.py" "$d.scip" "big-$1-$2" | cut -c1-400
 }
 export -f big
-for p in sqlalchemy sympy pandas scipy; do echo "published $p"; echo "repaired $p"; done \
+for p in $1; do echo "published $p"; echo "repaired $p"; done \
   | xargs -P 2 -L 1 bash -c 'big "$0" "$1" > "$work/out-big-$0-$1.txt" 2>&1; cat "$work/out-big-$0-$1.txt"'
