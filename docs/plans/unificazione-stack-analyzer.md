@@ -1,6 +1,6 @@
 # Unificare in Mercury la lettura delle dipendenze
 
-**Stato al 31 dicembre 2026.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
+**Stato al 1° gennaio 2027.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
 `1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è successiva.
 L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
 La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
@@ -16,16 +16,26 @@ i lettori statici della copia verificata e i modelli nativi di Daodan. Il [letto
 copre anche i vincoli quando manca il risultato del passo 3. Il [lettore Node](../../daodan/core/premap/npm_lock.py)
 sceglie il lock della radice e collega origini, gruppi e cataloghi. Il controllo immediatamente prima
 del ripristino continua a leggere il lock effettivo. Il [ponte](../../daodan/core/premap/stack_packages.py)
-collega le dipendenze condivise di Cargo ai membri. Restano da verificare la parità sull’intero corpus
-in Kiri, le varianti non coperte dai campioni e i costi sullo stesso runner delle misure storiche.
+collega le dipendenze condivise di Cargo ai membri.
 
-**[Confronto intermedio in Kiri](../../benchmarks/mercury-kiri/README.md).** Su 148 dei 254 progetti,
-i passi 1–4 passano da 11 h 50 min 45 s a 8 h 35 min 18 s (−27,5%). La parità delle dichiarazioni manca.
-Fra le perdite verificate ci sono 1.670 dipendenze indirette Go, contate per progetto. Per npm mancano
-75 associazioni tra libreria risolta e unità anche se i lock conservano le versioni. Il confronto tra
-`.35` e `.37` perde anche 2.281 associazioni Cargo, un modulo e tre comandi in `hoppscotch`.
-La [prova mirata sulla correzione Rust](../../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery)
-li recupera. Ripetere gli altri casi sulla versione corrente prima di attribuirle lo stesso esito.
+**[Confronto in Kiri sui 254 progetti](../../benchmarks/mercury-kiri/README.md).** Tra `.35` e `.37`
+il tempo cumulato dei passi 1–4 passa da 21 h 26 min a 15 h 42 min (−26,7%). Su 213 progetti AWS e
+41 progetti GitHub Actions le due versioni leggono lo stesso commit di ogni progetto. Il risparmio è del
+28,6% sui 205 casi con i lettori attivi, gli stessi conteggi degli errori principali per fonte e le stesse
+radici con installazione Node parziale. Le prove si fermano prima della ricerca degli avvisi di sicurezza.
+
+**La parità delle dichiarazioni manca.** In 41 progetti il vecchio lettore riportava 2.444 dipendenze
+indirette Go assenti dopo la migrazione, contate una volta per nome e progetto. Per npm mancano 82
+associazioni tra libreria risolta e unità, con 65 combinazioni distinte di progetto, nome, versione
+e lockfile ancora leggibili. Coincidono tutte le 50.831 selezioni npm confrontate per posizione.
+La [verifica della correzione Rust](../../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery)
+recupera le 3.155 associazioni Cargo perse su `hoppscotch` e `axum`, insieme al modulo e ai tre
+comandi mancanti in `hoppscotch`. I totali del corpus restano quelli della migrazione originale.
+
+**Prossime prove.** Ripetere i casi Go, Node, Python, Maven e NuGet sulla versione corrente prima di
+attribuirle gli stessi esiti. Tenere separati i requisiti indiretti dalle sostituzioni locali e la
+versione richiesta da quella risolta. Confrontare poi l’inventario e gli avvisi del passo 9 con
+un’unica edizione del catalogo. Restano da verificare le varianti non coperte dai campioni.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
 Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare
@@ -44,7 +54,7 @@ Le due origini Git di Hoppscotch restano una lacuna esplicita.
 | [Registro dei gestori](../../mercury/src/managers.json) | Tutti i 122 identificatori di Renovate 44.239.1 e le categorie. [Selettori interni](../../mercury/src/managerFiles.ts) per i 109 gestori con criteri predefiniti. I 13 che richiedono contesto o configurazione restano inattivi | Verificare per ogni famiglia le varianti di percorso e l'estrazione effettiva. Un gestore censito da solo non dà copertura |
 | [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 194 cartelle di codice dei lettori di Scalibr | Ad ogni aggiornamento esaminare anche librerie comuni, test e nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
 | [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni npm v2/v3, pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Ampliare i casi indipendenti della fase 3 |
-| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Verificare la preparazione in Kiri |
+| [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Nel confronto in Kiri il lettore CI ha lavorato su 225 progetti e il lettore Yarn su 19. Verificare le varianti di configurazione non coperte |
 | [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo sullo stesso runner storico |
 
 **Obiettivo.** Mercury legge una volta i file del progetto e descrive pacchetti, versioni richieste,
@@ -167,7 +177,7 @@ usa l’inventario dello snapshot per segnalare le pipeline non supportate, anch
 a un’azione e la versione dello strumento configurato nello step hanno siti distinti. I consumatori delle mappe
 precedenti riconoscono ancora le lacune CI storiche. Per il lotto B sono indipendenti le origini Yarn e i controlli
 sui percorsi locali prima del ripristino. Le [prove di isolamento](../../tests/test_mercury_readers.py) usano
-esempi sintetici e i parser inclusi nel pacchetto. Resta da provare il giro completo in Kiri.
+esempi sintetici e i parser inclusi nel pacchetto. Il confronto in Kiri dei passi 1–4 è riportato all’inizio di questo piano.
 
 La tabella conserva il piano per famiglia e le prove da estendere. Per ogni famiglia partire dai
 lettori interni esistenti, provare il parser ufficiale, poi una libreria mantenuta con licenza compatibile.
@@ -219,7 +229,7 @@ Daodan riconosce la tecnologia, legge normalmente il progetto e non richiede acc
 | Esecuzione | Rimossi il lettore esterno, la registrazione, il setup npm del bot, i parametri, le richieste di preset e la cache dedicata. Aggiornati albero della pipeline, routing e messaggi |
 | Chiamanti | Migrati i lettori CI in `commands.py`, `delegated_tasks/{commands,module_commands}.py`, `container.py`, `entry_points/flow_entries.py`, `preparation/base.py`, `system_brief.py` e `security/coverage.py`. Conservare la compatibilità con le mappe precedenti fino alla loro invalidazione |
 | Dati operativi | Ritirati il vecchio elenco CI, il suo generatore e la configurazione del bot. Eliminata la seconda visita del progetto per i file CI |
-| Prodotto e prove | Convertite le prove correnti in letture dei file. Verificati pacchetto, wheel e dipendenze di produzione. Restano le registrazioni storiche, la provenienza del registro e il [riconoscimento nei progetti](../../mercury/src/rules/ci/renovate.ts). Il percorso nativo completo va provato in Kiri |
+| Prodotto e prove | Convertite le prove correnti in letture dei file. Verificati pacchetto, wheel e dipendenze di produzione. Restano le registrazioni storiche, la provenienza del registro e il [riconoscimento nei progetti](../../mercury/src/rules/ci/renovate.ts). Provati i passi 1–4 in Kiri. Sul caso `gin-vue-admin` la preparazione resta bloccata dalla risoluzione dei file di ambiente di Compose |
 
 ### Criteri di verifica per il rilascio
 
