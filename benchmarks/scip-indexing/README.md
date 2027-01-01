@@ -31,6 +31,7 @@ time limit ends has then already said what it was doing.
 | `EVENT` | An analyzer started, opened a phase or ended, from the analysis's own journal |
 | `PHASE` | A phase ended: its outcome, exit code and seconds, from the run's own record |
 | `BOX`, `WORK`, `OUT` | The container's figures, the processes that worked since the last look, what the indexer has written |
+| `PROXY` | The run's way out to the network: whether it is up, its memory and what it carried |
 | `ENGINE`, `GAP`, `INDEX` | What the step reports at the end. `phases` of `ENGINE` is the field of `engine-report.json`: each phase with its seconds and outcome, then `graph` and `store`, Daodan's own work |
 | `STACK` | In `test_where`: where the analyzer's own Python process is, every 30 seconds |
 | `DENSE` | In `test_where`: the files with the most references on one line |
@@ -71,7 +72,41 @@ Written on 1 January 2027, before the first run.
 
 ### The five cases
 
-@@TABLE@@
+The frozen `evidence30` ended at 2400 seconds for the whole analysis, steps 2 to 8. The replay measures step 5 alone, on
+the repaired code.
+
+| Case | Before, in `evidence30` | What held it | Step 5 now |
+| --- | --- | --- | --- |
+| 3 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132026606)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149726382)) | Indexing: [the types of numpy 2.6.0](#python-the-types-that-never-end), in three Python projects | 669 s ([run](https://github.com/acaprino/daodan/actions/runs/53163530435)) |
+| 21 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132064889)) | The same, in one Python project | 656 s ([run](https://github.com/acaprino/daodan/actions/runs/53163532503)) |
+| 22 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132038257)), nor in 8000 s ([run](https://github.com/acaprino/daodan/actions/runs/53149760056)) | The graph: [programs written on one line](#a-program-on-one-line) | 770 s ([run](https://github.com/acaprino/daodan/actions/runs/53166016413)) |
+| 24 | No end in 2400 s ([run](https://github.com/acaprino/daodan/actions/runs/53132075633)) | Indexing: the types of numpy 2.6.0 | 635 s ([run](https://github.com/acaprino/daodan/actions/runs/53163534850)) |
+| 13 | 266 s, and no TypeScript index ([run](https://github.com/acaprino/daodan/actions/runs/53129465337)) | Preparation: a configuration [Nuxt generates](../../docs/reference/build-tools/tsc.md) was missing | 143 s, every index fresh ([run](https://github.com/acaprino/daodan/actions/runs/53158999939)) |
+
+What each language has now, and why some stay partial:
+
+| Case | Fresh | Partial |
+| --- | --- | --- |
+@@STATES@@
+
+@@FROZEN@@
+
+### A program on one line
+
+Case 22 holds its built frontend: files of 158 KB with one line of 16,900 references. Its indexers had ended after
+9 to 11 minutes with 73 MB of index, and Daodan was still building the graph an hour and 48 minutes later. It read the
+line from its start to convert each column, and compared each value with every call of the line, so the time grew with
+the square of the line.
+
+The same program of 2,000 functions, 130 KB and 22 references each, gives one graph in three forms
+([run](https://github.com/acaprino/daodan/actions/runs/53165645731)):
+
+| Form | Before | Now |
+| --- | ---: | ---: |
+| On many lines | 1.0 s | 1.0 s |
+| On one line, with letters outside ASCII | 71.9 s | 1.0 s |
+
+On the real project the graph and its store now take 200 of the 770 seconds.
 
 ### Python: the types that never end
 

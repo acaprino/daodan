@@ -136,6 +136,8 @@ class Watch:
     def _containers(self) -> None:
         read = self.machine.read()
         for box in read["containers"]:
+            if box["role"] == "proxy":  # the run's only way out: when it ends, every download fails in its tool's words
+                self.say("PROXY", box["state"], "memory", box.get("memory_used"), "network", box.get("network"))
             if box["state"] == "running" and box["role"] == "phase":
                 self.say("BOX", box["phase"], "cpu", box.get("cpu"), "memory", box.get("memory_used"),
                          "network", box.get("network"), "disk", box.get("disk"), "quiet", read.get("quiet"))
