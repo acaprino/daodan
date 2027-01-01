@@ -152,6 +152,9 @@ by runner. In a combined corpus count the project only once.
 Select explicit pairs on the manual [Windows containers workflow](../../.github/workflows/windows-containers.yml).
 Use `ab` for the older revision first and `ba` for Mercury first. Pass several
 space-separated test IDs to keep them on one runner. Retry a failed case by itself.
+Allow up to 65 minutes per analysis and 140 minutes for the pair including setup.
+The Windows job ends after 150 minutes shared by all requested pairs. A timeout
+leaves earlier completed records intact and contributes no time for the unfinished pair.
 
 ```sh
 gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/mercury-kiri/capture.py::test_pair[ab-koa]'

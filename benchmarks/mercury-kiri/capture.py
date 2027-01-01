@@ -149,7 +149,7 @@ def pair(root, case, order):
             cwd=root,
             env={**os.environ, "DAODAN_SHARED_DIR": str(root / "shared")},
             check=True,
-            timeout=2350,
+            timeout=65 * 60,
         )
     a, b = [read_arm(work / key) for key in PINS]
     data = evidence.compare(case, a, b)
@@ -195,6 +195,9 @@ else:
             shutil.rmtree(root / "python-semver", onexc=_unlock)
             yield root
 
+    # The workflow default is for a single container test. A pair includes two complete
+    # discoveries and, on the first item, a cold Kiri installation and both warm-ups.
+    @pytest.mark.timeout(140 * 60)
     @pytest.mark.parametrize("case", sorted(path.parent.name for path in (REPO / "examples").glob("*/source.json")))
     @pytest.mark.parametrize("order", ("ab", "ba"))
     def test_pair(runner, tmp_path, case, order):
@@ -203,7 +206,7 @@ else:
         if f"::{node}" not in os.environ.get("PYTEST_ADDOPTS", ""):
             pytest.skip("select the pair explicitly")
         result = pair(runner, case, order)
-        assert "renovate" in result["before"]["ran"]
+        assert "renovate" in result["before"]["ran"], result["before"]["errors"]
         (tmp_path / f"{case}.log").write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
         print("Measured", case, result["before"]["s"], result["after"]["s"], flush=True)
         shutil.rmtree(runner / case, onexc=_unlock)
