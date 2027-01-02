@@ -157,7 +157,8 @@ name has a cause. A name counts once per project.
 | `docker` | 927 | Debian and Alpine packages that a `RUN` installs |
 | `docker` | 12 | True images that the map leaves out: the program that reads the file (`# syntax=docker/dockerfile`), which BuildKit downloads |
 | `docker` | 15 | **Lost images, read again**: twelve that a Dockerfile only copies from or mounts, one named by the default of an `ARG`, two in files such as `dockerfile_agent` |
-| `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
+| `docker` | 2 | **Lost images, read again**: two of one `Earthfile` |
+| `docker` | 4 | Targets of that `Earthfile`, which are no image |
 | `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
 | `github-actions` | 286 | Labels of `runs-on` |
 | `github-actions` | 246 | Tools of a `with` input that are toolchains of the map |
@@ -180,7 +181,8 @@ other ecosystems belong to the rules of their own sections.
 | Five images without a version, a list over several lines that the old reader took for one value, an empty version that is now 10 | 7 | Nothing lost |
 | Templates, `.oss-scanner`, a link to a Dockerfile that is read | 5 | Outside the map, or stated at the target |
 | The Node that a Feature of a dev container installs | 4 | Two read again from `53b6792e`. The other two write no version |
-| Tools that mise installs as packages, a composite action, an `Earthfile` | 5 | Open |
+| Tools that mise installs as packages | 3 | Read again, as packages of npm and PyPI |
+| The Python of a composite action and the Rust of an `Earthfile` | 2 | Read again |
 | Kotlin and Scala in build scripts | 3 | Open |
 | The edition of a crate of `hoppscotch` | 1 | Recovered by the [Cargo minimum](#cargo-minimum-and-workspace-discovery) |
 

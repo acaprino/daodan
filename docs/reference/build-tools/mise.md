@@ -74,6 +74,21 @@ program of it in `/daodan/state/tools/bin`
 - A Go version stated as a minimum is satisfied by Daodan's bundled Go when that is recent enough.
 - A JDK vendor maps to mise's name through `JDK_VENDORS` (`preparation/jvm.py`).
 
+## Tools from a package registry
+
+Some tools of `mise.toml` and `.tool-versions` are packages: `npm:`, `pypi:` (also written `pipx:`), `cargo:`, `gem:` and
+`dotnet:` name a package of npm, PyPI, crates.io, RubyGems and NuGet
+([backends](https://mise.jdx.dev/dev-tools/backends/)). The map lists each as a package of that ecosystem, stated by the file,
+in the group `tools`. It is no toolchain, and no module has it among its libraries, because mise installs each tool in a
+folder of its own. The [security step](../../architecture/services/security.md) checks it as a development package.
+
+**Example.** The shop's `mise.toml` says `"npm:shop-schema-tool" = "2.1.0"`. The map has that npm package, and the module
+`shop` does not depend on it. The security step checks release 2.1.0. With `latest` the package is there and the step
+reports a gap, because a tag is no version.
+
+mise takes `3.1` for the newest 3.1 that exists and `3.1.4` for that release, so the map writes them as the package manager
+would: `3.1.*`, and for Cargo `=3.1.4`.
+
 ## Commands Daodan runs
 
 Step 4, in each folder with a configuration, with `MISE_TRUSTED_CONFIG_PATHS=/work MISE_YES=1`:
@@ -136,6 +151,9 @@ mise knows by name. Daodan's runs have no terminal, and `mise install` has no ot
 
 ## Limits and known gaps
 
+- A tool of the other backends (`go:`, `spm:`, `aqua:`, `github:`, `ubi:`, `conda:`, a plugin) gives no package, and neither
+  does one with a registry of its own (`registry_url`, `source`). A tool by its short name in mise's registry, such as
+  `semgrep = "1.185.0"`, stays a toolchain. `mise.lock` is not read.
 - Not read as task files: the personal `*.local.toml`, the `conf.d/*.toml` fragments and the `mise.<env>.toml` of an
   environment.
 - `toolchain_unavailable`: a tool without an installer, an unavailable stable release, an image's tag that names no

@@ -302,7 +302,7 @@ la copertura delle `features` è nel [piano delle dipendenze](copertura-dipenden
 | 52 | Devbox | `devbox.json` | Leggere pacchetti Nix, `init_hook` e `shell.scripts` per `devbox run`. |
 | 53 | Devenv | `devenv.nix`, `devenv.yaml` | Individuare pacchetti, servizi locali, `processes` e `scripts`. |
 | 54 | Flox | `.flox/env/manifest.toml` | Collegare `[install]`, `[vars]`, `[hook]` e `[services]`. |
-| 55 | Earthly | `Earthfile` | Ricostruire i target containerizzati come `+build` e `+test` e le relazioni fra target. |
+| 55 | Earthly | `Earthfile` | Daodan ne legge le immagini e il runtime del loro tag. Restano i target containerizzati come `+build` e `+test`, i loro comandi e le relazioni fra target. |
 | 56 | Dagger | `dagger.json` | Individuare moduli e funzioni CI in Go, Python o TypeScript. |
 | 57 | Tilt | `Tiltfile` | Il catalogo riporta `tilt` a `none`. Restano build, `local_resource`, `serve_cmd` e inoltri di porte Kubernetes e Docker. |
 

@@ -89,10 +89,10 @@ opaque, walk both paths and report the unsupported Git identity separately.
   now refuses that, and a copy that a `replace` puts in its place. It asks `go list -deps` which packages are linked.
 - Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
-  `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
-  `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss, and look for
-  it in the map before you call it kept: of 128 of those 379 tools the map does not have the version that the CI asks for
-  ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
+  `runs-on` and 379 tools of a `with` input. Seventeen images were really lost, and all of them are read again, the
+  last two from an `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a
+  loss, and look for it in the map before you call it kept: of 128 of those 379 tools the map does not have the version
+  that the CI asks for ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
 
   **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
   new one does not. Nothing is lost: `curl` was never an image.
@@ -1141,6 +1141,19 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
 
   **Example.** The shop's Dockerfile says `FROM rust:latest` and its `rust-toolchain.toml` says 1.90. Daodan lists the image
   `rust` without a version and uses Rust 1.90. Without that file it installs the newest stable Rust, which `latest` asks for.
+- **An `Earthfile` names images too (2 January 2027).** Mercury opens none, so the host reads it with the tree-sitter grammar
+  `earthfile` of the pinned pack, like a Compose file (`mercury_manifests._images`). The images are the words after `FROM` and
+  after `--pull` of `WITH DOCKER`. By Earthly's own rule (`Converter.From`) a word with a `+` is a target: `+deps`,
+  `./web+dist`, `github.com/acme/shop:v2+image`. The old reader had listed four of them as images. Earthly's parser does not
+  serve here: its Go package is internal, and the hidden `earth debug ast` takes the whole program in a container.
+
+  **Example.** The shop's `Earthfile` has a target that starts `FROM golang:1.24.2-alpine` and another that starts
+  `FROM +deps`. The map has the image `golang` `1.24.2-alpine` and Go 1.24.2, and nothing called `deps`. With
+  `FROM rust:$RELEASE` it has the image `rust` without a version.
+
+  **Open:** the value of an `ARG`, which each target has of its own and its callers can set. A file with a form the grammar
+  lacks, such as `LET a = b` with spaces or `HEALTHCHECK CMD`, is a `manifest_unreadable` gap. Check with
+  `tests/test_mercury_manifests.py -k earthfile`.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs), and a tracked `.env`
@@ -1219,10 +1232,25 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 
   **Example.** A Windows job of the shop works in `D:\a\shop` and sets .NET up. Daodan takes no version from it. With
   `src\app` it takes the version for the folder `src/app`.
+- **A composite action of the project runs in the job that calls it (2 January 2027).** GitHub runs its steps there
+  ([metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)), so the version one
+  of them sets up is a version of the job. `workflow_linux.mjs` opens `./folder` and `$/folder`, the two names of an action of
+  this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the rules of the job: its
+  system, its folder, its conditions. An input has the value the caller writes, else its default. The version is stated by
+  the file that writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An
+  action that no job calls states no version.
+
+  **Example.** The shop's `.github/actions/prepare/action.yml` sets up Python 3.13, and the test job on Ubuntu says
+  `uses: ./.github/actions/prepare`. The map has Python 3.13, stated by the action. When the action takes the version from
+  an input and the job writes 3.12 in `with`, the map has 3.12, stated by the workflow.
+
+  **Open:** an action of another repository is not opened. `./` is taken for this checkout at the root of the workspace, as
+  in a job that checks the project out without `path`. Check with `tests/test_findings_ci_conditions.py -k composite`.
 - **Only the setup actions of a runtime give a version (open).** `_setup_tools` reads `actions/setup-*`,
-  `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows only. The version of any
-  other tool in a `with` input is read by nothing, and no gap says so. A runtime that another action sets up is not read
-  either, and the map then shows the version of another file.
+  `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows and in the composite
+  actions of the project that they call. The version of any other tool in a `with` input is read by nothing, and no gap
+  says so. A runtime that another action sets up is not read either, and the map then shows the version of another
+  file.
 
   **Example.** The shop's workflow runs `golangci/golangci-lint-action` with `version: v2.11`. The map lists the action
   and not the tool.
