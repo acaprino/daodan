@@ -111,14 +111,16 @@ def _npm_lock(row, files):
 
 
 def _override(row):
-    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites."""
+    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites. An npm key that gives
+    no release has only its selector."""
     selector = row["selector"]
     group = row["group"]
     file = PurePosixPath(row["path"]).name
+    bare = group == "overrides" and not row.keys() & {"name", "version", "reference"}
     if (row.keys() - {"path", "group", "selector", "name", "version", "reference"}
             or group not in ("overrides", "pnpm.overrides", "resolutions")
             or not (file == "package.json" or file == "pnpm-workspace.yaml" and group == "pnpm.overrides")
-            or not _token(NAME, row["name"]) or not _token(VERSION, row["version"])
+            or not bare and (not _token(NAME, row["name"]) or not _token(VERSION, row["version"]))
             or "reference" in row and not _token(NAME, row["reference"])
             or not isinstance(selector, list) or not 1 <= len(selector) <= 32):
         raise ValueError

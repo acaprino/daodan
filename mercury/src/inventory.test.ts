@@ -99,6 +99,7 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
     { ...npm, selector: [parent], name: 'parent', version: '2.1.0' },
     { ...npm, selector: [parent, { name: 'leaf' }], name: '@shop/fork', version: '^1' },
     { ...npm, selector: [{ name: 'paint' }], name: 'paint', version: '^3', reference: 'paint' },
+    { ...npm, selector: [{ name: 'unsafe' }] },
     {
       ...pnpm,
       path: 'package.json',

@@ -58,3 +58,55 @@ test('an npm lock holds the range of every request that npm does not compare as 
   ]);
   expect(JSON.stringify(inventory)).not.toMatch(/token|example\.org/);
 });
+
+test('an npm key that gives no release of the registry keeps its place, and its file has a gap', async () => {
+  const inventory = await read({
+    'package.json': {
+      overrides: {
+        kit: {
+          paint: 'git+https://user:token@example.org/paint.git',
+          leaf: '$leaf',
+          gum: {},
+          'ink@1': { 'https://user:token@example.org/ink.tgz': '1' },
+          oil: 5,
+          wax: { '.': 'file:../wax' },
+          tar: { '.': 'file:../tar', pitch: '1' },
+        },
+        paint: '1.0.0',
+      },
+    },
+  });
+
+  const rule = { path: 'package.json', group: 'overrides' };
+
+  expect(inventory.nodeOverrides).toStrictEqual([
+    { ...rule, selector: [{ name: 'kit' }, { name: 'paint' }] },
+    { ...rule, selector: [{ name: 'kit' }, { name: 'leaf' }] },
+    { ...rule, selector: [{ name: 'kit' }, { name: 'gum' }] },
+    { ...rule, selector: [{ name: 'kit' }, { name: 'ink', range: '1' }] },
+    { ...rule, selector: [{ name: 'kit' }, { name: 'oil' }] },
+    { ...rule, selector: [{ name: 'kit' }, { name: 'wax' }] },
+    {
+      ...rule,
+      selector: [{ name: 'kit' }, { name: 'tar' }, { name: 'pitch' }],
+      name: 'pitch',
+      version: '1',
+    },
+    { ...rule, selector: [{ name: 'paint' }], name: 'paint', version: '1.0.0' },
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([
+    { path: 'package.json', reason: 'invalid-or-unsupported' },
+  ]);
+  expect(JSON.stringify(inventory)).not.toMatch(/token|example\.org/);
+});
+
+test('an empty npm object is a gap by itself', async () => {
+  const inventory = await read({ 'package.json': { overrides: { paint: {} } } });
+
+  expect(inventory.nodeOverrides).toStrictEqual([
+    { path: 'package.json', group: 'overrides', selector: [{ name: 'paint' }] },
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([
+    { path: 'package.json', reason: 'invalid-or-unsupported' },
+  ]);
+});

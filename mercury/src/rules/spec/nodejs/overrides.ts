@@ -8,13 +8,14 @@ interface Selector {
   range?: string;
 }
 
-/** A constraint on a dependency tree. An override by itself establishes no dependency. */
+/** A constraint on a dependency tree. An override by itself establishes no dependency. An npm key that gives no release
+ * of the registry has only its selector: the requests that it covers still do not reach the keys outside it. */
 export interface Override {
   path: string;
   group: 'overrides' | 'pnpm.overrides' | 'resolutions';
   selector: Selector[];
-  name: string;
-  version: string;
+  name?: string;
+  version?: string;
   reference?: string;
 }
 
@@ -112,16 +113,22 @@ export function overrides(
       return;
     }
     for (const [key, value] of Object.entries(table)) {
+      const before = rules.length;
+      let chain = parents;
       try {
         if (key === '.') {
           if (parents.length > 0) add({ group: 'overrides', selector: parents }, value);
           continue;
         }
-        const chain = [...parents, npmSelector(key)];
+        chain = [...parents, npmSelector(key)];
         if (isRecord(value)) visit(value, chain);
         else add({ group: 'overrides', selector: chain }, value);
       } catch {
         partial = true;
+      }
+      if (chain !== parents && rules.length === before) {
+        partial = true;
+        rules.push({ path, group: 'overrides', selector: chain });
       }
     }
   }

@@ -135,6 +135,48 @@
       "node_modules/leaf": {"version": "1.9.0"}},
     "locations": {"leaf": ["node_modules/leaf"]}
   },
+  "a-key-that-leaves-the-registry-stops-the-outer-rule": {
+    "root": {"dependencies": {"kit": "1", "paint": "2"}, "overrides": {"kit": {"paint": "github:shop/paint"}, "paint": {"leaf": "1.0.0"}}},
+    "packages": {
+      "node_modules/kit": {"version": "1.0.0", "dependencies": {"paint": "^1"}},
+      "node_modules/kit/node_modules/paint": {"version": "1.5.0", "dependencies": {"leaf": "^1"},
+        "resolved": "git+ssh://git@github.com/shop/paint.git#0123456789012345678901234567890123456789"},
+      "node_modules/kit/node_modules/leaf": {"version": "1.0.0"},
+      "node_modules/paint": {"version": "2.0.0", "dependencies": {"leaf": "*"}},
+      "node_modules/leaf": {"version": "1.0.0"}},
+    "locations": {"paint>leaf": ["node_modules/leaf"]},
+    "npm": {"*": {"kit>paint": ["node_modules/kit/node_modules/paint"], "paint>leaf": ["node_modules/leaf"]}}
+  },
+  "an-empty-object-stops-the-outer-rule": {
+    "root": {"dependencies": {"kit": "1", "box": "1"}, "overrides": {"kit": {"paint": {}}, "paint": ">=1"}},
+    "packages": {
+      "node_modules/kit": {"version": "1.0.0", "dependencies": {"paint": "^1"}},
+      "node_modules/kit/node_modules/paint": {"version": "1.0.0"},
+      "node_modules/box": {"version": "1.0.0", "dependencies": {"paint": "*"}},
+      "node_modules/paint": {"version": "2.0.0"}},
+    "locations": {"paint": ["node_modules/paint"]}
+  },
+  "a-link-that-only-a-member-asks-for-is-no-request-of-the-root": {
+    "root": {"workspaces": ["web"], "dependencies": {"kit": "1"}, "overrides": {"web": {"tools": {"leaf": "1.0.0"}}, "leaf": ">=1"}},
+    "packages": {
+      "web": {"version": "1.0.0", "dependencies": {"tools": "file:../tools"}},
+      "tools": {"version": "1.0.0", "dependencies": {"leaf": "^1 || ^2"}},
+      "tools/node_modules/leaf": {"version": "1.0.0"},
+      "node_modules/web": {"resolved": "web", "link": true},
+      "node_modules/tools": {"resolved": "tools", "link": true},
+      "node_modules/kit": {"version": "1.0.0", "dependencies": {"leaf": "*"}},
+      "node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"web>tools>leaf": ["tools/node_modules/leaf"], "leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {"leaf": ["node_modules/leaf"]}}
+  },
+  "a-copy-that-the-project-bundles-keeps-its-release": {
+    "root": {"bundleDependencies": ["leaf"], "dependencies": {"leaf": "^1", "box": "1"}, "overrides": {"box": {"leaf": "1.0.0"}}},
+    "packages": {
+      "node_modules/box": {"version": "1.0.0", "dependencies": {"leaf": "*"}},
+      "node_modules/leaf": {"version": "1.0.0", "inBundle": true}},
+    "locations": {},
+    "npm": {">=12": {"box>leaf": ["node_modules/leaf"]}}
+  },
   "a-package-with-a-shrinkwrap-keeps-its-releases": {
     "root": {"dependencies": {"parent": "1", "other": "1"}, "overrides": {"leaf": "^1"}},
     "packages": {
@@ -142,7 +184,8 @@
       "node_modules/parent/node_modules/leaf": {"version": "1.0.0"},
       "node_modules/other": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
       "node_modules/leaf": {"version": "1.9.0"}},
-    "locations": {"leaf": ["node_modules/leaf"]}
+    "locations": {"leaf": ["node_modules/leaf"]},
+    "npm": {">=12": {"leaf": ["node_modules/leaf", "node_modules/parent/node_modules/leaf"]}}
   },
   "a-workspace-is-a-parent": {
     "root": {"workspaces": ["web", "api"], "overrides": {"web": {"leaf": "2"}}},

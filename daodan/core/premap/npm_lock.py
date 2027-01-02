@@ -390,10 +390,16 @@ def _npm_requests(packages: dict, slots: dict, compared: dict) -> dict[str, list
     `compared` has that range where it is not the request as it is written, and None where there is none to compare.
     Follow Node's NODE_MODULES_PATHS lookup in the packages table, including shadowing. Never open a path from the lock."""
     from daodan.core import mercury
+    from daodan.core.preparation import node
 
-    # The lock writes the link of a workspace, not the root's request for its folder. Any range takes a folder.
-    workspaces = {location.removeprefix("node_modules/"): "*" for location, entry in packages.items()
-                  if _table(entry).get("link") and location.rfind("node_modules/") == 0}
+    # The root asks for the folders of its workspaces without writing it, and any range takes a folder. Another link is
+    # there for a package that asks for the folder by its path.
+    links = {location.removeprefix("node_modules/"): str(entry.get("resolved")) for location, entry in packages.items()
+             if _table(entry).get("link") and location.rfind("node_modules/") == 0}
+    by_path = {name for entry in packages.values() for field in DECLARED
+               for name, request in _table(_table(entry).get(field)).items() if str(request).startswith(PATHS)}
+    members = node._workspaces(_table(packages.get("")), "", "npm")
+    workspaces = {name: "*" for name, folder in links.items() if name not in by_path or node._names(members, folder)}
     found = {}
     for location, entry in {"": {}, **packages}.items():
         folder = PurePosixPath(location)
@@ -439,7 +445,8 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict], compa
     for rows in requests.values():
         for name, request, _ in rows:
             asked[name].add(request)
-    # A key is the chain of its selectors. An object tries its inner keys in the order of the file, then its own.
+    # A key is the chain of its selectors. An object tries its inner keys in the order of the file, then its own. A key
+    # that gives no release answers its requests too.
     by_key, tried = {}, defaultdict(dict)
     for rule in rules:
         key = tuple((step["name"], step.get("range")) for step in rule["selector"])
@@ -491,8 +498,9 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict], compa
 
     found = {pair for state in graph_algorithms.reachable([("", ())], onward) for pair in answers(state)}
     for place, key in sorted(found, key=lambda pair: pair[0]):
-        if key in by_key and place in slots and governed(place, by_key[key]) and not published_as_is(place):
-            by_key[key].setdefault("locations", []).append(place)
+        rule = by_key.get(key, {})
+        if "version" in rule and place in slots and governed(place, rule) and not published_as_is(place):
+            rule.setdefault("locations", []).append(place)
 
 
 def run(context: FactContext) -> FactResult | None:
@@ -509,9 +517,12 @@ def run(context: FactContext) -> FactResult | None:
     selections = _selections(stack)
     compared = {path: {(row["location"], row["group"], row["name"]): row.get("range") for row in found.pop("requests", ())}
                 for path, found in selections.items()}
-    rules_by_root = defaultdict(list)
-    for rule in _overrides(stack):
-        rules_by_root[str(PurePosixPath(rule["path"]).parent)].append(dict(rule))
+    keys_by_root, rules_by_root = defaultdict(list), defaultdict(list)
+    for rule in map(dict, _overrides(stack)):
+        root = str(PurePosixPath(rule["path"]).parent)
+        keys_by_root[root].append(rule)
+        if "version" in rule:
+            rules_by_root[root].append(rule)
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
     read = {row["path"]: row.get("packages") for row in stack_packages.lockfiles(stack)}
@@ -597,7 +608,7 @@ def run(context: FactContext) -> FactResult | None:
             declaration["overrides"] = rules
             # Without Mercury's reading of the lock, nothing says which requests have no range to compare.
             if manager == "npm" and managers.get(root, "npm") == "npm" and lock_path in compared:
-                _override_sites(rules, packages, declaration.get("locked", []), compared[lock_path])
+                _override_sites(keys_by_root[root], packages, declaration.get("locked", []), compared[lock_path])
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):

@@ -417,6 +417,7 @@ def test_override_locations_follow_the_rule_npm_chooses(real_stack, tmp_path):
                             for rule in unit["overrides"] if "locations" in rule}
              for unit in facts["node_declarations"] if "overrides" in unit}
     assert found == {name: case["locations"] for name, case in cases.items()}
+    assert all("version" in rule for unit in facts["node_declarations"] for rule in unit.get("overrides", ()))
 
 
 def test_plain_override_rules_do_not_multiply_the_walk_of_the_lock():
@@ -446,6 +447,15 @@ def test_plain_override_rules_do_not_multiply_the_walk_of_the_lock():
 
     few = steps(200, 2)
     assert steps(200, 20) < 2 * few and steps(400, 2) < 3 * few
+
+
+def test_override_reaches_a_workspace_whose_pattern_daodan_does_not_read():
+    """No package asks for the folder by its path, so its link is a workspace of the root."""
+    packages = {"": {"workspaces": ["{apps,packages}/*"]}, "node_modules/web": {"resolved": "packages/web", "link": True},
+                "packages/web": {"version": "1.0.0", "dependencies": {"leaf": "^1"}}, "node_modules/leaf": {"version": "1.0.0"}}
+    rule = {"group": "overrides", "selector": [{"name": "web"}, {"name": "leaf"}], "name": "leaf", "version": "1.0.0"}
+    npm_lock._override_sites([rule], packages, [{"location": "node_modules/leaf", "name": "leaf", "version": "1.0.0"}], {})
+    assert rule["locations"] == ["node_modules/leaf"]
 
 
 def test_override_relates_to_the_lock_npm_reads(real_stack, tmp_path):
@@ -491,6 +501,14 @@ def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
     stack = {**inventory, "ran": ["stack-analyser"], "package_source": stack_analyser.VERSION}
     assert npm_lock.stack_inputs(stack) != npm_lock.stack_inputs({**stack, "node_overrides": []})
     assert npm_lock._overrides({**stack, "package_source": "old"}) == []
+
+
+def test_an_npm_override_key_enters_without_a_release_only_when_it_gives_none():
+    key = {"path": "package.json", "group": "overrides", "selector": [{"name": "kit"}, {"name": "paint"}]}
+    gaps = []
+    rows = [key, {**key, "name": "paint"}, {**key, "version": "1"}, {**key, "reference": "paint"}, {**key, "group": "resolutions"}]
+    assert mercury.facts({"nodeOverrides": rows}, {"package.json"}, gaps, "stack-analyser") == {"node_overrides": [key]}
+    assert len(gaps) == 4
 
 
 def test_a_scanned_toolchain_can_name_a_long_term_line_and_no_path():
