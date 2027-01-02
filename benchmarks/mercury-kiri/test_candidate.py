@@ -294,6 +294,13 @@ def test_a_fact_without_its_source_and_a_fact_from_another_source_are_told_apart
     assert packages["unattributed"] == [["npm", "zod", "package.json"]]
 
 
+def test_a_gap_that_another_reader_states_is_the_same_gap(measured):
+    """The reader that replaces another one says in its place what neither could read."""
+    gap = 'edit("premap.json", lambda d: d["gaps"].append(dict(kind="model_partial", source="{}", path="ci.yml#L3")))'
+    gaps = measured(a=gap.format("renovate"), b=gap.format("mercury-ci"))["traced"]["premap.gaps"]
+    assert gaps["lost"] == gaps["added"] == [] and gaps["moved"] == {"renovate > mercury-ci": 1}
+
+
 def test_a_new_kind_of_file_is_allowed_and_another_content_is_not(measured):
     record = measured(canned={"b": "more"})
     assert record["class"] == "comparable"
