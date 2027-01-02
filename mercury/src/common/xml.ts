@@ -26,18 +26,23 @@ export function parseProjectXml(
     namespaces = [],
     preserveOrder = false,
     onRoot,
+    lines,
   }: {
     namespaces?: readonly string[];
     preserveOrder?: boolean;
     onRoot?: (line: number) => void;
+    /** Filled with the line of each element that is a record of the result. */
+    lines?: WeakMap<object, number>;
   } = {}
 ): null | Record<string, unknown> {
   const root = emptyRecord();
   const stack: Frame[] = [];
   const parser = new SaxesParser({ xmlns: true });
-  if (onRoot)
+  let line = 0;
+  if (onRoot || lines)
     parser.on('opentagstart', () => {
-      if (stack.length === 0) onRoot(parser.line);
+      line = parser.line;
+      if (stack.length === 0) onRoot?.(line);
     });
   let namespace = '';
   parser.on('doctype', () => {
@@ -52,6 +57,7 @@ export function parseProjectXml(
     }
     const ignored = tag.uri !== namespace || stack.at(-1)?.ignored === true;
     const fields = emptyRecord();
+    lines?.set(fields, line);
     for (const attr of Object.values(tag.attributes)) {
       if (!attr.uri) fields[`@_${attr.local}`] = attr.value;
     }

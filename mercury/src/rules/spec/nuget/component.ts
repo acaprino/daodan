@@ -1,5 +1,7 @@
 import path from 'node:path';
 
+import { findNodeAtLocation, parseTree } from 'jsonc-parser';
+
 import { parseProjectXml, xmlChildren } from '../../../common/xml.js';
 import { Payload } from '../../../payload/index.js';
 import {
@@ -11,6 +13,7 @@ import {
 } from '../packageManifest.js';
 
 import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
+import type { Declaration } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { AllowedKeys } from '../../../types/techs.js';
 
@@ -145,15 +148,77 @@ function packageVersions(groups: Iterable<ItemGroup>, tag: string): Map<string, 
   return new Map(result.values());
 }
 
-// An MSBuild project SDK is a NuGet package: `<Project Sdk="Name/Version">` (several split by `;`), `<Sdk Name>` and
-// `<Import Sdk>`. Its version comes from global.json's `msbuild-sdks` or the attribute; the name is enough to match.
-function projectSdks(project: Record<string, unknown>): string[] {
-  const names = typeof project['@_Sdk'] === 'string' ? project['@_Sdk'].split(';') : [];
+// The section of global.json that gives project SDKs their versions. It is also the group of their declarations: NuGet
+// downloads an SDK to build the project, whose code references none of it.
+const sdkGroup = 'msbuild-sdks';
+
+type Sdk = Pick<Declaration, 'line' | 'name' | 'target' | 'version'>;
+
+/**
+ * The SDKs a project names, in the three forms MSBuild reads: `<Project Sdk="Name/Version">` (several split by `;`),
+ * `<Sdk>` and `<Import Sdk>`. A minimum version is none: NuGet's resolver ignores it. Of a `Condition` MSBuild
+ * evaluates that of an import alone: those that `<Sdk>` stands for are always there.
+ */
+function projectSdks(project: Record<string, unknown>, lines: WeakMap<object, number>): Sdk[] {
+  const found = new Map<string, Sdk>();
+  const add = (
+    node: Record<string, unknown>,
+    { name, version, target }: { name: unknown; version: unknown; target?: string }
+  ): void => {
+    if (typeof name !== 'string' || !/^[\w.-]+$/.test(name)) return;
+    const sdk = {
+      ...(typeof version === 'string' && version && { version }),
+      ...(target && { target }),
+    };
+    // An explicit SDK is imported twice, for its properties and for its targets.
+    const key = JSON.stringify([name.toLowerCase(), sdk]);
+    if (!found.has(key)) found.set(key, { name, ...sdk, line: lines.get(node) });
+  };
+  if (typeof project['@_Sdk'] === 'string') {
+    for (const sdk of project['@_Sdk'].split(';')) {
+      const [name, version = ''] = sdk.split('/').map((part) => part.trim());
+      add(project, { name, version: /^min=/i.test(version) ? '' : version });
+    }
+  }
   for (const item of rows(project, 'Sdk'))
-    if (typeof item['@_Name'] === 'string') names.push(item['@_Name']);
-  for (const item of rows(project, 'Import'))
-    if (typeof item['@_Sdk'] === 'string') names.push(item['@_Sdk']);
-  return names.map((sdk) => sdk.split('/')[0].trim()).filter((sdk) => /^[\w.-]+$/.test(sdk));
+    add(item, { name: item['@_Name'], version: item['@_Version'] });
+  for (const group of [project, ...rows(project, 'ImportGroup')]) {
+    for (const item of rows(group, 'Import')) {
+      const nodes = [group, item].filter((node) => condition(node) !== true);
+      if (nodes.some((node) => condition(node) === false)) continue;
+      const guards = nodes.map((node) => String(node['@_Condition']));
+      const target = guards.length > 1 ? `(${guards.join(') and (')})` : guards[0];
+      add(item, { name: item['@_Sdk'], version: item['@_Version'], target });
+    }
+  }
+  return [...found.values()];
+}
+
+/** The versions global.json gives the SDKs, by name without case. NuGet reads it with comments and trailing commas. */
+function sdkVersions(file: ProviderFile, provider: BaseProvider): Promise<Map<string, Sdk>> {
+  return oncePerRun(provider, {
+    key: `nuget:${file.fp}`,
+    read: async () => {
+      const text = (await provider.open(file.fp)) || '';
+      const root = parseTree(text, undefined, { allowTrailingComma: true });
+      const section = root && findNodeAtLocation(root, [sdkGroup]);
+      const found = new Map<string, Sdk>();
+      for (const entry of (section?.type === 'object' && section.children) || []) {
+        const [name, version] = (entry.children ?? []).map((node) => node.value as unknown);
+        if (typeof name === 'string' && typeof version === 'string' && version) {
+          const line = text.slice(0, entry.offset).split('\n').length;
+          found.set(name.toLowerCase(), { name, version, line });
+        }
+      }
+      return found;
+    },
+  });
+}
+
+/** The versions NuGet takes for the SDKs that a project names without one: the nearest global.json's alone. */
+async function pinnedSdks(file: ProviderFile, provider: BaseProvider): Promise<Map<string, Sdk>> {
+  const pins = await nearestFile('global.json', { dir: path.dirname(file.fp), provider });
+  return pins ? sdkVersions(pins, provider) : new Map<string, Sdk>();
 }
 
 function lockedPackages(content: string): Map<string, string> {
@@ -237,7 +302,8 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     files.find((file) => file.type === 'file' && file.name.toLowerCase() === name);
   const legacy = namedFile('packages.config');
   const lock = namedFile('packages.lock.json');
-  if (projects.length === 0 && !legacy && !lock) return false;
+  const pins = files.find((file) => file.type === 'file' && file.name === 'global.json');
+  if (projects.length === 0 && !legacy && !lock && !pins) return false;
 
   const pinned = lock
     ? lockedPackages((await provider.open(lock.fp)) || '')
@@ -255,12 +321,14 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
   const builders = new Payload({ name: null, folderPath: new Set<string>() });
   for (const file of projects) {
     let line: number | undefined;
+    const lines = new WeakMap<object, number>();
     const project = parseProjectXml((await provider.open(file.fp)) || '', {
       namespaces: msbuildNamespaces,
       preserveOrder: true,
       onRoot: (at) => {
         line = at;
       },
+      lines,
     })?.Project;
     if (project === undefined) continue;
     builders.path.add(file.fp);
@@ -311,6 +379,20 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
         evidence: [{ kind: 'file', value: file.name, path: file.fp }],
       });
     }
+    const sdks = projectSdks(project, lines);
+    const versions = await pinnedSdks(file, provider);
+    for (const sdk of sdks) {
+      // NuGet resolves only a version. Without one the SDK is among those that the .NET SDK carries.
+      const inherited = !sdk.version && versions.has(sdk.name.toLowerCase());
+      if (sdk.version || inherited)
+        payload.declare({
+          type: 'nuget',
+          path: file.fp,
+          group: sdkGroup,
+          ...sdk,
+          ...(inherited && { inherited }),
+        });
+    }
     const frameworks = packageVersions(groups, 'FrameworkReference');
     if (
       typeof project['@_Sdk'] === 'string' &&
@@ -320,7 +402,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     ) {
       frameworks.set('Microsoft.AspNetCore.App', '');
     }
-    payload.addDependencyTechs([...frameworks.keys(), ...projectSdks(project)], {
+    payload.addDependencyTechs([...frameworks.keys(), ...sdks.map((sdk) => sdk.name)], {
       type: 'nuget',
       file: file.fp,
     });
@@ -358,6 +440,13 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
         file: lock.fp,
       })
     );
+  }
+  const versions = pins ? await sdkVersions(pins, provider) : new Map<string, Sdk>();
+  if (pins && versions.size > 0) {
+    const table = new Payload({ name: null, folderPath: pins.fp });
+    for (const pin of versions.values())
+      table.declare({ type: 'nuget', path: pins.fp, group: sdkGroup, ...pin });
+    payloads.push(table);
   }
   if (builders.path.size > 0) payloads.push(builders);
   return payloads.length > 0 ? payloads : false;
