@@ -41,6 +41,22 @@ function npmSelector(key: string): Selector {
   return select(part.name, part.rawSpec);
 }
 
+/** What npm compares with the range of an override key, when it is not the request as it is written
+ * (OverrideSet.getEdgeRule of Arborist). Every range takes a request without a version, such as a tag or a folder. A
+ * repository has a version only in its `#semver:`: with no range here, only a key without a range applies. */
+export function comparedRange(name: string, request: string): Pick<Selector, 'range'> | undefined {
+  try {
+    const parsed = npa(`${name}@${request}`) as ReturnType<typeof resolve>;
+    const asked = parsed.type === 'alias' ? parsed.subSpec : parsed;
+    const release = asked.type === 'range' || asked.type === 'version' ? asked.fetchSpec : '*';
+    const range = asked.type === 'git' ? asked.gitRange : release;
+    if (range === request) return undefined;
+    return range ? { range: constraint(range) } : {};
+  } catch {
+    return {}; // npm stops at it. Its error can hold the credentials of the request.
+  }
+}
+
 // Where each manager looks a $reference up, in order: Edge.spec of npm's Arborist and
 // createVersionReferencesReplacer of pnpm, which also reads resolutions and leaves peer dependencies out.
 const pnpmFields = ['optionalDependencies', 'dependencies', 'devDependencies'];

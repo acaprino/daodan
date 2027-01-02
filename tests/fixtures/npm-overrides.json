@@ -67,6 +67,22 @@
       "node_modules/gum": {"version": "1.9.0"}},
     "locations": {"gum@1": ["node_modules/gum"]}
   },
+  "a-range-key-reads-the-request-when-the-copy-is-a-repository": {
+    "root": {"dependencies": {"parent": "1", "leaf": "github:shop/leaf"}, "overrides": {"parent": {"leaf@1": "1.2.0", "leaf": "^1"}}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "1.2.0",
+        "resolved": "git+ssh://git@github.com/shop/leaf.git#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "locations": {"parent>leaf@1": ["node_modules/leaf"]}
+  },
+  "a-request-for-a-repository-opens-no-range-key-when-the-copy-is-a-release": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf@1": "^1", "leaf": "1.2.0"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "github:shop/leaf"}},
+      "node_modules/leaf": {"version": "1.2.0"}},
+    "locations": {"leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {"leaf@1": ["node_modules/leaf"]}}
+  },
   "a-tag-target-takes-the-locked-release": {
     "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf": "latest"}},
     "packages": {

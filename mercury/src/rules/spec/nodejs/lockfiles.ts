@@ -4,6 +4,7 @@ import { parse as jsonc } from 'jsonc-parser';
 import { parseAllDocuments } from 'yaml';
 
 import { isRecord } from '../packageManifest.js';
+import { comparedRange } from './overrides.js';
 
 import type { ParseError } from 'jsonc-parser';
 
@@ -351,13 +352,27 @@ export function readLock(path: string, input: string | YarnInput): Lock {
   throw new Error('unsupported lockfile');
 }
 
+const npmGroups = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+
 /** npm lockfile v2/v3 packages table. Keep physical slots for nested installations and aliases.
  * The caller chooses shrinkwrap over package-lock in the same folder, even when it cannot read it.
  * The independent preflight reads the actual restore bytes again before allowing installation. */
 interface NpmLock {
   path: string;
   nodes: { name: string; version: string; location: string; workspace?: string }[];
+  /** Those whose text is not what npm compares with the range of an override key, with what it compares instead. */
+  requests?: { location: string; group: string; name: string; range?: string }[];
   skipped: number;
+}
+
+function npmRequests(location: string, entry: Fields): NonNullable<NpmLock['requests']> {
+  return npmGroups.flatMap((group) =>
+    entries(entry[group]).flatMap(([name, request]) => {
+      if (typeof request !== 'string' || !identifier(name)) return [];
+      const compared = comparedRange(name, request);
+      return compared ? [{ location, group, name, ...compared }] : [];
+    })
+  );
 }
 
 export function npmSelections(path: string, text: string): NpmLock {
@@ -366,11 +381,15 @@ export function npmSelections(path: string, text: string): NpmLock {
   if (!isRecord(doc.packages)) throw new Error('npm packages table invalid');
   const packages = doc.packages;
   const nodes: NpmLock['nodes'] = [];
+  const requests: NonNullable<NpmLock['requests']> = [];
   let skipped = 0;
   for (const [location, raw] of entries(packages)) {
     const entry = table(raw);
     const parts = location.split('/');
     const slot = parts.lastIndexOf('node_modules');
+    const inside =
+      safeKey(location) && !parts.some((part) => !part || part === '.' || part === '..');
+    if (inside || !location) requests.push(...npmRequests(location, entry));
     if (slot === -1 || Boolean(entry.link)) continue;
     const local = parts.slice(slot + 1).join('/');
     const name = entry.name ?? local;
@@ -381,8 +400,7 @@ export function npmSelections(path: string, text: string): NpmLock {
       !identifier(local) ||
       typeof version !== 'string' ||
       !/^[\w.+-]{1,256}$/.test(version) ||
-      !safeKey(location) ||
-      parts.some((part) => !part || part === '.' || part === '..')
+      !inside
     ) {
       skipped++;
       continue;
@@ -392,10 +410,8 @@ export function npmSelections(path: string, text: string): NpmLock {
     const direct =
       folder !== '' &&
       parts.indexOf('node_modules') === slot &&
-      ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].some((key) =>
-        Object.hasOwn(table(owner[key]), local)
-      );
+      npmGroups.some((key) => Object.hasOwn(table(owner[key]), local));
     nodes.push({ name, version, location, ...(direct && { workspace: folder }) });
   }
-  return { path, nodes, skipped };
+  return { path, nodes, ...(requests.length > 0 && { requests }), skipped };
 }

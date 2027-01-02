@@ -67,21 +67,31 @@ def _lock(row, files):
             "skipped": row["skipped"], **({"non_registry": vertices} if vertices else {})}
 
 
+def _inside(location):
+    return _token(TOKEN, location) and not any(part in ("", ".", "..") for part in location.split("/"))
+
+
 def _npm_lock(row, files):
-    """Validate physical slots and direct workspace sites before they enter the snapshot."""
+    """Validate physical slots, direct workspace sites and what npm compares in a request before they enter the snapshot."""
     path = PurePosixPath(row["path"])
-    nodes, skipped = row["nodes"], row["skipped"]
+    nodes, skipped, requests = row["nodes"], row["skipped"], row.get("requests", [])
     if (path.name not in ("package-lock.json", "npm-shrinkwrap.json") or not isinstance(nodes, list)
-            or type(skipped) is not int or skipped < 0):
+            or type(skipped) is not int or skipped < 0 or not isinstance(requests, list)):
         raise ValueError
+    for request in requests:
+        if (not isinstance(request, dict) or request.keys() - {"location", "group", "name", "range"}
+                or request["location"] != "" and not _inside(request["location"])
+                or request["group"] not in GROUPS | {"peerDependencies"} or not _token(NAME, request["name"])
+                or "range" in request and not _token(VERSION, request["range"])):
+            raise ValueError
     locked = []
     seen = set()
     for node in nodes:
         if not isinstance(node, dict) or node.keys() - {"location", "name", "version", "workspace"}:
             raise ValueError
         location = node["location"]
-        if (not _token(TOKEN, location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
-                or location in seen or any(part in ("", ".", "..") for part in location.split("/"))):
+        if (not _inside(location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
+                or location in seen):
             raise ValueError
         seen.add(location)
         folder, separator, local = ("/" + location).rpartition("/node_modules/")
@@ -95,7 +105,7 @@ def _npm_lock(row, files):
             if owner in files:
                 entry["declared_in"] = owner
         locked.append(entry)
-    return {"path": row["path"], **({"locked": locked} if locked else {}),
+    return {"path": row["path"], **({"locked": locked} if locked else {}), **({"requests": requests} if requests else {}),
             **({"ignored_lock_entries": skipped, "lock_gaps": {"missing_identity_or_version": skipped}}
                if skipped else {})}
 
