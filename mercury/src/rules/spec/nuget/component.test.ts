@@ -275,6 +275,10 @@ describe('package references of a project', () => {
         `  <PackageReference Include="Example.Kit" Version="$(KitVersion)" Condition="${net9}" />`,
         '  <PackageReference Include="Example.Plain" Version="1.0.0" Condition="true" />',
         `  <PackageReference Include="Example.Inside"><Version Condition="${net8}">8.0.1</Version><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
+        `  <PackageReference Include="Example.Default"><Version>1.0.0</Version><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
+        `  <PackageReference Include="Example.Attribute" Version="1.0.0"><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
+        // Without a condition the last one holds: MSBuild reads the attribute, then the elements.
+        '  <PackageReference Include="Example.Last" Version="1.0.0"><Version>2.0.0</Version></PackageReference>',
         '  <PackageReference Include="Example.Skipped" Version="1.0.0" Condition="\'false\'" />',
         '</ItemGroup>',
         `<ItemGroup Condition="${net8}">`,
@@ -282,9 +286,12 @@ describe('package references of a project', () => {
         '</ItemGroup>'
       )
     ).toStrictEqual([
+      { name: 'Example.Attribute' },
+      { name: 'Example.Default' },
       { name: 'Example.Inside' },
       { name: 'Example.Kit', version: '8.0.1', target: net8 },
       { name: 'Example.Kit', version: '$(KitVersion)', target: net9 },
+      { name: 'Example.Last', version: '2.0.0' },
       { name: 'Example.Nested', version: '1.0.0', target: `(${net8}) and ('$(CI)' == '')` },
       { name: 'Example.Plain', version: '1.0.0' },
     ]);
