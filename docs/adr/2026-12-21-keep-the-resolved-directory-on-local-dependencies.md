@@ -26,7 +26,9 @@ the units and report the ambiguity. The tree cannot disambiguate their edges.
 The [Go reader](../../daodan/core/premap/go.py) takes the directory from the
 member of the same `go.work` or from the replacement that Go applies. The
 [Cargo reader](../../daodan/core/premap/cargo.py) takes it from the `path` that
-`cargo metadata` gives for the dependency.
+`cargo metadata` gives for the dependency. A request for a crate that `[patch]`
+or `[replace]` takes from a folder has no `path`. There the folder is the one of
+the crate that the resolved graph names.
 
 ## Alternatives considered
 

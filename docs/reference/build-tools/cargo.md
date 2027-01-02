@@ -43,7 +43,7 @@ records the minimum supported Rust version. It stays in the inventory and does n
 
 **Example.** One crate in the shop supports Rust 1.77.2 and another requires 1.85. With only these
 minimums, Daodan asks mise for the latest stable Rust. With an explicit `rust-toolchain.toml` pin of
-1.85.1, Daodan asks for 1.85.1.
+1.85.1, Daodan asks for 1.85.1, and the module shows 1.85.1 in place of the minimum.
 
 Cargo gives the folder of each path dependency, and the link between the two crates
 [keeps it](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md): two workspaces of one repository

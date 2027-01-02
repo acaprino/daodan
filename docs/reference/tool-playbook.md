@@ -190,14 +190,14 @@ nothing about `npm`, it keeps the `npm` shipped with Node `22.14.0` instead of i
 Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
 (`preparation/__init__.py:_requests`, `versions.tool_request`):
 
-1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`. A Dev Container's version counts only where nothing else states the tool (`base.project_first`). The version a module shows follows the same order (`module_derive.attach_toolchains`), and of the files one module answers for, its own folder's come before those below it. **Example.** The shop has `v24` in `.nvmrc` and `FROM node:lts-alpine` in its `Dockerfile`: the module shows Node v24. On 2 January 2027, once Daodan read more Dockerfiles, four projects of the corpus showed the image's version instead (navidrome, epic-stack, dex, litestar-fullstack).
+1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats the image of a `Dockerfile` or of a Compose file, whatever its name (`compose.dev.yaml`, `docker-compose.override.yml`). A step of a pipeline that works in `web` states its version for `web`, not for the root (`base.stated_for`). A Dev Container's version counts only where no other file of that folder, or of one that holds it, names a release of the tool (`base.project_first`). The version a module shows follows the same order (`module_derive.attach_toolchains`): of the files one module answers for, its own folder's come before those below it, and in one folder what names no release to take comes last: a tag such as `alpine`, or the oldest release that a manifest admits (`rust-version`). **Example.** The shop has `v24` in `.nvmrc` and `FROM node:lts-alpine` in its `Dockerfile`: the module shows Node v24. On 2 January 2027, once Daodan read more Dockerfiles, four projects of the corpus showed the image's version instead (navidrome, epic-stack, dex, litestar-fullstack).
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Of two incompatible pins or names in one run, the first is installed and the other fails with `toolchain_unavailable` (*one version per tool per run*). A container image's version comes after every version the project states itself, whichever reader found it first: with Node 18 in `.devcontainer/devcontainer.json` and Node 20 in a workflow, the run gets Node 20.
    - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too. A long-term support line keeps its slash from the file to mise. Mercury first refused a version with a slash, so until 2 January 2027 the `.nvmrc` of `caprine` (`lts/hydrogen`) and of `elk` (`lts/*`) said nothing. Beside a number the name loses, and since the same day [the check before a restore](build-tools/families/node.md#node-choice-and-pin) no longer asks for it: it had refused the Node that Daodan chose, and `caprine` got no package. **Example.** The shop's `.nvmrc` says `lts/jod`. Kiri installs the newest Node 22, also when a newer Node exists.
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
-   - **Rust's minimum.** The [Cargo manifest](https://doc.rust-lang.org/cargo/reference/rust-version.html) gives the oldest Rust a package supports. Keep `rust-version` in the inventory. Exclude it from installation requests before choosing the toolchain. An explicit toolchain still wins, otherwise mise selects the latest stable Rust.
+   - **Rust's minimum.** The [Cargo manifest](https://doc.rust-lang.org/cargo/reference/rust-version.html) gives the oldest Rust a package supports. Keep `rust-version` in the inventory. Exclude it from installation requests before choosing the toolchain. An explicit toolchain still wins, otherwise mise selects the latest stable Rust. A module shows the minimum only where its folder states no other Rust, and the minimum does not silence the one of a Dev Container.
    - **CMake's minimum (`cmake_minimum_required`):** says which release is too old, not which one to install: the tool counts as unconstrained, and the latest release keeps the minimum's policies ([decision](../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)).
    - **Unconstrained tool:** Kiri runs `mise latest <tool>`, admitting **only numeric stable releases** (never RC/preview/empty; failure -> `toolchain_unavailable`).
 3. **Coupled tools & incompatible lockfile generations (24 December 2026, `603b86fc`):**
@@ -857,6 +857,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `vendor/widget`. The row has a `replace` field, and the two rows have the same name and version, so the published one goes
   out of SCALIBR's list too (`mercury/scalibr/main.go`, [test](../../tests/test_stack_package_declarations.py)). After a
   change there, build the readers again with `mercury/scalibr/build.sh`.
+- **`[patch]` to a folder keeps the registry in the request (2 January 2027).** `cargo metadata` gives the registry as the
+  `source` of the request, and only `resolve.nodes[].deps[].pkg` names the crate of the folder. Without that link the map
+  had no edge, and step 9 asked to check a request that the project answers itself
+  ([tests](../../tests/test_cargo_resolution.py)). A simulated answer needs one for the patched folder too: Cargo refuses
+  `--locked` there and answers `--no-deps`.
 - **Go requirements after removing the external reader.** Filtering indirect requirements out of both
   Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
   [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
@@ -867,8 +872,10 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   A replacement in one member holds for every member, and a member is never replaced. One missing folder makes Go refuse
   the whole workspace: read its modules with `GOWORK=off`. Two members that replace one module differently make Go
   refuse it too, and there `go list -m` can succeed while `go list ./...` fails. For that module each member then follows
-  its own `go.mod`. Write each case with direct and with `// indirect` requests: cases with only the second form hid that
-  Mercury listed a member of the workspace as a published package. When a rule of Go changes, ask the real command in Kiri
+  its own `go.mod`. `go mod edit -json` reads a `go.mod` without a `module` line and prints an empty path: no module is
+  there. Only where that command fails is the path unknown, and the edges wait. Write each case with direct and with
+  `// indirect` requests: cases with only the second form hid that Mercury listed a member of the workspace as a published
+  package. When a rule of Go changes, ask the real command in Kiri
   with [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about
   three minutes.
 - **Go: a module that asks only for local ones still downloads (2 January 2027).** `go build` compiles the local modules
@@ -1352,8 +1359,10 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   `"ghcr.io/devcontainers/features/node:2": {"version": "22"}`, so Node 22 is a tool of that file.
 
   **Example.** The shop's `pom.xml` asks for Java 17 and its Dev Container installs Java 21 for the editor. The module
-  shows 17 and Maven builds on 17. The 21 stays in the map with its file. If no other file stated a Java, the module
-  and the build would take the 21.
+  shows 17 and Maven builds on 17. The 21 stays in the map with its file.
+
+  **Example.** Another shop has Java 21 in its Dev Container and states no Java at the root. Only `demo/pom.xml` asks for
+  one, Java 8. The root shows 21 and is built on 21, and `demo` on 8: a file says nothing of the folders above its own.
 
   - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
     downloads the Features and gives no lines.
@@ -1361,7 +1370,9 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only where no
     other file of that folder, or of one that holds it, states the same tool. An image's tag that names no release
     (`FROM node:alpine`) states none. On 2 January 2027 the module of four projects of the corpus showed the
-    container's version in place of the project's (spring-petclinic 21 for 17, linkwarden 20 for 22.23.4).
+    container's version in place of the project's (spring-petclinic 21 for 17, linkwarden 20 for 22.23.4). Ask for a
+    version together with its folder: until `4da4ff5c9` a demo on Java 8 silenced the container's 21 at the root too, and
+    the root was built on Daodan's own 17.
   - The `version` option is read as written. Only Java's loses what follows the first `-`, which is the vendor
     (`21-oracle`): `10.0-preview` of .NET is a channel, and `10.0` is another release.
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
