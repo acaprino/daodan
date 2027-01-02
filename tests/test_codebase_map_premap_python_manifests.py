@@ -292,7 +292,8 @@ def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the
         subprocess.run(["git", *argv], cwd=project, check=True, timeout=60)
     record = _scan(tmp_path, {".ops/local.in": "beside\n", ".ops/requirements-mine.in": "mine\n",
                               ".gitignore": "requirements-own.in\n", "requirements-own.in": "own\n"})
-    assert sorted((p["declared_in"], p["name"], p.get("version"), p.get("marker")) for p in record["packages"]) == [
+    assert sorted((p["declared_in"], p["name"], p.get("version"), p.get("marker")) for p in record["packages"]
+                  if not p.get("catalog")) == [
         (".ops/requirements-build.txt#L1", "maker", ">=0.1", None), (".ops/requirements-build.txt#L2", "uploader", None, None),
         (".ops/requirements-common.txt#L2", "common", None, None),
         (".ops/requirements-test.txt#L4", "checker", None, 'python_version < "3.13"'),
@@ -303,6 +304,38 @@ def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the
         ".ops/requirements-build.txt", ".ops/requirements-common.txt", ".ops/requirements-test.txt"])
     assert [(gap["path"], gap["cause"]) for gap in record["gaps"] if gap["kind"] == "manifest_partial"] == [
         (".ops/requirements-test.txt", "include not read")]
+
+
+def test_a_constraint_limits_a_version_and_neither_installs_nor_asks_for_it(tmp_path):
+    """pip's `-c` gives the version to take of what something else installs. The lines of a file that only limits stay
+    in the map as a catalog's do, no unit installs them and step 9 does not take them as requests. A file that is also
+    included with `-r` is installed."""
+    from daodan.security.inventory import inventory
+    record = _scan(tmp_path, {
+        "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n",
+        "requirements/base.txt": "-c constraints.txt\n-c shared.txt\n-r shared.txt\nflask\n",
+        "requirements/shared.txt": "attrs>=23\n", "requirements/constraints.txt": "flask==3.0.0\nunused==1.0\n"})
+    assert [(p["name"], p["declared_in"], p.get("version"), p.get("catalog")) for p in record["packages"]] == [
+        ("flask", "requirements/base.txt#L4", None, None),
+        ("flask", "requirements/constraints.txt#L1", "==3.0.0", "constraints"),
+        ("unused", "requirements/constraints.txt#L2", "==1.0", "constraints"),
+        ("attrs", "requirements/shared.txt#L1", ">=23", None)]
+    [unit] = record["units"]
+    assert unit["config"]["requirements"] == ["requirements/base.txt", "requirements/shared.txt"]
+    assert [(name, site["path"]) for _, name, _, site in inventory({}, record, {}, {})] == [
+        ("flask", "requirements/base.txt"), ("attrs", "requirements/shared.txt")]
+
+
+def test_the_requirements_of_a_folder_are_its_own_also_when_its_tests_take_them_as_a_limit(tmp_path):
+    """`requirements.txt` is the manifest of its folder. That the list of the tests stays within its versions does not
+    make it a list that nobody installs."""
+    record = _scan(tmp_path, {"app.py": "import flask\n", "requirements.txt": "flask==3.0.0\n",
+                              "requirements-dev.txt": "-c requirements.txt\npytest\n"})
+    [unit] = record["units"]
+    assert (unit["manifest"], unit["config"]["requirements"]) == (
+        "requirements.txt", ["requirements-dev.txt", "requirements.txt"])
+    assert [(p["name"], p.get("version"), p.get("catalog")) for p in record["packages"]] == [
+        ("pytest", None, None), ("flask", "==3.0.0", None)]
 
 
 def test_an_invalid_pip_requirement_has_a_line_and_action(tmp_path):

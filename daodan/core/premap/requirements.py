@@ -6,7 +6,8 @@ A requirements file is a `.txt` or `.in` whose name holds `requirements`, or one
 by name; a requirements file beside a `pyproject.toml` or below a Python unit adds to that unit and makes no
 other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (a `.in` of any
 name is read from disk, as the snapshot holds only one named as above; one not read, or a URL, is a `manifest_partial`
-gap), `-c` constraints to none; `-e` and bare local paths
+gap), `-c` constraints to none: a file that only limits gives the versions of a catalog (`catalog: constraints`), which
+no one asks for by that line (https://pip.pypa.io/en/stable/user_guide/#constraints-files); `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
@@ -346,12 +347,14 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append(_uncompiled(rel))
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
-    # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
-    # the first file that includes it. A compiled file is a lock, even when another file takes it as a constraint.
+    # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with the first
+    # file that includes it. A compiled file is a lock and a `requirements.txt` the manifest of its folder, even when
+    # another file takes it as a constraint. Any other constraint has none.
     home = {}
-    for rel, (_, includer) in graph_algorithms.breadth_first_search(
-            [rel for rel in files if rel not in included and (rel in compiled or rel not in constraints)], lambda rel: [
-                target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
+    installed = [rel for rel in files if rel not in included and (
+        rel in compiled or rel not in constraints or PurePosixPath(rel).name in PREFERRED)]
+    for rel, (_, includer) in graph_algorithms.breadth_first_search(installed, lambda rel: [
+            target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
         home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
     for rel in files:
         if rel not in home and rel not in constraints:
@@ -407,8 +410,6 @@ def run(context: FactContext) -> FactResult | None:
     packages: list[dict] = []
     seen_pkgs = set()
     for rel in files:
-        if rel in constraints:
-            continue
         for req in parsed[rel]["requirements"]:
             if not _is_package(req):
                 continue
@@ -420,6 +421,7 @@ def run(context: FactContext) -> FactResult | None:
                 seen_pkgs.add(key)
                 packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
                                  **({"marker": marker} if marker else {}),
-                                 **({"version": version} if version else {})})
+                                 **({"version": version} if version else {}),
+                                 **({} if rel in home else {"catalog": "constraints"})})
     return {"facts": {"units": units, **({"packages": packages} if packages else {}),
                       **({"package_origins": origins} if origins else {})}, "gaps": gaps}
