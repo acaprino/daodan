@@ -341,7 +341,7 @@ revisions of Daodan: a difference can come from something else than the dependen
    then costs its two analyses and a few seconds. A side has 65 minutes. The job has 150, and the driver stops at 135
    to leave its records. Each step of a pair is written at once in `<case>.log`.
 
-   A side of `polar` has 120 minutes, and a job has less than that for both: measure `polar` on the
+   A side of `polar` has 120 minutes, about what a job has left for both after the warm-up: measure `polar` on the
    [AWS machine](#on-the-aws-machine), where no job ends, and in a list of its own.
 3. Download each run in a folder of its own, `gh run download RUN --dir logs/RUN`. The artifact lasts 14 days.
 4. Put the records together with the register of the 254 cases:
