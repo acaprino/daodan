@@ -588,6 +588,7 @@ def test_an_override_of_one_parent_moves_no_direct_request(real_stack, tmp_path,
      {"overrides": "package-lock.json"}, []),
     ({"overrides": {"paint": "2"}}, (), {"overrides": None}, ["alone"]),
     # The manager in use reads the field, and its lockfile is not here.
+    ({"engines": {"npm": ">=12"}, "overrides": {"paint": "2"}}, ("npm-shrinkwrap.json",), {"overrides": None}, ["alone"]),
     ({"packageManager": "npm@11.6.0", "overrides": {"paint": "2"}}, ("bun.lock",), {"overrides": None}, ["alone"]),
     ({"packageManager": "pnpm@9.0.0", "resolutions": {"paint": "3.0.0"}}, ("yarn.lock",), {"resolutions": None}, ["alone"]),
     ({"packageManager": "yarn@4.5.0", "resolutions": {"paint": "2"}}, ("package-lock.json",), {"resolutions": None}, ["alone"]),
@@ -752,6 +753,42 @@ def test_npm_snapshot_reuses_the_winning_lock_and_preserves_workspace_aliases(re
         ("real", "1.0.0", "web/package.json"), ("transitive", "2.0.0", None)]
     assert {r["path"] for r in root["locked"]} == {"npm-shrinkwrap.json"}
     assert "canary" not in json.dumps(facts)
+
+
+@pytest.mark.parametrize("npm, lock, version", [
+    (None, "npm-shrinkwrap.json", "1.0.0"), (">=9", "npm-shrinkwrap.json", "1.0.0"), (">=12", "package-lock.json", "2.0.0")])
+def test_npm_12_reads_package_lock_alone(real_stack, tmp_path, npm, lock, version):
+    def locked(release):
+        return {"lockfileVersion": 3, "packages": {"": {"dependencies": {"paint": "*"}}, "node_modules/paint": {"version": release}}}
+
+    files = {"package.json": {"dependencies": {"paint": "*"}, **({"engines": {"npm": npm}} if npm else {})},
+             "npm-shrinkwrap.json": locked("1.0.0")}
+    _, facts = recognize(tmp_path / "both", {**files, "package-lock.json": locked("2.0.0")})
+    [unit] = facts["node_declarations"]
+    assert [(row["path"], row["version"]) for row in unit["locked"]] == [(lock, version)]
+    assert facts["gaps"] == []
+    _, facts = recognize(tmp_path / "alone", files)
+    [unit] = facts["node_declarations"]
+    assert bool(unit.get("locked")) is (lock == "npm-shrinkwrap.json")
+    assert [(gap["kind"], gap["path"]) for gap in facts["gaps"]] == (
+        [] if unit.get("locked") else [("lock_format_unsupported", "npm-shrinkwrap.json")])
+
+
+@pytest.mark.parametrize("shrinkwrap, lock, npm, known", [
+    (1, None, ">=12", set()), (1, 1, ">=12", {"2.0.0"}), (1, 3, ">=12", {"2.0.0"}), (3, 1, ">=12", {"2.0.0"}),
+    (1, 1, ">=9", {"1.0.0"}), (1, 3, ">=9", {"1.0.0"}), (3, 1, ">=9", {"1.0.0"})])
+def test_one_lockfile_of_npm_speaks_for_a_folder_whatever_its_format(real_stack, tmp_path, database, shrinkwrap, lock, npm,
+                                                                    known):
+    def written(form, release):
+        return {"lockfileVersion": form, **({"dependencies": {"paint": {"version": release}}} if form == 1 else {
+            "packages": {"": {"dependencies": {"paint": "*"}}, "node_modules/paint": {"version": release}}})}
+
+    _, facts = recognize(tmp_path, {
+        "package.json": {"dependencies": {"paint": "*"}, "engines": {"npm": npm}},
+        "npm-shrinkwrap.json": written(shrinkwrap, "1.0.0"), **({"package-lock.json": written(lock, "2.0.0")} if lock else {})})
+    report = scan.report(database, {"modules": []}, facts)
+    assert {row["version"] for row in report["components"] if row.get("version")} == known
+    assert len(report["unresolved"]) == (not known)
 
 
 def test_archive_has_no_external_manager_runtime_or_transitive_install(mercury_package):

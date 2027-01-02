@@ -65,7 +65,7 @@ installs the manager and its configuration.
 
 **Runner of a script.** `npm_start.runner` gives each package the manager that runs its scripts: the one of the
 nearest lockfile in the folder or above it (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`,
-`package-lock.json`, `npm-shrinkwrap.json`), then a pnpm workspace declaration, then the nearest `packageManager` field. Plain packages default to npm. The
+`package-lock.json`, `npm-shrinkwrap.json`, which [npm 12 no longer reads](../npm.md)), then a pnpm workspace declaration, then the nearest `packageManager` field. Plain packages default to npm. The
 command is `<runner> run <script>`.
 
 **Scripts are read from their syntax tree.** `npm-start` and `npm-tests` read Bash commands and their arguments

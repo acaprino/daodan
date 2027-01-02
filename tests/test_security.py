@@ -1372,6 +1372,9 @@ def test_npm_refusal_uses_the_effective_lock_and_keeps_unverifiable_roots(local,
     blocked = preparation.node_prepare(files, files.get)
     assert not blocked["lines"] and not blocked["generate"] and not blocked["restores"]
     assert blocked["gaps"][0]["file"] == "npm-shrinkwrap.json"
+    newer = {**files, "package.json": '\ufeff{"engines": {"npm": ">=12"}}'}  # reads package-lock.json alone
+    plan = preparation.node_prepare(newer, newer.get)
+    assert plan["restores"]["npm"] == ["."] and plan["gaps"] == []
     for unreadable in ("{", "[" * 10000 + "]" * 10000):
         files["npm-shrinkwrap.json"] = unreadable
         plan = preparation.node_prepare(files, files.get)

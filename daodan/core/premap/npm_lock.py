@@ -21,6 +21,7 @@ from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, reg
 NAME, VERSION, RANK = "npm-files", "daodan/premap/v22", "reader"
 
 OVERRIDES_FROM = "8.3.0"  # the first npm that reads `overrides`
+NO_SHRINKWRAP_FROM = "12.0.0"  # the first npm that does not read npm-shrinkwrap.json
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -310,14 +311,20 @@ def excludes(request: dict | None, lower: str | None = None, upper: str | None =
         return False
 
 
-def effective_locks(files):
-    """npm gives shrinkwrap precedence. Preserve the caller's spelling for its file reader."""
+def effective_locks(files, manifests={}):
+    """The lockfile that npm reads in each folder, in the caller's spelling for its file reader. npm-shrinkwrap.json comes
+    first until npm 12, which reads only package-lock.json. Daodan runs an older npm for a project that has one
+    (`preparation.node.NPM_LINES`), unless its manifest asks for npm 12 or later."""
+    from daodan.core.preparation import node
+
     locks = {}
     for rel in files:
         if not rel.endswith(("package-lock.json", "npm-shrinkwrap.json")):
             continue
         path = PurePosixPath(rel)
         root = str(path.parent)
+        if path.name == "npm-shrinkwrap.json" and excludes(node.npm_request(root, manifests), upper=NO_SHRINKWRAP_FROM):
+            continue
         if path.name == "npm-shrinkwrap.json" or (path.name == "package-lock.json" and root not in locks):
             locks[root] = rel
     return locks
@@ -423,7 +430,7 @@ def run(context: FactContext) -> FactResult | None:
     alone = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
     if not documents and not alone:
         return None
-    locks = effective_locks(inventory.files)
+    locks = effective_locks(inventory.files, documents)
     stack = getattr(context, "stack", {})
     selections = _selections(stack)
     rules_by_root = defaultdict(list)
@@ -501,6 +508,10 @@ def run(context: FactContext) -> FactResult | None:
         scripts = _table(manifest.get("scripts"))
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)
+        if not lock_path and (unread_lock := _join(root, "npm-shrinkwrap.json")) in inventory.headers:
+            gaps.append({"kind": "lock_format_unsupported", "path": unread_lock,
+                         "detail": "This project asks for npm 12 or later, which does not read npm-shrinkwrap.json.",
+                         "remedy": "Rename it to package-lock.json, or ask for npm 11."})
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
         if (lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict)
                 and lock_path not in scanned):
