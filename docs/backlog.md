@@ -123,6 +123,17 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   ([ADR](adr/2027-01-01-give-each-analyzer-one-time-limit-shared-by-its-units.md)), e cursore in byte sul giornale
   (ex ondata 4, voci 5 e 6).
 - Renovate come terzo lettore pacchetti (ex ondata 2, voce 10); corsa settimanale confronto Linguist (ex ondata 1, voce 5).
+- **Dipendenze dirette di `package.json` nelle unità di altri ecosistemi.** Se il negozio ha `pyproject.toml` e
+  `package.json` nella stessa cartella, anche l'unità Python elenca React. Lo stesso vale per Ruby, Maven e Cargo: 316
+  dipendenze nei cinque progetti della [prova sugli override](../benchmarks/mercury-kiri/README.md#node-overrides). Gli
+  override sono già riservati all'unità npm. Serve una decisione del proprietario: la stessa regola per le dirette cambia
+  ogni ecosistema.
+- **Arco da Maven a npm.** In `spring-boot-admin` frontend-maven-plugin lancia `npm ci` e mette il frontend nel jar. Daodan
+  non scrive l'arco, quindi un avviso su una libreria del frontend non si collega al jar. Il modello Maven legge già i plugin.
+- **`resolutions` di Yarn con un padre o un glob.** Caso: `anything-llm/server`, `**/graphql-request/form-data`. Serve la
+  semantica di Yarn 1.
+- **Regola npm con destinazione Git o file.** Mercury la rifiuta con una lacuna. Se una regola più esterna ha lo stesso
+  nome, può ricevere la sua copia. Nessun caso nei 14 progetti della prova.
 
 ### 5b. Ingressi dai manifesti di rilascio (deciso dal proprietario il 28 novembre 2026)
 

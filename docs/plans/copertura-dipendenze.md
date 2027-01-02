@@ -1,6 +1,6 @@
 # Roadmap della copertura delle dipendenze
 
-Stato del codice al **31 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
+Stato del codice al **2 gennaio 2027** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
 
 Questa pagina raccoglie le lacune note per le famiglie considerate. Un gestore assente dalla tabella resta
 da valutare. La copertura effettiva di un progetto si legge nel suo rapporto e dipende anche da piattaforma,
@@ -32,8 +32,8 @@ correzioni corrisponda il port prima di associare un avviso.
 
 | Ambito | Lettura e modello | Preparazione e build | Indice | Dinamico | Avvisi | Lacuna da chiudere |
 |---|---|---|---|---|---|---|
-| Node.js · npm | Manifesti, lock, workspaces, installato e [override collegati al lock](../../benchmarks/mercury-kiri/README.md#node-overrides) | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione. Il lock v1 non identifica la posizione delle copie |
-| pnpm · Yarn · Bun | Versioni [dal lockfile](#versioni-lette-dai-lockfile), senza container. [Selettori pnpm e risoluzioni Yarn semplici](../upstream-gaps.md#node-override-selectors) | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Un selettore da solo non prova l’installazione. Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play. Gruppo delle transitive di Yarn e Bun |
+| Node.js · npm | Manifesti, lock, workspaces, installato e [override collegati al lock](../../benchmarks/mercury-kiri/README.md#node-overrides) | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione. Il lock v1 non identifica la posizione delle copie. Una regola che restringe solo il proprio pacchetto (`minimatch@10`) non viene scritta. Il rapporto non dice ancora che una transitiva vulnerabile è bloccata da una regola del progetto |
+| pnpm · Yarn · Bun | Versioni [dal lockfile](#versioni-lette-dai-lockfile), senza container. [Selettori pnpm e risoluzioni Yarn semplici](../upstream-gaps.md#node-override-selectors) | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Un selettore da solo non prova l’installazione. Le `resolutions` di Yarn con un padre o un glob restano una lacuna del file. Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play. Gruppo delle transitive di Yarn e Bun |
 | Python · pip, uv, Poetry, tox, Poe the Poet, Hatch, PDM, Taskipy, Pipenv | Requisiti, grafi e ambienti secondo lo strumento; versioni [dal lockfile](#versioni-lette-dai-lockfile) di uv, Poetry, PDM, Pipenv e `pylock`; task e script Poe (`[tool.poe.tasks]`, `poe_tasks.*`), Hatch (`[tool.hatch.envs.*.scripts]`, `hatch.toml`), PDM (`[tool.pdm.scripts]`), Taskipy (`[tool.taskipy.tasks]`) e Pipenv (`Pipfile` `[scripts]`) letti staticamente ed espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, ripristino di PDM e Pipenv in Kiri, ambienti non ripristinati e sorgenti private |
 | Rust · Cargo, cargo-nextest | Metadati e grafo Cargo; versioni [da `Cargo.lock`](#versioni-lette-dai-lockfile); profili di `.config/nextest.toml` e suite `cargo nextest run` della CI | Cargo; nextest non si installa | Rust | Callgrind su `cargo test`, anche per le suite di nextest | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
 | Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate, BOM importati con il ruolo `bom`, estensioni di build; versioni [da `gradle.lockfile`](#versioni-lette-dai-lockfile) | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione, versione dei consumatori decisa da un BOM esterno e confronto Maven |
@@ -120,6 +120,30 @@ Lavoro che resta:
 - fuori da npm, PyPI e crates.io, collegare la richiesta del manifesto alla versione del lockfile, e distinguere i
   pacchetti di una cartella, di un repository o di un server privato. Serve prima di abilitare i loro avvisi;
 - collegare i nomi di `Package.swift` agli indirizzi di `Package.resolved`, e quelli di `mix.lock` ai nomi di Hex.
+
+### Dichiarazioni aggiunte il 2 gennaio 2027
+
+**Esempio.** Il negozio importa nel `pom.xml` il BOM della sua piattaforma, scritto con le proprietà del POM, e prova la
+cassa con un progetto che inizia con `<Project Sdk="Shop.Testing/4.0.2">`. Prima nessuno dei due arrivava
+nell’inventario. Ora ci sono entrambi, con il file e la riga, nello stato «Ecosistema non coperto».
+
+| Criterio | Maven | NuGet |
+|---|---|---|
+| Dipendenze identificabili | I BOM importati da un POM, anche con coordinate scritte come proprietà, e gli artefatti di `build/extensions`. Le librerie che un BOM gestisce non entrano | Gli [SDK MSBuild](../reference/build-tools/dotnet.md#project-sdks) con una versione e i `GlobalPackageReference` |
+| Campi | Nome, `role` `bom`, file e riga, `expression` e versione quando una proprietà la dà | Nome, versione richiesta, file e riga, gruppo `msbuild-sdks` (scopo `build`), condizione in `target`, progetti che li usano |
+| Prova | Una richiesta del progetto, mai una versione installata | Lo stesso |
+| Identità | `maven`, già in `ecosystems.py` | `nuget`, già in `ecosystems.py` |
+| Versioni | `versions.py` non le confronta: restano testo | Lo stesso |
+| Avvisi | Nessun archivio abilitato: `unsupported_ecosystem` | Lo stesso |
+| Registro e catalogo | Nessuna estensione e nessun adattatore | `purl` e `osv` entrano insieme alla fonte degli avvisi e allo schema di versione |
+| Test | [Pre-mappa](../../tests/test_codebase_map_premap_maven.py), [Mercury](../../mercury/src/rules/spec/jvm/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_nuget_project_sdks.py), [Mercury](../../mercury/src/rules/spec/nuget/component.test.ts) |
+
+**Da decidere quando NuGet avrà gli avvisi.** Un SDK e un `PackageReference` con lo stesso nome e la stessa versione sono
+un solo componente, con i due siti nelle prove e lo scopo `build`. `Component.scope` ignora una richiesta senza gruppo, per
+ogni ecosistema: con gli avvisi quel componente dovrà dire anche `unknown`.
+
+Gli [override npm](../upstream-gaps.md#node-override-selectors) non aggiungono dipendenze né campi: la versione resta quella
+del lockfile. In `versions.py` entra solo `npm_override_covers`. Sui 14 progetti della prova componenti e avvisi non cambiano.
 
 ### Identità aggiunte nei [lotti 3–8 di W2](../../benchmarks/stack-coverage/recurring-rest.md)
 
