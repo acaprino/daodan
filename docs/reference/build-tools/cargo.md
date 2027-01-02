@@ -45,6 +45,18 @@ records the minimum supported Rust version. It stays in the inventory and does n
 minimums, Daodan asks mise for the latest stable Rust. With an explicit `rust-toolchain.toml` pin of
 1.85.1, Daodan asks for 1.85.1.
 
+Cargo gives the folder of each path dependency, and the link between the two crates
+[keeps it](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md): two workspaces of one repository
+can hold crates of the same name.
+
+A crate of the workspace can share its name with a published crate of the same `Cargo.lock`. Cargo tells the two apart by
+their source, and only the published one is in the inventory. The
+[dependency check](../../architecture/services/security.md#packages-from-another-source) compares it with the advisories.
+A name that the lockfile holds from a folder alone, as with `[patch]`, is not compared.
+
+**Example.** The shop's workspace has an example crate called `tracing`, and its `Cargo.lock` also holds `tracing` 0.1.44
+from crates.io. Daodan compares 0.1.44 with the advisories. The example crate is the shop's own code and is not compared.
+
 ## Commands Daodan runs
 
 Step 4, once for each workspace, with `CARGO_TERM_COLOR=never RUSTUP_TOOLCHAIN=1.99.1 RUSTUP_AUTO_INSTALL=0`:
@@ -296,6 +308,9 @@ Other forms are not used:
 
 - [`tests/test_codebase_map_premap.py`](../../../tests/test_codebase_map_premap.py)
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
+- [`benchmarks/mercury-kiri/native/test_go_cargo.py`](../../../benchmarks/mercury-kiri/native/test_go_cargo.py): each
+  `Cargo.lock` of 10 public projects beside `cargo metadata --locked` in Kiri, by hand
+  ([Real proofs](../../development.md#real-proofs))
 - [`tests/test_preparation_native_libraries.py`](../../../tests/test_preparation_native_libraries.py): the libraries of a
   program with a window
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)

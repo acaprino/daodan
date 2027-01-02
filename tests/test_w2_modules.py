@@ -499,6 +499,25 @@ def test_npm_lock_v1_emits_lock_format_unsupported_and_tracks_stack_inputs(tmp_p
     assert any(g["kind"] == "lock_format_unsupported" and g["path"] == "package-lock.json" for g in record["gaps"])
 
 
+@pytest.mark.parametrize("dependencies, lockfiles", [
+    # Mercury read the file, and its one package comes from a repository.
+    ({"cart": {"version": "git+ssh://git@example.org/shop/cart.git#0123abc"}},
+     [{"path": "package-lock.json", "ignored": 1}]),
+    ({}, []),
+], ids=["a repository alone", "no dependency"])
+def test_npm_lock_v1_without_a_release_to_attribute_is_no_gap(tmp_path, monkeypatch, dependencies, lockfiles):
+    from daodan.core import stack_analyser, stack_recognition
+
+    stack = {"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "lockfiles": lockfiles}
+    monkeypatch.setattr(stack_recognition, "for_inventory", lambda manifest, digest: stack)
+    manifest = project(tmp_path, {
+        "package.json": '{"name":"shop"}\n',
+        "package-lock.json": json.dumps({"name": "shop", "lockfileVersion": 1, "dependencies": dependencies}),
+    })
+    record = premap.write(manifest, sources=(premap.npm_lock,))
+    assert not [gap for gap in record["gaps"] if gap["kind"] == "lock_format_unsupported"]
+
+
 def test_tox_env_rank_uses_shared_python_version_policy():
     from daodan.core.premap import tox
 

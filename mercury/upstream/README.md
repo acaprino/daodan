@@ -11,11 +11,11 @@ nearby chart without one before the review credits that feature.
 | Source | Pin | What to compare |
 |---|---|---|
 | Specfy | [Specfy protocol](../../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy) | Technology rules, new and renamed IDs, aliases, evidence and attribution |
-| Renovate | [sources.json](sources.json), npm distribution, AGPL-3.0-only | Standard and custom manager IDs, categories, automatic detection, changes to default filenames and manager logic |
-| OSV-Scalibr | [sources.json](sources.json), GitHub source archive, Apache-2.0 | Filesystem extractors and their tests, lock formats, sources, peer groups, optional and development edges |
+| Renovate | [sources.json](sources.json), npm package and sources of its tag, AGPL-3.0-only | Standard and custom manager IDs, categories, automatic detection and default filenames in the package. Manager logic in the sources |
+| OSV-Scalibr | [sources.json](sources.json), GitHub source archive of the revision in [go.mod](../scalibr/go.mod), Apache-2.0 | Filesystem extractors and their tests, the other packages that the WebAssembly links, lock formats, sources, peer groups, optional and development edges |
 | Go module parser | [go.mod](../scalibr/go.mod) and [go.sum](../scalibr/go.sum), `golang.org/x/mod`, BSD-3-Clause | Compare `modfile` with the Go command for `require`, indirect comments, workspace membership and replacements. Check the WebAssembly build and bundled licenses |
 | OSV-Scanner | [Offline comparison](../../benchmarks/dependency-check/lockfiles/README.md) | Release digest and the Scalibr revision selected by that release's go.mod. Record any intentional difference from the pin |
-| Parser publishers | [package.json](../package.json) and [lock](../package-lock.json) | All direct dependencies, resolved transitive changes, licenses, Node requirements and grammar versions. Include pnpm dependency-path, `@pnpm/parse-overrides`, `npm-package-arg`, Yarn parsers, jsonc-parser, YAML and Actions expressions. Compare selector and `$` reference handling with npm Arborist's `OverrideSet` and `Edge` |
+| Parser publishers | [package.json](../package.json) and [lock](../package-lock.json) | All direct dependencies, resolved transitive changes, licenses, Node requirements and grammar versions. The text that a package does not carry is in [licenses](../licenses), taken at the shipped version. Include pnpm dependency-path, `@pnpm/parse-overrides`, `npm-package-arg`, Yarn parsers, jsonc-parser, YAML and Actions expressions. Compare selector and `$` reference handling with npm Arborist's `OverrideSet` and `Edge` |
 | Simple Icons, CNCF Landscape, Rune Brands and additions | [Service registry](../../docs/reference/service-registry.md#refreshing-the-registry) | Names, marks, terms, links, collisions and associations with existing IDs |
 
 ## Review an update
@@ -24,17 +24,22 @@ nearby chart without one before the review credits that feature.
 reader, compares a new fixture with its manager and checks the old fixtures again. The old
 reader stays available until the candidate accounts for both formats or reports the limit.
 
-1. Compare each pin with its official release and source history. Obtain both archives from
+**Example.** Mercury takes a newer OSV-Scalibr in `go.mod` while the pin keeps the old one. The comparison
+names the two revisions and records nothing. Once they agree, a change to a helper outside the filesystem
+extractors is reported only when the WebAssembly links that helper.
+
+1. Compare each pin with its official release and source history. Obtain the three archives from
    the URLs in the pins, verify the release identity and digest against the reviewed source.
-   Keep the archives outside the repository. Neither archive is executed, installed or shipped.
-2. Run the following from the repository root with Daodan's core requirements and JavaScript grammar.
-   The default is read-only. A digest mismatch stops before parsing. Review a new pin in a working
-   copy before comparing the candidate. Exit 0 means the baseline matches. A difference exits 1
-   and names each affected manager or directory. `changed defaults` calls for a selector review,
+   Keep the archives outside the repository. None of them is executed, installed or shipped.
+2. Run the following from the repository root with Daodan's core requirements, its JavaScript grammar and
+   Go, which lists the packages that the WebAssembly links. The default is read-only. A digest mismatch
+   stops before parsing. Review a new pin in a working copy before comparing the candidate. Exit 0 means
+   the baseline matches. A difference exits 1 and names each affected manager or directory, and so does an
+   OSV-Scalibr pin that is not the revision in `go.mod`. `changed defaults` calls for a selector review,
    `changed implementation` for reader behavior and test cases. Keep the report for the review.
 
    ```sh
-   python mercury/upstream/refresh.py /path/to/renovate.tgz /path/to/osv-scalibr.tar.gz
+   python mercury/upstream/refresh.py /path/to/renovate.tgz /path/to/renovate-source.tar.gz /path/to/osv-scalibr.tar.gz
    ```
 
 3. Inspect changes to [manager metadata](../src/managers.json) and the [per-directory fingerprints](readers.json).
@@ -42,7 +47,8 @@ reader stays available until the candidate accounts for both formats or reports 
    contract. Keep configuration-only managers disabled. Review code and tests separately, including changes
    outside the indexed directories. Reproduce the behavior with the publisher's parser and Daodan's own
    algorithms. Do not copy upstream program text, regex tables, templates, presets or update routines.
-4. After review, repeat with `--write` to update the two generated JSON files. Repeat without that option.
+4. After review, repeat with `--write` to update the two generated JSON files. Nothing is written while the
+   pin and `go.mod` name two revisions. Repeat without that option.
    A changed list of automatic managers requires a decision for each selector. Check negative cases,
    excluded paths, malformed input, secret handling, stable IDs and the [security coverage](../../docs/plans/copertura-dipendenze.md).
 5. Follow the [packaged CLI procedure](../CONTRIBUTING.md) and record reviewed revisions, accepted changes,

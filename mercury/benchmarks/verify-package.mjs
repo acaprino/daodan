@@ -6,10 +6,10 @@
 // with NODE_PATH empty, `node package/dist/cli.mjs` on `--catalogue <file>`, the host fixtures with and without a grammar, and
 // <repo>/tests/__fixtures__ with `--perimeter <file>` holding `{"skipDirs": [], "ignore": []}`, then the same
 // analysis with `--output out.json`.
-// Exits with 1 when a command fails, when the catalogue is not a non-empty JSON array of entries that all have
-// `tech`, `name` and `type`, when the perimeter run writes no output, when no component has a technology proved
-// by `terraform` evidence (the WebAssembly file of @cdktf/hcl2json did not load), or when none has `package`
-// evidence.
+// Exits with 1 when a command fails, when a package travels without the text of its licence, when the catalogue is not a
+// non-empty JSON array of entries that all have `tech`, `name` and `type`, when the perimeter run writes no output, when
+// no component has a technology proved by `terraform` evidence (the WebAssembly file of @cdktf/hcl2json did not load), or
+// when none has `package` evidence.
 // Prints the absolute path of the .tgz, whose name `npm pack` takes from the package name and version, and its
 // sha256. The .tgz stays where it is, so that it can be uploaded; the unpacked folder is removed. A failed run
 // removes the .tgz as well.
@@ -17,7 +17,7 @@ import { exec, execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -47,6 +47,34 @@ async function readJson(file, what) {
   }
 }
 
+// A package brings its licence under one of the names npm always packs, or `licenses/` has the text and its first words
+// name the package and the version it was taken for. A text taken for another version is refused as well: an upgrade may
+// change the licence, or the code of others compiled into the package, whose texts are in the same file.
+async function assertLicences(root, files) {
+  const taken = new Set();
+  for (const file of files.filter((file) => dirname(file) === 'licenses')) {
+    const text = await readFile(join(root, file), 'utf8');
+    for (const [, name, version] of text.matchAll(/^Licence of .*?(\S+) (\d\S*) \(https:/gm)) taken.add(`${name} ${version}`);
+  }
+
+  const shipped = new Set();
+  const without = [];
+  for (const file of files.filter((file) => /(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(file))) {
+    const { name, version } = await readJson(join(root, file), file);
+    const own = files.some((other) => dirname(other) === dirname(file) && /^(?:licen[cs]e|copying)/i.test(basename(other)));
+    shipped.add(`${name} ${version}`);
+    if (!own && !taken.has(`${name} ${version}`)) without.push(`${name} ${version}`);
+  }
+
+  const stale = [...taken].filter((id) => !shipped.has(id));
+  if (without.length + stale.length > 0) {
+    throw new Error([
+      ...without.map((id) => `${id} has no licence text: take it from the repository of its author at that version, into licenses/`),
+      ...stale.map((id) => `licenses/ has the text of ${id}, which is not in the package: take it at the version that is`),
+    ].join('\n'));
+  }
+}
+
 function* components(payload) {
   yield payload;
   for (const child of payload.childs) yield* components(child);
@@ -70,6 +98,7 @@ async function main(workdir) {
 
   // Relative names: a drive letter such as `C:` would be read by GNU tar as a remote host.
   await run('tar', ['-xzf', packed.filename, '-C', 'unpacked'], { cwd: workdir });
+  await assertLicences(join(unpacked, 'package'), packed.files.map((file) => file.path));
 
   const cli = join('package', 'dist', 'cli.mjs');
   const fixtures = join(repo, 'tests', '__fixtures__');

@@ -57,6 +57,12 @@ GO_CASES = ("posting", "bubbletea-lib", "dex", "dokploy", "gorm", "lipgloss-lib"
 CARGO_CASES = (
     "hoppscotch", "axum", "atuin", "clash-verge-rev", "geolibre", "iced-lib", "lapce", "localsend", "ratatui-lib", "yaak"
 )
+# The folders whose lock Cargo itself refuses: a crate inside a workspace that neither lists nor excludes it, and a lock
+# without two of the dependencies its Cargo.toml asks for.
+REFUSED = {
+    "atuin": {"vendor/axoasset"},
+    "geolibre": {"apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog"},
+}
 # The associations and selections recorded before the migration: the comparison's file and its column.
 RECORDED = {"axum": ("cargo-axum.csv", "old_35"), "hoppscotch": ("cargo-minimum.csv", "old_35")}
 # The milliseconds of a command, its last line on stderr: `observed` takes the line off before a reader sees it.
@@ -318,7 +324,12 @@ def test_cargo_project(tmp_path, case):
         **cargo_row(folder, manifest, record, seen, recognized),
     }
     publish(tmp_path, case, row)
+    # Cargo refuses a lock older than its manifest and a crate that lies in a workspace without being its member. Then the
+    # lock has no graph, and the map has to say so.
+    refused = {gap.get("path") for gap in row["gaps"] if gap["kind"] in {"model_failed", "model_partial"}}
     for path, lock in row["locks"].items():
+        if not lock["default"] and str(PurePosixPath(path).parent) in refused:
+            continue
         assert lock["default"] and not lock["default"]["graph_only"], path  # Cargo selects nothing the lock lacks
         assert lock["all_features"] and not lock["all_features"]["lock_only"], path  # and every locked crate has a feature
     if case in RECORDED:
@@ -327,6 +338,9 @@ def test_cargo_project(tmp_path, case):
             old = {line["metric"]: int(line[column]) for line in csv.DictReader(file)}
         for metric in ("resolved_libraries", "graph_selection"):
             assert row[metric] == old[metric], metric
+    # Any other refusal is a lost graph, as with every lock of format 4 under a Cargo before 1.78.
+    unread = {str(PurePosixPath(path).parent) for path, lock in row["locks"].items() if not lock["default"]}
+    assert unread == REFUSED.get(case, set())
 
 
 # `.37` asked for the project's minimum, Rust 1.68. Up to 1.69 Cargo reads the whole crates.io index as a Git repository

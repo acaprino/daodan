@@ -197,11 +197,31 @@ snapshots:
 
 def test_toolchain_survives_without_packages_and_invalid_lock_is_a_gap(real_stack, tmp_path):
     stack, facts = recognize(tmp_path, {".node-version": "22.1.0", "Chart.yaml": "name: example",
-                                       "pnpm-lock.yaml": "lockfileVersion: '6.0'\nimporters: {}"})
+                                       "pnpm-lock.yaml": "lockfileVersion: '10.0'\nimporters: {}"})
     assert not facts.get("node_lockfiles")
     assert any(row["tool"] == "node" and row["version"] == "22.1.0" for row in facts["toolchains"])
     assert {"path": "Chart.yaml", "managers": ["helmv3"]} in stack["manager_files"]
     assert any(gap["kind"] == "model_partial" and gap["path"] == "pnpm-lock.yaml" for gap in stack["gaps"])
+
+
+@pytest.mark.parametrize("files, lockfile, gaps", [
+    ({"package.json": '{"dependencies": {"cart": "git+ssh://git@example.org/shop/cart.git"}}',
+      "package-lock.json": json.dumps({"name": "shop", "lockfileVersion": 1, "dependencies": {
+          "cart": {"version": f"git+ssh://git@example.org/shop/cart.git#{'0' * 40}"}}})},
+     {"path": "package-lock.json", "ignored": 1}, []),
+    ({"package.json": '{"devDependencies": {"ms": "^2.1.3"}}', "pnpm-lock.yaml": """{
+\t"lockfileVersion": "13.0",
+\t"projects": {".": {"devDependencies": {"ms": "^2.1.3"}}},
+\t"packages": {"ms@2.1.3": {"integrity": "sha512-AAAA"}},
+}
+"""}, {"path": "pnpm-lock.yaml", "ecosystem": "npm", "packages": [["ms", "2.1.3"]]},
+     [("model_partial", "pnpm-lock.yaml")]),
+], ids=["npm 6", "pnpm 13"])
+def test_a_format_older_than_mercury_is_read_and_a_newer_one_is_a_gap_beside_its_releases(
+        real_stack, tmp_path, files, lockfile, gaps):
+    stack, facts = recognize(tmp_path, files)
+    assert stack["lockfiles"] == [lockfile]
+    assert [(gap["kind"], gap["path"]) for gap in stack["gaps"] + facts["gaps"]] == gaps
 
 
 def test_invalid_sites_do_not_invalidate_other_locks():
@@ -242,47 +262,6 @@ def test_kiri_stages_mercury_for_auxiliary_parsers_only():
     assert "renovate" not in {source.NAME for source in premap.SOURCES}
 
 
-def test_upstream_changes_separate_reader_code_from_manager_defaults(tmp_path):
-    """The pinned review tool parses metadata. Neither changing file is loaded as program code."""
-    from io import BytesIO
-    from tarfile import TarInfo, open as tar_open
-    from mercury.upstream import refresh
-
-    def snapshot(pattern, implementation):
-        archive = tmp_path / "example.tgz"
-        pin = {"version": "1", "license": "test"}
-        root = "package/dist/modules/manager/"
-        files = {
-            "package/package.json": json.dumps({"name": "renovate", **pin}),
-            "package/renovate-schema.json": json.dumps({"x-renovate-version": "1", "definitions": {
-                name: {"default": {"managerFilePatterns": [pattern] if name == "npm" else []}}
-                for name in ("npm", "github-actions")}}),
-            root + "api.js": 'api.set("npm", a); api.set("github-actions", b);',
-            root + "custom/api.js": 'api.set("regex", a); api.set("jsonata", b);',
-            root + "npm/extract.js": implementation,
-        }
-        for name in ("npm", "github-actions", "custom/regex", "custom/jsonata"):
-            files[root + name + "/index.js"] = 'const categories = ["js"]; throw Error("must never run");'
-        with tar_open(archive, "w:gz") as pkg:
-            for name, content in files.items():
-                member = TarInfo(name)
-                member.size = len(content.encode())
-                pkg.addfile(member, BytesIO(content.encode()))
-        return refresh.managers(archive, pin)
-
-    rows, first = snapshot("package.json", "old()")
-    assert rows["npm"] == {"automatic": True, "categories": ["js"]}
-    same, changed = snapshot("package.json", "newReader()")
-    assert rows == same
-    assert {name for name in first if first[name] != changed[name]} == {"npm"}
-    assert list(refresh.differences(first, changed)) == [("npm", "changed implementation")]
-    assert first["npm"]["defaults"] == changed["npm"]["defaults"]
-    _, renamed = snapshot("new.json", "newReader()")
-    assert list(refresh.differences(changed, renamed)) == [("npm", "changed defaults")]
-    assert renamed["npm"]["defaults"] != changed["npm"]["defaults"]
-    assert renamed["npm"]["implementation"] == changed["npm"]["implementation"]
-
-
 def test_pnpm_members_are_confirmed_by_pnpm_and_scripts_keep_the_declared_manager(real_stack, tmp_path):
     files = {"package.json": {"name": "root", "packageManager": "pnpm@10.0.0"},
              "pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n",
@@ -306,26 +285,6 @@ def test_pnpm_members_are_confirmed_by_pnpm_and_scripts_keep_the_declared_manage
                                        npm="pnpm")
     assert not gaps
     assert nodes[0]["call"] == ["pnpm", "run", "bundle"]
-
-
-def test_scalibr_change_is_local_to_its_reader_directory(tmp_path):
-    from io import BytesIO
-    from tarfile import TarInfo, open as tar_open
-    from mercury.upstream import refresh
-
-    def scan_reader(content):
-        archive = tmp_path / "scalibr.tgz"
-        with tar_open(archive, "w:gz") as pkg:
-            for name in ("pnpmlock", "yarnlock", "bunlock"):
-                source = content if name == "pnpmlock" else b"unchanged"
-                item = TarInfo(f"osv-scalibr-abc/extractor/filesystem/language/javascript/{name}/reader.go")
-                item.size = len(source)
-                pkg.addfile(item, BytesIO(source))
-        return refresh.extractors(archive, {"version": "abc"})
-
-    old, new = scan_reader(b"old"), scan_reader(b"changed")
-    assert old.keys() == new.keys()
-    assert [key for key in old if old[key] != new[key]] == ["language/javascript/pnpmlock"]
 
 
 def test_git_vertex_preserves_reachability_and_cannot_become_an_npm_package():

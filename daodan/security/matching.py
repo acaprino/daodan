@@ -11,17 +11,20 @@ _EVENT_ORDER = {"fixed": 0, "limit": 0, "introduced": 1, "last_affected": 2}
 
 
 def _intervals(eco, interval):
-    """OSV's zero sentinel, inclusive last_affected and exclusive fixed/limit boundaries."""
+    """OSV's zero sentinel, inclusive last_affected and exclusive fixed/limit boundaries. An event said twice counts once,
+    and a range that one release introduces and fixes is empty: RustSec writes so a series whose first release is safe."""
     events = []
-    for event in interval["events"]:
+    for place, event in enumerate(interval["events"]):
         [(kind, text)] = event.items()
         if kind not in _EVENT_ORDER:
             raise ValueError("unsupported event")
         value = None if kind == "introduced" and text == "0" else parse_version(eco, text)
-        events.append((value, kind, text))
+        if event not in interval["events"][:place]:
+            events.append((value, kind, text, place))
     active = False
     lower = None
-    for value, kind, text in sorted(events, key=lambda e: (e[0] is not None, e[0], _EVENT_ORDER[e[1]])):
+    events = iter(sorted(events, key=lambda e: (e[0] is not None, e[0], _EVENT_ORDER[e[1]])))
+    for value, kind, text, place in events:
         if kind == "introduced":
             if not active:
                 lower = value
@@ -30,7 +33,9 @@ def _intervals(eco, interval):
             yield lower, value, kind == "last_affected", text if kind == "fixed" else None
             active = False
         else:
-            raise ValueError("OSV interval without introduction")
+            opened = next(events, None)
+            if opened is None or opened[:2] != (value, "introduced") or opened[3] > place:
+                raise ValueError("OSV interval without introduction")
     if active:
         yield lower, None, False, None
 

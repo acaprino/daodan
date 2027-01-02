@@ -505,7 +505,8 @@ def run(context: FactContext) -> FactResult | None:
         rules_by_root[str(PurePosixPath(rule["path"]).parent)].append(dict(rule))
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
-    scanned = {row["path"]: row["packages"] for row in stack_packages.lockfiles(stack) if row.get("packages")}
+    read = {row["path"]: row.get("packages") for row in stack_packages.lockfiles(stack)}
+    scanned = {path: packages for path, packages in read.items() if packages}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
     requests = []
@@ -563,7 +564,7 @@ def run(context: FactContext) -> FactResult | None:
         lock_path = locks.get(root)
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
         if (lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict)
-                and lock_path not in scanned):
+                and lock.get("dependencies") and lock_path not in read):
             gaps.append({"kind": "lock_format_unsupported", "path": lock_path,
                          "cause": "npm lockfileVersion 1 has no packages table",
                          "detail": f"{lock_path} uses lockfileVersion 1, which omits the packages table needed to "

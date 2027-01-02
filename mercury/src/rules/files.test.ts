@@ -70,6 +70,14 @@ describe('all', () => {
       ['.devcontainer/devcontainer-lock.json', 'file', 'devcontainers', false],
       ['my.devcontainer.json', 'file', 'devcontainers', false],
       ['.devcontainer/.devcontainer.json', 'file', 'devcontainers', false],
+      ['.renovaterc', 'file', 'renovate', true],
+      ['.renovaterc.jsonc', 'file', 'renovate', true],
+      ['.renovaterc.json5', 'file', 'renovate', true],
+      ['renovate.json', 'file', 'renovate', true],
+      ['.gitlab/renovate.jsonc', 'file', 'renovate', true],
+      ['renovate.yaml', 'file', 'renovate', false],
+      ['my-renovate.json', 'file', 'renovate', false],
+      ['renovaterc.json', 'file', 'renovate', false],
     ];
     for (const [relative, type, tech, expected] of cases) {
       const name = relative.split('/').pop()!;

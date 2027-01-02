@@ -385,7 +385,10 @@ def _alternatives(job, commands, matrix=None, root_prefix: str | None = None):
                     direct = {part.start_byte for group in shell.direct_commands(script) for part, _ in group}
                 cwd = shell.chdir(words, cwd) if node.start_byte in direct else None
                 continue
-            site = {"declared_in": place, "line": node.start_point.row + 1,
+            # An index and never `.row`, here and below: tree-sitter 0.26.0 lends the number of that attribute without a
+            # reference, so above 256, where Python keeps no shared one, the read frees it and the process ends later,
+            # anywhere (corrected in 0.26.1, `point_get_row`).
+            site = {"declared_in": place, "line": node.start_point[0] + 1,
                     "bytes": [node.start_byte, node.end_byte], "cwd": _mapped(cwd)}
             if not whole or "${{" in line or any("$" in w or "`" in w for w in words):
                 site["computed"] = True
@@ -1445,7 +1448,7 @@ def _gitlab_setup(lines, name, variables, target=None):
         step["env"] = variables
     if len(lines) > 1:
         sites = [site for site, text in lines for _ in range(text.count("\n") + 1)]
-        step["prepares"] = [{"declared_in": sites[node.start_point.row], "argv": words}
+        step["prepares"] = [{"declared_in": sites[node.start_point[0]], "argv": words}
                             for node, words in system_packages.literal(script)]
     packages, remainder = system_packages.extract(script)
     return _install_step(step, packages, remainder, target) if packages else step

@@ -60,8 +60,8 @@ def _scope(site):
 
 
 def _asks(row, path):
-    """The line of a pnpm or Yarn catalog asks for nothing: the files that take their version from it do, each
-    package.json and the catalog's own file when its `overrides` do."""
+    """The line of a pnpm or Yarn catalog, or of a file that pip takes only as constraints, asks for nothing: the files
+    that take their version from it do, each package.json and the catalog's own file when its `overrides` do."""
     return not row.get("catalog") or PurePosixPath(path or "").name == "package.json" or path in row.get("used_in", ())
 
 

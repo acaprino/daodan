@@ -4,13 +4,17 @@
     "version": "44.239.1",
     "license": "AGPL-3.0-only",
     "url": "https://registry.npmjs.org/renovate/-/renovate-44.239.1.tgz",
-    "sha256": "89960f69e39457f132c5991968c8cb493d0a324bcb9b65f12bcc7d7e1c9a4244"
+    "sha256": "89960f69e39457f132c5991968c8cb493d0a324bcb9b65f12bcc7d7e1c9a4244",
+    "source": {
+      "url": "https://codeload.github.com/renovatebot/renovate/tar.gz/refs/tags/44.239.1",
+      "sha256": "8252077324f9f7973d497fb2eeadd2dcfab5fcf419112a296eb0d46463010982"
+    }
   },
   "scalibr": {
     "repo": "google/osv-scalibr",
-    "version": "49ec7913b240c7073c2eda87acf298d6050991bb",
+    "version": "51620443f66a4a5d7fba18d97c7e513e10586fec",
     "license": "Apache-2.0",
-    "url": "https://codeload.github.com/google/osv-scalibr/tar.gz/49ec7913b240c7073c2eda87acf298d6050991bb",
-    "sha256": "0a8e17cfa32ee1dc401630650cb1c2dcceb6f320ab187af40c166dac12d1b7c7"
+    "url": "https://codeload.github.com/google/osv-scalibr/tar.gz/51620443f66a4a5d7fba18d97c7e513e10586fec",
+    "sha256": "db42f4d0703dd664a0e5f50956774e0995c47d510b682780acc58ccc7fc7370f"
   }
 }
