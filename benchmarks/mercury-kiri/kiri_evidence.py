@@ -149,7 +149,9 @@ def npm(d):
         if rule.get("lock")
         for place in rule["locations"]
     ]
-    places = {(PurePosixPath(lock).parent.as_posix(), place) for lock, _, place in rules}
+    # npm_installed.cjs writes a location from the root of the project, and a lockfile from its own folder.
+    places = {(PurePosixPath(lock).parent / place).as_posix() for lock, _, place in rules}
+    trees = facts.get("node_installations", [])
     sites = {PurePosixPath(row[0]).with_name("package.json").as_posix() for row in selections}
     return {
         "units": [
@@ -174,16 +176,10 @@ def npm(d):
             ]
             for u in d["technologies"]["units"]
         },
-        "installed": {
-            r["root"]: {
-                "partial": r["partial"],
-                "count": len(r["installed"]),
-                "at": sorted(
-                    val(i, "location", "name", "version") for i in r["installed"] if (r["root"], i["location"]) in places
-                ),
-            }
-            for r in facts.get("node_installations", ())
-        },
+        "installed": sorted(
+            {val(i, "location", "name", "version") for r in trees for i in r["installed"] if i["location"] in places}
+        ),
+        "trees": {r["root"]: {"partial": r["partial"], "count": len(r["installed"])} for r in trees},
         "gaps": [
             {k: g.get(k) for k in ("kind", "path")}
             for g in [*d["stack"].get("gaps", ()), *facts.get("gaps", ())]

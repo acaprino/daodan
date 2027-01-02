@@ -60,7 +60,21 @@ def test_an_installed_release_is_compared_with_the_lockfile_at_the_same_place():
     assert node_overrides.installed(compared(record({"shop": [NESTED]}))[0]) == {"same": 1}
     assert node_overrides.installed(compared(record({"shop": [NESTED]}, installed="2.0.0"))[0]) == {"different": 1}
     arm = record({"shop": [NESTED]})
-    arm["premap"]["node_installations"][0]["installed"] = []
+    arm["premap"]["node_installations"][0]["installed"].pop(0)
     assert node_overrides.installed(compared(arm)[0]) == {"absent": 1}
     del arm["premap"]["node_installations"]
     assert node_overrides.installed(compared(arm)[0]) == {"no installation": 1}
+
+
+def test_an_installation_is_found_below_the_folder_of_the_lockfile():
+    """npm's installed tree is read from the root of the project, and a member lists what it reaches."""
+    arm = json.loads(json.dumps(record({"shop": []})).replace("package-lock.json", "web/package-lock.json"))
+    tree, = arm["premap"]["node_installations"]
+    tree["root"] = "web/packages/till"
+    for row in tree["installed"]:
+        row["location"] = "web/" + row["location"]
+    found = node_overrides.from_kiri({"npm": {"web/package-lock.json": {}}}, json.loads(json.dumps(kiri_evidence.npm(arm))))
+    assert node_overrides.installed(found) == {"same": 1}
+    tree["root"] = "other"
+    found = node_overrides.from_kiri({"npm": {"web/package-lock.json": {}}}, json.loads(json.dumps(kiri_evidence.npm(arm))))
+    assert node_overrides.installed(found) == {"no installation": 1}

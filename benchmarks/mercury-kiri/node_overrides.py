@@ -105,7 +105,7 @@ def study(source: Path) -> dict:
 def from_kiri(found: dict, run: dict) -> dict:
     """The same study with what a run in Kiri recorded (`kiri_evidence.npm`) in the place of the replayed analysis. What
     npm's class says stays."""
-    return {**found, **{key: run[key] for key in ("units", "owners", "pins", "gaps", "installed")},
+    return {**found, **{key: run[key] for key in ("units", "owners", "pins", "gaps", "installed", "trees")},
             "selections": [tuple(row) for row in run["selections"]],
             "mercury": [tuple(row) for row in run["mercury"] if row[0] in found["npm"]]}
 
@@ -113,12 +113,15 @@ def from_kiri(found: dict, run: dict) -> dict:
 def installed(found: dict) -> dict:
     """The releases that npm put in the container at the places of the rules, against the lockfile."""
     locked = {(path, place): (name, version) for path, place, name, version in found["selections"]}
+    here = {at: (name, version) for at, name, version in found["installed"]}
     counts = Counter()
     for lock, place in sorted({(lock, place) for lock, _, place in found["mercury"]}):
-        tree = found["installed"].get(PurePosixPath(lock).parent.as_posix())
-        here = {at: (name, version) for at, name, version in tree["at"]} if tree else {}
-        counts["no installation" if tree is None else "absent" if place not in here else
-               "same" if here[place] == locked[lock, place] else "different"] += 1
+        folder = PurePosixPath(lock).parent
+        at = (folder / place).as_posix()
+        # A workspace lists what it reaches, so the packages of one lockfile are in the trees of its folder and below.
+        tree = any(t["count"] and PurePosixPath(root).is_relative_to(folder) for root, t in found["trees"].items())
+        counts["no installation" if not tree else "absent" if at not in here else
+               "same" if here[at] == locked[lock, place] else "different"] += 1
     return dict(counts)
 
 
