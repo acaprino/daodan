@@ -41,6 +41,7 @@ from daodan.core.analysis_services import (CommandRunner, FactContext as Context
                                            source_inputs)
 from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import modules  # noqa: E402
+from daodan.core.module_inventory import _is_address  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
@@ -389,6 +390,8 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
             match = (_package_matcher(entries, source) if facet == "packages"
                      else _matcher(facet, entries, source, identity))
             for item in items:
+                if _is_address(str(item.get("version") or "")):  # no tool takes it, and it can hold a password
+                    item = {field: value for field, value in item.items() if field != "version"}
                 prior = match(item)
                 if facet == "tests" and prior and item.get("source") == "ci":
                     if (prior.get("argv") and item.get("argv") != prior["argv"]) or (
@@ -625,7 +628,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
-             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1"]
+             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1",
+             "address-versions-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 

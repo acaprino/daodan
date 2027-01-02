@@ -16,6 +16,7 @@ from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  #
 from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, mercury_manifests, requirements  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -410,6 +411,53 @@ def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     assert service_registry.step1_packages(Path("unused"), {"packages": joined}) == [
         ("nuget", "Serilog", "Directory.Packages.props", 6, "4.1.0"), ("nuget", "Serilog", "a/A.csproj", 7, "4.1.0"),
         ("nuget", "Serilog", "b/B.csproj", None, "4.1.0"), ("nuget", "Serilog", "c/C.csproj", 3, "3.0.0")]
+
+
+def _snapshot(tmp_path, files) -> Path:
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    return manifest
+
+
+@pytest.mark.parametrize("address", ["https://shop:s3cr3t@host/till", "git+ssh://shop:s3cr3t@host/till.git#v2"])
+@pytest.mark.parametrize("manifest, text", [
+    ("pyproject.toml", '[project]\nname="a"\n[tool.poetry.dependencies]\ntill = "VERSION"\n'),
+    ("Pipfile", '[packages]\ntill = "VERSION"\n'),
+    ("composer.json", '{"name":"s/a","require":{"s/till":"VERSION"}}'),
+    ("pubspec.yaml", "name: a\ndependencies:\n  till: VERSION\n"),
+    ("Gemfile", 'source "https://rubygems.org"\ngem "till", "VERSION"\n'),
+    ("mix.exs", 'defmodule A.MixProject do\n  use Mix.Project\n  def project, do: [app: :a, deps: deps()]\n'
+                '  defp deps, do: [{:till, "VERSION"}]\nend\n'),
+    ("pom.xml", "<project><groupId>s</groupId><artifactId>a</artifactId><version>1</version><dependencies><dependency>"
+                "<groupId>s</groupId><artifactId>till</artifactId><version>VERSION</version></dependency></dependencies></project>"),
+    ("build.gradle.kts", 'plugins {\n    id("s.till") version "VERSION"\n}\n'),
+], ids=["Poetry", "Pipfile", "Composer", "Pub", "Bundler", "Hex", "Maven", "Gradle"])
+def test_an_address_given_as_a_version_is_none(tmp_path, manifest, text, address):
+    """No tool takes it, and it can hold a password. The package stays, and so does a version that is one."""
+    def found(folder, version):
+        given = _snapshot(tmp_path / folder, {manifest: text.replace("VERSION", version)})
+        sources = (premap.module_graph, premap.jvm_files, premap.project_files)
+        with open_snapshot(given) as store:
+            record = premap.derive(given, store, sources=sources, stack={"package_source": stack_analyser.VERSION, "ran": [], "packages": []})
+        assert "s3cr3t" not in json.dumps(record)
+        return [(package["name"], package.get("version")) for package in record["packages"]]
+
+    [(name, version)] = found("address", address)
+    assert "till" in name and version is None
+    assert found("version", "1.2.3") == [(name, "1.2.3")]
+
+
+@pytest.mark.parametrize("version", ["npm:till@1.2", "workspace:^1.2", "file:../till", "1.2.3+build", "${revision}",
+                                     "3.24@sha256:f59abe", "dev-main#1a2b3c", "git@host:shop/till.git#v2"])
+def test_a_version_with_a_colon_or_a_sign_stays(version):
+    row = {"ecosystem": "npm", "name": "till", "declared_in": "package.json", "version": version}
+    [joined] = premap.join([{"source": "npm-files@1", "rank": "reader", "facts": {"packages": [row]}}])["packages"]
+    assert joined["version"] == version
 
 
 def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path, real_stack):
