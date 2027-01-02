@@ -355,7 +355,8 @@ interface NpmLock {
   skipped: number;
 }
 
-export function npmSelections(path: string, doc: Fields): NpmLock {
+export function npmSelections(path: string, text: string): NpmLock {
+  const doc = table(JSON.parse(text));
   if (!('packages' in doc)) throw new OlderFormat('npm packages table missing');
   if (!isRecord(doc.packages)) throw new Error('npm packages table invalid');
   const packages = doc.packages;
