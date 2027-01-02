@@ -28,6 +28,7 @@ We did not benchmark the tools against one another.
 | **[Floorplan][floorplan]** | Which screen changed and how does it talk to the server? | Explore screens and requests in plain language. See recent edits and common security mistakes. | Claude Code or Codex, Node.js, HTML |
 | **[Graphify][graphify]** | What connects the implementation to the design notes and demo video? | Query a reusable graph built from code, documents and media. | Python, Tree-sitter, NetworkX |
 | **[Archify][archify]** | How do I explain this change to a reviewer? | Share an interactive diagram or PR walkthrough. Inspect dependency cycles and layer violations. | Node.js, HTML, GitHub Actions |
+| **[Show My Code][showmycode]** | How do I show someone who doesn't read code what the cart does? | Have your agent describe the main parts and journeys, then render a map, a short video and a one-page PDF. | Agent skill, Node.js, Playwright, GSAP, ffmpeg |
 | **[FlexUML][flexuml]** | What should the cart send back to the storefront? | Draw the request and reply in a UML sequence diagram. Edit it on the canvas or in Markdown. | Rust, Tauri, MCP |
 | **[JanuScope][januscope]** | What may the agent read or do while investigating? | Filter tools and returned data, inject schema context and record calls at the MCP boundary. | TypeScript, YAML, local MCP proxy |
 
@@ -40,6 +41,8 @@ Repeat the action in your own test run and inspect the calls Daodan recorded.
 
 **Other pairings.** Use Sourcebot to find a consumer in another repository, then map that checkout with Daodan.
 Use Floorplan to explain the screen to a product owner, then use Daodan to check the calls behind it.
+Use Show My Code for a video of the main journeys, then use Daodan to check the connections it shows. Your agent writes them
+and the [validator][showmycode-validator] does not compare them with the code.
 In [FlexUML](research/context-code-intelligence-tools.md#flexuml), label the reply `{ cart }`. Use Daodan to
 find where the menu still reads `currentUser.cart.total` and check which calls the test reached.
 JanuScope can apply policy across MCP servers. These are suggested workflows, with no direct integration required.
@@ -62,6 +65,7 @@ separate setup and access requirements.
 | **Floorplan** | Screens and services | Map questions | Updated maps | Guided tours | Shareable HTML |
 | **Graphify** | Code and media graph | Graph queries | Saved graph | Interactive graph | Markdown reports |
 | **Archify** | Architecture diagrams | Agent prompts | Editable diagrams | Interactive walkthroughs | HTML and slides |
+| **Show My Code** | [4 to 12 parts and their connections][showmycode-schema] | — | Map description in JSON | Map with guided journeys | HTML, MP4, PDF, PNG and SVG |
 | **FlexUML** | UML and C4 diagrams | [Read and edit the open diagram via MCP][flexuml-mcp] | Markdown with model and layout | Drag-and-drop canvas | Mermaid, PlantUML, SVG, PNG and PDF |
 | **JanuScope** | — | Schema injection | Audit logs | — | — |
 
@@ -95,6 +99,7 @@ Compare token use only after both answers identify the stale field. Count follow
 | **Floorplan** | Recent edits | Source-derived map | Health checks | Exposed key warnings | — |
 | **Graphify** | PR impact | Knowledge graph | PR triage | — | — |
 | **Archify** | Diagram drift | Structural analysis | Architecture diagnosis | — | — |
+| **Show My Code** | — | Agent-written map with file paths | — | [Secret and personal data checks before rendering][showmycode-privacy] | — |
 | **FlexUML** | — | Diagram model and layout | [Diagram validation in CI][flexuml-cli] | — | — |
 | **JanuScope** | — | MCP call records | — | Policy and redaction | — |
 
@@ -148,6 +153,10 @@ Linux desktop toolkits. A recorded interaction tells you what ran. Usability tes
 [floorplan]: https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/README.md
 [graphify]: https://github.com/Graphify-Labs/graphify/blob/05849b4d4fca94a4cba8b70501346720246106ed/README.md
 [archify]: https://github.com/tt-a1i/archify/blob/93151de4b91c4a46eb1f61d63f39b24f2df5b815/README.md
+[showmycode]: https://github.com/felipesalinasr/show-my-code/blob/acfacc795f5fdcbb1cfb50f470ff9ec45ff7c4ea/README.md
+[showmycode-schema]: https://github.com/felipesalinasr/show-my-code/blob/acfacc795f5fdcbb1cfb50f470ff9ec45ff7c4ea/skills/show-my-code/references/codemap-schema.md
+[showmycode-validator]: https://github.com/felipesalinasr/show-my-code/blob/acfacc795f5fdcbb1cfb50f470ff9ec45ff7c4ea/skills/show-my-code/scripts/validate.mjs
+[showmycode-privacy]: https://github.com/felipesalinasr/show-my-code/blob/acfacc795f5fdcbb1cfb50f470ff9ec45ff7c4ea/docs/privacy.md
 [flexuml]: https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/README.md
 [flexuml-mcp]: https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/docs/mcp.md
 [flexuml-cli]: https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/README.md#cli
