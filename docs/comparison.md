@@ -41,8 +41,6 @@ Repeat the action in your own test run and inspect the calls Daodan recorded.
 
 **Other pairings.** Use Sourcebot to find a consumer in another repository, then map that checkout with Daodan.
 Use Floorplan to explain the screen to a product owner, then use Daodan to check the calls behind it.
-Use Show My Code for a video of the main journeys, then use Daodan to check the connections it shows. Your agent writes them
-and the [validator][showmycode-validator] does not compare them with the code.
 In [FlexUML](research/context-code-intelligence-tools.md#flexuml), label the reply `{ cart }`. Use Daodan to
 find where the menu still reads `currentUser.cart.total` and check which calls the test reached.
 JanuScope can apply policy across MCP servers. These are suggested workflows, with no direct integration required.
@@ -68,6 +66,10 @@ separate setup and access requirements.
 | **Show My Code** | [4 to 12 parts and their connections][showmycode-schema] | — | Map description in JSON | Map with guided journeys | HTML, MP4, PDF, PNG and SVG |
 | **FlexUML** | UML and C4 diagrams | [Read and edit the open diagram via MCP][flexuml-mcp] | Markdown with model and layout | Drag-and-drop canvas | Mermaid, PlantUML, SVG, PNG and PDF |
 | **JanuScope** | — | Schema injection | Audit logs | — | — |
+
+Show My Code meets the same need as Daodan's map: explaining an app to the person who built it. Its agent writes
+the parts, connections and journeys, and its [validator][showmycode-validator] checks their format without comparing
+them with the code. Daodan takes connections from the source and from recorded calls. It has no video or one-page PDF export.
 
 A saved index helps with the next search. [Daodan's history](overview/surfaces.md#read-a-projects-history) keeps
 manual corrections with project revisions. [Gortex][gortex-features] links session notes to the symbols they mention.
