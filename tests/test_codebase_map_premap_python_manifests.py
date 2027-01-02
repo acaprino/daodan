@@ -435,6 +435,26 @@ def test_an_invalid_pip_requirement_has_a_line_and_action(tmp_path):
                for g in record["gaps"])
 
 
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "utf-16", "utf-16-be"])
+@pytest.mark.parametrize("name", ["requirements.txt", "requirements.in"])
+def test_a_requirements_file_is_read_by_its_byte_order_mark_as_pip_reads_it(tmp_path, name, encoding):
+    """`pip freeze > requirements.txt` writes UTF-16 in Windows PowerShell 5."""
+    project = tmp_path / "project"
+    project.mkdir()
+    mark = "\ufeff" if encoding == "utf-16-be" else ""  # the other names write their own
+    (project / name).write_bytes(f"{mark}flask==3.0.0\r\nrequests>=2\r\n".encode(encoding))
+    record = _scan(tmp_path, {})
+    assert [(p["name"], p["version"], p["declared_in"]) for p in record["packages"]] == [
+        ("flask", "==3.0.0", f"{name}#L1"), ("requests", ">=2", f"{name}#L2")]
+    assert not [gap for gap in record["gaps"] if gap["kind"] == "manifest_unreadable"]
+
+
+def test_a_utf_16_file_cut_in_a_character_gives_the_lines_it_has(tmp_path):
+    (tmp_path / "project").mkdir()
+    (tmp_path / "project/requirements.txt").write_bytes("flask==3.0.0\nrequests>=2\n".encode("utf-16")[:-1])
+    assert [(p["name"], p["version"]) for p in _scan(tmp_path, {})["packages"]][0] == ("flask", "==3.0.0")
+
+
 def test_a_computed_make_test_argument_is_a_gap(tmp_path):
     record = _scan(tmp_path, {"Makefile": "check:\n\tpython -m unittest discover -s $(TESTS)\n"})
     assert not record.get("tests")

@@ -177,6 +177,16 @@ function before(line: string, marker: RegExp): string {
   return cut === -1 ? line : line.slice(0, cut).trimEnd();
 }
 
+/**
+ * Whether `specifier` is versions alone, bare or in parentheses, with a comma after each. With more text beside them
+ * (`==1.0 other==2.0`, `==1.0#note`) pip refuses the line, and that text can be a secret.
+ */
+function isVersions(specifier: string): boolean {
+  const clauses = (/^\((.*)\)$/.exec(specifier)?.[1] ?? specifier).split(',');
+  if (clauses.at(-1)?.trim() === '') clauses.pop();
+  return clauses.every((clause) => /^\s*(?:[<>]=?|[!~]=|===?)\s*[^\s#()]+\s*$/.test(clause));
+}
+
 function requirements(
   lines: unknown[],
   site?: { pl: Payload; file: string; local?: Set<string>; numbered?: boolean }
@@ -192,6 +202,7 @@ function requirements(
     const cut = tail.startsWith('@') ? tail.search(/(?<=\s);/) : tail.indexOf(';');
     const specifier = (cut === -1 ? tail : tail.slice(0, cut)).trim();
     if (localReference(specifier)) continue;
+    if (!specifier.startsWith('@') && !isVersions(specifier)) continue;
     if (site && !site.local?.has(normalized(match[1]))) {
       const marker = cut === -1 ? '' : tail.slice(cut + 1).trim();
       site.pl.declare({

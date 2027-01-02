@@ -193,6 +193,13 @@ describe('python lockfile: requirements files', () => {
       'password = Summer2026',
       'API_KEY=Summer2026',
       ...['=<', '~', '!', '<<', '<>', '==>'].map((sign) => `widget ${sign} 2`),
+      // More text after the versions, which can be a secret too.
+      'widget==1.0 gadget==2.0',
+      'widget==1.0#Summer2026',
+      'widget==1.0 password=Summer2026',
+      'widget>=1 <2',
+      'widget==',
+      'widget (>=1',
     ];
     const text = [
       ...refused,
@@ -205,6 +212,11 @@ describe('python lockfile: requirements files', () => {
       'seven < 1',
       'eight>1',
       'nine==${NINE_VERSION}',
+      'ten (>=1.0, <2)',
+      'eleven>=1.1,!=1.5+cu118 , <1!3 ; python_version < "3.13"',
+      'twelve[extra] ==1.0',
+      'thirteen',
+      'fourteen>=1,',
     ];
 
     const found = await declared({ 'requirements.txt': text.join('\n') });
