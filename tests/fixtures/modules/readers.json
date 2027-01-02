@@ -290,7 +290,7 @@
   },
   "_pipfile": {
     "files": {
-      "Pipfile": "[packages]\nhttpx=\"*\"\nleaf={path=\"lib\"}\n[dev-packages]\npytest=\"*\"\n",
+      "Pipfile": "[packages]\nhttpx=\"*\"\nshared={path=\"lib\"}\n[dev-packages]\npytest=\"*\"\n",
       "lib/pyproject.toml": "[project]\nname=\"leaf\"\n"
     },
     "units": [
