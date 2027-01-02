@@ -29,6 +29,7 @@ def mod(name, *requires, replace=(), go="1.22"):
                         for path, version, *role in map(str.split, requires)], "Replace": _replace(replace)}
 
 
+UNNAMED = "error reading go.mod: missing module declaration"  # `mod edit -json` reads such a file, and prints an empty path
 MODULES, PACKAGES = "list -m -json", "list -e -json ./..."  # what the reader asks of a workspace, in Go's order of refusal
 
 
@@ -49,7 +50,7 @@ def text(doc):
     def module(side):
         return " ".join(filter(None, (side["Path"], side.get("Version"))))
 
-    return "\n".join([*([f"module {doc['Module']['Path']}"] if "Module" in doc else ()), f"go {doc['Go']}",
+    return "\n".join([*([f"module {doc['Module']['Path']}"] if doc.get("Module", {}).get("Path") else ()), f"go {doc['Go']}",
                       *(f"use {use['DiskPath']}" for use in doc.get("Use", ())),
                       *(f"require {module(one)}{' // indirect' if one.get('Indirect') else ''}" for one in doc.get("Require", ())),
                       *(f"replace {module(one['Old'])} => {module(one['New'])}" for one in doc["Replace"]), ""])
@@ -59,6 +60,8 @@ def answers(files, commands):
     """What the go command prints for each of `commands`: in workspace mode every member, or the reason it refuses them."""
     def printed(folder):
         name = files[posixpath.normpath(f"{folder}/go.mod")]
+        if not name["Module"]["Path"]:
+            raise LookupError(f"go: {UNNAMED}")
         return json.dumps({"Path": name["Module"]["Path"], "Main": True, "Dir": posixpath.normpath(f"/work/{folder}"),
                            "GoMod": posixpath.normpath(f"/work/{folder}/go.mod"), "GoVersion": name["Go"]})
 
@@ -87,12 +90,14 @@ def answers(files, commands):
     return out
 
 
-def read(files, cgo=()):
-    """The reader's answer. `cgo`: the folders of the modules with a package in C too."""
+def read(files, cgo=(), unread=()):
+    """The reader's answer. `cgo`: the folders of the modules with a package in C too. `unread`: those whose go.mod Go cannot read."""
     context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files)))
     commands = go.commands(context)
     results = answers(files, commands)
     for command, result in zip(commands, results):
+        if command["cwd"] in unread:
+            result.update(returncode=1, stdout="", stderr="go: errors parsing go.mod")
         if command["cwd"] in cgo and " ".join(command["argv"][1:]) == PACKAGES:
             result["stdout"] = json.dumps({"ImportPath": files[f"{command['cwd']}/go.mod"]["Module"]["Path"], "Name": "x",
                                            "Dir": f"/work/{command['cwd']}", "CgoFiles": ["x.go"], "CFiles": ["x.c"]})
@@ -179,6 +184,10 @@ CASES = {
         {"app/go.mod": mod("example.org/app", f"{WIRE} v1.1.0", f"{CODEC} v1.0.0",
                            replace=(f"{WIRE} => {SECOND}", f"{WIRE} v1.1.0 => {FIRST}"))},
         set(), {f"app {FIRST} {WIRE}", f"app {CODEC} v1.0.0"}),
+    "a go.mod without a module line is nothing that a module asks for, and the others keep their edges": (
+        {"app/go.mod": mod("example.org/app", f"{CODEC} v1.0.0", f"{WIRE} v1.1.0", replace=(f"{CODEC} => ../codec",)),
+         "codec/go.mod": mod(CODEC), "codec/testdata/go.mod": mod("")},
+        {("app", "codec")}, {f"app {WIRE} v1.1.0"}),
 }
 
 
@@ -201,6 +210,11 @@ def left(packages):
     return set(rows)
 
 
+def unnamed(files):
+    """The folders whose go.mod has no `module` line."""
+    return {posixpath.dirname(rel) for rel, doc in files.items() if "Module" in doc and not doc["Module"]["Path"]}
+
+
 def refused(files):
     """The modules of each go.work that Go refuses, with the cause."""
     return {folder: doc["Refused"][1] for doc in files.values() if doc.get("Refused") for use in doc["Use"]
@@ -209,8 +223,8 @@ def refused(files):
 
 def check(manifest, record, files, edges, registry):
     """A pre-map of the go command's answers against a case, up to the module graph."""
-    assert {unit["root"] for unit in record["units"]} == {posixpath.dirname(rel) for rel in files if rel.endswith("go.mod")}
-    assert {gap["path"] for gap in record["gaps"] if gap["kind"] == "model_failed"} == refused(files).keys()
+    assert {unit["root"] for unit in record["units"]} == {posixpath.dirname(rel) for rel in files if rel.endswith("go.mod")} - unnamed(files)
+    assert {gap["path"] for gap in record["gaps"] if gap["kind"] == "model_failed"} == refused(files).keys() | unnamed(files)
     graph = modules.sync_with_premap(manifest, record)
     folder = {module["id"]: module["members"][0]["path"] for module in graph["modules"] if module["members"]}
     assert {(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"} == edges
@@ -252,9 +266,14 @@ def test_the_go_command_s_answer_for_a_go_mod_takes_the_place_of_what_mercury_re
     def joined(runner):
         return left(premap.write(manifest, sources=(go, stack_packages), runner=runner)["packages"])
 
-    assert joined(lambda commands, **_: answers(files, commands)) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
-    assert joined(lambda commands, **_: [{"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"}
-                                         for _ in commands]) == alone
+    def without(*refused):
+        return lambda commands, **_: [
+            {"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"} if " ".join(one["argv"][1:]).startswith(refused)
+            else said for one, said in zip(commands, answers(files, commands))]
+
+    assert joined(without("nothing")) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
+    assert joined(without("")) == alone  # no command answers
+    assert joined(without("mod edit")) == alone  # Go names the modules, and did not read their requirements
 
 
 def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_stack, tmp_path):
@@ -265,6 +284,18 @@ def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_sta
     record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
     [module] = technologies.ensure(manifest, facts=record)["modules"]
     assert {" ".join((lib["name"], lib["version"])): lib.get("id") for lib in module["libraries"]} == {fork: "openai", f"{WIRE} v1.1.0": None}
+
+
+def test_the_edges_stay_open_while_go_cannot_read_a_go_mod():
+    """The path of its module is unknown, and may be the one that another go.mod asks for."""
+    files = {"app/go.mod": mod("example.org/app", f"{CODEC} v1.0.0", replace=(f"{CODEC} => ../codec",)), "codec/go.mod": mod(CODEC),
+             "other/go.mod": mod("example.org/other")}
+
+    def edges(**said):
+        return {unit["root"]: unit.get("depends_on") for unit in read(files, **said)["facts"]["units"]}
+
+    assert edges() == {"app": [CODEC], "codec": [], "other": []}
+    assert edges(unread=("other",)) == {"app": None, "codec": None}
 
 
 def test_a_module_downloads_what_the_local_modules_it_builds_take_from_a_registry():
