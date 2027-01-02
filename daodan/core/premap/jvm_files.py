@@ -12,7 +12,11 @@ closes the build's gap where it configures the build (`premap.gradle`, `covers`)
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
 it (`used_in`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
 dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`) is one
-`manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. The Gradle and Maven models attach wrapper configuration to their own units.
+`manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. A property of the
+same pom is the value of a dependency's group, artifact and version. A BOM that `dependencyManagement` imports is a
+package with `role` `bom`, never one for a library it manages, and `expression`, what the pom writes, where that names a
+property. One whose group or artifact the pom does not define is a `manifest_partial` gap that quotes it: Maven's model
+closes it (`premap.maven`, `covers`). The Gradle and Maven models attach wrapper configuration to their own units.
 """
 from __future__ import annotations
 
@@ -23,14 +27,14 @@ from xml.parsers import expat
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core.build_units import parse_error, pom_version
+from daodan.core.build_units import parse_error, pom_value
 from daodan.core import confinement
 from daodan.core.manifest_syntax import xml
 from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v11", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v12", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -38,7 +42,7 @@ JAVA_PROPERTIES = ("maven.compiler.release", "maven.compiler.source", "maven.com
                    "kotlin.compiler.jvmTarget")  # the last: the bytecode level kotlin-maven-plugin writes
 COMPILER_FIELDS = ("release", "source", "target")
 CATALOG, CATALOGS = "gradle/libs.versions.toml", ".versions.toml"  # the one `libs` names, and the suffix of any
-POM = "pom.xml"
+POM, MANAGED = "pom.xml", "dependencyManagement/dependencies/dependency"
 PROJECT_FILES = {"gradle": (*gradle.SETTINGS, *gradle.BUILDS, WRAPPERS["gradle"][0], DAEMON, f"*{CATALOGS}"),
                  "maven": (POM, WRAPPERS["maven"][0])}
 
@@ -148,11 +152,42 @@ def _daemon(context, folder: str, toolchains: list, gaps: list) -> bool:
     return True
 
 
+def coordinates(group: str, artifact: str, version: str) -> dict:
+    """The expressions of a project's own coordinates, under both prefixes that Maven reads before a pom's properties."""
+    return {f"{prefix}.{tag}": value for prefix in ("project", "pom")
+            for tag, value in (("groupId", group), ("artifactId", artifact), ("version", version))}
+
+
+def _imports(node) -> bool:
+    """What Maven imports from a `dependencyManagement` (`DefaultModelBuilder.importDependencyManagement`)."""
+    return (node.findtext("type") or "").strip() == "pom" and (node.findtext("scope") or "").strip() == "import"
+
+
+def _written(node) -> list[str]:
+    """The group, the artifact and the version of `node` as the pom writes them."""
+    default = "org.apache.maven.plugins" if node.tag == "plugin" else ""
+    return [(node.findtext(tag) or held).strip() for tag, held in (("groupId", default), ("artifactId", ""), ("version", ""))]
+
+
+def _identity(written: list[str], properties: dict) -> tuple[str | None, str | None]:
+    """The `groupId:artifactId` and the version the texts of `_written` name; None for one a property leaves unknown."""
+    group, artifact, version = (pom_value(text, properties) for text in written)
+    return (f"{group}:{artifact}" if group else artifact) if artifact and (group or not written[0]) else None, version
+
+
+def _bom(written: list[str]) -> dict:
+    """An imported BOM's role, with the text of the pom where that names a property (`expression`)."""
+    text = ":".join(written)
+    return {"role": "bom", **({"expression": text} if "$" in text else {})}
+
+
 def _pom(project, lines, rel, toolchains, packages, own, gaps):
     """Only direct declarations. The effective POM supplies project identity, profiles and reactor edges."""
     properties = {node.tag: (node.text or "").strip() for node in project.findall("properties/*")}
     group = (project.findtext("groupId") or project.findtext("parent/groupId") or "").strip()
     artifact = (project.findtext("artifactId") or "").strip()
+    properties |= coordinates(group, artifact,
+                              (project.findtext("version") or project.findtext("parent/version") or "").strip())
     if artifact:
         own.add((f"{group}:{artifact}" if group else artifact).casefold())
 
@@ -160,7 +195,7 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
         if node is None:
             return
         text = (node.text or "").strip()
-        version = pom_version(text, properties)
+        version = pom_value(text, properties)
         if not version:
             gaps.append({"kind": "toolchain_undeclared", "path": rel, "cause": "unresolved POM value",
                          "detail": f"{field} is {text}, which this POM does not resolve",
@@ -169,40 +204,35 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
         tool = "kotlin" if field.startswith("kotlin-maven-plugin") else "java"
         toolchains.append({"tool": tool, "version": version, "declared_in": f"{rel}#{field}", "line": lines[node]})
 
-    seen = {}
+    seen, unresolved = {}, []
 
     def package(node, managed=False):
         artifact_node = node.find("artifactId")
         if artifact_node is None:
             return
-        artifact = (artifact_node.text or "").strip()
-        default = "org.apache.maven.plugins" if node.tag == "plugin" else ""
-        owner = (node.findtext("groupId") or default).strip()
-        if owner in ("${project.groupId}", "${pom.groupId}"):
-            owner = group
-        if not artifact or "$" in artifact or "$" in owner:
+        written = _written(node)
+        coord, version = _identity(written, properties)
+        role = {"role": "parent"} if node.tag == "parent" else _bom(written) if managed and _imports(node) else {}
+        if not coord:
+            if "expression" in role:
+                unresolved.append(f"line {lines[artifact_node]}: {role['expression']}")
             return
-        coord = f"{owner}:{artifact}" if owner else artifact
-        version, key = pom_version((node.findtext("version") or "").strip(), properties), coord.casefold()
-        role = ("parent" if node.tag == "parent" else
-                "bom" if managed and (node.findtext("scope") or "").strip() == "import"
-                and (node.findtext("type") or "").strip() == "pom" else None)
+        key = coord.casefold()
         if key in seen:
-            if role:
-                seen[key]["role"] = role
+            seen[key].update(role)
             # Maven gives a dependency or a plugin with no version the one its managed section writes
             if managed and version and "version" not in seen[key]:
                 seen[key]["version"] = version
             return
         seen[key] = {"ecosystem": "maven", "name": coord, "declared_in": f"{rel}#L{lines[artifact_node]}",
-                     **({"role": role} if role else {}), **({"version": version} if version else {})}
+                     **role, **({"version": version} if version else {})}
         packages.append(seen[key])
 
     for key in JAVA_PROPERTIES:
         toolchain(f"properties.{key}", project.find(f"properties/{key}"))
-    for path in ("parent", "dependencies/dependency", "dependencyManagement/dependencies/dependency"):
+    for path in ("parent", "dependencies/dependency", MANAGED):
         for node in project.findall(path):
-            package(node, managed=path.startswith("dependencyManagement"))
+            package(node, managed=path == MANAGED)
     for path in ("build/plugins/plugin", "build/pluginManagement/plugins/plugin", "reporting/plugins/plugin"):
         for plugin in project.findall(path):
             package(plugin, managed=path == "build/pluginManagement/plugins/plugin")
@@ -214,6 +244,34 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
                     toolchain(f"{name}.configuration.{field}", plugin.find(f"configuration/{field}"))
             if name == "kotlin-maven-plugin":
                 toolchain(f"{name}.version", plugin.find("version"))
+    if unresolved:
+        gaps.append({"kind": "manifest_partial", "path": rel, "cause": "unresolved POM value",
+                     "detail": f"The name of an imported BOM is a property this POM does not define: {'; '.join(unresolved)}.",
+                     "remedy": "Run the Maven model in the container or define the property in this POM."})
+
+
+def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[dict], bool]:
+    """The BOMs that the pom `rel` imports as Maven resolved them, and whether that is each one it writes outside a
+    profile. `properties` are the effective pom's, `models` the releases of each model it shows a managed version of.
+    A profile's import is in force only when its release is there. One that the model shows another release of alone,
+    as a `-D` of `.mvn/maven.config` or the import of another BOM does, is not stated."""
+    if rel not in context.inventory.headers:
+        return [], False
+    try:
+        project, lines = xml(context.inventory.text(rel))
+    except expat.ExpatError:  # Maven reads entities that XML does not define: `run` says the file is unread
+        return [], False
+    found, whole = {}, True
+    for path in (MANAGED, f"profiles/profile/{MANAGED}"):
+        for node in filter(_imports, project.findall(path)):
+            written = _written(node)
+            coord, version = _identity(written, properties)
+            if coord and version and version in models.get(coord, [version] if path == MANAGED else ()):
+                found.setdefault(coord, {"ecosystem": "maven", "name": coord, **_bom(written), "version": version,
+                                         "declared_in": f"{rel}#L{lines[node.find('artifactId')]}"})
+            elif path == MANAGED:
+                whole = False
+    return list(found.values()), whole
 
 
 def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, accessors: dict | None = None,
