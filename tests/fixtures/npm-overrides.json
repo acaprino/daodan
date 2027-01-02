@@ -242,6 +242,15 @@
     "locations": {"web>leaf": ["node_modules/leaf"]},
     "npm": {"<11": {}}
   },
+  "a-range-key-accepts-a-workspace": {
+    "root": {"workspaces": ["web"], "overrides": {"web@2": {".": "*", "leaf": "2"}}},
+    "packages": {
+      "web": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/web": {"resolved": "web", "link": true},
+      "node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"web@2>leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {}}
+  },
   "a-range-key-accepts-a-folder": {
     "root": {"workspaces": ["web"], "overrides": {"tools@1": {"leaf": "2"}}},
     "packages": {
