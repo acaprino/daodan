@@ -703,7 +703,17 @@ A change is a doubt in these cases:
 - a release that has ended, or that a newer one replaces, is lost from one of its files;
 - a package that the first side takes from another source is compared with the public advisories.
 
-A doubt is not yet a defect. The published range and the release that the project selects say which side is right.
+A doubt is not yet a defect. The published range and the release that the project selects say which side is right. In
+the pairs measured on trial builds on 2 January 2027, each doubt had one of three causes:
+
+- a rule of `overrides` about a package that the lockfile does not install, or replaces with another one. `.35` took the
+  rule for a request;
+- a request in a cookiecutter template, a file that the candidate [reports as unreadable](#python-requirements);
+- the Node that a Feature of a dev container installs, no longer given to that file. It was a true loss, now
+  [read again](#names-and-toolchains-by-rule).
+
+**Example.** The shop's `overrides` ask for `paint` 2, and no package of its lockfile uses `paint`. `.35` showed the
+advisories of `paint` 2 as possible. The candidate shows none, because npm installs no `paint`.
 
 Zero doubts do not prove where a gained package comes from. When neither side knows that it is private, nothing
 contradicts the second. In a project that names a registry of its own, look at each gained package.
