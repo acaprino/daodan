@@ -219,11 +219,120 @@ describe('project SDKs of MSBuild', () => {
     expect(dependencies).toStrictEqual([['nuget', 'Example.Tool', '1.0.0']]);
   });
 
+  it('should take a version of blanks for none, and the others without the blanks around them', async () => {
+    expect(
+      await declared({
+        'global.json': '{ "msbuild-sdks": { "Example.Blank": " ", "Example.Testing": " 4.0.2 " } }',
+        'App/App.csproj':
+          '<Project Sdk="Example.Testing"><Sdk Name="Example.Blank" Version=" " /><Sdk Name="Example.Publish" Version=" 1.0.0 " /></Project>',
+      })
+    ).toStrictEqual([
+      { name: 'Example.Publish', path: 'App/App.csproj', version: '1.0.0', line: 1, ...sdk },
+      { name: 'Example.Testing', path: 'App/App.csproj', line: 1, inherited: true, ...sdk },
+      { name: 'Example.Testing', path: 'global.json', version: '4.0.2', line: 1, ...sdk },
+    ]);
+  });
+
+  it('should take no version from a global.json that NuGet cannot read, and accept its byte order mark', async () => {
+    const text = '{ "msbuild-sdks": { "Example.Testing": "1.0.0" } }';
+
+    expect(await declared({ 'global.json': text.slice(0, -7) })).toStrictEqual([]);
+    expect(await declared({ 'global.json': `\uFEFF${text}` })).toStrictEqual([
+      { name: 'Example.Testing', path: 'global.json', version: '1.0.0', line: 1, ...sdk },
+    ]);
+  });
+
   it('should survive a global.json that is not one', async () => {
     for (const text of ['', '{', '[]', '{"msbuild-sdks": "1.0"}', '{"msbuild-sdks": {"A": 1}}'])
       expect(
         await declared({ 'global.json': text, 'App/App.csproj': '<Project Sdk="Example.Sdk" />' })
       ).toStrictEqual([]);
+  });
+});
+
+const net8 = "'$(TargetFramework)' == 'net8.0'";
+const net9 = "'$(TargetFramework)' == 'net9.0'";
+
+/** The name, version and condition of each reference in a project whose elements are `rows`. */
+async function references(...rows: string[]): Promise<Partial<Declaration>[]> {
+  const found = await declared({
+    'App/App.csproj': ['<Project>', ...rows, '</Project>'].join('\n'),
+  });
+  return found.map(({ path: _path, ...item }) => item);
+}
+
+describe('package references of a project', () => {
+  it('should declare one version for each condition, and choose none', async () => {
+    expect(
+      await references(
+        '<ItemGroup>',
+        `  <PackageReference Include="Example.Kit" Version="8.0.1" Condition="${net8}" />`,
+        `  <PackageReference Include="Example.Kit" Version="$(KitVersion)" Condition="${net9}" />`,
+        '  <PackageReference Include="Example.Plain" Version="1.0.0" Condition="true" />',
+        `  <PackageReference Include="Example.Inside"><Version Condition="${net8}">8.0.1</Version><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
+        '  <PackageReference Include="Example.Skipped" Version="1.0.0" Condition="\'false\'" />',
+        '</ItemGroup>',
+        `<ItemGroup Condition="${net8}">`,
+        '  <PackageReference Include="Example.Nested" Version="1.0.0" Condition="\'$(CI)\' == \'\'" />',
+        '</ItemGroup>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.Inside' },
+      { name: 'Example.Kit', version: '8.0.1', target: net8 },
+      { name: 'Example.Kit', version: '$(KitVersion)', target: net9 },
+      { name: 'Example.Nested', version: '1.0.0', target: `(${net8}) and ('$(CI)' == '')` },
+      { name: 'Example.Plain', version: '1.0.0' },
+    ]);
+  });
+
+  it('should give a branch the conditions of those that MSBuild tries before it', async () => {
+    expect(
+      await references(
+        '<Choose>',
+        `  <When Condition="${net8}"><ItemGroup><PackageReference Include="Example.Kit" Version="8.0.1" /></ItemGroup></When>`,
+        '  <When Condition="false"><ItemGroup><PackageReference Include="Example.Kit" Version="1.0.0" /></ItemGroup></When>',
+        `  <When Condition="${net9}"><ItemGroup><PackageReference Include="Example.Kit" Version="9.0.0" /></ItemGroup></When>`,
+        '  <Otherwise><ItemGroup><PackageReference Include="Example.Kit" Version="10.0.0" /></ItemGroup></Otherwise>',
+        '</Choose>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.Kit', version: '8.0.1', target: net8 },
+      { name: 'Example.Kit', version: '9.0.0', target: `(!(${net8})) and (${net9})` },
+      { name: 'Example.Kit', version: '10.0.0', target: `(!(${net8})) and (!(${net9}))` },
+    ]);
+  });
+
+  it('should read the items in the order of the file, as MSBuild does', async () => {
+    expect(
+      await references(
+        '<ItemGroup>',
+        '  <PackageReference Include="Example.First; Example.Second" Version="1.0.0" />',
+        '  <PackageReference Include="Example.Updated" Version="1.0.0" />',
+        '  <PackageReference Include="Example.Removed" Version="1.0.0" />',
+        '  <PackageReference Include="Example.Sometimes" Version="1.0.0" />',
+        // NuGet warns of the second reference to one package and keeps the first.
+        '  <PackageReference Include="Example.Twice" Version="1.0.0" />',
+        '  <PackageReference Include="example.twice" Version="2.0.0" />',
+        '  <PackageReference Include="Example.Versionless" />',
+        '</ItemGroup>',
+        '<ItemGroup>',
+        '  <PackageReference Update="example.updated" Version="1.5.0" />',
+        '  <PackageReference Update="Example.First" PrivateAssets="all" />',
+        `  <PackageReference Update="Example.Versionless" Version="8.0.1" Condition="${net8}" />`,
+        // Another file includes it: this one declares no request for it.
+        '  <PackageReference Update="Example.Elsewhere" Version="1.0.0" />',
+        '  <PackageReference Remove="example.removed" />',
+        `  <PackageReference Remove="Example.Sometimes" Condition="${net8}" />`,
+        '</ItemGroup>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.First', version: '1.0.0' },
+      { name: 'Example.Second', version: '1.0.0' },
+      { name: 'Example.Sometimes', version: '1.0.0' },
+      { name: 'Example.Twice', version: '1.0.0' },
+      { name: 'Example.Updated', version: '1.5.0' },
+      { name: 'Example.Versionless', version: '8.0.1', target: net8 },
+    ]);
   });
 });
 
@@ -252,5 +361,23 @@ describe('global package references', () => {
       },
     ]);
     expect(result.techs).not.toContain('xunit');
+  });
+
+  it('should declare none where the file turns central management off', async () => {
+    const off = '<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>';
+    const given = { name: 'Example.Analyzer', path: 'Directory.Packages.props', version: '1.0.0' };
+    const cases: [settings: string, declarations: object[]][] = [
+      ['', [given]],
+      [off, []],
+      // Another value, or a condition, leaves it to MSBuild.
+      [off.replace('>', ` Condition="${net8}">`), [given]],
+      [off + off.replace('false', 'true').replace('>', ` Condition="${net8}">`), [given]],
+    ];
+    for (const [settings, declarations] of cases)
+      expect(
+        await declared({
+          'Directory.Packages.props': `<Project><PropertyGroup>${settings}</PropertyGroup><ItemGroup><GlobalPackageReference Include="Example.Analyzer" Version="1.0.0" /></ItemGroup></Project>`,
+        })
+      ).toStrictEqual(declarations);
   });
 });
