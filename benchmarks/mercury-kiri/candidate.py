@@ -16,8 +16,6 @@ its first cause. `collect.py` reads the records.
 from __future__ import annotations
 
 import argparse
-import ast
-import hashlib
 import json
 import os
 import platform
@@ -37,63 +35,14 @@ sys.path[:0] = [str(HERE), str(REPO), str(REPO / "tests")]
 import kiri_evidence as evidence  # noqa: E402
 import records  # noqa: E402
 from real_build_tools import checkout_source  # noqa: E402
+from revisions import CANDIDATE, SCHEMA, Refused, git, pins, verify  # noqa: E402
 from side import checkout, containers, read, read_arm  # noqa: E402
 
-SCHEMA = "daodan/mercury-pair/v1"
-REFERENCE = {
-    "commit": "22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb",
-    "version": "1.27.6-daodan.35",
-    "sha256": "740880d1b1d45d85a492b798fa4b7fedfa4689fd6ee612449fc2b738c80e9883",
-    "archive": "daodan/data/stack-analyzer.tgz",
-}
-CANDIDATE, ARCHIVE = HERE / "candidate.json", "daodan/data/mercury.tgz"
 CASES = sorted(path.parent.name for path in (REPO / "examples").glob("*/source.json"))
 WARM_UP = "python-semver"  # the case the historical comparison warmed both revisions on
 SIDE, SESSION = 65 * 60, 135 * 60  # seconds: a side's limit, and what a 150-minute job leaves to its pairs
 RESET = 5 * 60  # seconds to start and stop the engine of a side that was ended
 OUTLINES = {"a": "before", "b": "after"}  # the names the historical records gave to the two sides
-
-
-class Refused(RuntimeError):
-    """A revision that is not the reviewed one: nothing is measured with it."""
-
-
-def pins(path=CANDIDATE):
-    """The two revisions of every pair. An abbreviated or malformed identifier is refused before anything is fetched."""
-    chosen = json.loads(path.read_bytes())
-    if not isinstance(chosen, dict) or chosen.keys() != {"commit", "version", "sha256"}:
-        raise Refused(f"{path.name} must hold commit, version and sha256")
-    for name, size in (("commit", 40), ("sha256", 64)):
-        value = chosen[name]
-        if not isinstance(value, str) or len(value) != size or not set(value) <= set("0123456789abcdef"):
-            raise Refused(f"{path.name}: {name} is not {size} lowercase hexadecimal digits")
-    if chosen["commit"] == REFERENCE["commit"]:
-        raise Refused(f"{path.name} names the reference itself")
-    return {"a": REFERENCE, "b": {**chosen, "archive": ARCHIVE}}
-
-
-def verify(folder, pin):
-    """What the checkout is: its commit, what its recogniser declares (read as syntax) and the archive it carries."""
-    tree = ast.parse((folder / "daodan/core/stack_analyser.py").read_bytes())
-    declared = {
-        node.targets[0].id: ast.literal_eval(node.value)
-        for node in tree.body
-        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) in ("VERSION", "SHA256")
-    }
-    found = {
-        "commit": git(folder, "rev-parse", "HEAD"),
-        "version": declared.get("VERSION"),
-        "sha256": declared.get("SHA256"),
-        "archive_sha256": hashlib.sha256((folder / pin["archive"]).read_bytes()).hexdigest(),
-    }
-    expected = {**{k: pin[k] for k in ("commit", "version", "sha256")}, "archive_sha256": pin["sha256"]}
-    if wrong := [f"{k} {found[k]}" for k in expected if found[k] != expected[k]]:
-        raise Refused(f"the checkout of {pin['version']} is not the pinned one: {', '.join(wrong)}")
-    return found
-
-
-def git(folder, *words):
-    return subprocess.check_output(["git", *words], cwd=folder, text=True, timeout=60).strip()
 
 
 def said(error):
@@ -398,7 +347,9 @@ def main(argv=None):
     given = parser.parse_args(argv)
     asked = [name.partition("-")[::2] for name in given.pairs]
     if unknown := [
-        name for name, (order, case) in zip(given.pairs, asked) if order not in ("ab", "ba") or case not in CASES
+        name
+        for name, (order, case) in zip(given.pairs, asked, strict=True)
+        if order not in ("ab", "ba") or case not in CASES
     ]:
         parser.error(f"no such pair: {' '.join(unknown)}")
     if len({case for _, case in asked}) != len(asked):
