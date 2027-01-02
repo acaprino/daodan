@@ -147,4 +147,35 @@ services:
 
     expect([...flatten(res, { merge: true }).dependencies].sort()).toStrictEqual([]);
   });
+
+  it('should take no image that an override file takes away, and the ones it puts in place', async () => {
+    const provider = new FakeProvider({
+      paths: { '/': ['docker-compose.override.yml'] },
+      files: {
+        '/docker-compose.override.yml': `services:
+  api:
+    image: !reset null
+    build: .
+  web: !reset
+    image: node:22
+  jobs: !reset { image: 'golang:1.27' }
+  db:
+    image: !override postgres:18
+    ports: !override
+      - '5432:5432'
+  cache: !override
+    <<: !reset { image: 'mysql:8' }
+    image: redis:7
+`,
+      },
+    });
+    const result = flatten(await analyser({ provider }), { merge: true }).toJson('', true);
+
+    expect(
+      result.declarations?.map((item) => [item.type, item.name, item.version]).sort()
+    ).toStrictEqual([
+      ['docker', 'postgres', '18'],
+      ['docker', 'redis', '7'],
+    ]);
+  });
 });
