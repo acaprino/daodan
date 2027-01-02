@@ -270,13 +270,17 @@ function yarn(path: string, { text, manifests }: YarnInput): Lock {
   return result;
 }
 
+// `Version` in src/install/lockfile/bun.lock.rs of Bun 1.5.0, which refuses any other. They differ in what is not read
+// here: a workspace's requests written twice (0), the hashes that Bun accepts (2), the overrides of one package (3).
+const bunVersions = new Set<unknown>([0, 1, 2, 3]);
+
 function bun(path: string, text: string): Lock {
   const errors: ParseError[] = [];
   const doc: unknown = jsonc(text, errors, { allowTrailingComma: true });
   if (
     errors.length > 0 ||
     !isRecord(doc) ||
-    ![0, 1].includes(Number(doc.lockfileVersion)) ||
+    !bunVersions.has(doc.lockfileVersion) ||
     !isRecord(doc.packages)
   )
     throw new Error('invalid lock');

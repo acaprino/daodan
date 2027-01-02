@@ -235,6 +235,42 @@ test('bun reads JSONC, skips workspace entries and refuses malformed JSON', () =
   expect(() => readLock('bun.lock', '{"lockfileVersion":1, "packages": {')).toThrow('invalid lock');
 });
 
+/** What `bun.lock` says, in this version of its format. Version 3 came with the overrides of one package. */
+function bunLock(lockfileVersion: unknown): string {
+  return JSON.stringify({
+    lockfileVersion,
+    workspaces: {
+      '': { name: 'shop', dependencies: { cart: '^1' }, devDependencies: { ms: '^2' } },
+    },
+    overrides: { cart: { paint: '^1' }, ms: '2.1.3' },
+    packages: {
+      cart: ['cart@1.0.0', '', { dependencies: { paint: '^1' } }, 'sha512-AAAA'],
+      ms: ['ms@2.1.3', '', {}, 'sha512-BBBB'],
+      paint: ['paint@1.2.0', '', {}, 'sha512-CCCC'],
+    },
+  });
+}
+
+test('bun reads each version that Bun writes, and refuses the others as Bun does', () => {
+  const lock = readLock('bun.lock', bunLock(1));
+
+  expect(lock.nodes.map((node) => node.key)).toStrictEqual(['cart', 'ms', 'paint']);
+  expect(lock.edges).toStrictEqual([
+    { from: 'cart', group: 'dependencies', name: 'paint', to: 'paint' },
+  ]);
+  expect(lock.roots.map(({ group, to }) => [group, to])).toStrictEqual([
+    ['dependencies', 'cart'],
+    ['devDependencies', 'ms'],
+  ]);
+
+  for (const version of [0, 2, 3]) {
+    expect(readLock('bun.lock', bunLock(version))).toStrictEqual(lock);
+  }
+  for (const version of [4, 1.5, '1', null, undefined]) {
+    expect(() => readLock('bun.lock', bunLock(version))).toThrow('invalid lock');
+  }
+});
+
 test('a Git dependency keeps its edges without claiming an npm release or exporting its URL', () => {
   const lock = readLock(
     'pnpm-lock.yaml',
