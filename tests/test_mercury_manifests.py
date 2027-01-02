@@ -122,6 +122,24 @@ def test_a_dockerfile_follows_the_scan_that_read_it(tmp_path, monkeypatch, image
     assert sorted(t["declared_in"] for t in facts["toolchains"]) == sorted(path for _, path, _ in declared)
 
 
+def test_an_image_that_a_build_only_copies_from_is_no_second_version_of_a_runtime(tmp_path, monkeypatch):
+    """The code runs on the images a Dockerfile starts from. A file taken from `node:16` is no other Node of the project,
+    whose two versions would stop its installation. A tool that no `FROM` gives is one the build needs."""
+    manifest, _ = record(tmp_path, dict.fromkeys(("Dockerfile", "old/Dockerfile", "tools/Dockerfile"), "FROM scratch\n"),
+                         (mercury_manifests,))
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {
+        "childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": [
+            {"type": "docker", "name": name, "path": path, "source": "stack-analyser", **said} for path, name, said in (
+                ("Dockerfile", "node", {"version": "16", "group": "COPY"}), ("Dockerfile", "node", {"version": "22.1.0"}),
+                ("old/Dockerfile", "python", {}), ("old/Dockerfile", "python", {"version": "3.9", "group": "RUN"}),
+                ("tools/Dockerfile", "alpine", {"version": "3.20"}),
+                ("tools/Dockerfile", "golang", {"version": "1.27", "group": "COPY"}))]})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, sources=(mercury_manifests,))
+    assert {(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]} == {
+        ("node", "22.1.0", "Dockerfile"), ("go", "1.27", "tools/Dockerfile")}
+
+
 def test_the_name_of_a_dockerfile_goes_on_in_any_way_and_its_content_decides(tmp_path):
     """Without a scan. A name as `Dockerfile-py3.12` has nothing of a file's extension, and a file about a Dockerfile, which
     has the extension of another language, is no Dockerfile that nothing can read."""
