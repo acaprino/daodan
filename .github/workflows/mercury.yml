@@ -237,7 +237,7 @@ jobs:
           cd "$RUNNER_TEMP"
           cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
           cmp shipped/package/workflow_linux.mjs built/package/workflow_linux.mjs
-          diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
+          diff -qr shipped/package/node_modules built/package/node_modules
           diff -qr shipped/package/scalibr built/package/scalibr
           test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"
       # A rule fires only on a file step 1 collects, and step 1 reads the register alone.

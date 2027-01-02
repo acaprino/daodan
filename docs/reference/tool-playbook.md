@@ -64,6 +64,14 @@ opaque, walk both paths and report the unsupported Git identity separately.
   The independent check in `preparation/node.py` reads the effective lock again before restoration.
   A catalog entry can have many consumers with different scopes. Exercise the security report with
   `tests/test_security_sources.py` and keep the origin of each consumer.
+- Ship only the archive that the `package` job of `mercury.yml` uploads. `npm pack` takes the bundled packages
+  from `node_modules/.package-lock.json` while no folder is newer, and that file has no `files` list, so files the
+  packages exclude go in ([register](../upstream-gaps.md#register-of-forks-and-gaps)). `verify-package.mjs` removes
+  it before packing. The job compares the whole `node_modules` with the shipped archive: a difference there is a
+  different package, never noise to exclude.
+  **Example.** The same commit is packed twice. Right after `npm ci` the archive has 22 source maps more than
+  after the tests, which write in `node_modules` and make npm read each `package.json`. The CI comparison names
+  the 22 files and the release waits for the archive of the job.
 
 ## How a tool is composed in Daodan
 

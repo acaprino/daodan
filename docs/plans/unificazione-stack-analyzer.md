@@ -54,6 +54,12 @@ che rispettano le regole. Per una risoluzione Yarn manca la conferma nel lockfil
 Su altri due progetti Mercury conserva tutti i 39 selettori pnpm e le loro destinazioni.
 La prova usa le identità storiche delle unità e un grafo ridotto.
 
+**Archivio distribuito.** Il 2 gennaio 2027 il confronto in CI ha trovato 22 mappe `.js.map` in più nell'archivio
+di `.43` e due changelog che il confronto escludeva. Il programma, i lettori WASM e le licenze erano identici.
+L'archivio non veniva dalla CI. Impacchettando subito dopo `npm ci` si riottengono gli stessi file in più, perché
+npm prende anche quelli che i pacchetti inclusi escludono. Daodan distribuisce ora l'archivio costruito dalla CI,
+con la stessa versione e un nuovo SHA-256 ([registro](../upstream-gaps.md#register-of-forks-and-gaps)).
+
 **Prossime prove.** Ripetere in Kiri i casi Go con i workspace completi e i casi Node, Python, Maven e NuGet
 sulla versione corrente. Confrontare poi l’inventario e gli avvisi del passo 9 con
 un’unica edizione del catalogo. Restano da verificare le varianti non coperte dai campioni.
