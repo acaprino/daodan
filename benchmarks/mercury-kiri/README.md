@@ -117,9 +117,13 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   selectors separately in `react-email` and `umami`.
 - **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks),
   and nine PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported
-  Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line and with the role `bom`.
-  [In Kiri](native/test_04_maven.py) Maven 3.10.1 gives its release in the same eight modules, 3.40.1 in six and
-  3.40.1.2 in two ([2 January 2027](https://github.com/acaprino/daodan/actions/runs/53305849228), on the trial build `61c6e5a4`).
+  Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line, with the role `bom` and the release
+  that the properties of each POM give: 3.40.1 in six and 3.40.1.2 in two. Which release Maven imports there is not
+  proven. In [the run in Kiri](https://github.com/acaprino/daodan/actions/runs/53305849228) of 2 January 2027, on the trial build
+  `61c6e5a4`, the effective POM marks none of the 2,176 entries of that BOM. Seven of the eight modules use libraries of
+  the platform without a version, and Maven gives them that same release, but
+  [the test](native/test_04_maven.py) does not compare them. Of the 13 imports of that project and of
+  `spring-boot-admin`, the marks confirm four.
 - **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
   previous restore failed. Mercury dropped the `.nvmrc` constraint `lts/hydrogen`, and the 1,377 additional npm entries
   come from a restore on another Node: they are no gain. Measure them again now that the line is read.

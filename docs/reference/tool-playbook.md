@@ -720,9 +720,11 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
 - **Maven's effective POM never shows an import (2 January 2027).** `DefaultModelBuilder` interpolates the POM, takes each
   entry of type `pom` and scope `import` out of `dependencyManagement` and puts the BOM's entries in. The `verbose`
   comments name the model that wrote each version, so a BOM that only imports others, as `spring-cloud-dependencies`,
-  leaves no mark of its own. The site comes from the POM, its values from the effective `<properties>`, and the marks
-  only refuse a release they contradict. The eight POMs of `quarkus-super-heroes` had lost their platform because the
-  static reader dropped every coordinate written as a property.
+  leaves no mark of its own. A plugin loaded as an extension takes the marks away too: Maven resolves its POM first,
+  without tracking the lines, and then reads the BOM from its cache of models. The eight POMs of
+  `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the effective `<properties>`, and the
+  marks only refuse a release they contradict. Those POMs had lost their platform because the static reader dropped
+  every coordinate written as a property.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 

@@ -68,6 +68,10 @@ run resolves the import with the properties of the effective POM, those of the p
 the marks show another release of that BOM alone. It states the import of a profile only when the marks show its
 release. The fast scan lists that one too, without a line, because another build can activate the profile.
 
+Two kinds of BOM leave no mark: one that only imports others, and one that a build extension has already loaded, as
+`quarkus-maven-plugin` does with the platform of Quarkus. There the run states the release that the properties give,
+with no proof that Maven took it.
+
 **Example.** The shop's `orders` imports `${platform.group}:platform-bom:${platform.version}` and asks for `core`
 without a version. Daodan shows `org.invented:platform-bom` 7.2.1 with the role `bom` at the line of the import, and
 `core` at its own line. The other libraries that the BOM lists do not appear. If that POM did not define
@@ -174,7 +178,8 @@ Surefire, it would say «14 test finora».
   BOM or a parent outside the reactor manages stays unknown.
 - Where the effective POM shows only another release of an imported BOM, as with a `-D` in `.mvn/maven.config` or with the
   same BOM imported first by another one, the model does not say which release that import took. The package keeps the
-  version the POM writes.
+  version the POM writes. For a BOM that leaves no mark nothing shows that other release, and the map names Maven
+  among the sources of the one in the POM.
 - Coordinates inside a plugin's `configuration`, such as `artifactItem` of the dependency plugin, are that plugin's own
   text and are not read. The extensions of `.mvn/extensions.xml` are not read either.
 - `starts` carry no port.
