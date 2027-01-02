@@ -17,7 +17,10 @@ version the files hold is the release's notes on GitHub; the pull request into m
 - Maven projects show the BOMs they import, such as the Quarkus platform, also when the POM writes them as properties. The libraries that a BOM only lists do not appear as dependencies. Build extensions are in the list of packages.
 - .NET projects show the MSBuild SDKs that NuGet downloads, with their version and the projects that use them, and the packages that central management adds to every project.
 - Python projects that keep pip's requirements files in a hidden folder that Git tracks, such as `.meta/`, get those packages on the map and in the dependency check. Packages that a requirements file takes from a Git address with `#egg=` are listed too. A package that a constraints file only limits no longer counts as one the project asks for.
+- Daodan reads Dockerfiles that it refused before, and lists the images that a build only copies from, with the versions their tags name.
+- Node versions written as a long-term support line in `.nvmrc`, and versions that only a Windows or macOS job sets up, are respected.
 - Where the project and a container image ask for different versions of a tool, the run uses the project's own.
+- Reading a very long CI script no longer closes Daodan.
 - With a model configured, Daodan can ask it about addresses it found but could not assign, and checks the lines each answer cites.
 - The desktop app and bundled pages now use Sigrid 0.0.86.
 
