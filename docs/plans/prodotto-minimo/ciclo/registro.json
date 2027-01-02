@@ -6163,7 +6163,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "25 dicembre 2026. Scelta del proprietario: nessun disegno a mano, esce il criterio che lo chiedeva. I tre criteri della review di W10 (R-0010) restano.",
+   "nota": "2 gennaio 2027. Richiesta del proprietario: la scala dei livelli parte da un'introduzione molto semplice e arriva alle prove, con i flussi funzionali dell'utente raccontati sulle schermate. Un criterio in più; lo spunto per il primo livello viene da Show My Code. Restano la scelta del 25 dicembre e i tre criteri della review di W10 (R-0010).",
    "criteri": [
     {
      "testo": "Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano",
@@ -6194,6 +6194,11 @@
      "testo": "Nomina i progetti del cancello e scrive, prima della misura, la regola con cui il cancello si giudica",
      "stato": "aperto",
      "prova": null
+    },
+    {
+     "testo": "Definisce il primo livello come un'introduzione per chi non legge codice (una frase su che cosa fa l'app, poche parti con nomi da persona entro un tetto che il documento fissa, i flussi funzionali principali per nome) e il livello successivo come quei flussi raccontati sulle schermate, una frase per passo; da lì si scende fino alle prove e nessuna freccia perde il suo stato di prova",
+     "stato": "aperto",
+     "prova": null
     }
    ],
    "prove": [],
@@ -6204,6 +6209,12 @@
      "data": "2026-12-25",
      "stato": "da-fare",
      "riga": "25 dicembre 2026. Scelta del proprietario: nessun disegno a mano, esce il criterio che lo chiedeva. I tre criteri della review di W10 (R-0010) restano."
+    },
+    {
+     "giro": 125,
+     "data": "2027-01-02",
+     "stato": "da-fare",
+     "riga": "2 gennaio 2027. Richiesta del proprietario: la scala dei livelli parte da un'introduzione molto semplice e arriva alle prove, con i flussi funzionali dell'utente raccontati sulle schermate. Un criterio in più; lo spunto per il primo livello viene da Show My Code. Restano la scelta del 25 dicembre e i tre criteri della review di W10 (R-0010)."
     }
    ]
   },
@@ -8757,6 +8768,15 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "W7 ripresa. Confronto delle mappe con totale e due gruppi per salvataggio, verifica dei log storici dello stack e controlli sui gesti simulati. Nessuna nuova prova con modelli reali."
+  },
+  {
+   "n": 125,
+   "data": "2027-01-02",
+   "testa": "d42b73abb8dbc3c31f559fad65ee80a5ac702b86",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Richiesta del proprietario del 2 gennaio 2027 su W10, senza attività eseguite: un criterio aggiunto a D31.1, la scala dei livelli che parte da un'introduzione per chi non legge codice e scende fino alle prove. Lo spunto per il primo livello viene dallo studio di Show My Code. Nessuna corsa e nessun codice."
   }
  ]
 }
