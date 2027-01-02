@@ -375,16 +375,16 @@ leaves the shop out. The rows name the same file on both sides: the work was the
 
 `comparable` stays the rule of the published table. It counts what each side declares, so it also lets in a pair where
 a tool ran on one side alone, or at another release. `same_work` is 1 when no source is missing, the same tools ran at
-the same releases, the same files failed on both sides and the same roots have a partial installation. The dependency
-readers are not among the tools, because they are what the pair compares. A toolchain that was not available is a gap
-for each declaration that names it, so the releases that ran are compared instead.
+the same releases, the same files could not be read, the same models and restores failed and the same roots have a
+partial installation. A file that could not be read is one, whoever names it. The dependency readers are not among the
+tools, because they are what the pair compares. A toolchain that was not available is a gap for each declaration that
+names it, so the releases that ran are compared instead.
 
 Without its `rows` files or the tools that ran, a record can show a difference and cannot exclude one: `work.csv` calls
 it `not decidable from the counts`. So are 242 of the 254 historical pairs. The other 12 did different work: 11 miss a
 source, and on `caprine` one side alone had a partial installation. Of the 38 historical pairs with different outcomes,
 3 are out for that count alone, the candidate's two readers stating as many files each as the old one: `anything-llm`,
-`linkwarden` and `fastapi-forge`. New pairs of the first two name the same files on both sides. Nothing says which
-files the third one means.
+`linkwarden` and `fastapi-forge`. In new pairs of the three the files that could not be read are the same on both sides.
 
 ### What the times hold
 

@@ -410,7 +410,11 @@ def test_the_work_is_the_same_when_the_tools_and_their_releases_are(campaign, ch
             [gap("model_failed", ".", "npm")],
             "model_failed npm .: b alone; model_failed npm web: a alone",
         ),
-        ([], [gap("manifest_unreadable", "a.toml", "mercury-ci")], "manifest_unreadable reader a.toml: b alone"),
+        ([], [gap("manifest_unreadable", "a.toml", "mercury-ci")], "manifest_unreadable a.toml: b alone"),
+        # A file that Daodan withholds is withheld for everyone: the reader that names it needed it.
+        ([gap("manifest_unreadable", ".env", "npm", "renovate")], [gap("manifest_unreadable", ".env", "npm")], ""),
+        ([gap("model_failed", "web", "renovate")], [gap("model_failed", "web", "mercury-ci", "mercury-yarn")], ""),
+        ([], [gap("model_failed", "web", "mercury-ci", "mercury-yarn")], "model_failed reader web: b alone"),
         # The releases that ran are compared themselves, and a model read in part is no failure.
         ([], [gap("toolchain_unavailable", ".nvmrc", "npm"), gap("model_partial", ".", "npm")], ""),
     ],

@@ -288,9 +288,9 @@ def other_work(record, gaps):
     is not the readers'. Nothing when they did the same work, None when the record shows no difference and cannot say
     that there is none.
 
-    `class` counts gaps for the published table. This reads which tools ran, with which releases, and each gap once by
-    its file: two readers that state the gap of one file did not read two. A toolchain that was not available is no
-    reason here. It is a gap for each declaration that names it, and the releases that ran are compared themselves.
+    `class` counts gaps for the published table. This reads which tools ran, with which releases, and each failure once
+    (`_by_file`): a file that two readers name, or none, was withheld all the same. A toolchain that was not available
+    is no reason here. It is a gap for each declaration that names it, and the releases that ran are compared instead.
     `gaps` has the `premap.gaps` rows of each side, or nothing when they are lost."""
     before, after, arms = record["before"], record["after"], record.get("arms")
     sides = (("a", before), ("b", after))
@@ -314,8 +314,12 @@ def other_work(record, gaps):
 
 
 def _by_file(rows):
+    """Each failure once. A file that could not be read is one for every source that needed it, and any other failure
+    is of the source that states it."""
     for kind, _, path, sources in rows:
-        if kind in MAJOR and kind != "toolchain_unavailable":
+        if kind == "manifest_unreadable":
+            yield kind, "", path
+        elif kind in MAJOR and kind != "toolchain_unavailable":
             for source in sources:
                 yield kind, "reader" if source in READERS else source, path
 
