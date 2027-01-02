@@ -6,6 +6,7 @@ python -B -m pytest benchmarks/mercury-kiri/test_step9.py -q
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import sqlite3
@@ -22,6 +23,7 @@ REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(REPO), str(REPO / "tests")]
 
 import step9  # noqa: E402
+import step9_pairs  # noqa: E402
 from daodan.core import engine_pass, pipeline, premap, snapshot, technologies  # noqa: E402
 from daodan.security import catalog, scan  # noqa: E402
 from test_security import _feeds, _record, _update, _zip  # noqa: E402
@@ -515,3 +517,102 @@ def test_only_a_request_for_one_release_is_answered_from_another_file(ecosystem,
     delta = step9.compare(before, report([held]))
     assert [row["id"] for row in delta["possible"]["lost"]] == ["GHSA-x"]
     assert not list(step9.doubts(delta)) if settled else [why for why, _ in step9.doubts(delta)]
+
+
+HEAD = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, encoding="utf-8").stdout.strip()
+
+
+@pytest.fixture
+def run(shop, tmp_path, monkeypatch):
+    """The command on the logs of a driver, with the shop's catalogue as the frozen edition."""
+    monkeypatch.setattr(step9_pairs, "EDITION", tmp_path / "catalogue.json")
+    step9_pairs.EDITION.write_text(json.dumps(step9.edition(shop.catalogue)))
+
+    def log(run, case, arm, **side):
+        kept = {"case": case, "order": "ab", "arm": arm, "project": {"commit": "1" * 40}, "pin": {"commit": HEAD}}
+        folder = tmp_path / "logs" / run
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{case}.step9-{arm}.log").write_text(json.dumps({**kept, **side}))
+
+    def command(*more, catalogue=shop.catalogue):
+        out = tmp_path / "out"
+        where = ["--a", REPO, "--b", REPO, "--catalogue", catalogue, "--out", out, *more, tmp_path / "logs"]
+        code = step9_pairs.main([str(one) for one in where])
+        files = [(out / name).open(encoding="utf-8") for name in ("pairs.csv", "changes.csv")]
+        return code, *(list(csv.DictReader(file)) for file in files)
+
+    return SimpleNamespace(log=log, command=command, tmp=tmp_path)
+
+
+def test_a_pair_has_its_counts_at_each_level_and_each_change_the_level_it_comes_from(run, shop, capsys):
+    run.log("one", "shop", "a", state="ran", inputs=_without(shop.record, "lockfiles", "node_lockfiles"))
+    run.log("one", "shop", "b", state="ran", inputs=shop.record)
+    register = run.tmp / "corpus.csv"
+    text = 'caso,nomi,sha256_catalogo,esito_passo_9\r\nshop,"1,2",,\r\nkept,3,,\r\n'
+    register.write_bytes(text.encode("utf-8-sig"))
+    code, pairs, changes = run.command("--register", register)
+    assert code == 0 and "1 pairs compared, 0 doubts, 0 incomplete" in capsys.readouterr().out
+    shown = ("level", "asked_a", "asked_b", "advisories_added", "records_b")
+    assert [tuple(row[name] for name in shown) for row in pairs] == [
+        ("engine", "3", "3", "0", "2"),
+        ("collection", "3", "5", "2", "5"),
+        ("product", "3", "5", "2", "5"),
+    ]
+    assert all(float(row["step9_seconds_b"]) > 0 for row in pairs)
+    [gain] = [row for row in changes if row["kind"] == "advisories" and row["name"] == "affected-py"]
+    assert (gain["comes_from"], gain["change"], gain["version"], gain["doubt"]) == ("collection", "added", "2.1.0", "")
+    records = ("GHSA-affected-py", "PYSEC-affected-py")
+    assert gain["records"] == "; ".join(f"{one} severity not said fixed in 2.5.0" for one in records)
+    assert "locked till/uv.lock" in gain["sites"] and "declared till/pyproject.toml" in gain["sites"]
+    digest = step9.edition(shop.catalogue)["file_sha256"]
+    said = "confrontato, componenti 3->5 (-0 +2), avvisi 2->4 (-0 +2), possibili 5->3 (-2 +0), dubbi 0"
+    assert (run.tmp / "out/register.csv").read_bytes().decode("utf-8-sig") == (
+        f'caso,nomi,sha256_catalogo,esito_passo_9\r\nshop,"1,2",{digest},"{said}"\r\nkept,3,,\r\n'
+    )
+
+
+def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(run, shop, capsys):
+    less = _without(shop.record, "lockfiles", "node_lockfiles")
+    run.log("one", "shop", "a", state="ran", inputs=shop.record)
+    run.log("one", "shop", "b", state="ran", inputs=less)
+    for case, side in {
+        "fell": {"state": "failed", "cause": "ValueError: no module evidence"},
+        "moved": {"state": "ran", "inputs": less, "pin": {"commit": "2" * 40}},
+        "other": {"state": "ran", "inputs": less, "project": {"commit": "2" * 40}},
+        "broken": {"state": "ran", "inputs": {**less, "stack": {"modules": [1]}}},
+    }.items():
+        run.log("one", case, "a", state="ran", inputs=less)
+        run.log("one", case, "b", **side)
+    run.log("one", "alone", "a", state="ran", inputs=less)
+    code, pairs, changes = run.command()
+    assert code == 1 and "1 pairs compared, 4 doubts, 5 incomplete" in capsys.readouterr().out
+    causes = {row["case"]: row["cause"] for row in pairs if row["state"] == "incomplete"}
+    assert causes.pop("broken")
+    assert causes == {
+        "alone": "b: no record",
+        "fell": "b: failed ValueError: no module evidence",
+        "moved": f"b: measured at {'2' * 40}",
+        "other": "two commits of the project",
+    }
+    lost = [row for row in changes if row["kind"] == "advisories" and row["change"] == "lost"]
+    assert len(lost) == 2 and {row["doubt"] for row in lost} == {"advisory lost"}
+
+
+def test_a_case_measured_again_counts_once_and_never_by_choice(run, shop):
+    run.log("one", "shop", "a", state="ran", inputs=shop.record)
+    run.log("one", "shop", "b", state="not_run")
+    for arm in "ab":
+        run.log("two", "shop", arm, state="ran", inputs=shop.record)
+    code, pairs, _ = run.command()
+    assert code == 0 and {row["state"] for row in pairs} == {"compared"}
+    for arm in "ab":
+        run.log("three", "shop", arm, state="ran", inputs=shop.record)
+    with pytest.raises(ValueError, match="shop: 2 complete pairs"):
+        run.command()
+
+
+def test_another_edition_of_the_catalogue_is_refused(run, shop, tmp_path, capsys):
+    _update(tmp_path / "other/advisories.sqlite3", _feeds())
+    with pytest.raises(SystemExit):
+        run.command(catalogue=tmp_path / "other/advisories.sqlite3")
+    assert "is not the edition of catalogue.json" in capsys.readouterr().err
