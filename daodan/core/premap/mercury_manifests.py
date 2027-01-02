@@ -225,6 +225,18 @@ def _about_dockerfile(name):
         language == "Dockerfile" or detection.linguist_type(language) == "markup" for language in languages)
 
 
+def _dockerfile(name, text, kind):
+    """The text of a node of a Dockerfile and its instructions of `kind`: none for a file about one that the grammar
+    refuses."""
+    try:
+        root, said, picked = tree("dockerfile", text + "\n")
+    except ValueError:
+        if _about_dockerfile(name):
+            return None, ()
+        raise
+    return said, picked(root, (kind,))
+
+
 def _scanned(stack):
     """The images Mercury's parsers read in each file, as references: those of its `FROM` and, apart, those it only copies
     from, whose declaration names the instruction. None for a Dockerfile they refuse, as BuildKit does. None without a
@@ -252,14 +264,9 @@ def _images(path, name, text):
             yield service.get("image")
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
-        try:
-            root, said, picked = tree("dockerfile", text + "\n")
-        except ValueError:
-            if _about_dockerfile(name):
-                return
-            raise
+        said, instructions = _dockerfile(name, text, "from_instruction")
         stages = {"scratch"}
-        for instruction in picked(root, ("from_instruction",)):
+        for instruction in instructions:
             for child in instruction.named_children:
                 if child.type == "image_spec" and said(child).casefold() not in stages:
                     yield said(child)
