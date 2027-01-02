@@ -141,3 +141,35 @@ test('resolves a base image with the default of its build argument, as a plain b
     await fs.rm(cwd, { recursive: true, force: true });
   }
 }, 20_000);
+
+test('takes a Dockerfile whose name goes on without an extension, never a file about one or a template', async () => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
+  try {
+    await fs.writeFile(path.join(cwd, 'Dockerfile-prod'), 'FROM node:22\n');
+    await fs.writeFile(path.join(cwd, 'dockerfile_agent'), 'FROM golang:1.27\n');
+    await fs.writeFile(path.join(cwd, 'dockerfile-copy.test.js'), 'FROM mysql:8\n');
+    await fs.writeFile(path.join(cwd, 'Dockerfile-notes.md'), 'FROM redis:7\n');
+    await fs.writeFile(
+      path.join(cwd, 'Dockerfile.j2'),
+      'FROM {{ base }}\nFROM <image>\nFROM nginx:1\n'
+    );
+    const cli = path.join(import.meta.dirname, '../../../cli.ts');
+    await promisify(execFile)(process.execPath, ['--import', tsxImport, cli, '.', '--flat'], {
+      cwd,
+    });
+    const result = JSON.parse(
+      await fs.readFile(path.join(cwd, 'output.json'), 'utf8')
+    ) as AnalyserJson;
+
+    expect(result.dependencies).toHaveLength(3);
+    expect(result.dependencies).toStrictEqual(
+      expect.arrayContaining([
+        ['docker', 'node', '22'],
+        ['docker', 'golang', '1.27'],
+        ['docker', 'nginx', '1'],
+      ])
+    );
+  } finally {
+    await fs.rm(cwd, { recursive: true, force: true });
+  }
+}, 20_000);

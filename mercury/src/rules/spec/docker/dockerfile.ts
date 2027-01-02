@@ -7,8 +7,9 @@ import { shellInstalls } from '../shellInstalls.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { From, Instruction } from 'dockerfile-ast';
 
+/** A name can go on without an extension (`Dockerfile-prod`). `dockerfile-copy.test.js` is only a file about one. */
 export const dockerfile =
-  /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:\.[\w.-]+)?|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
+  /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:[\w-]*|\.[\w.-]+)|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
 
 /** The image a plain build starts from: the defaults of the arguments above the first FROM give its variables. */
 function base(from: From): null | string | undefined {
@@ -69,7 +70,8 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
     const declared: string[] = [];
     for (const reference of images) {
       const { name, version } = imageReference(reference);
-      if (!name || name === 'scratch' || name.includes('$')) continue;
+      // No image has a variable or the placeholder of a template in its name.
+      if (!name || name === 'scratch' || /[^\w.:/[\]-]/.test(name)) continue;
       component.dependencies.push(['docker', name, version]);
       component.declare({
         type: 'docker',
