@@ -1015,8 +1015,9 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on one
   line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial tree is
   not a fix: the stages after the error disappear. Take the images from Mercury's facts. Check with
-  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name, is
-  a `model_failed` gap of the full analysis, which asks BuildKit.
+  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name,
+  gives no image and no tool. A `manifest_unreadable` gap names it, and the full analysis, which asks BuildKit, adds a
+  `model_failed`.
 - **An image that a build only copies from or mounts (2 January 2027).** `COPY --from` and `RUN --mount=from=` name a
   stage, also one further down the file, and otherwise an image that BuildKit downloads. Reading the images of `FROM`
   alone had lost twelve of them in ten projects. `dockerfile.external_images` and Mercury's `dockerfile.ts` follow
