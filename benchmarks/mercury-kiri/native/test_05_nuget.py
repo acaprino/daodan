@@ -5,9 +5,9 @@ The real cases run in Daodan's container, by hand on `windows-containers.yml`, o
     benchmarks/mercury-kiri/native/test_05_nuget.py::test_real_case[zlib]
 
 Each writes `<case>.log`, a JSON with four facts apart: `declared` (step 4), `evaluated` (the SDK files that
-`dotnet msbuild -preprocess` names, and the package items of the pre-map's own evaluation), `selected` (the
-project.assets.json that `dotnet restore` writes) and `checked` (step 9). It holds names, versions and paths of the
-project. Of a diagnostic it keeps the code: its text can quote a command or the URL of a package source. An item fails
+`dotnet msbuild -preprocess` names, and the package items of the pre-map's own evaluation, whose versions step 4 has to
+have), `selected` (the project.assets.json that `dotnet restore` writes) and `checked` (step 9). It holds names, versions
+and paths of the project. Of a diagnostic it keeps the code: its text can quote a command or the URL of a package source. An item fails
 with the facts that do not agree (`differences`) or with the commands whose answer is missing (`unproved`).
 """
 from __future__ import annotations
@@ -76,7 +76,12 @@ def reduce(facts: dict, report: dict, evaluations: dict, imports: dict, restores
     items = {file: json.loads(answer["stdout"].split(dotnet.INNER)[0])["Items"]
              for file, answer in evaluations.items() if answer["returncode"] == 0}
     references = {file: {item["Identity"].casefold() for item in held.get("PackageReference", ())} for file, held in items.items()}
+    # A reference defined outside the project is one that the .NET SDK, a project SDK or a package adds by itself.
+    added = {file: sorted({item["Identity"] for item in held.get("PackageReference", ())
+                           if not item["DefiningProjectFullPath"].startswith(evaluations[file]["root"] + "/")})
+             for file, held in items.items()}
     evaluated = {file: {"state": "ran" if file in items else "failed", "codes": codes(evaluations[file]),
+                        "references": len(references.get(file, ())), "added": added.get(file, []),
                         "imports": "ran" if answer["returncode"] == 0 else "failed", "import_codes": codes(answer),
                         "sdks": sorted({one for line in answer["stdout"].splitlines() if (one := packaged(line))})}
                  for file, answer in imports.items()}
@@ -88,6 +93,14 @@ def reduce(facts: dict, report: dict, evaluations: dict, imports: dict, restores
         differences += [f"{file} declares {name}/{row.get('version')}, MSBuild imports {imported.get(name)}"
                         for name, row in written.items()
                         if imported.get(name) != row.get("version") and not (name not in imported and row.get("target"))]
+    stated = {(row["declared_in"].partition("#")[0], row["name"].casefold(), row.get("version"))
+              for row in facts.get("packages", ()) if row["ecosystem"] == "nuget" and row.get("group") != GROUP}
+    for file, held in items.items():
+        for item in held.get("PackageReference", ()):
+            version = item.get("VersionOverride") or item.get("Version")
+            if version and item["DefiningProjectFullPath"] == posixpath.join(evaluations[file]["root"], file) and (
+                    (file, item["Identity"].casefold(), version) not in stated):
+                differences.append(f"{file} references {item['Identity']} {version}, not the version of step 4")
     shared = {}
     for file, held in items.items():
         for item in held.get(dotnet.GLOBAL, ()):
@@ -173,7 +186,7 @@ APP, TOOL = "src/App/App.csproj", "tools/Tool/Tool.csproj"
 
 
 def answer(stdout="", returncode=0, stderr=""):
-    return {"stdout": stdout, "returncode": returncode, "stderr": stderr}
+    return {"stdout": stdout, "returncode": returncode, "stderr": stderr, "root": "/work"}
 
 
 def shop():
@@ -182,14 +195,17 @@ def shop():
         {**row, "name": "Example.Publish", "version": "1.0.0-rc.1", "declared_in": f"{APP}#L2", "group": GROUP},
         {**row, "name": "Example.Testing", "version": "4.0.2", "declared_in": "global.json#L4", "group": GROUP, "used_in": [f"{TOOL}#L1"]},
         {**row, "name": "Example.Unused", "version": "3.0.0", "declared_in": "global.json#L5", "group": GROUP},
-        {**row, "name": "Example.Analyzer", "version": "2.0.0", "declared_in": "Directory.Packages.props#L4", "used_in": [APP]}]}
+        {**row, "name": "Example.Analyzer", "version": "2.0.0", "declared_in": "Directory.Packages.props#L4", "used_in": [APP]},
+        {**row, "name": "Example.Library", "version": "1.2.3", "declared_in": f"{APP}#L3"}]}
     evidence = [{"kind": "declared", "group": GROUP}]
     report = {"findings": [], "components": [
         {"name": name, "requirement": version, "scope": ["build"], "state": "unsupported_ecosystem", "evidence": evidence}
         for name, version in (("example.publish", "1.0.0-rc.1"), ("example.testing", "4.0.2"), ("example.unused", "3.0.0"))]}
-    added = [{"Identity": "Example.Analyzer", "Version": "2.0.0"}]
-    evaluations = {APP: answer(json.dumps({"Items": {"PackageReference": added, dotnet.GLOBAL: added}})),
-                   TOOL: answer(json.dumps({"Items": {"PackageReference": [], dotnet.GLOBAL: added}}))}
+    added = [{"Identity": "Example.Analyzer", "Version": "", "DefiningProjectFullPath": "/sdk/NuGet.targets"}]
+    library = {"Identity": "example.library", "Version": "1.2.3", "DefiningProjectFullPath": f"/work/{APP}"}
+    shared = [{"Identity": "Example.Analyzer", "Version": "2.0.0"}]
+    evaluations = {APP: answer(json.dumps({"Items": {"PackageReference": [*added, library], dotnet.GLOBAL: shared}})),
+                   TOOL: answer(json.dumps({"Items": {"PackageReference": [], dotnet.GLOBAL: shared}}))}
     imports = {APP: answer(f"/sdk/Sdks/Microsoft.NET.Sdk/Sdk/Sdk.props\n{HOME}/example.publish/1.0.0-rc.1/Sdk/Sdk.props\n"
                            f"{HOME}/example.publish/1.0.0-rc.1/Sdk/Sdk.targets\n"),
                TOOL: answer(f"{HOME}/example.testing/4.0.2/sdk/Sdk.props\n")}
@@ -201,6 +217,7 @@ def test_the_four_facts_of_a_project_that_agree():
     result = reduce(**shop())
     assert not result["differences"] and not result["unproved"]
     assert result["evaluated"][APP]["sdks"] == [("example.publish", "1.0.0-rc.1")]
+    assert (result["evaluated"][APP]["references"], result["evaluated"][APP]["added"]) == (2, ["Example.Analyzer"])
     assert result["global"] == {"Example.Analyzer": {"versions": ["2.0.0"], "projects": [APP]}}
     assert result["selected"][APP] == {"state": "ran", "codes": [], "libraries": 1, "sdks": [], "global": ["example.analyzer"]}
     assert len(result["declared"]) == len(result["checked"]) == 3
@@ -211,11 +228,12 @@ def test_the_four_facts_of_a_project_that_agree():
     (lambda s: s["facts"]["packages"][0].update(version="1.0.0"), "MSBuild imports 1.0.0-rc.1"),
     (lambda s: s["imports"].update({TOOL: answer()}), "MSBuild imports None"),
     (lambda s: s["facts"]["packages"][3].update(version="$(Version)"), "does not say the version"),
+    (lambda s: s["facts"]["packages"][4].update(version="$(Version)"), "references example.library 1.2.3"),
     (lambda s: s["restores"].update({APP: answer(json.dumps({"libraries": ["Example.Publish/1.0.0-rc.1"], "direct": []}))}),
      "selects the SDK"),
     (lambda s: s["report"]["components"][0].update(scope=None), "the scope None"),
     (lambda s: s["report"]["findings"].append({"name": "Example.Publish"}), "an advisory"),
-], ids=["undeclared", "another version", "not imported", "expression", "selected", "no scope", "advisory"])
+], ids=["undeclared", "another version", "not imported", "global expression", "expression", "selected", "no scope", "advisory"])
 def test_a_fact_that_does_not_agree_is_a_difference(change, difference):
     given = shop()
     change(given)
