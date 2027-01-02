@@ -487,6 +487,10 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   that key: never match a rule by itself, and check a slot against npm's own choice. After a new npm run
   [npm's comparison](../../benchmarks/mercury-kiri/README.md#node-overrides) with its Arborist, and
   `tests/test_mercury.py -k override`.
+- **A private folder in the restored home stops the next container (2 January 2027, open).** The restore leaves folders
+  that only its user opens: `.config` in `navidrome`, `.cache/swc-native-65532` in `bootzooka` and `plausible`, `.nx` in
+  `nx-examples`. `clone-node` copies them as they are. `own` then runs `chown -R` as root with `CHOWN` alone, which
+  cannot read them, and the run ends (`own.log`). The four projects get neither `tsc` nor the installed packages of npm.
 - **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
 - **Electron as `root` (`601849ce`).** `npm exec electron .` / `pnpm exec electron .` crashed with `SIGTRAP`
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
@@ -722,9 +726,9 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   comments name the model that wrote each version, so a BOM that only imports others, as `spring-cloud-dependencies`,
   leaves no mark of its own. A plugin loaded as an extension takes the marks away too: Maven resolves its POM first,
   without tracking the lines, and then reads the BOM from its cache of models. The eight POMs of
-  `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the effective `<properties>`, and the
-  marks only refuse a release they contradict. Those POMs had lost their platform because the static reader dropped
-  every coordinate written as a property.
+  `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the
+  effective `<properties>`, and the marks only refuse a release they contradict. Those POMs had lost their platform
+  because the static reader dropped every coordinate written as a property.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 

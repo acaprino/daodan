@@ -77,10 +77,13 @@ L'archivio non veniva dalla CI. Impacchettando subito dopo `npm ci` si riottengo
 npm prende anche quelli che i pacchetti inclusi escludono. Daodan distribuisce ora l'archivio costruito dalla CI,
 con la stessa versione e un nuovo SHA-256 ([registro](../upstream-gaps.md#register-of-forks-and-gaps)).
 
-**Prossime prove.** Node, Python, Maven e NuGet hanno ciascuno un test in Kiri, un caso per voce
-([`native/`](../../benchmarks/mercury-kiri/native/)). Quello di Node chiede due corse, stimate in 54 e 67 minuti più
-l’avvio a freddo. Confrontare poi l’inventario e gli avvisi del passo 9 con
-un’unica edizione del catalogo. Restano da verificare le varianti non coperte dai campioni.
+**Prove in Kiri, 2 gennaio 2027.** Node, Python, Go, Cargo, Maven, NuGet e la copertura hanno ciascuno un test, un caso
+per voce ([`native/`](../../benchmarks/mercury-kiri/native/)). Gli esiti sono nel
+[benchmark](../../benchmarks/mercury-kiri/README.md). Restano da provare la versione della piattaforma di Quarkus che
+Maven importa in otto POM, le versioni dei pacchetti NuGet e tre casi della copertura (`nowinandroid`, `polar`,
+`anything-llm`). Gli avvisi del passo 9 si confrontano con
+[un’unica edizione del catalogo](../../benchmarks/mercury-kiri/README.md#step-9-on-the-same-pairs): fatto su tre
+coppie di `.43`, da rifare sulla candidata. Restano da verificare le varianti non coperte dai campioni.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
 Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare

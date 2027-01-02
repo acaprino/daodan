@@ -126,9 +126,11 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   `spring-boot-admin`, the marks confirm four.
 - **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
   previous restore failed. Mercury dropped the `.nvmrc` constraint `lts/hydrogen`, and the 1,377 additional npm entries
-  come from a restore on another Node: they are no gain. Measure them again now that the line is read.
-  On `anything-llm` one installed package has another version or folder, and the two records keep only counts. Both
-  sides are partial in the same three roots. One item of the [coverage proof](native/test_06_copertura.py) exports each row.
+  come from a restore on another Node: they are no gain. Now that the line is read, the restore is refused again
+  ([run](https://github.com/acaprino/daodan/actions/runs/53309781475)): the workflows ask for Node 20 and `.nvmrc` for
+  18 ([check](../../docs/reference/build-tools/families/node.md#node-choice-and-pin)). On `anything-llm` one installed
+  package has another version or folder, and the two records keep only counts. Both sides are partial in the same three
+  roots. One item of the [coverage proof](native/test_06_copertura.py) exports each row, and it has not run yet.
   The three Windows and macOS workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost.
   `pyfa`, `sharex` and six more projects state a version only in such a job, and it is read again.
 - **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
@@ -185,15 +187,20 @@ In the eleventh, `polar`, `tsc` did not start on the old side alone.
 
 | Source that did not end | Projects | Why |
 | --- | --- | --- |
-| BuildKit | `wallabag`, `litestar-fullstack`, `microbin`, `plausible` | **A defect of Daodan, open** ([limit](../../docs/reference/build-tools/buildkit.md#limits-and-known-gaps)), reproduced on the host's side of the run. The secret check flags a tracked `.env`, so each of its values is hidden in the answer of the Dockerfile helper, a `0` too, and the whole answer is withheld. Of the 27 projects with a private `.env` where the helper started, these four are the only ones with a flagged file, and the only ones that fail |
+| BuildKit | `wallabag`, `litestar-fullstack`, `microbin`, `plausible` | **A defect of Daodan, open** ([limit](../../docs/reference/build-tools/buildkit.md#limits-and-known-gaps)), reproduced on the host's side and in Kiri. The secret check flags a tracked `.env`, so each of its values is hidden in the answer of the Dockerfile helper, a `0` too, and the whole answer is withheld. Of the 27 projects with a private `.env` where the helper started, these four are the only ones with a flagged file, and the only ones that fail |
 | Every source of the container | `gin-vue-admin` | A stop on purpose. Compose refuses `web/.env.development`, whose lines 9 to 11 are comments written with `//`, and no copy enters the container with private values that Daodan could not read |
 | Gradle | `nowinandroid` | The 1,800 seconds that the commands of one run have together |
-| npm | `eshop` | Not recorded. Its lock takes all seven packages from `*.pkgs.visualstudio.com` |
-| `tsc` and the installed packages of npm | `navidrome`, `bootzooka`, `plausible`, `nx-examples` (Nx too) | Not recorded |
-| `tsc`, old side only | `polar` | Not recorded |
+| npm | `eshop` | Two workflows ask for two lines of Node, `20.x` and `lts/*`. The name wins and its release is no 20, so Daodan installs no Node and the restore does not start ([rule](../../docs/reference/build-tools/mise.md#project-toolchains)) |
+| `tsc` and the installed packages of npm | `navidrome`, `bootzooka`, `plausible`, `nx-examples` (Nx too) | **A defect of Daodan, open** ([problem](../../docs/reference/tool-playbook.md#how-node-projects-are-composed-and-prepared)). The restore leaves in its home a folder that only its user opens, and the step that hands the copy to the next container cannot read it |
+| `tsc`, old side only | `polar` | Not recorded, and not run again |
 
 [native/test_06_copertura.py](native/test_06_copertura.py) runs each of them alone in Kiri and writes the first line of its
-error. It also checks the images and the runtimes that are read again: @@COVERAGE_RUN@@.
+error. On 2 January 2027 nine of the eleven ran again on the trial build `757f4d6e`, and the same sources stopped
+([first run](https://github.com/acaprino/daodan/actions/runs/53309781475),
+[second run](https://github.com/acaprino/daodan/actions/runs/53309793373)). `nowinandroid` and `polar` wait for a run.
+
+The first run also checked what is read again: the images of `beszel`, `full-stack-fastapi`, `litestar-fullstack` and
+`opengist`, and the runtimes of `caprine`, `elk`, `full-stack-fastapi`, `pyfa` and `sharex`. All of them are in the map.
 
 ## Node overrides
 
