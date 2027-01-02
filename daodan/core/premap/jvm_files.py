@@ -309,27 +309,28 @@ def _pom(project, lines, rel, toolchains, packages, gaps):
                      "remedy": "Run the Maven model in the container or define the property in this POM."})
 
 
-def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[dict], bool]:
-    """The BOMs that the pom `rel` imports as Maven resolved them, and whether each one whose name the pom alone does not
-    give is there. `properties` are what its texts can name in the effective pom, `models` the releases of each model that
-    it shows a managed version of. A release is in force when it is there. A BOM that only imports others, as
-    spring-cloud-dependencies does, is never there: the release that the pom writes is in force unless something can win
-    over it and the effective pom not say so, a value that `.mvn` gives to a property it names (Maven reads a `-D` before
-    the pom's properties, `AbstractStringBasedModelInterpolator.createValueSources`) or another import of the same BOM, as
-    the one of a profile (`DefaultProfileInjector`)."""
+def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[dict], bool, dict[str, str]]:
+    """The BOMs that the pom `rel` imports as Maven resolved them, whether each one whose name the pom alone does not give
+    is there, and the release that the pom writes for each one that is in force only at others. `properties` are what its
+    texts can name in the effective pom, `models` the releases of each model that it shows a managed version of. A release
+    is in force when it is there. A BOM that only imports others, as spring-cloud-dependencies does, is never there: the
+    release that the pom writes is in force unless something can win over it and the effective pom not say so, a value that
+    `.mvn` gives to a property it names (Maven reads a `-D` before the pom's properties,
+    `AbstractStringBasedModelInterpolator.createValueSources`) or another import of the same BOM, as the one of a profile
+    (`DefaultProfileInjector`)."""
     if rel not in context.inventory.headers:
-        return [], False
+        return [], False, {}
     try:
         project, lines = xml(context.inventory.text(rel))
     except expat.ExpatError:  # Maven reads entities that XML does not define: `run` says the file is unread
-        return [], False
+        return [], False, {}
     # The options of Maven and of its JVM, plain text: every form of the one that sets a property holds `name=value`.
     given = "".join("".join(context.inventory.text(file).split()) for file in context.inventory.files
                     if file.endswith((".mvn/maven.config", ".mvn/jvm.config")))
     overridden = [f"${{{name}}}" for name in properties if f"{name}=" in given]
     imports = [(path, node, _written(node)) for path in (MANAGED, PROFILED) for node in filter(_imports, project.findall(path))]
     times = Counter(_identity(written, properties)[0] for _, _, written in imports)
-    found, whole, own = {}, True, _project(project)[1]
+    found, whole, own, replaced = {}, True, _project(project)[1], {}
     for path, node, written in imports:
         coord, version = _identity(written, properties)
         fixed = path == MANAGED and times[coord] == 1 and not times[None] and not any(
@@ -337,9 +338,15 @@ def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[di
         if coord and version and version in models.get(coord, [version] if fixed else ()):
             found.setdefault((coord, version), {"ecosystem": "maven", "name": coord, **_bom(written), "version": version,
                                                 "declared_in": f"{rel}#L{lines[node.find('artifactId')]}"})
-        elif not _identity(written, own)[0]:
+            continue
+        if not _identity(written, own)[0]:
             whole = False
-    return list(found.values()), whole
+        # a mark has the release as its model writes it, and Maven resolves a range to one
+        if path == MANAGED and coord in models and version and version[0] not in "[(" and not any(
+                "$" in release for release in models[coord]):
+            replaced[coord] = version
+    return list(found.values()), whole, {coord: version for coord, version in replaced.items()
+                                         if coord not in {name for name, _ in found}}
 
 
 def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, accessors: dict | None = None,

@@ -529,6 +529,26 @@ ANOTHER = effective("orders", "/work", "<dependencyManagement><dependencies>" + 
     "org.invented:core", "4", "org.invented:parts-bom:2", 9) + "</dependencies></dependencyManagement>")
 
 
+@pytest.mark.parametrize("version, profile, answer, named", [
+    ("7.2.1", "", shows("8.0"), True),
+    ("7.2.1", profiled(entry("org.invented", "other-bom", "8.0")), shows("8.0", "9.0"), True),
+    ("7.2.1", "", shows("7.2.1", "8.0"), False),
+    ("7.2.1", profiled(entry("org.invented", "platform-bom", "8.0")), shows("8.0"), False),
+    ("7.2.1", "", ANOTHER, False),
+    ("[7,8)", "", shows("7.2.1"), False),
+    ("7.2.1", "", shows("${revision}"), False),
+], ids=["another release", "two others", "in force beside another", "a profile in its place", "no mark", "a range", "a property"])
+def test_a_bom_in_force_only_at_another_release_than_the_pom_writes_is_a_gap_that_names_it(tmp_path, version, profile, answer, named):
+    """A `-D` of `.mvn/maven.config`, or a BOM that another one imports first, puts another release in force. The row keeps
+    the one that the pom writes, which the model does not prove: the gap says which one Maven uses."""
+    record = read(tmp_path, {"pom.xml": pom("orders", managed(entry("org.invented", "platform-bom", version)) + profile)}, answer)
+    assert ("org.invented:platform-bom", "pom.xml#L4") in rows(record)
+    gaps = [(g["path"], g["detail"]) for g in record["gaps"] if g["kind"] == "model_partial"]
+    used = "8.0, 9.0" if profile else "8.0"
+    assert gaps == ([("pom.xml", f"Maven takes the versions of org.invented:platform-bom from release {used}, not from 7.2.1, "
+                                 "which this POM writes.")] if named else [])
+
+
 @pytest.mark.parametrize("answer, proven", [
     (effective("orders", "/work", ""), set()), (ANOTHER, set()), (shows("8.0"), {("8.0", "pom.xml#L5")})],
     ids=["nothing managed", "another bom", "profile on"])
