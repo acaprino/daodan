@@ -6,7 +6,7 @@ import { projectPath } from '../packageManifest.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
-import type { Dockerfile, Instruction } from 'dockerfile-ast';
+import type { Dockerfile, Instruction, Variable } from 'dockerfile-ast';
 
 /** A name can go on without an extension (`Dockerfile-prod`). `dockerfile-copy.test.js` is only a file about one. */
 export const dockerfile =
@@ -28,41 +28,67 @@ function isDockerfile(parsed: Dockerfile): boolean {
   );
 }
 
-/** The parser finds the variables of a word only inside an instruction. */
-const WORD = 'ARG _=';
+/** No reference of an image is longer (distribution/reference): a chain of arguments can double at every line. */
+const LONGEST = 1024;
 
-/** The defaults of the arguments above the first FROM, which a plain build gives to the variables of a base image. */
-function defaults(parsed: Dockerfile): Map<string, string> {
-  const values = new Map<string, string>();
-  for (const line of parsed.getInitialARGs()) {
-    const property = line.getProperty();
-    const value = property?.getValue();
-    if (property && value) values.set(property.getName(), value);
+/** The parser reads a value and its variables only inside an instruction. */
+const argument = (text: string): Arg => DockerfileParser.parse(`ARG ${text}`).getARGs()[0];
+
+/**
+ * What BuildKit puts in place of a variable (shell/lex.go's processDollar). Undefined where only the build has the value,
+ * and in the forms that take a shell to read: `${X%.*}`, `${X/a/b}`, `${X-w}`. The parser closes a variable at the first
+ * brace, so the word of `${X:-${Y}}` is cut.
+ */
+function substitute(variable: Variable, values: ReadonlyMap<string, string>): string | undefined {
+  const value = values.get(variable.getName());
+  const word = variable.getSubstitutionParameter() ?? '';
+  if (word.includes('${')) return undefined;
+  switch (variable.getModifier()) {
+    case null:
+    case '?': {
+      return value;
+    }
+    case '-': {
+      return value || expand(word, values);
+    }
+    case '+': {
+      return value ? expand(word, values) : '';
+    }
+    default: {
+      return undefined;
+    }
   }
-  return values;
 }
 
-/** `word` with the values of its variables. */
-function expand(word: string, values: ReadonlyMap<string, string>): string {
-  let expanded = word;
-  const [line] = DockerfileParser.parse(WORD + word).getARGs();
-  for (const variable of line.getVariables().reverse()) {
-    // `${NAME:+word}` asks for the word, not for the value: it stays as written.
-    if (variable.getModifier() === '+') continue;
-    const value = values.get(variable.getName());
-    // A default that names another argument is not a value. A variable without one stays by its name alone: what a form
-    // of the shell adds to it (`${PLATFORM/\//-}`) can hold a slash, which is not in the path of the image.
-    const given =
-      value === undefined || value.includes('$')
-        ? `\${${/^\w*/.exec(variable.getName())?.[0]}}`
-        : value;
+/** A word as BuildKit reads it: with the values of its variables, unless its quotes are single, and without its quotes. */
+function expand(raw: string, values: ReadonlyMap<string, string>): string {
+  if (raw.length > LONGEST) return raw;
+  let expanded = raw;
+  const offset = 'ARG _='.length;
+  const variables = raw.startsWith("'") ? [] : argument(`_=${raw}`).getVariables();
+  for (const variable of variables.reverse()) {
+    // A variable without a value stays by its name alone: what a form of the shell adds to it (`${PLATFORM/\//-}`) can
+    // hold a slash, which is not in the path of the image.
+    const value = substitute(variable, values) ?? `\${${/^\w*/.exec(variable.getName())?.[0]}}`;
     const { start, end } = variable.getRange();
     expanded =
-      expanded.slice(0, start.character - WORD.length) +
-      given +
-      expanded.slice(end.character - WORD.length);
+      expanded.slice(0, start.character - offset) + value + expanded.slice(end.character - offset);
+    if (expanded.length > LONGEST) return raw;
   }
-  return expanded;
+  return argument(`_=${expanded}`).getProperty()?.getValue() ?? expanded;
+}
+
+/** The arguments above the first FROM, each with the values of the ones before it (dockerfile2llb's buildMetaArgs). */
+function defaults(parsed: Dockerfile): Map<string, string> {
+  const values = new Map<string, string>();
+  for (const declared of parsed.getInitialARGs().flatMap((line) => line.getPropertyArguments())) {
+    const property = argument(declared.getValue()).getProperty();
+    const value = property?.getUnescapedValue();
+    // An argument without a default keeps the value it had.
+    if (property && typeof value === 'string')
+      values.set(property.getName(), expand(value, values));
+  }
+  return values;
 }
 
 /** What a COPY and each mount of a RUN read from. The parser's getFromFlag ignores a COPY with another flag. */

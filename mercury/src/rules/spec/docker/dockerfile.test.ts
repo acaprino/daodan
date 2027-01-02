@@ -163,7 +163,7 @@ test('resolves a base image with the default of its build argument, as a plain b
         ['docker', 'registry.internal:5000/acme/run', 'nonroot'],
         ['docker', 'mysql', '${LATE}'],
         ['docker', 'redis', '${TAG}'],
-        ['docker', 'nginx', '${GO_VERSION:+stable}'],
+        ['docker', 'nginx', 'stable'],
       ])
     );
   } finally {
@@ -271,4 +271,74 @@ test('has nothing to say of a Dockerfile with only comments', async () => {
   const said = await read('Dockerfile', '# FROM node:22.1.0\n');
 
   expect(said).toStrictEqual({ images: [], techs: [], gaps: [] });
+});
+
+// What BuildKit v0.35.1 gives for these files with no build argument.
+test.each([
+  ['node:22.1.0-alpine', 'ARG NODE=22.1.0', 'ARG BASE=node:${NODE}-alpine', 'FROM ${BASE}'],
+  ['node:22.1.0', 'ARG REGISTRY=""', 'FROM ${REGISTRY}node:22.1.0'],
+  ['node:22.1.0', 'ARG NODE=', 'FROM node:${NODE}22.1.0'],
+  ['localhost:5000/acme/node:22.1.0', 'ARG REG=localhost:5000', 'FROM ${REG}/acme/node:22.1.0'],
+  ['node:22', 'ARG NODE=20', 'ARG NODE=22', 'FROM node:${NODE}'],
+  ['python:3.12', 'ARG NODE=22 PY=3.12', 'FROM python:${PY}'],
+  ['node:22.1.0', 'FROM "node:22.1.0"'],
+  ['node:22.1.0', 'FROM node:${NODE:-22.1.0}'],
+  ['node:22.1.0', 'ARG ALT', 'FROM node:22.1.0${ALT:+-$ALT}'],
+  ['node:22.1.0-alpine', 'ARG ALT=alpine', 'FROM node:22.1.0${ALT:+-$ALT}'],
+])('reads %s, as BuildKit does, from its arguments: %s', async (image, ...lines) => {
+  await expect(images(...lines)).resolves.toStrictEqual([image]);
+});
+
+test('gives an argument the values of the ones above it, without its quotes', async () => {
+  const bases = [
+    'ARG PYTHON=3.13',
+    'ARG DEBIAN=bookworm',
+    'ARG IMAGE="python:${PYTHON}-slim-$DEBIAN"',
+  ];
+
+  await expect(images(...bases, 'FROM ${IMAGE} AS builder')).resolves.toStrictEqual([
+    'python:3.13-slim-bookworm',
+  ]);
+
+  // An argument without a default keeps the value it had. One below the line that names it is not known there.
+  await expect(
+    images(
+      ...bases,
+      'ARG IMAGE',
+      'ARG WEB=node:${NODE:-22}',
+      'ARG NODE=18',
+      'FROM ${IMAGE}',
+      'FROM $WEB'
+    )
+  ).resolves.toStrictEqual(['node:22', 'python:3.13-slim-bookworm']);
+
+  // Single quotes keep the name of a variable as text, which is no version.
+  await expect(
+    images('ARG NODE=22', "ARG IMAGE='node:${NODE}'", 'FROM ${IMAGE}')
+  ).resolves.toStrictEqual(['node']);
+});
+
+test('keeps the image without a version where only a shell, or the build, gives its tag', async () => {
+  await expect(
+    images(
+      'ARG GO=go1.27.3',
+      'ARG PY=3_12',
+      'FROM golang:${GO#go} AS head',
+      'FROM rust:${GO%.*} AS tail',
+      'FROM python:${PY/_/.} AS replaced',
+      'FROM node:${NODE:-${PY}} AS nested',
+      'FROM ruby:3.4-${TARGETARCH}'
+    )
+  ).resolves.toStrictEqual(['golang', 'node', 'python', 'ruby', 'rust']);
+});
+
+test('stops at the length of a reference in a chain of arguments that doubles at every line', async () => {
+  const chain = Array.from({ length: 60 }, (_, at) => `ARG A${at + 1}=$A${at}$A${at}`);
+  const started = performance.now();
+
+  await expect(
+    images('ARG A0=22', ...chain, 'FROM node:${A60}', `FROM redis:${'$A1'.repeat(200_000)}`)
+  ).resolves.toStrictEqual(['node', 'redis']);
+
+  expect(performance.now() - started).toBeLessThan(5000);
 });
