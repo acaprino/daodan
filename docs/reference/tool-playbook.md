@@ -511,11 +511,12 @@ Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 r
 an isolated `COREPACK_HOME` and the lockfile stays untouched.
 
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
-`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn, check `@yarnpkg/parsers` (`3.1.0` in Mercury
-`1.27.6-daodan.36`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
-in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
-`tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
-test runner, run it with the new Node first on the `PATH`.
+`verifyDepsBeforeRun`, process-group handling, the lockfile formats its changelog drops (`PNPM_LINES`) and the forms of
+`registries` in `pnpm-workspace.yaml` (`registrySettings.js` of `@pnpm/config.reader`). For Yarn, check
+`@yarnpkg/parsers` (`3.1.0` in Mercury `1.27.6-daodan.36`), Classic v1 detection and Corepack strict mode. For `tsc`,
+re-record `tests/fixtures/premap/outputs/tsc_alias.json` in a container. For Bun, check lockfile format and JSC
+inspector. For Vitest, Jest and Playwright, run `tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder
+where the new version is installed. For Node's test runner, run it with the new Node first on the `PATH`.
 
 **Reference tests.** `tests/test_toolchain_defaults.py`, `tests/test_codebase_map_preparation.py`,
 `tests/test_codebase_map_shared_node.py`, `tests/test_security_sources.py`,
