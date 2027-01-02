@@ -180,40 +180,52 @@ function lockedPackages(content: string): Map<string, string> {
   return pinned;
 }
 
-// MSBuild uses the nearest Directory.Packages.props. A version in that file is only evidence
-// for an actual PackageReference in the consuming project.
+// How MSBuild finds Directory.Packages.props and NuGet finds global.json: the first one in the folder or in one above it.
+function nearestFile(
+  name: string,
+  { dir, provider }: { dir: string; provider: BaseProvider }
+): Promise<ProviderFile | undefined> {
+  return oncePerRun(provider, {
+    key: `nearest:${name}:${dir}`,
+    read: async () => {
+      const files = await provider.listDir(dir);
+      const found = files.find((file) => file.type === 'file' && file.name === name);
+      const parent = path.dirname(dir);
+      if (
+        found ||
+        parent === dir ||
+        !insideProject(provider.basePath, { from: parent, target: '.' })
+      )
+        return found;
+      return nearestFile(name, { dir: parent, provider });
+    },
+  });
+}
+
+// A version in the nearest Directory.Packages.props is only evidence for an actual PackageReference in the
+// consuming project.
 async function centralVersions(
   file: ProviderFile,
-  { files, provider }: { files: ProviderFile[]; provider: BaseProvider }
+  provider: BaseProvider
 ): Promise<Map<string, string>> {
-  let dir = path.dirname(file.fp);
-  const base = path.resolve(provider.basePath);
-  let siblings = files;
-  for (;;) {
-    const props = siblings.find(
-      (item) => item.type === 'file' && item.name === 'Directory.Packages.props'
-    );
-    if (props) {
-      // Every project below this folder asks for the same file.
-      return oncePerRun(provider, {
-        key: `nuget:${props.fp}`,
-        read: async () => {
-          const root = parseProjectXml((await provider.open(props.fp)) || '', {
-            namespaces: msbuildNamespaces,
-            preserveOrder: true,
-          })?.Project;
-          if (!isRecord(root)) return new Map<string, string>();
-          const versions = packageVersions(itemGroups(root), 'PackageVersion');
-          return new Map([...versions].map(([name, version]) => [name.toLowerCase(), version]));
-        },
-      });
-    }
-    if (path.resolve(dir) === base || path.dirname(dir) === dir) break;
-    dir = path.dirname(dir);
-    if (!insideProject(base, { from: dir, target: '.' })) break;
-    siblings = await provider.listDir(dir);
-  }
-  return new Map();
+  const props = await nearestFile('Directory.Packages.props', {
+    dir: path.dirname(file.fp),
+    provider,
+  });
+  if (!props) return new Map();
+  // Every project below its folder asks for the same file.
+  return oncePerRun(provider, {
+    key: `nuget:${props.fp}`,
+    read: async () => {
+      const root = parseProjectXml((await provider.open(props.fp)) || '', {
+        namespaces: msbuildNamespaces,
+        preserveOrder: true,
+      })?.Project;
+      if (!isRecord(root)) return new Map<string, string>();
+      const versions = packageVersions(itemGroups(root), 'PackageVersion');
+      return new Map([...versions].map(([name, version]) => [name.toLowerCase(), version]));
+    },
+  });
 }
 
 const projectFile = /\.(cs|fs|vb|vcx)proj$/i;
@@ -268,7 +280,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
       }
     }
     if ([...requirements.values()].includes('')) {
-      const versions = await centralVersions(file, { files, provider });
+      const versions = await centralVersions(file, provider);
       for (const [id, version] of requirements) {
         const supplied = versions.get(id.toLowerCase());
         if (!version && supplied) requirements.set(id, supplied);
