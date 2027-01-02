@@ -772,13 +772,22 @@ def test_a_package_keeps_neither_an_address_nor_the_version_that_depends_on_it(f
      [("Kit", "1.5.0", None, 3)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" PrivateAssets="all" />'],
      [("Kit", "1.0.0", None, 2)]),
+    # An `Update` changes the items before it: what it says first is for the item of a file that this one imports.
+    (['<PackageReference Update="Kit" Version="1.5.0" />', '<PackageReference Include="Kit" Version="1.0.0" />'],
+     [("Kit", "1.0.0", None, 3)]),
+    (['<PackageReference Update="Kit" PrivateAssets="all" />', '<PackageReference Include="Kit" Version="1.0.0" />'],
+     [("Kit", "1.0.0", None, 3)]),
+    ([f'<PackageReference Update="Kit" Version="1.5.0" Condition="{NET8}" />', '<PackageReference Include="Kit" Version="1.0.0" />'],
+     [("Kit", "1.0.0", None, 3)]),
+    (['<PackageReference Update="Kit" Version="1.5.0" />'], [("Kit", "1.5.0", None, 2)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Remove="kit" />'], []),
     (['<PackageReference Include="Kit" Version="1.0.0" />', f'<PackageReference Remove="Kit" Condition="{NET8}" />'],
      [("Kit", "1.0.0", None, 2)]),
     (['<PackageReference Include="Kit; Other.Kit" Version="1.0.0" />'], [("Kit", "1.0.0", None, 2), ("Other.Kit", "1.0.0", None, 2)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Include="Kit" Version="2.0.0" />'],
      [("Kit", "1.0.0", None, 2)]),
-], ids=["updated", "updated without a version", "removed", "removed in one case", "two names", "twice"])
+], ids=["updated", "updated without a version", "updated before", "updated before without a version", "updated before in one case",
+        "updated alone", "removed", "removed in one case", "two names", "twice"])
 def test_the_items_of_an_msbuild_file_are_read_in_its_order(rows, asked):
     """The last `Update` and `Remove` win, as MSBuild evaluates them. Of two references to one package NuGet keeps the first."""
     assert _read("<Project />", _items(*rows, '<PackageReference Include="Last" Version="1.0.0" />')) == {
