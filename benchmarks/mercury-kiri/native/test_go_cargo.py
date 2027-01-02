@@ -318,7 +318,12 @@ def test_cargo_project(tmp_path, case):
         **cargo_row(folder, manifest, record, seen, recognized),
     }
     publish(tmp_path, case, row)
+    # Cargo refuses a lock older than its manifest and a crate that lies in a workspace without being its member. Then the
+    # lock has no graph, and the map has to say so.
+    refused = {gap.get("path") for gap in row["gaps"] if gap["kind"] in {"model_failed", "model_partial"}}
     for path, lock in row["locks"].items():
+        if not lock["default"] and str(PurePosixPath(path).parent) in refused:
+            continue
         assert lock["default"] and not lock["default"]["graph_only"], path  # Cargo selects nothing the lock lacks
         assert lock["all_features"] and not lock["all_features"]["lock_only"], path  # and every locked crate has a feature
     if case in RECORDED:
