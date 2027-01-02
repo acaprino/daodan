@@ -21,7 +21,7 @@ al rilascio, al giro 124 del 27 dicembre sei erano chiuse in W7, una sospesa in 
 | --- | --- |
 | W6 · Review | D17.1 attende la valutazione della prova indipendente dopo la [PR 138](https://github.com/acaprino/daodan/pull/138). D17.2 deve produrre i rapporti per D17.3. |
 | [W7 · Modello](piano.md#w7--funzioni-con-il-modello) | D20.4 distingue i flussi con e senza salvataggio. D21.2 misura gli errori che arrivano al modello. D22.2 separa i gesti fermati da quelli senza ricevuta. D22.3 dipende dal confronto di D22.2. |
-| [W10 · Mappa del flusso](piano.md#w10--metagrafo-e-mappa-del-flusso) | Il 25 dicembre il proprietario ha scelto una vista di sola lettura con una foto per schermata. D29.4 è sospesa. |
+| [W10 · Mappa del flusso](piano.md#w10--metagrafo-e-mappa-del-flusso) | Il 25 dicembre il proprietario ha scelto una vista di sola lettura con una foto per schermata. D29.4 è sospesa. Il 2 gennaio 2027 ha chiesto a D31.1 una scala di livelli che parte da un'introduzione per chi non legge codice. |
 
 Aggiorna la scheda e il registro a ogni avanzamento, anche fuori dal [ciclo di lavoro](ciclo/README.md).
 Conserva data, prove, eventuale pull request e lavoro residuo. Il proprietario sceglie l’ordine delle fasi.
