@@ -6,6 +6,7 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import shutil
 import sys
 from tarfile import TarInfo, open as tar_open
 
@@ -107,6 +108,21 @@ def test_a_pin_that_mercury_does_not_compile_is_reported_and_never_recorded(revi
     assert review("--write", pin=other, changed=changed) == (
         1, [apart, "scalibr internal/npmformat changed implementation"])
     assert refresh.BASELINE.read_bytes() == recorded
+
+
+@pytest.mark.skipif(shutil.which("go") is None, reason="Go is not installed")
+def test_go_names_the_copy_that_replaces_the_module(tmp_path, monkeypatch):
+    """A `replace` compiles other code under the same version, which the pin does not name."""
+    for file, text in {
+            "scalibr/go.mod": f"module shop\n\ngo 1.21\n\nrequire {refresh.SCALIBR} v1.0.0\n\nreplace {refresh.SCALIBR} => ./fork\n",
+            "scalibr/main.go": f'package main\n\nimport _ "{refresh.SCALIBR}/orders"\n\nfunc main() {{}}\n',
+            "scalibr/fork/go.mod": f"module {refresh.SCALIBR}\n", "scalibr/fork/orders/orders.go": "package orders\n"}.items():
+        (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / file).write_text(text)
+    monkeypatch.setattr(refresh, "HERE", tmp_path / "upstream")
+    for name, value in (("GOFLAGS", "-mod=mod"), ("GOPROXY", "off"), ("GOTOOLCHAIN", "local")):
+        monkeypatch.setenv(name, value)
+    assert refresh.compiled() == ("./fork@", {"orders"})
 
 
 def test_a_release_is_named_by_its_tag(review):
