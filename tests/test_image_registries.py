@@ -1,8 +1,10 @@
 """Registry evidence belongs to preparation. It cannot confirm network or application activity."""
+import json
+
 import pytest
 
 from daodan.core import app_view, premap, service_registry, system_brief, technologies
-from daodan.core.premap import compose, module_graph
+from daodan.core.premap import compose, mercury_manifests, module_graph, profiles
 from test_security_sources import record
 
 DIGEST = "sha256:" + "a" * 64
@@ -107,3 +109,54 @@ def test_the_brief_writes_no_base_image_that_docker_refuses(tmp_path, monkeypatc
     monkeypatch.setattr(premap, "current", lambda _: {**facts, "docker_builds": [{"dockerfile": "Dockerfile", "stages": stages}]})
     declared = system_brief.brief(manifest, [])["declared"]
     assert [(row["name"], row["line"]) for row in declared] == [("node", 4), ("${BASE}", 7)]
+
+
+def workload(name, image):
+    return json.dumps({"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": name}, "spec": {"template": {
+        "spec": {"containers": [{"name": name, "image": image, "ports": [{"containerPort": 80}]}]}}}})
+
+
+def test_the_password_in_front_of_a_registry_reaches_no_file_of_the_map(tmp_path):
+    settings = "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: settings}\ndata: {MODE: %s}\n---\n"
+    manifest, facts = record(tmp_path, {
+        "compose.yml": f"services:\n  api:\n    image: {REFUSED}\n  db:\n    image: postgres:16@{DIGEST}\n",
+        "dev/shop.yaml": settings % "dev" + workload("api", REFUSED) + "\n---\n" + workload("db", "postgres:16"),
+        "live/shop.yaml": settings % "live" + workload("api", REFUSED) + "\n---\n" + workload("db", "postgres:16"),
+    }, (module_graph, mercury_manifests, profiles.FILES_READER))
+    technologies.ensure(manifest, facts=facts)
+    written = [path for path in manifest.parent.rglob("*.json") if "postgres" in path.read_text(encoding="utf-8")]
+    assert {path.name for path in written} >= {"premap.json", "technologies.json"}
+    assert not [path.name for path in written if "weak-word" in path.read_text(encoding="utf-8")]
+    assert {row["name"] for row in facts["packages"]} == {"postgres"}
+    assert [(row["name"], row.get("image")) for row in facts["configured_services"]] == [
+        ("api", None), ("db", f"postgres:16@{DIGEST}")]
+    assert {row["container"] for row in facts["workload_containers"]} == {"db"}
+    assert [row["config"]["images"] for row in facts["profiles"]] == [{"db": ["postgres:16"]}] * 2
+    assert [gap["path"] for gap in facts["gaps"] if "valid reference" in gap["detail"]] == [
+        "compose.yml", "dev/shop.yaml", "live/shop.yaml"]
+
+
+def test_the_password_in_front_of_a_registry_leaves_the_answers_of_the_tools(tmp_path):
+    """Compose and Skaffold repeat it in the container. The service keeps what it has beside the image."""
+    model = {"services": {"api": {"image": REFUSED, "build": {"context": "/work"}, "environment": {"MODE": "live"}},
+                          "db": {"image": "postgres:16"}, "seed": {"image": REFUSED, "profiles": ["seed"]}}}
+    artifacts = {"build": {"artifacts": [{"image": REFUSED, "context": "/work/api"}, {"image": "shop", "context": "/work"}]}}
+
+    def runner(commands):
+        def answer(argv):
+            if "--services" in argv:
+                return "api\ndb\nseed\n"
+            return json.dumps(model) if "config" in argv else (
+                f"{workload('api', REFUSED)}\n---\n{workload('db', 'postgres:16')}\n{profiles.DIAGNOSED}\n{json.dumps(artifacts)}")
+        return [{"returncode": 0, "stdout": answer(command["argv"]), "stderr": "", "root": "/work"} for command in commands]
+
+    _, facts = record(tmp_path, {
+        "compose.yml": json.dumps(model), "skaffold.yaml": "apiVersion: skaffold/v4beta11\nkind: Config\n",
+    }, (compose, profiles), runner)
+    assert "weak-word" not in json.dumps(facts)
+    assert {(row["ecosystem"], row["name"]) for row in facts["packages"]} == {("docker", "postgres")}
+    assert {(row["name"], row.get("image")) for row in facts["units"]} == {("api", None), ("db", "postgres:16"), ("seed", None)}
+    assert [row["image"] for row in facts["image_builds"]] == ["shop"]
+    assert [row["container"] for row in facts["workload_containers"]] == ["db"]
+    assert facts["starts"][0]["image"]["env"] == {"MODE": "live"}
+    assert {gap["path"] for gap in facts["gaps"] if "valid reference" in gap["detail"]} == {"skaffold.yaml"}

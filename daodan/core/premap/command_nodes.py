@@ -75,6 +75,7 @@ from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
 from daodan.core.paths import is_dev_container_config
 from daodan.core.premap import compose, devcontainer, make, npm_wrappers, poe, procfile, python_scripts, shell
+from daodan.core.premap.module_graph import is_image
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -674,6 +675,8 @@ def _compose(file: str, text: str, npm: str):
                 at, value = fields[field]
                 held = (_names(yaml, value) if field == "environment" else
                         _build(yaml, value) if field == "build" else _plain(yaml, value, set()))
+                if field == "image" and isinstance(held, str) and not is_image(held):
+                    continue  # its text can hold a password: `compose.file_services` gives the gap
                 runs.append((_line_of(at), f"{field}: " + (
                     held if isinstance(held, str) else " ".join(held) if field == "environment"
                     else json.dumps(held, ensure_ascii=False, separators=(",", ":")))))
