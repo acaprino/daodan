@@ -311,6 +311,48 @@ def test_an_image_tag_installs_nothing_in_its_node_scope_and_the_same_name_in_a_
     assert any(" install node@lts " in line for line in runtime["lines"])
 
 
+def node_of(version, declared_in, tool="node", **more):
+    return {"tool": tool, "version": version, "declared_in": declared_in, **more}
+
+
+NVMRC, ENGINES, CI = node_of("lts/hydrogen", ".nvmrc"), node_of(">=16", "package.json#engines.node"), ".github/workflows/ci.yml"
+WEB = node_of("lts/hydrogen", "web/.nvmrc")
+
+
+@pytest.mark.parametrize("root, stated, installed, asked", [
+    # Shop's `.nvmrc` names the line of Node 18 and its CI sets Node 20 up: 20 is installed and no line is asked of it
+    (".", [NVMRC, ENGINES, node_of("20", CI + "#jobs.a.steps.1"), node_of("20", CI + "#jobs.b.steps.1")], "node@20",
+     [">=16 of package.json", "20 of " + CI]),
+    (".", [node_of("20", CI), NVMRC], "node@20", ["20 of " + CI]),
+    # a version that only the resolver can settle with a range is a version all the same
+    (".", [NVMRC, node_of(">=20.1.7 <20.2", "package.json"), node_of("20", CI)], 'node@"$v"',
+     [">=20.1.7 <20.2 of package.json", "20 of " + CI]),
+    # the name was chosen, alone or with a range: it is asked
+    (".", [NVMRC], "node@lts/hydrogen", ["lts/hydrogen of .nvmrc"]),
+    (".", [NVMRC, ENGINES], 'node@"$v"', ["lts/hydrogen of .nvmrc", ">=16 of package.json"]),
+    # a folder's own files and the CI job that works there, a folder with a name of its own, one that takes the root's
+    ("web", [WEB, node_of("20", CI, root="web")], "node@20", ["20 of " + CI]),
+    ("web", [WEB, node_of("20", CI)], "node@lts/hydrogen", ["lts/hydrogen of web/.nvmrc"]),
+    ("web/admin", [NVMRC, node_of("20", CI)], "node@20", ["20 of " + CI]),
+    # an image's tag names no release to install: beside another image's version it is not asked either
+    (".", [node_of("lts", "Dockerfile"), node_of("23", "Dockerfile.dev")], "node@23", ["23 of Dockerfile.dev"]),
+    # nothing tells offline whether a release is the newest: these names are not asked, chosen or not
+    *((".", [node_of(name, ".nvmrc"), node_of("20", CI)], "node@20", ["20 of " + CI]) for name in ("node", "stable", "current")),
+    (".", [node_of("stable", ".nvmrc")], "node@latest", []),
+    (".", [node_of("latest", ".bun-version", "bun"), node_of("1.2.3", "mise.toml", "bun")], "bun@1.2.3", ["1.2.3 of mise.toml"]),
+])
+def test_the_check_before_a_restore_asks_for_the_declarations_the_choice_kept(root, stated, installed, asked):
+    """A version goes before the name of a channel and a name before a range (`preparation._requests`): the check
+    before the installation of the packages asks for what that choice kept, and names the files that state it."""
+    from daodan.core.preparation import node_runtime
+
+    runtime = node_runtime.plan([root], {}, {}, None, stated)
+    check = node_runtime.verify(runtime["scopes"][root])
+    assert runtime["gaps"] == [] and any(f" install {installed} " in line for line in runtime["lines"])
+    assert [part.split("'")[0] for part in check.split(" does not meet ")[1:]] == asked
+    assert check.count("process.release.lts") == sum(one.startswith("lts") for one in asked)
+
+
 def test_ci_steps_use_only_their_folders_prepared_tools_without_overwriting_explicit_settings():
     scope = {"bin": "/tools/version/bin", "pnpm": {"version": "9.15.9"}}
     scopes = {"web": scope, "admin": {**scope, "conflict": True}}
