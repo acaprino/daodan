@@ -24,8 +24,9 @@ with its class. Deterministic for the same snapshot, source versions and command
 """
 from __future__ import annotations
 
+from bisect import bisect_left
 from collections import Counter
-from functools import lru_cache
+from functools import cache, lru_cache
 import hashlib
 import inspect
 import json
@@ -333,6 +334,11 @@ def _package_matcher(entries: list[dict], source: str):
             for key in keys(entry):
                 index.setdefault(key, set()).add(i)
 
+    @cache
+    def conditions(base):
+        """The rows of a package in one file, sorted: those whose condition starts with a text are together."""
+        return sorted((entries[i].get("target") or "", i) for i in index.get((base, ..., ...), ()))
+
     def match(item):
         if not index or item.get("declared_in") is None:
             return None
@@ -354,9 +360,10 @@ def _package_matcher(entries: list[dict], source: str):
                 found = index.get((base, fallback, None))
             if not version and item["ecosystem"] == "nuget":
                 # The reference alone, whose versions another file gives: each of its rows says it, with its condition first
-                # (`dotnet.both`).
-                said = [i for i in index.get((base, ..., ...), ())
-                        if not variant or (entries[i].get("target") or "").startswith(f"({variant}) and (")]
+                # (`dotnet.both`). A file can ask for one package under many conditions: each is found by a binary search.
+                rows, start = conditions(base), f"({variant}) and (" if variant else ""
+                first, last = (bisect_left(rows, (text,)) for text in (start, f"{start}\U0010ffff"))
+                said = index.get((base, ..., ...), set()).intersection(i for _, i in rows[first:last])
                 found = {min(said)} if said else found
         if not found or len(found) != 1:
             return None

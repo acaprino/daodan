@@ -806,6 +806,18 @@ def test_a_reference_with_a_condition_whose_versions_another_file_gives_is_no_re
         (*both[0], ["project-files@1", "stack-analyser@1"], []), (*both[1], ["project-files@1"], [])]
 
 
+def test_the_references_to_one_package_join_in_a_time_that_grows_with_their_number():
+    """A file of an untrusted repository can ask for a package under many conditions, with one version for them all."""
+    import time
+
+    asked = [f"'$(Kit)' == '{i}'" for i in range(20_000)]
+    reader = [("8.0.1", f"({one}) and ({NET8})") for one in asked]
+    start = time.perf_counter()
+    found = _joined(("project-files@1", "reader", reader), ("stack-analyser@1", "scanner", [(None, one) for one in asked]))
+    assert [(version, target) for version, target, *_ in found] == reader
+    assert time.perf_counter() - start < 10
+
+
 def test_a_reference_whose_versions_another_file_gives_is_no_request_of_its_own():
     """The scanner reads the project alone. The reader has one row for each version that the central file gives it."""
     assert _joined(("project-files@1", "reader", [("8.0.1", NET8), ("9.0.0", NET9)]),
