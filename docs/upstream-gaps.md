@@ -513,7 +513,11 @@ lockfile, and so does Mercury.
 **Repeat.** `npx vitest run src/rules/spec/nodejs` in `mercury/`, `tests/test_mercury.py`, and the
 [replay on the corpus](../benchmarks/mercury-kiri/README.md#node-overrides). To ask
 [another npm](../mercury/benchmarks/README.md#npms-overrides), pnpm or [Yarn](../mercury/benchmarks/README.md#the-answers-of-pnpm-and-yarn)
-run its script. A new run in Kiri is **unverified**.
+run its script.
+
+**In Kiri.** On 2 January 2027 [the 14 projects](../benchmarks/mercury-kiri/README.md#node-overrides-in-kiri) ran with
+Daodan `318b3337` and npm's own installation. The units and the places agree with npm, and so does every installed release
+that could be compared: 74 of 109 places. The other 35 are **unverified** on an installation.
 
 ### Lockfile readers
 
