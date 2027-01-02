@@ -347,3 +347,32 @@ test('stops at the length of a reference in a chain of arguments that doubles at
 
   expect(performance.now() - started).toBeLessThan(5000);
 });
+
+// BuildKit v0.35.1's extractBuilderFlags (parser/split_command.go).
+test.each([
+  ['COPY --from="caddy:2.8" /a /b'],
+  ["COPY --chown='1000:1000' --from='caddy:2.8' /a /b"],
+  ['COPY --"from"=caddy:2.8 ["a b", "/c"]'],
+  ['RUN --mount=type=bind,"from=caddy:2.8",target=/a true'],
+  ['RUN --mount=type=bind,from="caddy:2.8",target=/a true'],
+  ['RUN --mount="type=bind,from=caddy:2.8,target=/a" true'],
+  ['RUN --mount=type=bind,target="/my dir",from=caddy:2.8 true'],
+  [
+    'RUN --mount=type=cache,target=/c \\\n  # the program\n  --mount=type=bind,"from=caddy:2.8" \\\n  true',
+  ],
+])('reads an image through the quotes of a flag, as BuildKit does: %s', async (line) => {
+  await expect(images('FROM alpine:3.20', line)).resolves.toStrictEqual([
+    'alpine:3.20',
+    'caddy:2.8',
+  ]);
+});
+
+test.each([
+  ['RUN "--mount=from=mysql:8" true'],
+  ['RUN build--all --mount=from=mysql:8 true'],
+  ['RUN echo "--mount=from=mysql:8"'],
+  ['COPY --from="build" /a /b'],
+  ['COPY --from="0" /a /b'],
+])('takes no image from what is no flag, or names a stage: %s', async (line) => {
+  await expect(images('FROM alpine:3.20 AS build', line)).resolves.toStrictEqual(['alpine:3.20']);
+});

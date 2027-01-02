@@ -98,12 +98,19 @@ function defaults(parsed: Dockerfile): Map<string, string> {
   return values;
 }
 
-/** What a COPY and each mount of a RUN read from. The parser's getFromFlag ignores a COPY with another flag. */
+/**
+ * What a COPY and each mount of a RUN read from. BuildKit takes a flag up to a space outside its quotes, then drops the
+ * quotes (parser's extractBuilderFlags). The parser does so for the words of an ARG alone: its flags end at any space, and
+ * an option keeps the quote in its name. No image and no stage has a quote in its own.
+ */
 function origins(step: Instruction): string[] {
-  if (!(step instanceof Copy || step instanceof Run)) return [];
-  return step.getFlags().flatMap((flag) => {
-    const from = flag.getName() === 'mount' ? flag.getOption('from') : flag;
-    return from?.getName() === 'from' ? (from.getValue() ?? []) : [];
+  if (!(step instanceof Copy || step instanceof Run) || step.getFlags().length === 0) return [];
+  const words = argument(step.toString().slice(step.getKeyword().length)).getPropertyArguments();
+  const end = words.findIndex((word) => !word.getValue().startsWith('--'));
+  return words.slice(0, end === -1 ? words.length : end).flatMap((word) => {
+    const flag = word.getValue().replaceAll(/["']/g, '');
+    const fields = flag.replace(/^--(?:mount=)?/, '').split(',');
+    return fields.flatMap((field) => /^from=(.*)$/i.exec(field)?.[1] ?? []);
   });
 }
 
