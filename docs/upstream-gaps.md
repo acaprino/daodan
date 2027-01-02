@@ -248,6 +248,7 @@ This case leaves execution with Go `1.22` unverified.
 | TypeScript | 6.0.3 | **Reader test.** [Config references and aliases](../tests/fixtures/premap/outputs/tsc_alias.json), including a failed configuration in the [reader test](../tests/test_codebase_map_premap.py). |
 | TypeScript | 7.0.2 | **Benchmark.** [Project-local compiler](../benchmarks/tool-coverage/results/lotto2-turbo-tsc-bun.json) reports three configs and a compile node. |
 | uv | 0.11.28 | **Reader test.** [Workspace members and dependency](../tests/fixtures/premap/outputs/uv_workspace.json). The [pip path](reference/build-tools/pip.md) uses uv, so this gives no pip CLI version. |
+| pip requirements files | `pip-requirements-parser` 32.0.1, Mercury `1.27.6-daodan.43` and `.44`. No version of pip declared, and none run by Daodan | **Reader test** (2 January 2027, Daodan `1b4cda5f`). [A tracked file in a dot folder, a name from `#egg=` and a file used only with `-c`](../tests/test_codebase_map_premap_python_manifests.py). The ten declarations of `tqdm` reach steps 4 and 9. **Real container**, with uv and with [pip's own installation report](../benchmarks/mercury-kiri/native/test_03_python.py): @@PYTHON_RUN@@. |
 | Poetry | 2.5.0 | **Benchmark.** [Lockfile restore and wheel build](../benchmarks/tool-coverage/javascript-and-python.md#result). |
 | Ant | 1.10.18 | **Benchmark.** [Read the model and build `ant.jar`](../benchmarks/tool-coverage/jvm-and-dotnet.md#result). |
 | Gradle, Maven | Gradle 9.9.1, Maven 3.10.0 | **Benchmark.** [Module discovery and tests on separate projects](../benchmarks/tool-coverage/results/jvm-real-graph.json). The exact JDK combinations remain unverified. |
@@ -386,6 +387,12 @@ corpus equivalence and end-to-end speedup remain unverified.
 **Example.** The shop's Dockerfile says `FROM node:22.1.0`, then `ARG TARGETOS TARGETARCH`. Docker builds it, and Daodan
 shows the image and Node 22.1.0. On 2 January 2027 the previous reader refused 31 of the 316 Dockerfiles of the corpus and
 lost 18 runtime versions. With this one 193 of 194 are on the map. The last is in a template folder, left out on purpose.
+
+**Requirements files · 2 January 2027 · Daodan `1b4cda5f` · Mercury `1.27.6-daodan.44`.** The Python reader opens every
+name of the `pip_requirements` manager, those with `_` included (`requirements_testing.txt`, in `netbox` and `pdm`), and
+names a URL by its `egg` fragment ([examples](reference/build-tools/pip.md#in-the-pipeline)). Mercury still lists the
+packages of a constraints file as declarations: the map marks them. It does not read `.in` files, which the
+`requirements` source reads.
 
 ## Daodan's stack recognizer
 
