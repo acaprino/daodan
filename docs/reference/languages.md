@@ -156,7 +156,7 @@ the same reference).
 | `scip-clang` | scip-clang `v0.4.1`; clang builtin headers `21.1.8`; Bear `3.1.3` around Make and cgo builds | `VERSION`, `SHA256`, `CLANG_HEADERS`, `BEAR` in `indexers/clang.py` | headers: Apache-2.0 WITH LLVM-exception; Bear: GPL-3.0-or-later | 2 GiB |
 | `scip-java` | scip-java `0.14.2` on Temurin JDK `17.0.21+9` | `VERSION`, `CLASSPATH` in `indexers/jvm.py`; `TEMURIN` in `preparation/base.py` | — | 2 GiB |
 | `scip-typescript` | `@sourcegraph/scip-typescript` `0.6.2`; `@vue/language-core` `3.3.14` where a Vue project has none | `VERSION` in `indexers/typescript.py`; `PIN` in `indexers/components.py` | `@vue/language-core`: MIT | 3 GiB |
-| `scip-dotnet` | scip-dotnet `0.2.16` built from the owner's fork; the index states `0.2.16+daodan.35d118a0e6d3` | `VERSION`, `COMMIT`, `SOURCE` in `indexers/csharp.py` | Apache-2.0 | 4 GiB |
+| `scip-dotnet` | scip-dotnet `0.2.16` built from the owner's fork; the index states `0.2.16+daodan.6dda376aa17f` | `VERSION`, `COMMIT`, `SOURCE` in `indexers/csharp.py` | Apache-2.0 | 4 GiB |
 | `scip-go` | scip-go `v0.2.9`, built with Go `1.27.3` | `VERSION` in `indexers/go.py`; `VERSION` in `preparation/go.py` | — | 4 GiB |
 | `scip-kotlin` | scip-java `0.14.2`, then the Kotlin Analysis API (`symbol-processing-aa` `2.3.13`) | `indexers/jvm.py`; `KOTLIN_ANALYSIS`, `KOTLIN_RUNTIME`, `KOTLIN_COMPILER` in `engine_tools.py` | — | 5 GiB |
 | `scip-rust` | rust-analyzer `2026-11-09` (`rust-analyzer scip`) with Rust `1.99.1` and its `rust-src` | `RUST_ANALYZER_RELEASE`, `RUST_ANALYZER_ASSETS` in `engine_tools.py`; `VERSION` in `preparation/rust.py`; `RUST_SRC` in `indexers/rust.py` | — | 8 GiB |

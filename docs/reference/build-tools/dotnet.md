@@ -236,8 +236,8 @@ says «4 test finora», with no percentage.
 - A test framework that only a `Directory.Build.props` adds is not seen by the observer's plan.
 - Observer gaps: `no_tests`, `tests_not_started`, `tests_failed`, `tests_timeout`, `tests_killed`, `recorder_failed`,
   `not_observed` (tests ran and no process recorded a call), `assemblies_unrecorded`, `sites_ambiguous`.
-- scip-dotnet's released version writes no occurrence for a name with type arguments or a method group; the fork
-  does. The register is in [upstream gaps](../../upstream-gaps.md#scip-dotnet-names-with-type-arguments-and-method-groups).
+- scip-dotnet's released version writes no occurrence for a name with type arguments or a method group, and gives a
+  reduced or generic call the first overload; the fork corrects the three. The register is in [upstream gaps](../../upstream-gaps.md#scip-dotnet-names-with-type-arguments-and-method-groups).
 - NuGet packages are read from `api.nuget.org`; another feed opens only after the person approves it
   ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 - A failed restore is `restore_failed`; an SDK that mise cannot install is `toolchain_unavailable`.

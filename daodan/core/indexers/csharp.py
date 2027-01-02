@@ -12,14 +12,14 @@ on the host: without a container the language is `unavailable`, with the gap's c
   project in Visual Studio .NET 2002-2003's own format (`<VisualStudioProject>`), which MSBuild does not read, and
   a solution of such projects only, is `unavailable` and does not run (`legacy`).
 - The tool is scip-dotnet's source at `COMMIT` of the owner's fork (`SOURCE`: the commit of its release `VERSION`
-  and one change on top, below), the build until scip-dotnet has it (`BUILD`); not its image
+  and two changes on top, below), the build until scip-dotnet has it (`BUILD`); not its image
   (`sourcegraph/scip-dotnet:v<VERSION>`), which
   brings an SDK of its own where `global.json` asks for the project's. Daodan downloads the source once on the host
   into the shared directory, checked by sha256, and the copy carries it; the preparation builds it
   with the SDK Daodan pins (`preparation.NEEDS["dotnet"]`: the source asks for 10 or newer), unpacked beside the
   project's, for the runtime of the SDK that answers in the checkout (net8.0, net9.0, net10.0 for any newer), as
   the released package holds one build per runtime. `dotnet <build>/scip-dotnet.dll` runs it. Its licence is
-  Apache-2.0: LICENSE and NOTICE stay in the source, and the changed file says it changed.
+  Apache-2.0: LICENSE and NOTICE stay in the source, and each changed file says it changed.
 - The SDK is the one the pre-map states (`toolchains`, tool `dotnet`: `global.json`), installed by mise at that
   version (`preparation.toolchains`), else the one the preparation carries (`preparation.NEEDS["dotnet"]`). A
   stated SDK mise could not install is a gap, and the run fails with what `dotnet` says: `global.json` accepts
@@ -62,11 +62,8 @@ range with a reference: no `same_range` rule. The hooks, each for what the index
 - `static`: `base.M()` runs that method, never an override.
 - `refine`: a type's symbol holds the last segment of its namespace and no arity, so two declarations may share
   one: every edge to it is `uncertain`, each declaration a candidate (the parts of one partial declaration are
-  one). An overload's number comes from comparing the called symbol with the type's members, and a reduced
-  extension call and a constructed generic call equal none: they are written as the first overload, so a
-  reference to it is `uncertain` where a later overload is an extension or generic method. A constructor called
-  at no identifier (`: base(...)`, `: this(...)`, `new(...)`) is in neither the index nor the snapshot's
-  references: a hole (`unnamed-constructor`).
+  one). A constructor called at no identifier (`: base(...)`, `: this(...)`, `new(...)`) is in neither the index
+  nor the snapshot's references: a hole (`unnamed-constructor`).
 - `missing`: why a file has no document (`tasks` hands it the units and what each run said).
 
 What the fork adds (branch `daodan-<VERSION>` of `acaprino/scip-dotnet`; AGENTS.md, «Strumenti ufficiali con un
@@ -74,7 +71,9 @@ difetto»: a fix lives in a fork, never in a patch here): released scip-dotnet v
 no `VisitGenericName`, in 0.2.16 as on its main branch), so a name with type arguments (`Set<Order>()`,
 `new List<Order>()`) has no occurrence, and it reads the symbol a name binds to only, so a method group converted to
 `System.Delegate` (`app.MapGet("/items", GetItems)`), which binds none and names its method as the one candidate,
-has none either. The fork writes both; the pull requests to scip-dotnet are in
+has none either. The fork writes both. It also numbers the overload of a call from the method's definition
+(`CreateScipSymbol`): the release compares the called symbol with the type's members, and a reduced extension call and
+a constructed generic call equal none, so they came out as the first overload. The pull requests to scip-dotnet are in
 `docs/upstream-gaps.md`.
 
 Container runs receive the memory and CPU budget `preparation.resources(preparation.dotnet, ...)` grants (at least
@@ -99,10 +98,10 @@ from daodan.core.languages._treesitter import descendants
 from daodan.formats import register
 
 VERSION = "0.2.16"  # scip-dotnet's release, published 2026-10-21, at the commit its tag names (`fadd98aeb`)
-# The fork's commit on that release: a name with type arguments, a method group's one candidate
-COMMIT = "35d118a0e6d32a9a4603d18e193665aede9e16de"
+# The fork's head on that release: a name with type arguments, a method group's one candidate, a call's own overload
+COMMIT = "6dda376aa17f9d09584777abcb44a6fd0e462bef"
 SOURCE = (f"https://codeload.github.com/acaprino/scip-dotnet/tar.gz/{COMMIT}",
-          "532804c6b6cf85a92a5ea84c0206944fcd8235145b03021e2cd880dd32a644dd", "scip-dotnet.tar.gz")
+          "b5788b2a8d7eb2d289971b7a3cb900930a39c7e7a139b419692e0f04a8b55673", "scip-dotnet.tar.gz")
 BUILD = f"{VERSION}+daodan.{COMMIT[:12]}"  # the version the index states
 NEWEST = "net10.0"  # the newest runtime the source builds for (`TargetFrameworks`)
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # what the
@@ -136,7 +135,6 @@ PROJECT_FILES = {"csharp": register.sources(*LANGUAGES),
 
 TYPES = {"class_declaration", "struct_declaration", "interface_declaration", "record_declaration",
          "enum_declaration", "delegate_declaration"}
-METHOD = re.compile(r"^(.*[#/])([^#/().`]+|`[^`]+`)\((\+\d+)?\)\.$")  # owner, name, overload number
 CONSTRUCTOR = re.compile(r"^(.*#)`\.ctor`\((?:\+\d+)?\)\.$")
 PARAMETER = re.compile(r"^(.*#)`\.ctor`\((?:\+\d+)?\)\.\((.+)\)$")  # a constructor's parameter: its type, its name
 ACCESSOR = re.compile(r"^(.*#)(?:set|add|remove)_(.+)\((?:\+\d+)?\)\.\(value\)$")
@@ -305,34 +303,6 @@ def _shared(index) -> dict[str, list[str]]:
     return out
 
 
-def _reduced_or_generic(index, key: str) -> bool:
-    """Whether a method is declared an extension (`this` on its first parameter) or generic: a call of it in
-    reduced or constructed form carries no overload number."""
-    for rel, item in index.defs[key]:
-        node = _node(index, rel, item)
-        method = node.parent if node is not None else None
-        if method is None or method.type != "method_declaration":
-            continue
-        parameters = method.child_by_field_name("parameters")
-        first = parameters.named_children[:1] if parameters is not None else []
-        if method.child_by_field_name("type_parameters") is not None or any(
-                child.type == "modifier" and child.text == b"this" for held in first for child in held.children):
-            return True
-    return False
-
-
-def _first_overloads(index) -> dict[str, list[str]]:
-    """The first overload of each method name, with all its overloads, where a later one is an extension or
-    generic method: a reference to the first may stand for a call of that one."""
-    groups = collections.defaultdict(list)
-    for key in index.defs:
-        match = METHOD.match(key) if code_graph.split_symbol(code_graph._global(key)) else None
-        if match:
-            groups[match.group(1, 2)].append(key)
-    return {f"{owner}{name}().": sorted(keys) for (owner, name), keys in groups.items()
-            if any(METHOD.match(key).group(3) and _reduced_or_generic(index, key) for key in keys)}
-
-
 def _unnamed(index) -> list[dict]:
     """The constructor calls written at no identifier: scip-dotnet has no occurrence for them."""
     holes = []
@@ -353,13 +323,10 @@ def _unnamed(index) -> list[dict]:
 def refine(index, graph: dict, configs: dict | None = None) -> None:
     """Mark the edges the symbol scheme can make wrong, and add the holes of the constructor calls written at no
     identifier (see the module docstring)."""
-    shared, first = _shared(index), _first_overloads(index)
+    shared = _shared(index)
     for edge in graph["edges"]:
         if edge["to"] in shared:
             edge["uncertain"] = {"reason": "several declarations under one symbol", "candidates": shared[edge["to"]]}
-        elif edge["symbol"] in first:
-            edge["uncertain"] = {"reason": "first overload of a reduced or generic call",
-                                 "candidates": first[edge["symbol"]]}
     graph["holes"] += _unnamed(index)
 
 
