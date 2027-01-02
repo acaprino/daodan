@@ -401,11 +401,16 @@ def test_a_package_of_another_source_taken_for_the_public_one_is_a_doubt_both_wa
     known, unknown = (
         step9.replay(side, REPO, shop.catalogue) for side in (shop.record, _without(shop.record, "package_origins"))
     )
-    delta = step9.compare(known, unknown)
-    wrong = {(why, row["name"], *row["elsewhere"]) for why, row in step9.doubts(delta)}
-    why = "package of another source taken for the public one"
-    assert (why, "corporate", "https://corp.example") in wrong
-    assert {found[0] for found in wrong} == {why}
+    found = list(step9.doubts(step9.compare(known, unknown)))
+    assert {why for why, _ in found} == {"package of another source taken for the public one"}
+    assert {(row["name"], row.get("id"), *row["elsewhere"]) for _, row in found} == {
+        ("corporate", None, "https://corp.example"),
+        ("corporate-py", None, "https://corp.example"),
+        ("from-git", None, "https://git.example"),
+        ("git-rs", None, "https://git.example"),
+        ("member", "GHSA-member", "file:"),  # a request alone: the advisory is a possible one
+        ("patched-rs", "GHSA-patched-rs", "file:"),
+    }
     back = step9.compare(unknown, known)
     lost = {row["name"]: row["elsewhere"] for why, row in step9.doubts(back) if why == "advisory lost"}
     assert lost["corporate"] == ["https://corp.example"]  # and here the first side was wrong: its lockfile says so
@@ -450,6 +455,19 @@ def test_two_spellings_of_a_release_are_one(side, tmp_path, monkeypatch):
     monkeypatch.setattr(engine_pass, "indexed_dependencies", lambda _: (longer, REFERENCES, True))
     delta = step9.compare(first, step9.replay(step9.inputs(side), REPO, catalogue))
     assert not any(delta[kind][way] for kind in ("asked", "advisories") for way in ("lost", "added"))
+
+
+def test_an_ended_release_of_a_toolchain_that_is_lost_is_a_doubt(side, tmp_path):
+    """Python and Node come from the toolchains alone: no other list of the comparison has them."""
+    product = {"name": "python", "identifiers": [{"type": "purl", "id": "pkg:generic/python"}]}
+    product["releases"] = [{"name": "3.13", "latest": {"name": "3.13.9"}, "isEol": True, "eolFrom": "2026-10-31"}]
+    cycles = {"cycles": json.dumps({"total": 1, "result": [product]}).encode()}
+    _update(tmp_path / "advisories.sqlite3", _feeds() | cycles)
+    record = step9.inputs(side)
+    less = _without(record, "toolchains")
+    sides = [step9.replay(one, REPO, tmp_path / "advisories.sqlite3") for one in (record, less)]
+    [(why, row)] = step9.doubts(step9.compare(*sides))
+    assert (why, row["purl"], row["version"]) == ("ended or outdated release lost", "pkg:generic/python", "3.13.1")
 
 
 def test_a_frozen_edition_answers_at_its_own_date(side, tmp_path):
@@ -566,15 +584,19 @@ def test_a_pair_has_its_counts_at_each_level_and_each_change_the_level_it_comes_
     assert "locked till/uv.lock" in gain["sites"] and "declared till/pyproject.toml" in gain["sites"]
     digest = step9.edition(shop.catalogue)["file_sha256"]
     said = "confrontato, componenti 3->5 (-0 +2), avvisi 2->4 (-0 +2), possibili 5->3 (-2 +0), dubbi 0"
-    assert (run.tmp / "out/register.csv").read_bytes().decode("utf-8-sig") == (
-        f'caso,nomi,sha256_catalogo,esito_passo_9\r\nshop,"1,2",{digest},"{said}"\r\nkept,3,,\r\n'
-    )
+    text = f'caso,nomi,sha256_catalogo,esito_passo_9\r\nshop,"1,2",{digest},"{said}"\r\nkept,3,,\r\n'
+    assert (run.tmp / "out/register.csv").read_bytes() == text.encode("utf-8-sig")
 
 
 def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(run, shop, capsys):
+    assert run.command()[0] == 1  # no pair is no proof
     less = _without(shop.record, "lockfiles", "node_lockfiles")
     run.log("one", "shop", "a", state="ran", inputs=shop.record)
     run.log("one", "shop", "b", state="ran", inputs=less)
+    code, _, changes = run.command()
+    assert code == 1 and "1 pairs compared, 4 doubts, 0 incomplete" in capsys.readouterr().out
+    lost = [row for row in changes if row["kind"] == "advisories" and row["change"] == "lost"]
+    assert len(lost) == 2 and {row["doubt"] for row in lost} == {"advisory lost"}
     for case, side in {
         "fell": {"state": "failed", "cause": "ValueError: no module evidence"},
         "moved": {"state": "ran", "inputs": less, "pin": {"commit": "2" * 40}},
@@ -584,7 +606,7 @@ def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(
         run.log("one", case, "a", state="ran", inputs=less)
         run.log("one", case, "b", **side)
     run.log("one", "alone", "a", state="ran", inputs=less)
-    code, pairs, changes = run.command()
+    code, pairs, _ = run.command()
     assert code == 1 and "1 pairs compared, 4 doubts, 5 incomplete" in capsys.readouterr().out
     causes = {row["case"]: row["cause"] for row in pairs if row["state"] == "incomplete"}
     assert causes.pop("broken")
@@ -594,8 +616,6 @@ def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(
         "moved": f"b: measured at {'2' * 40}",
         "other": "two commits of the project",
     }
-    lost = [row for row in changes if row["kind"] == "advisories" and row["change"] == "lost"]
-    assert len(lost) == 2 and {row["doubt"] for row in lost} == {"advisory lost"}
 
 
 def test_a_case_measured_again_counts_once_and_never_by_choice(run, shop):
@@ -605,6 +625,8 @@ def test_a_case_measured_again_counts_once_and_never_by_choice(run, shop):
         run.log("two", "shop", arm, state="ran", inputs=shop.record)
     code, pairs, _ = run.command()
     assert code == 0 and {row["state"] for row in pairs} == {"compared"}
+    run.log("two", "half", "a", state="ran", inputs=shop.record)
+    assert run.command()[0] == 1  # with no doubt, a pair still to measure is enough
     for arm in "ab":
         run.log("three", "shop", arm, state="ran", inputs=shop.record)
     with pytest.raises(ValueError, match="shop: 2 complete pairs"):

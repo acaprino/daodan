@@ -321,6 +321,42 @@ def test_osv_single_version_inclusive_range_matches_exact_version():
     assert scan.affected("npm", "1.2.4", item) == (False, [])
 
 
+@pytest.mark.parametrize("version,hit,fix", [("0.23.0", False, []), ("0.23.12", False, []), ("0.23.13", True, ["0.23.18"]),
+                                              ("0.23.17", True, ["0.23.18"]), ("0.23.18", False, []), ("0.23.34", False, [])])
+def test_osv_range_that_one_release_introduces_and_fixes_is_empty(version, hit, fix):
+    """RUSTSEC-2024-0399, rustls: OSV reads the events in order, and the fix of a series that it has just opened closes it."""
+    item = _record("crates", "RUSTSEC-empty", "a", events=[
+        {"introduced": "0.23.0"}, {"fixed": "0.23.0"}, {"introduced": "0.23.13"}, {"fixed": "0.23.18"}])["affected"][0]
+    assert scan.affected("crates", version, item) == (hit, fix)
+
+
+@pytest.mark.parametrize("version,hit,fix", [("1.6.3", True, ["1.6.4"]), ("1.6.5", False, []), ("1.7.2", True, ["1.7.4"]),
+                                              ("1.8.0", False, [])])
+def test_osv_event_said_twice_counts_once(version, hit, fix):
+    series = [{"introduced": "1.6.0"}, {"fixed": "1.6.4"}]
+    item = _record("npm", "GHSA-twice", "a", events=[
+        *series, {"introduced": "1.7.0"}, {"fixed": "1.7.4"}, *series])["affected"][0]
+    assert scan.affected("npm", version, item) == (hit, fix)
+
+
+def test_osv_adjacent_ranges_stay_joined_in_any_order():
+    item = _record("npm", "GHSA-joined", "a", events=[
+        {"introduced": "2.0.0"}, {"fixed": "3.0.0"}, {"introduced": "1.0.0"}, {"fixed": "2.0.0"}])["affected"][0]
+    found = {version: scan.affected("npm", version, item)[0] for version in ("1.5.0", "2.0.0", "2.5.0", "3.0.0")}
+    assert found == {"1.5.0": True, "2.0.0": True, "2.5.0": True, "3.0.0": False}
+
+
+@pytest.mark.parametrize("events", [
+    [{"fixed": "1.0.0"}],
+    [{"fixed": "1.0.0"}, {"introduced": "1.0.0"}],  # its order says affected from 1.0.0, and never fixed
+    [{"introduced": "2.0.0"}, {"fixed": "1.0.0"}],  # GHSA-4627-w373-375v
+    [{"introduced": "0"}, {"last_affected": "1.0.0"}, {"last_affected": "1.1.0"}]])
+def test_osv_events_that_contradict_each_other_stay_uncomparable(events):
+    item = _record("npm", "GHSA-odd", "a", events=events)["affected"][0]
+    with pytest.raises(ValueError, match="uncomparable"):
+        scan.affected("npm", "3.0.0", item)
+
+
 def test_osv_feed_skips_record_without_affected_field():
     raw = io.BytesIO(_zip(
         {"id": "GHSA-no-affected", "modified": "2026-01-01T00:00:00Z"},
