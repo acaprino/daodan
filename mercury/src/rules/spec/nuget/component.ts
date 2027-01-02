@@ -245,6 +245,8 @@ function lockedPackages(content: string): Map<string, string> {
   return pinned;
 }
 
+const centralFile = 'Directory.Packages.props';
+
 // How MSBuild finds Directory.Packages.props and NuGet finds global.json: the first one in the folder or in one above it.
 function nearestFile(
   name: string,
@@ -267,13 +269,25 @@ function nearestFile(
   });
 }
 
+/** The packages one kind of item of Directory.Packages.props names. */
+async function centralPackages(
+  props: ProviderFile,
+  { tag, provider }: { tag: 'GlobalPackageReference' | 'PackageVersion'; provider: BaseProvider }
+): Promise<Map<string, string>> {
+  const root = parseProjectXml((await provider.open(props.fp)) || '', {
+    namespaces: msbuildNamespaces,
+    preserveOrder: true,
+  })?.Project;
+  return isRecord(root) ? packageVersions(itemGroups(root), tag) : new Map<string, string>();
+}
+
 // A version in the nearest Directory.Packages.props is only evidence for an actual PackageReference in the
 // consuming project.
 async function centralVersions(
   file: ProviderFile,
   provider: BaseProvider
 ): Promise<Map<string, string>> {
-  const props = await nearestFile('Directory.Packages.props', {
+  const props = await nearestFile(centralFile, {
     dir: path.dirname(file.fp),
     provider,
   });
@@ -282,12 +296,7 @@ async function centralVersions(
   return oncePerRun(provider, {
     key: `nuget:${props.fp}`,
     read: async () => {
-      const root = parseProjectXml((await provider.open(props.fp)) || '', {
-        namespaces: msbuildNamespaces,
-        preserveOrder: true,
-      })?.Project;
-      if (!isRecord(root)) return new Map<string, string>();
-      const versions = packageVersions(itemGroups(root), 'PackageVersion');
+      const versions = await centralPackages(props, { tag: 'PackageVersion', provider });
       return new Map([...versions].map(([name, version]) => [name.toLowerCase(), version]));
     },
   });
@@ -302,8 +311,9 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     files.find((file) => file.type === 'file' && file.name.toLowerCase() === name);
   const legacy = namedFile('packages.config');
   const lock = namedFile('packages.lock.json');
+  const central = files.find((file) => file.type === 'file' && file.name === centralFile);
   const pins = files.find((file) => file.type === 'file' && file.name === 'global.json');
-  if (projects.length === 0 && !legacy && !lock && !pins) return false;
+  if (projects.length === 0 && !legacy && !lock && !central && !pins) return false;
 
   const pinned = lock
     ? lockedPackages((await provider.open(lock.fp)) || '')
@@ -440,6 +450,22 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
         file: lock.fp,
       })
     );
+  }
+  if (central) {
+    // Central package management gives each of them to every project below.
+    const requirements = await centralPackages(central, {
+      tag: 'GlobalPackageReference',
+      provider,
+    });
+    if (requirements.size > 0)
+      payloads.push(
+        packageComponent(null, {
+          folderPath: central.fp,
+          ecosystem: 'nuget',
+          requirements,
+          file: central.fp,
+        })
+      );
   }
   const versions = pins ? await sdkVersions(pins, provider) : new Map<string, Sdk>();
   if (pins && versions.size > 0) {

@@ -226,3 +226,31 @@ describe('project SDKs of MSBuild', () => {
       ).toStrictEqual([]);
   });
 });
+
+describe('global package references', () => {
+  it('should declare the packages central management adds to every project, in the file that states them', async () => {
+    const result = await scan({
+      'Directory.Packages.props': [
+        '<Project>',
+        '  <ItemGroup>',
+        '    <PackageVersion Include="Example.Central" Version="1.0.0" />',
+        '    <GlobalPackageReference Include="Example.Analyzer" Version="$(AnalyzerVersion)" />',
+        '    <GlobalPackageReference Include="xunit" Version="2.9.0" Condition="false" />',
+        '  </ItemGroup>',
+        '</Project>',
+      ].join('\n'),
+      'App/App.csproj': '<Project Sdk="Microsoft.NET.Sdk" />',
+    });
+
+    expect(result.declarations).toStrictEqual([
+      {
+        type: 'nuget',
+        name: 'Example.Analyzer',
+        path: 'Directory.Packages.props',
+        version: '$(AnalyzerVersion)',
+        source: 'stack-analyser',
+      },
+    ]);
+    expect(result.techs).not.toContain('xunit');
+  });
+});
