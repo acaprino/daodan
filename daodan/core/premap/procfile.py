@@ -14,20 +14,21 @@ the `<command>` right-hand side is parsed exclusively from its Bash syntax tree 
 Only `web` declares the served HTTP application (`starts`, with `mode` `"dev"` for `Procfile.dev` and `"start"` for
 `Procfile`). Lifecycle hooks (`release`) and companion processes (`worker`, `webpack`, `js`, `css`, `Sidekiq`, `Celery`
 and any other non-`web` process type) never enter `starts`; every declared process type enters `command_nodes` with its
-exact declaration line.
+exact declaration line. The value of a credential that a command sets is left to the person (`_private`).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 import posixpath
 from pathlib import PurePosixPath
+import shlex
 
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.languages import _treesitter
 from daodan.core.paths import inside, is_template_path
 from daodan.core.premap import shell
 
-NAME, VERSION, RANK = "procfile", "daodan/premap/v3", "reader"
+NAME, VERSION, RANK = "procfile", "daodan/premap/v4", "reader"
 PROCFILES = ("Procfile", "Procfile.dev")
 PROJECT_FILES = {"foreman-procfile": PROCFILES}
 REMEDY = "Write each Procfile entry as `<process_type>: <command>` with valid POSIX shell quoting."
@@ -407,6 +408,45 @@ def _analyze_command(
     return "idle", "no command of it serves an application"
 
 
+def _literal(node, source: bytes) -> str:
+    """What a text itself says of a word: without its quotes, `$X`, `${X}` and `$(...)`, which only the shell knows."""
+    if node.type in ("simple_expansion", *_NESTED_SCOPES) or node.type == "expansion" and node.named_child_count == 1:
+        return ""
+    if node.children:
+        return "".join(_literal(child, source) for child in node.children)
+    return _treesitter.node_text(node, source).strip("'\"")
+
+
+def _private(script: str) -> str:
+    """`script` with the variable itself as the value of each one it gives a credential: `API_KEY="$API_KEY" gunicorn
+    shop:app`. The person gives the value, as they do for one that a manifest writes in clear (`profiles`), and the
+    command takes it. Read: an assignment, a word of that form (`env NAME=value`) and the script of a nested shell
+    (`bash -lc '...'`)."""
+    from daodan.core import secret_mask  # its container runner imports this source
+
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:  # `_analyze_command` says so
+        return script
+    source, end, parts = script.encode("utf-8"), 0, []
+    for node in _treesitter.nodes_of_types("bash", loaded[0].parse(source).root_node,
+                                           ("variable_assignment", "concatenation", "word", "string", "raw_string")):
+        if node.start_byte < end:  # inside one already written
+            continue
+        before, kept = node.prev_named_sibling, None
+        option = "" if before is None else _treesitter.node_text(before, source)
+        name, _, value = _literal(node, source).partition("=")
+        name = name.removesuffix("+")
+        if option.startswith("-") and not option.startswith("--") and "c" in option:
+            if (said := _private(inner := shell._word(node, source))) != inner:
+                kept = shlex.quote(said)
+        elif name.isascii() and name.isidentifier() and secret_mask.credential(name, value):
+            kept = f'{name}="${name}"'
+        if kept:
+            parts += [source[end:node.start_byte], kept.encode("utf-8")]
+            end = node.end_byte
+    return b"".join([*parts, source[end:]]).decode("utf-8")
+
+
 def parse(text: str) -> tuple[list[ProcessEntry], list[tuple[int, str]], bool]:
     """Parse a Procfile text into `(entries, line_errors, grammar_unavailable)`.
 
@@ -428,12 +468,15 @@ def parse(text: str) -> tuple[list[ProcessEntry], list[tuple[int, str]], bool]:
             errors.append((line_no, "missing ':' separator between process type and command"))
             continue
         if not _valid_process_type(name):
-            errors.append((line_no, f"invalid process type {name!r} (expected [A-Za-z0-9_]+)"))
+            errors.append((line_no, "invalid process type (expected [A-Za-z0-9_]+)"))  # its text may be a value
             continue
         if not command_text:
             errors.append((line_no, f"process type {name!r} declares an empty command"))
             continue
         status, payload = _analyze_command(command_text)
+        if status == "ok" and (private := _private(command_text)) != command_text:
+            command_text = private
+            status, payload = _analyze_command(command_text)
         if status == "unavailable":
             return [], [], True
         if status != "ok" or not isinstance(payload, tuple):
