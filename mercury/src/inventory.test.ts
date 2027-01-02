@@ -100,6 +100,41 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
   expect(JSON.stringify(inventory)).not.toContain('secret');
 });
 
+test.each([
+  { files: ['package.json', 'pnpm-workspace.yaml'] },
+  { files: ['pnpm-workspace.yaml', 'package.json'] },
+])(
+  'a reference takes the version its manager finds in the root manifest, read as $files',
+  async ({ files }) => {
+    const shop = {
+      dependencies: { paint: '^3' },
+      devDependencies: { paint: '^4' },
+      peerDependencies: { react: '^18' },
+    };
+    const inventory = new Inventory();
+    const provider = new FakeProvider({
+      paths: { '/': files },
+      files: {
+        '/package.json': JSON.stringify({ ...shop, overrides: { leaf: '$paint' } }),
+        '/pnpm-workspace.yaml': 'overrides:\n  "leaf": "$paint"\n  "other": "$react"\n',
+      },
+    });
+    for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+    inventory.finish();
+
+    const leaf = { selector: [{ name: 'leaf' }], name: 'leaf', reference: 'paint' };
+
+    expect(inventory.nodeOverrides).toStrictEqual([
+      { ...leaf, path: 'package.json', group: 'overrides', version: '^4' },
+      { ...leaf, path: 'pnpm-workspace.yaml', group: 'pnpm.overrides', version: '^3' },
+    ]);
+    // pnpm refuses a name that only the peer dependencies hold.
+    expect(inventory.readerGaps).toStrictEqual([
+      { path: 'pnpm-workspace.yaml', reason: 'invalid-or-unsupported' },
+    ]);
+  }
+);
+
 test('pnpm resolves aliases, peer variants and workspace roots without disclosing a source URL', () => {
   const lock = readLock(
     'web/pnpm-lock.yaml',
