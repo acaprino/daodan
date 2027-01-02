@@ -9,7 +9,7 @@ from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Iterator
 from urllib.parse import urlsplit
 
-from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
+from daodan.core.tree_scope import Perimeter, git_executable, run_git, work_tree
 from daodan.formats import register as file_formats
 
 
@@ -105,11 +105,10 @@ def repo_root(target: Path) -> Path:
 
 def _git(git: str, at: Path, *args: str, given: bytes | None = None, seconds: int = 10,
          answers: tuple[int, ...] = (0,)) -> bytes | None:
-    """The output of Daodan's own `git` (no fsmonitor, no hooks: `GIT_OPTIONS`) in `at`; None when it does not answer
-    (exits with a code outside `answers`, or not in `seconds`)."""
+    """The output of Daodan's own `git` (`run_git`) in `at`; None when it does not answer (exits with a code outside
+    `answers`, or not in `seconds`)."""
     try:
-        proc = subprocess.run([git, *GIT_OPTIONS, "-C", str(at), *args], input=given, capture_output=True,
-                              timeout=seconds)
+        proc = run_git(git, "-C", str(at), *args, input=given, timeout=seconds)
     except (OSError, subprocess.SubprocessError):
         return None
     return proc.stdout if proc.returncode in answers else None
@@ -122,7 +121,7 @@ def git_attributes(root: Path, paths: list[str], names) -> tuple[dict[str, dict[
     """
     The value of each attribute of `names` that `.gitattributes` gives each of
     `paths` (relative to `root`), as `git check-attr` reads them: it reads the
-    attributes and runs nothing (`GIT_OPTIONS` keeps fsmonitor and hooks off).
+    attributes and runs nothing (`run_git`).
     `unspecified` is left out. With why Git did not say, when a `.gitattributes`
     is among the paths and no work tree holds the root or Git did not answer.
     """
@@ -174,7 +173,7 @@ def git_binary(root: Path, paths: list[str]) -> tuple[set[str], str | None]:
     8000 bytes): a non-empty file it does not list as text is binary. Linguist's
     own test is Ruby code (`blob_helper.rb`, a MIME table and an encoding
     detector), not data. `--no-index` reads the files where they stand, with or
-    without a work tree, and reads no index; `--no-textconv` and `GIT_OPTIONS`
+    without a work tree, and reads no index; `--no-textconv` and `run_git`
     leave every program of the checkout unrun. Git reads the files of `paths`
     and no other (`_pathspecs`), by their literal names.
     """
@@ -205,7 +204,7 @@ def git_tracked(root: Path) -> tuple[list[str], str | None]:
     """
     The files Git tracks below `root` (relative to it), and why Git did not
     say, if it did not. `git ls-files` reads the index and opens no file of
-    the work tree; `GIT_OPTIONS` leaves every program of the checkout unrun.
+    the work tree; `run_git` leaves every program of the checkout unrun.
     A name that is not UTF-8 is left out.
     """
     git = git_executable()
@@ -261,7 +260,7 @@ def git_info(root: Path) -> dict | None:
     which would run the project's code on the host: where a tracked file has
     one (`check-attr`, which reads attributes and runs nothing), or Git does
     not say, `dirty` is None and `dirty_unknown` says why. Status asks no
-    submodule (each would run its own filters) and writes no index.
+    submodule (each would run its own filters) and writes no index (`run_git`).
     """
     git = git_executable()
     top = work_tree(root) if git is not None else None
@@ -284,7 +283,7 @@ def git_info(root: Path) -> dict | None:
     said = run("check-attr", "--stdin", "-z", "filter", at=top, given=listed) if listed is not None else None
     if said is None or any(value not in (b"unspecified", b"unset") for value in said.split(b"\0")[2::3]):
         return {**info, "dirty": None, "dirty_unknown": UNASKED if said is None else FILTERED}
-    status = run("--no-optional-locks", "status", "--porcelain", "--ignore-submodules=all")
+    status = run("status", "--porcelain", "--ignore-submodules=all")
     return {**info, "dirty": bool(status.strip()) if status is not None else None,
             **({"dirty_unknown": "git status did not answer"} if status is None else {})}
 
