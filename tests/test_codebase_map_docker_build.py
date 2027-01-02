@@ -456,7 +456,8 @@ def test_on_the_host_only_git_lists_the_checkout_and_no_project_file_or_run_inst
     monkeypatch.setattr(container, "run_in_container", run_in_container)
     monkeypatch.setattr(docker_build, "pinned", pin)
     go._docker(work, tmp_path / "go", ["main.go"], set(), [go_build])
-    clang._docker(work, tmp_path / "clang", ["."], {"units": [{"root": ".", "state": "failed", "cause": "here"}]},
+    clang._docker(work, tmp_path / "clang", ["."],
+                  {"units": [{"root": ".", "build": "cmake", "state": "failed", "cause": "here"}]},
                   [cmake_build], memory=2**30, cpus=1, engine=None, timeout=60)
     assert sorted(path.name for path in marks.iterdir()) == []
     assert started and all(Path(argv[0]).name in ("git", "git.exe") for argv in started), started
@@ -722,7 +723,7 @@ def clang_runs(monkeypatch, docker, roots=("src/currency",)):
         if image != clang.IMAGE:
             return docker(Path(out_dir))
         (out / "result.json").write_text(json.dumps({"units": [{
-            "root": root, "state": "failed", "cause": "the configure ended with exit code 1",
+            "root": root, "build": "cmake", "state": "failed", "cause": "the configure ended with exit code 1",
             "steps": [{"step": "configure", "returncode": 1, "seconds": 1.0,
                        "tail": 'Could not find a package configuration file provided by "Protobuf"'}],
             "compiled": {}, "index": None} for root in roots], "peak_mb": 90}), encoding="utf-8")

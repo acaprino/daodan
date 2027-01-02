@@ -951,7 +951,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     decides what is indexed). `cpus` is the container's share, as the caller gives it: its limit and scip-clang's
     jobs. A unit whose build gives no database (`unbuilt`), or whose configure needs a download outside the
     allowed registries or an absent submodule, is `unavailable`; one whose build fails otherwise, `failed`; either
-    keeps its static facts from the snapshot. Without a unit indexed, or without a container, the result's state
+    keeps its static facts from the snapshot. A run cut at its time limit keeps the units it had done, and the others
+    are `failed` (`_contract`). Without a unit indexed, or without a container, the result's state
     is `unavailable` (no unit failed) or `failed`. `gaps` says what the preparation could not install: a CMake of
     `toolchains`, a root's dependencies (`restores`). A CMake root whose configure needs what FetchContent
     downloads asks for its hosts as every run does (`approved`): once the user allows them all, a second run
@@ -978,6 +979,10 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     given = {"toolchains": toolchains, "declared": declared, "engine": engine, "memory": memory, "cpus": cpus,
              "timeout": timeout, "packages": packages}
     contract, gaps = _run(project_dir, work_dir, chosen, restored, states=states, **given)
+    # A run that gave no report says its cause of every unit: a stage that indexes one (`_docker`) leaves the others'.
+    if "units" not in contract:
+        contract["units"] = [*states, *({"root": unit["root"], "build": unit.get("build", "cmake"),
+                                         "state": contract["state"], "cause": contract["reason"]} for unit in chosen)]
     again, said = approved(contract.get("units") or (), egress.name(project_dir))
     gaps += said
     if again:  # the roots whose downloads the user allows: configured again, through the proxy
@@ -1059,7 +1064,7 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
         result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
     if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
         gaps += egress.approval_gap(result["asked"], "ran")  # a preparation that went on past a refusal
-    contract = _contract(result, back, work_dir, states)
+    contract = _contract(result, back, work_dir, states, chosen)
     gaps += contract.pop("gaps", ())
     return contract, gaps
 
@@ -1269,9 +1274,11 @@ def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict,
         if found is None:
             continue
         build, plan = found
-        changed, state = True, next((unit for unit in units if unit["root"] == root), None)
+        changed, state = True, next(
+            (unit for unit in units if unit["root"] == root and unit.get("build") == "cmake"), None)
         if state is None:
-            state = {"root": root, "state": "failed", "cause": contract.get("reason") or "not configured here"}
+            state = {"root": root, "build": "cmake", "state": "failed",
+                     "cause": contract.get("reason") or "not configured here"}
             units.append(state)
         key = (plan["dockerfile"], plan["stage"])
         if key not in seen:  # one plan and one run for the units one stage builds
@@ -1286,7 +1293,12 @@ def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict,
             continue
         state.pop("cause", None)
         state.update(outcome)
-    return (_assembled(indexes, runs, compiled, units), gaps) if changed else (contract, [])
+    if not changed:
+        return contract, []
+    whole = _assembled(indexes, runs, compiled, units)
+    if contract.get("state") == whole.get("state") == "unavailable":
+        whole["install"] = contract["install"]  # no stage gave an index: what the run here lacked is still the remedy
+    return whole, gaps
 
 
 def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: str, indexes: list, runs: list,
@@ -1325,27 +1337,36 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
         gaps += step["gaps"]
         return {"state": "failed", "cause": f"{step['path']} `{step['original']}` failed: {step['error']}"}
     if ended is None:
-        last = docker_build.last_line(logs["prepare"]).strip()
-        return {"state": "failed", "cause": f"its Dockerfile's build stage did not run: {result.get('cause')}"
+        last = docker_build.last_line(logs["execute"] or logs["prepare"]).strip()
+        went = "finish" if result["state"] == "timeout" else "run"
+        return {"state": "failed", "cause": f"its Dockerfile's build stage did not {went}: {result.get('cause')}"
                                             + (f": {last}" if last else "")}
     code = int(ended.group(1))
     if "DAODAN-NO-DATABASE" in logs["execute"]:
         return {"state": "failed", "cause": f"{built} ended with exit code {code} and wrote no compilation database: "
                                             f"{docker_build.last_line(logs['execute'], ended.start())}"}
-    database = out_dir / "out" / "compile_commands.json"
-    for entry in json.loads(database.read_text(encoding="utf-8")) if database.is_file() else ():
+    # Files are read only from a run that ended: the time limit cuts scip-clang, its last command, as it writes the
+    # index, and a run that failed may have copied half of a file.
+    done, database = result["state"] == "done", out_dir / "out" / "compile_commands.json"
+    for entry in json.loads(database.read_text(encoding="utf-8")) if done and database.is_file() else ():
         rel = docker_build.origin(plan, posixpath.join(entry.get("directory") or plan["workdir"], entry["file"]))
         if rel:
             compiled[rel] += 1
     written, target = out_dir / "out" / "index.scip", work_dir / f"scip-clang-docker-{len(indexes)}.scip"
-    if written.is_file() and docker_build.rewritten(written, plan, target):
+    kept, unread = 0, ""
+    if done and written.is_file():
+        try:
+            kept = docker_build.rewritten(written, plan, target)
+        except ValueError as error:  # a scip-clang killed as it wrote the index
+            unread = str(error)
+    if kept:
         indexes.append([str(target), ""])
         causes = []
         if code:
             causes.append(f"{built} ended with exit code {code}")
             gaps.append({"kind": "build_failed", "path": root, "detail": causes[-1]})
         scip_code = result.get("exit_code")
-        if scip_code not in (0, None):
+        if scip_code not in (0, None):  # an index scip-clang wrote and then failed is read, and said so
             detail = f"scip-clang in {plan['dockerfile']}:{plan['stage']} exited with code {scip_code}"
             causes.append(detail)
             gaps.append({"kind": "analysis_failed", "path": root, "detail": detail})
@@ -1354,37 +1375,61 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
     said = f"; {result['cause']}" if result.get("cause") else ""  # the engine's own words
     return {"state": "failed", "cause": f"scip-clang in its Dockerfile's build stage wrote no index of the checkout's "
                                         f"files (exit code {result.get('exit_code')}{said}): "
-                                        f"{docker_build.last_line(logs['execute']).strip()}"}
+                                        f"{unread or docker_build.last_line(logs['execute']).strip()}"}
 
 
-def _contract(result: dict, back: Path, work_dir: Path, states: list[dict]) -> dict:
+def _not_read(result: dict, unit: dict, back: Path) -> str | None:
+    """Why the index a unit's record names is not read, None when it is: its file did not come back, with the secret
+    check's own words when that withheld it (`container.scrubbed`); or the run was cut and scip-clang did not end with
+    exit code 0. After a run that ended, such an index is read, with the `analysis_failed` gap of `_contract`."""
+    if not (back / unit["index"]).is_file():
+        withheld = (gap.get("detail") for gap in result.get("gaps") or () if gap.get("kind") == "output_withheld"
+                    and gap.get("path") == f"{back.name}/{unit['index']}")
+        return next(withheld, None) or "its index did not come back from the container"
+    code = next((step["returncode"] for step in unit["steps"] if step["step"] == "index"), None)
+    if result["state"] != "done" and code != 0:
+        return unit.get("cause") or "scip-clang did not end with exit code 0"
+    return None
+
+
+def _contract(result: dict, back: Path, work_dir: Path, states: list[dict], chosen: list[dict]) -> dict:
     """The contract from what the container run brought back into `back`, its indexes moved into `work_dir`,
-    after the `states` of the units it did not configure."""
+    after the `states` of the units it did not configure. The report holds the units of `chosen` that were done, in
+    their order (`clang_run.report`): a run cut at its time limit, or whose script ended early, keeps those, and each
+    of the others is `failed` with the run's end as its cause. A run that failed may have copied half of a file:
+    nothing of it is read."""
     if result["state"] == "gap":
         return unavailable(result["cause"], result["remedy"])
-    report = back / "result.json"
-    if result["state"] != "done" or not report.is_file():
-        return failed(result.get("cause") or f"the container run ended {result['state']}", [])
+    code, report = result.get("exit_code"), back / "result.json"
+    ended = result.get("cause") or (f"the container run ended {result['state']}"
+                                    + (f" with exit code {code}" if code else ""))
+    if result["state"] not in ("done", "timeout") or not report.is_file():
+        return failed(ended, [])
     data = json.loads(report.read_text(encoding="utf-8"))
     indexes, runs, compiled, step_gaps = [], [], collections.Counter(), []
     for unit in data["units"]:
+        if unit["index"] and (cause := _not_read(result, unit, back)):
+            unit = {**unit, "state": "failed", "cause": cause, "index": None}
         for step in unit["steps"]:
             runs.append({"unit": unit["root"], "step": step["step"], "returncode": step["returncode"],
                          "seconds": step["seconds"], "peak_mb": data.get("peak_mb"), "stderr_tail": step["tail"],
                          **({"diagnostics": step["diagnostics"]} if "diagnostics" in step else {})})
             if unit.get("state") == "indexed" and step.get("returncode") != 0:
-                ended = "timed out" if step.get("returncode") is None else f"exited with code {step['returncode']}"
+                how = "timed out" if step.get("returncode") is None else f"exited with code {step['returncode']}"
                 kind = "analysis_failed" if step["step"] == "index" else "build_failed"
                 step_gaps.append({"kind": kind, "path": unit["root"],
-                                  "detail": f"{unit['root']}: {step['step']} {ended}"})
+                                  "detail": f"{unit['root']}: {step['step']} {how}"})
         states.append({key: unit[key] for key in ("root", "build", "state", "kind", "cause", "fetched", "error")
                        if key in unit})
         compiled.update(unit["compiled"])
-        if unit["index"] and (back / unit["index"]).is_file():
+        if unit["index"]:
             target = work_dir / unit["index"]
             target.unlink(missing_ok=True)
             shutil.move(str(back / unit["index"]), str(target))
             indexes.append([str(target), ""])
+    for number, unit in enumerate(chosen[len(data["units"]):]):  # the one the run ended on, then those after it
+        states.append({"root": unit["root"], "build": unit.get("build", "cmake"), "state": "failed",
+                       "cause": f"{'not reached' if number else 'not finished'}: {ended}"})
     assembled = _assembled(indexes, runs, compiled, states)
     return {**assembled, "gaps": step_gaps} if step_gaps else assembled
 

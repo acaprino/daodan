@@ -83,7 +83,7 @@ downloaded. The engine is reached only through its Docker-compatible command lin
   ([ADR](../../adr/2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)).
 - **Elsewhere** there is no engine: see [Platforms without a container](#platforms-without-a-container).
 
-`lease` and `SandboxSession` stop an engine they acquired when they exit. `node_preparation.analysis` keeps one engine
+`lease` stops an engine it acquired when it exits. `node_preparation.analysis` keeps one engine
 and the two Node seed volumes for a whole analysis.
 
 ### The machine by hand
@@ -157,7 +157,7 @@ Limits:
 Symbols are in `container.py` unless another module is named.
 
 1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 6,
-   by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
+   by each analyzer stage (`engine_pass`) and by `dynamic` for step 7. A declared host
    nobody decided gives `approval_required`. In the App, wait up to ten minutes for an answer first.
 2. **Size and engine.** `_sized` preserves an explicit shape and otherwise uses the project's memory setting
    for runs and image builds. Without a setting `allocation` uses the host's free memory (on Windows with what the
@@ -219,11 +219,14 @@ Symbols are in `container.py` unless another module is named.
     come from `mise` ([ADR](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)). A CI job's steps
     run at the end, beside the services. With `keep_root` (`docker_build.run`, and the [system packages a configure lacks](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks)) the preparation's container is committed
     as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
-    ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+    ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). One cut at its
+    time limit does too, except for an indexer that reads the sources whatever was installed (`despite_cut`).
     A Dockerfile build can receive its own declared arguments. It cannot inherit private start inputs.
 12. **Execution** (`phase` `execute`). `--cap-drop ALL`, plus `DAC_OVERRIDE` where the copy belongs to `65532`; the
     image's default user. `attached` counts the phase's seconds without the time a held connection waits for the
-    person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB).
+    person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB). Within an analyzer of
+    step 5 a phase gets the smaller of its own limit and
+    [what the analyzer has left](../steps/05-link-calls.md#time-and-phases) (`StageTime`).
     When a process start has private inputs, its build and verification run first in a separate container.
     Only after success does `deliver` place selected assignments in the disposable copy. The `dotenv`
     helper runs offline when it must update a prepared volume. The process receives only its own exports,
@@ -253,7 +256,7 @@ Symbols are in `container.py` unless another module is named.
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
     output and reports `execution_not_repeated`. It does the same where the PC no longer has the memory
-    for a second run (`goes_again`).
+    for a second run, or an analyzer has less time left than the first one took (`goes_again`).
 
 **Example.** A late approval without memory. The till showed its window while a request for the shop's prices still
 waited, and you allowed the host. By then another program has the PC's memory. Daodan keeps the window it saw and says
@@ -498,6 +501,7 @@ inside the perimeter is listed under [Hardening gaps](#hardening-gaps) ([ADR][pe
 |---|---|---|
 | A run with `state: "gap"` | `container.Gap`, `declared` | No engine here, too little free memory or disk, the engine busy or not starting, Git not answering, a preparation the engine did not commit |
 | `memory_limit_reached` | `phase`, `_memory_kill`, `module_runtime.memory_kills` | A cgroup kill reported by the engine on a failed phase or a rise in the kernel counter around a module command. Keep the phase and limit. |
+| `time_limit_reached` | `phase` | A phase of an analyzer of step 5 was cut off at its time limit, or did not start because the analyzer's time was spent. Its outputs are still copied out through the secret check; the adapter decides which of them are whole. |
 | `gateway_open` | `internal_network` | The engine is not Kiri 0.3.0 or later, so the host stays reachable on the bridge |
 | `link_outside` | `carried` | A tracked link, or a folder on a file's path, leads outside the project: left out of the copy |
 | `approval_required` | `egress.approval_gap` | Hosts nobody decided: before a step starts, after a run that failed, or named by a result that stands |
@@ -544,7 +548,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | No `--dns` is set, since Kiri's resolver answers no outside name on an internal network with it: the run's resolver is the mounted `resolv.conf`. UDP, ICMP and the isolation of the bridge's own gateway from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A probe from a prepare phase on a real Kiri | Yes ([ADR][perimeter]) |
 | Part of the proxy's wiring in the engine has no run on a real Kiri: the mounted `resolv.conf` in a joiner of the pod. A phase's resolver, ports 53, 80 and 443 bound by uid `65532`, and BuildKit's base-image pull and `RUN` through the proxy are measured | medium | `name_resolver`, `resolver` | A run of a pod with services on a real Kiri | No: it waits for that run ([ADR][gateway]) |
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
-| Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
+| Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `pyright` and what the hash-checked package of `scip-python` depends on, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
 | With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) |
 | Pending requests and session answers are plain files any process of the same user can write; `begin` does not clear session answers, so `once` and `no` outlive a killed analysis | medium | `egress.begin`, `end` | Clear the session rows in `begin` | Yes ([ADR][perimeter]) |
@@ -563,7 +567,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 
 - **Steps 4 and 6** call `container_runner.runner`: [04](../steps/04-find-modules.md),
   [06](../steps/06-find-entry-points.md).
-- **Step 5** analyzers call `run_in_container` or `SandboxSession`: [05](../steps/05-link-calls.md).
+- **Step 5** analyzers call `run_in_container`: [05](../steps/05-link-calls.md).
 - **Step 7** observers, services and the app run through `beside` and `run_in_container`:
   [07](../steps/07-run-and-observe.md).
 - **The plan** reads `container.unavailable`, `egress.load` and `egress.pending` for its policy and for

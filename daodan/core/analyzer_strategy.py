@@ -20,6 +20,20 @@ from daodan.core.analysis_services import IndexResult
 from daodan.core.router import Router
 
 
+# The gap kinds that make a usable index partial: what the index holds stands, something it could hold is missing.
+# They lie in this file because its digest is part of every stored graph's (`engine_pass.adapter_fingerprint`): a kind
+# added here judges the graphs already stored again.
+INCOMPLETE_GAP_KINDS = frozenset({
+    "restore_failed", "vcs_not_installed", "approval_required", "host_denied", "checker_not_run",
+    "build_not_indexed", "memory_limit_reached", "toolchain_unavailable", "generation_failed",
+    "config_not_generated", "build_script_failed", "proc_macro_not_built", "build_scripts_not_run",
+    "proc_macros_not_expanded", "workspace_failure", "build_failed", "analysis_failed",
+    "implementations_both_ways", "manifest_unread", "manifest_unreadable", "scip_records_withheld",
+    "time_limit_reached", "library_types_unread", "output_withheld", "proxy_connections_full", "python_unavailable",
+    "local_dependency_refused", "malicious_dependency_refused", "execution_not_repeated",
+})
+
+
 @dataclass(frozen=True)
 class AnalyzerDescriptor:
     """Declarative metadata for one code-graph analyzer."""
@@ -71,6 +85,7 @@ class GraphBatch:
     built: dict
     rows: dict
     quiet: frozenset[str] = frozenset()
+    unread: tuple[dict, ...] = ()  # a `build_not_indexed` gap for each index that could not be read
 
     def check_languages(self, languages: tuple[str, ...]) -> None:
         """A stage must never publish another analyzer's graph or two versions of the same language."""
@@ -184,11 +199,18 @@ class ModuleIndexerAdapter:
         if not isinstance(indexes, (tuple, list)) or not indexes:
             raise ValueError(f"{self.descriptor.name}: missing SCIP index")
         index = code_graph.Index(snapshot.root)
+        unread = []
         for item in indexes:
             if (not isinstance(item, (list, tuple)) or len(item) != 2 or not isinstance(item[0], (str, Path))
                     or not isinstance(item[1], str)):
                 raise ValueError(f"{self.descriptor.name}: expected an index path and prefix")
-            index.load(Path(item[0]), item[1])
+            try:
+                index.load(Path(item[0]), item[1])
+            except ValueError as error:  # one unit's damaged file: the others' graph stands, as a partial one
+                unread.append({"kind": "build_not_indexed", "path": item[1], "state": "failed",
+                               "detail": f"{item[1] or '.'}: {error}"})
+        if not index.sources:
+            raise ValueError("; ".join(gap["detail"] for gap in unread))
         hooks = self.hooks()
         hops, traversal, _ = code_graph.adapter_traversal(hooks, index, snapshot)
         static = hooks.static(index) if hooks.static else None
@@ -212,7 +234,7 @@ class ModuleIndexerAdapter:
             if not files["indexed"] and hooks.nothing_failed and all(
                     hooks.nothing_failed(item["reason"]) for item in files["missing"]):
                 quiet.add(language)
-        return GraphBatch(built, {}, frozenset(quiet))
+        return GraphBatch(built, {}, frozenset(quiet), tuple(unread))
 
 
 @functools.cache

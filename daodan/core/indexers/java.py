@@ -86,11 +86,14 @@ def same_range(index) -> dict[tuple[str, str], bool]:
 
 # Under Maven the modules' Kotlin is indexed too (`jvm.MAVEN_KOTLIN`), so a call from Java to a Kotlin member
 # ends where the same index defines it, as it does under Gradle, where scip-java indexes both. scip-java runs
-# the build tool it is told (`jvm.tool_line`); a folder Gradle and Maven both build is built by each in turn.
+# the build tool it is told (`jvm.tool_line`); a folder Gradle and Maven both build is built by each in turn. The
+# index with the Kotlin takes the place of the Java one only once it is whole.
 PREPARE = r'''maven() { [ -f pom.xml ] && [ "${DAODAN_TOOL:-maven}" = maven ]; }
 kotlin_too() {
   maven && maven_kotlin "$(mktemp -d)" \
-    && step aggregate-kotlin "$SCIP_JAVA" aggregate --output "$OUT/index.scip" "$MAVEN_TARGETROOT"
+    && step aggregate-kotlin "$SCIP_JAVA" aggregate --output "$OUT/with-kotlin.scip" "$MAVEN_TARGETROOT" \
+    && mv "$OUT/with-kotlin.scip" "$OUT/index.scip"
+  rm -f "$OUT/with-kotlin.scip"
   [ -s "$OUT/index.scip" ]
 }
 if scip_index && [ -s "$OUT/index.scip" ]; then kotlin_too; exit; fi
@@ -248,6 +251,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, ext
                                     toolchains=jvm.for_tool(toolchains, tool), jdk=None if older else jdk,
                                     hosts=(declared or {}).get("hosts", ()), checkout=project_dir)
         part = finish(folder, work, result, runs, out)
+        for gap in part.get("gaps", ()):  # of this build, where the project has several
+            gap["path"] = root or "."
         said = [unsupported([item], root, tool) for item in [older] if item]
         # A Gradle build the second attempt indexed says its edit (`build_edited`), not a plugin that did not load.
         said += [unsupported(compiled, root, tool)] if compiled and not part.get("indexes") else []
@@ -316,32 +321,46 @@ def missing(index, rels: list[str], configs: dict | None = None) -> dict:
 
 def finish(project_dir: Path, work_dir: Path, result: dict, runs: list[dict], out: Path) -> dict:
     """The contract from what came back into `out`: `index.scip`, `index-forward.scip` and `javap.json`, placed
-    in `work_dir`."""
+    in `work_dir`. The index is the preparation's, which ended well before the execution began: an execution cut at
+    its time limit leaves it whole (`jvm.came_back`), and what a step did not finish is not read, and is a gap."""
     if result["state"] == "gap":
         return jvm.unavailable(result["cause"], result["remedy"])
-    default = jvm.place(out / "index.scip", Path(work_dir) / "index.scip")
-    if result["state"] != "done" or default is None or not default.stat().st_size:
+    own = jvm.attempt(runs)
+    default = jvm.place(out / "index.scip", Path(work_dir) / "index.scip") if jvm.came_back(result, own) else None
+    if default is None or not default.stat().st_size:
         return jvm.failed(result, runs)
-    forward = jvm.place(out / "index-forward.scip", Path(work_dir) / "index-forward.scip")
+    ended = {run["step"]: run.get("returncode") for run in own}  # None: begun and cut; absent: never begun
+    forward = jvm.place(out / "index-forward.scip", Path(work_dir) / "index-forward.scip") \
+        if ended.get("aggregate") == 0 else None
     members = {}
     for listing in sorted((out / "javap").glob("*.txt")):
-        members.update(_members(listing.read_text(encoding="utf-8", errors="replace")))
+        if ended.get(f"javap-{listing.stem}", 0) is not None:
+            members.update(_members(listing.read_text(encoding="utf-8", errors="replace")))
     (Path(work_dir) / "javap.json").write_text(json.dumps(members), encoding="utf-8")
-    indexed = [run for run in runs if run["step"] == "index"]
+    indexed = [run for run in own if run["step"] == "index"]
     if indexed:
         indexed[-1]["index_bytes"] = default.stat().st_size
-    same = forward is not None and same_occurrences(project_dir, default, forward)
-    for run in runs:
+    try:
+        same = forward is not None and same_occurrences(project_dir, default, forward)
+    except ValueError:  # one cannot be read: the default one is the index, and the graph says it where that is the one
+        same = False
+    for run in own:
         if run["step"] == "aggregate":
             run["same_occurrences"] = same
+    stopped, gaps = jvm.cut(result), jvm.broken([run for run in own if run["step"] in ("kotlin", "aggregate-kotlin")])
+    unended = stopped if ended.get("aggregate", 0) is None else None
     # Without an equal forward index the default one is read, and its implementations include the inverses:
     # a call on a method then also reaches its parent and siblings. Said as a gap, never silent.
-    gaps = [] if same else [{"kind": "implementations_both_ways", "detail":
-                             "the forward aggregate of this build is missing or differs from its index: "
-                             "implementations are read both ways, so a call on a method may also name its "
-                             "parent and sibling methods"}]
+    if not same:
+        why = f"did not end ({unended})" if unended else "is missing or differs from its index"
+        gaps.append({"kind": "implementations_both_ways", "detail":
+                     f"the forward aggregate of this build {why}: implementations are read both ways, so a call on a "
+                     "method may also name its parent and sibling methods"})
+    if stopped and not unended and ended.get("javap-project") is None:  # the script's last step
+        gaps.append({"kind": "analysis_failed", "detail":
+                     f"javap's listing of the classes did not end ({stopped}): the member order of some is missing"})
     return {"indexes": [[str(forward if same else default), ""]], "runs": runs,
-            "indexer": code_graph.indexer("scip-java", jvm.VERSION, runs), **({"gaps": gaps} if gaps else {})}
+            "indexer": jvm.indexer(runs), **({"gaps": gaps} if gaps else {})}
 
 
 def unsupported(stated: list[dict], root: str, tool: str | None) -> dict:

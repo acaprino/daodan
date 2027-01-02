@@ -64,6 +64,14 @@ opaque, walk both paths and report the unsupported Git identity separately.
   The independent check in `preparation/node.py` reads the effective lock again before restoration.
   A catalog entry can have many consumers with different scopes. Exercise the security report with
   `tests/test_security_sources.py` and keep the origin of each consumer.
+- Ship only the archive that the `package` job of `mercury.yml` uploads. `npm pack` takes the bundled packages
+  from `node_modules/.package-lock.json` while no folder is newer, and that file has no `files` list, so files the
+  packages exclude go in ([register](../upstream-gaps.md#register-of-forks-and-gaps)). `verify-package.mjs` removes
+  it before packing. The job compares the whole `node_modules` with the shipped archive: a difference there is a
+  different package, never noise to exclude.
+  **Example.** The same commit is packed twice. Right after `npm ci` the archive has 22 source maps more than
+  after the tests, which write in `node_modules` and make npm read each `package.json`. The CI comparison names
+  the 22 files and the release waits for the archive of the job.
 
 ## How a tool is composed in Daodan
 
@@ -431,13 +439,20 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
 | [pnpm](build-tools/pnpm.md#commands-daodan-runs) | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packageManager` | Corepack, with one home per pnpm version; pnpm's recursive project list; a frozen install with scripts off | `CI=true` in restore as in run (#170). Version from `packageManager`, then exact `engines.pnpm`, then the newest pnpm that reads the lockfile: pnpm 9 for format 6.0, else the latest. C YAML loader with alias-bomb guard (#176) |
 | [Yarn](build-tools/yarn.md#commands-daodan-runs) | `yarn.lock`, `.yarnrc.yml`, `packageManager` | Corepack; Yarn's own workspace listing; a locked install without builds, then a rebuild, each in its Classic or its Berry form | Without nearest `packageManager` naming Yarn: exact `engines.yarn`, then `yarn@1` for `# yarn lockfile v1` without `.yarnrc.yml`, else `yarn@latest` (`603b86fc`). Nested Yarn under another ancestor manager uses isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`. PnP lays out `node_modules` for step 5 only (`build_edited`) |
 | [Bun](build-tools/bun.md#commands-daodan-runs) | `bun.lock`, `bun.lockb`, `packageManager`, `bun test` | a frozen install with scripts off and no rebuild (`lifecycle_scripts_not_run`); a JSC inspector shim for `bun test` | Excluded from shared seed volumes; starts not wrapped by JS recorder; shim steps aside on `--parallel` or custom inspector |
-| [TypeScript (`tsc`)](build-tools/tsc.md#commands-daodan-runs) | `tsconfig*.json` (gate `typescript`) | the project's own `tsc` through `TSC_WRAPPER` (Daodan's pinned one as fallback); `tsc`'s resolved configuration and `getPathsBasePath` (#111); a build-mode compile that installs nothing | Runs `svelte-kit sync` before step 5 when extending `.svelte-kit/*`; `.d.ts` beside `.ts`/`.tsx` gets no doc |
+| [TypeScript (`tsc`)](build-tools/tsc.md#commands-daodan-runs) | `tsconfig*.json` (gate `typescript`) | the project's own `tsc` through `TSC_WRAPPER` (Daodan's pinned one as fallback); `tsc`'s resolved configuration and `getPathsBasePath` (#111); a build-mode compile that installs nothing | Runs `svelte-kit sync` or `nuxt prepare` before step 5 when extending `.svelte-kit/*` or `.nuxt/*`; `.d.ts` beside `.ts`/`.tsx` gets no doc |
 | [Angular CLI](build-tools/angular-cli.md#commands-daodan-runs) | `angular.json`, `.angular.json` | `daodan-angular-workspace` (resolved through `@angular/cli` under pnpm) and `daodan-angular` (`@angular/compiler`); the project's own `ng` for serve, build and test | Never defaults port to 4200; fails on Yarn PnP (`no node_modules/.bin`) |
 | [Nx](build-tools/nx.md#commands-daodan-runs), [Turborepo](build-tools/turborepo.md#commands-daodan-runs), [Lerna](build-tools/lerna.md#commands-daodan-runs) | `nx.json`/`project.json`, root `turbo.json[c]`, `lerna.json` | the project's own binary (Nx's project graph, Turborepo's dry run, Lerna's package list); tests run live with each tool's cache off | `tests_run_elsewhere` deduplicates covered package `test` scripts except Playwright/Bun (#111). Lerna `<7` runs `lerna bootstrap --ignore-scripts`; `>=7` has no bootstrap |
 
 **Problems met.**
 
 - **npm on an old Node (`603b86fc`).** `npm@12.2.3` failed with `EBADENGINE` on Node 14 (`robot-shop`), `(0, U.tracingChannel) is not a function` on Node 16 (`transmission`) and `ERR_REQUIRE_ESM` on Node 18 (`caprine`).
+- **Vue's tool on the project's old Node (1 January 2027).** Case 13 of `evidence30` states Node 16. npm installed
+  `@vue/language-core` after that Node was first on the path and failed with the same `tracingChannel` error, so no Vue
+  component was indexed. Daodan installs its own tools on its own Node before the project's comes first.
+- **One error in a tsconfig, no TypeScript index (1 January 2027).** The same project extends `.nuxt/tsconfig.json`, which
+  Nuxt writes and git does not hold. scip-typescript stops at any configuration error and wrote no index at all.
+  `nuxt prepare` now writes the file, and `typescript_config.js` gives scip-typescript what TypeScript could read
+  ([tsc](build-tools/tsc.md)). Tests: `tests/test_typescript_config.py`.
 - **Yarn Classic opened with Berry (`603b86fc`).** `bootzooka`, `gotify` and `asynqmon` hit auto-migration (`YN0087`) and aborted under `--immutable` (`YN0028`).
 - **Nested folder with another manager (`603b86fc`).** `beekeeper-studio` (`apps/ui-kit/examples/*` Yarn under root `pnpm`) failed Corepack strict mode until given isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`.
 - **pnpm 11.5.3–11.28.0 `CI` mismatch (#170).** Re-installed before `pnpm run` and hit `EPERM` (`paperless-ngx`).
@@ -446,6 +461,11 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   reads the format (`PNPM_LINES`).
 - **pnpm 12.6+ process group escape (#71).** `astro-paper` and 8 other repos put scripts in a new PGID; fixed via `/proc/<pid>/stat` session ID.
 - **Workspaces, catalogs & provenance (#42, #155, #169, #173, #174, #176).** Owning workspace manager runs its own model; parent `.npmrc` never applies to nested npm/Bun lockfiles; `catalog:` entries and aliases read from `node_modules`/catalog files; YAML alias bomb blocked.
+- **Override ownership.** Preserve [selectors](../upstream-gaps.md#node-override-selectors) separately from requests.
+  Follow the original edge and nearest lock location, check the target name and range, and keep direct
+  evidence at a shared slot. Attribute only to the physical npm unit owning that manifest. Repeat
+  [the package tests](../../tests/test_mercury.py), [range tests](../../tests/test_versions.py)
+  and [the Node replay](../../benchmarks/mercury-kiri/README.md#node-overrides) when changing the join.
 - **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
 - **Electron as `root` (`601849ce`).** `npm exec electron .` / `pnpm exec electron .` crashed with `SIGTRAP`
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
@@ -493,7 +513,7 @@ and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README
   on `chakra-ui`). `VERSION_RULES` sets `CIRCLE_NODE_TOTAL=$(( DAODAN_CPUS + 1 ))`.
 - **SvelteKit / SSR HTTP 500:** `sveltekit-realworld` returned 500 on `/` without a backend -> now `ready` under RFC 9110 (#71).
 - **Vendored JS/CSS & `stylesheet` analyzer:** Linguist-vendored files stay in the snapshot so `TSX -> CSS -> @import`
-  chains survive (#147); 7 CSS/SFC parsers run in one containerized `SandboxSession` (min 1.5 GiB, #24).
+  chains survive (#147); 7 CSS/SFC parsers run together in one container run (min 1.5 GiB, #24).
 
 ---
 
@@ -515,7 +535,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
    release in the intersection of folder ranges (including `uv.lock`'s workspace range); conflicting ranges ->
    `python_unavailable`; suites needing different Python versions run in separate containers. Within one module, checks,
    linked CI steps and starts share one venv (`/daodan/state/venvs/<16hex>`).
-4. **Indexing & recording:** step 5 (`scip-python@0.6.8` + `pyright@1.1.414`, min 2 GiB, Node heap **4/5 of container
+4. **Indexing & recording:** step 5 (`scip-python` 0.6.8 from the owner's fork + `pyright@1.1.414`, min 2 GiB, Node heap **4/5 of container
    memory** #181) installs wheels only (`--only-binary :all:`) and neutralizes `.pth`/`sitecustomize`/`usercustomize`
    (`_inert`). Step 7 (`dynamic-record-python`) uses `sys.monitoring` via `PYTHONPATH` `sitecustomize.py` (requires
    Python `>= 3.12`; brings `pytest 9.1.1` if absent -> `runner_brought`). `WORKERS` sets `PYTHON_CPU_COUNT`,
@@ -554,6 +574,15 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   Python: the step under way now shows [what its container does](../architecture/services/container-and-egress.md#how-a-long-step-goes),
   the same for every tool. A tool's own count enters only through
   [the contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool), and `uv` gives none.
+- **`scip-python` that never ended, and one that overflowed (1 January 2027).** Three projects of `evidence30` spent
+  over half an hour in one file's types and had no Python index. They got numpy 2.6.0, four days old, because their
+  version is open or has no wheel: the old Pyright inside scip-python 0.6.8 compares its array types without an end.
+  With scipy 1.18.1 it overflows its stack instead. A longer limit changes nothing. Daodan installs
+  [a fork with the repair](../adr/2027-01-01-install-scip-python-from-the-owners-fork.md). A run that is still silent for three
+  minutes, or ends with an error (scipy with numpy 2.6.0), is followed by
+  [one without the packages' stubs](build-tools/families/python.md#the-index-step-5).
+  To find such a file, `benchmarks/scip-indexing/replay.py::test_where` asks the stuck Node process what it is
+  evaluating. At each release of scip-python, or of numpy and scipy, run `benchmarks/scip-indexing/packages.py`.
 - **A pytest plugin that stopped the tests it counts (25 December 2026).** Named in `PYTEST_PLUGINS`, it made pytest fail
   wherever the project's command drops `PYTHONPATH`. It is now an installed plugin on that path: without the path pytest
   does not see it, and only the count is missing. A retry ends the same test twice, so it counts names. Under
@@ -683,7 +712,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 | --- | --- | --- | --- |
 | [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`); `.config/nextest.toml` for the profiles of cargo-nextest | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`, also in place of a `cargo nextest run` suite; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Cargo's runner variable is removed before a test program starts, and a test runs once more at normal speed when the error it ended with holds a timeout's words ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
 | [Go](build-tools/go.md#commands-daodan-runs) (5/5) | `go.mod` (nested too), `go.work` (gate `golang`) | `go env`; `go work edit` and `go mod edit` as JSON; `go list` of modules and packages; `go mod download`; `go test` with vet off; `go run` | `GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOTELEMETRY=off`. `go` line is a minimum (`MINIMUMS`). `scip-go` runs up to 8 `GOOS`/`GOARCH`/tag configs + Bear for cgo (`go↔c` `not-joined`). AST rewriter (`go_record.go`) streams TSV so partial calls survive OOM. `WORKERS=("GOMAXPROCS",)` |
-| [.NET](build-tools/dotnet.md#commands-daodan-runs) (5/5 C#) | `.sln`, `.slnx`, `.csproj`, `.fsproj`, `.vbproj`, `nuget.config`, `global.json` | `dotnet msbuild` property and item queries (plus **inner builds** per `TargetFrameworks`, #111); `dotnet sln list`; `dotnet nuget list source`; `dotnet restore`; `dotnet test` without a rebuild; `dotnet run`; `dotnet list package` for a program with a window | `scip-dotnet 0.2.16` builds from owner's fork `daodan-0.2.16` (`35d118a0e6d3`: PRs `#138` + `#140`, raising eShop resolution 84.7% -> 92.1%). IL rewriter uses `Mono.Cecil 0.11.6` + `DOTNET_STARTUP_HOOKS` (`PIDS=4096`). Aspire/Testcontainers skipped (`tests_need_container_engine`). `WORKERS=("DOTNET_PROCESSOR_COUNT",)` |
+| [.NET](build-tools/dotnet.md#commands-daodan-runs) (5/5 C#) | `.sln`, `.slnx`, `.csproj`, `.fsproj`, `.vbproj`, `nuget.config`, `global.json` | `dotnet msbuild` property and item queries (plus **inner builds** per `TargetFrameworks`, #111); `dotnet sln list`; `dotnet nuget list source`; `dotnet restore`; `dotnet test` without a rebuild; `dotnet run`; `dotnet list package` for a program with a window | `scip-dotnet 0.2.16` builds from owner's fork `daodan-0.2.16` (`6dda376aa17f`: PRs `#138` + `#140`; at `35d118a0e6d3`, before the overload fix, eShop resolution went 84.7% -> 92.1%). IL rewriter uses `Mono.Cecil 0.11.6` + `DOTNET_STARTUP_HOOKS` (`PIDS=4096`). Aspire/Testcontainers skipped (`tests_need_container_engine`). `WORKERS=("DOTNET_PROCESSOR_COUNT",)` |
 | [Zig](build-tools/zig.md#commands-daodan-runs) (4/5) | `build.zig`, `build.zig.zon` | `zig version`; the step list of `zig build` (min 4 GB); `zig build` of a step | Parses 28-column step table (`model_partial` on ambiguous row). No step 5 indexer, no step 7 call observer. No `-j`/`--maxrss` passed: Zig `0.16.0` reads host RAM via `sysinfo` (documented shortcut) |
 
 **Problems met.**
@@ -708,6 +737,13 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   format 4 or the crate using edition 2024. The lockfile inventory still contained the releases, but
   five workspace graphs and one module disappeared. Test both input orders and an explicit rustup pin
   in [test_toolchain_defaults.py](../../tests/test_toolchain_defaults.py).
+- **Go requirements after removing the external reader.** Filtering indirect requirements out of both
+  Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
+  [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
+  version replacements, and the join of both readers in [Mercury](../../mercury/src/rules/spec/readerEvidence.test.ts)
+  and [the package tests](../../tests/test_stack_package_declarations.py). Check that neither a checksum
+  in `go.sum` nor a replacement on its own produces a release. Include a sibling named by
+  `use ../lib`. Only the importing module needs to discover that `go.work` through its ancestors.
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
@@ -1219,7 +1255,7 @@ provenance, without a container CLI or preparation specialist:
 | Playwright (`1.64.1`) & Chromium | `*.gvt1.com` calls prompted the person; layout-shift timing exceeded 10% overhead (#196) | `--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND` on browser and Electron (#225); only observer prepares browsers | `tests/test_w3_high_fixes.py`, `tests/test_codebase_map_dynamic_app.py` (gate `MODULE_RUNTIME`) |
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
-| SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
+| SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0; the graph of a bundle (one line of 100 KB and more) never ended after the indexers had (`evidence30` case 22) | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row; a line is read once for all its columns (`code_graph._wide`) | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`), `tests/test_codebase_map_code_graph.py`, [`scip-indexing`](../../benchmarks/scip-indexing/README.md) |
 | Mercury (`1.27.6-daodan.38`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds; a rule's folder (`.terraform/`) hid the file beside it (`main.tf`), and Terraform became a mention; OSV-SCALIBR loses who needs a package of `pdm.lock` and the registry of `Cargo.lock`, and a file nested 100,000 deep ends its WebAssembly module; Node `22.23.4` crashed in its own WASI functions when a module called them | Internal MIT package (`daodan/data/mercury.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; sees only inventoried files, and the register of step 1 takes the files of its rules and readers from `--inventory` (`daodan formats criteria`, rule 16); reads lockfiles with [OSV-SCALIBR](../upstream-gaps.md#lockfile-readers) built for WASI where it has no reader of its own, `scalibr/main.go` and `src/lockfiles.ts` correct the readings that the register lists, and a module that ended is started again for the next file; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py`, `tests/test_stack_package_declarations.py`, `mercury/src/lockfiles.test.ts` (on Actions) |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |

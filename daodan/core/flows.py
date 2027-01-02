@@ -106,7 +106,7 @@ from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  #
 from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
-LINKS_SCHEMA = "daodan/flow-links/v5"  # address evidence is separate from call edges
+LINKS_SCHEMA = "daodan/flow-links/v6"  # address evidence is separate from call edges
 FLOW_SCHEMA = "daodan/flow/v1"
 INVESTIGATION_SCHEMA = "daodan/investigation/v1"  # not a trace: no `complete`, see `investigate`
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
@@ -1327,7 +1327,10 @@ def path_schema(path: str) -> str | None:
 
 def _by_rule(call: dict, *offers: dict) -> dict:
     """`{rule: True}` for a route link one of whose ends a rule of the file gave: without that rule the join is not there."""
-    return {"rule": True} if call.get("rule") or any(offer.get("rule") for offer in offers) else {}
+    basis = {"rule": True} if call.get("rule") or any(offer.get("rule") for offer in offers) else {}
+    if call.get("generators"):
+        basis.update(generators=call["generators"], grade="inferred")
+    return basis
 
 
 def _declared_routes(found: list[dict], offered: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -1418,6 +1421,10 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         for rule in proposed:
             by_callee[rule["callee"]].append(rule)
         asking = http_wrappers.service(rules)
+        reviewed = address_links.reviewed(manifest, facts, addresses, asking)
+        reviewed_by_site = defaultdict(list)
+        for request in reviewed:
+            reviewed_by_site[request["symbol"], request["site"]].append(request["column"])
         declared = entry_points.one_entry(declared)  # one route, one entry: the step's own rows decide
         # A route only a specification declares has no function to hold it: it is no entry and no gap, a point offered below.
         spec_rows = [item for item in declared if item.get("spec_only") and item.get("gap")]
@@ -1543,6 +1550,10 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                     key = REST.key(_value(route["service"], call, facts), _value(route["method"], call, facts),
                                    _value(route["path"], call, facts, rule.get("strip", ""), template=True))
                     if key is None:
+                        if link == "rotta" and any(
+                                tuple(call["node"].start_point) <= (span[0] - 1, column) < tuple(call["node"].end_point)
+                                for column in reviewed_by_site[owner, site]):
+                            continue
                         gaps.append({"site": site, "symbol": owner, "reason": f"{link}: route {_not_literal(call)}"})
                         continue
                     record = {"symbol": owner, "key": key, "site": site, **({"rule": True} if id(rule) in recorded else {})}
@@ -1620,6 +1631,9 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             observed_offered=observed_offered, source_gaps=source_gaps,
         )
         route_calls.extend(form_routes)
+        existing = {(call["symbol"], call["site"], tuple(call["key"])) for call in route_calls}
+        route_calls.extend(call for call in reviewed
+                           if (call["symbol"], call["site"], tuple(call["key"])) not in existing)
         accesses.extend(proto_accesses)
         gaps.extend(proto_gaps)
         caller_literals: dict[str, frozenset[str]] = {}
@@ -1837,7 +1851,10 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
     addresses = address_sites.path(manifest)
-    files += (addresses, stack_recognition._receipt(addresses.absolute()))
+    from daodan.core.delegated_tasks import addresses as review
+    answers = review.path(manifest)
+    files += (addresses, stack_recognition._receipt(addresses.absolute()), answers,
+              stack_recognition._receipt(answers.absolute()))
     if edges.is_file():
         stack = stack_recognition.path(manifest)
         files += (stack, stack_recognition._receipt(stack.absolute()))
@@ -1865,7 +1882,10 @@ def _links_key(rules, stamp, languages):
     from daodan.core import engine_pass
     engines = sorted({(spec.name, engine_pass.adapter_fingerprint(spec.indexer))
                       for language in languages if (spec := engine_pass.ENGINE_LANGUAGES.get(language))})
-    payload = [LINKS_SCHEMA, _links_reader_digest(), rules, stamp, engines]
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import addresses as review
+    setting = delegated_tasks.digest(review.TASK, "", delegated_tasks.raw_setting(review.NAME))
+    payload = [LINKS_SCHEMA, _links_reader_digest(), rules, stamp, engines, setting]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 

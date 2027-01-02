@@ -343,12 +343,17 @@ func ask(size uint32) unsafe.Pointer {
 	return unsafe.Pointer(unsafe.SliceData(question))
 }
 
-// read answers the question, a file's name of the given size and then its text, with the JSON of a Lockfile. It gives
+// read answers the question, a file's name of the given size and then its text, with the JSON of its facts. It gives
 // the size of the answer.
 //
 //go:wasmexport read
 func read(name uint32) uint32 {
-	reply, _ = json.Marshal(Read(string(question[:name]), question[name:]))
+	file, data := string(question[:name]), question[name:]
+	if file == "go.mod" || file == "go.work" {
+		reply, _ = json.Marshal(goManifest(file, data))
+	} else {
+		reply, _ = json.Marshal(Read(file, data))
+	}
 	return uint32(len(reply))
 }
 

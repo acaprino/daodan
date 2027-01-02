@@ -1,36 +1,67 @@
-# Mercury in Kiri · interim comparison
+# Mercury in Kiri · 254 paired projects
 
-**38 of 254 projects, 31 December 2026 at 20:49 UTC.** Steps 1–4 took 28.1% less time
-in these 38 pairs. All 38 were faster. **Declaration parity failed.** The measurements
-cover the migration from [Daodan 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb)
-(`1.27.6-daodan.35` with Renovate 44.239.1) to
+**Steps 1–4 took 26.7% less time. Declaration parity failed.** Of 254 paired
+projects, 251 ran faster with Mercury. On the 205 pairs with comparable
+reader outcomes, elapsed time fell by 28.6%. The original run missed
+2,444 indirect Go requirements across 41 projects, counted once per name
+and project. An absent declaration alone cannot tell us whether an advisory
+would be missed.
+
+The run ended on 1 January 2027. It compares
+[Daodan 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb)
+(`1.27.6-daodan.35` with Renovate 44.239.1) with
 [Daodan c13de38e5](https://github.com/acaprino/daodan/tree/c13de38e55565b183f27598d615e9c4711e316aa)
-(`1.27.6-daodan.37` with Mercury). The [separate Rust check](#cargo-minimum-and-workspace-discovery) uses `.40` and is excluded from these totals.
+(`1.27.6-daodan.37` with Mercury). The [Rust checks](#cargo-minimum-and-workspace-discovery),
+[Node replay](#node-overrides) and [Go replay](#go-indirect-requirements) use later builds.
+The corpus totals preserve the original comparison.
 
 ## Time
 
 | Elapsed seconds | Before | Mercury |
 | --- | ---: | ---: |
-| Steps 1–4, total | 9,127.626 | 6,559.020 |
-| Step 3, recognize stack | 68.891 | 68.885 |
-| Step 4, find modules | 8,571.106 | 6,003.392 |
-| Steps 1–4, median per project | 244.315 | 159.775 |
-| Steps 1–4, nearest-rank p95 | 418.082 | 364.606 |
+| Steps 1–4, total | 77,164.402 | 56,535.803 |
+| Step 3, recognize stack | 633.961 | 672.036 |
+| Step 4, find modules | 71,885.789 | 51,158.102 |
+| Steps 1–4, median per project | 257.014 | 176.402 |
+| Steps 1–4, nearest-rank p95 | 777.844 | 690.808 |
 
-The total saving was 42 min 49 s. The step 4 saving includes the cost of setting up
-the old external reader inside Kiri. Timing includes network waits and tool setup.
-Each pair ran once. The first nine cases were selected for variety, followed by a
-shuffled order. Project size, caches and network conditions can move the totals.
-This checkpoint cannot predict the final percentage or the cost of a full security scan.
+The saving was 5 h 43 min 49 s of cumulative analysis time. Step 4 includes
+setting up the external reader in the old revision. Step 3 took 38 s longer
+across the corpus. Project size, public network waits, caches and available
+resources affect these measurements.
 
-[Timing by project and source commit](timing.csv) records seconds in execution order.
-Use `1 − sum(mercury_s) / sum(old_s)` for the overall reduction. On the 31 pairs with
-`comparable=1`, times went from 6,770.118 to 4,624.143 s (31.7% less). This filter
+| Runner | Projects | Before, s | Mercury, s | Reduction | Faster |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AWS, one engine | 151 | 43,324.660 | 31,417.843 | 27.5% | 150 |
+| AWS, two isolated engines | 62 | 17,897.458 | 12,997.263 | 27.4% | 60 |
+| GitHub Actions, Windows | 41 | 15,942.284 | 12,120.697 | 24.0% | 41 |
+
+[Timing by project and source commit](timing.csv) contains one complete pair
+per project. The order column is the corpus index. Both revisions ran in sequence
+on the same runner, alternating which went first. Concurrent projects overlap in
+wall time. Different runners handled different projects, so these rows cannot measure
+the speedup from parallel execution.
+
+Use `1 − sum(mercury_s) / sum(old_s)` for the overall reduction. On the 205 pairs
+with `comparable=1`, times went from 53,724.738 to 38,350.123 s. This filter
 requires a completed old reader, no failed, unavailable or unrun sources, matching
 counts of major errors per source and the same roots with partial Node installations.
 Major errors cover models, restores, toolchain availability, unreadable manifests,
 unsupported locks and unresolved dependencies. Equivalent failures may still exist.
 [Gap counts](gaps.csv) include partial results and routine limitations on both sides.
+
+Eleven pairs have a failed, unavailable or unrun source. For example, Gradle
+failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the
+environment files and prevented multiple readers from running in both revisions.
+The old reader ran on 253 projects. Mercury CI ran on 225 and Mercury Yarn on 19.
+A reader can be unnecessary on a project. On `polar` only the older revision
+missed the TypeScript run. Its 3,130.084 and 1,394.060 s contribute to the
+overall time and are excluded from the comparable subset.
+
+[Reverse-order repeats](repeats.csv) on one AWS engine reproduced a slowdown
+only on `semver` (116.831 to 177.247 s). Cargo took 33.7 and 164.7 s in the
+repeat. The two other first-run slowdowns, `owncast` and `ctfd`, reversed.
+These checks are excluded from the main totals.
 
 ## Coverage
 
@@ -40,14 +71,15 @@ the link to that version even though installation succeeds.
 
 | Distinct facts summed across projects | Before | Mercury | Only before | Only Mercury |
 | --- | ---: | ---: | ---: | ---: |
-| Ecosystem and package name | 3,904 | 2,872 | 1,033 | 1 |
-| Name, ecosystem, requested version and file | 6,208 | 4,694 | 1,538 | 24 |
-| Resolved libraries per unit, version and file | 17,905 | 17,902 | 3 | 0 |
-| npm lock selections by location | 7,328 | 7,328 | 0 | 0 |
-| Installed npm entries by root and location | 18,828 | 20,205 | 0 | 1,377 |
-| Build and virtual modules | 415 | 415 | 0 | 0 |
-| Tool, version and file | 340 | 309 | 32 | 1 |
-| Test / start / build commands | 119 / 213 / 162 | 119 / 213 / 162 | 0 | 0 |
+| Ecosystem and package name | 25,777 | 20,683 | 5,117 | 23 |
+| Name, ecosystem, requested version and file | 37,867 | 29,865 | 8,267 | 265 |
+| Resolved library names by ecosystem | 19,549 | 19,051 | 498 | 0 |
+| Resolved libraries per unit, version and file | 73,862 | 70,625 | 3,237 | 0 |
+| npm lock selections by location | 50,831 | 50,831 | 0 | 0 |
+| Installed npm entries by root and location | 135,621 | 136,998 | 1 | 1,378 |
+| Build and virtual modules | 2,568 | 2,567 | 1 | 0 |
+| Tool, version and file | 2,182 | 2,129 | 85 | 32 |
+| Test / start / build commands | 586 / 1,330 / 777 | 585 / 1,329 / 776 | 1 / 1 / 1 | 0 / 0 / 0 |
 
 [Coverage by project](coverage.csv) reports set differences within each case.
 [Identities by ecosystem](identities.csv) lists the nonzero identity differences.
@@ -56,11 +88,17 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
 
 ### Findings to reproduce
 
-- **Go.** Of 687 missing Go identities, 686 match a `require` name and version marked
-  `// indirect` in the pinned `go.mod` files across seven projects. The remaining name
-  is a local `replace` path in Navidrome. Compare the [Go reader](https://github.com/acaprino/daodan/blob/c13de38e55565b183f27598d615e9c4711e316aa/daodan/core/premap/go.py#L173)
+- **Rust.** The 3,155 missing Cargo associations come from `hoppscotch` (2,281)
+  and `axum` (874). The missing module and the three missing commands belong
+  to `hoppscotch`. The [targeted checks](#cargo-minimum-and-workspace-discovery)
+  recovered them all.
+- **Go.** Of 2,452 missing Go identities, 2,444 match a `require` name and version marked
+  `// indirect` in the pinned `go.mod` files across 41 projects. Count each name once per
+  project. Keep local `replace` paths separate. Compare the [Go reader](https://github.com/acaprino/daodan/blob/c13de38e55565b183f27598d615e9c4711e316aa/daodan/core/premap/go.py#L173)
   with [k9s](https://github.com/derailed/k9s/blob/a54dd89573168e82e0746048ffbce06221941f49/go.mod).
-- **Node.** The three missing resolved rows involve two npm overrides.
+- **Node.** Across 14 projects, the remaining 82 missing associations are npm
+  packages. All 65 distinct project, name, version and lockfile combinations
+  remain in the corresponding locks. Two overrides illustrate the problem.
   [postcss 8.5.23](https://github.com/open-telemetry/opentelemetry-demo/blob/b825c7c257268081dcfeff52d0f053fce1ef2561/src/react-native-app/package.json#L55-L56)
   disappears from two units in `otel-demo`. The [rollup alias](https://github.com/navidrome/navidrome/blob/498fb5e14acff9122c723e3791c24ff2784e704a/ui/package.json#L84-L87)
   loses `@rollup/wasm-node 4.60.1` in one unit. Both selections survive in their locks.
@@ -72,17 +110,115 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
 - **Toolchains.** The previous restore failed on `caprine`. Mercury drops the
   `.nvmrc` constraint `lts/hydrogen` and the restore succeeds. This single case explains
   all 1,377 additional installed npm entries. Treat the gain as unconfirmed.
+  One installed row also changes on `anything-llm`, where both revisions report
+  partial installations in the same three roots. The aggregate record does not
+  identify which installed row changed.
   Three non-Linux workflows in `fluent-m3u8` lose the declaration of Python 3.11.
-- **File discovery.** Mercury includes three extra Quadlet files in `lldap`.
-  Repeating both inventory reads reproduced the difference on identical inputs.
+- **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in
+  `bootzooka`, `.fvmrc` in `localsend` and `WORKSPACE.bzlmod` in `re2`. Common files
+  have matching hashes. The other 250 pairs have identical inventory digests.
   File discovery alone does not establish package extraction.
+
+## Node overrides
+
+**Example.** A shop tells npm to use `color` 2 under `paint`. The lock contains a nested
+copy at 2.1 and another at 1.5 in the root. Only the copy reached from `paint` qualifies.
+A Python project in the same folder gains no npm dependency from this rule.
+
+On 2 January 2027, Mercury `1.27.6-daodan.43` on Daodan base `38fd3703c` and Node 22.23.4
+read 109 rules from 14 pairs of manifests and npm v3 lockfiles. All 22,062 lock selections
+matched `.42` by location, name and version. The [82 historical associations](npm-overrides.csv)
+use the original unit identifiers with a reduced graph built from the file pairs.
+
+| Result | Rows | Evidence |
+| --- | ---: | --- |
+| Matched | 62 | Same unit, lockfile, package and version |
+| Other unit | 17 | The replay excludes a second attribution to Python (13), Ruby (2), Maven (1) or Cargo (1) based on a shared directory |
+| Different version | 2 | In `bruno`, the qualifying copies were `brace-expansion` 5.0.12 and `minimatch` 3.1.5. The old rows used 2.1.7 and 5.1.9 respectively |
+| Unconfirmed | 1 | In `owncast`, Yarn requests `babel-preset-current-node-syntax` 1.1.1 through `resolutions`. The npm lock contains 1.2.0 |
+
+Two separate pnpm checks preserved all selectors and targets in the workspace files of
+`react-email` (8) and `umami` (31). These checks establish neither actual installation nor
+the graph Kiri would build. No project ran and no timing was repeated.
+
+To repeat the attribution check, take the revisions in [timing.csv](timing.csv). For every
+distinct case and lock path in [npm-overrides.csv](npm-overrides.csv), copy the lock to
+`INPUTS/npm/<case>/<lockfile>` and put its
+sibling `package.json` beside it. For each pnpm case put `package.json`, `pnpm-workspace.yaml`
+and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. Run the [replay](node_overrides.py) from the
+repository root with the packaged reader available.
+
+```sh
+PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py INPUTS
+```
+
+The replay checks a SHA-256 digest from the `.42` inventory. To reproduce it, collect
+`[path, location, name, version]` for every node of `npmLocks` in the 14 pairs, with
+paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF-8 bytes
+of Python's `json.dumps(rows, separators=(",", ":"))`.
+
+## Go indirect requirements
+
+**Example.** A shop requests a module directly in its API and indirectly in a generator.
+Recovering the second declaration adds one site. The project already had the module's name.
+
+On 2 January 2027 the packaged Mercury `1.27.6-daodan.42` read [79 saved manifests](go-indirect.csv)
+from 41 projects on Node 22.23.4. The comparison used Daodan `2038f676b` with its original
+`.41` package and with the Go change. Both runs saw just the saved `go.mod` files.
+
+| Static measure | Result |
+| --- | ---: |
+| Original declarations preserved, including file and version | 1,068 of 1,068 |
+| Indirect requests recovered by file, name and version | 2,814 of 2,814 |
+| Indirect requests retained as declared evidence in step 9 | 2,814 |
+| Distinct project and module pairs among those requests | 2,493 |
+| Of those, already declared directly elsewhere in the project | 49 |
+| Previously missing indirect project and module pairs recovered | 2,444 of 2,444 |
+
+Technology evidence was identical across the component trees. The other eight old Go identities were
+seven project and path pairs and one module named by a replacement without a matching requirement.
+The [reader tests](../../mercury/src/rules/spec/readerEvidence.test.ts) exercise membership and
+replacement rules separately. This replay excludes `go.work`, native model execution and installation.
+Step 9 used no advisory database. Go requests remain `unsupported_ecosystem`.
+
+**Example.** The workspace in `team/go.work` includes `./app` and `../lib`. The app sees
+the library as a local member even though the library cannot find this workspace by walking
+up from its own folder. A module left out of the workspace still counts as external.
+
+The `.43` reader and simulated Go model cover this sibling case separately. Repeating the
+79-file check on `.43` preserved all 3,882 requirements, including the 2,814 indirect ones.
+
+As an independent check, copy Daodan's [pre-map manifest](../../daodan/core/premap/go.mod)
+and [Mercury's parser manifest](../../mercury/scalibr/go.mod) from this change into an empty tree.
+The `gomod` grammar in [manifest_syntax](../../daodan/core/manifest_syntax.py) finds 237
+`require_spec` nodes with a `// indirect` comment. Mercury reported exactly those 237 file, name
+and version combinations. Neither file contributed to the original comparison.
+
+Two wider checks failed on both the base revision and the change in Cloud. The Cargo desktop
+test in `tests/test_codebase_map_premap.py` expected an unset surface and got `desktop`. The
+memory exhaustion test in `mercury/src/lockfiles.test.ts` exceeded 10 seconds on a nested
+`pdm.lock` in isolation on each revision. A separate check of the shipped reader confirmed that
+it reported a parser failure and then read `dplyr` 1.1.4 from the next `renv.lock`.
+
+To repeat, use the commits in [timing.csv](timing.csv) and copy only each listed file to
+`<root>/<case>/<path>`. Check the file bytes against `file_sha256`. Call
+`daodan.core.stack_analyser.run(root)` with empty exclusions on this copy for each release.
+Collect declarations across the component tree. Compare the original rows with the new ones
+outside `group=indirect`. For each file, sort the expected indirect pairs by name and version.
+`requests_sha256` hashes the concatenated UTF-8 lines `name@version`, each ending in LF.
+Check the count and hash both in Mercury and after `stack_recognition.found`, `premap.join`
+and `scan.report`, using each declared evidence path and its component's requirement.
 
 ## Repeat a pair
 
 Use the two pinned trees with their packaged analyzers, Python 3.13 and Kiri 0.3.2.
-The runner was one AWS Windows Server 2025 VM with Ubuntu in WSL2, 4 vCPUs and
-7.6 GiB of Linux memory. Run one analysis at a time. The engine and grammar cache
-are shared. Use fresh snapshots and separate project state. The initial warm-up
+The AWS Windows Server 2025 VM ran Ubuntu in WSL2 with 4 vCPUs and
+7.6 GiB of Linux memory. In the parallel group two systemd services used
+separate delegated cgroup namespaces and separate Daodan shared directories,
+each limited to 2 vCPUs and 3.75 GiB. Keep each pair on one engine with its own
+shared grammar cache. The last column of `timing.csv` gives the AWS worker
+number for these pairs or the GitHub run ID for [Windows](#split-a-run-across-github-actions-and-aws).
+Use fresh snapshots and separate project state. The initial warm-up
 on `python-semver` is excluded. Its subsequent measured pair is included.
 
 1. Choose a row from `timing.csv`. Check out its pinned source once with
@@ -106,7 +242,7 @@ on `python-semver` is excluded. Its subsequent measured pair is included.
    Verify absent declarations against the pinned source before calling them losses.
 
 This records the input to later security checks. Advisory matching, actual vulnerability
-counts, a fully cold cache and repeated warm runs remain outside this checkpoint.
+counts, a fully cold cache and repeated warm runs across all projects remain outside this comparison.
 
 ## Cargo minimum and workspace discovery
 
@@ -117,10 +253,9 @@ workspace from reporting its build, test and start commands.
 On 1 January 2027, the same AWS runner checked
 [Hoppscotch 55908a76](https://github.com/hoppscotch/hoppscotch/tree/55908a76a1d0555c9bbb5d74244c14173df95b06)
 with [Daodan 632806394](https://github.com/acaprino/daodan/tree/632806394ce03e086d53b36a192c69422def23ce)
-and again with the Rust selection change in this revision. Both runs used the identical
+and again with the [Rust selection change](https://github.com/acaprino/daodan/commit/a70bd82f35085caa830785f884207d0aecae10bd). Both runs used the identical
 Mercury `1.27.6-daodan.40` archive and matching project inventories. The `.35` values
-in [the comparison](cargo-minimum.csv) are from the same project in the original corpus
-run, outside the 38 cases above.
+in [the comparison](cargo-minimum.csv) are from the original pair in the corpus.
 
 The two `rust-version` minima were 1.77.2 and 1.85. The first became an installation
 request for the whole run. Cargo 1.77.2 rejected format 4 locks and the edition 2024
@@ -137,3 +272,38 @@ with that of each lock, and require matching package names and versions. Check
 `cargo metadata --locked` and the remaining gaps in both runs. An example without
 a lock still had partial metadata and the secret check withheld an environment
 example. The change left the 80 missing package identities unchanged.
+
+[Axum 216d1aeb](https://github.com/tokio-rs/axum/tree/216d1aebdd00e94fcd0ca0af8561dcdc42a899de)
+lost all 874 library associations and 681 graph selections on Windows with
+`.37`. Cargo was unavailable and 62 module models were partial. A separate
+[three-way check on AWS](cargo-axum.csv) reproduced the loss. All three reads
+had identical inventory digests. The `.41` run with the Rust fix recovered the
+exact original associations and graph selections while retaining all 62 modules.
+It still lacked 34 package identities from the declarations. These control runs
+do not replace the original pair.
+
+## Split a run across GitHub Actions and AWS
+
+**Example.** A shop uses npm on Windows. The same lock can give different
+installation results on Linux. Run both revisions on one machine and report times
+by runner. In a combined corpus count the project only once.
+
+Select explicit pairs on the manual [Windows containers workflow](../../.github/workflows/windows-containers.yml).
+Use `ab` for the older revision first and `ba` for Mercury first. Pass several
+space-separated test IDs to keep them on one runner. Retry a failed case by itself.
+Allow up to 65 minutes per analysis and 140 minutes for the pair including setup.
+The Windows job ends after 150 minutes shared by all requested pairs. A timeout
+leaves earlier completed records intact and contributes no time for the unfinished pair.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/mercury-kiri/capture.py::test_pair[ab-koa]'
+```
+
+[The driver](capture.py) checks out the two pinned Daodan revisions, warms both
+on `python-semver`, then times each full discovery with a fresh snapshot. Each
+case uses one source checkout and the packaged Kiri engine under WSL 2. The
+workflow's `logs` artifact contains a JSON record named `<case>.log` for each
+completed pair. [The comparison](kiri_evidence.py) records timings, counts, source
+errors, coverage differences and network decisions with hashed host names.
+Check the case commit, order, both pins and the reader states before adding a
+row to the report. Keep machine-specific evidence separate even for identical commits.

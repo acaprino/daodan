@@ -148,15 +148,16 @@ check the range.
 
 ## The index (step 5)
 
-The analyzer is `scip-python` (`daodan/core/indexers/python.py`): `@sourcegraph/scip-python` `0.6.8` (`VERSION`) with
-a second Pyright, `1.1.414` (`PYRIGHT`), for the checker's pass. It declares `NEEDS_CONTAINER = True`: everything
+The analyzer is `scip-python` (`daodan/core/indexers/python.py`): release `0.6.8` with one repair, from the owner's fork
+(`PACKAGE`, [decision](../../../adr/2027-01-01-install-scip-python-from-the-owners-fork.md)), and a second
+Pyright, `1.1.414` (`PYRIGHT`), for the checker's pass. It declares `NEEDS_CONTAINER = True`: everything
 below runs in Daodan's container, and without a container engine Python is `unavailable`. Nothing of the project runs
 on the host in this step ([Run project code only in Daodan's container](../../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
 
 One run per outermost Python project (`premap.python_runs`), in two phases of the same container:
 
-1. **Preparation**, behind the egress proxy. It unpacks Daodan's Node and uv, installs `scip-python` and `pyright`
-   from npm with `--ignore-scripts`, then runs `python_prep.py`. That script builds a wheel-only environment in
+1. **Preparation**, behind the egress proxy. It unpacks Daodan's Node and uv, installs with npm and `--ignore-scripts`
+   the package of `scip-python` the host downloaded and checked, and `pyright`, then runs `python_prep.py`. That script builds a wheel-only environment in
    `/daodan/state/venv` from the manifests the unit states: uv never builds a source distribution
    (`--only-binary :all:`), and `.pth` import lines, `sitecustomize` and `usercustomize` are removed (`_inert`). It
    writes the installed distributions, read from their `.dist-info` records, for scip-python.
@@ -164,7 +165,21 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
    itself, a `pyrightconfig.json` holding the source roots the unit states. Then `python_unbound.py` starts Pyright's
    language server (`node langserver.index.js --stdio`) over the same environment and asks its hover at every member
    the project's files read. It parses the files with `ast` and runs no project code. Its lines
-   (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member.
+   (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member. This pass has 15 minutes, and
+   the index is already written when it starts.
+
+scip-python prints where it is between two files. After 180 seconds without a line (`STILL`) it is inside the types of
+one file and has no option to leave them. Daodan then stops it and runs it once more with the `.pyi` files of the
+installed packages moved away, as it does after an error of scip-python's own. A kill by the memory limit is not run
+again. Pyright then reads the packages' sources: the functions written in Python keep their names, and a package with
+compiled modules, such as numpy, loses part of its own
+([measured](../../../../benchmarks/scip-indexing/README.md#python-the-types-that-never-end)). The stubs come back before
+the checker's pass
+([decision](../../../adr/2027-01-01-index-python-again-without-package-stubs-when-scip-python-does-not-end.md)).
+
+**Example.** The shop's `filters.py` calls scipy's `get_window` with numpy 2.6.0, and scip-python ends with an error. It
+starts again without the packages' stubs and ends in seconds. The call still leads to scipy's function, Python is
+`partial`, and `library_types_unread` says why. With numpy 2.5 the first run ends and nothing of this happens.
 
 The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
 (`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables),
@@ -178,7 +193,8 @@ in the container. Editable installs, local paths, URLs and options stay out.
 | `manifest_unread` | A file the unit states that the environment does not read (a `.in` file, for one) |
 | `restore_failed` (manager `uv`) | A requirement uv could not install from wheels, with uv's words |
 | `python_unavailable` | See the table above |
-| `checker_not_run` | Pyright's pass ended with an error: a member the index names nothing at keeps no cause |
+| `library_types_unread` | The index was made without the packages' type stubs: scip-python did not end the types of one file, or ended with an error |
+| `checker_not_run` | Pyright's pass ended with an error or after its 15 minutes: a member the index names nothing at keeps no cause |
 
 See [Step 5](../../../architecture/steps/05-link-calls.md).
 

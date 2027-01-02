@@ -155,28 +155,37 @@ function projectDocument(text: string): string {
   return lock.includes('\n  .:\n    configDependencies:') ? '' : lock;
 }
 
-async function extract(file: string, text: string): Promise<Found> {
-  // A merge left halfway. The formats without a grammar of their own would list both sides, and the marks as packages.
-  if (/^<{7} /m.test(text)) return { packages: [], reason: 'invalid' };
+/** One sandbox for the official Go manifest parser and the lockfile readers. */
+export async function readWasm(file: string, text: string): Promise<unknown> {
   try {
     running ??= start();
     const { memory, ask, read, answer } = await running;
     const name = Buffer.from(file);
-    const lock = file === 'pnpm-lock.yaml' ? projectDocument(text) : text;
-    const question = Buffer.concat([name, Buffer.from(lock)]);
+    const question = Buffer.concat([name, Buffer.from(text)]);
     const at = ask(question.length); // It can grow the memory, which replaces the buffer.
     new Uint8Array(memory.buffer, at, question.length).set(question);
     const size = read(name.length);
     const json = Buffer.from(memory.buffer, answer(), size).toString();
-    const { failed, sources = [], ...rest } = JSON.parse(json) as Answer;
     // The memory of a module never shrinks. What a large lockfile took must not count for the next one.
     if (memory.buffer.byteLength > MAX_MEMORY_BYTES / 8) running = undefined;
+    return JSON.parse(json) as unknown;
+  } catch (err) {
+    // A file that exhausted the module's memory must not prevent the next one from being read.
+    running = undefined;
+    throw err;
+  }
+}
+
+async function extract(file: string, text: string): Promise<Found> {
+  // A merge left halfway. The formats without a grammar of their own would list both sides, and the marks as packages.
+  if (/^<{7} /m.test(text)) return { packages: [], reason: 'invalid' };
+  try {
+    const lock = file === 'pnpm-lock.yaml' ? projectDocument(text) : text;
+    const { failed, sources = [], ...rest } = (await readWasm(file, lock)) as Answer;
     const found = { ...rest, ...byOrigin(sources) };
     if (!failed && (file === 'Gemfile.lock' || file === 'gems.locked')) gemGraph(text, found);
     return failed ? { ...found, reason: 'invalid' } : found;
   } catch {
-    // A file nested deep enough, or that takes too much memory, ends the module. The next lockfile gets a new one.
-    running = undefined;
     return { packages: [], reason: 'parser' };
   }
 }

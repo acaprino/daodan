@@ -18,6 +18,7 @@ plays in this module. Count an incorrect change to a correct assignment separate
 | Which evidence should a model receive? | [Task context](box-context/README.md) compares input selection. [Step 4](step4-value/README.md#in-the-container) compares module classification and interface detection with build data. |
 | What role does a package play? | [Indexed references](step4-value/resoconto-stack-2026-12-27.md) link declarations and uses. [B/D results](step4-value/README.md#janura-bd-results) compare two ways to present that evidence. |
 | Which service is involved? | [Compose services](service-modules/README.md) links a service to a module. [Service hosts](service-hosts/README.md) studies a caller's destination and configuration. |
+| Where does call resolution spend its time? | [SCIP indexing](scip-indexing/README.md) replays one real project at a time through step 5, and says what stays when a part of it fails. |
 
 ## Other measurements
 

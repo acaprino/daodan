@@ -44,16 +44,18 @@ def test_packages_have_their_native_identity_and_source_in_the_archive(real_stac
         runs = json.load(stream)["runs"]
     # The corpus stores coordinates only. Use them as an independent input to real manifest parsers.
     manager = {"crates": "cargo", "go": "gomod", "hex": "mix", "pub": "pub"}[ecosystem]
-    names = {dep["depName"] for run in runs if run["command"]["argv"][0] == "renovate"
-             for file in json.loads(run["result"]["stdout"])["repositories"]["local"]["packageFiles"].get(manager, [])
-             for dep in file.get("deps", ()) if dep.get("depName") in labels}
+    coordinates = {dep["depName"]: dep for run in runs if run["command"]["argv"][0] == "renovate"
+                   for file in json.loads(run["result"]["stdout"])["repositories"]["local"]["packageFiles"].get(manager, [])
+                   for dep in file.get("deps", ()) if dep.get("depName") in labels}
+    names = set(coordinates)
     assert names == set(labels)
     if ecosystem == "crates":
         files = {"Cargo.toml": '[package]\nname = "sample"\nversion = "1.0.0"\n[dependencies]\n'
                  + "".join(f'"{name}" = "1"\n' for name in sorted(names))}
     elif ecosystem == "go":
+        # Reuse the recorded version. A synthetic v1.0.0 makes a module path ending in /v2 invalid.
         files = {"go.mod": "module example.test/sample\n\nrequire (\n"
-                 + "".join(f"\t{name} v1.0.0\n" for name in sorted(names)) + ")\n"}
+                 + "".join(f"\t{name} {coordinates[name]['currentValue']}\n" for name in sorted(names)) + ")\n"}
     elif ecosystem == "pub":
         files = {"pubspec.yaml": "name: example\ndependencies:\n"
                  + "".join(f"  {name}: ^1.0.0\n" for name in sorted(names))}

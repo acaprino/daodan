@@ -693,6 +693,7 @@ def script(
         )
     if phase == "prepare":
         return f"{first}{UNPACK_JDK}{setup}{selected}{HEAD}{prepare_head}{body}"
+    # Before any step of the body: a step that began proves that this copy ended (`indexers.jvm.came_back`).
     carry = f'if [ -z "${{DAODAN_OUT:-}}" ] && [ -d {KEPT} ]; then cp -a {KEPT}/. "$OUT"/ || exit 70; fi\n'
     return f"{first}{UNPACK_JDK}{selected}{HEAD}{carry}export JAVA_TOOL_OPTIONS\n{body}"
 

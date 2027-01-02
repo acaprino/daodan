@@ -186,8 +186,9 @@ Daodan installs `libgtk-4-dev` before it builds the program. The inventory shows
   - Step 4: the killed command is a `model_failed` gap with the end of its error output, and a second one on its
     folder whose cause names the memory limit of its run in GB.
   - Step 5: the analyzer does not start with less than 8 GB free, and says the free and the needed memory. A check
-    that ends with an exit code and no message is a `build_scripts_not_run` gap with that code; a root with no index
-    is a failed run with its exit code. An analyzer that runs out of memory stops the heavier ones after it
+    that ends with an exit code and no message, or is cut at its time limit, is a `build_scripts_not_run` gap with the
+    cause, and the index is still made. A root whose rust-analyzer did not end with code 0 is a failed run, and the
+    other roots stay ([what a cut run leaves](../../architecture/steps/05-link-calls.md#what-a-cut-or-failed-run-leaves)). An analyzer that runs out of memory stops the heavier ones after it
     ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
   - Step 7, tests: an exit code 137 before the time limit is the `tests_killed` gap, which states the container's
     memory limit in GB and that a killed process writes no trace.

@@ -406,7 +406,7 @@ def _inference(bindings, tree, pattern, holes):
     return proof
 
 
-def collect(manifest, facts, references):
+def collect(manifest, facts, references, *, per_site=False):
     """An address belongs to its original file, position and function even without a known service."""
     if not address_sites.path(manifest).is_file():
         return []
@@ -424,6 +424,8 @@ def collect(manifest, facts, references):
     for site in record["sites"]:
         file, pattern = site["file"], site["pattern"]
         row = {key: site[key] for key in ("file", "line", "column", "function")}
+        if "nth" in site:
+            row["nth"] = site["nth"]
         if "configuration" in site:
             row["configuration"] = site["configuration"]
         if row["function"]:
@@ -447,7 +449,13 @@ def collect(manifest, facts, references):
         rows.append({**row, "host": host, "grade": grade, "services": sorted(registry.get(host, ()))})
     rows.extend(bindings.clients())
     # A text that names several pages of one host gives the same row for each.
-    return list({repr(row): row for row in rows}.values())
+    if per_site:
+        return rows
+    unique = {}
+    for row in rows:
+        identity = repr({key: value for key, value in row.items() if key != "nth"})
+        unique.setdefault(identity, row)
+    return list(unique.values())
 
 
 def _lexical_lines(sites):
@@ -467,7 +475,7 @@ def _lexical_lines(sites):
                 yield ref["file"], ref["line"]
 
 
-def contexts(manifest, links):
+def contexts(manifest, links, *, all_sites=False):
     """Render unresolved Step 8 evidence on demand. Never put source lines in flow-links.json."""
     from functools import lru_cache
 
@@ -480,6 +488,10 @@ def contexts(manifest, links):
         record = address_sites.for_inventory(manifest, inventory.digest)
         if not record:
             return []
+        hide = None
+        if all_sites:
+            from daodan.core import commands, container
+            hide = container.masker(commands.env_values(str(inventory.root)))
         hidden = defaultdict(set)
         locations = defaultdict(list)
         for site in record["sites"]:
@@ -498,7 +510,7 @@ def contexts(manifest, links):
                     raise ValueError("withheld example")
             else:
                 text = inventory.text(file, cache=False)
-            masked = secret_mask.mask_prompt(text, file)
+            masked = secret_mask.mask_prompt(hide(text) if hide else text, file)
             if masked.count("\n") != text.count("\n"):
                 raise ValueError("source coordinates changed")
             return masked.split("\n")
@@ -527,10 +539,14 @@ def contexts(manifest, links):
 
         packets = []
         for row in links.get("addresses", ()):
-            if row["grade"] != "unresolved" or row["line"] in hidden[row["file"]]:
+            key = row["file"], row["line"], row["column"]
+            if ((not all_sites and row["grade"] != "unresolved") or row["line"] in hidden[row["file"]]
+                    or (all_sites and not locations.get(key))):
                 continue
             try:
                 site = {k: row[k] for k in ("file", "line", "column", "function")}
+                if "nth" in row:
+                    site["nth"] = row["nth"]
                 window = {(site["file"], i) for i in range(site["line"] - 3, site["line"] + 4)}
                 packet = {"site": site, **evidence(row, window, use=True)}
                 packet["lines"] = excerpt(window) + packet["lines"]
@@ -538,7 +554,50 @@ def contexts(manifest, links):
                 if "arguments" in row:
                     packet["arguments"] = [evidence(a, shared) for a in row["arguments"]]
             except ValueError:
+                if all_sites:
+                    raise
                 continue  # Unavailable, changed or unmaskable source withholds the entire packet.
             if safe := secret_mask.tool_result({"packet": packet}).get("packet"):
                 packets.append(safe)
+            elif all_sites:
+                raise ValueError(secret_mask.UNAVAILABLE)
         return packets
+
+
+def reviewed(manifest, facts, rows, service):
+    """Join verified answers by string coordinate and occurrence. Only internal requests enter the REST join."""
+    from daodan.core.delegated_tasks import addresses
+    from daodan.core.link_types import REST
+
+    if not addresses.path(manifest).is_file():
+        return []
+    record = address_sites.for_inventory(manifest, inventory_digest(facts.store))
+    if not record:
+        return []
+
+    def at(row):
+        return row["file"], row["line"], row["column"], row.get("nth", 0)
+
+    answers = {at(proposal): proposal for proposal in addresses.recorded(manifest, record)}
+    if not answers:
+        return []
+    registry = defaultdict(set)
+    for entry in service_registry.load()["entries"]:
+        for host in entry.get("hosts", ()):
+            registry[host.lower()].add(entry["id"])
+    requests = []
+    for row in rows:
+        judgement = answers.get(at(row))
+        if not judgement:
+            continue
+        row["judgement"] = judgement
+        if not row["host"] and len(judgement["hosts"]) == 1 and not row.get("arguments"):
+            host, = judgement["hosts"]
+            row.update(host=host, grade="inferred", services=sorted(registry.get(host, ())))
+            row.pop("registry_suffix", None)
+        if judgement["target"] == "internal" and row["function"]:
+            key = REST.key(service, judgement["method"], judgement["path"])
+            if key:
+                requests.append({"symbol": row["function"], "site": f'{row["file"]}:{row["line"]}',
+                                 "key": key, "column": row["column"], "generators": ["addresses"]})
+    return requests

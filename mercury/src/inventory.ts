@@ -3,10 +3,12 @@ import { parse as yaml } from 'yaml';
 
 import { managersFor } from './managerFiles.js';
 import { nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
+import { overrides } from './rules/spec/nodejs/overrides.js';
 import { isRecord, nodeManifest, projectPath } from './rules/spec/packageManifest.js';
 
 import type { BaseProvider, ProviderFile } from './provider/base.js';
 import type { Lock } from './rules/spec/nodejs/lockfiles.js';
+import type { Override } from './rules/spec/nodejs/overrides.js';
 
 const versions = new Map([
   ['.python-version', 'python'],
@@ -40,6 +42,7 @@ export class Inventory {
   managerFiles: { path: string; managers: string[] }[] = [];
   nodeLocks: Lock[] = [];
   npmLocks: ReturnType<typeof npmSelections>[] = [];
+  nodeOverrides: Override[] = [];
   toolchains: { path: string; tool: string; version: string }[] = [];
   readerGaps: { path: string; reason: string }[] = [];
 
@@ -73,9 +76,11 @@ export class Inventory {
     }
     const runtime = versions.get(name);
     const npm = name === 'package-lock.json' || name === 'npm-shrinkwrap.json';
+    const workspace = name === 'pnpm-workspace.yaml';
     if (
       !runtime &&
       !npm &&
+      !workspace &&
       name !== '.tool-versions' &&
       !nodeLocks.includes(name) &&
       !jsonFiles.has(name) &&
@@ -116,6 +121,15 @@ export class Inventory {
       if (npm) {
         this.npmLocks.push(npmSelections(path, text));
         return;
+      }
+      if (workspace || name === 'package.json') {
+        const doc: unknown = workspace
+          ? yaml(text, { schema: 'failsafe', logLevel: 'error', maxAliasCount: 100 })
+          : manifest;
+        const { rules, partial } = overrides(path, table(doc));
+        this.nodeOverrides.push(...rules);
+        if (partial) this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
+        if (workspace) return;
       }
       if (name === '.tool-versions') {
         // asdf reads whitespace-separated fields, in fallback order. Ignore comments and path: plugins.

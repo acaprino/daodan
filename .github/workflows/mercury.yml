@@ -135,7 +135,7 @@ jobs:
           filter=()
           if [[ "$CASE" == unit:* ]]; then filter=(-k "${CASE#unit:}"); fi
           python -B -m pytest -q --tb=short tests/test_address_sites.py tests/test_address_readers.py tests/test_address_bindings.py tests/test_analysis_contracts.py \
-            tests/test_egress_proxy.py tests/test_codebase_map_egress.py \
+            tests/test_egress_proxy.py tests/test_codebase_map_egress.py tests/test_box_hosts.py \
             tests/test_codebase_map_flows_http_static.py tests/test_codebase_map_flows_http_wrapper.py \
             tests/test_codebase_map_protocol_stores.py \
             tests/test_codebase_map_entries.py::LabelTests::test_every_grammar_s_query_compiles \
@@ -155,6 +155,7 @@ jobs:
           fi
           if [[ "$CASE" == all ]]; then
             python -B -m pytest -q --tb=short tests/test_registry_hosts.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py
+            python -B -m pytest -q -s --tb=short benchmarks/service-hosts/cited.py::test_cold_packets
             CASE=''
           fi
           targets=()
@@ -236,7 +237,7 @@ jobs:
           cd "$RUNNER_TEMP"
           cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
           cmp shipped/package/workflow_linux.mjs built/package/workflow_linux.mjs
-          diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
+          diff -qr shipped/package/node_modules built/package/node_modules
           diff -qr shipped/package/scalibr built/package/scalibr
           test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"
       # A rule fires only on a file step 1 collects, and step 1 reads the register alone.

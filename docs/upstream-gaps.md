@@ -202,6 +202,7 @@ by commas are individual cases. A dependency can also appear in the inventory wi
 | Technology | Versions and conditions | Operation and evidence |
 | --- | --- | --- |
 | Nuxt and `@nuxt/kit` | [3.21.11 and 4.6.4](../tests/fixtures/benchmarks/nuxt-routes/fixture/) | **Reader test.** [Nitro server routes and resolved pages](../tests/test_codebase_map_premap_nuxt.py) in the two layouts. |
+| Nuxt 3.21.11, step 5 | `nuxt prepare` on Daodan's Node, for a project whose `tsconfig.json` extends `.nuxt/tsconfig.json` and whose scripts never prepare it | **Real container · supported** (1 January 2027, on `87bbcbeb`, Kiri 0.3.2 on `windows-2025`: [run 53159003230](https://github.com/acaprino/daodan/actions/runs/53159003230)): [the pages, the configuration and the server routes are in the index](../tests/test_codebase_map_indexers_ts_py.py). |
 | React Router and `@react-router/dev` | [7.18.6](../tests/fixtures/benchmarks/react-router-routes/fixture/framework/package-lock.json) | **Reader test.** [Route tree, files and exports](../tests/test_codebase_map_premap_react_router.py). A custom app directory leaves a gap. |
 | Remix `@remix-run/dev` | [2.17.5](../tests/fixtures/benchmarks/react-router-routes/fixture/remix/package-lock.json) | **Reader test.** [Classic and Vite routes](../tests/test_codebase_map_premap_react_router.py), including one added by configuration. |
 | SvelteKit | [2.0.0, 2.15.0, 2.40.0, 2.70.4](../tests/fixtures/benchmarks/sveltekit-routes/fixture/) | **Reader test.** [Route files from `svelte-kit sync`](../tests/test_codebase_map_premap_sveltekit.py) yield the same rows on these fixtures. |
@@ -209,6 +210,8 @@ by commas are individual cases. A dependency can also appear in the inventory wi
 | Astro 5.18.2 | `@astrojs/compiler` 2.13.1 on Node 20.20.2 or 24.22.3 | **Reader test.** [Template events](../tests/test_codebase_map_premap_astro.py) agree across the [two Node releases](../tests/fixtures/premap/astro/). |
 | Astro 6.4.8 | `@astrojs/compiler` 4.0.0 on Node 24.22.3 | **Reader test.** [Template events](../tests/fixtures/premap/astro/astro6.json). [Handler resolution can still fail](../tests/test_codebase_map_premap_astro.py). |
 | Astro 7.4.13 | `@astrojs/compiler-rs` 0.5.3 on Node 24.22.3 | **Reader test.** [Template events](../tests/fixtures/premap/astro/astro7.json) with the Rust compiler. |
+| NumPy with the fork of scip-python 0.6.8, step 5 | 1.26.4, 2.0.2, 2.1.3, 2.2.6, 2.3.5, 2.4.6, 2.5.5, 2.6.0 | **Real container · supported** (1 January 2027, on `b840eb15`, Kiri 0.3.2 on `windows-2025`: [run 53191097417](https://github.com/acaprino/daodan/actions/runs/53191097417)). [Small programs end at the first run](../benchmarks/scip-indexing/README.md#python-the-types-that-never-end) and name numpy's functions. |
+| SciPy 1.18.1 with the fork of scip-python 0.6.8, step 5 | NumPy 2.5.5 and 2.6.0, Python 3.13 | **Real container · supported** with NumPy 2.5.5, **partial** with 2.6.0 (1 January 2027, on `b840eb15`, Kiri 0.3.2 on `windows-2025`: [run 53191097417](https://github.com/acaprino/daodan/actions/runs/53191097417)). With 2.6.0 the first run [overflows the stack](#register-of-forks-and-gaps). The second, without the packages' stubs, ends and names the packages' functions. |
 | Vue, Svelte | Project releases **unverified** | **Source.** The style readers use [Daodan's own compiler versions](../daodan/core/indexers/css_engines/package.json). These pins identify the parsers only. |
 | Tailwind CSS | 3.x configuration and 4.x CSS entries | **Source.** [Two paths to look up utilities](../daodan/core/indexers/css_tailwind.js). Exact project releases remain **unverified** by the [simulated answers](../tests/test_codebase_map_css_graph.py). |
 | Native libraries | Conan package zlib 1.3.1, vcpkg packages cxxopts `3.3.1#1`, fmt 12.2.1, range-v3 `0.12.0#5` | **Benchmark.** [Restore and identify dependencies for CMake](../benchmarks/tool-coverage/compiled-languages.md#result). These are package revisions, independent of the package managers' releases. |
@@ -251,6 +254,7 @@ This case leaves execution with Go `1.22` unverified.
 | Java with pinned Gradle | JDK 17 when Java is unspecified | **Source.** [Initial JDK selection](../daodan/core/preparation/jvm.py) can change on a plugin request. Check the [Gradle compatibility matrix](https://docs.gradle.org/current/userguide/compatibility.html#java_runtime) for the actual pair. |
 | sbt | 1.13.1 | **Benchmark.** [Module discovery](../benchmarks/tool-coverage/results/jvm-real-graph.json) and [one test class under the JVM agent](../benchmarks/tool-coverage/jvm-and-dotnet.md#result). |
 | .NET SDK | 10.0.404 | **Benchmark.** [MSBuild, restore and launch](../benchmarks/tool-coverage/jvm-and-dotnet.md#result) of a .NET 7 sample with `DOTNET_ROLL_FORWARD=Major`. |
+| .NET SDK, C# calls through scip-dotnet 0.2.16 from the fork (`6dda376aa17f`), step 5 | SDK 10.0.404 builds the tool; the project's own SDK loads it | **Unverified** in Daodan's container at this commit. [The fork's tests](https://github.com/acaprino/scip-dotnet/actions/runs/53293706692) pass on net8.0, net9.0 and net10.0 with the SDKs 8.0.428, 9.0.321 and 10.0.405 (2 January 2027), and the [reader's tests](../tests/test_codebase_map_indexers_csharp.py) on a written index. |
 | .NET SDK, programs with a window | 10.0.404 | **Reader test** (27 December 2026, from Daodan `011d10b7`). [MSBuild's `WinExe`, the target framework and the choice among several](../tests/test_codebase_map_premap_dotnet.py), on recorded answers for eight projects. A program for Windows alone is on the `windows` surface, which no step runs. One on .NET Core 3.1 or earlier has no start. |
 | .NET SDK, a GTK 4 window through GirCore | 10.0.404; GirCore 0.8.1; Ubuntu 24.04's GTK 4.14.5 | **Reader test** (27 December 2026, from Daodan `82a46845`). [The surface](../tests/test_codebase_map_premap_dotnet.py), on recorded answers for three projects, and [the libraries it asks for](../tests/test_preparation_libraries.py). The restore and the installation ran by hand in Daodan's image, without a build: they bring `libgtk-4.so.1`. **Real container · supported** (27 December 2026, on `4dd0959a`, Kiri 0.3.2 on `windows-2025`: [run 52113139762](https://github.com/acaprino/daodan/actions/runs/52113139762)): a small [program](../tests/test_desktop_languages.py) (`gircore`) opened its window and AT-SPI read its three controls. **Real container · failed** with DevToys, whose build order only its solution states ([limit](reference/build-tools/dotnet.md#programs-with-a-window)): [run 52113079335](https://github.com/acaprino/daodan/actions/runs/52113079335). |
 | .NET SDK, windows of real projects | 11.0.100 for ILSpy, as its `global.json` asks. The runs of the others did not record the SDK that Daodan chose. Avalonia; Kiri 0.3.2 on `windows-2025` | **Real container · supported** (27 December 2026, on `4dd0959a`): ShareX's image editor, with 39 controls ([run 52113121842](https://github.com/acaprino/daodan/actions/runs/52113121842)), and YoutubeDownloader ([run 52113135206](https://github.com/acaprino/daodan/actions/runs/52113135206)). Subtitle Edit, with 53 controls (on `2585b279`: [run 52118648996](https://github.com/acaprino/daodan/actions/runs/52118648996)), after two corrections. Its compilation alone passed the 90 seconds of the wait ([run 52113126117](https://github.com/acaprino/daodan/actions/runs/52113126117)), and a start is now [built first](../tests/test_codebase_map_premap_dotnet.py). It leaves out Avalonia's software renderer, and Avalonia refuses `llvmpipe` through GLX, so it ended without a window ([run 52116543025](https://github.com/acaprino/daodan/actions/runs/52116543025)) until the container had [`libegl1`](../tests/test_preparation_libraries.py). **Real container · failed:** ILSpy, whose build runs PowerShell, which the container does not have ([run 52113099109](https://github.com/acaprino/daodan/actions/runs/52113099109)): a limit. |
@@ -425,6 +429,66 @@ The scanner still emits the existing ecosystems, names, versions and declaration
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
 IDs, credential types, advisory sources, licences or coverage mappings changed.
 
+### Go module requirements
+
+**Example.** The shop lists `example.org/tool v1.0.0 // indirect` in `go.mod`. The inventory shows
+the request, its file and the indirect role. This entry alone identifies neither a technology used
+directly by the shop nor the version selected for its build.
+
+**Example.** The workspace replaces a required module with a local folder. The indirect request
+supplies no external package. A replacement with a published fork instead records the fork's name
+and requested version and keeps the original module name as an alias.
+
+**Read indirect requirements · 2 January 2027 · Daodan base `2038f676b` with Mercury `1.27.6-daodan.42`.**
+The [static reader](../mercury/scalibr/gomod.go) uses `golang.org/x/mod/modfile` v0.42.0 in the
+WebAssembly module built with Go 1.27.5 and run under Node 22.23.4. It reads only the supplied
+`go.mod` and `go.work` files. A workspace member must be present in the copy to identify its module.
+The [Go model](../daodan/core/premap/go.py) uses `go mod edit -json` in Kiri. The
+[package tests](../tests/test_stack_package_declarations.py) exercise the static package, the join
+and simulated model responses. A new Kiri run with the pinned Go 1.27.3 is **unverified**.
+
+The [static replay](../benchmarks/mercury-kiri/README.md#go-indirect-requirements) covers 79 manifests.
+The declared version is a requirement. The selected graph, installed releases and execution of
+these projects are **unverified**. The existing `go` identity has no PURL mapping, Go module version
+adapter or enabled advisory source. Step 9 keeps the request as `unsupported_ecosystem`.
+
+**Example.** A workspace lists both the app and `../lib`. The app imports the library by its
+published name. The library stays local even if its own directory has no ancestor with that workspace.
+
+**Go workspace membership · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
+The [reader](../mercury/src/rules/spec/readerEvidence.test.ts) and the [simulated Go model](../tests/test_stack_package_declarations.py)
+use the members named by the importing module's workspace. The same 79 manifests retained
+all 3,882 requirements. This replay still excludes native workspace execution.
+
+### Node override selectors
+
+**Example.** A shop requests `paint` 1. Its override replaces the `color` dependency of `paint` 1
+with a fork at `^2`. A qualifying lock entry has to resolve from that parent to the fork at 2.x.
+Another copy at the root cannot stand in for a nearer copy at 1.x.
+
+**Example.** An app accepts any version of `paint` and the lock chooses 2. A nested rule
+for `paint@1` has no matching parent unless the rule itself replaces that parent with 2.
+
+**Static inventory · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
+On Node 22.23.4 the [reader](../mercury/src/rules/spec/nodejs/overrides.ts) uses
+`npm-package-arg` 13.0.2 (ISC) and `@pnpm/parse-overrides` 1001.0.4 (MIT).
+It preserves nested npm selectors, `.` targets, root `$` references and registry aliases.
+The [pre-map](../daodan/core/premap/npm_lock.py) uses the selected npm lock's `packages` table
+(v2 or v3), checks the original dependency range and tests the target release with the shared
+npm version adapter. The [replay](../benchmarks/mercury-kiri/README.md#node-overrides) covers
+14 v3 locks and 62 exact matches. Synthetic v2 tests cover parent selection and a conflicting
+manager. The installer, v2 attribution on real projects and full unit discovery in Kiri are
+**unverified**. A v1 lock lacks package locations.
+
+**Example.** A shop keeps a Yarn resolution after switching to npm. The npm lock can still
+contain a copy of that package. Its presence does not establish that Yarn applied the rule.
+
+Simple Yarn resolutions and pnpm selectors remain separate from npm attribution. Two workspace
+files preserved 39 pnpm selectors and targets. Yarn glob selectors and non-registry replacements
+remain unsupported here. The [package tests](../tests/test_mercury.py) check ownership, aliases,
+manager selection and evidence in step 9. An override alone creates no component. A qualifying
+slot uses the existing locked npm identity and advisory sources. Advisory matches were not measured.
+
 ### Lockfile readers
 
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and
@@ -583,14 +647,18 @@ of the tool and at least once a month; whoever checks updates the date.
 | Node 22.23.4 (`node:wasi`) | A WebAssembly module that calls Node's own WASI functions can end the process with SIGSEGV. V8 makes such a call directly, and when the memory outside its heap is over the limit it collects the garbage inside the call, where it cannot walk the stack. Step 3 then loses its whole answer. It is rare: it takes a full memory at that moment | `lockfiles.ts` gives the module functions of its own, which call Node's | [`node-wasi-crash.mjs`](../mercury/benchmarks/node-wasi-crash.mjs) shows both ways: `node benchmarks/node-wasi-crash.mjs` in `mercury/` | 31 December 2026: Node 22.23.4 crashes, 24.24.0 does not | Daodan's pinned Node ends the direct way well: the functions stay, since they also bound the memory |
 | [scip-clang v0.4.1](#scip-clang) | Symbols declared in an `extern "C"` block | Declared gap (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544); PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) by a third party, open, with a comment of ours | 9 December 2026: not merged, absent from v0.4.3 | A release contains #548 |
 | Valgrind 3.22.0 | Callgrind skips the linkage stubs of the section `.plt` alone (`--skip-plt`). Those of `.plt.sec`, where GCC puts them on Ubuntu, are for it functions with no object and an address for a name, so a call to a shared library's function is written as two | The reader gives the call to the function the stub jumps to (`_through` in `daodan/core/dynamic/callgrind_sites.py`, [rule](../benchmarks/recording-time/README.md#calls-through-a-linkage-table)). It needs the name of the dynamic linker's resolver, from Ubuntu's `libc6-dbg` (`LOADER` in `daodan/core/dynamic/callgrind.py`). Declared limit: where a package of the project's CI brings another C library without its symbols, the calls bound as the program runs have no function, and the gap `recorder_messages` counts them | A [patch of 2021](https://sourceforge.net/p/valgrind/mailman/message/37257615/) on the developers' list, not merged. No report found in [KDE's tracker](https://bugs.kde.org/buglist.cgi?product=valgrind&quicksearch=plt.sec) | 26 December 2026: `coregrind/m_debuginfo/readelf.c` of the development branch names no `.plt.sec` | A release skips the stubs of `.plt.sec` as those of `.plt` |
+| scip-typescript 0.6.2 | A configuration with any error counts as none, and no file is indexed (`loadConfigFile` in `dist/src/main.js`). `tsc` reports the error and reads on. Measured on [case 13 of `evidence30`](../benchmarks/scip-indexing/README.md), whose `tsconfig.json` extends a file Nuxt writes | `typescript_config.js` writes the configuration as TypeScript could read it and prints each error, which is a gap (`_unread` in `daodan/core/indexers/typescript.py`). Tests: [`test_typescript_config.py`](../tests/test_typescript_config.py) | No issue of ours opened | 1 January 2027: 0.6.2 is the version in use | A release indexes what TypeScript reads and reports the errors |
+| scip-python 0.6.8 | Its Pyright is older than 1.1.317. Comparing `numpy.ndarray` with a recursive protocol never ends with numpy 2.6.0 (one `np.mean(x)`), and overflows the stack with scipy 1.18.1 (`scipy.signal`, `scipy.cluster`), with numpy 2.5.5 too | The owner's [fork](https://github.com/acaprino/scip-python/tree/daodan-0.6.8), branch `daodan-0.6.8` at `0b3effba`: release 0.6.8 and the commit of PR #260 ([ADR](adr/2027-01-01-install-scip-python-from-the-owners-fork.md)). scipy 1.18.1 with numpy 2.6.0 still overflows there. After an error, or 180 silent seconds, the project is read again without the packages' type stubs, and Python is `partial` (`STILL` and `BOX` in `daodan/core/indexers/python.py`, [ADR](adr/2027-01-01-index-python-again-without-package-stubs-when-scip-python-does-not-end.md), [measurements](../benchmarks/scip-indexing/README.md#python-the-types-that-never-end)) | Pyright repaired it in 1.1.317. On scip-python the same change is PR [#260](https://github.com/sourcegraph/scip-python/pull/260) by a third party, open. Issue [#258](https://github.com/sourcegraph/scip-python/issues/258) has the overflow. No issue of ours opened | 1 January 2027: 0.6.8 is the latest release | Leave the fork when a release contains the change of #260. Drop the second run when a release also ends scipy 1.18 with numpy 2.6 |
 | scip-clang v0.4.1 | The kind of a symbol: `SymbolInformation.kind` is always 0 | Worked around: the kind is read from the suffix of the SCIP descriptor (`code_graph.node_kind`), and a type defined only in C files is a value (`classify` in `daodan/core/indexers/clang.py`). A C++ `typedef` used in a cast stays callable | No issue and no PR found (searches "kind SymbolInformation", "symbol kind", "UnspecifiedKind"); no issue of ours opened | 9 December 2026: on `main` neither `indexer/Indexer.cc` nor `SymbolFormatter.cc` writes the `kind`; the latest release is v0.4.3 | A release writes the `kind`: Daodan reads that |
-| [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `35d118a0e6d3` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with a comment of ours | 9 December 2026: not merged, no review; `main` lacks `VisitGenericName` and `CandidateSymbols` | A release contains #138 and #140 |
-| [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 9 December 2026: open, no review | As above |
+| [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `6dda376aa17f` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with two comments of ours | 2 January 2027: not merged, no review. A second user [confirms it on .NET 10](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8304422767) | A release contains #138 and #140 |
+| [scip-dotnet 0.2.16](#scip-dotnet) | The overload of a reduced extension call or of a constructed generic call: always the first | The same commit of the fork. The reader no longer marks those calls `uncertain` | The same PR #138 | 2 January 2027: as above | As above |
+| [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 2 January 2027: open, no review; its tests wait for a maintainer to start them | As above |
 | [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
 | pnpm 11.5.3 to 11.28.0 | Before `pnpm run`, `verifyDepsBeforeRun` takes the `enableGlobalVirtualStore` that `CI` turns off for a changed setting when the install ran without `CI`, and installs again. In Daodan's container that second install ends with EPERM on the lockfile. Measured on Paperless-ngx (11.15.1), whose start and two test scripts never ran | The restore runs with the `CI=true` of the commands that follow ([pnpm](reference/build-tools/pnpm.md#commands-daodan-runs)), at every version | [Issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in [11.28.1](https://github.com/pnpm/pnpm/releases/tag/v11.28.1) | 22 December 2026, on 11.0.0 to 12.30.1 | No project of the corpus pins a version of the range |
 | pnpm 10 and later | A lockfile in format 6.0, which pnpm 8 wrote by default: the restore ends with `ERR_PNPM_BROKEN_LOCKFILE`. Measured on Next Subscriptions with 12.31.0, whose Next.js was not installed | A folder that declares no pnpm gets pnpm 9, the last that installs the format, and its lockfile is not written (`PNPM_LINES` in `daodan/core/preparation/node.py`, [ADR](adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)). Formats 5.x and 6.1 stay a restore gap | The [changelog of 10.0.0](https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md) removes the conversion on purpose and names pnpm 9 for it. pnpm [no longer supports](https://github.com/pnpm/pnpm/security/policy) the 9 line, whose last release is 9.15.9, of March 2025 | 26 December 2026: 12.31.0 is the latest release | Never expected. Check each major release for a format it drops: format 9.0 would be the next line |
 | Renovate 44.239.1, historical | Its Poetry reader could hide PEP 621 `requires-python`. | Mercury reads both TOML fields directly. See the [declaration tests](../tests/test_codebase_map_premap.py). |
 | npm query (the npm bundled with Node) | npm cannot resolve another manager's workspace protocol. | [Use the selected manager](reference/build-tools/families/node.md#model-step-4) and retain a gap for unresolved links. | Keep the local declaration even if the manager fails. | 21 December 2026 | Read the workspace graph with the project's manager. |
+| npm pack (10.9.4 to 12.2.3) | The files of a bundled package depend on when `npm pack` runs. Right after `npm ci` npm trusts `node_modules/.package-lock.json`, which has no `files` list, and packs what the package excludes. After anything writes in `node_modules` it reads each `package.json` and leaves those files out. Measured on Mercury: 1,649 files against 1,625 | [`verify-package.mjs`](../mercury/benchmarks/verify-package.mjs) removes that file before packing, so npm always reads the folders. The same commit then gives the same SHA-256 before and after the tests | `pacote` calls `loadActual()` without `forceActual` ([issue 1689](https://github.com/npm/cli/issues/1689), and the same remedy in [lerna-lite 1469](https://github.com/lerna-lite/lerna-lite/pull/1469)) | 2 January 2027: measured on 10.9.4 and 10.9.9, same code in 12.2.3, the latest release | An npm release packs the same files in both cases |
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
 | Secretlint 14.1.0 | The private key rule does not read a PEM key encoded in base64, as a Kubernetes `Secret` holds it (`bank-of-anthos`) | The engine that masks decodes each run of base64 and reads the decoded text with the same rules, as gitleaks, Betterleaks, Kingfisher and TruffleHog do (`decode` in `daodan/secrets/engine.py`, `tests/test_secrets_adversarial.py`); measured in [`benchmarks/secret-detection`](../benchmarks/secret-detection/README.md) | An issue to open (rule 1 of the benchmark) | 17 December 2026: v14.1.0 is the latest release | A release reads the base64 block; the decoding stays, for every other rule's secret in base64 |
 | Secretlint 14.1.0 | The GitLab rule misses a token right after an escaped line break (`"…\nglpat-…"`, `atuin`): its lookbehind `(?<!\p{L})` reads the `n` as a letter | Masked by Betterleaks's `gitlab-pat` (2.0.3, unchanged since 1.10.1), which has no lookbehind (`tests/test_secrets_catalog.py`) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release finds the token there: Daodan moves to it |
@@ -617,7 +685,8 @@ of the tool and at least once a month; whoever checks updates the date.
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
 in `indexer/SymbolFormatter.cc`; for scip-dotnet, `ScipDotnet/ScipCSharpSyntaxWalker.cs` has `VisitGenericName` and
-reads `CandidateSymbols`. For Noir, run the `anything-llm` measurement again with the new release and count the routes
+reads `CandidateSymbols`, and `ScipDotnet/ScipDocumentIndexer.cs` reads `OriginalDefinition`; for scip-python, `packages/pyright-internal/src/analyzer/types.ts` has
+`protocolCompatibility`. For Noir, run the `anything-llm` measurement again with the new release and count the routes
 that start with `/api`.
 
 **How Daodan moves to the official release.** scip-clang: raise `VERSION` in `clang.py` to the release with the fix and
@@ -625,7 +694,9 @@ remove `EXTERN_C` with its test. scip-dotnet: set `VERSION`, `COMMIT` and the ad
 `csharp.py` to the official release (`sourcegraph/scip-dotnet`) and delete the fork's branch; if the release holds only
 one of the two fixes, the fork restarts from that release with the other alone. In both cases the proof is the
 measurement named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix. It ran on Modal and
-waits for its [conversion](backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+waits for its [conversion](backlog.md#8-prove-che-aspettano-la-conversione-da-modal). scip-python: in `python.py` put the
+npm package and its `VERSION` back in place of `COMMIT` and `PACKAGE`, and delete the fork's branch. The proof is
+`benchmarks/scip-indexing/packages.py`: every case ends as it does with the fork.
 
 ## Updating the stack recognizer from Specfy
 
@@ -680,10 +751,11 @@ bundled Xcode and Java properties parsers, license files and the packed CLI on e
    session that started the `stack-catalog` agent pushes the branch and opens the pull request from the commits the
    agent hands over (`AGENTS.md`, «Agenti locali per i cataloghi»).
    [Stack Analyzer](../.github/workflows/mercury.yml) runs Vitest and checks the packed CLI offline.
-   It uploads the `mercury` artifact before comparing it with the shipped runtime. If the CLI changed,
-   expect the comparison to fail until the next step. Use only a reviewed build with all prior checks green.
+   It uploads the `mercury` artifact before comparing it with the shipped runtime, `node_modules` included. If the
+   CLI changed, expect the comparison to fail until the next step. Use only a reviewed build with all prior checks green.
 4. **Update the archive and pins in the same pull request.** Download `mercury.tgz` from that artifact,
-   verify its SHA-256 against the job log and replace `daodan/data/mercury.tgz`. Set `VERSION` and
+   verify its SHA-256 against the job log and replace `daodan/data/mercury.tgz`. Never ship an archive packed
+   elsewhere, even from the same commit. Set `VERSION` and
    `SHA256` in `daodan/core/stack_analyser.py`. Write the scanner's part of the register of step 1 again with
    `python -m daodan formats criteria --catalogue inventory.json`, the file beside the archive in the artifact.
    Regenerate the registry and `viewer/pipeline/data.ts` from
@@ -1137,19 +1209,31 @@ occurrences measured on Modal (`tests/modal_pytest.py`) on eShop at commit `913a
   the [ADR](adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md).
 - Upstream, PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) adds `VisitGenericName` and brings a
   constructed or reduced method back to its definition (`ReducedFrom`, `OriginalDefinition`). It covers the first case,
-  and a defect the fork does not touch: `MethodDisambiguator` compares the symbol with the members of its type, a
-  constructed method equals none, and the call receives the symbol of the first overload. It does not read the
-  candidates: method groups passed as `Delegate` stay without an occurrence, which PR
-  [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) covers.
+  and a third defect: `MethodDisambiguator` compares the symbol with the members of its type, a constructed method
+  equals none, and the call receives the symbol of the first overload. It does not read the candidates: method groups
+  passed as `Delegate` stay without an occurrence, which PR
+  [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) covers. A generic one (`Map("/orders", Handle<Order>)`)
+  needs both.
 - Checked on 9 December 2026: no scip-dotnet issue treats the two cases, and no release note touches them. On `main`
-  the fork's change applies unmodified, and Roslyn is 5.6.0, on which the two cases are not measured.
+  Roslyn is 5.6.0, on which method groups are not measured.
+
+**Example.** The shop declares `Twice(this Order order)` and `Twice(this Order order, int times)`, and the till calls
+`order.Twice(3)`. The release of scip-dotnet names the first method. Daodan's build names the second, and the map has one
+arrow to it, without «uncertain».
 
 ### The fix in the fork
 
-The fix is one changed file (`ScipDotnet/ScipCSharpSyntaxWalker.cs`) holding both cases, at commit `35d118a0e6d3` of
-branch `daodan-0.2.16` of `acaprino/scip-dotnet`, on top of the commit of release 0.2.16. Upstream it corresponds to PR
-#138 plus PR #140. `csharp.py` takes the archive of that commit, pinned by sha256 (`COMMIT`, `SOURCE`); the branch stays
-as long as Daodan uses it.
+The fix is two changed files, at commit `6dda376aa17f` of branch `daodan-0.2.16` of `acaprino/scip-dotnet`, on top of the
+commit of release 0.2.16: `ScipDotnet/ScipCSharpSyntaxWalker.cs` holds the two cases without an occurrence, and
+`ScipDotnet/ScipDocumentIndexer.cs` the overloads. Upstream it corresponds to PR #138 plus PR #140. `csharp.py` takes the
+archive of that commit, pinned by sha256 (`COMMIT`, `SOURCE`); the branch stays as long as Daodan uses it.
+
+The branch keeps its proof in the tool's own snapshot tests: `GenericNames.cs`, the input of PR #138, and
+`MethodGroups.cs`, with a generic method group. On 2 January 2027
+[they passed](https://github.com/acaprino/scip-dotnet/actions/runs/53293706692) for net8.0, net9.0 and net10.0. Between the
+fork's earlier commit, `35d118a0e6d3`, and this source the net10.0 snapshots differ only in overload numbers and in the
+ids of locals. The eShop numbers above are of the earlier commit: not measured again, and neither is the build in
+Daodan's container.
 
 <a id="noir"></a>
 
@@ -1184,6 +1268,11 @@ The texts of the contributions that support the rows above. A pull request with 
 >
 > One case this PR does not cover: a method group converted to `System.Delegate` (`app.MapGet("/items", GetItems)`) has no `SymbolInfo.Symbol`, only the method as its single candidate. I am opening a small separate PR for it; the same helper would serve `VisitGenericName` for a generic method group.
 
+The [answer of 2 January 2027](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8306149180) to the user
+who tested #138:
+
+> Thanks for testing this. Our local patch already uses the #140 helper in `VisitGenericName`, so it should cover `Handle<Order>` as well. Whichever of the two PRs goes in second, I'm happy to do the merge: if #138 lands first, I'll rebase #140 and add the generic method group with a snapshot case.
+
 **2. PR [sourcegraph/scip-dotnet#140](https://github.com/sourcegraph/scip-dotnet/pull/140): method groups**
 
 Title: `Index method groups converted to System.Delegate`
@@ -1194,7 +1283,7 @@ Title: `Index method groups converted to System.Delegate`
 >
 > Measured on dotnet/eShop (commit 913acea) with scip-dotnet 0.2.16 and Roslyn 5.3.0: 86 names gain an occurrence, most of them minimal-API handlers such as `CatalogApi.GetAllItemsV1` and `OrdersApi.CancelOrderAsync`. Not re-measured on the Roslyn 5.6.0 that `main` uses now.
 >
-> Independent of #138 (names with type arguments); the helper takes a `SimpleNameSyntax` so that `VisitGenericName` can use it too.
+> Independent of #138 (names with type arguments): either can go in first. #138 alone still leaves a generic method passed as a `Delegate` (`Map("/orders", Handle<Order>)`) without an occurrence, as [noted there](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8304422767). The helper takes a `SimpleNameSyntax`, so `VisitGenericName` can use it too: with both changes on top of 0.2.16, that name gets its reference on net8.0, net9.0 and net10.0 ([run](https://github.com/acaprino/scip-dotnet/actions/runs/53293706692), [snapshot](https://github.com/acaprino/scip-dotnet/blob/6dda376aa17f9d09584777abcb44a6fd0e462bef/snapshots/output-net10.0/syntax/Main/MethodGroups.cs)). Both PRs add code right after `VisitIdentifierName`, so whichever goes in second needs a small merge.
 >
 > The snapshot input has a new case in `Expressions.cs`; the expected outputs are regenerated with `SCIP_UPDATE_SNAPSHOTS=true dotnet test` for net8.0, net9.0 and net10.0.
 

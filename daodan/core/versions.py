@@ -335,6 +335,18 @@ def pnpm_release(reference: str) -> str:
     return reference.partition("(")[0].partition("_")[0]
 
 
+@lru_cache(maxsize=1024)
+def npm_ranges_overlap(first: str, second: str) -> bool:
+    """An npm override selector applies to the original edge range, before its version is replaced."""
+    try:
+        a, b = requirement("npm", first), requirement("npm", second)
+        # A common release can start at a boundary of either range.
+        return (any(b._allows(v) for v in a._witnesses())
+                or any(a._allows(v) for v in b._witnesses()))
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
 def npm_lock_slot(row: dict) -> tuple[str, str] | None:
     """The exact consumer and local import name recorded by the producer. Keep transitive slots separate."""
     location = row["location"]

@@ -1,0 +1,90 @@
+"""Replay the missing npm rows against inert copies of the input files. See README for the layout."""
+import csv
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+import yaml
+
+from daodan.core import premap, service_registry, snapshot, stack_recognition, technologies
+from daodan.core.premap import npm_lock, stack_packages
+
+
+# Mercury .42 npmLocks on the 14 input pairs, before any unit attribution.
+BASELINE = "44c4e9cd969f19a21116abd45a4ed621491829c76fa682987e0082ccbfa15231"
+
+
+def review(inputs: Path, work: Path) -> None:
+    with Path(__file__).with_name("npm-overrides.csv").open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    project, manifest = work / "project", work / "map/manifest.sqlite"
+    modules = {}
+    files = set()
+    for entry in rows:
+        case, kind = entry["case"], entry["unit_kind"]
+        key = case + "/" + entry["unit_id"]
+        lock = Path(case, entry["lockfile"])
+        site = lock.with_name("package.json")
+        files.update([lock, site])
+        # Only the previously recorded unit identities are supplied. Do not infer native builds from a file pair.
+        modules[key] = {"id": key, "kind": kind, "name": key, "provenance": "build",
+                        "paths": [site.parent.as_posix()], "files": [site.as_posix(), lock.as_posix()],
+                        "manifests": [site.as_posix()] if kind == "npm-package" else []}
+    for path in files:
+        dest = project / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes((inputs / "npm" / path).read_bytes())
+    for case in ("react-email", "umami"):
+        (project / case).mkdir()
+        for name in ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"):
+            (project / case / name).write_bytes((inputs / "pnpm" / case / name).read_bytes())
+
+    snapshot.read_project(project, manifest)
+    stack = stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages))
+    assert "stack-analyser" in stack["ran"] and not stack["gaps"], stack["gaps"]
+    assert not [g for g in facts["gaps"] if g["kind"] == "source_failed"]
+    view = technologies.derive(manifest, service_registry.load(), facts, recognized=stack,
+                               inputs=("replay", str(project), ".", {"modules": list(modules.values())}))
+    pins = {m["id"]: m.get("resolved_libraries", ()) for m in view["modules"]}
+    declarations = {item["root"]: item for item in facts["node_declarations"]}
+    selections = sorted((r["path"], r["location"], r["name"], r["version"])
+                        for d in declarations.values() for r in d.get("locked", ()))
+    digest = hashlib.sha256(json.dumps(selections, separators=(",", ":")).encode()).hexdigest()
+    assert digest == BASELINE, (len(selections), digest)
+    locked = {(path, name, version) for path, _, name, version in selections}
+    counts = Counter()
+    for entry in rows:
+        case = entry["case"]
+        name = entry["name"].removeprefix("'")  # CSV protects scoped names from spreadsheet formula interpretation.
+        lock = case + "/" + entry["lockfile"]
+        assert (lock, name, entry["previous_version"]) in locked, entry
+        found = [r for r in pins[case + "/" + entry["unit_id"]] if r["name"] == name and r["path"] == lock]
+        assert all(not r["direct"] and r.get("role") == "override" for r in found), entry
+        versions = sorted({r["version"] for r in found})
+        assert "|".join(versions) == entry["versions_in_unit"], (entry, versions)
+        if entry["unit_kind"] != "npm-package":
+            assert not found, entry
+            outcome = "other-unit"
+        elif entry["previous_version"] in versions:
+            outcome = "matched"
+        else:
+            outcome = "different-version" if versions else "unconfirmed"
+        assert outcome == entry["outcome"], (entry, outcome)
+        counts[outcome] += 1
+    print("npm slots", len(selections), dict(counts))
+    for case in ("react-email", "umami"):
+        expected = yaml.safe_load((project / case / "pnpm-workspace.yaml").read_text(encoding="utf-8"))["overrides"]
+        rules = declarations[case]["overrides"]
+        actual = {">".join(p["name"] + ("@" + p["range"] if "range" in p else "") for p in r["selector"]):
+                  r["version"] for r in rules}
+        assert actual == expected and not any("locations" in r for r in rules)
+        print(case, len(actual), "pnpm selectors")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as folder:
+        review(Path(sys.argv[1]), Path(folder))

@@ -45,14 +45,20 @@ dynamic step answers by position: a declared type gives a signature, never which
 """
 from __future__ import annotations
 
+import array
+import bisect
 import collections
+import functools
 import hashlib
+import itertools
 import json
 import subprocess
 import sys
 import time
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
+
+from daodan.core import confinement
 
 UNITS = {1: "utf-8", 2: "utf-16", 3: "utf-32"}
 # A UTF-8 byte order mark: the snapshot's byte columns of line 1 count its three bytes, an indexer's UTF-16 or
@@ -287,6 +293,34 @@ def node_kind(key: str, info: dict | None) -> str:
             "macro": "macro"}.get(last, "other")
 
 
+class _Wide(NamedTuple):
+    """A line's characters outside ASCII, in order: where each starts and ends, in the indexer's unit and in bytes."""
+    unit_start: array.array
+    unit_end: array.array
+    byte_start: array.array
+    byte_end: array.array
+    units: int  # the whole line
+    bytes: int
+
+
+@functools.lru_cache(maxsize=4096)
+def _wide(text: str, utf16: bool, marked: bool) -> _Wide:
+    """Read once for a line, so that each of its columns is a bisection: a bundle is one line of a megabyte that holds
+    every occurrence of its file. `marked`: the file's mark, before its first character, is no part of the line."""
+    found = _Wide(*(array.array("Q") for _ in range(4)), 0, 0)
+    units = size = 0  # what the characters read so far add to one unit and one byte each
+    for at, char in enumerate(itertools.islice(text, marked, None)):
+        if char > "\x7f":
+            found.unit_start.append(at + units)
+            found.byte_start.append(at + size)
+            units += utf16 and char > "\uffff"
+            size += len(char.encode("utf-8")) - 1
+            found.unit_end.append(at + units + 1)
+            found.byte_end.append(at + size + 1)
+    length = len(text) - marked
+    return found._replace(units=length + units, bytes=length + size)
+
+
 class Occurrence(NamedTuple):
     line: int  # 1-based
     start: int  # columns in the document's position unit
@@ -324,6 +358,7 @@ class Index:
         self.repeated = collections.Counter()
         self.unknown = collections.Counter()
         self.sources: list[tuple[Path, str]] = []  # the index files loaded, with their prefix
+        self.outside: set[str] = set()  # the symbols documents outside the checkout define
         self._lines: dict[str, list[str]] = {}
         self._trees: dict = {}
 
@@ -358,6 +393,16 @@ class Index:
         # A run in a module directory may name its documents from that directory or from the checkout.
         if prefix and ((self.root / prefix / rel).is_file() or not (self.root / rel).is_file()):
             rel = f"{prefix}/{rel}"
+        # The index is a tool's output over the project's files: a path it names is read (`line`, `tree`) only inside
+        # the checkout. A document outside it is no file of the snapshot: of it only the symbols it defines stay, whose
+        # calls end outside (`Traversal._undefined`).
+        try:
+            confinement.safe_subpath(self.root, rel, check_links=False)
+        except confinement.ConfinementError:
+            self.outside.update(item.symbol for item in document.occurrences if item.symbol_roles & 1)
+            for item in document.symbols:
+                self._information(item, rel)
+            return
         self.repeated[rel] += 1
         self.units[rel] = UNITS.get(document.position_encoding, "utf-16")
         parsed = [occurrence for occurrence in map(lambda item: self._occurrence(item, rel), document.occurrences)
@@ -450,15 +495,11 @@ class Index:
         if unit == "utf-8" or text.isascii():
             return column
         skipped = 3 if line == 1 and text.startswith(BOM) else 0  # the mark's bytes
-        text = text[1:] if skipped else text
-        if unit == "utf-32":
-            return skipped + len(text[:column].encode("utf-8"))
-        units = 0
-        for at, char in enumerate(text):
-            if units >= column:
-                return skipped + len(text[:at].encode("utf-8"))
-            units += 2 if ord(char) > 0xFFFF else 1
-        return skipped + len(text.encode("utf-8"))
+        wide = _wide(text, unit == "utf-16", skipped > 0)
+        before = bisect.bisect_left(wide.unit_start, column)
+        if before:  # a column inside a pair of units is the character's end
+            column = wide.byte_end[before - 1] + max(0, column - wide.unit_end[before - 1])
+        return skipped + min(column, wide.bytes)
 
     def from_bytes(self, rel: str, line: int, column: int) -> int | None:
         text, unit = self.line(rel, line), self.units.get(rel, "utf-16")
@@ -466,9 +507,14 @@ class Index:
             return None
         if unit == "utf-8" or text.isascii():
             return column
-        head = text.encode("utf-8")[:column].decode("utf-8", errors="ignore")
-        head = head[1:] if line == 1 and head.startswith(BOM) else head
-        return len(head) if unit == "utf-32" else len(head.encode("utf-16-le")) // 2
+        skipped = 3 if line == 1 and text.startswith(BOM) else 0
+        wide, column = _wide(text, unit == "utf-16", skipped > 0), max(0, column - skipped)
+        before = bisect.bisect_left(wide.byte_start, column)
+        if before and column < wide.byte_end[before - 1]:  # inside a character: where it starts
+            return wide.unit_start[before - 1]
+        if before:
+            column = wide.unit_end[before - 1] + column - wide.byte_end[before - 1]
+        return min(column, wide.units)
 
     def tree(self, rel: str, grammar: str):
         """The tree-sitter tree of a document, with the snapshot's grammars; None without one."""
@@ -593,7 +639,7 @@ class Snapshot:
         l0, _c0, l1, _c1 = span
         if rel not in self._lines:
             try:
-                self._lines[rel] = self.paths[rel].read_text(encoding="utf-8").split("\n")
+                self._lines[rel] = self.paths[rel].read_text(encoding="utf-8").encode("utf-8").split(b"\n")
             except (KeyError, OSError, UnicodeError):
                 self._lines[rel] = None
         text = self._lines[rel]
@@ -610,15 +656,13 @@ class Snapshot:
         text, (l0, c0, l1, c1) = self._lines.get(rel), span
         if text is None or not 1 <= l0 <= l1 <= len(text):
             return "computed-callee", None
-        lines = [line.encode("utf-8") for line in text[l0 - 1:l1]]
-        lines[-1] = lines[-1][:c1]
-        lines[0] = lines[0][c0:]
-        body = b"\n".join(lines)
+        body = text[l0 - 1][c0:c1] if l0 == l1 else b"\n".join(
+            (text[l0 - 1][c0:], *text[l0:l1 - 1], text[l1 - 1][:c1]))
         opened = len(body) - len(body.lstrip(b"( \t"))
         for start in ((l0, c0 + at) for at in range(opened + 1)):  # an arrow's own `(` is the literal's start
             identity = self.functions.get(rel, {}).get(start)
             end_line, end_column = self._ends.get((rel, *start), (None, None))
-            if identity is not None and end_line == l1 and text[l1 - 1].encode("utf-8")[end_column:c1].strip(
+            if identity is not None and end_line == l1 and text[l1 - 1][end_column:c1].strip(
                     b") \t") == b"":
                 return "literal", identity
         inner = body.strip()
@@ -1028,6 +1072,8 @@ class Traversal:
             return End("external", key, None, package_name(stated))
         if isinstance(stated, str) and stated not in ("project", "value"):  # the adapter's cause of a dead end
             return End("dead-end", key, None, stated)
+        if key in self.index.outside:
+            return End("external", key, None, f"{package_name(key)} (outside the snapshot)")
         parts = split_symbol(_global(key))
         if parts is None:
             return End("dead-end", key, None, "dangling-local")

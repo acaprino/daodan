@@ -62,6 +62,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -303,6 +304,7 @@ class FindModules(Step[Context]):
 
 
 class FindEntryPoints(Step[Context]):
+    TASKS = ("addresses",)
     AFTER_FAILURE = ("check_dependencies",)
     NAME, INPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot", "edges")
     OPTIONAL = ("stack", "snapshot", "edges")
@@ -342,6 +344,14 @@ class FindEntryPoints(Step[Context]):
         for gap in (*found.get("gaps", ()), *found.get("declaration_gaps", ()), *addresses["gaps"]):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindEntryPoints.NAME, gap=gap)
         if not context.fast_scan:
+            from daodan.core.delegated_tasks import addresses as review
+            try:
+                result = review.ensure(manifest, record=addresses)
+                for gap in result["gaps"]:
+                    bus.emit("gap", gap["detail"], step=FindEntryPoints.NAME, gap=gap)
+            except (ValueError, OSError):
+                bus.emit("gap", "address evidence withheld", step=FindEntryPoints.NAME,
+                         gap={"kind": "box_prompt_withheld", "detail": "address evidence unavailable"})
             from daodan.core import graph_consolidation
             try:
                 for gap in graph_consolidation.classify_entry_shapes(manifest).get("gaps") or ():
@@ -361,6 +371,12 @@ class FindEntryPoints(Step[Context]):
         addresses = address_sites.for_inventory(context.manifest, record["binding"]["inventory_digest"])
         if not addresses:
             return None
+        if not context.fast_scan:
+            from daodan.core import delegated_tasks
+            from daodan.core.delegated_tasks import addresses as review
+            if delegated_tasks.state(review.TASK, review.path(context.manifest),
+                                     review._sources(context.manifest, addresses)) != "fresh":
+                return None
         summary = FindEntryPoints.summary(context.manifest, record, addresses, cached_only=True)
         if summary is not None and context.runner is not None:
             premap.ask_again(record)

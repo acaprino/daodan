@@ -7,6 +7,7 @@ in the container (premap.npm). Mercury supplies the parser of yarn.lock (premap.
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from functools import cache
 from pathlib import PurePosixPath
 
@@ -17,7 +18,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v20", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v21", "reader"
 
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -35,7 +36,15 @@ PNPM_KEY_SEPARATOR = {"5": "/", "5.0": "/", "5.1": "/", "5.2": "/", "5.3": "/", 
 
 def stack_inputs(stack: dict) -> list:
     """The Mercury scan supplies registry aliases, npm slots and the packages of the lockfiles for this exact snapshot."""
-    return [stack.get("package_source"), stack_packages.declarations(stack), _selections(stack), stack_packages.lockfiles(stack)]
+    return [stack.get("package_source"), stack_packages.declarations(stack), _selections(stack),
+            stack_packages.lockfiles(stack), _overrides(stack)]
+
+
+def _overrides(stack):
+    from daodan.core import stack_analyser
+    if stack.get("package_source") != stack_analyser.VERSION or stack_packages.NAME not in stack.get("ran", ()):
+        return []
+    return stack.get("node_overrides", [])
 
 
 def _selections(stack):
@@ -376,6 +385,84 @@ def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], 
                              "detail": "Invalid npm alias. Use a named registry package as the target."})
 
 
+def _override_sites(rules: list[dict], packages: dict, locked: list[dict]) -> None:
+    """Relate npm overrides to observed lock slots. Never promote a rule to a direct dependency.
+
+    Arborist.loadVirtual reads the project on disk. Here only the packages table of the chosen
+    lock is available. Follow Node's NODE_MODULES_PATHS lookup in that table, including shadowing,
+    and keep the original edge range for selectors. Never open a path from the lock.
+    """
+    from daodan.core import graph_algorithms, mercury, versions
+
+    npm = [r for r in rules if r["group"] == "overrides"]
+    if not npm or not locked:
+        return
+    slots = {row["location"]: row for row in locked}
+    children = defaultdict(set)
+    edges = defaultdict(list)
+    roots = {""}
+    for location, data in packages.items():
+        if not isinstance(location, str) or not isinstance(data, dict):
+            continue
+        if data.get("link"):
+            target = data.get("resolved")
+            if isinstance(target, str) and target in packages:
+                member = PurePosixPath(target)
+                if not member.is_absolute() and not {"..", "node_modules"}.intersection(member.parts):
+                    roots.add(target)
+            continue
+        folder = PurePosixPath(location)
+        if folder.is_absolute() or ".." in folder.parts:
+            continue
+        for field, name, spec in dependencies(data):
+            if (field == "devDependencies" and location in slots) or not mercury.NAME.fullmatch(name):
+                continue
+            for base in (folder, *folder.parents):
+                if base.name == "node_modules":
+                    continue
+                child = (base / "node_modules" / name).as_posix()
+                if child not in packages:
+                    continue
+                if child in slots:
+                    children[location].add(child)
+                    edges[name].append((location, child, spec))
+                break  # Even a local link or unreadable slot shadows a hoisted version.
+
+    def descendants(starts):
+        return graph_algorithms.reachable(starts, lambda key: children.get(key, ()))
+
+    def matching(scope, selector):
+        return {child for parent, child, spec in edges.get(selector["name"], ())
+                if parent in scope and ("range" not in selector or versions.npm_ranges_overlap(selector["range"], spec))}
+
+    def selects(key, rule):
+        return (slots[key]["name"] == rule["name"]
+                and versions.admits("npm", rule["version"], slots[key]["version"]))
+
+    def chain(selector):
+        return tuple((step["name"], step.get("range")) for step in selector)
+
+    by_selector = {chain(rule["selector"]): rule for rule in npm}
+    reachable = descendants(roots)
+    for rule in npm:
+        scope = reachable
+        *parents, target = rule["selector"]
+        for depth, parent in enumerate(parents, 1):
+            candidates = matching(scope, parent)
+            # A broad request can overlap the selector while the chosen parent is outside it.
+            # Check its own "." override first, since that can replace the selected release.
+            if replacement := by_selector.get(chain(parents[:depth])):
+                candidates = {key for key in candidates if selects(key, replacement)}
+            elif "range" in parent:
+                candidates = {key for key in candidates if versions.admits("npm", parent["range"], slots[key]["version"])}
+            scope = descendants(candidates)
+            if not scope:
+                break
+        locations = sorted(key for key in matching(scope, target) if selects(key, rule))
+        if locations:
+            rule["locations"] = locations
+
+
 def run(context: FactContext) -> FactResult | None:
     from daodan.core.premap import npm_start
 
@@ -388,6 +475,9 @@ def run(context: FactContext) -> FactResult | None:
     locks = effective_locks(inventory.files)
     stack = getattr(context, "stack", {})
     selections = _selections(stack)
+    rules_by_root = defaultdict(list)
+    for rule in _overrides(stack):
+        rules_by_root[str(PurePosixPath(rule["path"]).parent)].append(dict(rule))
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
     scanned = {row["path"]: row["packages"] for row in stack_packages.lockfiles(stack) if row.get("packages")}
@@ -468,6 +558,10 @@ def run(context: FactContext) -> FactResult | None:
             declaration.update(pins(lock_path, packages))
         if manager := npm_start.locked_manager(root, inventory):  # the folder with a lockfile is a project of its own
             declaration["manager"] = manager
+        if rules := rules_by_root.get(root):
+            declaration["overrides"] = rules
+            if manager == "npm" and managers.get(root, "npm") == "npm":
+                _override_sites(rules, packages, declaration.get("locked", []))
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):
@@ -504,7 +598,10 @@ def run(context: FactContext) -> FactResult | None:
     for root in sorted(alone - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
         statements += stated("npm", root, sources(root, lock))
-        if root in locks and (found := pins(locks[root], _table(lock.get("packages")))):
+        found = pins(locks[root], _table(lock.get("packages"))) if root in locks else {}
+        if root in rules_by_root:
+            found = {**found, "overrides": rules_by_root[root]}
+        if found:
             declarations.append({"root": root, **found})
     # Include unused entries for the inventory. Only explicit consumers count as requests.
     entries = []

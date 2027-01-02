@@ -34,6 +34,7 @@ for path in (str(HERE),):
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
@@ -156,6 +157,7 @@ def test_a_project_of_visual_studio_net_s_own_format_is_unavailable_and_not_run(
 
 TOOL, SDK, MISE = b"scip-dotnet's source", b"the .NET SDK", b"mise"
 OUT = csharp.OUT.lstrip("/")
+CUT = "execute: cut off at its time limit (3600 s)"  # the cause of a run the container's time limit cut
 UNITS = [{"root": "src/A", "manifest": "src/A/A.csproj", "solution": ""},
          {"root": "tools/T", "manifest": "tools/T/T.csproj", "solution": None}]
 NO_DOCUMENTS = ("12:00:01 warn: ScipDotnet.IndexCommandOptions[0] Indexing finished without error but no documents "
@@ -226,6 +228,17 @@ class RunTest(unittest.TestCase):
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
                 mock.patch("subprocess.Popen", Recorder):
             return csharp.index(self.project, self.work, **options)
+
+    def index_ended(self, state: str, cause: str) -> dict:
+        """`index()` whose container run ends in `state` with `cause`, over the files and the logs the fake engine
+        brought back."""
+        real = container.run_in_container
+
+        def run(*given, **options):
+            return {**real(*given, **options), "state": state, "exit_code": None, "cause": cause}
+
+        with mock.patch.object(container, "run_in_container", run):
+            return self.index()
 
     def script(self, phase: str) -> str:
         return (self.state / f"scripts/{phase}.sh").read_text(encoding="utf-8")
@@ -414,6 +427,44 @@ class RunTest(unittest.TestCase):
         self.assertEqual(result["configs"]["unloaded"], {"tools/T/T.csproj": failure})
         self.assertEqual(list(result["configs"]["failed"]), ["tools/T/T.csproj"])
 
+    def test_a_run_cut_at_its_time_limit_keeps_the_solution_it_finished(self):
+        """The shop's solution is indexed, then the time limit cuts scip-dotnet on tools/T, whose index lies there half
+        written: the solution's index alone is read. The tool is failed with the limit as its cause, a gap that leaves
+        the language partial."""
+        self.play("prepare", text=log(("sdk", 0, ""), ("tool", 0, ""), ("restore", 0, "")))
+        self.play("execute", files={f"{OUT}/index-1.scip": b"the solution's index", f"{OUT}/index-2.scip": b"the pro"},
+                  text=log(("index-1", 0, "")) + "DAODAN_STEP begin index-2 104.000\n12:00:05 info: loading T.csproj\n")
+        result = self.index_ended("timeout", CUT)
+        self.assertNotIn("state", result)
+        self.assertEqual(result["indexes"], [[str(self.work.resolve() / "index-1.scip"), ""]])
+        self.assertEqual(result["builds"], [{"root": "Shop.sln", "state": "done"},
+                                            {"root": "tools/T/T.csproj", "state": "failed", "reason": CUT}])
+        self.assertEqual(result["configs"]["failed"], {"tools/T/T.csproj": CUT})
+        [gap] = engine_pass._not_indexed(result, {""})
+        self.assertEqual((gap["path"], gap["detail"]), ("tools/T/T.csproj", f"tools/T/T.csproj: failed: {CUT}"))
+        self.assertIn(gap["kind"], engine_pass.INCOMPLETE_GAP_KINDS)
+
+    def test_a_run_cut_before_any_solution_is_done_is_failed_with_the_time_limit(self):
+        """The time limit cuts scip-dotnet on the shop's solution, the first of two: the half index it left is not read,
+        and nothing of C# is indexed, with the limit in the reason."""
+        self.play("prepare", text=log(("sdk", 0, ""), ("tool", 0, ""), ("restore", 0, "")))
+        self.play("execute", files={f"{OUT}/index-1.scip": b"the sol"},
+                  text="DAODAN_STEP begin index-1 100.000\n12:00:01 info: loading Shop.sln\n")
+        result = self.index_ended("timeout", CUT)
+        self.assertEqual((result["state"], result["indexes"]), ("failed", []))
+        self.assertIn(CUT, result["reason"])
+        self.assertEqual([(build["state"], build["reason"]) for build in result["builds"]], [("failed", CUT)] * 2)
+
+    def test_a_container_run_that_failed_is_not_read_even_where_scip_dotnet_ended_well(self):
+        """scip-dotnet ended with exit code 0 on both of the shop's targets, then the copy of the folder that holds the
+        indexes broke: a file there may be half of one, so neither is read and the copy's error is the cause."""
+        self.play_success()
+        broke = f"output {csharp.OUT} refused: No space left on device"
+        result = self.index_ended("failed", broke)
+        self.assertEqual((result["state"], result["indexes"]), ("failed", []))
+        self.assertIn(broke, result["reason"])
+        self.assertEqual([(build["state"], build["reason"]) for build in result["builds"]], [("failed", broke)] * 2)
+
     def test_without_a_project_in_the_pre_map_nothing_runs_and_the_cause_is_said(self):
         result = self.index(roots=set(), units=[])
         self.assertEqual(result["state"], "unavailable")
@@ -470,7 +521,7 @@ public static class Extensions
 {
     public static decimal Twice(this Order order) => order.Total * 2;
     public static decimal Twice(this Order order, int times) => order.Total * times;
-    public static decimal Both(Order order) => order.Twice() + Twice(order, 3);
+    public static decimal Both(Order order) => order.Twice() + order.Twice(3);
 }
 
 public class MarkerAttribute : System.Attribute { }
@@ -556,7 +607,7 @@ OCCURRENCES = {
         (35, "Both", C + "Core/Extensions#Both().", True), (35, "Order", C + "Core/Order#", False),
         (35, "order", C + "Core/Extensions#Both().(order)", True),
         (35, "order@2", C + "Core/Extensions#Both().(order)", False),
-        # a reduced extension call is written without its overload number, a call in static form with it
+        # Daodan's build gives a reduced extension call the number of the overload it binds (`CreateScipSymbol`)
         (35, "Twice", C + "Core/Extensions#Twice().", False), (35, "Twice@2", C + "Core/Extensions#Twice(+1).", False),
         (35, "order@3", C + "Core/Extensions#Both().(order)", False),
         (38, "MarkerAttribute", C + "Core/MarkerAttribute#", True), (38, "System", C + "System/", False),
@@ -742,17 +793,13 @@ def test_a_constructor_the_class_does_not_write_leads_to_the_class(shop):
         "project-callable", "src/Core/Order.cs:38", ["implicit-constructor"])
 
 
-def test_a_first_overload_a_reduced_or_generic_call_may_stand_for_is_uncertain(shop):
-    """scip-dotnet numbers an overload by comparing the called symbol with the type's members: a reduced extension
-    call and a constructed generic call match none and are written as the first overload. Where a later overload
-    is an extension or generic method, a reference to the first names every overload as a candidate."""
-    overloads = [C + "Core/Extensions#Twice().", C + "Core/Extensions#Twice(+1)."]
-    for site in ("src/Api/Program.cs:6", "src/Core/Order.cs:35"):
-        [edge] = _edges(shop, site, overloads[0])
-        assert shop["lines"][edge["target"]] == "src/Core/Order.cs:33"
-        assert edge["uncertain"] == {"reason": "first overload of a reduced or generic call", "candidates": overloads}
-    [exact] = _edges(shop, "src/Core/Order.cs:35", overloads[1])  # the static form carries its number
-    assert shop["lines"][exact["target"]] == "src/Core/Order.cs:34" and "uncertain" not in exact
+def test_a_reduced_extension_call_reaches_the_overload_it_binds_and_is_certain(shop):
+    """`order.Twice()` and `order.Twice(3)` are two overloads of an extension method: Daodan's build of scip-dotnet
+    numbers each from the method's definition, so neither edge is a guess."""
+    for site, number, declared in (("src/Api/Program.cs:6", "", 33), ("src/Core/Order.cs:35", "", 33),
+                                   ("src/Core/Order.cs:35", "+1", 34)):
+        [edge] = _edges(shop, site, C + f"Core/Extensions#Twice({number}).")
+        assert shop["lines"][edge["target"]] == f"src/Core/Order.cs:{declared}" and "uncertain" not in edge
 
 
 def test_two_declarations_under_one_symbol_are_uncertain_and_the_parts_of_one_are_not(shop, tmp_path):

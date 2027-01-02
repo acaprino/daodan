@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -446,7 +447,12 @@ def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_env
         {"name": "pkg", "version": "1.0", "files": ["pkg/__init__.py", "pkg-1.0.dist-info/METADATA"]}]
     assert f"{preparation.STATE}/env/pkg/__init__.py" in inputs and not [key for key in inputs if "__pycache__" in key]
     assert inputs[f"{preparation.IN}/python_unbound.py"] == python.UNBOUND
-    assert f"@sourcegraph/scip-python@{python.VERSION}" in asked["prepare"][2]
+    # The package of the owner's fork, at its commit, and never the published one
+    assert inputs[f"{preparation.IN}/scip-python.tgz"].name == python.PACKAGE[2]
+    assert f" {preparation.IN}/scip-python.tgz pyright@" in asked["prepare"][2]
+    assert "@sourcegraph/scip-python" not in asked["prepare"][2]
+    assert python.VERSION == f"0.6.8+daodan.{python.COMMIT[:12]}" == result["indexer"]["version"]
+    assert re.fullmatch(r"[0-9a-f]{40}", python.COMMIT) and re.fullmatch(r"[0-9a-f]{64}", python.PACKAGE[1])
     assert result["runs"][0]["peak_mb"] == 400 and result["runs"][0]["seconds"] == 12.5
     built = _graphs(project, result["indexes"], ("python",), result["indexer"])
     expected = _graphs(project, [(FIXTURES / "python/index.scip", "")], ("python",), result["indexer"])

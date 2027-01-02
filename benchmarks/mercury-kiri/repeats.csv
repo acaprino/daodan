@@ -1,0 +1,4 @@
+case,order_in_pair,old_s,mercury_s,old_step3_s,mercury_step3_s,old_step4_s,mercury_step4_s
+ctfd,old-first,428.978,360.827,4.814,4.776,341.545,268.748
+owncast,old-first,968.535,861.486,9.254,8.606,761.016,653.764
+semver,old-first,116.831,177.247,0.383,0.499,114.388,173.628

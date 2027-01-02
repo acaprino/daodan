@@ -5,6 +5,7 @@ go 1.27.5
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/google/osv-scalibr v0.5.5-0.20261231040656-51620443f66a
+	golang.org/x/mod v0.42.0
 )
 
 require (

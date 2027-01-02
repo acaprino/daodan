@@ -15,6 +15,9 @@ builds it (`configuration`), once `go list` there lists it; a file only the `ign
 are kept. A cgo file has no document (scip-go indexes the copy cgo writes into the build cache), nor has a file
 no configuration builds, nor one past `PASSES` further runs: `missing` says which.
 
+An index is read only where its own scip-go ended with exit code 0 (`_run`), also when the container's run was cut
+at its time limit: every other run is one without an index, with its cause (`_lost`), which the pass makes a gap.
+
 Interface implementations need no hop: scip-go states them in `SymbolInformation` (`is_implementation`), which
 the shared traversal follows for members. `hops` reads the statement that defines a name: `x := y.z`,
 `var x = y` lead to the symbol the index references at the value, position by position; a function literal
@@ -246,7 +249,6 @@ def missing(index, rels: list[str], configs: dict | None = None) -> dict:
     constraint, or a file name the indexer's build leaves out."""
     roots, failed = set((configs or {}).get("roots") or ()), (configs or {}).get("failed") or {}
     constraints, docker = (configs or {}).get("constraints") or {}, (configs or {}).get("docker") or {}
-    read = {code_graph.owner(rel, roots) for rel in index.documents}
     reasons, target = {}, _target()
     for rel in rels:
         root, named = code_graph.owner(rel, roots), _named(rel)
@@ -254,7 +256,7 @@ def missing(index, rels: list[str], configs: dict | None = None) -> dict:
             if rel not in index.documents:  # a Dockerfile's build stage indexes it, or says why not (`_docker`)
                 reasons[rel] = docker.get(rel, NO_MODULE)
             continue
-        if root in failed and root not in read:
+        if root in failed and rel not in constraints:  # also where a further run of the module gave other files
             reasons[rel] = f"the scip-go run of its module {root or '.'} wrote no index ({failed[root]})"
             continue
         if rel in constraints:
@@ -416,13 +418,28 @@ def _patterns(prefix: str, rels: list[str], config: dict) -> list[str]:
     return sorted({f"./{posixpath.dirname(rel)}" if posixpath.dirname(rel) else "." for rel in inner})
 
 
+def _lost(run: dict, why: str = "") -> dict:
+    """`run` as one without an index, and why: `why` in words, its `cause`, else its log's last line. The pass says it
+    in the run's gap (`engine_pass._not_indexed`), and it ends the log's tail, which the reason of a result with no
+    index at all quotes (`runtime.outcome`). A further run's names its configuration: its module has other runs."""
+    last = next((line.strip() for line in reversed(run["stderr_tail"].splitlines()) if line.strip()), "no log")
+    said = f"under {run['configuration']}: {why or last}" if "configuration" in run else why
+    run.update(index=None, index_bytes=0, **({"cause": said} if why else {}),
+               **({"stderr_tail": f"{run['stderr_tail'].rstrip()}\n{said}".lstrip()} if said else {}))
+    return run
+
+
 def _covered(runs: list[dict], project: Path) -> set[str]:
-    """The files the runs' indexes hold a document of, named as `code_graph.Index.load` names them."""
-    from daodan.core import scip_pb2
+    """The files the runs' indexes hold a document of, named as `code_graph.Index.load` names them. A run whose index
+    does not decode becomes one without an index (`_lost`), with the decoder's cause: the others stay."""
     out = set()
     for run in runs:
         if run.get("index"):
-            parsed = scip_pb2.Index.FromString(Path(run["index"]).read_bytes())
+            try:
+                parsed = code_graph.read_index(run["index"])
+            except ValueError as error:
+                _lost(run, str(error))
+                continue
             prefix = run["prefix"]
             for document in parsed.documents:
                 rel = document.relative_path.replace("\\", "/")
@@ -432,9 +449,9 @@ def _covered(runs: list[dict], project: Path) -> set[str]:
 
 def _keep(path: Path, names: set[str]) -> int:
     """Rewrite the SCIP index at `path` with only the documents named in `names`, its other fields as they are;
-    the number of documents kept."""
+    the number of documents kept. ValueError, with the decoder's cause, for a file that is no index."""
     from daodan.core import scip_pb2
-    parsed = scip_pb2.Index.FromString(Path(path).read_bytes())
+    parsed = code_graph.read_index(path)
     kept = []
     for document in parsed.documents:
         if document.relative_path.replace("\\", "/") in names:
@@ -487,7 +504,8 @@ def scripts(runs: list[tuple], further: list[tuple], toolchains=()) -> tuple[str
     `OWN`: scip-go on each run's patterns, run `n` leaving `index-n.scip`, its log, its exit code and its seconds;
     then each of `further` (`(folder, variables, patterns, files)`), numbered after them: `go list` there under
     `variables`, its files as paths from the folder in `list-n.txt`, and scip-go when one of `files` is among
-    them, for the first `PASSES` of them (`capped` after)."""
+    them (`unlisted` in its code file when none is), for the first `PASSES` of them (`capped` after): a run with no
+    code file is one the script did not finish."""
     from daodan.core import container
     needs = preparation.setup(["go"])
     chains = preparation.toolchains(toolchains, required=("go",), bundled={"go": preparation.NEEDS["go"]["version"]})
@@ -523,7 +541,8 @@ def scripts(runs: list[tuple], further: list[tuple], toolchains=()) -> tuple[str
             f"  ( cd {at(folder)} && {under} go list -e -f {shlex.quote(BUILT)} {shlex.join(patterns)} | {inner} )"
             f" > $OUT/list-{number}.txt 2> $OUT/list-{number}.err",
             f"  if grep -qxF {listed} $OUT/list-{number}.txt; then passes=$((passes + 1));"
-            f" run {number} {at(folder)} {under} {indexed(number, patterns)}; fi",
+            f" run {number} {at(folder)} {under} {indexed(number, patterns)};"
+            f" else echo unlisted > $OUT/scip-{number}.code; fi",
             "fi"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
@@ -534,26 +553,38 @@ def _said(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _run(back: Path, number: int, work_dir: Path, command: list[str]) -> dict:
-    """Run `number` of the execution as it left it in `back`: how it ended, its seconds, its log's tail and its
-    index, moved to `work_dir`."""
+def _ended(result: dict) -> str:
+    """How a container's run ended, in words: its own cause, else what its state says."""
+    return result.get("cause") or ("cut off at its time limit" if result["state"] == "timeout" else
+                                   f"the container's script ended with exit code {result.get('exit_code')}")
+
+
+def _run(back: Path, number: int, work_dir: Path, command: list[str], ended: str, **unit: str) -> dict:
+    """Run `number` of the execution as it left it in `back`, with what names it (`unit`: its `prefix`, a further
+    run's `configuration`): how it ended, its seconds, its log's tail and its index, moved to `work_dir`. Only a run
+    whose code file says 0 has an index: where scip-go failed, where `timeout` cut it (124) or where the container's
+    run ended before it (`ended`, and no code file) a file may be there that nobody finished."""
     code, seconds, log = (_said(back / f"scip-{number}.{name}").strip() for name in ("code", "seconds", "log"))
+    returncode = int(code) if code.lstrip("-").isdigit() else None
     written, index = back / f"index-{number}.scip", Path(work_dir) / f"scip-go-{number}.scip"
-    if written.is_file():
+    indexed = returncode == 0 and written.is_file()
+    if indexed:
         os.replace(written, index)
     errors = [line[line.find(" ERROR ") + 7:][:200] for line in log.splitlines() if " ERROR " in line]
-    return {"command": command, "returncode": int(code) if code.lstrip("-").isdigit() else None,
-            "seconds": float(seconds) if seconds.isdigit() else 0.0, "peak_mb": None, "stdout_tail": "",
-            "stderr_tail": log[-2500:], "stderr_errors": len(errors),
-            "stderr_error_examples": list(dict.fromkeys(errors))[:5], "image": IMAGE,
-            "index": str(index) if index.is_file() else None,
-            "index_bytes": index.stat().st_size if index.is_file() else 0}
+    run = {**unit, "command": command, "returncode": returncode,
+           "seconds": float(seconds) if seconds.isdigit() else 0.0, "peak_mb": None, "stdout_tail": "",
+           "stderr_tail": log[-2500:], "stderr_errors": len(errors),
+           "stderr_error_examples": list(dict.fromkeys(errors))[:5], "image": IMAGE,
+           "index": str(index) if indexed else None, "index_bytes": index.stat().st_size if indexed else 0}
+    return run if indexed else _lost(run, f"cut off at its time limit ({LIMIT} s)" if returncode == 124 else
+                                     f"scip-go did not end there: {ended}" if returncode is None else "")
 
 
 def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str], declared: dict, engine, toolchains=()) -> dict:
     """One container run (`scripts`), read back: `{runs, constraints, gaps}`, a run per module of `roots` that
-    holds a Go file, then the further runs made, each with no index where scip-go wrote none, and `{file: why}`
-    for the files a build constraint, a file name or cgo left without a document; without the container run,
+    holds a Go file, then the further runs made, each with no index where scip-go did not finish one, and `{file:
+    why}` for the files a build constraint, a file name or cgo left without a document. A container cut at its time
+    limit keeps the runs that had ended. Without the container run, or where the cut one finished no index,
     `{state, reason, gaps}`."""
     from daodan.core import container
     out = work_dir / "container"
@@ -591,36 +622,48 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
     prepared = _said(out / "prepare.log")
     gaps = [*needs["gaps"], *preparation.log_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
-    if result["state"] != "done":
-        return {"state": "failed", "gaps": gaps, "reason": f"the container run of scip-go ended {result['state']}"
-                + (f": {result['cause']}" if result.get("cause") else "") + f" (see the logs in {out})"}
-    back = out / Path(OUT).name
-    done = [{"prefix": "" if folder == "." else folder, **_run(back, number, work_dir, [SCIP_GO, *patterns])}
+    nothing = {"state": "failed", "gaps": gaps, "reason": f"the container run of scip-go ended {result['state']}"
+               + (f": {result['cause']}" if result.get("cause") else "") + f" (see the logs in {out})"}
+    if result["state"] not in ("done", "timeout"):  # its outputs may be half copied: nothing of them is read
+        return nothing
+    back, ended = out / Path(OUT).name, _ended(result)
+    done = [_run(back, number, work_dir, [SCIP_GO, *patterns], ended, prefix="" if folder == "." else folder)
             for number, (folder, patterns) in enumerate(runs)]
     covered = _covered(done, project_dir)
     reasons = {rel: why for rel, why in reasons.items() if rel not in covered}
     more = []
     for number, ((prefix, label), (_config, rels)) in enumerate(groups.items(), len(runs)):
         rels = [rel for rel in rels if rel not in covered]  # the files `done` left out because its build does
-        if _said(back / f"scip-{number}.code").strip() == "capped":
+        code, wanted = _said(back / f"scip-{number}.code").strip(), rels
+        if code == "capped":
             reasons.update({rel: f"{said[rel]}: not indexed, the further runs of one index stop at {PASSES}"
                             for rel in rels})
             continue
-        listed = set(_said(back / f"list-{number}.txt").splitlines())
-        wanted = [rel for rel in rels if rel[len(prefix) + 1 if prefix else 0:] in listed]
-        reasons.update({rel: f"{said[rel]}: `go list` under {label} does not list it" for rel in rels
-                        if rel not in wanted})
+        if code:  # without one the script did not get past this run, and its list may be cut: all its files wait
+            listed = set(_said(back / f"list-{number}.txt").splitlines())
+            wanted = [rel for rel in rels if rel[len(prefix) + 1 if prefix else 0:] in listed]
+            reasons.update({rel: f"{said[rel]}: `go list` under {label} does not list it" for rel in rels
+                            if rel not in wanted})
         if not wanted:
             continue
-        run = {"prefix": prefix, "configuration": label,
-               **_run(back, number, work_dir, [SCIP_GO, *further[number - len(runs)][2]])}
-        names = {name for rel in wanted for name in (rel, rel[len(prefix) + 1:] if prefix else rel)}
-        kept = _keep(Path(run["index"]), names) if run["index"] else 0
-        run["index"], run["index_bytes"] = (run["index"], Path(run["index"]).stat().st_size) if kept else (None, 0)
+        run = _run(back, number, work_dir, [SCIP_GO, *further[number - len(runs)][2]], ended, prefix=prefix,
+                   configuration=label)
+        if run["index"]:
+            names = {name for rel in wanted for name in (rel, rel[len(prefix) + 1:] if prefix else rel)}
+            try:
+                if _keep(Path(run["index"]), names):
+                    run["index_bytes"] = Path(run["index"]).stat().st_size
+                else:
+                    _lost(run, "its index holds none of the files it ran for")
+            except ValueError as error:
+                _lost(run, str(error))
         more.append(run)
         got = _covered([run], project_dir)
-        reasons.update({rel: f"{said[rel]}: the scip-go run under {label} wrote no document of it (exit code "
-                             f"{run['returncode']})" for rel in wanted if rel not in got})
+        cause = (run.get("cause") or f"exit code {run['returncode']}").removeprefix(f"under {label}: ")
+        reasons.update({rel: f"{said[rel]}: the scip-go run under {label} wrote no document of it ({cause})"
+                        for rel in wanted if rel not in got})
+    if result["state"] == "timeout" and not any(run["index"] for run in (*done, *more)):
+        return nothing
     return {"runs": [*done, *more], "constraints": reasons, "gaps": gaps}
 
 
@@ -655,17 +698,18 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
     `go build` or `go install` in the preparation (`docker_build.plan`), with scip-go built there with Daodan's
     Go; scip-go then runs offline where the build would, on the module and the module cache the steps left, and
     its documents name the checkout's files. Each run carries the Dockerfile, the stage and the `go.mod` and
-    `go.sum` the steps resolved (`go get` resolves at run time). Also `{file: why}` for the files whose stage is
-    not reproduced or did not run, and the gaps of a step that failed."""
+    `go.sum` the steps resolved (`go get` resolves at run time); one without an index has the Dockerfile as its
+    prefix, which names it in its gap. Also `{file: why}` for the files whose stage is not reproduced or did not run,
+    and the gaps of a step that failed and of a stage that did not run to its end."""
     from daodan.core import docker_build
     from daodan.core import preparation
     outside = [rel for rel in files if code_graph.owner(rel, roots) is None]
     runs, reasons, gaps = [], {}, []
-    for build in builds if outside else ():
+    for number, build in enumerate(builds if outside else ()):  # each in folders of its own: one may leave no run
         plan = docker_build.plan(build, project, outside, GO_BUILD)
         if plan is None:
             continue
-        plan = docker_build.sourced(plan, Path(work_dir) / f"sources-{len(runs)}")  # the base's package hosts
+        plan = docker_build.sourced(plan, Path(work_dir) / f"sources-{number}")  # the base's package hosts
         covered = sorted(set(plan["copies"].values()) & set(outside))
         if plan["gaps"]:
             first = plan["gaps"][0]
@@ -679,7 +723,7 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
                  f" install github.com/scip-code/scip-go/cmd/scip-go@{VERSION}",
                  f"( cd {shlex.quote(plan['workdir'])} && mkdir -p {SCIP_GO_OUT}/resolved"
                  f" && cp go.mod go.sum {SCIP_GO_OUT}/resolved/ ) || true"]
-        out_dir = Path(work_dir) / f"docker-{len(runs)}"
+        out_dir = Path(work_dir) / f"docker-{number}"
         budget = preparation.resources(preparation.go, project=project, least=MEMORY)
         budget.pop("env", None)  # docker_build.run sets env={"HOME": "/root"}
         started = time.monotonic()
@@ -696,24 +740,36 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
                                  f"{step['error']}" for rel in covered})
             gaps += step["gaps"]
             continue
-        if result["state"] != "done":
-            last = docker_build.last_line(said).strip()
-            reasons.update({rel: f"no Go module holds it, and its Dockerfile's build stage did not run: "
-                                 f"{result.get('cause')}" + (f": {last}" if last else "") for rel in covered})
+        if result["state"] != "done":  # cut too: scip-go is the whole execution, so no exit code says it finished
+            cut = result["state"] == "timeout"
+            last = "" if cut else docker_build.last_line(said).strip()  # the preparation's, which had ended
+            why = (f"build stage did not {'finish' if cut else 'run'}: {_ended(result)}"
+                   + (f": {last}" if last else ""))
+            reasons.update({rel: f"no Go module holds it, and its Dockerfile's {why}" for rel in covered})
+            gaps.append({"kind": "build_not_indexed", "path": plan["dockerfile"], "state": "failed",
+                         "detail": f"{plan['dockerfile']}: its {why}"})
             continue
-        written, index = out_dir / "out" / "index.scip", Path(work_dir) / f"scip-go-docker-{len(runs)}.scip"
-        kept = docker_build.rewritten(written, plan, index) if written.is_file() else 0
+        written, index = out_dir / "out" / "index.scip", Path(work_dir) / f"scip-go-docker-{number}.scip"
+        kept, unread = 0, ""
+        if result.get("exit_code") == 0 and written.is_file():
+            try:
+                kept = docker_build.rewritten(written, plan, index)
+            except ValueError as error:
+                unread = str(error)
         resolved = {name: (out_dir / "out" / "resolved" / name).read_text(encoding="utf-8", errors="replace")
                     for name in ("go.mod", "go.sum") if (out_dir / "out" / "resolved" / name).is_file()}
         execute = out_dir / "execute.log"
-        runs.append({"prefix": "", "docker": docker_build.provenance(plan), "resolved": resolved,
+        runs.append({"prefix": "" if kept else plan["dockerfile"], "docker": docker_build.provenance(plan),
+                     "resolved": resolved,
                      "returncode": result.get("exit_code"), "seconds": round(time.monotonic() - started, 1),
                      "peak_mb": None, "index": str(index) if kept else None, "index_bytes": index.stat().st_size
                      if kept else 0, "stderr_tail": (execute.read_text(encoding="utf-8", errors="replace")[-2500:]
                                                      if execute.is_file() else "")})
         if not kept:
+            _lost(runs[-1], unread)
+            cause = unread or f"exit code {result.get('exit_code')}"
             reasons.update({rel: f"no Go module holds it, and scip-go in its Dockerfile's build stage wrote no "
-                                 f"document of it (exit code {result.get('exit_code')})" for rel in covered})
+                                 f"document of it ({cause})" for rel in covered})
     return runs, reasons, gaps
 
 
@@ -739,7 +795,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
         "scip-go", VERSION, runtime.Unavailable("no Go module of the pre-map holds a Go file: no module to index",
                                                 "none: the Go files keep their static facts"))
     return {**found, **({"no_unit": True} if not runs and not roots else {}),  # `configs` is for `tasks`
-            "configs": {"roots": sorted(roots), "failed": {run["prefix"]: f"exit code {run['returncode']}"
+            "configs": {"roots": sorted(roots), "failed": {run["prefix"]: run.get("cause") or
+                                                           f"exit code {run['returncode']}"
                                                            for run in runs if not run["index"]
                                                            and "configuration" not in run and "docker" not in run},
                         **({"constraints": constraints} if constraints else {}),

@@ -170,6 +170,13 @@ No label or product rule was adjusted after seeing these results.
 after freezing the cohort. Its diagnostic for a wholly withheld output is
 outside the measured revision.
 
+### The five unmeasured cases after the repair of step 5
+
+Cases 3, 13, 21, 22 and 24 were the development cases of
+[the work on step 5](../scip-indexing/README.md). Run again on 1 January 2027, each alone, with these same labels and
+time limits, they all end and meet every expectation: 13 with a fresh index, the others with a partial one. They were
+studied to make the repair, so they say that it works and add nothing to the independent score above, which stays.
+
 ### Per-project evidence
 
 [Structured observations](evidence30-results.json) retain the original

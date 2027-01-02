@@ -341,6 +341,92 @@ def test_git_vertex_preserves_reachability_and_cannot_become_an_npm_package():
     assert selected["non_registry"] == ["git-0"]
 
 
+def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp_path):
+    from daodan.core import technologies
+
+    doc = {"dependencies": {"parent": "^1"}, "overrides": {
+        "parent@1": {".": "$parent", "leaf": "npm:@shop/fork@^2", "wrong": "^3", "scoped": "^1"},
+        "sibling": {"unrelated": "^3"}, "missing": "2", "unchanged": "4"}}
+    lock = {"lockfileVersion": 3, "packages": {
+        "": {"dependencies": doc["dependencies"]},
+        "node_modules/parent": {"version": "1.1.0", "dependencies": {
+            "leaf": "1", "wrong": "^1", "scoped": "1", "unrelated": "^3", "unchanged": "4"}},
+        "node_modules/leaf": {"name": "@shop/fork", "version": "2.1.0"},
+        "node_modules/wrong": {"version": "1.0.0"},
+        "node_modules/scoped": {"version": "1.1.0"},
+        "node_modules/parent/node_modules/scoped": {"version": "2.1.0"},
+        "node_modules/unrelated": {"version": "3.2.0"},
+        "node_modules/missing": {"version": "2.0.0"},
+        "node_modules/unchanged": {"version": "4.0.1"}}}
+    manifest, _ = record(tmp_path, {"package.json": doc, "package-lock.json": lock}, ())
+    stack = stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages))
+    [unit] = facts["node_declarations"]
+    assert len(unit["overrides"]) == 7
+    assert next(r for r in unit["overrides"] if r["name"] == "parent")["locations"] == ["node_modules/parent"]
+    assert {row["name"] for row in facts["packages"]} == {"parent"}
+    assert all("locations" not in row for row in stack["node_overrides"])
+    graph = {"modules": [
+        {"name": kind, "id": kind, "kind": kind, "paths": ["."], "provenance": "build",
+         "manifests": [path], "files": ["package.json", "package-lock.json"]}
+        for kind, path in [("npm-package", "package.json"), ("python-project", "pyproject.toml")]]}
+    result = technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
+                                 inputs=("digest", str(tmp_path), {}, graph))
+    app, sibling = result["modules"]
+    pins = {row["name"]: row for row in app["resolved_libraries"]}
+    assert set(pins) == {"parent", "@shop/fork", "unchanged"}
+    assert len(app["resolved_libraries"]) == len(pins)
+    assert pins["parent"]["direct"] and "role" not in pins["parent"]
+    assert not pins["@shop/fork"]["direct"] and pins["@shop/fork"]["alias"] == "leaf"
+    assert pins["@shop/fork"]["location"] == "node_modules/leaf"
+    assert pins["unchanged"]["role"] == "override"
+    assert not any(row.get("role") == "override" for row in sibling.get("resolved_libraries", ()))
+    report = scan.report(None, result, facts)
+    evidence = [e for row in report["components"] if row["name"] == "@shop/fork" for e in row["evidence"]]
+    assert {e["kind"] for e in evidence} == {"locked"}
+
+
+@pytest.mark.parametrize("parent_rule, applies", [({}, False), ({".": "2"}, True)])
+def test_override_parent_with_a_broad_request_needs_the_selected_version(real_stack, tmp_path, parent_rule, applies):
+    doc = {"dependencies": {"app": "1"}, "overrides": {"parent@1": {**parent_rule, "leaf": "3"}}}
+    lock = {"lockfileVersion": 2, "packages": {
+        "": {"dependencies": doc["dependencies"]},
+        "node_modules/app": {"version": "1.0.0", "dependencies": {"parent": "*"}},
+        "node_modules/parent": {"version": "2.0.0", "dependencies": {"leaf": "1"}},
+        "node_modules/leaf": {"version": "3.0.0"}}}
+    _, facts = recognize(tmp_path, {"package.json": doc, "package-lock.json": lock})
+    [unit] = facts["node_declarations"]
+    leaf = next(r for r in unit["overrides"] if r["name"] == "leaf")
+    assert leaf.get("locations", []) == (["node_modules/leaf"] if applies else [])
+
+
+def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tmp_path):
+    doc = {"packageManager": "pnpm@10.0.0", "dependencies": {"parent": "^1"}, "overrides": {"leaf": "2"}}
+    lock = {"lockfileVersion": 2, "packages": {
+        "": {"dependencies": doc["dependencies"]},
+        "node_modules/parent": {"version": "1.1.0", "dependencies": {"leaf": "1"}},
+        "node_modules/leaf": {"version": "2.0.0"}}}
+    _, facts = recognize(tmp_path, {"package.json": doc, "package-lock.json": lock})
+    [unit] = facts["node_declarations"]
+    [rule] = unit["overrides"]
+    assert rule["name"] == "leaf" and "locations" not in rule
+
+
+def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
+    from daodan.core import stack_analyser
+
+    rule = {"path": "pnpm-workspace.yaml", "selector": [{"name": "paint", "range": "<2"}],
+            "group": "pnpm.overrides", "name": "paint", "version": "^2"}
+    gaps = []
+    inventory = mercury.facts({"nodeOverrides": [rule, {**rule, "path": "../pnpm-workspace.yaml"},
+                                                {**rule, "selector": [{"name": "https://private"}]}]},
+                              {rule["path"]}, gaps, "stack-analyser")
+    assert len(gaps) == 2 and inventory == {"node_overrides": [rule]}
+    stack = {**inventory, "ran": ["stack-analyser"], "package_source": stack_analyser.VERSION}
+    assert npm_lock.stack_inputs(stack) != npm_lock.stack_inputs({**stack, "node_overrides": []})
+    assert npm_lock._overrides({**stack, "package_source": "old"}) == []
+
+
 def test_npm_snapshot_reuses_the_winning_lock_and_preserves_workspace_aliases(real_stack, tmp_path, monkeypatch):
     manifest, _ = record(tmp_path, {
         "package.json": {"name": "root", "workspaces": ["web"]},

@@ -40,7 +40,7 @@ from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 19  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 20  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -403,8 +403,17 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     for service in configured:
         configured_by_path.setdefault(service["path"], []).append(service)
     locked = {}
+    overridden = {}
     for declaration in facts.get("node_declarations", ()):
+        # Several selectors can lead to one slot. Keep all rules on the declaration and one release here.
+        rules = {location: rule for rule in declaration.get("overrides", ()) for location in rule.get("locations", ())}
         for row in declaration.get("locked", ()):
+            if rule := rules.get(row["location"]):
+                local = rule["selector"][-1]["name"]
+                pin = {**row, "ecosystem": "npm", "direct": False, "role": "override",
+                       "declared_in": rule["path"], **({"alias": local} if local != row["name"] else {}),
+                       "sources": declaration.get("sources", [])}
+                overridden.setdefault(rule["path"], {})[row["path"], row["location"]] = pin
             if slot := versions.npm_lock_slot(row):
                 # Multiple locks for the same request are ambiguous. Never choose by input order.
                 locked[slot] = None if slot in locked else (row, declaration.get("sources"))
@@ -511,7 +520,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             }
             if eco == "npm" and (entry := locked.get((pkg_path, pkg_name))):
                 pin, sources = entry
-                pins[pkg_path, pkg_name] = {**pin, "ecosystem": eco, "direct": True,
+                pins[pin["path"], pin["location"]] = {**pin, "ecosystem": eco, "direct": True,
                                             **({"alias": pkg_name} if pin["name"] != pkg_name else {}),
                                             **({"sources": sources} if sources else {})}
         libs = sorted(libraries.values(), key=lambda x: (x["ecosystem"], x["name"].casefold()))
@@ -526,6 +535,13 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         }
         if unit["provenance"] in modules.PHYSICAL:
             paths = set(unit.get("manifests", ()))
+            # A tree policy belongs to its npm project. Sharing a folder with it gives no other build
+            # unit ownership of the lock. A direct declaration at the same slot retains precedence.
+            if unit["kind"] == "npm-package":
+                for site in sorted(paths & overridden.keys()):
+                    if not service_registry._is_excluded(site, left_out):
+                        for key, pin in overridden[site].items():
+                            pins.setdefault(key, pin)
             manifests = paths | {lib["path"] for lib in libs if lib["ecosystem"] == "npm"}
             installed = [{"ecosystem": "npm", "source": "npm-installed", "root": tree["root"],
                           "path": rel, "observed_at": tree["observed_at"], **package}

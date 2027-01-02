@@ -35,7 +35,8 @@ them, clang stops on the intrinsics.
 
 `OUT_DIR/result.json` holds, per unit, its state, its steps (`returncode`, `seconds`, the output's tail), the
 files of the compilation database with how many commands compile each, and the index it wrote
-(`index-<n>.scip`), with the container's memory peak.
+(`index-<n>.scip`), with the container's memory peak. It is written again after each unit (`report`), so a run cut at
+its time limit brings back the units that were done, in the order of the plan.
 """
 from __future__ import annotations
 
@@ -562,6 +563,16 @@ def prepare(units: list[dict], given: str | None = None) -> int:
     return 0
 
 
+def report(out: Path, units: list[dict]) -> None:
+    """`result.json` with the units done so far, written beside it and then put in its place: what a cut run brings
+    back is whole. The commands are not held here to what is left of the run's time: the container's clock, set when
+    the run starts, stops while a person answers about a host (`container.attached`), and one kept here would take
+    that wait from the units."""
+    written = out / "result.json.part"
+    written.write_text(json.dumps({"units": units, "peak_mb": _peak()}, indent=1) + "\n", encoding="utf-8")
+    os.replace(written, out / "result.json")
+
+
 def main(argv: list[str]) -> int:
     if argv[1] == "prepare":
         return prepare(json.loads(Path(argv[2]).read_text(encoding="utf-8")), argv[3] if len(argv) > 3 else None)
@@ -614,19 +625,17 @@ def main(argv: list[str]) -> int:
             code, output, seconds = run(index_command(scip_clang, given, packages, jobs), WORK)
             steps.append({"step": "index", "returncode": code, "seconds": seconds, "tail": output[-2500:],
                           "diagnostics": _diagnostics(output)})
-            if (WORK / "index.scip").is_file():
+            if code is not None and (WORK / "index.scip").is_file():  # cut as it writes, it may leave half an index
                 record.update(state="indexed", index=f"index-{number}.scip")
                 if code != 0:
-                    ended = "timed out" if code is None else f"ended with exit code {code}"
-                    cause = f"scip-clang {ended}"
+                    cause = f"scip-clang ended with exit code {code}"
                     record["cause"] = f"{record['cause']}; {cause}" if record.get("cause") else cause
                 shutil.move(str(WORK / "index.scip"), str(out / record["index"]))
             else:
                 ended = "timed out" if code is None else f"ended with exit code {code}"
                 record.update(state="failed", cause=f"scip-clang wrote no index ({ended})")
         results.append(record)
-    (out / "result.json").write_text(json.dumps({"units": results, "peak_mb": _peak()}, indent=1) + "\n",
-                                     encoding="utf-8")
+        report(out, results)
     return 0
 
 

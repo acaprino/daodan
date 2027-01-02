@@ -152,17 +152,18 @@ the same reference).
 | Analyzer (`NAME`) | Tool and version | Pin | Licence | `MIN_FREE` |
 |---|---|---|---|---|
 | `stylesheet` | `sass-parser` `0.5.6`, `less` `4.9.1`, `stylus` `0.64.0`, `@eslint/css-tree` `4.1.3`, `@vue/compiler-sfc` `3.5.45`, `svelte` `5.57.3`, `@astrojs/compiler` `4.0.0`; the project's own Tailwind; the TypeScript of `scip-typescript` | `daodan/core/indexers/css_engines/package.json` and its lockfile | — | 1536 MiB |
-| `scip-python` | `@sourcegraph/scip-python` `0.6.8`, then Pyright `1.1.414` for the checker's pass | `VERSION`, `PYRIGHT` in `indexers/python.py` | — | 1920 MiB |
+| `scip-python` | scip-python `0.6.8` from the owner's fork, then Pyright `1.1.414` for the checker's pass; the index states `0.6.8+daodan.0b3effba027c` | `VERSION`, `COMMIT`, `PACKAGE`, `PYRIGHT` in `indexers/python.py` | MIT | 1920 MiB |
 | `scip-clang` | scip-clang `v0.4.1`; clang builtin headers `21.1.8`; Bear `3.1.3` around Make and cgo builds | `VERSION`, `SHA256`, `CLANG_HEADERS`, `BEAR` in `indexers/clang.py` | headers: Apache-2.0 WITH LLVM-exception; Bear: GPL-3.0-or-later | 2 GiB |
 | `scip-java` | scip-java `0.14.2` on Temurin JDK `17.0.21+9` | `VERSION`, `CLASSPATH` in `indexers/jvm.py`; `TEMURIN` in `preparation/base.py` | — | 2 GiB |
 | `scip-typescript` | `@sourcegraph/scip-typescript` `0.6.2`; `@vue/language-core` `3.3.14` where a Vue project has none | `VERSION` in `indexers/typescript.py`; `PIN` in `indexers/components.py` | `@vue/language-core`: MIT | 3 GiB |
-| `scip-dotnet` | scip-dotnet `0.2.16` built from the owner's fork; the index states `0.2.16+daodan.35d118a0e6d3` | `VERSION`, `COMMIT`, `SOURCE` in `indexers/csharp.py` | Apache-2.0 | 4 GiB |
+| `scip-dotnet` | scip-dotnet `0.2.16` built from the owner's fork; the index states `0.2.16+daodan.6dda376aa17f` | `VERSION`, `COMMIT`, `SOURCE` in `indexers/csharp.py` | Apache-2.0 | 4 GiB |
 | `scip-go` | scip-go `v0.2.9`, built with Go `1.27.3` | `VERSION` in `indexers/go.py`; `VERSION` in `preparation/go.py` | — | 4 GiB |
 | `scip-kotlin` | scip-java `0.14.2`, then the Kotlin Analysis API (`symbol-processing-aa` `2.3.13`) | `indexers/jvm.py`; `KOTLIN_ANALYSIS`, `KOTLIN_RUNTIME`, `KOTLIN_COMPILER` in `engine_tools.py` | — | 5 GiB |
 | `scip-rust` | rust-analyzer `2026-11-09` (`rust-analyzer scip`) with Rust `1.99.1` and its `rust-src` | `RUST_ANALYZER_RELEASE`, `RUST_ANALYZER_ASSETS` in `engine_tools.py`; `VERSION` in `preparation/rust.py`; `RUST_SRC` in `indexers/rust.py` | — | 8 GiB |
 
 A build without a wrapper uses Gradle `9.9.1` or Maven `3.10.0` (`GRADLE`, `MAVEN` in `preparation/jvm.py`). Why the
-fork of scip-dotnet: [ADR](../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md).
+forks: [scip-dotnet](../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md),
+[scip-python](../adr/2027-01-01-install-scip-python-from-the-owners-fork.md).
 
 ### Running and observing (step 7)
 
