@@ -127,23 +127,26 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       if (!isAboutOne(file.name)) group.refuse(projectPath(provider.basePath, file.fp));
       continue;
     }
-    const bases = parsed.getFROMs();
-    if (bases.length === 0) continue;
+    const froms = parsed.getFROMs();
+    if (froms.length === 0) continue;
 
     const stages = new Set<string>();
-    const images = new Set<string>();
+    // Each image with the instruction that names it, where no FROM does: the build only takes files from that one.
+    const images = new Map<string, string | undefined>();
     const values = defaults(parsed);
-    for (const from of bases) {
+    for (const from of froms) {
       const reference = expand(from.getImage() ?? '', values);
-      if (reference && !stages.has(reference.toLowerCase())) images.add(reference);
+      if (reference && !stages.has(reference.toLowerCase())) images.set(reference, undefined);
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
     }
     // BuildKit takes `from` for a stage, also one further down, and then for an image (dockerfile2llb's toCommand and
     // detectRunMount). A number is a stage's position, and a variable there stops the build.
-    for (const reference of instructions.flatMap((step) => origins(step))) {
-      if (!stages.has(reference.toLowerCase()) && !/^\d*$|\$/.test(reference))
-        images.add(reference);
+    for (const step of instructions) {
+      for (const reference of origins(step)) {
+        if (stages.has(reference.toLowerCase()) || /^\d*$|\$/.test(reference)) continue;
+        if (!images.has(reference)) images.set(reference, step.getKeyword());
+      }
     }
 
     const component = new Payload({ name: file.name, folderPath: file.fp });
@@ -160,21 +163,27 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
         await shellInstalls(component, { script, file: file.fp, line: range.start.line + 1 });
     }
     // The evidence names an image as the file writes it; the dependency, as the rules compare it.
-    const declared: string[] = [];
-    for (const reference of images) {
+    const bases: string[] = [];
+    const sources: string[] = [];
+    for (const [reference, section] of images) {
       const { name, version } = imageReference(reference);
       // No image has a variable or the placeholder of a template in its name.
       if (!name || name === 'scratch' || /[^\w.:/[\]-]/.test(name)) continue;
+      (section ? sources : bases).push(imageRepository(reference));
+      // `docker.io/library/node` is the `node` of an earlier line.
+      if (component.dependencies.some((known) => known[1] === name && known[2] === version))
+        continue;
       component.dependencies.push(['docker', name, version]);
       component.declare({
         type: 'docker',
         name,
         path: file.fp,
         version: version === 'latest' ? undefined : version,
+        group: section,
       });
-      declared.push(imageRepository(reference));
     }
-    component.addDependencyTechs(declared, { type: 'docker', file: file.fp });
+    component.addDependencyTechs(bases, { type: 'docker', file: file.fp });
+    component.addDependencyTechs(sources, { type: 'docker', file: file.fp, runs: false });
     group.addChild(component);
     group.path.add(file.fp);
   }

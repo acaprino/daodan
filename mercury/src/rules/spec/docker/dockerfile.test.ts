@@ -30,7 +30,7 @@ async function read(name: string, text: string): Promise<Said> {
   const declared = (result.toJson('', true).declarations ?? [])
     .filter((item) => item.type === 'docker')
     .map((item) => (item.version === undefined ? item.name : `${item.name}:${item.version}`));
-  return { images: declared.sort(), techs: [...result.techs], gaps: inventory.readerGaps };
+  return { images: declared.sort(), techs: [...result.techs].sort(), gaps: inventory.readerGaps };
 }
 
 /** The images that a Dockerfile declares. */
@@ -375,4 +375,46 @@ test.each([
   ['COPY --from="0" /a /b'],
 ])('takes no image from what is no flag, or names a stage: %s', async (line) => {
   await expect(images('FROM alpine:3.20 AS build', line)).resolves.toStrictEqual(['alpine:3.20']);
+});
+
+test('takes a tool, never a service, from an image that a build only copies from or mounts', async () => {
+  const said = await read(
+    'Dockerfile',
+    [
+      'FROM alpine:3.20',
+      'COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/',
+      'RUN --mount=type=bind,from=postgres:16,target=/pg /pg/usr/local/bin/pg_dump --version',
+      'COPY --from=golang:1.27 /usr/local/go /usr/local/go',
+    ].join('\n')
+  );
+
+  expect(said.images).toStrictEqual(['alpine:3.20', 'golang:1.27', 'postgres:16', 'redis:7']);
+  expect(said.techs).toStrictEqual(['docker', 'golang']);
+
+  // What a stage runs on is a service of the project, also where another stage copies from it.
+  await expect(
+    read('Dockerfile', 'FROM redis:7\nCOPY --from=redis:7 /a /b\nCOPY --from=nginx:1.27 /c /d\n')
+  ).resolves.toMatchObject({ images: ['nginx:1.27', 'redis:7'], techs: ['docker', 'redis'] });
+});
+
+test('says which instruction names an image that no FROM does', async () => {
+  const provider = new FakeProvider({
+    paths: { '/': ['Dockerfile'] },
+    files: {
+      '/Dockerfile': [
+        'FROM node:22.1.0',
+        'COPY --from=node:16 /usr/local/bin/node /opt/node16',
+        'RUN --mount=from=golang:1.27,target=/go true',
+        'COPY --from=docker.io/library/node:22.1.0 /a /b',
+      ].join('\n'),
+    },
+  });
+  const result = flatten(await analyser({ provider, inventory: new Inventory() }), { merge: true });
+  const declared = result.toJson('', true).declarations ?? [];
+
+  expect(declared.map(({ name, version, group }) => [name, version, group])).toStrictEqual([
+    ['node', '22.1.0', undefined],
+    ['node', '16', 'COPY'],
+    ['golang', '1.27', 'RUN'],
+  ]);
 });
