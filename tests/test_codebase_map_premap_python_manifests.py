@@ -321,9 +321,10 @@ def test_a_constraint_limits_a_version_and_neither_installs_nor_asks_for_it(tmp_
     """pip's `-c` gives the version to take of what something else installs. The image of the shop installs `base.txt`:
     flask has the version of the constraint, which is where its request says. The lines of the constraint stay in the
     map as a catalog's do, no unit installs them and step 9 does not take them as requests. A file that is also
-    included with `-r` is installed."""
+    included with `-r` is installed. A page about the image is no image whose commands are in doubt."""
     record = _scan(tmp_path, {
         "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n",
+        "Dockerfile.md": "# The image\n\nIt holds the libraries of the shop.\n",
         "Dockerfile": "FROM python:3.13\nCOPY . .\nRUN pip install --no-cache-dir -r requirements/base.txt\n",
         "requirements/base.txt": "-c constraints.txt\n-c shared.txt\n-r shared.txt\nflask\n",
         "requirements/shared.txt": "attrs>=23\n", "requirements/constraints.txt": "flask==3.0.0\nunused==1.0\n"})

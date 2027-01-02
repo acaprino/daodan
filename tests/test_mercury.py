@@ -50,7 +50,7 @@ def test_lock_selections_reach_report(real_stack, tmp_path, database, project, e
         assert site["dev_only"] is True
 
 
-@pytest.mark.parametrize("fmt", ["5.0", "5.1", "5.2", "5.3", "5.4", "6.0"])
+@pytest.mark.parametrize("fmt", ["5.0", "5.1", "5.2", "5.3", "5.4", "6.0", "6.1"])
 def test_pnpm_importer_selects_one_of_two_compatible_releases(real_stack, tmp_path, database, fmt):
     old = fmt.startswith("5.")
     spec = "specifiers:\n  '@scope/example': ^2\n" if old else ""

@@ -44,6 +44,13 @@ def _join(base: str, relative: str) -> str:
     return "." if joined in ("", ".") else joined.strip("/")
 
 
+def _is_address(path: str) -> bool:
+    """Whether what a manifest gives as a path is an address, as written or after `_join`, which leaves one slash of its
+    `://`. It is no folder of the project, and no record repeats it: it can hold a password, and the secret check knows
+    the one of an address with both slashes, and not under every scheme."""
+    return ":/" in path
+
+
 class StaleSource(ValueError):
     """A file on disk no longer matches the snapshot; nothing derived from it is evidence."""
 

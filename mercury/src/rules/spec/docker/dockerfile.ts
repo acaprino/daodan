@@ -1,4 +1,4 @@
-import { Arg, Copy, DockerfileParser, From, Run } from 'dockerfile-ast';
+import { Arg, Copy, DockerfileParser, From, Keyword, Run } from 'dockerfile-ast';
 
 import { detectLang } from '../../../common/languages.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
@@ -34,6 +34,9 @@ function isAboutOne(name: string): boolean {
   const language = detectLang(name);
   return language !== null && language.name !== 'Dockerfile' && language.type !== 'markup';
 }
+
+/** BuildKit refuses any other. The parser takes the first word of each line, such as a guide's below its first FROM. */
+const KEYWORDS = new Set<string>(Object.values(Keyword));
 
 /** No reference of an image is longer (distribution/reference): a chain of arguments can double at every line. */
 const LONGEST = 1024;
@@ -123,8 +126,12 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
     const parsed = DockerfileParser.parse(content);
     const instructions = parsed.getInstructions();
     if (instructions.length === 0) continue;
-    if (!isDockerfile(parsed)) {
-      if (!isAboutOne(file.name)) group.refuse(projectPath(provider.basePath, file.fp));
+    const about = isAboutOne(file.name);
+    if (
+      !isDockerfile(parsed) ||
+      (about && !instructions.every((step) => KEYWORDS.has(step.getKeyword())))
+    ) {
+      if (!about) group.refuse(projectPath(provider.basePath, file.fp));
       continue;
     }
     const froms = parsed.getFROMs();

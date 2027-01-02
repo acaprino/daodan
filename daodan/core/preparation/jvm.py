@@ -14,7 +14,7 @@ from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
-from .base import (PreparationPlan, IN, JAVA_USER_HOME, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, perimeter_files,
+from .base import (PreparationPlan, IN, JAVA_USER_HOME, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, perimeter_files, project_first,
                    restore_line, restores_for)
 from .mise import TOOL_VERSIONS
 
@@ -716,7 +716,7 @@ def for_tool(stated, tool: str | None) -> list[dict]:
 
 
 def wanted_jdk(stated) -> dict | None:
-    java = [item for item in stated or () if item.get("tool") == "java"]
+    java = project_first(item for item in stated or () if item.get("tool") == "java")
     java = [item for item in java if daemon_jdk(item)] or java
     default_vendor = vendor_key(None)
     other = lambda item: vendor_key(item.get("vendor")) != default_vendor  # noqa: E731

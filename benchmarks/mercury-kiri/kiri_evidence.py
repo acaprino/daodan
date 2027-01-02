@@ -280,7 +280,7 @@ def releases(arm, name):
     """The release of a source that answered, and those that the setup of its containers installed."""
     release, used = arm["programs"][name] if "programs" in arm else (None, [name])
     installed = [one for tool in used for one in arm["containers"].get(tool, {}).get("installed", ())]
-    return {one for one in (release, *installed) if one}
+    return {one for one in (release, *installed) if one and not one.startswith("daodan/")}
 
 
 def other_work(record, gaps):

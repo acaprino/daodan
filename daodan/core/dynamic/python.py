@@ -270,8 +270,9 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         env = preparation.python_environment(held, root)
         if env is None:
             env = apart[0] if len(apart) == 1 else None
-        stated = [item for item in record_pythons if _above(root, item["declared_in"])
-                  or (env is not None and _above(env, item["declared_in"]))]
+        stated = preparation.base.project_first(
+            item for item in record_pythons
+            if _above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))
         gap, asked = _python(stated)
         request = None
         if held.get(env) == "uv" and (gap is None or gap["kind"] != "python_too_old"):  # uv reads no other statement

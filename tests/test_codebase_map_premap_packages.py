@@ -286,6 +286,148 @@ def test_gradle_dependencies_of_any_configuration_are_read_and_other_forms_are_o
     assert {g["remedy"] for g in gaps} == {"Declare the dependency as a literal coordinate or a libs catalog entry."}
 
 
+def _gradle(tmp_path, files) -> tuple[set, dict]:
+    """(name, version, line of declaration or use) of each package that `jvm_files` reads in the scripts of a build, and the
+    lines of each of its `manifest_partial` gaps, by script and cause."""
+    with open_snapshot(manifest := _snapshot(tmp_path, {"settings.gradle": "", **files})) as store:
+        result = jvm_files.run(premap.Context(manifest, store))
+    rows = {(p["name"], p.get("version"), site) for p in result["facts"].get("packages", ())
+            for site in p.get("used_in", [p["declared_in"]]) if ".toml" not in site}
+    assert all(g["remedy"] for g in result["gaps"])
+    return rows, {(g["path"], g["cause"]): [int(n) for n in g["detail"].split(" lines ")[1].split(" are ")[0].split(", ")]
+                  for g in result["gaps"] if g["kind"] == "manifest_partial"}
+
+
+@pytest.mark.parametrize("script, text", [
+    ("build.gradle.kts",
+     'dependencies {\n'
+     '  listOf("org.invented:kit:1", "org.invented:clock:2").forEach { testImplementation(it) }\n'
+     '  if (!onCi()) {\n    api("org.invented:trace:3") { exclude(group = "a.b") }\n  } else api(libs.plain)\n'
+     '  for (name in names)\n    api(name)\n'
+     '  shared()\n'
+     '  listOf("core").forEach { implementation(project(":$it")) }\n'
+     '  api("org.invented:sure:4") { because("it:is:small") }\n'
+     '  components.all { allVariants { attribute(KEY, "x") } }\n'
+     '  logger.info("x:y:1")\n  val line = "1"\n}\n'),
+    ("build.gradle",
+     "dependencies {\n"
+     "  def kits = ['org.invented:kit:1', 'org.invented:clock:2']; kits.each { testImplementation it }\n"
+     "  if (!onCi()) {\n    api('org.invented:trace:3') { exclude group: 'a.b' }\n  } else api libs.plain\n"
+     "  names.each { name ->\n    api name }\n"
+     "  shared()\n"
+     "  modules.each { implementation project(it) }\n"
+     "  api('org.invented:sure:4') { because 'it:is:small' }\n"
+     "  components.all { details -> attribute KEY, 'x' }\n"
+     "  logger.info('x:y:1')\n  def line = '1'\n}\n")], ids=["kotlin", "groovy"])
+def test_a_gradle_dependency_inside_another_statement_leaves_a_gap_and_its_coordinate_where_it_is_written(tmp_path, script, text):
+    """A condition, a loop or a function of the script can hold the call: Gradle alone knows whether it runs, and what it
+    asks for when the value is no literal. What declares no package (the closure of a dependency, a project, a method of
+    `DependencyHandler`, a log) leaves none."""
+    rows, gaps = _gradle(tmp_path, {script: text, "gradle/libs.versions.toml": '[libraries]\nplain = "org.invented:plain:5"\n'})
+    assert rows == {("org.invented:kit", "1", f"{script}#L2"), ("org.invented:clock", "2", f"{script}#L2"),
+                    ("org.invented:trace", "3", f"{script}#L4"), ("org.invented:plain", "5", f"{script}#L5"),
+                    ("org.invented:sure", "4", f"{script}#L10")}
+    assert gaps == {(script, "dependency form not read"): [2, 7, 8], (script, "conditional dependency"): [4, 5]}
+
+
+@pytest.mark.parametrize("statement, rows, gaps", [
+    ("@Suppress(\"x\")\n  api(compose.runtime)", set(), {"dependency form not read": [3]}),
+    ("val bom = platform(\"org.invented:bom:1\")\n  api(bom)", {("org.invented:bom", "1", 2)}, {"dependency form not read": [3]}),
+    ("names.forEach(::api)", set(), {"dependency form not read": [2]}),
+    ("when (os) { \"mac\" -> api(\"org.invented:mac:1\") }", {("org.invented:mac", "1", 2)}, {"conditional dependency": [2]}),
+    ("try { api(\"org.invented:kit:1\") } catch (e: Exception) { }", {("org.invented:kit", "1", 2)}, {"conditional dependency": [2]}),
+    ("constraints { if (old) api(\"org.invented:kit:1\") }", {("org.invented:kit", "1", 2)}, {"conditional dependency": [2]}),
+    ("if (has(\"a:b:1\", \"x\")) println(\"c:d:2\")", set(), {}),
+    ("modules { module(\"a.b:c\") { replacedBy(\"d.e:f\", \"why\") } }", set(), {}),
+    ("registerTransform(Unzip::class) { from.attribute(type, \"jar\") }", set(), {}),
+], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform"])
+def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
+    got, left = _gradle(tmp_path, {"build.gradle.kts": f"dependencies {{\n  {statement}\n}}\n"})
+    assert got == {(name, version, f"build.gradle.kts#L{line}") for name, version, line in rows}
+    assert left == {("build.gradle.kts", cause): lines for cause, lines in gaps.items()}
+
+
+@pytest.mark.parametrize("statement, rows, gaps", [
+    ("if (old) api 'org.invented:kit:1'", {("org.invented:kit", "1", 2)}, {"conditional dependency": [2]}),
+    ("if (old)\n    api 'org.invented:kit:1'", {("org.invented:kit", "1", 3)}, {"conditional dependency": [2]}),
+    ("names.each { name, line -> api name }", set(), {"dependency form not read": [2]}),
+    ("def bom = platform('org.invented:bom:1')\n  api bom", {("org.invented:bom", "1", 2)}, {"dependency form not read": [3]}),
+    ("switch (os) {\n    case 'mac': api 'org.invented:mac:1'; break\n    default: api name\n  }",
+     {("org.invented:mac", "1", 3)}, {"conditional dependency": [3], "dependency form not read": [4]}),
+    ("try { api 'org.invented:kit:1' } catch (e) { }", {("org.invented:kit", "1", 2)}, {"conditional dependency": [2]}),
+    ("api 'org.invented:kit:1',  // why\n      \"org.invented:clock:$line\",\n      name, { transitive = false }",
+     {("org.invented:kit", "1", 2), ("org.invented:clock", None, 3)}, {"dependency form not read": [4]}),
+    ("if (old) { api 'org.invented:kit:1',\n      'org.invented:clock:2' }",
+     {("org.invented:kit", "1", 2), ("org.invented:clock", "2", 3)}, {"conditional dependency": [2, 3]}),
+    ("if (old) api 'org.invented:kit:1',\n      'org.invented:clock:2'",
+     {("org.invented:kit", "1", 2), ("org.invented:clock", "2", 3)}, {"conditional dependency": [2, 3]}),
+    ("api 'org.invented:kit:' + line, 'org.invented:clock:2'",
+     {("org.invented:kit", None, 2), ("org.invented:clock", "2", 2)}, {}),
+    ("modules { module('a.b:c') { replacedBy 'd.e:f', 'why' } }", set(), {}),
+], ids=["if", "if on its own line", "parameters", "a value", "switch", "try", "arguments",
+        "arguments in a block", "arguments after a condition", "a sum", "modules"])
+def test_what_a_groovy_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
+    got, left = _gradle(tmp_path, {"build.gradle": f"dependencies {{\n  {statement}\n}}\n"})
+    assert got == {(name, version, f"build.gradle#L{line}") for name, version, line in rows}
+    assert left == {("build.gradle", cause): lines for cause, lines in gaps.items()}
+
+
+def test_a_link_of_a_chain_of_calls_is_not_read_with_all_that_comes_before_it(tmp_path, monkeypatch):
+    """What the grammar gives as the name of a link is the whole chain up to it: a short script would cost the square of its length."""
+    parse, read = jvm_files.gradle_syntax.tree, []
+
+    def tree(*of):
+        root, said, picked = parse(*of)
+        return root, lambda node: read.append(len(text := said(node))) or text, picked
+
+    monkeypatch.setattr(jvm_files.gradle_syntax, "tree", tree)
+    script = f"dependencies {{\n  names{'.sorted()' * 1000}\n}}\n"
+    assert _gradle(tmp_path, {"build.gradle.kts": script}) == (set(), {})
+    assert sum(read) < 10 * len(script)
+
+
+def test_every_gradle_script_of_the_project_is_read_and_one_it_does_not_hold_is_a_gap(tmp_path):
+    """A build can keep dependencies in a script that it applies, and `--init-script` in one that none applies: each is read
+    with its own line. Gradle resolves the path against the folder of the project (`Project.uri`), also for a script that
+    another one applies, and an expression can give that folder. A script elsewhere leaves a gap at the line that applies it."""
+    rows, gaps = _gradle(tmp_path, {
+        "build.gradle": "apply from: 'gradle/release.gradle'\n",
+        "gradle/release.gradle": "apply from: 'gradle/publish.gradle'\nbuildscript { dependencies { classpath 'org.invented:ship:1' } }\n",
+        "gradle/publish.gradle": "ext.target = 'shop'\n",
+        "gradle/init.gradle.kts": 'initscript {\n  dependencies { classpath("org.invented:lint:$line") }\n}\n',
+        "app/build.gradle": "apply plugin: 'java'\napply from: '../common.gradle'\n"
+                            "apply from: 'https://shop.example/publish.gradle'\n"
+                            "if (release) { apply from: rootProject.file('signing.gradle') }\n"
+                            'apply from: "$rootDir/common.gradle"\nproject.apply(from: new File(rootDir, "common.gradle"))\n'
+                            "apply from: choose('common.gradle', 'other.gradle')\n",
+        "common.gradle": "dependencies {\n  implementation 'org.invented:kit:1'\n  api name\n}\nrelease from: 'stable'\n",
+        "web/build.gradle.kts": 'apply(plugin = "java")\napply(from = "../quality.gradle.kts")\napply(from = "missing.gradle.kts")\n'
+                                'apply(from = rootProject.file("quality.gradle.kts"))\ntasks.jar { from("docs") }\nrelease(from = "stable")\n',
+        "quality.gradle.kts": 'plugins { @Suppress("x") id("com.acme.lint") version "2" }\n'})
+    assert rows == {("org.invented:ship", "1", "gradle/release.gradle#L2"), ("org.invented:lint", None, "gradle/init.gradle.kts#L2"),
+                    ("org.invented:kit", "1", "common.gradle#L2"),
+                    ("com.acme.lint:com.acme.lint.gradle.plugin", "2", "quality.gradle.kts#L1")}
+    assert gaps == {("app/build.gradle", "applied script not read"): [3, 4, 7], ("common.gradle", "dependency form not read"): [3],
+                    ("web/build.gradle.kts", "applied script not read"): [3]}
+
+
+def test_a_script_that_is_no_build_s_asks_for_no_wrapper_nor_java_version(tmp_path):
+    with open_snapshot(manifest := _snapshot(tmp_path, {"tools/release.gradle": "dependencies { api 'org.invented:kit:1' }\n"})) as store:
+        result = jvm_files.run(premap.Context(manifest, store))
+    assert [p["declared_in"] for p in result["facts"]["packages"]] == ["tools/release.gradle#L1"]
+    assert result["gaps"] == [] and result["facts"]["toolchains"] == []
+
+
+def test_the_dependencies_of_a_kotlin_source_set_are_read(tmp_path):
+    """Kotlin Multiplatform's `KotlinSourceSet.dependencies`, by the source set's accessor or inside its block."""
+    rows, gaps = _gradle(tmp_path, {"build.gradle.kts": (
+        'kotlin {\n  sourceSets {\n    commonMain.dependencies {\n      implementation("org.invented:kit:1")\n'
+        '      implementation(compose.runtime)\n    }\n    jvmMain { dependencies { api("org.invented:clock:2") } }\n  }\n}\n'
+        'tasks.proto { all().forEach { it.plugins { id("com.acme.grpc") } } }\n')})
+    assert rows == {("org.invented:kit", "1", "build.gradle.kts#L4"), ("org.invented:clock", "2", "build.gradle.kts#L7")}
+    assert gaps == {("build.gradle.kts", "dependency form not read"): [5]}
+
+
 def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
     files = {
         "pom.xml": '<project xmlns="http://maven.apache.org/POM/4.0.0">'
@@ -660,6 +802,11 @@ def _read(central, project) -> dict:
      _items('<PackageReference Include="Kit" />'),
      [("Kit", "8.0.1", NET8, 1), ("Kit", "9.0.0", f"!({NET8})", 2)],
      [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", f"!({NET8})", 2)]),
+    # MSBuild takes the first branch whose condition holds: each keeps the one it writes, the last the negation of them all.
+    ("<Project />", f'<Project><Choose><When Condition="{NET8}"><ItemGroup><PackageReference Include="Kit" Version="8.0.1" /></ItemGroup></When>\n'
+                    f'<When Condition="{NET9}"><ItemGroup><PackageReference Include="Kit" Version="9.0.0" /></ItemGroup></When>\n'
+                    '<Otherwise><ItemGroup><PackageReference Include="Kit" Version="10.0.0" /></ItemGroup></Otherwise></Choose></Project>',
+     [], [("Kit", "8.0.1", NET8, 1), ("Kit", "9.0.0", NET9, 2), ("Kit", "10.0.0", f"!({NET8}) and !({NET9})", 3)]),
     # A project that gives its own version to a reference, in a group with a condition.
     ("<Project />", '<Project><ItemGroup><PackageReference Include="Kit" /></ItemGroup>\n'
                     f'<ItemGroup Condition="{NET8}">\n<PackageReference Update="Kit" Version="8.0.1" /></ItemGroup></Project>',
@@ -668,6 +815,15 @@ def _read(central, project) -> dict:
     (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />'),
      _items("<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\" />"),
      [("Kit", "8.0.1", NET8, 2)], [("Kit", "8.0.1", f"('$(CI)' == '') and ({NET8})", 2)]),
+    # Two conditions in each file: most pairs exclude each other, and no version is given to either reference.
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />',
+            f'<PackageVersion Include="Kit" Version="9.0.0" Condition="{NET9}" />'),
+     _items(f'<PackageReference Include="Kit" Condition="{NET8}" />', f'<PackageReference Include="Kit" Condition="{NET9}" />'),
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 3)], [("Kit", None, NET8, 2), ("Kit", None, NET9, 3)]),
+    # More versions than each project below can repeat: the central file alone says them.
+    (_items(*(f"<PackageVersion Include=\"Kit\" Version=\"1.0.{i}\" Condition=\"'$(Kit)' == '{i}'\" />" for i in range(40))),
+     _items('<PackageReference Include="Kit" />'),
+     [("Kit", f"1.0.{i}", f"'$(Kit)' == '{i}'", i + 2) for i in range(40)], [("Kit", None, None, 2)]),
     # MSBuild alone knows the value: the request stays, with its condition and no version.
     ("<Project />", _items(f'<PackageReference Include="Kit" Version="$(KitVersion)" Condition="{NET8}" />'),
      [], [("Kit", None, NET8, 2)]),
@@ -675,9 +831,54 @@ def _read(central, project) -> dict:
     (_items('<PackageVersion Include="Kit" Version="1.2.3" Condition="true" />',
             """<PackageVersion Include="Kit" Version="1.0.0" Condition="'false'" />"""),
      _items('<PackageReference Include="Kit" />'), [("Kit", "1.2.3", None, 2)], [("Kit", "1.2.3", None, 2)]),
-], ids=["central alternatives", "branches", "an update", "two conditions", "an expression", "literal conditions"])
+], ids=["central alternatives", "branches", "three branches", "an update", "two conditions", "two conditions in each file",
+        "too many central alternatives", "an expression", "literal conditions"])
 def test_each_condition_of_an_msbuild_file_has_its_version_and_none_is_chosen(central, project, given, asked):
     assert _read(central, project) == {"Directory.Packages.props": given, "App/App.csproj": asked}
+
+
+def test_a_condition_longer_than_daodan_reads_leaves_its_package_without_it_and_its_version():
+    def long(length):
+        return "'$(Kit)' == '" + "k" * (length - 14) + "'"
+
+    project = _items(f'<PackageReference Include="Kept" Version="1.0.0" Condition="{long(512)}" />',
+                     f'<PackageReference Include="Long" Version="1.0.0" Condition="{long(513)}" />',
+                     f'</ItemGroup><ItemGroup Condition="{long(300)}">',
+                     f'<PackageReference Include="Nested" Version="1.0.0" Condition="{long(300)}" />',
+                     f'<PackageReference Remove="Kept" Condition="{long(300)}" />')
+    assert _read("<Project />", project)["App/App.csproj"] == [
+        ("Kept", "1.0.0", long(512), 2), ("Long", None, None, 3), ("Nested", None, None, 5)]
+
+
+def _branch(i, content=""):
+    return f"<When Condition=\"'$(Kit)' == '{i}'\"><ItemGroup>{content}</ItemGroup></When>"
+
+
+def _kit(i, condition="true"):
+    return f'<PackageReference Include="Kit{i}" Version="1.0.0" Condition="{condition}" />'
+
+
+@pytest.mark.parametrize("rows", [
+    f"<Choose>{''.join(_branch(i, _kit(i)) for i in range(1000))}</Choose>",
+    f"<Choose>{''.join(map(_branch, range(1000)))}<Otherwise><ItemGroup>{''.join(map(_kit, range(1000)))}</ItemGroup></Otherwise></Choose>",
+    f"<ItemGroup Condition=\"'$(Kit)' == '{'k' * 50_000}'\">"
+    + "".join(_kit(i, f"'$(CI)' == '{i}'") for i in range(1000)) + "</ItemGroup>",
+], ids=["its branches", "its last branch", "a group with a long condition"])
+def test_the_packages_of_a_project_have_less_text_than_its_file(rows):
+    """A file of an untrusted repository: a condition that went with every package below it would grow with its square."""
+    found = _read("<Project />", f"<Project>{rows}</Project>")["App/App.csproj"]
+    assert len(found) == 1000 and len(json.dumps(found)) < len(rows)
+
+
+def test_the_updates_of_a_package_take_a_time_that_grows_with_their_file():
+    import time
+
+    rows = "".join(f"<PackageReference Include=\"Kit\" Version=\"1.0.0\" Condition=\"'$(Kit)' == '{i}'\" />" for i in range(20_000))
+    updates = "".join(f'<PackageReference Update="Kit" Version="2.0.{i}" />' for i in range(20_000))
+    start = time.perf_counter()
+    found = _read("<Project />", f"<Project><ItemGroup>{rows}{updates}</ItemGroup></Project>")["App/App.csproj"]
+    assert len(found) == 20_000 and {version for _, version, *_ in found} == {"2.0.19999"}
+    assert time.perf_counter() - start < 10
 
 
 @pytest.mark.parametrize("fields", ["Version=\"1.0.0\" Condition=\"'$(Feed)' == 'https://user:invented@packages.example.org/'\"",

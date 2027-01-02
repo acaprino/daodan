@@ -394,6 +394,8 @@ def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
     lose = (
         'edit("modules.json", lambda d: [m.update(files=m["files"][1:], languages={}, members=[], status="proposed") '
         'for m in d["modules"]])\n'
+        'edit("modules.json", lambda d: [m.update(external=["zod"], gaps=[dict(kind="dependency_ambiguous")]) '
+        'for m in d["modules"]])\n'
         'edit("technologies.json", lambda d: [m.update(frameworks=[], services=[], tools=[]) for m in d["modules"]])'
     )
     record = measured(a=tools.format("'>=20'"), b=tools.format("None") + lose)
@@ -407,6 +409,8 @@ def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
     assert api("modules.files") == [[[len(one), kiri_evidence.digest(one)]] for one in files]
     assert [rows[0][0] for rows in api("modules.members")] == [1, 0]
     assert api("modules.languages") == [[["python"]], []]
+    assert api("modules.external") == [[["fastapi"]], [["zod"]]]
+    assert ["dependency_ambiguous", "", "api", []] in record["traced"]["modules.gaps"]["added"]
     assert api("modules.toolchains") == [[["node", ">=20"]], [["node", ""]]]
     assert [rows[0][-1] for rows in api("modules.roles")] == ["confirmed", "proposed"]
     assert api("technologies.technologies") == [
@@ -418,9 +422,11 @@ def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
 def test_a_gap_of_the_recogniser_and_the_reason_of_an_exclusion_are_compared(measured):
     """The candidate read a lockfile in part, and says that a file it leaves out is vendored and not documentation."""
     gap = 'dict(kind="model_partial", path="pnpm-lock.yaml", source="stack-analyser@44")'
+    own = 'edit("modules.json", lambda d: d.setdefault("gaps", []).append(dict(kind="member_missing", path="web")))\n'
     out = 'edit("premap.json", lambda d: d.update(excluded=[dict(path="docs/", why={!r}, sources=["list_files"])]))\n'
     declare = "".join(f'edit("{name}.json", lambda d: d["gaps"].append({gap}))\n' for name in ("stack", "technologies"))
-    traced = measured(a=out.format("documentation"), b=out.format("vendored") + declare)["traced"]
+    traced = measured(a=out.format("documentation"), b=out.format("vendored") + own + declare)["traced"]
+    assert [row[:3] for row in traced["modules.gaps"]["added"]] == [["member_missing", "", "web"]]
     for name in ("stack", "technologies"):
         assert traced[f"{name}.gaps"]["added"] == [["model_partial", "", "pnpm-lock.yaml", ["stack-analyser"]]]
     assert [traced["premap.excluded"][side][0][:2] for side in ("lost", "added")] == [

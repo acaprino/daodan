@@ -2,7 +2,8 @@
 `premap/go.py`, over the answers of the go command, and Mercury, over the files alone.
 
 The rules are those of Go's own conformance scripts (`cmd/go/testdata/script/work_replace*.txt`, Go 1.27.5): a go.work
-replaces before a go.mod, the `replace` of each member holds for the whole workspace, a member is never replaced.
+replaces before a go.mod, the `replace` of each member holds for the whole workspace, a member is never replaced, and a
+workspace whose members replace one module differently is refused: for that module each member follows its own go.mod.
 `answers` prints what the go command prints for these files, in the fields the reader takes;
 `benchmarks/mercury-kiri/native/test_go_cargo.py` runs the same files with the real one in Kiri.
 """
@@ -16,7 +17,7 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import modules, stack_recognition
+from daodan.core import modules, premap, stack_recognition, technologies
 from daodan.core.premap import go, stack_packages
 
 
@@ -28,8 +29,13 @@ def mod(name, *requires, replace=(), go="1.22"):
                         for path, version, *role in map(str.split, requires)], "Replace": _replace(replace)}
 
 
-def work(*use, replace=(), go="1.22"):
-    return {"Go": go, "Use": [{"DiskPath": folder} for folder in use], "Replace": _replace(replace)}
+MODULES, PACKAGES = "list -m -json", "list -e -json ./..."  # what the reader asks of a workspace, in Go's order of refusal
+
+
+def work(*use, replace=(), go="1.22", refused=None):
+    """`refused`: the first of the two commands that fails in this workspace, and a part of the cause Go gives. The second
+    loads the modules the members ask for, so it fails whenever the first one does."""
+    return {"Go": go, "Use": [{"DiskPath": folder} for folder in use], "Replace": _replace(replace), "Refused": refused}
 
 
 def _replace(lines):
@@ -62,19 +68,15 @@ def answers(files, commands):
             return '{"GOPROXY": "https://proxy.golang.org,direct"}'
         if asked in ("mod edit -json", "work edit -json"):
             return json.dumps(files[posixpath.normpath(f"{folder}/go.{asked.split()[0]}")])
-        if asked != "list -m -json":
-            return ""
         if command["env"].get("GOWORK") == "off":
-            return printed(folder)
+            return printed(folder) if asked == MODULES else ""
         up = folder
         while posixpath.normpath(f"{up}/go.work") not in files:
             up = posixpath.dirname(up) or "."
-        members = [posixpath.normpath(f"{up}/{use['DiskPath']}") for use in files[posixpath.normpath(f"{up}/go.work")]["Use"]]
-        for member in members:
-            if posixpath.normpath(f"{member}/go.mod") not in files:
-                raise LookupError(f"go: cannot load module {member} listed in go.work file: open {member}/go.mod: "
-                                  "no such file or directory")
-        return "\n".join(map(printed, members))
+        doc = files[posixpath.normpath(f"{up}/go.work")]
+        if doc["Refused"] and asked in (doc["Refused"][0], PACKAGES):
+            raise LookupError(f"go: {doc['Refused'][1]}")
+        return "\n".join(printed(posixpath.normpath(f"{up}/{use['DiskPath']}")) for use in doc["Use"]) if asked == MODULES else ""
 
     out = []
     for command in commands:
@@ -92,8 +94,9 @@ def read(files):
 
 
 LIB, CODEC, WIRE, FORK = (f"example.org/{name}" for name in ("lib", "codec", "wire", "wire-fork"))
+FIRST, SECOND = (f"example.org/fork-{name}" for name in ("a v1.0.1", "b v1.0.2"))
 # name -> the files, the edges `folder -> folder` of the modules that build from the checkout, and the requirements left to a
-# registry, `folder path version [the path go.mod writes]`.
+# registry, `folder path version [the path go.mod writes, where a fork takes its place]`.
 CASES = {
     "a member beside the folder of the go.work is local to the members alone": (
         {"team/go.work": work("./app", "../lib"), "team/app/go.mod": mod("example.org/app", f"{LIB} v1.2.0"),
@@ -135,9 +138,41 @@ CASES = {
          "east/lib/go.mod": mod(LIB), "west/lib/go.mod": mod(CODEC)},
         {("east/app", "east/lib"), ("west/app", "west/lib")}, set()),
     "a member the copy lacks hides no other module of the workspace": (
-        {"go.work": work("./app", "./lib", "./gone"),
+        {"go.work": work("./app", "./lib", "./gone", refused=(MODULES, "gone listed in go.work file")),
          "app/go.mod": mod("example.org/app", f"{LIB} v1.0.0", "example.org/gone v0.3.0"), "lib/go.mod": mod(LIB)},
         {("app", "lib")}, {"app example.org/gone v0.3.0"}),
+    "for a module that two members replace on one line each follows its own go.mod, and the others stay": (  # `makeMainModules`
+        {"go.work": work("./app", "./gen", "./lib", refused=(MODULES, f"conflicting replacements for {CODEC}")),
+         "app/go.mod": mod("example.org/app", f"{CODEC} v1.0.0", f"{WIRE} v1.1.0", f"{LIB} v0.0.0",
+                           replace=(f"{CODEC} => ../first", f"{WIRE} => {FIRST}")),
+         "gen/go.mod": mod("example.org/gen", f"{CODEC} v1.0.0", f"{WIRE} v1.1.0",
+                           replace=(f"{CODEC} => ../second", f"{WIRE} => {SECOND}")),
+         "lib/go.mod": mod(LIB), "first/go.mod": mod(CODEC), "second/go.mod": mod(CODEC)},
+        {("app", "first"), ("gen", "second"), ("app", "lib")}, {f"app {FIRST} {WIRE}", f"gen {SECOND} {WIRE}"}),
+    "so it does where the line for the release asked differs from the general one of an earlier member": (  # `replacementFrom`
+        {"go.work": work("./app", "./gen", refused=(PACKAGES, f"conflicting replacements found for {CODEC}@v1.0.0")),
+         "app/go.mod": mod("example.org/app", f"{CODEC} v1.0.0", f"{WIRE} v1.1.0",
+                           replace=(f"{CODEC} => ../first", f"{WIRE} => {FIRST}")),
+         "gen/go.mod": mod("example.org/gen", replace=(f"{CODEC} v1.0.0 => ../second", f"{WIRE} v1.1.0 => {SECOND}")),
+         "first/go.mod": mod(CODEC), "second/go.mod": mod(CODEC)},
+        {("app", "first")}, {f"app {FIRST} {WIRE}"}),
+    "members that agree, and those the go.work decides for, are no conflict": (
+        {"go.work": work("./app", "./tools/gen", "./lib", replace=(f"{CODEC} => ./third",)),
+         "app/go.mod": mod("example.org/app", f"{CODEC} v1.0.0", f"{WIRE} v1.1.0", f"{LIB} v1.0.0", "example.org/core v1.0.0",
+                           replace=(f"{CODEC} => ../first", f"{WIRE} => {FIRST}", "example.org/core => ../core")),
+         "tools/gen/go.mod": mod("example.org/gen", replace=(f"{CODEC} => {FORK} v1.1.1", f"{WIRE} v1.1.0 => {FIRST}",
+                                                             "example.org/core => ../../core")),
+         "lib/go.mod": mod(LIB, "example.org/core v1.0.0"), "third/go.mod": mod(CODEC), "core/go.mod": mod("example.org/core")},
+        {("app", "third"), ("app", "lib"), ("app", "core"), ("lib", "core")}, {f"app {FIRST} {WIRE}"}),
+    "the line of the last member holds, also for the release an earlier one names": (
+        {"go.work": work("./app", "./gen"),
+         "app/go.mod": mod("example.org/app", f"{WIRE} v1.1.0", replace=(f"{WIRE} v1.1.0 => {FIRST}",)),
+         "gen/go.mod": mod("example.org/gen", replace=(f"{WIRE} => {SECOND}",))},
+        set(), {f"app {SECOND} {WIRE}"}),
+    "in one go.mod the line for the release asked goes before the general one": (
+        {"app/go.mod": mod("example.org/app", f"{WIRE} v1.1.0", f"{CODEC} v1.0.0",
+                           replace=(f"{WIRE} => {SECOND}", f"{WIRE} v1.1.0 => {FIRST}"))},
+        set(), {f"app {FIRST} {WIRE}", f"app {CODEC} v1.0.0"}),
 }
 
 
@@ -148,48 +183,89 @@ def project(tmp_path, files):
 
 
 def indirect(files):
-    """The same files with every requirement marked `// indirect`, the only ones Mercury declares with their role."""
+    """The same files with every requirement marked `// indirect`."""
     return {rel: {**doc, **({"Require": [{**one, "Indirect": True} for one in doc["Require"]]} if "Require" in doc else {})}
             for rel, doc in files.items()}
 
 
 def left(packages):
-    return {" ".join(filter(None, (posixpath.dirname(p["declared_in"]) or ".", p["name"], p["version"], p.get("alias"))))
-            for p in packages if p["ecosystem"] == "go"}
+    rows = [" ".join(filter(None, (posixpath.dirname(p["declared_in"]) or ".", p["name"], p["version"], p.get("alias"))))
+            for p in packages if p["ecosystem"] == "go"]
+    assert len(rows) == len(set(rows))
+    return set(rows)
 
 
-def check(manifest, facts, files, edges, registry):
-    """The facts of the go command's answers against a case, up to the module graph."""
-    assert {unit["root"] for unit in facts["units"]} == {posixpath.dirname(rel) for rel in files if rel.endswith("go.mod")}
-    graph = modules.sync_with_premap(manifest, facts)
+def refused(files):
+    """The modules of each go.work that Go refuses, with the cause."""
+    return {folder: doc["Refused"][1] for doc in files.values() if doc.get("Refused") for use in doc["Use"]
+            for folder in [posixpath.normpath(use["DiskPath"])] if f"{folder}/go.mod" in files}
+
+
+def check(manifest, record, files, edges, registry):
+    """A pre-map of the go command's answers against a case, up to the module graph."""
+    assert {unit["root"] for unit in record["units"]} == {posixpath.dirname(rel) for rel in files if rel.endswith("go.mod")}
+    assert {gap["path"] for gap in record["gaps"] if gap["kind"] == "model_failed"} == refused(files).keys()
+    graph = modules.sync_with_premap(manifest, record)
     folder = {module["id"]: module["members"][0]["path"] for module in graph["modules"] if module["members"]}
     assert {(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"} == edges
     assert not [gap for gap in graph["gaps"] if gap["kind"] == "dependency_unresolved"]
-    # A direct requirement keeps no alias: Mercury declares the path go.mod writes beside it.
-    assert left(facts.get("packages", ())) == {" ".join(line.split()[:3]) for line in registry}
+    assert left(record.get("packages", ())) == registry
     # Only a module that leaves a requirement to a registry names one.
-    assert {unit["root"] for unit in facts["units"] if unit.get("registries")} == {line.split()[0] for line in registry}
+    assert {unit["root"] for unit in record["units"] if unit.get("registries")} == {line.split()[0] for line in registry}
 
 
 @pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
 def test_the_go_command_s_answers_give_the_edges_and_the_requirements_left_to_a_registry(tmp_path, files, edges, registry):
-    check(project(tmp_path, files), read(files)["facts"], files, edges, registry)
-
-
-@pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
-def test_mercury_and_the_go_command_leave_the_same_indirect_requirements_to_a_registry(
-        real_stack, tmp_path, files, edges, registry):
-    files = indirect(files)
-    native = read(files)["facts"]
-    assert all(unit["depends_on"] == [] for unit in native["units"])  # an indirect requirement is no edge
-    assert left(native.get("packages", ())) == registry
-    found = stack_packages.declarations(stack_recognition.ensure(project(tmp_path, files)))
-    assert left(found) == registry and all(item["group"] == "indirect" for item in found)
-
-
-def test_a_workspace_the_go_command_refuses_keeps_its_cause_beside_the_modules_it_describes_alone():
-    files, _, _ = CASES["a member the copy lacks hides no other module of the workspace"]
     result = read(files)
-    assert {gap["path"] for gap in result["gaps"]} == {"app", "lib"}
-    assert all(gap["kind"] == "model_failed" and "gone listed in go.work" in gap["detail"] for gap in result["gaps"])
-    assert {(t["version"], t["declared_in"]) for t in result["facts"]["toolchains"]} >= {("1.22", "app/go.mod")}
+    check(project(tmp_path, files), {**result["facts"], "gaps": result["gaps"]}, files, edges, registry)
+
+
+@pytest.mark.parametrize("files, _, registry", CASES.values(), ids=CASES)
+def test_mercury_alone_and_with_the_go_command_leaves_the_same_requirements_to_a_registry(
+        real_stack, tmp_path, files, _, registry):
+    """The files as they are written, and beside them the same ones with every requirement `// indirect`."""
+    files = {f"{role}/{rel}": doc for role, docs in (("direct", files), ("indirect", indirect(files))) for rel, doc in docs.items()}
+    manifest = project(tmp_path, files)
+    alone = stack_packages.declarations(stack_recognition.ensure(manifest))
+    record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
+    for packages in (alone, record.get("packages", ())):
+        assert left(packages) == {f"{role}/{line}" for role in ("direct", "indirect") for line in registry}
+        assert all(p["declared_in"].startswith(f"{p.get('group', 'direct')}/") for p in packages)
+    assert all(unit["depends_on"] == [] for unit in record["units"] if unit["root"].startswith("indirect/"))  # no edge
+
+
+def test_the_go_command_s_answer_for_a_go_mod_takes_the_place_of_what_mercury_reads_there(real_stack, tmp_path):
+    """Mercury opens no folder of examples, so it misses the `replace` lines of a member there, which hold for the others."""
+    files = {"go.work": work("./app", "./examples/demo"), "codec/go.mod": mod(CODEC),
+             "app/go.mod": mod("example.org/app", f"{WIRE} v1.1.0", f"{CODEC} v1.0.0", f"{LIB} v1.0.0 indirect"),
+             "examples/demo/go.mod": mod("example.org/demo", replace=(
+                 f"{WIRE} => {FIRST}", f"{CODEC} => ../../codec", f"{LIB} => {SECOND}"))}
+    manifest = project(tmp_path, files)
+    alone = left(stack_packages.declarations(stack_recognition.ensure(manifest)))
+
+    def joined(runner):
+        return left(premap.write(manifest, sources=(go, stack_packages), runner=runner)["packages"])
+
+    assert joined(lambda commands, **_: answers(files, commands)) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
+    assert joined(lambda commands, **_: [{"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"}
+                                         for _ in commands]) == alone
+
+
+def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_stack, tmp_path):
+    """The code imports the path that go.mod requires, and the index names the calls into the fork by the path of the fork."""
+    client, fork = "github.com/openai/openai-go", "example.org/openai-go v1.2.1"
+    files = {"app/go.mod": mod("example.org/app", f"{client} v1.2.0", f"{WIRE} v1.1.0", replace=(f"{client} => {fork}",))}
+    manifest = project(tmp_path, files)
+    record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
+    [module] = technologies.ensure(manifest, facts=record)["modules"]
+    assert {" ".join((lib["name"], lib["version"])): lib.get("id") for lib in module["libraries"]} == {fork: "openai", f"{WIRE} v1.1.0": None}
+
+
+@pytest.mark.parametrize("files", [files for files, _, _ in CASES.values() if refused(files)],
+                         ids=[name for name, (files, _, _) in CASES.items() if refused(files)])
+def test_a_workspace_the_go_command_refuses_keeps_its_cause_beside_the_modules_it_describes_alone(files):
+    result, causes = read(files), refused(files)
+    assert [(gap["kind"], gap["path"]) for gap in result["gaps"]] == [("model_failed", folder) for folder in sorted(causes)]
+    assert all(causes[gap["path"]] in gap["detail"] for gap in result["gaps"])
+    assert {(t["version"], t["declared_in"]) for t in result["facts"]["toolchains"]} >= {
+        ("1.22", f"{folder}/go.mod") for folder in causes}

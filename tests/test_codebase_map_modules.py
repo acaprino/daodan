@@ -252,6 +252,25 @@ def test_an_address_given_as_a_path_is_not_in_the_gap(tmp_path, manifest, text):
                             "detail": "till -> outside the project: no build unit there"}]
 
 
+@pytest.mark.parametrize("manifest, text", [
+    ("pyproject.toml", '[project]\nname="app"\n[tool.uv.workspace]\nmembers = ["MEMBER"]\n'),
+    ("pnpm-workspace.yaml", "packages:\n  - MEMBER\n"),
+    ("pubspec.yaml", "name: app\nworkspace:\n  - MEMBER\n"),
+    ("composer.json", '{"name":"shop/app","repositories":[{"type":"path","url":"MEMBER"}]}'),
+], ids=["uv", "pnpm", "Pub", "Composer"])
+@pytest.mark.parametrize("member, said", [
+    ("https://shop:s3cr3t@private.example.test/till", "outside the project: not a project-relative path"),
+    ("git+ssh://shop:s3cr3t@private.example.test/till", "outside the project: not a project-relative path"),
+    ("libs/till", "libs/till: absent from the tree"),
+], ids=["address", "git address", "folder"])
+def test_an_address_given_as_a_workspace_member_is_not_in_the_gap(tmp_path, manifest, text, member, said):
+    """It can hold a password, and the mask knows the one of `https://` alone. A missing folder keeps its path."""
+    files = {"package.json": '{"name":"app"}'} if manifest.startswith("pnpm") else {}
+    _, _, graph = build(tmp_path, {**files, manifest: text.replace("MEMBER", member)})
+    assert [gap for gap in graph["gaps"] if gap["kind"] == "member_missing"] == [
+        {"kind": "member_missing", "path": manifest, "detail": f"workspace member {said}"}]
+
+
 def test_only_the_perimeter_leaves_a_manifest_unread(tmp_path):
     """`tree_scope.DEPENDENCY_DIRS` keeps `node_modules/` out of the snapshot; a folder with the word in its name is
     the project's own, and its manifest is read."""

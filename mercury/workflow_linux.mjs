@@ -114,51 +114,58 @@ function resolveText(text, inputs) {
   return out;
 }
 
-function ubuntu(job, eligible, ubuntuRows) {
-  const allowed = condition(job.if, contexts);
-  if (allowed === false) return false;
-  if (job.container || allowed !== true) return;
-  const labels = job['runs-on'];
-  const label = Array.isArray(labels) && labels.length === 1 ? labels[0] : labels;
-  if (typeof label !== 'string') return;
-  if (!label.includes('${{') && (label.startsWith('windows-') || label.startsWith('macos-'))) return false;
-  const matrix = job.strategy?.matrix;
-  let choice, preferred, sawForeign = false, sawUnresolved = false;
-  const candidates = matrix === undefined ? [null] : rows(matrix);
-  if (matrix !== undefined && !candidates.length) return;
-  for (const [index, row] of candidates.entries()) {
-    let os;
-    try {
-      os = resolveLabel(label, {matrix: row});
-    } catch { sawUnresolved = true; continue; }
-    if (typeof os !== 'string' || !os) { sawUnresolved = true; continue; }
-    if (os.startsWith('windows-') || os.startsWith('macos-')) { sawForeign = true; continue; }
-    // A runner of Forgejo or Gitea maps a label to its own image or host (`ubuntu-latest:docker://node:20-bookworm`, in
-    // its configuration). Only the plain label names an Ubuntu: one that carries the mapping says what it runs on.
-    if (!os.startsWith('ubuntu-') || os.includes(':')) { sawUnresolved = true; continue; }
-    ubuntuRows.push(row);
-    if (row && Object.values(row).every(literal)) eligible.set(index, row);
-    if (os === 'ubuntu-24.04') preferred ??= {matrix: row, os};
-    else if (os === 'ubuntu-latest') { if (choice?.os !== 'ubuntu-latest') choice = {matrix: row, os}; }
-    else choice ??= {matrix: row, os};
-  }
-  if (preferred || choice) return preferred ?? choice;
-  if (sawForeign && !sawUnresolved) return false;
+// The system a label of a hosted runner names, as `runner.os` says it. A label of the person's own names none.
+function system(label) {
+  if (label.startsWith('windows-')) return 'Windows';
+  if (label.startsWith('macos-')) return 'macOS';
+  // A runner of Forgejo or Gitea maps a label to its own image or host (`ubuntu-latest:docker://node:20-bookworm`, in
+  // its configuration). Only the plain label names an Ubuntu: one that carries the mapping says what it runs on.
+  if (label.startsWith('ubuntu-') && !label.includes(':')) return 'Linux';
 }
 
-// `guards`: the step's `if`, after those of the steps that call the composite action it is in, each with the inputs it
-// reads. One row must pass them all.
-function stepApplies(guards, matrix, ubuntuRows) {
-  if (!matrix) return matrix ?? null;
-  const verdict = row => {
-    const answers = guards.map(([test, given]) => condition(test, {matrix: row, ...contexts, runner: {os: 'Linux'}, ...given}));
-    return answers.includes(false) ? false : answers.includes(null) ? null : true;
-  };
-  if (ubuntuRows.length > 1) {
-    const answers = ubuntuRows.map(verdict);
-    return answers.includes(true) ? true : answers.includes(null) ? null : false;
+// The runners of a job, one for each row of its matrix (`null` without a matrix), whatever the job's condition says.
+// Without an `os` the job does not prove its system. A matrix that is not resolved has no row and proves no Ubuntu.
+function runners(job) {
+  const labels = job['runs-on'];
+  const label = Array.isArray(labels) && labels.length === 1 ? labels[0] : labels;
+  const matrix = job.strategy?.matrix;
+  const known = matrix === undefined ? [null] : rows(matrix);
+  return (known.length ? known : [undefined]).map(row => {
+    let name;
+    try {
+      if (typeof label === 'string' && !job.container) name = resolveLabel(label, {matrix: row});
+    } catch { /* a label that reads another context */ }
+    const os = typeof name === 'string' ? system(name) : undefined;
+    return {row, label: name, os: row === undefined && os === 'Linux' ? undefined : os};
+  });
+}
+
+function ubuntu(allowed, candidates, eligible, ubuntuRows) {
+  if (allowed !== true) return allowed === false ? false : undefined;
+  let choice, preferred;
+  for (const [index, {row, label, os}] of candidates.entries()) {
+    if (os !== 'Linux') continue;
+    ubuntuRows.push(row);
+    if (row && Object.values(row).every(literal)) eligible.set(index, row);
+    if (label === 'ubuntu-24.04') preferred ??= {matrix: row, os: label};
+    else if (label === 'ubuntu-latest') { if (choice?.os !== 'ubuntu-latest') choice = {matrix: row, os: label}; }
+    else choice ??= {matrix: row, os: label};
   }
-  return verdict(matrix.matrix);
+  if (preferred || choice) return preferred ?? choice;
+  if (candidates.every(({os}) => os)) return false;
+}
+
+// Whether one of these runners runs the step: null where its condition is true on none and unresolved on one. `guards`:
+// the step's `if`, after those of the steps that call the composite action it is in, each with the inputs it reads.
+function applies(guards, candidates) {
+  let answer = false;
+  for (const {row, os} of candidates) {
+    const known = {...contexts, ...(row !== undefined && {matrix: row}), ...(os && {runner: {os}})};
+    const verdicts = guards.map(([test, given]) => condition(test, {...known, ...given}));
+    if (verdicts.every(verdict => verdict)) return true;
+    if (!verdicts.includes(false)) answer = null;
+  }
+  return answer;
 }
 
 // GitHub runs the steps of a composite action in the job that calls it (docs.github.com, «Metadata syntax»). `./` names a
@@ -206,12 +213,7 @@ function input(value, given) {
 // shortcut: 1,000 calls in a workflow. Only actions that call each other in a loop get there.
 let calls = 0;
 
-// Whether no system of GitHub's runners takes a step: what its inputs switch off is not the step of another system.
-function never(test, given) {
-  return ['Linux', 'Windows', 'macOS'].every(os => condition(test, {...contexts, runner: {os}, ...given}) === false);
-}
-
-function composed(step, given, guards, applies) {
+function composed(step, given, guards, marks) {
   const action = composite(step.uses);
   if (!action || guards.length > 10 || ++calls > 1000) return [];
   const inputs = {}, own = {};
@@ -221,9 +223,9 @@ function composed(step, given, guards, applies) {
   }
   const all = {inputs: {...own, ...inputs}};
   return action.steps.flatMap((one, index) => {
-    if (typeof one?.uses !== 'string' || never(one.if, all)) return [];
+    if (typeof one?.uses !== 'string') return [];
     const held = [...guards, [one.if, all]];
-    if (composite(one.uses)) return composed(one, all, held, applies);
+    if (composite(one.uses)) return composed(one, all, held, marks);
     const values = {}, asked = [];
     for (const [name, value] of Object.entries(one.with ?? {})) {
       const said = input(value, {inputs: own});
@@ -231,7 +233,7 @@ function composed(step, given, guards, applies) {
       values[name] = said ?? input(value, all) ?? value;
     }
     return [{uses: one.uses, with: values, daodanGiven: asked, daodanPlace: `${action.file}#runs.steps.${index}`,
-      daodanUbuntu: applies(held)}];
+      ...marks(held)}];
   });
 }
 
@@ -258,22 +260,33 @@ for (const job of Object.values(doc?.jobs ?? {})) {
   delete job.daodanMatrix;
   const eligible = new Map();
   const ubuntuRows = [];
-  const matrix = ubuntu(job, eligible, ubuntuRows);
+  const allowed = condition(job.if, contexts);
+  const candidates = runners(job);
+  const matrix = ubuntu(allowed, candidates, eligible, ubuntuRows);
   job.daodanUbuntu = matrix ? true : (matrix ?? null);
   job.daodanRunner = matrix?.os ?? null;
   if (!Array.isArray(job.steps)) continue;
   // A job on a runner Daodan cannot place still declares its suites: then every row counts.
   const written = ubuntuRows.length ? ubuntuRows : rows(job.strategy?.matrix);
-  const applies = guards => stepApplies(guards, matrix, ubuntuRows);
+  const linux = candidates.filter(({os}) => os === 'Linux');
+  const others = candidates.filter(({os}) => !os || os === 'Linux');
+  // Only Windows or macOS runs the step, or may run it: no runner that is, or may be, an Ubuntu does. A step whose
+  // condition is false on every runner is not theirs either, and it is false for the Ubuntu in any job.
+  const marks = guards => {
+    const never = allowed === false || applies(guards, candidates) === false;
+    return {daodanUbuntu: never ? false : matrix ? applies(guards, linux) : matrix ?? null,
+      ...(!never && applies(guards, others) === false && {daodanElsewhere: true})};
+  };
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;
     delete step.daodanRows;
     delete step.daodanRuns;
-    for (const key of ['daodanSteps', 'daodanGiven', 'daodanPlace']) delete step[key];
+    for (const key of ['daodanElsewhere', 'daodanSteps', 'daodanGiven', 'daodanPlace']) delete step[key];
     const texts = runs(step, written);
     if (texts.length) step.daodanRuns = texts;
-    step.daodanUbuntu = applies([[step.if]]);
-    const steps = composed(step, {}, [[step.if]], applies);
+    const guards = [[step.if]];
+    Object.assign(step, marks(guards));
+    const steps = composed(step, {}, guards, marks);
     if (steps.length) step.daodanSteps = steps;
     const shell = step.shell ?? job.defaults?.run?.shell ?? doc.defaults?.run?.shell ?? 'bash';
     if (!eligible.size || !['bash', 'sh'].includes(shell) || typeof step.run !== 'string'

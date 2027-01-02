@@ -35,52 +35,53 @@ function unguarded(node: Record<string, unknown>): boolean {
   return guard === undefined || guard === '';
 }
 
-/** What a literal `Condition` says, true for none, or the condition as written: only MSBuild evaluates it. */
-function condition(node: Record<string, unknown>): boolean | string {
+/** What a `Condition` says: false for never, '' for always, or the text that only MSBuild evaluates. */
+function condition(node: Record<string, unknown>): false | string {
   const raw = node['@_Condition'];
   // An attribute is always text.
   const text = typeof raw === 'string' ? raw.trim() : '';
   const value = text.toLowerCase();
   if (value === 'false' || value === "'false'") return false;
-  return value === '' || value === 'true' || value === "'true'" || text;
+  return value === 'true' || value === "'true'" ? '' : text;
 }
 
-/** The conditions of nested elements that only MSBuild evaluates, or undefined where a literal excludes them. */
-function conditions(nodes: Record<string, unknown>[]): string[] | undefined {
-  const found = nodes.map((node) => condition(node));
-  return found.includes(false) ? undefined : found.filter((one) => typeof one === 'string');
-}
+// Daodan reads no version and no marker longer than this (`MAX_LENGTH` of its versions.py). The condition of a group
+// goes with each package in it: without an end, the answer would grow with the square of the file.
+const longestTarget = 512;
 
-/** The condition that holds where each of these does, as a declaration's `target`. */
-function every(all: string[]): string | undefined {
-  return all.length > 1 ? `(${all.join(') and (')})` : all[0];
+/** One condition for two, `''` where there is none, or null for one too long to be the `target` of a declaration. */
+function both(outer: null | string, inner: string): null | string {
+  if (outer === null) return null;
+  const whole = outer && inner ? `(${outer}) and (${inner})` : outer || inner;
+  return whole.length > longestTarget ? null : whole;
 }
 
 interface ItemGroup {
   node: Record<string, unknown>;
-  /** The conditions of the group that only MSBuild evaluates, the outermost first. */
-  around: string[];
+  /** The condition of the group and of the branches that hold it, as `both` gives it. */
+  around: null | string;
 }
 
 function* itemGroups(
-  project: Record<string, unknown>,
-  outside: string[] = []
+  container: Record<string, unknown>,
+  outside: null | string = ''
 ): Generator<ItemGroup> {
-  for (const [tag, node] of xmlChildren(project)) {
+  for (const [tag, node] of xmlChildren(container)) {
     if (!isRecord(node)) continue;
     if (tag === 'ItemGroup') {
-      const own = conditions([node]);
-      if (own) yield { node, around: [...outside, ...own] };
+      const own = condition(node);
+      if (own !== false) yield { node, around: both(outside, own) };
     } else if (tag === 'Choose') {
-      // MSBuild takes the first branch whose condition holds.
-      let before = outside;
+      // MSBuild takes the first branch whose condition holds. Each has the condition that it writes here, and the last
+      // one, which writes none, the negation of the others.
+      const others: string[] = [];
       for (const [kind, branch] of xmlChildren(node)) {
         if (!isRecord(branch) || (kind !== 'When' && kind !== 'Otherwise')) continue;
-        const guard = kind === 'Otherwise' || condition(branch);
-        if (guard === false) continue;
-        yield* itemGroups(branch, guard === true ? before : [...before, guard]);
-        if (guard === true) break;
-        before = [...before, `!(${guard})`];
+        const own = kind === 'When' ? condition(branch) : '';
+        if (own === false) continue;
+        yield* itemGroups(branch, both(outside, own || others.join(' and ')));
+        if (!own) break;
+        others.push(`!(${own})`);
       }
     }
   }
@@ -146,20 +147,27 @@ function itemName(tag: string, part: string): string {
 
 type Item = { version: string } & Pick<Declaration, 'name' | 'target'>;
 
+/** An item under one condition, with the place in the file of what gives it the version. */
+type Row = { at: number } & Pick<Item, 'name' | 'version'>;
+
 /**
  * The items of one kind: one for each name and condition, with the version as written. In the order of the file, as
  * MSBuild evaluates it, an `Update` changes the items before it and a `Remove` takes them away, unless a condition leaves
  * that to MSBuild. Of two items with one name NuGet keeps the first.
  */
 function packageItems(groups: Iterable<ItemGroup>, tag: string): Item[] {
-  const held = new Map<string, Item[]>();
+  const held = new Map<string, Map<string, Row>>();
+  // The last `Update` of each name without a condition: it gives its version to every row before it.
+  const updated = new Map<string, Pick<Row, 'at' | 'version'>>();
+  let at = 0;
   for (const { node, around } of groups) {
     for (const item of rows(node, tag)) {
-      const own = conditions([item]);
-      if (!own) continue;
-      const target = every([...around, ...own]);
+      const own = condition(item);
+      if (own === false) continue;
+      at += 1;
+      const whole = both(around, own);
       const removed = item['@_Remove'];
-      if (typeof removed === 'string' && !target) {
+      if (typeof removed === 'string' && whole === '') {
         for (const name of removed.split(';')) held.delete(itemName(tag, name).toLowerCase());
       }
       const update = item['@_Include'] === undefined;
@@ -167,23 +175,32 @@ function packageItems(groups: Iterable<ItemGroup>, tag: string): Item[] {
       if (typeof names !== 'string') continue;
       const written =
         item['@_VersionOverride'] ?? item.VersionOverride ?? item['@_Version'] ?? item.Version;
-      const version = typeof written === 'string' ? written : '';
+      // A version without its condition would seem to hold everywhere.
+      const version = typeof written === 'string' && whole !== null ? written : '';
+      const target = whole ?? '';
       for (const part of names.split(';')) {
         const name = itemName(tag, part);
         if (!/^[\w.-]+$/.test(name)) continue;
-        const found = held.get(name.toLowerCase()) ?? [];
+        const key = name.toLowerCase();
+        const found = held.get(key) ?? new Map<string, Row>();
         // An update of what another file includes declares nothing here, and a request without a version adds none.
-        if (update && found.length === 0) continue;
-        if (!version && (update || found.some((one) => !one.target))) continue;
-        const same = update && !target ? found : found.filter((one) => one.target === target);
-        if (update) for (const one of same) one.version = version;
-        if (same.length === 0)
-          held.set(name.toLowerCase(), [...found, { name, version, ...(target && { target }) }]);
+        if (update && found.size === 0) continue;
+        if (!version && (update || found.has(''))) continue;
+        const same = found.get(target);
+        if (update && !target) updated.set(key, { version, at });
+        else if (!same) held.set(key, found.set(target, { name, version, at }));
+        else if (update) Object.assign(same, { version, at });
       }
     }
   }
-  // A request without a version says no more than the conditions that give it one.
-  return [...held.values()].flatMap((all) => {
+  return [...held].flatMap(([key, found]) => {
+    const last = updated.get(key);
+    const all = [...found].map(([target, row]) => ({
+      name: row.name,
+      version: last && last.at > row.at ? last.version : row.version,
+      ...(target && { target }),
+    }));
+    // A request without a version says no more than the conditions that give it one.
     const said = all.filter((one) => one.version || one.target);
     return said.length > 0 ? said : all;
   });
@@ -228,9 +245,10 @@ function projectSdks(project: Record<string, unknown>, lines: WeakMap<object, nu
     add(item, { name: item['@_Name'], version: item['@_Version'] });
   for (const group of [project, ...rows(project, 'ImportGroup')]) {
     for (const item of rows(group, 'Import')) {
-      const own = conditions([group, item]);
-      if (!own) continue;
-      add(item, { name: item['@_Sdk'], version: item['@_Version'], target: every(own) });
+      const [outer, inner] = [condition(group), condition(item)];
+      const target = outer !== false && inner !== false && both(outer, inner);
+      if (typeof target === 'string')
+        add(item, { name: item['@_Sdk'], version: item['@_Version'], target });
     }
   }
   return [...found.values()];
@@ -251,13 +269,15 @@ function sdkVersions(file: ProviderFile, provider: BaseProvider): Promise<Map<st
       const section =
         root && errors.length === 0 ? findNodeAtLocation(root, [sdkGroup]) : undefined;
       const found = new Map<string, Sdk>();
+      let [line, counted] = [1, 0];
       for (const entry of (section?.type === 'object' && section.children) || []) {
         const [name, version] = (entry.children ?? []).map((node) => node.value as unknown);
         const said = typeof version === 'string' ? version.trim() : '';
-        if (typeof name === 'string' && said) {
-          const line = text.slice(0, entry.offset).split('\n').length;
+        // The entries come in the order of the text.
+        line += text.slice(counted, entry.offset).split('\n').length - 1;
+        counted = entry.offset;
+        if (typeof name === 'string' && said)
           found.set(name.toLowerCase(), { name, version: said, line });
-        }
       }
       return found;
     },

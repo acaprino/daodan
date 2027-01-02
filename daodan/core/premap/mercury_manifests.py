@@ -18,7 +18,7 @@ from daodan.core.manifest_syntax import tree
 from daodan.core.paths import is_template_path
 from daodan.core.premap import compose, npm_lock, shell, stack_packages
 from daodan.core.premap.mercury_readers import _tool
-from daodan.core.premap.module_graph import declared_image
+from daodan.core.premap.module_graph import IMAGE_DIGEST, declared_image, tag_and_digest
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v5", "reader"
@@ -66,36 +66,53 @@ def _image_version(tag: str, name: str = "") -> str:
     return version if TAG_VERSION.fullmatch(version) else tag
 
 
+def _runtime(reference):
+    """The language or build tool an image is for, whatever its tag says."""
+    key = declared_image(reference)
+    return DOCKER_RUNTIMES.get(key, DEV_CONTAINERS.get(key))
+
+
 def image_toolchain(reference, path):
     """Only literal tags establish a runtime. A digest or registry port does not name one."""
     if not isinstance(reference, str) or "://" in reference:
         return None
-    image = reference.partition("@")[0]
-    key = declared_image(reference)
-    tag = image.rsplit("/", 1)[-1].partition(":")[2]
-    runtime = DOCKER_RUNTIMES.get(key, DEV_CONTAINERS.get(key))
+    tag = reference.partition("@")[0].rsplit("/", 1)[-1].partition(":")[2]
+    runtime = _runtime(reference)
     if runtime and tag and mercury.VERSION.fullmatch(tag):
-        return {"tool": runtime, "declared_in": path, "version": _image_version(tag, key)}
+        return {"tool": runtime, "declared_in": path, "version": _image_version(tag, declared_image(reference))}
     return None
 
 
 # The official Features that install a language, each with the name of its tool. Their `version` option is its release
-# (devcontainers/features, `src/<name>/devcontainer-feature.json`). The options of any other Feature are its author's.
+# (devcontainers/features, `src/<name>/devcontainer-feature.json`, where no field says which language a Feature installs).
+# The options of any other Feature are its author's.
 FEATURES = "ghcr.io/devcontainers/features/"
-FEATURE_RUNTIMES = frozenset({"dotnet", "go", "java", "node", "php", "python", "ruby", "rust"})
+FEATURE_RUNTIMES = {FEATURES + name: name for name in ("dotnet", "go", "java", "node", "php", "python", "ruby", "rust")}
+# Their names before they had a registry, which the CLI still takes (devcontainers/cli, `getBackwardCompatibleFeatureId`).
+FEATURE_RUNTIMES |= {"golang": "go", **{name: name for name in ("dotnet", "java", "node", "python", "ruby", "rust")}}
+RELEASE = re.compile(r"\d[\w.+-]*", re.ASCII)  # the value of an option, an identifier
 
 
 def feature_toolchain(reference, options, path):
-    """The release an official Feature installs. A string in place of the options is `version` (devcontainers/spec,
-    `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
-    tool = reference.removeprefix(FEATURES).partition("@")[0].partition(":")[0]
+    """The release an official Feature installs. A string in place of the options is `version`, and the name has no case
+    (devcontainers/spec, `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
+    tool = FEATURE_RUNTIMES.get(reference.lower().partition("@")[0].partition(":")[0])
     stated = options.get("version") if isinstance(options, dict) else options
-    if (reference.startswith(FEATURES) and tool in FEATURE_RUNTIMES
-            and isinstance(stated, str) and mercury.VERSION.fullmatch(stated)):
-        version = _image_version(stated)
-        if version[0].isdigit():
+    if tool and isinstance(stated, str):
+        version = stated.strip().removeprefix("v")
+        if tool == "java":  # a release and its vendor, as SDKMAN writes them (`21-oracle`)
+            version = version.partition("-")[0]
+        if RELEASE.fullmatch(version):
             return {"tool": tool, "declared_in": path, "version": version}
     return None
+
+
+def image_toolchains(bases, copied, path):
+    """The runtimes the images of a Dockerfile give. Its code runs on the images it starts from: one it only copies from
+    gives a tool that none of them is for, never a second version of one."""
+    based = {_runtime(reference) for reference in bases}
+    used = [*bases, *(reference for reference in copied if _runtime(reference) not in based)]
+    return [tool for reference in used if (tool := image_toolchain(reference, path))]
 
 
 # The backends with which mise installs a command-line tool from the registry of a package manager, by the ecosystem of its
@@ -229,18 +246,30 @@ def _about_dockerfile(name):
         language == "Dockerfile" or detection.linguist_type(language) == "markup" for language in languages)
 
 
+def _dockerfile(name, text, kind):
+    """The text of a node of a Dockerfile and its instructions of `kind`: none for a file about one that the grammar
+    refuses."""
+    try:
+        root, said, picked = tree("dockerfile", text + "\n")
+    except ValueError:
+        if _about_dockerfile(name):
+            return None, ()
+        raise
+    return said, picked(root, (kind,))
+
+
 def _scanned(stack):
-    """The images Mercury's parsers read in each file, as references, and None for a Dockerfile they refuse, as BuildKit
-    does. None without a scan."""
+    """The images Mercury's parsers read in each file, as references: those of its `FROM` and, apart, those it only copies
+    from, whose declaration names the instruction. None for a Dockerfile they refuse, as BuildKit does. None without a
+    scan."""
     from daodan.core import stack_recognition
     if not stack_packages.scanned(stack):
         return None
     found = {}
     for row in stack_packages.declarations(stack):
         if row["ecosystem"] == "docker":
-            version = row.get("version", "")
-            separator = "@" if version.startswith("sha256:") else ":" if version else ""
-            found.setdefault(row["declared_in"], []).append(row["name"] + separator + version)
+            tag, _ = tag_and_digest(row.get("version", ""))
+            found.setdefault(row["declared_in"], ([], []))["group" in row].append(row["name"] + (tag and f":{tag}"))
     for gap in stack.get("gaps", ()):
         if (gap["kind"] == "model_partial" and gap.get("source") == stack_recognition.HOST_SOURCE
                 and _names_dockerfile(PurePosixPath(gap["path"]).name)):
@@ -248,7 +277,12 @@ def _scanned(stack):
     return found
 
 
-def _images(path, name, text, scanned):
+def _unscanned(name):
+    """Whether this reader takes the images of the file also after a scan, whose parsers do not."""
+    return name == EARTHFILE or compose.is_compose_file(name)
+
+
+def _images(path, name, text):
     if compose.is_compose_file(name):
         services, _ = compose.file_services(path, text)
         for service in services:
@@ -262,22 +296,11 @@ def _images(path, name, text, scanned):
             for word in instruction.named_children:
                 if word.type in ("image_spec", "string") and said(word) != "scratch" and "+" not in said(word):
                     yield said(word).strip('"')
-    elif scanned is not None:
-        # The scan has said whether the file is a Dockerfile and what it names. This grammar refuses what BuildKit and
-        # Mercury's parser take (`ARG CI=`, `COPY --link`).
-        if (images := scanned.get(path, ())) is None:
-            raise ValueError("no Dockerfile")
-        yield from images
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
-        try:
-            root, said, picked = tree("dockerfile", text + "\n")
-        except ValueError:
-            if _about_dockerfile(name):
-                return
-            raise
+        said, instructions = _dockerfile(name, text, "from_instruction")
         stages = {"scratch"}
-        for instruction in picked(root, ("from_instruction",)):
+        for instruction in instructions:
             for child in instruction.named_children:
                 if child.type == "image_spec" and said(child).casefold() not in stages:
                     yield said(child)
@@ -427,23 +450,24 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(ref, str) and "/" in ref:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
-            elif not is_template_path(path) and (
-                    compose.is_compose_file(name) or name == EARTHFILE or _names_dockerfile(name)):
-                seen = None if service_registry._is_excluded(path, unscanned) else scanned
-                for ref in _images(path, name, inventory.text(path), seen):
-                    if not isinstance(ref, str) or "://" in ref:
-                        continue
-                    image, _, digest = ref.partition("@")
-                    key = declared_image(ref)
-                    if not key or "$" in key:
-                        continue
-                    tag = image.rsplit("/", 1)[-1].partition(":")[2]
-                    if not mercury.TOKEN.fullmatch(tag):
-                        tag = ""
-                    fields = {"digest": digest} if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) else {}
-                    package("docker", key, tag, **fields)
-                    if runtime := image_toolchain(ref, path):
-                        tool(runtime["tool"], runtime["version"])
+            elif not is_template_path(path) and (_unscanned(name) or _names_dockerfile(name)):
+                if scanned is None or _unscanned(name) or service_registry._is_excluded(path, unscanned):
+                    images = [ref for ref in _images(path, name, inventory.text(path)) if isinstance(ref, str)], []
+                    for ref in images[0]:
+                        image, _, digest = ref.partition("@")
+                        key = declared_image(ref)
+                        if "://" in ref or not key or "$" in key:
+                            continue
+                        tag = image.rsplit("/", 1)[-1].partition(":")[2]
+                        if not mercury.TOKEN.fullmatch(tag):
+                            tag = ""
+                        package("docker", key, tag, **({"digest": digest} if IMAGE_DIGEST.fullmatch(digest) else {}))
+                # The scan has said whether the file is a Dockerfile, and its own declarations give the images
+                # (`stack_packages`). This grammar refuses what BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`).
+                elif (images := scanned.get(path, ([], []))) is None:
+                    raise ValueError("no Dockerfile")
+                for runtime in image_toolchains(*images, path):
+                    tool(runtime["tool"], runtime["version"])
             elif name == "go.mod" or name.endswith((".tf", ".tofu", ".sbt")):
                 lang = "gomod" if name == "go.mod" else "scala" if name.endswith(".sbt") else "terraform"
                 for key, value in _syntax_tools(lang, inventory.text(path)):

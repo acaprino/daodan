@@ -196,7 +196,8 @@ con zero pacchetti. Se il workflow è illeggibile, la versione Node resta dispon
   informazioni da `node_modules/`. Inventare quel percorso attribuirebbe alias e consumatori errati.
 - Estendere `stack.json` e `stack_inputs` a tutti i fatti e agli errori, anche senza `packages`. Validare
   percorsi, righe, tipi, versione e impronta. Contare le nuove liste nei limiti del [launcher](../../daodan/core/stack_analyser.py)
-  di 16 MiB e 100.000 elementi. Un limite raggiunto va segnalato. Un formato ignoto lascia una lacuna localizzata.
+  di 16 MiB, 100.000 elementi e, per i lock e le regole che li cambiano, 200.000 righe. Un limite raggiunto va segnalato.
+  Un formato ignoto lascia una lacuna localizzata.
 - Aggiornare le versioni dei contratti incompatibili, le ricevute e `premap._inputs`. Provare il cambio di un
   solo lock, workflow o lettore a tecnologie immutate. Una vecchia mappa resta consultabile, la cache di lavoro
   va ricostruita. Se il riconoscimento fallisce, conservare `tools = null`, la causa e i modelli nativi disponibili.

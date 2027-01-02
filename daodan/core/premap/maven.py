@@ -173,6 +173,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if folder is not None:
                 found[key] = (project, folder)
         folders = {folder for _, folder in found.values()}
+        built = {model_id(project) for project, _ in found.values()}  # Maven takes another release from a registry
         for key, (project, folder) in found.items():
             if folder in seen_roots:
                 continue
@@ -222,8 +223,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for coord in sorted(all_deps - set(found)):
                 node = dep_nodes[coord]
                 model, line = _location(node, "version")
-                written = found.get(":".join(model.split(":")[:2])) if model else None
-                if written is not None and written[0] is not project:  # another reactor pom writes the version
+                coordinate, _, release = (model or "").rpartition(":")
+                written = found.get(coordinate)
+                # another reactor pom writes the version; a mark has that pom's own as it writes it (`ModelProblemUtils.toId`)
+                if written is not None and written[0] is not project and (model in built or "$" in release):
                     where = f"{posixpath.join(written[1], FILE).removeprefix('./')}#L{line}"
                     used, at = _location(node, "artifactId")
                     fact = central.setdefault((coord.casefold(), where), {
@@ -244,7 +247,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 parent = project.find(f"{NS}parent")
                 boms, whole = jvm_files.imported(context, manifest, jvm_files.values(
                     properties, model_id(project).split(":"), model_id(parent).split(":") if parent is not None else ()), models)
-                packages += [bom for bom in boms if bom["name"] not in found]
+                packages += [bom for bom in boms if f"{bom['name']}:{bom['version']}" not in built]
                 if boms and whole:
                     answered.append(manifest)
             for artifact, goals, needs in STARTS:

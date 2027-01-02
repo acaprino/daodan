@@ -40,7 +40,7 @@ from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 22  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 23  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None, row: dict) -> bool:
@@ -526,7 +526,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             if previous and not (previous.get("optional") and not scoped_package.get("optional")):
                 continue
             registry_name = package_name or pkg_name
-            reg_entry = known_pkg.get((registry_name.casefold(), pkg_path))
+            reg_entry = known_pkg.get((registry_name.casefold(), pkg_path)) or known_pkg.get(  # a fork, by the name it takes
+                (declaration.get("alias", registry_name).casefold(), pkg_path))
             if reg_entry is None and ecosystems.canonical(eco) == "pypi":
                 reg_entry = known_pypi_pkg.get((service_registry.package_key("pypi", registry_name), pkg_path))
             libraries[key] = {

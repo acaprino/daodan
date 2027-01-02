@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import ecosystems, snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
-from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _join, slug
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _is_address, _join, slug
 from daodan.core.paths import holders, inside
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
@@ -24,6 +24,7 @@ PHYSICAL = ("build", "virtual")
 NATURES = ("concrete", "logical", "virtual")
 STATUSES = ("confirmed", "inferred", "incomplete")
 MAX_EDGE_EVIDENCE = 20
+OUTSIDE = "outside the project"  # what a gap says in the place of an address (`_is_address`)
 VIRTUAL_BUILD_KINDS = frozenset({"go-workspace", "stack-workspace", "pnpm-workspace",
                                  "lerna-workspace", "melos-workspace", "angular-workspace", "workspace-member",
                                  "gradle-build"})
@@ -115,6 +116,9 @@ def _baseline_tools(module: dict) -> list[tuple[str, str | None]]:
 
 def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
     """Resolve and attach `toolchains` to each module, inheriting from enclosing build/workspace roots."""
+    from daodan.core.premap import mercury_ci_files
+    from daodan.core.preparation.base import imaged, project_first
+
     physical_roots = sorted({m["members"][0]["path"] for m in modules if m["provenance"] in PHYSICAL and m["members"]},
                             key=lambda d: (-1 if d == "." else len(d)), reverse=True)
 
@@ -124,9 +128,16 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
             return prefix.rstrip("/") or "."
         return next((root for root in physical_roots if inside(rel_file, root)), _dirname(rel_file))
 
-    by_dir: dict[str, dict[str, dict]] = {}
+    def nearness(item: dict) -> tuple[int, bool]:
+        """The order of `preparation.base.nearest_toolchains`, among the files one module answers for: what its own folder
+        states before the folders below it, and in one folder a file of the project before the image of a container."""
+        file = PurePosixPath(str(item.get("declared_in") or "").partition("#")[0])
+        above = 3 if file.parent.name == "wrapper" else 1  # a build tool's wrapper speaks for the root above its folders
+        return 0 if mercury_ci_files.in_workflows(file.as_posix()) else len(file.parts) - above, imaged(item)
+
+    by_dir: dict[str, list[dict]] = {}
     by_file: dict[str, list[dict]] = {}
-    for item in stated:
+    for item in sorted(stated, key=nearness):
         tool = item.get("tool")
         declared_in = item.get("declared_in")
         if not tool:
@@ -135,8 +146,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
         rel_file = str(declared_in or "").split("#", 1)[0]
         if rel_file:
             by_file.setdefault(rel_file, []).append(entry)
-            folder = owner_dir(rel_file)
-            by_dir.setdefault(folder, {}).setdefault(tool, entry)
+            by_dir.setdefault(owner_dir(rel_file), []).append(entry)
 
     physical_files = [(m, set(m.get("files") or ())) for m in modules if m["provenance"] in PHYSICAL]
     for module in modules:
@@ -151,15 +161,13 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
                                key=lambda d: (-1 if d == "." else len(d)), reverse=True)
             relevant = set(baseline) | {t for eco in module.get("ecosystems", ()) for t in
                                         ECOSYSTEM_TOOLS.get(eco, ()) + INHERITED_TOOLS.get(_family(eco), ())}
-            for anc in ancestors:
-                for tool, entry in by_dir[anc].items():
-                    if anc == mod_dir or tool in relevant or not relevant:
-                        chosen.setdefault(tool, dict(entry))
+            for entry in project_first(entry for anc in ancestors for entry in by_dir[anc]
+                                       if anc == mod_dir or entry["tool"] in relevant or not relevant):
+                chosen.setdefault(entry["tool"], dict(entry))
         else:
             mod_files = set(module.get("files") or ())
-            for rel in module.get("files") or ():
-                for entry in by_file.get(rel, ()):
-                    chosen.setdefault(entry["tool"], dict(entry))
+            for entry in project_first(entry for rel in module.get("files") or () for entry in by_file.get(rel, ())):
+                chosen.setdefault(entry["tool"], dict(entry))
             owners = [m for m, m_files in physical_files if not mod_files.isdisjoint(m_files)]
             for owner in owners:
                 for entry in owner.get("toolchains") or ():
@@ -257,8 +265,9 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
         for pattern, manifest in dict.fromkeys(p for p in merged["patterns"] if not p[0].startswith("!")):
             found = [directory] if _join(directory, pattern) == directory else inventory.glob_directories(directory, pattern)
             if not found and not any(ch in pattern for ch in "*?["):
+                where = OUTSIDE if _is_address(pattern) else pattern
                 gaps.append({"kind": "member_missing", "path": manifest,
-                             "detail": f"workspace member {pattern}: {inventory.absence(_join(directory, pattern))}"})
+                             "detail": f"workspace member {where}: {inventory.absence(_join(directory, pattern))}"})
             for member in found:
                 if member in excluded_members:
                     continue
@@ -540,8 +549,7 @@ def _path_dependency_edges(module: dict, inventory: _Inventory, family: str, bui
         elif len(targets) > 1:
             module["gaps"].append({"kind": "dependency_ambiguous", "detail": f"{item['name']}: several build units match"})
         elif build_by_key.get((item["path"], family, item.get("slot"))) != module["id"]:
-            # An address (`_join` leaves `:/` of its `://`) can hold a password, which the mask no longer recognizes.
-            where = "outside the project" if ":/" in (item["path"] or "") else item["path"] or "no path"
+            where = OUTSIDE if _is_address(item["path"] or "") else item["path"] or "no path"
             module["gaps"].append({"kind": "dependency_unresolved",
                                    "detail": f"{item['name']} -> {where}: no build unit there"})
             outside.add(_dependency_name(item["name"], family))  # no substitute by name at another location

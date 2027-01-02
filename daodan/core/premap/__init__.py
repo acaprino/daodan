@@ -17,7 +17,8 @@ model command, a file reader, a scanner; between equals, the earlier in `SOURCES
 entry's `conflicts` with its source; a unit's `registries`, where some of its dependencies come from as each
 source reads it, add up. A source that answers for every unit or gap of a kind at a path (`covers`) closes what the
 others state there of that kind: their units are `superseded`, their gaps go; a `model_unit_missing` cover means the
-module graph asks that source for no unit there (Gradle: a TestKit fixture among a configured project's resources).
+module graph asks that source for no unit there (Gradle: a TestKit fixture among a configured project's resources), a
+`packages` cover that it gives every request of that file, and the others' go.
 What no source establishes is a gap
 with its class. Deterministic for the same snapshot, source versions and command outputs.
 """
@@ -289,6 +290,13 @@ def _import_line(item: dict) -> str:
     return str(item["declared_in"]).partition("#")[2] if _request(item) == "bom" else ""
 
 
+def _ranked(toolchains: list[dict]) -> list[dict]:
+    """The version of a tool that only a Windows or macOS job sets up (`elsewhere`, `mercury_ci`) has the lowest rank: it
+    counts where no other statement gives one, in any folder, since not every reader of the record looks for the nearest."""
+    stated = {entry["tool"] for entry in toolchains if entry.get("version") and "elsewhere" not in entry}
+    return [entry for entry in toolchains if not entry.pop("elsewhere", False) or entry["tool"] not in stated]
+
+
 def package_variant(item: dict):
     """A workflow can use several refs, two npm groups can give one alias distinct targets, and two conditions of an
     MSBuild file two versions."""
@@ -403,7 +411,7 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
     (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring.
     `covers` (`{kind: [paths]}`, `_covered`) is where a source answers for every unit or gap of a kind: a unit of that
     kind and folder no such source states goes to `superseded`, a gap each; `derive` drops the other sources' gaps of
-    that kind and path."""
+    that kind and path. Of a file under `packages`, only the requests that source states stay."""
     order = sorted(range(len(parts)), key=lambda i: (RANKS.index(parts[i]["rank"]), i))
     out: dict[str, list[dict]] = {}
     suite_sites = {}
@@ -433,9 +441,12 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
     for entries in out.values():
         for entry in entries:
             entry.pop("_from")
-    if out.get("packages"):
-        out["packages"] = _used(out["packages"])
+    if out.get("toolchains"):
+        out["toolchains"] = _ranked(out["toolchains"])
     covers = _covered(parts)
+    if out.get("packages"):
+        out["packages"] = _used([one for one in out["packages"] if covers.get(
+            ("packages", _file(one.get("declared_in"))), one["sources"][0]) in one["sources"]])
     kept, superseded = [], []
     for unit in out.get("units", []):
         by = covers.get((unit["kind"], unit["root"]))

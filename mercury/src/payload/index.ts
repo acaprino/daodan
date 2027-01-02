@@ -148,7 +148,7 @@ export class Payload implements Analyser {
         for (const path of pl.#refused)
           options.inventory?.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
         if (pl.#virtual) {
-          this.#absorb(pl);
+          this.absorb(pl);
         } else {
           modules.add(this.addChild(pl));
         }
@@ -160,10 +160,10 @@ export class Payload implements Analyser {
     const [only] = modules;
     const ctx = modules.size === 1 ? only : this;
     const dotenv = await detectInDotEnv(files, provider);
-    if (dotenv !== false) ctx.#absorb(dotenv);
+    if (dotenv !== false) ctx.absorb(dotenv);
     // A page that loads a package from a CDN uses it as a manifest would declare it, in the folder's module.
     const pages = await detectPageReferences(files, provider);
-    if (pages !== false) ctx.#absorb(pages);
+    if (pages !== false) ctx.absorb(pages);
     await detectPythonImports(files, { provider, payload: ctx });
 
     // Detect Tech
@@ -444,6 +444,20 @@ export class Payload implements Analyser {
   }
 
   /**
+   * Take the facts of a nameless Payload, whose parent this one becomes.
+   * Carry edges across reparenting, including when a service is already present.
+   */
+  absorb(pl: Payload): void {
+    pl.setParent(this);
+    const linked = new Set(pl.edges.map((edge) => edge.target));
+    for (const child of pl.childs) {
+      const kept = this.addChild(child);
+      if (linked.has(child)) this.addEdges(kept);
+    }
+    this.combine(pl);
+  }
+
+  /**
    * Create a copy of this Payload.
    * It's a deep copy, meaning the childs, parent and other stuff will still point to the original references.
    */
@@ -534,15 +548,5 @@ export class Payload implements Analyser {
       this.#evidenceKeys.add(key);
       this.evidence.push({ ...item });
     }
-  }
-
-  // Carry edges across reparenting, including when a service is already present.
-  #absorb(pl: Payload): void {
-    const linked = new Set(pl.edges.map((edge) => edge.target));
-    for (const child of pl.childs) {
-      const kept = this.addChild(child);
-      if (linked.has(child)) this.addEdges(kept);
-    }
-    this.combine(pl);
   }
 }

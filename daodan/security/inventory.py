@@ -6,6 +6,7 @@ from string import ascii_letters, digits
 
 from daodan.core import ecosystems, mercury, versions
 from daodan.core.premap import node_workspaces, origins
+from daodan.core.premap.module_graph import is_image
 from daodan.security import catalog
 
 OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
@@ -43,11 +44,13 @@ def _site(row):
 
 
 def _request(row, **site):
-    name = row["name"]
+    name, version = row["name"], row.get("version")
     if target := versions.npm_alias_target(row):
         site["alias"] = name
         name = target
-    return row["ecosystem"], name, row.get("version"), {"kind": "declared", **site, **_site(row)}
+    if (digest := row.get("digest")) and digest != version:  # of an image, as Docker writes it after the tag
+        version = f"{version}@{digest}" if version else digest
+    return row["ecosystem"], name, version, {"kind": "declared", **site, **_site(row)}
 
 
 def _scope(site):
@@ -504,10 +507,7 @@ def _display(value, eco):
     if not isinstance(value, str) or not 0 < len(value) <= versions.MAX_LENGTH:
         return None
     if eco == "docker":
-        if set(value) <= _DISPLAY | set("/:@") and "://" not in value:
-            if "@" not in value or (value.count("@") == 1 and "@sha256:" in value):
-                return value
-        return None
+        return value if set(value) <= _DISPLAY | set("/:@") and "://" not in value and is_image(value) else None
     epoch, colon, rest = value.partition(":")
     if colon and epoch.isascii() and epoch.isdecimal():
         return value if set(rest) <= _DISPLAY else None

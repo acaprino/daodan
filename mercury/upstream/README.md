@@ -31,8 +31,8 @@ extractors is reported only when the WebAssembly links that helper.
 **Example.** `go.mod` keeps the pinned revision, and a `replace` puts a modified copy in its place. The pin no longer
 says what is compiled, so the comparison names the copy and records nothing.
 
-**Example.** `web-tree-sitter` carries the license of Tree-sitter, and headers of ICU are compiled into its WebAssembly.
-Their text is in `licenses/web-tree-sitter.txt`. Without it the [package check](../benchmarks/README.md#packed-package)
+**Example.** `web-tree-sitter` carries the license of Tree-sitter, and headers of ICU and the C library of Emscripten are
+compiled into its WebAssembly. Their texts are in `licenses/web-tree-sitter.txt`. Without that file the [package check](../benchmarks/README.md#packed-package)
 fails and names the package.
 
 1. Compare each pin with its official release and source history. Obtain the three archives from
