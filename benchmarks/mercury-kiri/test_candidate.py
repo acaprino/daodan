@@ -322,7 +322,11 @@ def test_a_package_that_left_the_declarations_says_which_lockfile_still_holds_it
 )
 def test_a_lost_package_is_looked_for_in_every_table_of_its_own_ecosystem(premap, where):
     """The file it was declared in comes first: there only the table changed."""
-    rows = [["npm", "zod", "pnpm-lock.yaml", ["r"]], ["pypi", "Typing.Extensions", "a.txt", ["r"]], ["go", "zod", "", []]]
+    rows = [
+        ["npm", "zod", "pnpm-lock.yaml", ["r"]],
+        ["pypi", "Typing.Extensions", "a.txt", ["r"]],
+        ["go", "zod", "", []],
+    ]
     records.place(rows, premap, package_key)
     told = {"npm": [["pnpm-lock.yaml"], [], []], "pypi": [[], ["uv.lock"], []], None: [[], [], []]}
     assert [row[4:] for row in rows] == told[where]
@@ -373,7 +377,10 @@ def test_a_gap_that_another_reader_states_is_the_same_gap(measured):
 
 def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
     """Same module, same packages: the files, the languages, the tools and the technologies it lost each have a row."""
-    tools = 'edit("modules.json", lambda d: [m.update(toolchains=[dict(tool="node", version={})]) for m in d["modules"]])\n'
+    tools = (
+        'edit("modules.json", lambda d: [m.update(toolchains=[dict(tool="node", version={})]) '
+        'for m in d["modules"]])\n'
+    )
     lose = (
         'edit("modules.json", lambda d: [m.update(files=m["files"][1:], languages={}, members=[], status="proposed") '
         'for m in d["modules"]])\n'
@@ -399,7 +406,7 @@ def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
 
 
 def test_a_gap_of_the_recogniser_and_the_reason_of_an_exclusion_are_compared(measured):
-    """The candidate says it read a lockfile in part, and that a file it leaves out is vendored and not documentation."""
+    """The candidate read a lockfile in part, and says that a file it leaves out is vendored and not documentation."""
     gap = 'dict(kind="model_partial", path="pnpm-lock.yaml", source="stack-analyser@44")'
     out = 'edit("premap.json", lambda d: d.update(excluded=[dict(path="docs/", why={!r}, sources=["list_files"])]))\n'
     declare = "".join(f'edit("{name}.json", lambda d: d["gaps"].append({gap}))\n' for name in ("stack", "technologies"))
@@ -418,9 +425,11 @@ def test_a_source_that_failed_says_why_in_the_words_of_daodan_alone(measured):
     change = (
         'sources["lerna@1"] = {"state": "failed", "seconds": 304.5}\n'
         'sources["tsc@1"] = {"state": "not_run", "seconds": 0.1}\n'
-        f'edit("premap.json", lambda d: d["gaps"].extend([dict(kind="source_failed", source="lerna@1", detail={failed!r}), '
+        'edit("premap.json", lambda d: d["gaps"].extend(['
+        f'dict(kind="source_failed", source="lerna@1", detail={failed!r}), '
         f'dict(kind="model_not_run", source="tsc@1", detail="2 model commands not run: no engine answers"), '
-        f'dict(kind="restore_failed", source="npm-installed@1", path=".", detail="the npm setup failed: " + {CANARIES!r}), '
+        'dict(kind="restore_failed", source="npm-installed@1", path=".", '
+        f'detail="the npm setup failed: " + {CANARIES!r}), '
         f'dict(kind="restore_failed", source="npm-installed@1", path="api", detail={CANARIES!r})]))'
     )
     record = measured(a=change)
@@ -484,7 +493,8 @@ def test_a_reader_that_was_not_needed_does_not_make_the_pair_incomparable(measur
     [
         (
             "ab",
-            'return {"state": "failed", "failed": {"find_modules": {"failed": "no engine answers marta"}}, "network": []}',
+            'failed = {"find_modules": {"failed": "no engine answers marta"}}\n'
+            'return {"state": "failed", "failed": failed, "network": []}',
             "failed",
             "a failed: find_modules: error hash:00e7a8e3b659f107: no engine answers …",
         ),
@@ -610,7 +620,7 @@ def test_every_row_is_kept_for_a_comparison_made_later(measured):
     ]
 
 
-# The guarantees of the measure -----------------------------------------------------------------------------------------
+# The guarantees of the measure ----------------------------------------------------------------------------------------
 
 
 def test_the_clock_holds_the_analysis_alone_and_no_model_answers(tmp_path):
@@ -639,7 +649,8 @@ def measure(project, out, *, fast_scan): baseline.calls.append("measured"); retu
         (tmp_path / "a" / name).parent.mkdir(parents=True)
         (tmp_path / "a" / name).write_text(text)
     run = (
-        f"import json, sys; from pathlib import Path; sys.path[:0] = [{str(candidate.HERE)!r}, {str(REPO)!r}]; import side; "
+        "import json, sys; from pathlib import Path; "
+        f"sys.path[:0] = [{str(candidate.HERE)!r}, {str(REPO)!r}]; import side; "
         f"_, seconds = side.analyse(Path({str(tmp_path / 'a')!r}), Path('shop'), Path({str(tmp_path / 'out')!r})); "
         "import baseline; print(json.dumps([baseline.calls, seconds]))"
     )
@@ -709,7 +720,7 @@ def test_nothing_of_an_earlier_attempt_lies_beside_the_record_of_this_one(measur
 
 
 def test_an_engine_that_stays_at_work_ends_the_session(measured, monkeypatch):
-    """The stand-in revision has no engine to stop, so the reset after the timeout fails: nothing is measured after it."""
+    """The stand-in revision has no engine to stop, so the reset after the timeout fails. Nothing is measured after."""
     monkeypatch.setattr(candidate, "SIDE", 10)
     measured.revisions(a='if "market" in str(project): time.sleep(60)')
     first = measured.session.pair("market", "ab", measured.logs)
@@ -739,7 +750,8 @@ def test_nothing_is_measured_after_a_warm_up_that_did_not_complete(tmp_path, mon
         seen.append(case)
         state, kind = answers.get(case, []).pop(0) if answers.get(case) else ("complete", "comparable")
         cause = None if state == "complete" else "a crashed"
-        return {"case": case, "state": state, "class": kind, "cause": cause, "reasons": ["why"], "arms": {"a": {"seconds": 1}}}
+        said = {"case": case, "state": state, "class": kind, "cause": cause, "reasons": ["why"]}
+        return {**said, "arms": {"a": {"seconds": 1}}}
 
     monkeypatch.setattr(session, "pair", pair)
     session.warm()
@@ -762,7 +774,8 @@ def test_the_project_of_the_driver_asks_for_the_programs_a_first_pair_would_pay(
         f"import json, sys; from pathlib import Path; sys.path[:0] = [{str(REPO)!r}, "
         f"{str(REPO / 'benchmarks/module-discovery')!r}]; import discovery; "
         "answer = discovery.measure(Path(sys.argv[1]), Path(sys.argv[2]), fast_scan=True); "
-        "print(json.dumps([n.partition('@')[0] for n, s in answer['premap']['sources'].items() if s['state'] == 'not_run']))"
+        "sources = answer['premap']['sources'].items(); "
+        "print(json.dumps([name.partition('@')[0] for name, one in sources if one['state'] == 'not_run']))"
     )
     command = [sys.executable, "-B", "-c", script, str(work / "project"), str(tmp_path / "scan")]
     answer = subprocess.run(command, check=True, capture_output=True, text=True)

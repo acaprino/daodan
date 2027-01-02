@@ -349,7 +349,8 @@ class Session:
         arm["recogniser"] = read(out / "snapshot/stack.json")["checkers"]
         arm["sources"] = {name: [source["state"], source["seconds"]] for name, source in one["meta"]["sources"].items()}
         arm["causes"] = self._causes(key, arm["sources"], one["premap"].get("gaps", ()))
-        # The sources that had commands for the engine, by the release that answered and their tools. The others read files.
+        # The sources that had commands for the engine, with the release that answered and their tools. The others read
+        # files.
         arm["programs"] = {
             name: [evidence.clean(release), row["tools"]]
             for row in one["premap"]["sources"]

@@ -55,7 +55,7 @@ def rows(stack, premap, modules, technologies, identity):
             add("premap.package_origins", key, map(_source, row.get("sources") or ()))
     for name, record in (("stack", stack), ("premap", premap), ("technologies", technologies)):
         for gap in record.get("gaps", ()):
-            key = [_part(gap.get(field)) for field in ("kind", "language")] + [_part(gap.get("path") or gap.get("unit"))]
+            key = [_part(one) for one in (gap.get("kind"), gap.get("language"), gap.get("path") or gap.get("unit"))]
             add(f"{name}.gaps", key, [_source(gap.get("source") or "")])
     for module in modules.get("modules", ()):
         unit, files = clean(module["id"]), sorted(module.get("files") or ())
