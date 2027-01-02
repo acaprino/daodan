@@ -117,7 +117,7 @@ packages keep their own evidence.
 
 - The archive grows by about 4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
   usual file.
-- A lockfile over 4 MiB is a gap. All the lockfiles of a project, whoever reads them, share 200,000 rows and 8 MiB of the
+- A lockfile over 4 MiB is a gap. All the lockfiles of a project, whoever reads them, share 200,000 rows and 12 MiB of the
   answer. A row is a package, a link between two packages, a root or another element of their lists. One that does not fit
   is left out whole, and the next ones are read. The rules of `overrides`, `pnpm.overrides` and `resolutions` take their
   rows there too: a manifest whose rules do not fit gives none.

@@ -210,7 +210,7 @@ of the registry has only its `selector`, and its file is in `readerGaps`.
 **Example.** `kit` asks for `"leaf": "npm:shop-leaf@^2"`. The row has `leaf` and `^2`. For `"paint": "github:shop/paint"`
 it has `paint` alone.
 
-All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
+All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 12 MiB of the output. Every
 element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
 and a smaller one after it still can. The rules of `nodeOverrides` share the same room, each as a row: a manifest whose
 rules do not fit gives none, and is in `readerGaps` as `too-large`. Daodan counts the rows again in the same way.

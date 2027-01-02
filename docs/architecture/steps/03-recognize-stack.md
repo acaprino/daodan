@@ -206,7 +206,7 @@ package of the same name on npm.
 
    The readers of the lockfiles run in the same process. Their module gets the name and the text of one file, and no
    argument, variable, folder or connection. It stops when it takes more than 512 MiB. A lockfile over 4 MiB (1 MiB for
-   `Pipfile.lock`) is not read. All of them together have 200,000 rows and 8 MiB, those that Mercury reads by itself
+   `Pipfile.lock`) is not read. All of them together have 200,000 rows and 12 MiB, those that Mercury reads by itself
    included. A row is a package, a link between two packages, a root or another element of their lists. One that does not
    fit is left out whole. The reason of both is `too-large`, and the next lockfiles are read. The rules of `overrides`,
    `pnpm.overrides` and `resolutions` are rows too. A manifest whose rules do not fit gives none of them, and

@@ -1204,17 +1204,19 @@ test('counts the links of a lockfile as its packages, and a smaller one still fi
 }, 60_000);
 
 test('gives one room to what every reader says, and reads once what has no place in it', async () => {
-  // 3 MB each in the answer: the third is over 8 MiB.
-  const names = Array.from({ length: 1500 }, (_, i) => String(i).padStart(1000, 'n'));
+  // 3.3 MB each in the answer: the fourth is over 12 MiB.
+  const names = Array.from({ length: 1600 }, (_, i) => String(i).padStart(1000, 'n'));
   const listed = (entry: (name: string) => string): string =>
     names.map((name) => entry(name)).join('');
+  const npm = JSON.stringify({
+    lockfileVersion: 3,
+    packages: Object.fromEntries(
+      names.map((name) => [`node_modules/${name}`, { version: '1.0.0' }])
+    ),
+  });
   const inventory = await analyse({
-    'a/package-lock.json': JSON.stringify({
-      lockfileVersion: 3,
-      packages: Object.fromEntries(
-        names.map((name) => [`node_modules/${name}`, { version: '1.0.0' }])
-      ),
-    }),
+    'a/package-lock.json': npm,
+    'aa/package-lock.json': npm,
     'b/pnpm-lock.yaml': `lockfileVersion: '9.0'
 importers: {}
 packages:
@@ -1234,10 +1236,11 @@ ${listed((name) => `  ${name}@1.0.0: {}\n`)}`,
   });
 
   expect(inventory.npmLocks.map((lock) => [lock.path, lock.nodes.length])).toStrictEqual([
-    ['a/package-lock.json', 1500],
+    ['a/package-lock.json', 1600],
+    ['aa/package-lock.json', 1600],
   ]);
   expect(inventory.nodeLocks.map((lock) => [lock.path, lock.nodes.length])).toStrictEqual([
-    ['b/pnpm-lock.yaml', 1500],
+    ['b/pnpm-lock.yaml', 1600],
     ['f/yarn.lock', 1],
   ]);
   expect(inventory.lockfiles).toStrictEqual([

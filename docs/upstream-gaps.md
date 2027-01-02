@@ -740,7 +740,7 @@ The module takes at most 200 MiB for an ordinary file. A file of 40 KB with one 
 512 MiB the reader stops, in about two seconds. A file nested deeply enough ends the module too. The gap of both says
 `parser`, and the next lockfile gets a new module.
 
-**Many lockfiles together.** All the lockfiles of a project share 200,000 rows and 8 MiB
+**Many lockfiles together.** All the lockfiles of a project share 200,000 rows and 12 MiB
 ([what a row is, with an example](architecture/steps/03-recognize-stack.md#the-scanner)). The table was measured on 2 January 2027
 in a cloud session, with Node 22.24.0. The projects are written for the test, and each `Cargo.lock` and `uv.lock` has 1,200
 packages and 3,600 links. «Refused» means that Daodan had no technology and no package of the project.

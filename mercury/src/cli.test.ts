@@ -1009,6 +1009,7 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
     runCli(
       {
         'api/cabal.project.freeze': aeson,
+        'four/Gemfile.lock': gems(1000, 4000),
         'one/Gemfile.lock': gems(1000, 4000),
         'three/Gemfile.lock': gems(1000, 4000),
         'two/Gemfile.lock': gems(1000, 4000),
@@ -1025,6 +1026,7 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
   ]);
   expect(long.output).toHaveProperty('lockfiles', [
     read,
+    expect.objectContaining({ path: 'four/Gemfile.lock', type: 'gem' }),
     expect.objectContaining({ path: 'one/Gemfile.lock', type: 'gem' }),
     expect.objectContaining({ path: 'three/Gemfile.lock', type: 'gem' }),
     { path: 'two/Gemfile.lock', packages: [], reason: 'too-large' },

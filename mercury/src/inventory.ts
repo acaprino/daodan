@@ -15,10 +15,10 @@ import type { Lockfile } from './types/index.js';
 
 /**
  * What all the lockfiles of an answer and the rules that change them can take together: the elements of their lists, and
- * half of the bytes that Daodan accepts. It counts the rows again in the same way (`_check_size` of
+ * 12 of the 16 MiB that Daodan accepts. It counts the rows again in the same way (`_check_size` of
  * `daodan/core/stack_analyser.py`), and refuses the whole answer over them.
  */
-const LOCK_ROOM = { rows: 200_000, bytes: 8 * 1024 * 1024 };
+const LOCK_ROOM = { rows: 200_000, bytes: 12 * 1024 * 1024 };
 
 const versions = new Map([
   ['.python-version', 'python'],
