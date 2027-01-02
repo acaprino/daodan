@@ -266,6 +266,14 @@ function long(length: number): string {
   return `'$(Kit)' == '${'k'.repeat(length - 14)}'`;
 }
 
+function many(size: number, row: (i: number) => string): string {
+  return Array.from({ length: size }, (_, i) => row(i)).join('\n');
+}
+
+function inner(i: number): string {
+  return `<Version Condition="'$(Kit)' == '${i}'">1.0.${i}</Version>`;
+}
+
 describe('package references of a project', () => {
   it('should declare one version for each condition, and choose none', async () => {
     expect(
@@ -274,11 +282,6 @@ describe('package references of a project', () => {
         `  <PackageReference Include="Example.Kit" Version="8.0.1" Condition="${net8}" />`,
         `  <PackageReference Include="Example.Kit" Version="$(KitVersion)" Condition="${net9}" />`,
         '  <PackageReference Include="Example.Plain" Version="1.0.0" Condition="true" />',
-        `  <PackageReference Include="Example.Inside"><Version Condition="${net8}">8.0.1</Version><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
-        `  <PackageReference Include="Example.Default"><Version>1.0.0</Version><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
-        `  <PackageReference Include="Example.Attribute" Version="1.0.0"><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
-        // Without a condition the last one holds: MSBuild reads the attribute, then the elements.
-        '  <PackageReference Include="Example.Last" Version="1.0.0"><Version>2.0.0</Version></PackageReference>',
         '  <PackageReference Include="Example.Skipped" Version="1.0.0" Condition="\'false\'" />',
         '</ItemGroup>',
         `<ItemGroup Condition="${net8}">`,
@@ -286,14 +289,40 @@ describe('package references of a project', () => {
         '</ItemGroup>'
       )
     ).toStrictEqual([
-      { name: 'Example.Attribute' },
-      { name: 'Example.Default' },
-      { name: 'Example.Inside' },
       { name: 'Example.Kit', version: '8.0.1', target: net8 },
       { name: 'Example.Kit', version: '$(KitVersion)', target: net9 },
-      { name: 'Example.Last', version: '2.0.0' },
       { name: 'Example.Nested', version: '1.0.0', target: `(${net8}) and ('$(CI)' == '')` },
       { name: 'Example.Plain', version: '1.0.0' },
+    ]);
+  });
+
+  it('should count a condition on the version inside an item as one on the item', async () => {
+    const inside = `<Version Condition="${net9}">9.0.0</Version>`;
+
+    expect(
+      await references(
+        '<ItemGroup>',
+        `  <PackageReference Include="Example.Both"><Version Condition="${net8}">8.0.1</Version>${inside}</PackageReference>`,
+        `  <PackageReference Include="Example.Default" Version="1.0.0">${inside}</PackageReference>`,
+        // MSBuild reads the attribute, then the elements, and the last one whose condition holds wins.
+        `  <PackageReference Include="Example.Last" Version="1.0.0">${inside}<Version>2.0.0</Version></PackageReference>`,
+        `  <PackageReference Include="Example.Nested" Condition="'$(CI)' == ''">${inside}</PackageReference>`,
+        `  <PackageReference Include="Example.Override" Version="1.0.0"><VersionOverride Condition="${net9}">9.0.0</VersionOverride></PackageReference>`,
+        '  <PackageReference Include="Example.Updated" Version="1.0.0" />',
+        '</ItemGroup>',
+        `<ItemGroup><PackageReference Update="Example.Updated">${inside}</PackageReference></ItemGroup>`
+      )
+    ).toStrictEqual([
+      { name: 'Example.Both', version: '8.0.1', target: net8 },
+      { name: 'Example.Both', version: '9.0.0', target: net9 },
+      { name: 'Example.Default', version: '1.0.0' },
+      { name: 'Example.Default', version: '9.0.0', target: net9 },
+      { name: 'Example.Last', version: '2.0.0' },
+      { name: 'Example.Nested', version: '9.0.0', target: `('$(CI)' == '') and (${net9})` },
+      { name: 'Example.Override', version: '1.0.0' },
+      { name: 'Example.Override', version: '9.0.0', target: net9 },
+      { name: 'Example.Updated', version: '1.0.0' },
+      { name: 'Example.Updated', version: '9.0.0', target: net9 },
     ]);
   });
 
@@ -347,12 +376,20 @@ describe('package references of a project', () => {
     ]);
   });
 
-  it('should leave out the condition that is too long for Daodan to read, with the version that it gives', async () => {
+  it('should leave out the condition that Daodan does not read, with the version that it gives', async () => {
     expect(
       await references(
         '<ItemGroup>',
         `  <PackageReference Include="Example.Kept" Version="1.0.0" Condition="${long(512)}" />`,
         `  <PackageReference Include="Example.Long" Version="1.0.0" Condition="${long(513)}" />`,
+        // Each package of an item has all its versions: together their conditions are no longer than one can be.
+        `  <PackageReference Include="Example.Many" Version="1.0.0">${many(40, inner)}</PackageReference>`,
+        '  <PackageReference Include="Example.Updated" Version="1.0.0" />',
+        // The version of before would seem to hold everywhere.
+        `  <PackageReference Update="Example.Updated" Version="2.0.0" Condition="${long(513)}" />`,
+        // An address can hold a credential.
+        '  <PackageReference Include="Example.Fed" Version="1.0.0" />',
+        `  <PackageReference Update="Example.Fed" Version="2.0.0" Condition="'$(Feed)' == 'https://packages.example.org/'" />`,
         '</ItemGroup>',
         `<ItemGroup Condition="${long(300)}">`,
         `  <PackageReference Include="Example.Nested" Version="1.0.0" Condition="${long(300)}" />`,
@@ -360,16 +397,15 @@ describe('package references of a project', () => {
         '</ItemGroup>'
       )
     ).toStrictEqual([
+      { name: 'Example.Fed' },
       { name: 'Example.Kept', version: '1.0.0', target: long(512) },
       { name: 'Example.Long' },
+      { name: 'Example.Many' },
       { name: 'Example.Nested' },
+      { name: 'Example.Updated' },
     ]);
   });
 });
-
-function many(size: number, row: (i: number) => string): string {
-  return Array.from({ length: size }, (_, i) => row(i)).join('\n');
-}
 
 function kit(i: number, condition = 'true'): string {
   return `<PackageReference Include="Example.Kit${i}" Version="1.0.0" Condition="${condition}" />`;
@@ -389,6 +425,10 @@ describe('a large file of an untrusted repository', () => {
     {
       about: 'a group with a long condition',
       rows: `<ItemGroup Condition="'$(Kit)' == '${'k'.repeat(50_000)}'">${many(1000, (i) => kit(i, `'$(CI)' == '${i}'`))}</ItemGroup>`,
+    },
+    {
+      about: 'an item with many names and versions',
+      rows: `<ItemGroup><PackageReference Include="${many(1000, (i) => `Example.Kit${i};`)}">${many(1000, inner)}</PackageReference></ItemGroup>`,
     },
   ])('should declare the packages of $about in less text than the file', async ({ rows }) => {
     const found = await references(rows);

@@ -97,20 +97,6 @@ def pom_value(value: str | None, properties: dict) -> str | None:
     return text if text and "$" not in text and len(text) <= TEXT_LIMIT else None
 
 
-def msbuild_version(node) -> str | None:
-    """A `PackageReference`'s or `PackageVersion`'s `VersionOverride` or `Version` as the file writes it: one naming an
-    MSBuild property (`$(`) has the value that only MSBuild's evaluation states. MSBuild reads the attribute, then the child
-    elements, and the last one holds. None for none, or where an element's own condition chooses it."""
-    for field in ("VersionOverride", "Version"):
-        children = [child for child in node if child.tag.split("}")[-1] == field]
-        if any(child.get("Condition") for child in children):
-            return None
-        value = children[-1].text if children else node.get(field)
-        if value and value.strip():
-            return value.strip()
-    return None
-
-
 def _family(ecosystem: str) -> str:
     return {"pnpm": "npm", "yarn": "npm", "bun": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
             "melos": "pub", "stack": "cabal", "msbuild": "dotnet"}.get(ecosystem, ecosystem)
