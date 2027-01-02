@@ -64,6 +64,8 @@ export class Payload implements Analyser {
   public evidence: Analyser['evidence'] = [];
   public mentions: HostMention[] = [];
   #virtual: boolean;
+  /** The paths, in the project, of the files that have the name of a rule and a text that its format refuses. */
+  #refused: string[] = [];
   #declarations = new Map<string, Declaration>();
   /** The key of every item in `evidence`: it is kept with the array, so that a merge does not have to build it again. */
   #evidenceKeys = new Set<string>();
@@ -142,6 +144,8 @@ export class Payload implements Analyser {
 
       const resArray = Array.isArray(res) ? res : [res];
       for (const pl of resArray) {
+        for (const path of pl.#refused)
+          options.inventory?.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
         if (pl.#virtual) {
           this.#absorb(pl);
         } else {
@@ -196,6 +200,13 @@ export class Payload implements Analyser {
 
       await ctx.recurse(options, file.fp);
     }
+  }
+
+  /**
+   * Say that the format of a file refuses it, so that the inventory lists it among the files with no facts.
+   */
+  refuse(path: string): void {
+    this.#refused.push(path);
   }
 
   /**
