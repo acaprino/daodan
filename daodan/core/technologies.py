@@ -40,14 +40,15 @@ from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 20  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 21  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
-    """A Gradle version catalog or .NET central package versions: a package there has its version, and the modules
-    that use it are its `used_in` (`service_registry.step1_packages`), not the one holding the file."""
+    """A Gradle version catalog, .NET central package versions or the SDK versions of global.json: a package there has
+    its version, and the modules that use it are its `used_in` (`service_registry.step1_packages`), not the one holding
+    the file."""
     name = Path(rel or "").name
-    return name.endswith(".versions.toml") or name == "Directory.Packages.props"
+    return name.endswith(".versions.toml") or name in ("Directory.Packages.props", "global.json")
 
 
 def module_declaration(sign: dict) -> bool:

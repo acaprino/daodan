@@ -26,7 +26,7 @@ SCOPES = {
                 "setup.install_requires", "options.install_requires", "requires"),
     "dev": ("dev", "devDependencies", "dev-dependencies", "dev-packages", "dependency-groups.", "tool.uv.dev-dependencies",
             "tool.pdm.dev-dependencies.", "tool.poetry.dev-dependencies", "tool.poetry.group.", "tool.hatch.envs.", "envs."),
-    "build": ("build-dependencies", "build-system.requires", "build-requires", "python-requires"),
+    "build": ("build-dependencies", "build-system.requires", "build-requires", "python-requires", "msbuild-sdks"),
     "optional": ("optional", "optionalDependencies", "project.optional-dependencies.", "setup.extras_require",
                  "setup.extras_require.", "options.extras_require."),
 }

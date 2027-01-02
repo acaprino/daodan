@@ -92,15 +92,16 @@ export interface Declaration {
   /** Relative to the analysed root, with `/`. */
   path: string;
   line?: number;
-  /** The manifest section that states it (Cargo's `dev-dependencies`, `workspace.dependencies`): each its own declaration. */
+  /** The manifest section that states it (Cargo's `dev-dependencies`, `workspace.dependencies`; `msbuild-sdks` for an
+   * MSBuild project SDK, wherever it is named): each its own declaration. */
   group?: string;
   /** Cargo's local package, to identify its entries in a workspace lock. */
   crate?: string;
-  /** The platform condition of the section, as the manifest writes it (Cargo's `cfg(unix)`). */
+  /** The platform condition of the section, as the manifest writes it (Cargo's `cfg(unix)`, MSBuild's `Condition`). */
   target?: string;
   /** The key the manifest names the package by, where it differs from `name`. */
   alias?: string;
-  /** The requirement is taken from the workspace's shared table (Cargo's `workspace = true`). */
+  /** The requirement is taken from the workspace's shared table (Cargo's `workspace = true`, global.json's SDKs). */
   inherited?: boolean;
   /** What a declaration that is no dependency is: a BOM that the build imports for the versions it manages. */
   role?: 'bom';

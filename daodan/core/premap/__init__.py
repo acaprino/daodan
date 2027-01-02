@@ -197,6 +197,8 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
             "#" in str(value) and "#" not in str(holder[name])):  # the same file, and its line
         holder[name] = value
+    elif (facet, where, entry.get("ecosystem")) == ("packages", "version", "nuget") and "$(" in str(value):
+        pass  # the expression that the file writes: MSBuild's evaluation, which comes before its readers, has its value
     elif not _same(facet, field, holder[name], value, entry.get("ecosystem")):
         entry.setdefault("conflicts", []).append({"field": where, "value": value, "source": source,
                                                   "kept_from": entry["_from"][where]})
@@ -218,7 +220,7 @@ def _places(places: list[str]) -> list[str]:
 def _used(packages: list[dict]) -> list[dict]:
     """Group central declarations by catalog, then fold unambiguous uses with their original scopes."""
     def key(entry, place):
-        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place)
+        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place), _sdk(entry)
 
     def fold(target, entry, places):
         target["used_in"] = _places([*target["used_in"], *places])
@@ -270,6 +272,11 @@ def _used(packages: list[dict]) -> list[dict]:
     return out
 
 
+def _sdk(item: dict) -> str | None:
+    """An MSBuild project can name an SDK as it names a package: two requests, with a version each."""
+    return item.get("group") if item["ecosystem"] == "nuget" else None
+
+
 def package_variant(item: dict):
     """A workflow can use several refs, and two npm groups can give one alias distinct targets."""
     if item.get("ecosystem") == "npm" and item.get("package_name"):
@@ -283,7 +290,7 @@ def _package_matcher(entries: list[dict], source: str):
     def site(item):
         ecosystem, name = item["ecosystem"], item["name"]
         return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
-                _file(item.get("declared_in")))
+                _file(item.get("declared_in")), _sdk(item))
 
     def keys(item):
         base = site(item)
