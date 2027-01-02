@@ -43,4 +43,5 @@ cause. The run shows a program of the hosted machine instead, and which one it i
 
 A reading of what runs therefore cannot say who started it. The machine's real test
 (`test_the_real_machine_is_turned_on_and_off_by_hand_and_an_analysis_takes_it_over`) now reads the commands that Daodan
-gives WSL: each one lists the distributions or names `daodan-kiri`.
+gives WSL: each one lists the distributions or names `daodan-kiri`. It [passes](https://github.com/acaprino/daodan/actions/runs/53355280030)
+on Daodan `0da239bb`.

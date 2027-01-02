@@ -1302,8 +1302,8 @@ Janura gateway closes at 19:00 Italian time, and the same test passes at 08:30 t
 
 ### Kiri 0.4.0
 
-Read in the published source between `v0.3.2` and `v0.4.0` on 2 January 2027. No run on a real Kiri `0.4.0` yet: what a
-run must settle is in the [register](../upstream-gaps.md#toolchains-and-build-tools).
+Read in the published source between `v0.3.2` and `v0.4.0` on 2 January 2027, and run that day on Windows with WSL 2. What
+the runs proved, and what has no run yet, is in the [register](../upstream-gaps.md#toolchains-and-build-tools).
 
 | Upgrade hazard | In Kiri `0.4.0` | In Daodan |
 | --- | --- | --- |

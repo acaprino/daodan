@@ -28,7 +28,7 @@ plays in this module. Count an incorrect change to a correct assignment separate
 | Execution | [Start recipes](start-recipe/README.md) · [Kubernetes](kubernetes-starts/README.md) · [Container sizing](module-runtime/README.md) · [Recording costs](recording-time/README.md) |
 | Windows and interaction | [Windows package](app-on-windows/README.md) · [Native starts](window-starts/README.md) · [Python windows](gui-python/README.md) · [Screens and logins](ui-flows-auth/README.md) |
 | Graph and map | [Syntax tree queries](tree-walk/README.md) · [Graph performance](graph-analysis/README.md) · [Projection and layout](codebase-explorer/README.md) · [Project history](project-history/README.md) |
-| Containers and network | [Kiri on Linux](kiri-everywhere/README.md) · [Transparent gateway](transparent-gateway/README.md) · [Tool isolation](whitehat-socket/README.md) · [Browser proxy](zap-proxy/README.md) |
+| Containers and network | [Kiri on Linux](kiri-everywhere/README.md) · [Who starts the other WSL distribution](wsl-neighbour/README.md) · [Transparent gateway](transparent-gateway/README.md) · [Tool isolation](whitehat-socket/README.md) · [Browser proxy](zap-proxy/README.md) |
 | Data protection | [Secret masking](secret-detection/README.md) · [Exported project files](package-security/README.md) |
 | Review and agents | [Reviewer selection](review-dependencies/README.md) · [Interface layers](review-recall/interface-layers.md) · [Blind discovery](blind-discovery/README.md) |
 
