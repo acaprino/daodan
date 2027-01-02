@@ -44,8 +44,9 @@ def test_dockerfile_and_compose_keep_the_original_registry_and_owning_publisher(
     dockerfile = [p for p in images if premap._file(p["declared_in"]) == "Dockerfile"]
     assert {p["name"] for p in dockerfile} == {
         "redis", "mirror.example/redis", "localhost:5000/playwright", "mcr.microsoft.com/playwright"}
-    assert len(images) == 7 and {s.partition("@")[0] for p in dockerfile for s in p["sources"]} <= {
-        "mercury-manifests", "stack-analyser"}
+    assert len(images) == 7
+    for image in dockerfile:  # the stack scan reads the file, and so does the pre-map: one alone would hide the other's loss
+        assert {source.partition("@")[0] for source in image["sources"]} == {"mercury-manifests", "stack-analyser"}
     assert any(g["kind"] == "model_not_run" and g["source"].startswith("buildkit@") for g in facts["gaps"])
     stages = [{"line": n, "base": base} for n, base in enumerate((
         "registry-1.docker.io/library/redis:7", "mirror.example/redis", "localhost:5000/playwright",

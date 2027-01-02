@@ -211,6 +211,24 @@ export function gradleTestFrameworks(source: string): {
 }
 
 export function gradleDependencies(source: string, catalog: Catalog): Dependency[] {
+  return declarations(source, { catalog, unapplied: false });
+}
+
+/**
+ * The plugins of a build script that state their version, by their marker artifacts. One with `apply false` is there for
+ * the version alone, which this build and those below it then take from it
+ * (https://docs.gradle.org/current/userguide/plugins_intermediate.html#sec:subprojects_plugins_dsl).
+ */
+export function gradlePluginVersions(source: string, catalog: Catalog): Dependency[] {
+  return declarations(source, { catalog, unapplied: true }).filter(
+    ([, key, version]) => version !== '' && key.endsWith('.gradle.plugin')
+  );
+}
+
+function declarations(
+  source: string,
+  { catalog, unapplied }: { catalog: Catalog; unapplied: boolean }
+): Dependency[] {
   const result: Dependency[] = [];
   const blocks: string[] = [];
   let statement: string[] = [];
@@ -256,7 +274,7 @@ export function gradleDependencies(source: string, catalog: Catalog): Dependency
     ) {
       if (args.length > 1 && !['version', '.version', 'apply', '.apply'].includes(args[1])) return;
       const applyAt = args.findIndex((arg) => arg === 'apply' || arg === '.apply');
-      if (applyAt !== -1 && args[applyAt + 1] !== 'true') return;
+      if (!unapplied && applyAt !== -1 && args[applyAt + 1] !== 'true') return;
       if (call === 'alias') {
         if (args[0]?.startsWith('libs.plugins.')) append(result, catalog.get(args[0]) ?? []);
       } else {
