@@ -345,7 +345,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=main.__doc__, fromfile_prefix_chars="@")
     parser.convert_arg_line_to_args = str.split
     parser.add_argument("--work", type=Path, required=True, help="the revisions, their caches, one project at a time")
-    parser.add_argument("--out", type=Path, required=True, help="the records, one <case>.log per pair")
+    parser.add_argument("--out", type=Path, required=True, help="the records, a folder for each candidate")
     parser.add_argument("--runner", default="linux", help="the runner's name in the records")
     parser.add_argument("pairs", nargs="+", metavar="ab-CASE|ba-CASE")
     given = parser.parse_args(argv)
@@ -358,9 +358,10 @@ def main(argv=None):
         parser.error(f"no such pair: {' '.join(unknown)}")
     if len({case for _, case in asked}) != len(asked):
         parser.error("a case is named twice")
-    given.out.mkdir(parents=True, exist_ok=True)
+    out = given.out / pins()["b"]["commit"][:12]  # a pair of another candidate is not a pair already measured
+    out.mkdir(parents=True, exist_ok=True)
     given.work.mkdir(parents=True, exist_ok=True)
-    before = {case: read(log) for _, case in asked if (log := given.out / f"{case}.log").is_file()}
+    before = {case: read(log) for _, case in asked if (log := out / f"{case}.log").is_file()}
     left = [(order, case) for order, case in asked if before.get(case, {}).get("state") != "complete"]
     print(f"{len(asked) - len(left)} of {len(asked)} pairs already have a complete record", flush=True)
     if not left:
@@ -371,7 +372,7 @@ def main(argv=None):
     for order, case in left:
         last = before.get(case)
         earlier = [*last.pop("earlier"), last] if last else []  # what an attempt that did not end well said stays
-        record = session.pair(case, order, given.out, earlier)
+        record = session.pair(case, order, out, earlier)
         lost += record["state"] != "complete"
         print(case, order, record["state"], record["class"], record["cause"] or "", flush=True)
     return int(bool(lost))

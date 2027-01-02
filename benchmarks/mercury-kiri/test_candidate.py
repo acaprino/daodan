@@ -474,11 +474,11 @@ def test_every_row_is_kept_for_a_comparison_made_later(measured):
 
 def test_a_list_started_again_measures_only_what_has_no_complete_record(measured, monkeypatch, tmp_path):
     """The first start of the list, from a file, loses `market`. The second measures it alone, and its record keeps the
-    first attempt."""
-    asked, real = [], candidate.Session.pair
+    first attempt. Another candidate starts from nothing, and leaves the records of the first where they are."""
+    asked, real, chosen = [], candidate.Session.pair, {**PINS}
 
     def opened(self):
-        self.base["pins"] = PINS
+        self.base["pins"] = chosen
         return self
 
     def pair(self, case, order, folder, earlier):
@@ -486,14 +486,15 @@ def test_a_list_started_again_measures_only_what_has_no_complete_record(measured
         return real(self, case, order, folder, earlier)
 
     monkeypatch.setattr(candidate, "CASES", ["market", "shop"])
+    monkeypatch.setattr(candidate, "pins", lambda: chosen)
     monkeypatch.setattr(candidate.Session, "open", opened)
     monkeypatch.setattr(candidate.Session, "pair", pair)
-    out, names = tmp_path / "out", tmp_path / "pairs.txt"
+    out, names = tmp_path / "out" / ("b" * 12), tmp_path / "pairs.txt"
     names.write_text("ab-shop ba-market\n\n")
 
     def start():
         asked.clear()
-        code = candidate.main(["--work", str(measured.session.root), "--out", str(out), f"@{names}"])
+        code = candidate.main(["--work", str(measured.session.root), "--out", str(out.parent), f"@{names}"])
         return code, [*asked]
 
     measured.revisions(b='if "market" in str(project): raise OSError("the disk is full")')
@@ -509,6 +510,9 @@ def test_a_list_started_again_measures_only_what_has_no_complete_record(measured
         ("incomplete", "b failed: OSError: the disk is full")
     ]
     assert start() == (0, [])
+    chosen["b"] = {**PINS["b"], "commit": "c" * 40}
+    assert start() == (0, ["ab-shop", "ba-market"])
+    assert (out / "shop.log").read_bytes() == first and (out.parent / ("c" * 12) / "shop.log").is_file()
 
 
 @pytest.mark.parametrize("names", [["ab-nowhere"], ["xy-shop"], ["shop"], ["ab-shop", "ba-shop"]])
