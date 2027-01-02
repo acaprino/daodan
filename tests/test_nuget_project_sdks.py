@@ -5,6 +5,7 @@ import pytest
 from test_codebase_map_stack_recognition import snapshot_of
 
 from daodan.core import premap, service_registry, stack_analyser, stack_recognition, technologies
+from daodan.security import scan
 
 GROUP = "msbuild-sdks"
 SOURCES = (premap.project_files, premap.stack_packages)
@@ -95,6 +96,24 @@ def test_the_module_of_a_project_has_its_sdk_apart_from_its_packages_and_no_modu
         ("quality/Load/Load.csproj", "Example.Testing", "4.0.2", GROUP, "global.json#L4"),
         ("tools/One/One.csproj", "Example.Testing", "5.0.0", GROUP, "tools/global.json#L1"),
         ("tools/Two/Two.csproj", "Example.Signing", "$(SigningVersion)", GROUP, None)}
+
+
+def test_the_security_check_keeps_an_sdk_as_a_build_dependency_and_reports_no_advisory(recognised):
+    manifest, facts = recognised
+    facts["units"] = [_unit(path) for path in FILES if path.endswith(".csproj")]
+    report = scan.report(None, technologies.ensure(manifest, facts=facts), facts)
+    rows = {(row["name"].casefold(), row.get("requirement")): row
+            for row in report["components"] if row["ecosystem"] == "nuget"}
+    assert {key: row.get("scope") for key, row in rows.items()} == {
+        ("example.library", "1.2.3"): None, ("example.publish", "10.0.15-nightly.42.2"): ["build"],
+        ("example.testing", "4.0.2"): ["build"], ("example.testing", "5.0.0"): ["build"],
+        ("example.unused", "3.0.44"): ["build"], ("example.signing", None): ["build"]}
+    # MSBuild alone knows if this one is there and at which version: the request stays, with its condition.
+    assert [site["target"] for site in rows["example.signing", None]["evidence"]] == ["'$(CI)' == 'true'"]
+    # A request of a source file, in an ecosystem without advisories: nothing says that it is installed or vulnerable.
+    assert {row["state"] for row in rows.values()} == {"unsupported_ecosystem"}
+    assert {site["kind"] for row in rows.values() for site in row["evidence"]} == {"declared"}
+    assert not report["findings"] and not report["unresolved"]
 
 
 @pytest.mark.parametrize("version", ["1.0.0", None], ids=["own version", "version from elsewhere"])
