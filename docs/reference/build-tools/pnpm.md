@@ -19,10 +19,14 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `build_units._pnpm_workspace` reads the `packages` list; `npm-files` reads the origins in `pnpm-lock.yaml`, and the range or the origin that a catalog gives to a `catalog:` request; `npm-start` names the runner | a unit `pnpm-workspace` with its `members`; `registries`; `starts` and `builds` with `runner: "pnpm"` |
+| 4 `find_modules` | host | `build_units._pnpm_workspace` reads the `packages` list; `npm-files` reads the origins in `pnpm-lock.yaml`, the registries of `pnpm-workspace.yaml` (`registry`, and [`registries`](https://pnpm.io/registries) by scope or by address), and the range or the origin that a catalog gives to a `catalog:` request; `npm-start` names the runner | a unit `pnpm-workspace` with its `members`; `registries`; `starts` and `builds` with `runner: "pnpm"` |
 | 4 `find_modules` | container | Corepack runs `pnpm --recursive list --depth -1 --json`. The workspace's lockfile importers supply the resolved local links | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5, 6 | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
 | 7 `run_and_observe` | container | builds, starts and [recorded test scripts](families/node.md#tests-and-apps-step-7) run with `pnpm` | observed call sites, run logs |
+
+**Example.** The shop's `pnpm-workspace.yaml` lists `https://npm.shop.example/` under `registries`, with `@shop` among its
+`scopes`. `pnpm-lock.yaml` pins `@shop/badge` 2.1.0 and writes no address. Daodan gives the package that registry, and
+the report says that it was not checked. An advisory on a public package of the same name does not reach it.
 
 **Which pnpm runs in a folder** (`node.pnpm`,
 [ADR](../../adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)):
@@ -91,6 +95,8 @@ changed in pnpm 12.
 - `toolchain_unavailable`: Corepack, or the chosen `pnpm@<version>`, could not be installed.
 - A lockfile that the chosen pnpm refuses (formats 5.x and 6.1, or one newer than a declared pnpm) produces a restore
   error. Daodan leaves the file intact.
+- A registry with a `prefix`: its packages are
+  [compared with no advisory](../../architecture/services/security.md#packages-from-another-source).
 - pnpm's strict `node_modules` hoists no dependency of a dependency. The Angular workspace script resolves
   `@angular-devkit/core` through `@angular/cli` for that layout ([Angular CLI](angular-cli.md)).
 
