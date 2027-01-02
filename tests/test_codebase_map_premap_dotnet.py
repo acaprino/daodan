@@ -238,6 +238,74 @@ def test_a_central_package_the_registry_knows_is_used_by_each_project_that_names
     assert arrows == ["src/Api/Api.csproj", "src/Core/Core.csproj"]
 
 
+def evaluated(**items):
+    """An evaluation with central package management, written by hand in the form of the recorded ones."""
+    return {"returncode": 0, "stderr": "", "root": "/work", "stdout": json.dumps({
+        "Properties": {"OutputType": "Library", "TargetFramework": "net10.0", "ManagePackageVersionsCentrally": "true"},
+        "Items": {kind: [{"Identity": name, "DefiningProjectFullPath": where, **fields} for name, where, fields in rows]
+                  for kind, rows in items.items()}})}
+
+
+NUGET = "/usr/share/dotnet/sdk/10.0.404/NuGet.targets"
+CENTRAL = "/work/Directory.Packages.props"
+
+
+def evaluate(tmp_path, files, answers):
+    """The pre-map of `files`, and the items asked for each project, whose evaluations are `answers`."""
+    for path, text in files.items():
+        (tmp_path / "proj" / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "proj" / path).write_text(text, encoding="utf-8")
+    manifest, asked = tmp_path / "out" / "manifest.sqlite", {}
+    snapshot.read_project(tmp_path / "proj", manifest)
+
+    def runner(commands):
+        listing = {"returncode": 0, "stdout": "", "stderr": ""}
+        for one in commands:
+            if one["argv"][0] == "sh":
+                asked[one["argv"][3]] = [arg.partition(":")[2] for arg in one["argv"] if arg.startswith("-getItem:")]
+        return [answers[one["argv"][3]] if one["argv"][0] == "sh" else listing for one in commands]
+    return premap.write(manifest, sources=(premap.project_files, dotnet), runner=runner), asked
+
+
+def test_a_global_package_reference_is_a_package_of_each_project_that_msbuild_gives_it(tmp_path):
+    """NuGet.targets, a file of the .NET SDK, makes a reference and a version of each `GlobalPackageReference` where
+    `RestoreEnableGlobalPackageReference` is not false. The file that writes the item declares the package, at the
+    version that only the evaluation states; the projects that got the reference use it."""
+    item = ("Example.Analyzer", CENTRAL, {"Version": "2.26.1"})
+    given = evaluated(GlobalPackageReference=[item], PackageVersion=[("Example.Analyzer", NUGET, {"Version": "2.26.1"})],
+                      PackageReference=[("Example.Analyzer", NUGET, {"Version": "", "PrivateAssets": "All"})])
+    record, asked = evaluate(tmp_path, {
+        "Directory.Packages.props": "<Project>\n<PropertyGroup><ToolVersion>2.26.1</ToolVersion></PropertyGroup>\n"
+                                    '<ItemGroup><GlobalPackageReference Include="Example.Analyzer" '
+                                    'Version="$(ToolVersion)" /></ItemGroup></Project>\n',
+        **{f"src/{name}/{name}.csproj": '<Project Sdk="Microsoft.NET.Sdk" />\n' for name in ("App", "Lib", "Off")},
+    }, {"App.csproj": given, "Lib.csproj": given, "Off.csproj": evaluated(GlobalPackageReference=[item])})
+    assert [(p["name"], p["declared_in"], p["version"], p["used_in"]) for p in record["packages"]] == [
+        ("Example.Analyzer", "Directory.Packages.props#L3", "2.26.1", ["src/App/App.csproj", "src/Lib/Lib.csproj"])]
+    assert all("GlobalPackageReference" in items for items in asked.values())
+
+
+def test_a_reference_has_the_version_that_msbuild_evaluates_from_the_expression_its_project_writes(tmp_path):
+    """`Example.Library` has the value of a property that another file sets. What the .NET SDK adds for itself is no
+    request of the project, and central package management keeps its own file. No file writes a
+    `GlobalPackageReference`: MSBuild is asked for none."""
+    path, project = "src/App/App.csproj", "/work/src/App/App.csproj"
+    record, asked = evaluate(tmp_path, {
+        "Directory.Packages.props": '<Project><ItemGroup><PackageVersion Include="Example.Central" Version="4.0.0" />'
+                                    "</ItemGroup></Project>\n",
+        path: '<Project Sdk="Microsoft.NET.Sdk">\n<ItemGroup>\n'
+              '<PackageReference Include="Example.Library" VersionOverride="$(LibraryVersion)" />\n'
+              '<PackageReference Include="Example.Central" />\n</ItemGroup></Project>\n',
+    }, {"App.csproj": evaluated(
+        PackageVersion=[("Example.Central", CENTRAL, {"Version": "4.0.0"})],
+        PackageReference=[("Example.Library", project, {"VersionOverride": "1.2.3-rc.1"}), ("Example.Central", project, {}),
+                          ("Microsoft.NET.ILLink.Tasks", "/usr/share/dotnet/sdk/10.0.404/Sdk.targets", {"Version": "10.0.4"})])})
+    assert sorted((p["name"], p["declared_in"], p["version"], p.get("used_in")) for p in record["packages"]) == [
+        ("Example.Central", "Directory.Packages.props#L1", "4.0.0", [f"{path}#L4"]),
+        ("Example.Library", f"{path}#L3", "1.2.3-rc.1", None)]
+    assert asked == {"App.csproj": list(dotnet.ITEMS)}
+
+
 def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
     """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one

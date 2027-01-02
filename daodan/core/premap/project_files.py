@@ -3,9 +3,9 @@
 `Package.swift`: the `// swift-tools-version:` line, which SwiftPM reads before it compiles the manifest and only as
 the file's first line. An MSBuild project (`.csproj`) or `Directory.Build.props`: `TargetFramework`, each of
 `TargetFrameworks`, and C#'s `LangVersion`, with `line`. A value naming an MSBuild property is a
-`toolchain_undeclared` gap: only MSBuild's evaluation states it. The `PackageReference`, `PackageVersion` and
-`FrameworkReference` items the file writes are `packages`, with their line; what a project's SDK references for it
-(the Web SDK's `Microsoft.AspNetCore.App`) only MSBuild's evaluation states (`dotnet`).
+`toolchain_undeclared` gap: only MSBuild's evaluation states it. The `PackageReference`, `PackageVersion`,
+`GlobalPackageReference` and `FrameworkReference` items the file writes are `packages`, with their line; what a
+project's SDK references for it (the Web SDK's `Microsoft.AspNetCore.App`) only MSBuild's evaluation states (`dotnet`).
 """
 from __future__ import annotations
 
@@ -17,13 +17,12 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
-from daodan.core.premap.dotnet import PROJECTS
+from daodan.core.premap.dotnet import CENTRAL, GLOBAL, PROJECTS
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v8", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v9", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SWIFT = "Package.swift"
-CENTRAL = "Directory.Packages.props"
 SHARED = ("Directory.Build.props", CENTRAL)
 PROJECT_FILES = {"swiftpm": SWIFT, "dotnet": (*(f"*{suffix}" for suffix in PROJECTS), *SHARED)}
 
@@ -66,7 +65,7 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
 
     for node in project.iter():
         field = node.tag.rsplit("}", 1)[-1]
-        if field in ("PackageReference", "PackageVersion", "FrameworkReference"):
+        if field in ("PackageReference", "PackageVersion", GLOBAL, "FrameworkReference"):
             pkg = (node.attrib.get("Include") or node.attrib.get("Update") or "").strip()
             # a `PackageReference` without its own version takes the central one (central package management)
             add_pkg(pkg, node, msbuild_version(node) or (central.get(pkg.casefold()) if field == "PackageReference"

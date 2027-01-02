@@ -15,7 +15,11 @@ names an environment variable NuGet did not expand is a `manifest_partial` gap, 
 `model_failed` gap of the folder. With central package management
 (`ManagePackageVersionsCentrally`), a `PackageReference` without a version of its own takes the `PackageVersion` of the
 same name the evaluation holds: one `packages` fact per package and file that defines it (each item's
-`DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. Each
+`DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. So has
+each `GlobalPackageReference`, of which NuGet's targets make a reference and its version in every project: where a
+Directory.Packages.props writes one, the evaluation is asked for these items too, as they alone say which file defines
+them. A reference with a version of its own is for the project file to declare. Where that file writes an expression,
+the fact has the version MSBuild gives it. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
 defines it, the project file where that is the SDK's own; where that is a file the project imports (a
@@ -58,7 +62,7 @@ from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v1")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -77,6 +81,7 @@ PROJECT_FILES = {"dotnet": (*(f"*{suffix}" for suffix in (*PROJECTS, *SOLUTIONS)
                             "global.json")}
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
+CENTRAL, GLOBAL = "Directory.Packages.props", "GlobalPackageReference"  # GLOBAL is asked only where CENTRAL writes one
 INNER = "\x1d"  # starts the answer of each inner build in `EVALUATE`'s output
 EVALUATE = ('o=$(dotnet msbuild "$0" -nologo "$@"); s=$?; printf "%s\\n" "$o"; [ "$s" = 0 ] || exit "$s"; for f in'
             ' $(printf "%s" "$o" | python3 -c \'import json, sys; p = json.load(sys.stdin)["Properties"];'
@@ -99,8 +104,10 @@ def _folder(rel: str) -> str:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     projects = sorted((rel for rel in context.inventory.files if PurePosixPath(rel).suffix.lower() in PROJECTS),
                       key=lambda r: (r.count("/"), r))
+    items = (*ITEMS, *([GLOBAL] if any(GLOBAL in context.inventory.text(rel) for rel in context.inventory.files
+                                       if PurePosixPath(rel).name == CENTRAL) else ()))
     queries = [{"tool": "dotnet", "argv": ["sh", "-c", EVALUATE, PurePosixPath(rel).name,
-                                        *(f"-getProperty:{p}" for p in PROPERTIES), *(f"-getItem:{i}" for i in ITEMS)],
+                                        *(f"-getProperty:{p}" for p in PROPERTIES), *(f"-getItem:{i}" for i in items)],
              "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects]
     queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
                     "cwd": _folder(path), "env": ENV, "phase": "execute"}
@@ -176,7 +183,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for file in sorted(context.inventory.files):
         if PurePosixPath(file).suffix.lower() in SOLUTIONS:
             solutions.setdefault(_folder(file), []).append(file)
-    units, central, shared, starts, builds, tests = [], {}, {}, [], [], {}
+    units, central, shared, own, starts, builds, tests = [], {}, {}, {}, [], [], {}
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
         if any(item["Identity"].casefold() == TEST_SDK for item in items.get("PackageReference", [])):
@@ -216,21 +223,24 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                      {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
             if where != manifest:
                 fact["used_in"] = sorted({*fact.get("used_in", ()), manifest})
-        if (properties.get("ManagePackageVersionsCentrally") or "").lower() != "true":
-            continue
-        versions = {item["Identity"].casefold(): item for item in items.get("PackageVersion", [])}
+        versions = {}
+        if (properties.get("ManagePackageVersionsCentrally") or "").lower() == "true":
+            versions = {item["Identity"].casefold(): item for kind in ("PackageVersion", GLOBAL) for item in items.get(kind, [])}
         for item in items.get("PackageReference", []):
-            written = versions.get(item["Identity"].casefold())
-            if written is None or item.get("Version") or item.get("VersionOverride"):
-                continue  # a version of its own: the project file declares the package
-            where, user = rel(written["DefiningProjectFullPath"]), rel(item["DefiningProjectFullPath"])
-            if where and user:
-                fact = central.setdefault((written["Identity"].casefold(), where), {
+            name = item["Identity"].casefold()
+            if version := item.get("VersionOverride") or item.get("Version"):
+                if "$(" in context.inventory.text(manifest) and rel(item["DefiningProjectFullPath"]) == manifest:
+                    own.setdefault((name, manifest), {"ecosystem": "nuget", "name": item["Identity"],
+                                                      "declared_in": manifest, "version": version})
+            elif (written := versions.get(name)) and (where := rel(written["DefiningProjectFullPath"])):
+                user = rel(item["DefiningProjectFullPath"]) or manifest  # an SDK's file made it for the project
+                fact = central.setdefault((name, where), {
                     "ecosystem": "nuget", "name": written["Identity"], "declared_in": where,
                     **({"version": written["Version"]} if written.get("Version") else {}), "used_in": []})
                 if user not in fact["used_in"]:
                     fact["used_in"].append(user)
-    packages = [*shared.values(), *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
+    packages = [*shared.values(), *own.values(),
+                *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
              **({"starts": starts} if starts else {}), **({"builds": builds} if builds else {}),
              **({"tests": sorted(tests.values(), key=lambda t: (t["root"], t["declared_in"]))} if tests else {})}
