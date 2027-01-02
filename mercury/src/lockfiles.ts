@@ -80,7 +80,7 @@ let compiled: Promise<object> | undefined;
 let running: Promise<Reader> | undefined;
 
 /** An ordinary lockfile of 4 MiB takes less than half of it. One of 40 KB can be built to take all that a module can have. */
-const MAX_MEMORY_BYTES = 512 * 1024 * 1024;
+export const MAX_MEMORY_BYTES = 512 * 1024 * 1024;
 
 /** Loaded on the first lockfile. The module gets no argument, variable, folder or connection. */
 async function start(): Promise<Reader> {

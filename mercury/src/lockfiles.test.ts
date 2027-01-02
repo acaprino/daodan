@@ -6,7 +6,13 @@ import { expect, test, vi } from 'vitest';
 
 import { analyser } from './analyser/index.js';
 import { Inventory } from './inventory.js';
-import { MAX_LOCKFILE_BYTES, MAX_PIPFILE_BYTES, lockfiles, readLockfiles } from './lockfiles.js';
+import {
+  MAX_LOCKFILE_BYTES,
+  MAX_MEMORY_BYTES,
+  MAX_PIPFILE_BYTES,
+  lockfiles,
+  readLockfiles,
+} from './lockfiles.js';
 import { FakeProvider } from './provider/fake.js';
 import { FSProvider } from './provider/fs.js';
 
@@ -795,19 +801,31 @@ test('says which files it could not read, without their text, and reads the othe
 });
 
 test('stops a reader that takes too much memory, and reads the next lockfile', async () => {
-  const start = performance.now();
-  const found = await read(
-    fixture({
-      'pdm.lock': `${'a.'.repeat(20_000)}a = 1`, // Without a limit, 4 GiB and most of a minute.
-      'renv.lock': samples.find(({ name }) => name === 'renv.lock')!.text,
-    })
-  );
+  const instantiate = vi.spyOn(WebAssembly, 'instantiate');
+  try {
+    const found = await read(
+      fixture({
+        'pdm.lock': `${'a.'.repeat(20_000)}a = 1`, // Without a limit, 4 GiB and most of a minute.
+        'renv.lock': samples.find(({ name }) => name === 'renv.lock')!.text,
+      })
+    );
 
-  expect(performance.now() - start).toBeLessThan(10_000);
-  expect(found).toStrictEqual([
-    { path: 'pdm.lock', packages: [], reason: 'parser' },
-    { path: 'renv.lock', type: 'cran', packages: [['dplyr', '1.1.4']] },
-  ]);
+    expect(found).toStrictEqual([
+      { path: 'pdm.lock', packages: [], reason: 'parser' },
+      { path: 'renv.lock', type: 'cran', packages: [['dplyr', '1.1.4']] },
+    ]);
+
+    // How far the reader went, which its module keeps. The time would be the machine's: a busy one takes twice as long.
+    const stopped = (await instantiate.mock.results[0].value) as {
+      exports: { memory: { buffer: ArrayBuffer } };
+    };
+    const taken = stopped.exports.memory.buffer.byteLength;
+
+    expect(taken).toBeGreaterThan(MAX_MEMORY_BYTES);
+    expect(taken).toBeLessThan(2 * MAX_MEMORY_BYTES);
+  } finally {
+    instantiate.mockRestore();
+  }
 }, 60_000);
 
 test('gives each module functions of ours, and a large lockfile a module of its own', async () => {
