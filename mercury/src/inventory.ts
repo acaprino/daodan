@@ -106,7 +106,8 @@ export class Inventory {
         value.length > 256 ||
         !value.trim() ||
         !/^[\w.-]+$/.test(id) ||
-        !/^[\w .+*|<>=^~,!()-]+$/.test(value)
+        // nvm names a long-term support line with a slash (`lts/*`, `lts/hydrogen`). No other version has one.
+        !/^(?:lts\/)?[\w .+*|<>=^~,!()-]+$/.test(value)
       )
         return;
       this.toolchains.push({

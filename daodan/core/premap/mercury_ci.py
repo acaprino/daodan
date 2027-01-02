@@ -39,7 +39,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 import json
-from pathlib import PurePosixPath
+from pathlib import PurePosixPath, PureWindowsPath
 import posixpath
 import re
 import shlex  # render argument vectors and check whether a literal needs quoting
@@ -57,7 +57,7 @@ from daodan.core.premap.mercury_readers import (
 )
 
 NAME, VERSION, RANK = "mercury-ci", stack_analyser.VERSION, "reader"
-CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v1")
+CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v2")
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 # The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
@@ -786,17 +786,18 @@ SETUP_INPUTS = {
 }
 
 
-def _setup_tools(rel, doc, gaps):
-    """Keep each literal setup-action input at its workflow step."""
+def _setup_tools(rel, doc, gaps, foreign=False):
+    """Each tool a setup action installs at its workflow step, with the literal version of its input, or None and a gap
+    where the CI computes it. With `foreign`, the steps of another system's runner instead of the others."""
     for name, job in build_units._table(doc.get("jobs")).items():
-        if _foreign(job) or not isinstance(job.get("steps"), list):
+        if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
             continue
         for index, step in enumerate(job["steps"]):
-            if _foreign(step):
+            if not isinstance(step, dict) or (_foreign(job) or _foreign(step)) != foreign:
                 continue
             place = f"{rel}#jobs.{name}.steps.{index}"
             folder = str(step.get("working-directory") or _directory(job) or _directory(doc) or ".")
-            norm = posixpath.normpath(folder)
+            norm = posixpath.normpath(PureWindowsPath(folder).as_posix() if foreign else folder)
             uses = _action(str(step.get("uses") or ""))
             script = step.get("run")
             if isinstance(script, str) and ("${{" in script or (
@@ -819,7 +820,7 @@ def _setup_tools(rel, doc, gaps):
                     "${{" in norm or norm.startswith("/") or norm == ".." or norm.startswith("../")):
                 gaps.append({"kind": "model_partial", "path": place,
                              "detail": "Computed setup version or directory. Check the resolved workflow inputs."})
-                continue
+                text = None
             yield {"tool": _tool(tool), "version": text, "declared_in": place, "root": norm}
 
 
@@ -1839,7 +1840,7 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
         return {}, [{"kind": "model_failed", "path": where, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
-    runners, docs, tools, actions = _runners(), [], [], []
+    runners, docs, tools, foreign, actions = _runners(), [], [], [], []
     if len(lines) % 2:
         gaps.append({"kind": "model_failed", "path": where, "detail": "Incomplete workflow reader output."})
     for rel, text in zip(lines[::2], lines[1::2]):
@@ -1916,6 +1917,7 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
         else:
             actions.extend(_actions(rel, build_units._table(written)))
             tools.extend(_setup_tools(rel, build_units._table(doc), gaps))
+            foreign.extend(_setup_tools(rel, build_units._table(doc), [], foreign=True))
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
@@ -1931,6 +1933,11 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
                             if isinstance(step, dict) and isinstance(step.get("run"), str))
                 _alternatives(summary, commands, job.get("daodanMatrix"))
                 jobs.append(summary)
+    # A runner's system does not change the version a project builds with. What only Windows or macOS jobs set up is
+    # the one statement of it. Where a job Daodan can run sets the tool up too, even at a computed version, that one is.
+    known = {item["tool"] for item in tools}
+    tools = [item for item in [*tools, *(item for item in foreign if item["tool"] not in known)]
+             if item["version"] is not None]
     rows, (before, prepares) = before, system_packages.installations(
         [item for item in before if ("cause" not in item or item.get("tests"))
          and "wrapped" not in item and "unread" not in item], [*tests, *declared])

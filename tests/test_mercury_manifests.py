@@ -1,7 +1,7 @@
 """Read the declarations of the verified snapshot without a report, registry or project execution."""
 import json
 
-from daodan.core import mercury, premap
+from daodan.core import mercury, premap, stack_analyser, stack_recognition
 from daodan.core.premap import mercury_manifests, npm_lock
 from test_security_sources import record
 
@@ -23,6 +23,15 @@ def test_only_constraint_fields_count_even_when_another_value_matches(tmp_path):
         ("python", "3.13.4", "app/Pipfile"), ("rust", "1.90.0", "rust-toolchain.toml"),
         ("node", "22", ".tool-versions"), ("python", "3.13", ".tool-versions"),
         ("python", "3.12", ".tool-versions"), ("bun", "1.3.2", ".prototools"), ("go", "1.23.1", "mise.toml")}
+
+
+def test_the_long_term_line_an_nvmrc_names_is_a_constraint(tmp_path):
+    _, facts = record(tmp_path, {
+        ".nvmrc": "lts/hydrogen # the line of Electron\n", "docs/.nvmrc": "lts/*\n", "old/.nvmrc": "lts/-1\n",
+        "a/.nvmrc": "https://example.test/node\n", "b/.nvmrc": "../lts/iron\n", "c/.nvmrc": "lts/../../iron\n",
+    }, (mercury_manifests,))
+    assert {(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]} == {
+        ("node", "lts/hydrogen", ".nvmrc"), ("node", "lts/*", "docs/.nvmrc"), ("node", "lts/-1", "old/.nvmrc")}
 
 
 def test_parse_failures_are_local_and_redacted(tmp_path):
@@ -58,6 +67,34 @@ def test_image_digest_is_not_the_runtime_version_and_aliases_are_local(tmp_path)
     [image] = facts["packages"]
     assert (image["name"], image["version"], image["digest"]) == ("node", "22-alpine", digest)
     assert [t["version"] for t in facts["toolchains"]] == ["22"]
+
+
+def test_the_scan_gives_the_images_of_a_dockerfile_the_host_grammar_refuses(tmp_path, monkeypatch):
+    digest = "sha256:" + "b" * 64
+    manifest, alone = record(tmp_path, {
+        "Dockerfile": "ARG CI=\nFROM python:3.14-slim\nCOPY --link . .\n",  # BuildKit takes an empty default
+        "api/Dockerfile.gpu": "ARG V=1.27\nFROM golang:${V}\n",
+        "base/Dockerfile": f"ARG CI=\nFROM gcr.io/acme/base@{digest}\n",
+        "empty/Dockerfile": "ARG CI=\nFROM scratch\n",
+        "test/dockerfile-copy.test.js": "const text = `\nFROM ruby:3.4\n`\n",
+    }, (mercury_manifests,))
+    unreadable = lambda facts: {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"}
+    assert unreadable(alone) == {"Dockerfile", "base/Dockerfile", "empty/Dockerfile"} and not alone.get("toolchains")
+    rows = (("python", "Dockerfile", "3.14-slim"), ("golang", "api/Dockerfile.gpu", "1.27"),
+            ("gcr.io/acme/base", "base/Dockerfile", digest))
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {
+        "childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": [
+            {"type": "docker", "name": name, "path": path, "version": version, "source": "stack-analyser"}
+            for name, path, version in rows]})
+    stack_recognition.ensure(manifest)
+    assert premap.state(manifest, (mercury_manifests,))["state"] == "stale"
+    facts = premap.write(manifest, sources=(mercury_manifests,))
+    assert not unreadable(facts)
+    assert {(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]} == {
+        ("python", "3.14", "Dockerfile"), ("go", "1.27", "api/Dockerfile.gpu")}
+    assert {(p["name"], p.get("version"), p.get("digest"), p["declared_in"]) for p in facts["packages"]} == {
+        ("python", "3.14-slim", None, "Dockerfile"), ("golang", "1.27", None, "api/Dockerfile.gpu"),
+        ("gcr.io/acme/base", None, digest, "base/Dockerfile")}
 
 
 def test_unsafe_locations_are_not_trusted_even_with_a_valid_lock_path():

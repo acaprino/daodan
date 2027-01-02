@@ -12,6 +12,8 @@ NAME = re.compile(r"(?:@[\w.-]+/)?[\w.-]+", re.ASCII)
 TOKEN = re.compile(r"[\w@./()=+-]{1,2048}", re.ASCII)
 TOOL = re.compile(r"[\w.-]+", re.ASCII)
 VERSION = re.compile(r"[\w .+*|<>=^~,!()-]{1,256}", re.ASCII)
+# What a file asks of a tool. nvm names a long-term support line with a slash (`lts/*`, `lts/hydrogen`): nothing else does.
+CONSTRAINT = re.compile(r"(?:lts/)?" + VERSION.pattern, re.ASCII)
 HOST = re.compile(r"[a-z0-9.-]+(?::[0-9]{1,5})?", re.ASCII)
 
 
@@ -135,7 +137,7 @@ def facts(payload, files, gaps, source):
                         raise ValueError
                     value = {"path": path, "managers": names}
                 elif field == "toolchains":
-                    if not _token(TOOL, row["tool"]) or not _token(VERSION, row["version"]):
+                    if not _token(TOOL, row["tool"]) or not _token(CONSTRAINT, row["version"]):
                         raise ValueError
                     value = {"declared_in": path, "tool": row["tool"], "version": row["version"]}
                 elif field == "npmLocks":

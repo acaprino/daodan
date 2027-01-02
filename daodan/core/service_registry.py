@@ -205,9 +205,9 @@ def image_sites(facts: dict):
             yield image, path, None, reference
     for build in facts.get("docker_builds") or ():
         dockerfile = build.get("dockerfile")
-        for stage in premap.dockerfile.external_stages(build):
-            if dockerfile and (base := stage.get("base")) and (image := declared_image(base)):
-                yield image, dockerfile, stage.get("line"), base
+        for reference, line, _ in premap.dockerfile.external_images(build):
+            if dockerfile and (image := declared_image(reference)):
+                yield image, dockerfile, line, reference
 
 
 def image_registries(facts: dict, excluded: tuple[str, ...]) -> list[dict]:

@@ -477,6 +477,14 @@ def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
     assert npm_lock._overrides({**stack, "package_source": "old"}) == []
 
 
+def test_a_scanned_toolchain_can_name_a_long_term_line_and_no_path():
+    gaps = []
+    rows = [{"path": ".nvmrc", "tool": "node", "version": version} for version in ("lts/iron", "lts/*", "../iron", "lts/a/b")]
+    facts = mercury.facts({"toolchains": rows}, {".nvmrc"}, gaps, "stack-analyser")
+    assert [row["version"] for row in facts["toolchains"]] == ["lts/iron", "lts/*"]
+    assert gaps == [{"kind": "evidence_malformed", "source": "stack-analyser", "field": "toolchains"}] * 2
+
+
 def test_npm_snapshot_reuses_the_winning_lock_and_preserves_workspace_aliases(real_stack, tmp_path, monkeypatch):
     manifest, _ = record(tmp_path, {
         "package.json": {"name": "root", "workspaces": ["web"]},
