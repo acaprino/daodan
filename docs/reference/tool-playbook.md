@@ -77,7 +77,7 @@ opaque, walk both paths and report the unsupported Git identity separately.
   the 22 files and the release waits for the archive of the job.
 - Review the OSV-Scalibr that Mercury compiles. The pin once watched another revision, and the comparison answered that
   nothing had changed while two linked packages differed. [`refresh.py`](../../mercury/upstream/README.md#review-an-update)
-  now refuses that, and asks `go list -deps` which packages are linked.
+  now refuses that, and a copy that a `replace` puts in its place. It asks `go list -deps` which packages are linked.
 - Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
   `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an

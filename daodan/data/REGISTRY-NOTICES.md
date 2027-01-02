@@ -12,6 +12,7 @@ Mercury maintains its own selectors. Daodan does not ship, install or run Renova
 ships as WebAssembly, at the revision of [its Go module](../../mercury/scalibr/go.mod). Its license and those of
 the Go modules compiled with it are in `scalibr/LICENSES.txt` of `mercury.tgz`. Each npm package of that archive
 has its license in its own folder or, when the published package carries none, in [`licenses/`](../../mercury/licenses).
+That folder also has the licenses of the code compiled into the WebAssembly of a package.
 
 The [pins](../../mercury/upstream/sources.json) identify the archives of the two projects that maintenance
 compares. Their hashes stay outside the runtime package.
