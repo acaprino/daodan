@@ -46,7 +46,7 @@ from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v4", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v1")
+              "cargo-package-origins-v5", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v1")
 SERVICE = ".service"  # a systemd unit (`_service_words`)
 PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
                  "rust": register.sources("rust"), None: f"*{SERVICE}"}
@@ -295,8 +295,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 for url in [_origin(row.get("source") or "")]]
         resolved = said[:len(outside)]
         hosts = registries(resolved)
+        said = published(said, resolved if locks else said)  # without a lock, what the members ask for speaks alone
         if locks:
-            said = whole("crates", published(said, resolved), CRATES_INDEX)
+            said = whole("crates", said, CRATES_INDEX)
         member_dirs = []
         for package in members:
             manifest = rel(package["manifest_path"])
