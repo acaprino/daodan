@@ -99,6 +99,16 @@ class ManifestTests(unittest.TestCase):
         changes = review_dependencies._changes(data, data, {MANIFEST}, change(), [])
         self.assertEqual([row[3] for row in changes], ["icons"])
 
+    def test_the_line_of_a_versionless_request_is_read_in_its_own_file(self):
+        """An archive that a catalog names has no version. Line 1 of the catalog is not line 1 of the manifest."""
+        site = "pnpm-workspace.yaml"
+        for given, expected in ((site, []), (f"{site}#L2", []), (f"{site}#L1", ["icons"])):
+            data = {"units": [{"paths": ["lib"], "libraries": [
+                {"ecosystem": "npm", "name": "icons", "path": MANIFEST, "line": 1, "version_from": given}]}]}
+            with self.subTest(given=given):
+                changes = review_dependencies._changes(data, data, {site}, change(site), [])
+                self.assertEqual([row[3] for row in changes], expected)
+
     def test_bad_units_disclose_a_gap_without_disabling_manifest_review(self):
         for broken in (None, {"paths": None}, {"paths": ["lib"], "technologies": None}):
             r = compute(change(), {"candidate": CANDIDATE}, technologies={**STACK, "units": [broken]})
