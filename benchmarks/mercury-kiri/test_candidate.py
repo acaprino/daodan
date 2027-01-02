@@ -27,6 +27,7 @@ import side  # noqa: E402
 
 from daodan.core.engine_pass import _process_alive  # noqa: E402
 from daodan.core.premap import IDENTITY  # noqa: E402
+from daodan.core.run_store import _try_lock  # noqa: E402
 from daodan.core.service_registry import package_key  # noqa: E402
 
 REPO = candidate.REPO
@@ -815,6 +816,24 @@ def test_a_list_started_again_measures_only_what_has_no_complete_record(measured
     assert (out / "shop.log").read_bytes() == first and (out.parent / ("c" * 12) / "shop.log").is_file()
 
 
+def test_a_folder_has_one_list_at_a_time(tmp_path, monkeypatch, capsys):
+    """The second would remove the revisions and the project that the first is measuring."""
+
+    def opened(self):
+        raise InterruptedError("the list started")
+
+    monkeypatch.setattr(candidate, "CASES", ["shop"])
+    monkeypatch.setattr(candidate.Session, "open", opened)
+    start = ["--work", str(tmp_path / "work"), "--out", str(tmp_path / "out"), "ab-shop"]
+    (tmp_path / "work").mkdir()
+    with (tmp_path / "work/lock").open("a+b") as lock:
+        assert _try_lock(lock.fileno()) and candidate.main(start) == 3
+    assert "another list is at work" in capsys.readouterr().err and not (tmp_path / "out").exists()
+    for _ in range(2):  # the first is over, however it ended
+        with pytest.raises(InterruptedError):
+            candidate.main(start)
+
+
 @pytest.mark.parametrize("names", [["ab-nowhere"], ["xy-shop"], ["shop"], ["ab-shop", "ba-shop"]])
 def test_a_list_with_a_name_that_is_no_pair_starts_nothing(tmp_path, monkeypatch, names):
     monkeypatch.setattr(candidate, "CASES", ["shop"])
@@ -838,12 +857,16 @@ def test_a_record_interrupted_in_the_middle_says_where(measured, monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Linux only")
 def test_the_list_in_wsl_is_one_at_a_time_and_stops_when_asked(tmp_path):
-    """`wsl.sh` with a program in the place of the driver. The side of a driver that was killed is ended first."""
+    """`wsl.sh` with a program in the place of the driver. The side of a driver that was killed is ended first. A
+    `prepare` changes the files that each side of a list reads again: the two never run together."""
     home, names = tmp_path / "home", tmp_path / "pairs.txt"
     python, here = home / "venv/bin/python", home / "driver/benchmarks/mercury-kiri"
     python.parent.mkdir(parents=True)
     python.write_text('#!/bin/bash\necho "asked: $*"\nexec sleep 60\n')
     python.chmod(0o755)
+    (home / "bin").mkdir()
+    (home / "bin/git").write_text("#!/bin/bash\nexec sleep 60\n")
+    (home / "bin/git").chmod(0o755)
     names.write_text("ab-shop\n")
 
     def command(*words):
@@ -866,9 +889,18 @@ def test_the_list_in_wsl_is_one_at_a_time_and_stops_when_asked(tmp_path):
         code, said = say("status")
         assert code == 0 and f"at work, process {at_work.pid}" in said
         assert f"asked: -B {here}/candidate.py --work {home}/work --out {home}/out --runner aws-serial @{names}" in said
-        assert say("run", names) == (3, "a list is already at work\n")
+        busy = (3, "a list or a prepare is already at work\n")
+        assert say("run", names) == say("prepare", "a" * 40) == busy and not (home / "driver/.git").exists()
         assert say("stop")[0] == 0 and at_work.wait(30) < 0
         assert "no list at work" in say("status")[1] and say("stop")[0] == 0
+        at_work = subprocess.Popen(
+            command("prepare", "a" * 40), env={"MERCURY_KIRI_HOME": str(home)}, start_new_session=True
+        )
+        until = time.monotonic() + 30
+        while (home / "pid").read_text().split() != [str(at_work.pid)] and time.monotonic() < until:
+            time.sleep(0.05)
+        assert say("run", names) == busy
+        candidate._end(at_work)  # with the program it waits for
     finally:
         for one in (left, at_work):
             one.kill()

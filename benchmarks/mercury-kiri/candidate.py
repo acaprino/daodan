@@ -441,7 +441,10 @@ def _write(path, data):
 
 
 def main(argv=None):
-    """A list of pairs in sequence. Started again with the same list it measures only what has no complete record."""
+    """A list of pairs in sequence. Started again with the same list it measures only what has no complete record. Two
+    lists in one folder would share the clock, and the second would remove what the first is measuring."""
+    from daodan.core.run_store import _try_lock
+
     parser = argparse.ArgumentParser(description=main.__doc__, fromfile_prefix_chars="@")
     parser.convert_arg_line_to_args = str.split
     parser.add_argument("--work", type=Path, required=True, help="the revisions, their caches, one project at a time")
@@ -458,9 +461,17 @@ def main(argv=None):
         parser.error(f"no such pair: {' '.join(unknown)}")
     if len({case for _, case in asked}) != len(asked):
         parser.error("a case is named twice")
+    given.work.mkdir(parents=True, exist_ok=True)
+    with (given.work / "lock").open("a+b") as lock:  # the system frees it when this process ends, however it ends
+        if not _try_lock(lock.fileno()):
+            print(f"another list is at work in {given.work}", file=sys.stderr)
+            return 3
+        return _measure(asked, given)
+
+
+def _measure(asked, given):
     out = given.out / pins()["b"]["commit"][:12]  # a pair of another candidate is not a pair already measured
     out.mkdir(parents=True, exist_ok=True)
-    given.work.mkdir(parents=True, exist_ok=True)
     before = {case: read(log) for _, case in asked if (log := out / f"{case}.log").is_file()}
     left = [(order, case) for order, case in asked if case not in before or not evidence.measured(before[case])]
     print(f"{len(asked) - len(left)} of {len(asked)} pairs already have a complete record", flush=True)
