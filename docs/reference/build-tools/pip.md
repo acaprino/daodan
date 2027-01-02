@@ -148,7 +148,11 @@ does not name it: no total of the installation.
 - A `-e` or bare local path, or the repository of a `file:` URL, that is absolute or leaves the copy:
   `local_dependency_refused`. A local path with no build unit at it: `dependency_unresolved`.
 - A file that is installed only by a command outside the repository, and that no file of the project names, can be taken
-  for a list of limits. The requirements files of an unusual name (`deps.txt`) that a command installs are not on the map.
+  for a list of limits. So can one that only a dot folder out of the perimeter installs (`.ebextensions/`), that
+  `setup.py` opens under a computed name, or that `pip-sync` takes with a wildcard (`requirements/*.txt`).
+  **Example.** `requirements/test.txt` has `-c prod.txt` and the Makefile installs `test.txt`. Only
+  `.ebextensions/01_python.config` installs `requirements/prod.txt`, which asks for `gunicorn`. Gunicorn is in no list.
+- The requirements files of an unusual name (`deps.txt`) that a command installs are not on the map.
 - A file that only a command gives as a limit (`pip install --constraint=limits.txt …`) stays a list of requests, and its
   versions do not reach the other requests.
 - A package that one list asks for on two lines (`django` and `django[argon2]`) has the version of its constraint on the

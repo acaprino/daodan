@@ -77,6 +77,10 @@ member `examples/demo` replaces it with a fork. The fast scan lists the original
 for. **Example.** `api` has `tool example.org/gen/cmd/gen` and requires `example.org/gen` v1.0.0 `// indirect`. The
 inventory lists `gen` as indirect, and the dependencies of `api` leave it out.
 
+**Open:** a fast scan says nothing of a requirement that a `replace` sends to a folder outside the copy. The full analysis
+has a gap there. **Example.** `api` replaces `example.org/codec` with `../../codec`, a folder of another repository. The
+fast scan lists no `codec` and gives no reason.
+
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The execution runs with `GOPROXY=off`.
