@@ -6,7 +6,7 @@ On the Windows containers workflow, one or more test IDs separated by a space:
 
 In Ubuntu under WSL 2, as root (`wsl.sh` prepares the environment and keeps a list going):
 
-    python -B benchmarks/mercury-kiri/candidate.py --work DIR --out DIR ab-commerce ba-axum
+    python -B benchmarks/mercury-kiri/candidate.py --work DIR --out DIR ab-commerce ba-axum @more-pairs.txt
 
 The candidate is the committed `candidate.json`: no input of a run selects a revision. Each pair leaves `<case>.log`,
 JSON, from its first second to its last: a side that fails, runs out of time or never starts stays in the record with
@@ -16,6 +16,7 @@ its first cause. `collect.py` reads the records.
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import json
 import os
 import platform
@@ -77,6 +78,8 @@ def machine(name, slot=None):
         "cpus": os.cpu_count(),
         "memory": memory,
         "python": platform.python_version(),
+        # Both sides read the project with these: their requirements leave some versions open.
+        "packages": {one.name: one.version for one in importlib.metadata.distributions()},
     }
 
 
@@ -339,7 +342,8 @@ def _write(path, data):
 
 def main(argv=None):
     """A list of pairs in sequence. Started again with the same list it measures only what has no complete record."""
-    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser = argparse.ArgumentParser(description=main.__doc__, fromfile_prefix_chars="@")
+    parser.convert_arg_line_to_args = str.split
     parser.add_argument("--work", type=Path, required=True, help="the revisions, their caches, one project at a time")
     parser.add_argument("--out", type=Path, required=True, help="the records, one <case>.log per pair")
     parser.add_argument("--runner", default="linux", help="the runner's name in the records")
