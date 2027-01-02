@@ -222,7 +222,11 @@ gave. Ten were run twice with the same outcome. `bruno` gave its record once, an
 - **Two cases have only a fast record.** The projects of `netnewswire` and `wikipedia-ios` have files with a `"`, `<` or
   `?` in the name, which Windows does not allow, so Git cannot check them out on its runners.
 - **One run of each case.** `primer-react` broke the Python interpreter of the runner twice (access violation while
-  reading JSON) and gave its record the third time. The cause is not known.
+  reading JSON) and gave its record the third time. On 2 January 2027 it broke 10 of 11 runs of
+  the [Node comparison](../mercury-kiri/README.md#node-overrides-in-kiri), with two revisions of Daodan on Python 3.13.17. The
+  trace ends in Python's JSON decoder, called by `iter_inventory` in `snapshot_store.py`. The likely cause is
+  [a fault of tree-sitter 0.26.0](../../docs/upstream-gaps.md#register-of-forks-and-gaps): it frees memory still in use on a
+  workflow of this project, and the process ends later, somewhere else. Daodan avoids it since `d248b6f3`.
 - **The reference was written by reading the source.** It names what matters, not everything: a technology or a surface
   the tools add can be right and still count as extra. Precision is a floor.
 - **The digests identify a snapshot, not a result.** The four records hold times and folders of the run, so two captures

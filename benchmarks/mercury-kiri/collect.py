@@ -3,7 +3,8 @@
     python -B benchmarks/mercury-kiri/collect.py --register corpus-254.csv --out DIR LOGS [LOGS ...]
 
 LOGS are folders, at any depth, with the `logs` artifacts of the workflow or the `--out` of `candidate.py`. The register
-is the CSV with the columns `fase`, `caso` and `commit_progetto`. `--historical` reads the records of `capture.py`.
+is the CSV with the columns `fase`, `caso` and `commit_progetto`. `--historical` reads the published pairs of `.35` and
+`.37`, as `capture.py` wrote them at `c0cb83a0`.
 
 It writes the register filled in, `timing.csv`, `coverage.csv` and `outcomes.csv` with the columns of the historical
 tables, `work.csv` with who took the seconds of each pair and whether its two sides did the same work, `totals.csv` with
@@ -494,7 +495,7 @@ def main(argv=None):
         metavar="CASE=PATH",
         help="the record that counts, by the end of its path",
     )
-    parser.add_argument("--historical", action="store_true", help="the records of capture.py, against its own pins")
+    parser.add_argument("--historical", action="store_true", help="the published pairs of .35 and .37, against their pins")
     parser.add_argument("logs", nargs="+", type=Path)
     given = parser.parse_args(argv)
     expected = HISTORICAL if given.historical else pins()

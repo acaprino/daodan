@@ -62,6 +62,13 @@ che nessuna regola governa. Resta una riga, di un'unità Maven che lancia npm ne
 segna come mancante. Un'altra lettura dello stesso giorno la contava fra le sbagliate, perché il pacchetto resta all'unità npm:
 62 e 20. Quale dei due conti vale è da decidere.
 
+**Node, prova in Kiri su `.44`.** Il 2 gennaio 2027 [i 14 progetti](../../benchmarks/mercury-kiri/README.md#node-overrides-in-kiri)
+hanno dato lo stesso esito con il grafo reale dei moduli: 82 associazioni su 82 come nella tabella. Nelle 74 posizioni
+confrontate con i pacchetti installati da npm la versione è quella del lockfile. Per altre 35 manca un'installazione da
+confrontare. Su `primer-react` Python si chiude spesso con un errore di memoria sul runner Windows, con entrambe le
+versioni di Daodan: un solo giro su 11 è arrivato alla fine. La causa probabile è [un difetto di tree-sitter
+0.26.0](../upstream-gaps.md#register-of-forks-and-gaps), che Daodan evita da `d248b6f3`.
+
 **Da decidere.** Gli altri pacchetti di un lockfile npm arrivano ancora a ogni unità che ne divide la cartella: 3.041 righe
 in 29 progetti, prima e dopo la migrazione. La regola scelta per gli override varrebbe anche per loro.
 

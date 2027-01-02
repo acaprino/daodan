@@ -178,8 +178,12 @@ Symbols are in `container.py` unless another module is named.
    with Git's executable bit. No file is left out for its name or content
    ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). What Git
    ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
-   `link_outside` gap. Git runs through `tree_scope.run_git`; inside a work tree, a Git that is missing or does not
-   answer is a `Gap`.
+   `link_outside` gap. Git runs through `tree_scope.run_git`; inside a work tree, a Git that is missing, does not
+   answer or cannot say what it ignores is a `Gap`.
+
+   **Example.** The shop is cloned with `git clone --filter=blob:none --sparse`, so the `.gitignore` of `web/` was never
+   downloaded. A tool then writes `web/.env.local`. Git cannot say that this file is ignored, and Daodan makes no copy.
+   The person reads why, runs `git status` in the folder once and starts the analysis again.
 5. **Environment files** (`copy_perimeter`, `dotenv_values`, `dotenv_copy`). The secret check reads each environment
    file in the copy, including examples. A flagged or unchecked example becomes an empty file with a gap.
    A failed scan of a private file stops the copy. A reader with no network resolves the values and checks

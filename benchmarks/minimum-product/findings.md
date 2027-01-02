@@ -322,8 +322,9 @@ they wait for the [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-co
 and two of `test_ui_agent.py` (a line of `dbus-daemon` in the driver's output).
 `test_codebase_map_modules_core.py::test_cli_and_service` fails in some runs only.
 
-On **2 January 2027** the whole suite ran on a GitHub Linux runner, on the candidate with Mercury `1.27.6-daodan.45`:
-`@@SUITE@@` tests failed, none because of Mercury's readers. Among them, 11 of `test_planner_context.py`,
+On **2 January 2027** the whole suite ran on a GitHub Linux runner, on the candidate with Mercury `1.27.6-daodan.45`
+([run 53351951220](https://github.com/acaprino/daodan/actions/runs/53351951220), Daodan `045c93a3`): 12,514 tests passed and
+46 failed, none because of Mercury's readers. Among them, 11 of `test_planner_context.py`,
 `test_module_commands.py` and `test_module_runtime_report.py` ask for the `modal` package and wait for the same
 conversion, and three of `test_codebase_map_dynamic_app.py` ask for a desktop window. Three more depend on the machine:
 two of `test_codebase_map_indexers_jvm.py` fail where `ANDROID_HOME` is set, and one of `test_npm_installed.py` follows

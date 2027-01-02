@@ -17,8 +17,10 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-from revisions import HISTORICAL as PINS  # noqa: E402
+from revisions import REFERENCE  # noqa: E402
 from side import analyse, checkout, describe, read, read_arm  # noqa: E402
+
+PINS = {"a": REFERENCE["commit"], "b": "318b333762e0e28c4c4106e0869eccb12ab57611"}
 
 
 def measure(root, case, arm):
@@ -35,7 +37,7 @@ def measure(root, case, arm):
     (out / "measurement.json").write_text(json.dumps({"meta": meta, "inventory": inventory}), encoding="utf-8")
 
 
-def pair(root, case, order):
+def pair(root, case, order, logs=None):
     import kiri_evidence as evidence
 
     sys.path.insert(0, str(root / "b/tests"))
@@ -50,13 +52,23 @@ def pair(root, case, order):
     assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip() == left["commit"]
     for arm in order:
         print("Measuring", case, arm, flush=True)
-        subprocess.run(
-            [sys.executable, "-I", "-B", str(Path(__file__).resolve()), str(root), case, arm],
-            cwd=root,
-            env={**os.environ, "DAODAN_SHARED_DIR": str(root / "shared")},
-            check=True,
-            timeout=65 * 60,
-        )
+        try:
+            subprocess.run(
+                [sys.executable, "-I", "-B", "-X", "faulthandler", str(Path(__file__).resolve()), str(root), case, arm],
+                cwd=root,
+                env={**os.environ, "DAODAN_SHARED_DIR": str(root / "shared")},
+                check=True,
+                timeout=65 * 60,
+            )
+        except subprocess.CalledProcessError as error:
+            # The revision that finished first is still a whole run: its record says which one broke.
+            done = {key: read_arm(work / key) for key in order[: order.index(arm)]}
+            if logs and done:
+                half = {"case": case, "order": order, "broke": [arm, error.returncode]}
+                half.update({{"a": "before", "b": "after"}[key]: evidence.outline(said) for key, said in done.items()})
+                half["npm"] = {key: evidence.npm(said) for key, said in done.items()}
+                (logs / f"{case}.log").write_text(json.dumps(half, separators=(",", ":")), encoding="utf-8")
+            raise
     a, b = [read_arm(work / key) for key in PINS]
     data = evidence.compare(case, a, b)
     data["order"] = order
@@ -111,7 +123,7 @@ else:
         node = f"test_pair[{order}-{case}]"
         if f"::{node}" not in os.environ.get("PYTEST_ADDOPTS", ""):
             pytest.skip("select the pair explicitly")
-        result = pair(runner, case, order)
+        result = pair(runner, case, order, tmp_path)
         assert "renovate" in result["before"]["ran"], result["before"]["errors"]
         (tmp_path / f"{case}.log").write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
         print("Measured", case, result["before"]["s"], result["after"]["s"], flush=True)

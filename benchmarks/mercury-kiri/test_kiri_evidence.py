@@ -48,7 +48,11 @@ def side(version, readers, packages, toolchains):
             ],
             "starts": [{"root": ".", "runner": "npm", "declared_in": "package.json", "argv": ["npm", "run", "secret"]}],
             "node_installations": [
-                {"root": ".", "partial": True, "installed": [{"name": "react", "version": "18.3.1"}]}
+                {
+                    "root": ".",
+                    "partial": True,
+                    "installed": [{"name": "react", "version": "18.3.1", "location": "node_modules/react"}],
+                }
             ],
             "gaps": [{"kind": "model_partial", "source": next(iter(readers))}],
         },
@@ -60,7 +64,7 @@ def pair():
     react, money = ("npm", "react", "^18.2.0", "package.json#L4"), ("go", "example.com/money", "v1.2.0", "go.mod#L5")
     return (
         side("35", {"renovate": {"state": "ran", "seconds": 2.5}}, [react, money], [("go", "1.22", "go.mod#L3")]),
-        side("37", {"mercury-ci": {"state": "ran", "seconds": 0.5}}, [react], []),
+        side("44", {"mercury-ci": {"state": "ran", "seconds": 0.5}}, [react], []),
     )
 
 
@@ -134,8 +138,10 @@ EXPECTED = {
 
 
 def test_a_historical_pair_gives_the_record_it_always_gave():
-    """The expected record is the output of the comparison as it was at 37b49904, before it was shared."""
-    assert evidence.compare("shop", *pair()) == EXPECTED
+    """The expected record is the output of the comparison as it was at 37b49904, before it was shared. What it says of
+    npm came later: `test_npm_evidence.py` reads it."""
+    record = evidence.compare("shop", *pair())
+    assert record.pop("npm").keys() == {"a", "b"} and record == EXPECTED
 
 
 @pytest.mark.parametrize(

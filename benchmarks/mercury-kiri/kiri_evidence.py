@@ -8,6 +8,7 @@ import itertools
 import json
 import os
 import string
+from pathlib import PurePosixPath
 
 # The dependency readers: Renovate on the reference side, those that replaced it on the other.
 READERS = ("renovate", "mercury-ci", "mercury-yarn", "mercury-manifests", "mercury-ci-files")
@@ -174,6 +175,67 @@ def facts(d):
     return c
 
 
+def npm(d):
+    """What one run says of npm overrides, in the shape `node_overrides.study` gives: the units of the real graph, the
+    places of each rule, the releases linked to each unit, and what npm installed at those places."""
+    from daodan.core import modules  # here alone: `collect.py` reads the records without Daodan
+
+    graph, facts = d["modules"], d["premap"]
+    units = {m["id"]: m for m in graph["modules"]}
+    names = {m["name"] for m in units.values()}
+    uses = {k: set(m.get("dependencies") or ()) - set(m.get("external") or ()) for k, m in units.items()}
+    for edge in graph.get("edges") or ():
+        if edge["kind"] == "declares" and edge["source"] in units and edge["target"] in units:
+            uses[edge["source"]].add(units[edge["target"]]["name"])
+    uses = {k: sorted(found & names - {units[k]["name"]}) for k, found in uses.items()}
+    declarations = facts.get("node_declarations", [])
+    selections = sorted({val(r, "path", "location", "name", "version") for q in declarations for r in q.get("locked", ())})
+    rules = [
+        (rule["lock"], ">".join(s["name"] + ("@" + s["range"] if "range" in s else "") for s in rule["selector"]), place)
+        for q in declarations
+        for rule in q.get("overrides", ())
+        if rule.get("lock")
+        for place in rule["locations"]
+    ]
+    # npm_installed.cjs writes a location from the root of the project, and a lockfile from its own folder.
+    places = {(PurePosixPath(lock).parent / place).as_posix() for lock, _, place in rules}
+    trees = facts.get("node_installations", [])
+    sites = {PurePosixPath(row[0]).with_name("package.json").as_posix() for row in selections}
+    return {
+        "units": [
+            {
+                "id": k,
+                "unit": m["name"],
+                "kind": m["kind"],
+                "manifests": m.get("manifests") or [],
+                "uses": uses[k],
+                "used_by": sorted(o["name"] for o in units.values() if m["name"] in uses[o["id"]]),
+            }
+            for k, m in units.items()
+        ],
+        "owners": {path: modules.owners_of(graph, path) for path in sorted(sites)},
+        "selections": selections,
+        "mercury": sorted(set(rules)),
+        "pins": {
+            u["id"]: [
+                {k: r.get(k) for k in ("path", "location", "name", "version", "role")}
+                for r in u.get("resolved_libraries", ())
+                if r["ecosystem"] == "npm"
+            ]
+            for u in d["technologies"]["units"]
+        },
+        "installed": sorted(
+            {val(i, "location", "name", "version") for r in trees for i in r["installed"] if i["location"] in places}
+        ),
+        "trees": {r["root"]: {"partial": r["partial"], "count": len(r["installed"])} for r in trees},
+        "gaps": [
+            {k: g.get(k) for k in ("kind", "path")}
+            for g in [*d["stack"].get("gaps", ()), *facts.get("gaps", ())]
+            if g["kind"].startswith("override_")
+        ],
+    }
+
+
 def outline(d):
     """Keep errors by source and the affected Node roots for the comparable subset."""
     m = d["meta"]
@@ -335,13 +397,13 @@ def changed_input(a, b):
 
 
 def compare(case, a, b):
-    """The historical pair, `.35` against `.37`: anything else than that pair on one input is refused."""
+    """The pair of `capture.py`, `.35` against `.44`: anything else than that pair on one input is refused."""
     assert a["meta"]["commit"] == b["meta"]["commit"]
     assert a["stack"]["digest"] and b["stack"]["digest"]
     problem = changed_input(a, b)
     assert problem is None, problem
     assert a["meta"]["kiri"] == b["meta"]["kiri"] == "0.3.2"
-    assert a["meta"]["analyzer"].endswith(".35") and b["meta"]["analyzer"].endswith(".37")
+    assert a["meta"]["analyzer"].endswith(".35") and b["meta"]["analyzer"].endswith(".44")
     fields = (
         "identity",
         "request",
@@ -356,7 +418,8 @@ def compare(case, a, b):
         "builds",
     )
     record = comparison(case, a, b)
-    return {**record, "changes": {k: v for k, v in record["changes"].items() if k in fields}}
+    changes = {k: v for k, v in record["changes"].items() if k in fields}
+    return {**record, "changes": changes, "npm": {"a": npm(a), "b": npm(b)}}
 
 
 def comparison(case, a, b):

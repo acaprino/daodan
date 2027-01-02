@@ -120,12 +120,15 @@ def describe(src, case, snap, result, seconds):
 def read_arm(directory):
     record = read(directory / "measurement.json")
     snapshot = directory / "snapshot"
-    stack = read(snapshot / "stack.json")
-    record["stack"] = {"found": [i["id"] for i in stack["found"]], "digest": stack["inventory_digest"]}
+    stack, graph = read(snapshot / "stack.json"), read(snapshot / "modules.json")
+    record["stack"] = {
+        "found": [i["id"] for i in stack["found"]],
+        "digest": stack["inventory_digest"],
+        "gaps": stack["gaps"],
+    }
     record["modules"] = {
-        "modules": [
-            m for m in read(snapshot / "modules.json")["modules"] if m.get("provenance") in ("build", "virtual")
-        ]
+        "modules": [m for m in graph["modules"] if m.get("provenance") in ("build", "virtual")],
+        "edges": graph.get("edges") or [],
     }
     record["premap"] = read(snapshot / "premap.json")
     record["technologies"] = read(snapshot / "technologies.json")

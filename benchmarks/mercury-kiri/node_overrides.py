@@ -88,7 +88,8 @@ def study(source: Path) -> dict:
         npm = {locks[root]: found for root, found in json.loads(answer).items()}
         pnpm = {(project / d["root"] / "pnpm-workspace.yaml"): d.get("overrides", ()) for d in declarations
                 if d.get("manager") == "pnpm"}
-        return {"units": units, "owners": {rel: found for rel, found in owners.items() if rel.endswith("package.json")},
+        return {"units": [{**u, "manifests": [u["manifest"]] if u.get("manifest") else []} for u in units],
+                "owners": {rel: found for rel, found in owners.items() if rel.endswith("package.json")},
                 "selections": sorted({(r["path"], r["location"], r["name"], r["version"])
                                       for d in declarations for r in d.get("locked", ())}),
                 "npm": npm, "gaps": [g for g in stack["gaps"] if g["kind"].startswith("override_")],
@@ -101,6 +102,29 @@ def study(source: Path) -> dict:
                          for m in view["modules"]}}
 
 
+def from_kiri(found: dict, run: dict) -> dict:
+    """The same study with what a run in Kiri recorded (`kiri_evidence.npm`) in the place of the replayed analysis. What
+    npm's class says stays."""
+    return {**found, **{key: run[key] for key in ("units", "owners", "pins", "gaps", "installed", "trees")},
+            "selections": [tuple(row) for row in run["selections"]],
+            "mercury": [tuple(row) for row in run["mercury"] if row[0] in found["npm"]]}
+
+
+def installed(found: dict) -> dict:
+    """The releases that npm put in the container at the places of the rules, against the lockfile."""
+    locked = {(path, place): (name, version) for path, place, name, version in found["selections"]}
+    here = {at: (name, version) for at, name, version in found["installed"]}
+    counts = Counter()
+    for lock, place in sorted({(lock, place) for lock, _, place in found["mercury"]}):
+        folder = PurePosixPath(lock).parent
+        at = (folder / place).as_posix()
+        # A workspace lists what it reaches, so the packages of one lockfile are in the trees of its folder and below.
+        tree = any(t["count"] and PurePosixPath(root).is_relative_to(folder) for root, t in found["trees"].items())
+        counts["no installation" if not tree else "absent" if at not in here else
+               "same" if here[at] == locked[lock, place] else "different"] += 1
+    return dict(counts)
+
+
 def check(case: str, found: dict, wrong: list) -> dict:
     """Mercury's pairs are npm's, and each unit has those of the project it is built from. Returns them by unit and name."""
     expected = {(lock, ">".join(p["rule"]), p["location"]) for lock, said in found["npm"].items()
@@ -109,8 +133,8 @@ def check(case: str, found: dict, wrong: list) -> dict:
     wrong += [(case, "only npm", *row) for row in sorted(expected - set(found["mercury"]))]
     built = defaultdict(set)
     for unit in found["units"]:
-        if unit.get("manifest"):
-            built[unit["manifest"]].add(unit["id"])
+        for manifest in unit["manifests"]:
+            built[manifest].add(unit["id"])
     governed = defaultdict(lambda: defaultdict(list))
     for lock, said in found["npm"].items():
         site = PurePosixPath(lock).with_name("package.json").as_posix()
@@ -136,7 +160,7 @@ def classify(row: dict, found: dict, governed: dict) -> dict:
     site = PurePosixPath(row["lockfile"]).with_name("package.json").as_posix()
     assert (row["lockfile"], name, row["previous_version"]) in {(p, n, v) for p, _, n, v in found["selections"]}, row
     pairs = governed[unit["id"]].get((row["lockfile"], name), [])
-    builder = next(u for u in found["units"] if u["manifest"] == site)
+    builder = next(u for u in found["units"] if site in u["manifests"])
     related = {builder["id"], builder["unit"]} & {*unit["uses"], *unit["used_by"]}
     if pairs:
         kind = "recovered" if row["previous_version"] in {p["version"] for p in pairs} else "wrong-version"
@@ -144,10 +168,55 @@ def classify(row: dict, found: dict, governed: dict) -> dict:
         kind = "missing"
     else:
         kind = "wrong-attribution"
-    return {**{k: row[k] for k in ("case", "unit_kind", "unit_id")}, "unit_manifest": unit["manifest"],
+    return {**{k: row[k] for k in ("case", "unit_kind", "unit_id")}, "unit_manifest": unit["manifests"][0],
             **{k: row[k] for k in ("name", "previous_version", "lockfile")}, "classification": kind,
             "governed_versions": "|".join(sorted({p["version"] for p in pairs})),
             "rules": "|".join(sorted({">".join(p["rule"]) for p in pairs}))}
+
+
+def repeat(checkouts: Path, records: Path) -> None:
+    """The same comparison on the runs in Kiri that `capture.py` recorded, one `<case>.log` each: nothing of the replayed
+    analysis is used. Ends with 1 when a run differs from npm's reading, from the table or from the replay."""
+    with TABLE.open(encoding="utf-8") as stream:
+        table = list(csv.DictReader(stream))
+    wrong, rows, more = [], [], []
+    for log in sorted(records.glob("*.log")):
+        run = json.loads(log.read_text(encoding="utf-8"))
+        case, old, before, after = run["case"], run["npm"].get("a"), run.get("before", {}), run["after"]
+        replayed = study(checkouts / case)
+        found = from_kiri(replayed, run["npm"]["b"])
+        governed = check(case, found, wrong)
+        mine = [row for row in table if row["case"] == case]
+        for row in mine:
+            name = row["name"].removeprefix("'")
+            said = classify(row, found, governed)
+            wrong += [(case, "table", row["unit_id"], name, key, row[key], said[key]) for key in row if said[key] != row[key]]
+            if old and (row["lockfile"], name, row["previous_version"]) not in {
+                    (r["path"], r["name"], r["version"]) for r in old["pins"].get(row["unit_id"], ())}:
+                wrong.append((case, "not in the earlier run", row["unit_id"], name, row["previous_version"]))
+        if found["selections"] != replayed["selections"]:
+            wrong.append((case, "selections", len(replayed["selections"]), len(found["selections"])))
+        units = [{(u["id"], u["kind"]) for u in said["units"]} for said in (replayed, found)]
+        wrong += [(case, "no unit", *unit) for unit in sorted(units[0] - units[1])]
+        more += [(case, *unit) for unit in sorted(units[1] - units[0])]
+        here = installed(found)
+        rows.append({"case": case, "run": after["slot"], "order": run["order"], "old_s": before.get("s", ""),
+                     "mercury_s": after["s"], "old_step4_s": before.get("modules", ""), "mercury_step4_s": after["modules"],
+                     "units": len(found["units"]), "npm_selections": len(found["selections"]), "associations": len(mine),
+                     "checked_on_the_earlier_revision": len(mine) if old else 0, "rule_places": len(found["mercury"]),
+                     **{f"installed_{key.replace(' ', '_')}": here.get(key, 0)
+                        for key in ("same", "different", "absent", "no installation")}})
+    with (HERE / "npm-kiri.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, rows[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    totals = {key: sum(row[key] for row in rows) for key, value in rows[0].items()
+              if isinstance(value, int)}
+    print(len(rows), "runs,", len(wrong), "differences,", totals)
+    for row in wrong:
+        print("DIFFERENT", *row)
+    print("units that the recorded analysis did not have:", more)
+    sys.exit(1 if wrong else 0)
 
 
 def main(checkouts: Path) -> None:
@@ -184,4 +253,4 @@ def main(checkouts: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    (repeat if len(sys.argv) > 2 else main)(*(Path(one).resolve() for one in sys.argv[1:3]))

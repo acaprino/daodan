@@ -222,6 +222,9 @@ class Perimeter:
         self.base = target if target.is_dir() else target.parent
         self._given_base = Path(os.path.abspath(self.base))
         self._resolved_base = self.base.resolve()
+        # What Git said instead, where it holds the base and cannot say what it ignores: in a partial clone the ignore
+        # file of a folder outside a sparse checkout can be an object its store lacks, and Git fetches none here.
+        self.unanswered = ""
         self._ignored_files, self._ignored_dirs, self.git_ignore = self._ask_git()
         self._dot: set[Path] = set()
         self._dependency: set[Path] = set()
@@ -252,6 +255,7 @@ class Perimeter:
         except (OSError, subprocess.SubprocessError):
             return frozenset(), frozenset(), "unavailable"
         if proc.returncode != 0:
+            self.unanswered = proc.stderr.decode("utf-8", "replace").strip()[-300:] or f"exit {proc.returncode}"
             return frozenset(), frozenset(), "unavailable"
         files: set[str] = set()
         dirs: set[str] = set()
