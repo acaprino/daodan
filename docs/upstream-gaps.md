@@ -252,7 +252,7 @@ This case leaves execution with Go `1.22` unverified.
 | TypeScript | 6.0.3 | **Reader test.** [Config references and aliases](../tests/fixtures/premap/outputs/tsc_alias.json), including a failed configuration in the [reader test](../tests/test_codebase_map_premap.py). |
 | TypeScript | 7.0.2 | **Benchmark.** [Project-local compiler](../benchmarks/tool-coverage/results/lotto2-turbo-tsc-bun.json) reports three configs and a compile node. |
 | uv | 0.11.28 | **Reader test.** [Workspace members and dependency](../tests/fixtures/premap/outputs/uv_workspace.json). The [pip path](reference/build-tools/pip.md) uses uv, so this gives no pip CLI version. |
-| Git, on the host | 2.38.1, 2.40.1, 2.43.0 (Debian's, and Ubuntu's 2.43.0-1ubuntu7.5), 2.45.1, 2.55.0 and 2.98.0. Daodan brings none: it uses the one of the machine | **Unit test on real programs** (2 January 2027, Daodan `8f96181c`, Linux). [A partial clone that names a program for its fetch, and a hook in the configuration](../tests/test_codebase_map_host_git.py), leave no mark on any of the seven. `GIT_NO_LAZY_FETCH` exists since 2.45.0 and in 2.39.4, 2.40.2, 2.41.1, 2.42.2, 2.43.4 and 2.44.1: on 2.38.1, 2.40.1 and Debian's 2.43.0 it does nothing, and `GIT_ALLOW_PROTOCOL` alone stops the fetch. An empty `GIT_ALLOW_PROTOCOL` still allows the transport without a name (`::x`). Since Daodan `d89bbcb7` it holds a random word, and the same test closes that way too, with `GIT_NO_LAZY_FETCH` taken away as an older Git ignores it. **Unverified** on Windows and on macOS: no run there. |
+| Git, on the host | 2.38.1, 2.40.1, 2.43.0 (Debian's, and Ubuntu's 2.43.0-1ubuntu7.5), 2.45.1, 2.55.0 and 2.98.0. Daodan brings none: it uses the one of the machine | **Unit test on real programs** (2 January 2027, Daodan `8f96181c`, Linux). [A partial clone that names a program for its fetch, and a hook in the configuration](../tests/test_codebase_map_host_git.py), leave no mark on any of the seven. `GIT_NO_LAZY_FETCH` exists since 2.45.0 and in 2.39.4, 2.40.2, 2.41.1, 2.42.2, 2.43.4 and 2.44.1: on 2.38.1, 2.40.1 and Debian's 2.43.0 it does nothing, and `GIT_ALLOW_PROTOCOL` alone stops the fetch. An empty `GIT_ALLOW_PROTOCOL` still allows the transport without a name (`::x`). Since Daodan `d89bbcb7` it holds a random word, and the same test closes that way too, with `GIT_NO_LAZY_FETCH` taken away as an older Git ignores it. On 2.40.1 the fetch still ran the credential helper of the configuration for the certificate of `fetch.bundleURI`, before it looked at a transport. Since Daodan `defb7bfd` that fetch ends when it reads its settings (`fetch.parallel=-1`, from Git 2.29): no mark on 2.20.1, 2.30.2, 2.40.1 and 2.43.0. **Unverified** on Windows and on macOS: no run there. |
 | GitHub Actions, composite actions of the project | `runs.using: composite` in `action.yml` or `action.yaml`, called with `./` or `$/`. Rules read in GitHub's documentation and in the source of `actions/runner` on 2 January 2027 | **Unit test + corpus** (2 January 2027, Daodan `@@SHA@@`, evaluator of Mercury rebuilt). [The cases](../tests/test_findings_ci_conditions.py) cover inputs, defaults, conditions, a job on Windows and nested actions. On the 418 workflows of 31 public projects ten projects gain the version of Python, Node.js, Java or pnpm, and no fact is lost. **Not verified:** the run in Kiri, `benchmarks/mercury-kiri/native/test_06_copertura.py -k "normcap or karakeep"`. **Not supported:** an action of another repository. |
 | mise, tools from a package registry | mise 2026.11.8, backends `npm:`, `pypi:` (`pipx:`), `cargo:`, `gem:`, `dotnet:` | **Unit test** (2 January 2027, Daodan `@@SHA@@`). [The facts](../tests/test_mercury_manifests.py) are packages of npm, PyPI, crates.io, RubyGems and NuGet, no module depends on them, and [the security step checks an exact version](../tests/test_security.py). Names and versions come from the file: what mise installs is **not verified**. **Not supported:** [the other backends and private registries](reference/build-tools/mise.md#limits-and-known-gaps). |
 | Earthly, EarthBuild: the images of an `Earthfile` | `Earthfile` of Earthly 0.8.16 and EarthBuild 0.8.20, grammar [tree-sitter-earthfile](https://github.com/glehmann/tree-sitter-earthfile) `5baef887` (MIT) of the pinned pack 1.13.5 | **Unit test** (2 January 2027, Daodan `@@SHA@@`). [The images of `FROM` and `--pull`](../tests/test_mercury_manifests.py) and the runtime of their tag. The grammar reads 376 of the 396 files in the source of Earthly and 377 of the 396 of EarthBuild. The others give a gap and no image. **Not verified:** the run in Kiri, `benchmarks/mercury-kiri/native/test_06_copertura.py -k owncast`. **Not supported:** the value of an `ARG`, the targets and their commands. |
@@ -502,15 +502,15 @@ use the members named by the importing module's workspace. The same 79 manifests
 all 3,882 requirements. The [native proof](../benchmarks/mercury-kiri/native/test_go_cargo.py) asks the real `go`
 command about workspaces.
 
-**Replacements in a workspace · 2 January 2027 · Daodan `61c6e5a4` with Mercury `1.27.6-daodan.44`.** The full analysis
-follows [Go's order](https://go.dev/ref/mod#go-work-file-replace), and Mercury does for the `// indirect` lines alone.
-Two limits are open ([rules, examples and limits](reference/build-tools/go.md#in-the-pipeline)). The
-[cases](../tests/test_go_workspaces.py) run on both readers, for Mercury with every request written as `// indirect`,
-and, in Kiri, with the real command. None has two members that replace one module: that the last one wins is
-**unverified**.
+**Replacements in a workspace · 2 January 2027 · Daodan `@@SHA@@` with Mercury `1.27.6-daodan.44`.** The full analysis
+and Mercury follow [Go's order](https://go.dev/ref/mod#go-work-file-replace), for direct and `// indirect` requirements.
+A fork gives one row, with its own name and the path that `go.mod` requires as an alias. One limit is open
+([rules, examples and limits](reference/build-tools/go.md#in-the-pipeline)).
 
-A direct request that a published fork replaces still gives two rows, one for each name. `navidrome` and `e2b-dev/runtime`
-have one each.
+The [cases](../tests/test_go_workspaces.py) run on both readers, with the files as they are written and with every request
+written as `// indirect`. In Kiri the real command agreed with the cases of `61c6e5a4`. Those had no members that replace
+one module differently. The expected values of that case come from Go 1.27.5 on minimal files, outside Kiri. The
+[proof](../benchmarks/mercury-kiri/native/test_go_cargo.py) reads the same cases, so its next run asks the real command.
 
 ### Node override selectors
 
@@ -535,7 +535,8 @@ manager. A v1 lock lacks package locations.
 **npm's own choice · 2 January 2027 · Daodan `ca5fc4267` with Mercury `1.27.6-daodan.44`.** The
 [pre-map](../daodan/core/premap/npm_lock.py) follows npm's order in the selected lock's `packages` table (v2 or v3). For
 each request it takes the first key that matches, from the innermost object outwards, and the package it leads to continues
-from that key, whatever release the lock holds. A copy counts only if its name and release answer the rule.
+from that key, whatever release the lock holds. A copy counts only if its name and release answer the rule. Where the rule
+names a tag, such as `latest`, any release from an address counts, and no copy from Git or a folder (since `e964129d`).
 
 - **A key with a range reads the request, never the copy.** An alias counts with the range of its target, a tag or a folder
   always passes and a repository needs `#semver:`. Mercury reads that with `npm-package-arg`. The comparison of ranges is
@@ -549,8 +550,8 @@ from that key, whatever release the lock holds. A copy counts only if its name a
 
 npm 11.21.3 and 12.2.3 load the same 106 pairs of rule and slot from the 14 projects, and npm 10.9.9
 [leaves six of them out](../benchmarks/mercury-kiri/README.md#node-overrides). The three were asked about
-[31 invented cases](../tests/fixtures/npm-overrides.json): they agree with Daodan on 21, and each of the others holds what the
-version that differs answers (seven for npm 10, two for npm 12, one for all three). **Real container · supported**
+[33 invented cases](../tests/fixtures/npm-overrides.json): they agree with Daodan on 22, and each of the others holds what the
+version that differs answers (eight for npm 10, two for npm 12, one for all three). **Real container · supported**
 (2 January 2027): on the units that Daodan finds the 82 rows agree, and `npm ci` installs what the lock says in 13 of the 14
 projects ([runs, and the lock that npm refuses](../benchmarks/mercury-kiri/README.md#node-overrides)). Those runs came before
 `ca5fc4267`, which gives the 14 projects the same rules and slots. A v2 lock of a real project is **unverified**.

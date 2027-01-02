@@ -24,8 +24,12 @@ reach of `core.hooksPath`.
 ## Decision
 
 - Every Git command on the host starts in `tree_scope.run_git`. Its options (`-c core.fsmonitor=false -c
-  core.hooksPath=/dev/null`) win over every configuration file, and Git passes them on to the commands it starts, a
-  submodule's included.
+  core.hooksPath=/dev/null -c fetch.bundleURI=`) win over every configuration file, and Git passes them on to the
+  commands it starts, a submodule's included.
+- The fetch that Git starts by itself for a missing object ends at its first step. A question of Daodan names no
+  transport, and it carries `-c fetch.parallel=-1`, a number which that fetch refuses when it reads its settings (since
+  Git 2.29). Before, with a client certificate and `fetch.bundleURI`, it ran the configuration's credential helper before
+  it looked at any transport.
 - What no option closes is in the environment of that command: `GIT_NO_LAZY_FETCH=1`, `GIT_OPTIONAL_LOCKS=0`, so that no
   question writes the index, and `GIT_ALLOW_PROTOCOL`, which names the transports of the app's own clones or else a random
   word. The last is the one that holds on a Git that does not know the first.

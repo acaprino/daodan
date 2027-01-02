@@ -91,7 +91,7 @@ opaque, walk both paths and report the unsupported Git identity separately.
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
   `runs-on` and 379 tools of a `with` input. Seventeen images were really lost, and all of them are read again, the
   last two from an `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a
-  loss, and look for it in the map before you call it kept: of 128 of those 379 tools the map does not have the version
+  loss, and look for it in the map before you call it kept: of 123 of those 379 tools the map does not have the version
   that the CI asks for ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
 
   **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
@@ -865,9 +865,17 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   in `go.sum` nor a replacement on its own produces a release. Include a sibling named by
   `use ../lib`. Only the importing module needs to discover that `go.work` through its ancestors.
   A replacement in one member holds for every member, and a member is never replaced. One missing folder makes Go refuse
-  the whole workspace: read its modules with `GOWORK=off`. When a rule of Go changes, ask the real command in Kiri with
-  [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about three
-  minutes.
+  the whole workspace: read its modules with `GOWORK=off`. Two members that replace one module differently make Go
+  refuse it too, and there `go list -m` can succeed while `go list ./...` fails. For that module each member then follows
+  its own `go.mod`. Write each case with direct and with `// indirect` requests: cases with only the second form hid that
+  Mercury listed a member of the workspace as a published package. When a rule of Go changes, ask the real command in Kiri
+  with [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about
+  three minutes.
+- **Go: a module that asks only for local ones still downloads (2 January 2027).** `go build` compiles the local modules
+  too. A module with C code that asked no registry for anything itself was prepared without the download, and its
+  compilation database stopped at the first missing module. The registries of a module come from every local module that
+  its requirements lead to, `// indirect` ones too (`builds_on` in `premap/go.py`,
+  [test](../../tests/test_go_workspaces.py)).
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
@@ -1219,6 +1227,12 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`, `alpine/*`) and
   matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so Daodan maps
   leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **A reusable workflow has the event of its caller (2 January 2027).** GitHub gives a called workflow the `github` context
+  of the workflow that calls it, so `workflow_call` is never the value of `github.event_name`. The evaluator leaves the name
+  unknown there, as it does beside other events (`workflow_linux.mjs`, [test](../../tests/test_findings_ci_conditions.py)).
+
+  **Example.** The shop's `check.yml` has `on: workflow_call` and a job with `if: github.event_name == 'push'` that sets up
+  Node 20. Daodan keeps Node 20, because a push can call that workflow. Before, the job counted as one that never runs.
 - **The version that only a Windows or macOS job sets up counts last (2 January 2027).** A runner's system does not change
   the version a project builds with, so that version stays where it is the one statement there is. A job that Daodan can run
   goes before it, also when it takes the version from a file, computes it or leaves the default (`mercury_ci._workflows`).
