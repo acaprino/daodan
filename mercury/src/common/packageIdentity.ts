@@ -7,9 +7,20 @@ export function imageRepository(image: string): string {
   return colon === -1 ? tagged : tagged.slice(0, colon);
 }
 
-/** The repository as the rules compare it, in lower case and without Docker Hub's registry and `library/`, and the tag or digest. */
+/**
+ * What can follow the `@` of an image: a digest (distribution/reference's digestPat, v0.6.0), which can end the default of
+ * a variable, or a variable for it.
+ */
+const imageDigest = /^(?:[a-z][\da-z]*(?:[+._-][a-z][\da-z]*)*:[\da-f]{32,}\}*|\$[^/]*)$/i;
+
+/**
+ * The repository as the rules compare it, in lower case and without Docker Hub's registry and `library/`, and the tag or
+ * digest. Docker refuses `user:password@registry/app`, where a registry follows the `@`: no part of it is an image.
+ */
 export function imageReference(image: string): { name: string; version: string } {
-  const [tagged, digest] = image.split('@', 2);
+  const [tagged, ...rest] = image.split('@');
+  const digest = rest.join('@');
+  if (rest.length > 0 && !imageDigest.test(digest)) return { name: '', version: '' };
   const repository = imageRepository(tagged);
   const name = repository
     .toLowerCase()

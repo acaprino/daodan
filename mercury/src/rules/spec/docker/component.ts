@@ -1,4 +1,4 @@
-import { parse } from 'yaml';
+import { YAMLMap, parse } from 'yaml';
 
 import { l } from '../../../common/log.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
@@ -7,8 +7,18 @@ import { Payload } from '../../../payload/index.js';
 import { isRecord } from '../packageManifest.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
+import type { Tags } from 'yaml';
 
 export const composeFile = /^(?:docker-)?compose(?:[._-].+)?\.ya?ml$/;
+
+/**
+ * Compose takes away what follows its `!reset` tag: an option, or a whole service. What follows `!override` is the value,
+ * which the parser also gives for a tag it does not know.
+ */
+const customTags: Tags = [
+  { tag: '!reset', resolve: () => null },
+  { tag: '!reset', collection: 'map', resolve: () => new YAMLMap() },
+];
 
 export const detectDockerComponent: ComponentMatcher = async (files, provider) => {
   const components: Payload[] = [];
@@ -24,7 +34,7 @@ export const detectDockerComponent: ComponentMatcher = async (files, provider) =
 
     let parsed: unknown;
     try {
-      parsed = parse(content, { merge: true, logLevel: 'error' });
+      parsed = parse(content, { merge: true, logLevel: 'error', customTags });
     } catch {
       l.warn('Failed to parse Compose file', file.fp);
       continue;

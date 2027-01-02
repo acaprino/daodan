@@ -1,6 +1,8 @@
 """Read the declarations of the verified snapshot without a report, registry or project execution."""
 import json
 
+import pytest
+
 from daodan.core import mercury, premap, stack_analyser, stack_recognition
 from daodan.core.premap import mercury_manifests, npm_lock
 from test_security_sources import record
@@ -95,6 +97,29 @@ def test_the_scan_gives_the_images_of_a_dockerfile_the_host_grammar_refuses(tmp_
     assert {(p["name"], p.get("version"), p.get("digest"), p["declared_in"]) for p in facts["packages"]} == {
         ("python", "3.14-slim", None, "Dockerfile"), ("golang", "1.27", None, "api/Dockerfile.gpu"),
         ("gcr.io/acme/base", None, digest, "base/Dockerfile")}
+
+
+@pytest.mark.parametrize("images", ([], [("golang", "web/Dockerfile", "1.27")]))  # a scan that names no image is a scan
+def test_a_dockerfile_follows_the_scan_that_read_it(tmp_path, monkeypatch, images):
+    """The scan says which file is a Dockerfile, as BuildKit does, and which images it names. The grammar says it only for
+    a file the scan leaves out, as the folder of the documentation."""
+    refused = {"Dockerfile": "FROM node:22.1.0 build\nRUN npm ci\n", "api/dockerfile.py": "from fastapi import APIRouter\n",
+               "shop/Dockerfile.md": "From the shop folder, run the build.\n\n    FROM node:22.1.0\n"}
+    manifest, _ = record(tmp_path, {
+        **refused, "web/Dockerfile": "FROM golang:1.27\n", "jobs/Dockerfile": "FROM ruby:3.4\n",
+        "docs/Dockerfile": "FROM python:3.13\n", "docs/Dockerfile.md": "From the docs folder, run it.\n"}, (mercury_manifests,))
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {
+        "childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": [
+            {"type": "docker", "name": name, "path": path, "version": version, "source": "stack-analyser"}
+            for name, path, version in images],
+        "readerGaps": [{"path": path, "reason": "invalid-or-unsupported"} for path in refused]})
+    stack_recognition.ensure(manifest)
+    assert premap.state(manifest, (mercury_manifests,))["state"] == "stale"
+    facts = premap.write(manifest, sources=(mercury_manifests,))
+    assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == {*refused, "docs/Dockerfile.md"}
+    declared = sorted([("python", "docs/Dockerfile", "3.13"), *images])
+    assert sorted((p["name"], p["declared_in"], p["version"]) for p in facts["packages"]) == declared
+    assert sorted(t["declared_in"] for t in facts["toolchains"]) == sorted(path for _, path, _ in declared)
 
 
 def test_unsafe_locations_are_not_trusted_even_with_a_valid_lock_path():

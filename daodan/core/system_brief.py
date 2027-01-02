@@ -31,6 +31,7 @@ from daodan.core import technologies  # noqa: E402
 from daodan.core import system_map  # noqa: E402
 from daodan.core.premap import mercury_ci_files  # noqa: E402
 from daodan.core.premap.compose import COMPOSE_FILES, is_compose_file  # noqa: E402
+from daodan.core.premap.module_graph import is_image  # noqa: E402
 from daodan.core.run_store import _write_json_atomic
 from daodan.core.store_graph import source_stamp
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -362,7 +363,7 @@ def brief(manifest: Path, rules: list[dict]) -> dict:
         file = build["dockerfile"]
         images[file].update((s["line"], service_registry.declared_image(s["base"]) or s["base"])
                             for s in build.get("stages", [])
-                            if s.get("line") and s.get("base") and s.get("base_stage") is None)
+                            if s.get("line") and is_image(s.get("base") or "") and s.get("base_stage") is None)
     modelled = set(images)
     for item in facts.get("packages", []):
         if item["ecosystem"] == "docker":

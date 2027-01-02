@@ -6,11 +6,41 @@ import { promisify } from 'node:util';
 
 import { expect, test } from 'vitest';
 
+import { analyser } from '../../../analyser/index.js';
+import { Inventory } from '../../../inventory.js';
+import { flatten } from '../../../payload/helpers.js';
+import { FakeProvider } from '../../../provider/fake.js';
 import { tsxImport } from '../../../tests/tsx.js';
+import '../../../autoload.js';
 
 import type { AnalyserJson } from '../../../types/index.js';
 
+interface Said {
+  /** Each with its version if it has one. */
+  images: string[];
+  techs: string[];
+  gaps: { path: string; reason: string }[];
+}
+
+/** What an analysis says of a project with one file. */
+async function read(name: string, text: string): Promise<Said> {
+  const inventory = new Inventory();
+  const provider = new FakeProvider({ paths: { '/': [name] }, files: { [`/${name}`]: text } });
+  const result = flatten(await analyser({ provider, inventory }), { merge: true });
+  const declared = (result.toJson('', true).declarations ?? [])
+    .filter((item) => item.type === 'docker')
+    .map((item) => (item.version === undefined ? item.name : `${item.name}:${item.version}`));
+  return { images: declared.sort(), techs: [...result.techs], gaps: inventory.readerGaps };
+}
+
+/** The images that a Dockerfile declares. */
+async function images(...lines: string[]): Promise<string[]> {
+  const said = await read('Dockerfile', lines.join('\n'));
+  return said.images;
+}
+
 test('reads literal FROM repositories through the CLI and skips stages, comments and heredoc bodies', async () => {
+  const pinned = `2@sha256:${'a'.repeat(64)}`;
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
   try {
     await fs.writeFile(
@@ -22,7 +52,8 @@ test('reads literal FROM repositories through the CLI and skips stages, comments
         'FROM CACHE AS reuse',
         'FROM scratch AS empty',
         'FROM ${BASE} AS dynamic',
-        'FROM registry.internal:5000/acme/mongo:2@sha256:abc AS private',
+        `FROM registry.internal:5000/acme/mongo:${pinned} AS private`,
+        'FROM mysql:weak-word@registry.internal/acme/mysql:8 AS refused',
         'RUN <<EOF',
         'FROM mysql:8',
         'EOF',
@@ -42,7 +73,7 @@ test('reads literal FROM repositories through the CLI and skips stages, comments
     expect(result.dependencies).toStrictEqual(
       expect.arrayContaining([
         ['docker', 'redis', '7'],
-        ['docker', 'registry.internal:5000/acme/mongo', '2@sha256:abc'],
+        ['docker', 'registry.internal:5000/acme/mongo', pinned],
         ['docker', 'nginx', '${TAG}'],
       ])
     );
@@ -134,7 +165,7 @@ test('resolves a base image with the default of its build argument, as a plain b
         ['docker', 'registry.internal:5000/acme/run', 'nonroot'],
         ['docker', 'mysql', '${LATE}'],
         ['docker', 'redis', '${TAG}'],
-        ['docker', 'nginx', '${GO_VERSION:+stable}'],
+        ['docker', 'nginx', 'stable'],
       ])
     );
   } finally {
@@ -142,17 +173,13 @@ test('resolves a base image with the default of its build argument, as a plain b
   }
 }, 20_000);
 
-test('takes a Dockerfile whose name goes on without an extension, never a file about one or a template', async () => {
+test('takes a Dockerfile whose name goes on without an extension, never a file about one', async () => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
   try {
     await fs.writeFile(path.join(cwd, 'Dockerfile-prod'), 'FROM node:22\n');
     await fs.writeFile(path.join(cwd, 'dockerfile_agent'), 'FROM golang:1.27\n');
     await fs.writeFile(path.join(cwd, 'dockerfile-copy.test.js'), 'FROM mysql:8\n');
     await fs.writeFile(path.join(cwd, 'Dockerfile-notes.md'), 'FROM redis:7\n');
-    await fs.writeFile(
-      path.join(cwd, 'Dockerfile.j2'),
-      'FROM {{ base }}\nFROM <image>\nFROM acme/web@{{ digest }} AS web\nFROM nginx:1\nCOPY --from=web / /\n'
-    );
     const cli = path.join(import.meta.dirname, '../../../cli.ts');
     await promisify(execFile)(process.execPath, ['--import', tsxImport, cli, '.', '--flat'], {
       cwd,
@@ -161,17 +188,159 @@ test('takes a Dockerfile whose name goes on without an extension, never a file a
       await fs.readFile(path.join(cwd, 'output.json'), 'utf8')
     ) as AnalyserJson;
 
-    // The stage `web` of the template is no image.
-    expect(result.dependencies).toHaveLength(4);
+    expect(result.dependencies).toHaveLength(2);
     expect(result.dependencies).toStrictEqual(
       expect.arrayContaining([
         ['docker', 'node', '22'],
         ['docker', 'golang', '1.27'],
-        ['docker', 'acme/web', expect.any(String)],
-        ['docker', 'nginx', '1'],
       ])
     );
   } finally {
     await fs.rm(cwd, { recursive: true, force: true });
   }
 }, 20_000);
+
+test('keeps an image whose tag has a variable with no value, also where the form of the variable holds a slash', async () => {
+  // BuildKit fills TARGETPLATFORM at build time and replaces its slash. Only the version of the image is unknown here.
+  await expect(
+    images(
+      'ARG GO=1.27',
+      'ARG DASHES=${TARGETPLATFORM/\\//-}',
+      'FROM golang:${GO}-${DASHES} AS build',
+      'FROM rust:${TARGETPLATFORM/\\//-} AS direct',
+      'FROM alpine:3.20'
+    )
+  ).resolves.toStrictEqual(['alpine:3.20', 'golang', 'rust']);
+
+  // A port or a folder that nobody gives hides the name of the image.
+  await expect(
+    images('ARG PORT', 'FROM localhost:${PORT}/acme/node:22', 'FROM acme/${FOLDER}/node:22')
+  ).resolves.toStrictEqual([]);
+
+  // A default that is a whole value still gives the repository.
+  await expect(
+    images('ARG HUB=registry.internal:5000', 'ARG TAG', 'FROM ${HUB}/acme/web:${TAG}')
+  ).resolves.toStrictEqual(['registry.internal:5000/acme/web']);
+});
+
+// BuildKit v0.35.1 answers «FROM requires either one or three arguments», and «unknown instruction: import».
+test.each(
+  Object.entries({
+    'a guide': [
+      'Dockerfile.md',
+      '# The image\n\nFrom the shop, run this.\n\n    FROM node:22.1.0\n',
+    ],
+    'a module': [
+      'dockerfile.py',
+      'from fastapi import APIRouter\nfrom shop.orders import models\n',
+    ],
+    'a module with another first line': ['dockerfile.py', 'import fastapi\nfrom node\n'],
+    'a stage without AS': ['Dockerfile', 'FROM node:22.1.0 build\nRUN npm ci\n'],
+    'another word for AS': ['Dockerfile', 'FROM node:22.1.0 IS build\n'],
+    'a comment after the image': ['Dockerfile', 'FROM node:22.1.0 # the base\n'],
+    'a FROM without an image': ['Dockerfile', 'FROM node:22.1.0\nFROM\n'],
+    'a template': ['Dockerfile.j2', 'FROM node:{{ version }} AS web\nFROM nginx:1\nRUN npm ci\n'],
+  })
+)('takes nothing from a file that BuildKit refuses, and says so: %s', async (_, [name, text]) => {
+  const said = await read(name, text);
+
+  expect(said.images).toStrictEqual([]);
+  expect(said.techs.filter((tech) => tech !== 'python')).toStrictEqual([]);
+  expect(said.gaps).toStrictEqual([{ path: name, reason: 'invalid-or-unsupported' }]);
+});
+
+test.each(
+  Object.entries({
+    'lower case': ['Dockerfile', 'from node:22.1.0 as web\n'],
+    'an argument first': ['Dockerfile.web', 'ARG NODE=22.1.0\nFROM node:${NODE}\n'],
+    'a platform': ['web.Dockerfile', 'FROM --platform=$BUILDPLATFORM node:22.1.0 AS web\n'],
+    'a directive and a comment first': [
+      'Dockerfile',
+      '# syntax=docker/dockerfile:1\n\n# FROM the hub\nFROM node:22.1.0\n',
+    ],
+    'an image on another line': [
+      'Dockerfile',
+      'FROM \\\n  # the base\n  node:22.1.0 \\\n  AS web\n',
+    ],
+  })
+)('takes the image of a Dockerfile with %s', async (_, [name, text]) => {
+  const said = await read(name, text);
+
+  expect(said).toMatchObject({ images: ['node:22.1.0'], gaps: [] });
+});
+
+test('has nothing to say of a Dockerfile with only comments', async () => {
+  const said = await read('Dockerfile', '# FROM node:22.1.0\n');
+
+  expect(said).toStrictEqual({ images: [], techs: [], gaps: [] });
+});
+
+// What BuildKit v0.35.1 gives for these files with no build argument.
+test.each([
+  ['node:22.1.0-alpine', 'ARG NODE=22.1.0', 'ARG BASE=node:${NODE}-alpine', 'FROM ${BASE}'],
+  ['node:22.1.0', 'ARG REGISTRY=""', 'FROM ${REGISTRY}node:22.1.0'],
+  ['node:22.1.0', 'ARG NODE=', 'FROM node:${NODE}22.1.0'],
+  ['localhost:5000/acme/node:22.1.0', 'ARG REG=localhost:5000', 'FROM ${REG}/acme/node:22.1.0'],
+  ['node:22', 'ARG NODE=20', 'ARG NODE=22', 'FROM node:${NODE}'],
+  ['python:3.12', 'ARG NODE=22 PY=3.12', 'FROM python:${PY}'],
+  ['node:22.1.0', 'FROM "node:22.1.0"'],
+  ['node:22.1.0', 'FROM node:${NODE:-22.1.0}'],
+  ['node:22.1.0', 'ARG ALT', 'FROM node:22.1.0${ALT:+-$ALT}'],
+  ['node:22.1.0-alpine', 'ARG ALT=alpine', 'FROM node:22.1.0${ALT:+-$ALT}'],
+])('reads %s, as BuildKit does, from its arguments: %s', async (image, ...lines) => {
+  await expect(images(...lines)).resolves.toStrictEqual([image]);
+});
+
+test('gives an argument the values of the ones above it, without its quotes', async () => {
+  const bases = [
+    'ARG PYTHON=3.13',
+    'ARG DEBIAN=bookworm',
+    'ARG IMAGE="python:${PYTHON}-slim-$DEBIAN"',
+  ];
+
+  await expect(images(...bases, 'FROM ${IMAGE} AS builder')).resolves.toStrictEqual([
+    'python:3.13-slim-bookworm',
+  ]);
+
+  // An argument without a default keeps the value it had. One below the line that names it is not known there.
+  await expect(
+    images(
+      ...bases,
+      'ARG IMAGE',
+      'ARG WEB=node:${NODE:-22}',
+      'ARG NODE=18',
+      'FROM ${IMAGE}',
+      'FROM $WEB'
+    )
+  ).resolves.toStrictEqual(['node:22', 'python:3.13-slim-bookworm']);
+
+  // Single quotes keep the name of a variable as text, which is no version.
+  await expect(
+    images('ARG NODE=22', "ARG IMAGE='node:${NODE}'", 'FROM ${IMAGE}')
+  ).resolves.toStrictEqual(['node']);
+});
+
+test('keeps the image without a version where only a shell, or the build, gives its tag', async () => {
+  await expect(
+    images(
+      'ARG GO=go1.27.3',
+      'ARG PY=3_12',
+      'FROM golang:${GO#go} AS head',
+      'FROM rust:${GO%.*} AS tail',
+      'FROM python:${PY/_/.} AS replaced',
+      'FROM node:${NODE:-${PY}} AS nested',
+      'FROM ruby:3.4-${TARGETARCH}'
+    )
+  ).resolves.toStrictEqual(['golang', 'node', 'python', 'ruby', 'rust']);
+});
+
+test('stops at the length of a reference in a chain of arguments that doubles at every line', async () => {
+  const chain = Array.from({ length: 60 }, (_, at) => `ARG A${at + 1}=$A${at}$A${at}`);
+  const started = performance.now();
+
+  await expect(
+    images('ARG A0=22', ...chain, 'FROM node:${A60}', `FROM redis:${'$A1'.repeat(200_000)}`)
+  ).resolves.toStrictEqual(['node', 'redis']);
+
+  expect(performance.now() - started).toBeLessThan(5000);
+});

@@ -20,7 +20,7 @@ from daodan.core.premap import compose, npm_lock, shell, stack_packages
 from daodan.core.premap.mercury_readers import _tool
 from daodan.core.premap.module_graph import declared_image
 
-NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v3", "reader"
 
 # Composer's platform packages (php, hhvm, ext-*, lib-*, composer, composer-plugin-api, composer-runtime-api): what the
 # PHP running the project has, never downloaded, so no package; `php` is a toolchain where the file states it. Composer's
@@ -128,8 +128,7 @@ _table = build_units._table
 
 
 def stack_inputs(stack):
-    facts = stack_packages._facts(stack)
-    return [stack.get("package_source"), facts.get("toolchains", []), _scanned(facts)]
+    return [stack.get("package_source"), stack_packages._facts(stack).get("toolchains", []), _scanned(stack)]
 
 
 def _deno(doc):
@@ -185,35 +184,38 @@ DOCKERFILE = re.compile(r"(?!.*\.dockerignore$)(?:(?:docker|container)file(?:[\w
 
 
 def _scanned(stack):
-    """The images Mercury's parsers read in each file, as references. None without a scan."""
-    if not stack:
+    """The images Mercury's parsers read in each file, as references, and None for a Dockerfile they refuse, as BuildKit
+    does. None without a scan."""
+    from daodan.core import stack_recognition
+    if not stack_packages.scanned(stack):
         return None
     found = {}
-    for row in stack.get("packages", ()):
+    for row in stack_packages.declarations(stack):
         if row["ecosystem"] == "docker":
             version = row.get("version", "")
             separator = "@" if version.startswith("sha256:") else ":" if version else ""
             found.setdefault(row["declared_in"], []).append(row["name"] + separator + version)
+    for gap in stack.get("gaps", ()):
+        if (gap["kind"] == "model_partial" and gap.get("source") == stack_recognition.HOST_SOURCE
+                and DOCKERFILE.fullmatch(PurePosixPath(gap["path"]).name)):
+            found[gap["path"]] = None
     return found
 
 
-def _images(path, name, text, scanned=None):
+def _images(path, name, text, scanned):
     if compose.is_compose_file(name):
         services, _ = compose.file_services(path, text)
         for service in services:
             yield service.get("image")
-    elif scanned and path in scanned:
-        yield from scanned[path]
+    elif scanned is not None:
+        # The scan has said whether the file is a Dockerfile and what it names. This grammar refuses what BuildKit and
+        # Mercury's parser take (`ARG CI=`, `COPY --link`).
+        if (images := scanned.get(path, ())) is None:
+            raise ValueError("no Dockerfile")
+        yield from images
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
-        try:
-            root, said, picked = tree("dockerfile", text + "\n")
-        except ValueError:
-            # This grammar refuses what BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`). After a scan
-            # the file is read, and names no image.
-            if scanned is None:
-                raise
-            return
+        root, said, picked = tree("dockerfile", text + "\n")
         stages = {"scratch"}
         for instruction in picked(root, ("from_instruction",)):
             for child in instruction.named_children:
@@ -303,10 +305,11 @@ def _constraints(context, path, name, text):
 
 
 def run(context: FactContext) -> FactResult | None:
+    from daodan.core import service_registry, stack_recognition
     inventory = context.inventory
-    stack = stack_packages._facts(getattr(context, "stack", {}))
-    known = {item["declared_in"] for item in stack.get("toolchains", ())}
-    scanned = _scanned(stack)
+    stack = getattr(context, "stack", {})
+    known = {item["declared_in"] for item in stack_packages._facts(stack).get("toolchains", ())}
+    scanned, unscanned = _scanned(stack), stack_recognition._left_out(context.store)
     tools, packages, gaps = {}, {}, []
 
     def tool(key, value):
@@ -362,7 +365,8 @@ def run(context: FactContext) -> FactResult | None:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
             elif not is_template_path(path) and (compose.is_compose_file(name) or DOCKERFILE.fullmatch(name)):
-                for ref in _images(path, name, inventory.text(path), scanned):
+                seen = None if service_registry._is_excluded(path, unscanned) else scanned
+                for ref in _images(path, name, inventory.text(path), seen):
                     if not isinstance(ref, str) or "://" in ref:
                         continue
                     image, _, digest = ref.partition("@")

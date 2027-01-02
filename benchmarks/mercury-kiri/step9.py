@@ -222,11 +222,12 @@ def _side(report):
     if "components" not in report:
         raise ValueError(report["reason"])
     side = {name: {} for name in ("asked", "advisories", "possible", "undecided", "cycles", "answers")}
-    side["known"] = defaultdict(list)
+    side["known"], side["files"] = defaultdict(list), set()
     for row in report["components"]:
         said = {k: row[k] for k in ("version", "requirement", "origin", "state") if k in row}
         kept = {**{k: row[k] for k in ("ecosystem", "name", "scope") if k in row}, **said}
         kept["sites"] = [_site(site) for site in row["evidence"]]
+        side["files"].update(str(site["file"]) for site in kept["sites"])
         key = _key(row)
         side["known"][key[:2]].append((key, said))
         if row["state"] in ASKED:
@@ -248,7 +249,8 @@ def _side(report):
             found["sites"].append(_site(row["evidence"]))
     for row in report["releases"]:
         kept = {k: row[k] for k in ("purl", "version", "cycle", "eol", "newer")}
-        side["cycles"][row["purl"], row["version"]] = {**kept, "sites": [_site(site) for site in row["evidence"]]}
+        found = side["cycles"].setdefault((row["purl"], row["version"]), {**kept, "sites": []})  # one row for each file
+        found["sites"] += [_site(site) for site in row["evidence"]]
     return side
 
 
@@ -263,7 +265,7 @@ def compare(a, b):
     the files that lost it, without those where a release now answers the request.
 
     A row that one side alone has comes with what the other one knows of its package (`there`), with the sources other
-    than the public registry that the other one gives to this same release or request (`elsewhere`), and with the
+    than the public registry that the other one gives to any release or request of it (`elsewhere`), and with the
     release that answers each of its requests there, by file (`answered`).
     What an npm tag points to is left out: each side asked the registry at another time."""
     sides = _side(a), _side(b)
@@ -271,7 +273,8 @@ def compare(a, b):
     def answered(row, other):
         found = {}
         for file in {site["file"] for site in row["sites"]} if "requirement" in row else ():
-            places = [(row["ecosystem"], row["name"], place, row["requirement"]) for place in (None, file)]
+            read = (None, file) if str(file) in other["files"] else ()  # no answer to a file that this side does not read
+            places = [(row["ecosystem"], row["name"], place, row["requirement"]) for place in read]
             found |= {str(file): other["answers"][place] for place in places if place in other["answers"]}
         return dict(sorted(found.items()))
 
@@ -281,7 +284,7 @@ def compare(a, b):
             yield {
                 **row,
                 "there": [said for _, said in known],
-                "elsewhere": sorted({said["origin"] for found, said in known if found == key[:4] and "origin" in said}),
+                "elsewhere": sorted({said["origin"] for _, said in known if "origin" in said}),
                 "answered": answered(row, other),
             }
 
@@ -291,14 +294,14 @@ def compare(a, b):
             files = [{str(site["file"]) for site in found["sites"]} for found in (row, now)]
             gone = sorted(files[0] - files[1] - answered(row, other).keys())
             if (changed := _changed(row, now)) and (gone or kind == "advisories"):
-                names = ("ecosystem", "name", "version", "requirement", "id")
+                names = ("ecosystem", "name", "purl", "version", "requirement", "id")
                 yield {**{k: now[k] for k in names if k in now}, **changed, "gone": gone}
 
     found = {"records": [sum(len(row["records"]) for row in side["advisories"].values()) for side in sides]}
     for kind in ("asked", "advisories", "possible", "undecided", "cycles"):
         lost, added = list(only(kind, *sides)), list(only(kind, *sides[::-1]))
         found[kind] = {"sides": [len(side[kind]) for side in sides], "lost": lost, "added": added}
-    for kind in ("advisories", "possible"):
+    for kind in ("advisories", "possible", "cycles"):
         found[kind]["reclassified"] = list(both(kind, *sides))
     gaps = [report["gaps"] for report in (a, b)]
     kinds = sorted({*gaps[0], *gaps[1]})
@@ -328,10 +331,14 @@ def doubts(delta):
     for row in delta["possible"]["lost"]:
         if any(str(site["file"]) not in row["answered"] for site in row["sites"]):
             yield "possible advisory lost and its request not answered", row
-    for kind, what in (("advisories", "advisory"), ("possible", "possible advisory")):
+    stay = (("advisories", "advisory"), ("possible", "possible advisory"), ("cycles", "ended or outdated release"))
+    for kind, what in stay:
         for row in delta[kind]["reclassified"]:  # fixed in the other files, it would still be in this one
             if row["gone"]:
                 yield f"{what} no longer given to a file", row
+    for row in delta["advisories"]["reclassified"]:
+        if row["records"][0] != row["records"][1]:
+            yield "advisory with another severity, fixed release or record", row
     for row in delta["cycles"]["lost"]:  # those of Node and Python come from the toolchains, and are in no other list
         yield "ended or outdated release lost", row
     for kind in ("asked", "possible"):
