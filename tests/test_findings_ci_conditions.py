@@ -489,6 +489,20 @@ def test_a_composite_action_says_nothing_of_the_steps_its_inputs_switch_off(comp
         ("java", "21", f"{PREPARE}#runs.steps.0", "."), ("node", "18", f"{PREPARE}#runs.steps.2", ".")]
 
 
+def test_a_gap_on_a_step_of_a_composite_action_is_the_workflows(composite):
+    """The dependency check takes a gap on a file that is no pipeline for dependencies that nobody read."""
+    action = dedent("""
+        runs:
+          using: composite
+          steps:
+            - uses: actions/setup-node@v6
+              with: {node-version: "20"}
+        """)
+    job = {**UBUNTU, "strategy": {"matrix": {"dir": ["api", "web"]}}, "defaults": {"run": {"working-directory": "${{ matrix.dir }}"}},
+           "steps": [{"uses": "./.github/actions/prepare"}]}
+    assert composite({PREPARE: action}, {"test": job})[1] == [f"{WORKFLOW}#jobs.test.steps.0"]
+
+
 def test_a_composite_action_can_call_another_of_the_project(composite):
     inner = ".github/actions/node/action.yml"
     outer = dedent("""

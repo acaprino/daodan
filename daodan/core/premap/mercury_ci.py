@@ -842,7 +842,7 @@ def _setup_tools(rel, doc, gaps):
                     "${{" in text or "\n" in text or "\r" in text or
                     "${{" in norm or windows.anchor or norm == ".." or norm.startswith("../")):
                 if not foreign:
-                    gaps.append({"kind": "model_partial", "path": place,
+                    gaps.append({"kind": "model_partial", "path": f"{rel}#jobs.{name}.steps.{index}",
                                  "detail": "Computed setup version or directory. Check the resolved workflow inputs."})
                 text = None
             yield {"tool": _tool(tool), "version": text, "declared_in": place, "root": norm,

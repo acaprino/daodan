@@ -683,6 +683,13 @@ def test_a_version_a_pipeline_sets_for_one_folder_is_of_that_folder():
     assert _module_shows([step], ".", "web") == _nearest([step], ".") == []
 
 
+def test_a_version_that_an_action_of_the_project_sets_is_of_the_folder_its_step_runs_in():
+    """The jobs of the shop take Node 20 from an action that `tooling` holds: the shop and its `web` are on it too."""
+    step = {"tool": "node", "version": "20", "declared_in": "tooling/setup/action.yml#runs.steps.0", "root": "."}
+    for root in (".", "tooling", "web"):
+        assert _module_shows([step], root, *{".", "tooling", "web"} - {root}) == ["20"]
+
+
 @pytest.mark.parametrize("path", ["docker-compose.yml", "docker-compose.override.yml", "compose.dev.yaml"])
 def test_the_image_of_a_compose_file_comes_after_the_projects_own_version(path):
     """Compose runs a service on Node 20 beside a shop on the 22 of its `.nvmrc`, whatever the file is called."""
