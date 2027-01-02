@@ -148,7 +148,7 @@ VM Sandboxes on 2026-12-08: run `ap-twBJHmjD7Fo3nHPQ94Lxpj` (5 passed, 2 skipped
 
 ## Limits
 
-- **The pin.** The probe ran on Kiri 0.3.0; `container.KIRI_VERSION` is 0.3.2. The probe has no run on that version.
+- **The pin.** The probe ran on Kiri 0.3.0; `container.KIRI_VERSION` is 0.4.0. The probe has no run on that version.
 - **The daemon's capabilities.** The daemon has every capability (`CapEff 000001ffffffffff`) and no device control of
   the cgroup: with no mount of the host in its namespace it could still create the device of a host disk with `mknod`
   and mount it. No measure tries it, so isolation from the host's files is measured for mounts, not for devices.

@@ -189,7 +189,7 @@ BUILDKIT_FLAGS = ("--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETG
                   "--security-opt", "seccomp=unconfined", "--security-opt", "apparmor=unconfined")
 BUILDKIT_ARGS = ("--addr", "tcp://0.0.0.0:1234", "--oci-worker-no-process-sandbox")
 # The run's network: no way out (`--internal`), no IPv6, and no address of the host on its bridge, an option Kiri has
-# from 0.3.0 (API 1.47, identified by its `Kiri` server component), so the network's gateway is no way to the host's
+# from 0.3.0 (read from its `Kiri` server component), so the network's gateway is no way to the host's
 # listeners (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/egress`).
 INTERNAL_NETWORK = ("--internal", "--ipv6=false")
 NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
@@ -201,7 +201,7 @@ BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}, {}))
 HELD = contextvars.ContextVar("held", default=None)  # the run in course: its registry entry and what it names (`hold`)
 # No program of a run is told about its proxy: every name it asks for resolves to the proxy's own address, which
 # relays by that name (`egress_proxy`). Kiri's resolver answers no outside name on an internal network, with `--dns`
-# too (0.3.2, its `internal_only_containers_refuse_external_udp_and_tcp_queries_even_with_custom_dns`), and refuses
+# too (0.4.0, its `internal_only_containers_refuse_external_udp_and_tcp_queries_even_with_custom_dns`), and refuses
 # `--dns` to a container that joins another's network: the run's resolver is a file of its own volume, mounted
 # read-only as each container's `/etc/resolv.conf` (`resolver`). The network, or `container:<pod>` on it -> the volume.
 # Each key is one run's own network or pod, set and removed by that run alone, and nothing reads the table whole: runs
@@ -343,11 +343,11 @@ PROXY_SCRIPT = egress_proxy.PROXY_SCRIPT
 PROXY_PIDS = egress_proxy.MAX_CONNECTIONS
 ANSWER_DIR = egress_proxy.ANSWER_DIR
 
-KIRI_VERSION = "0.3.2"
+KIRI_VERSION = "0.4.0"
 # The full package of the release, for the docker CLI that `kiri-lite` leaves out: (asset, sha256 of SHA256SUMS).
 KIRI_PACKAGES = {
-    "x64": ("kiri-0.3.2-1.x86_64.rpm", "a9f06b475feb850c974f4734c11870f90c713cbbac9059f0cc51738c2cd87b00"),
-    "arm64": ("kiri-0.3.2-1.aarch64.rpm", "276c98f6a38862e2a1836ed05479761cc94afbbb244371bc5f3be1e1abeb8b39"),
+    "x64": ("kiri-0.4.0-1.x86_64.rpm", "22e37b82eaa7c124e3b9c9633a1fd8ab1cb71cdc8f6343728b47dade75142f44"),
+    "arm64": ("kiri-0.4.0-1.aarch64.rpm", "8d14866a7e8c1393ccc7009216ddc83e2960f4bae8f9cd03d06f46a37b16ec44"),
 }
 KIRI_URL = "https://github.com/libracoder/kiri/releases/download/v" + KIRI_VERSION + "/{asset}"
 KIRI_FILES = {"usr/bin/kiri": "kiri", "usr/bin/kiri-init": "kiri-init", "usr/libexec/kiri/bin/docker": "docker"}
@@ -375,11 +375,14 @@ NETNS = "/run/daodan/net"  # Daodan's network namespace, bound on the distributi
 # and maps no address to the VM's loopback, and stays root (`--runas 0`) to join a namespace root made.
 # The routers move off 80 and 443, which WSL would forward to the user's localhost; KIRI_WSL_DIR keeps Kiri 0.3.0's
 # WSL socket integration off the shared /mnt/wsl/kiri tmpfs, which belongs to any Kiri the user runs.
+# KIRI_NO_UPDATE_CHECK: from 0.3.4 the daemon on Linux asks download.runkiri.com for a newer release, and Daodan
+# alone chooses its engine's version.
 DAEMON = ("grep -qs ' /sys/fs/cgroup cgroup2 ' /proc/mounts || { echo 'daodan: no cgroup v2 at /sys/fs/cgroup'; exit 3; }; "
           f"mkdir -p /run/daodan && : > {NETNS} && unshare --net={NETNS} true && /usr/bin/pasta --config-net -q "
           f"-t none -u none -T none -U none --no-map-gw --runas 0 --netns {NETNS} "
           "|| { echo 'daodan: no network namespace of its own for the engine'; exit 4; }; "
-          f"export HOME=/root KIRI_HTTP_PORT=47080 KIRI_HTTPS_PORT=47443 KIRI_WSL_DIR=/run/daodan/wsl; "
+          f"export HOME=/root KIRI_HTTP_PORT=47080 KIRI_HTTPS_PORT=47443 KIRI_WSL_DIR=/run/daodan/wsl "
+          "KIRI_NO_UPDATE_CHECK=1; "
           f"exec nsenter --net={NETNS} /usr/bin/kiri daemon")
 LXSS = r"Software\Microsoft\Windows\CurrentVersion\Lxss"
 # Engine, Alpine base, the import's temporary rootfs and the distribution's disk before any image.
@@ -1941,6 +1944,55 @@ def _memory_kill(engine: Engine, box: str) -> bool:
         return False
 
 
+# What Kiri writes to the output of its daemon when its agent ends, after it closed every running container with code 255
+# (0.4.0, `Event::Lost` in crates/kiri/src/daemon/engine.rs). The code alone proves nothing: PHP ends a fatal error
+# with 255 too, and Docker's command line shows no other sign of it.
+AGENT_LOST = b"the host agent stopped unexpectedly"
+REFUSED = "Error response from daemon: "  # how Docker's command line begins an answer of the engine
+
+
+def _daemon_log_size() -> int:
+    try:
+        return (engine_home() / "daemon.log").stat().st_size
+    except OSError:
+        return 0
+
+
+def _agent_lost(since: int) -> bool:
+    """Whether the daemon's output says, past byte `since`, that Kiri lost its agent. The line comes a moment after
+    the containers end, once Kiri has saved their state."""
+    for _ in range(5):
+        with contextlib.suppress(OSError), (engine_home() / "daemon.log").open("rb") as handle:
+            handle.seek(since)
+            if AGENT_LOST in handle.read():
+                return True
+        time.sleep(0.2)
+    return False
+
+
+def _engine_end(engine: Engine, box: str, code: int, log: Path, since: int) -> str | None:
+    """Why `code`, which `start -a` of `box` ended with, is the engine's and not the program's; None when nothing says
+    so. A container that ran has the same code in its state. Another one there means that the engine refused the start
+    (a resource limit it cannot set, a program the image lacks) or stopped answering. With the same code, 255 is the
+    engine's when Kiri lost its agent meanwhile."""
+    try:
+        state = cli(engine, "inspect", "--format", "{{.State.ExitCode}}", box, timeout=10)
+    except subprocess.TimeoutExpired:
+        return None
+    if state.returncode != 0:  # the phase has not removed its container yet, so an engine at work would know it
+        said = state.stderr.decode("utf-8", "replace").strip().splitlines()
+        return said[-1] if said else "it no longer answers"
+    own = state.stdout.decode("utf-8", "replace").strip()
+    if own == str(code):
+        return "it lost its agent, which ends every container with code 255" if code == 255 and _agent_lost(since) else None
+    if not _ascii_digits(own):
+        return None
+    with log.open("rb") as handle:
+        handle.seek(max(log.stat().st_size - BUILD_LOG_TAIL, 0))
+        said = [line for line in handle.read().decode("utf-8", "replace").splitlines() if line.startswith(REFUSED)]
+    return said[-1].removeprefix(REFUSED) if said else f"its command line ended with code {code}, the container says {own}"
+
+
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | Callable[[], BinaryIO] | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
@@ -2002,6 +2054,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         path = out_dir / f"{log or name}.log"
         row["log"] = str(path)
         pending = phase_log(out_dir, name) if active else path
+        since = _daemon_log_size()
         with pending.open("ab" if log and not active else "wb") as handle:
             try:
                 if exchange is not None:
@@ -2022,6 +2075,9 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
             if active:
                 active.gaps.append({"kind": "memory_limit_reached", "path": f"{log or name}.log", "detail": row["cause"],
                                     "remedy": "raise the project's container memory limit or reduce the tool's workers"})
+        elif row.get("exit_code") and (why := _engine_end(engine, box, row["exit_code"], pending, since)):
+            del row["exit_code"]
+            raise RuntimeError(f"{name}: Daodan's Kiri did not run the command to its end: {why}")
         budget = OUTPUT_CAP
         for path, folder, single_file in output_requests(outputs, out_dir):
             files, size = fetch(engine, box, path, folder, budget, single_file=single_file)
@@ -2299,7 +2355,7 @@ def internal_network(engine: Engine, network: str) -> None:
     later, Daodan's engine, keeps the host off the bridge (`KIRI_ISOLATED`)."""
     version = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30)
     said = version.stdout.decode("utf-8", "replace").strip() if version.returncode == 0 else ""
-    # Kiri 0.3.0 reports API 1.47 and puts its Cargo semver in the `Kiri` server component.
+    # Kiri puts its Cargo semver in the `Kiri` server component. Its API version is the one it offers Docker's clients.
     from daodan.core import versions
     isolated = False
     components = cli(engine, "version", "--format",

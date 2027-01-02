@@ -142,7 +142,7 @@ def test_unequal_exchanges_a_queue_not_drained_or_a_kill_leave_the_scan_not_fini
 
 @pytest.mark.parametrize("given,cause", [
     ({"cause": "setup: Leftover"}, "setup"), ({"origin": "https"}, "HTTPS"), ({"origin": "closed"}, "did not answer"),
-    ({"supported": False}, "Kiri on Linux")])
+    ({"supported": False}, "measured only on Linux")])
 def test_a_route_that_cannot_be_laid_makes_one_ordinary_visit_and_says_not_started(tmp_path, given, cause):
     phases = Phases(tmp_path / "out", origin=given.get("origin", "http"))
     verdict, _ = visit(tmp_path, phases, cause=given.get("cause"), supported=given.get("supported", True))

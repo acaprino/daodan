@@ -309,7 +309,7 @@ flowchart LR
 
 **Correct today.** The run's proxy is the
 [transparent gateway](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) (`egress_proxy.py`,
-stdlib-only, `uid 65532`, 128 MiB, `MAX_CONNECTIONS=256`, `net.ipv4.ip_unprivileged_port_start=0`). Because Kiri `0.3.2`
+stdlib-only, `uid 65532`, 128 MiB, `MAX_CONNECTIONS=256`, `net.ipv4.ip_unprivileged_port_start=0`). Because Kiri `0.4.0`
 refuses `--dns` on internal networks and pod joiners, `container.py` mounts a per-run `resolv.conf` volume read-only
 over `/etc/resolv.conf` (declared limit: a step rewriting `/etc/resolv.conf` fails on that line). No tool receives
 `HTTP_PROXY`, `HTTPS_PROXY`, Maven `settings.xml` proxy blocks, Yarn/npm proxy configs, `NODE_USE_ENV_PROXY` or
@@ -1251,7 +1251,7 @@ provenance, without a container CLI or preparation specialist:
 
 | Tool | What went wrong | Correct today | Where to check |
 | --- | --- | --- | --- |
-| Kiri (`0.3.2`) | Two engines on one folder; container larger than WSL 2 VM; socket given to project; `/mnt/wsl/kiri` stolen from user | Single `engine.lock`; `KIRI_WSL_DIR=/run/daodan/wsl`; Windows containers capped to WSL VM RAM (#179, #189); `gateway_mode_ipv4=isolated` (`>=0.3.0`); no socket; requires Linux cgroup v2 | `tests/test_codebase_map_kiri_linux.py`, `tests/test_codebase_map_container.py` (gate `CONTAINER`), [`kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |
+| Kiri (`0.4.0`) | Two engines on one folder; container larger than WSL 2 VM; socket given to project; `/mnt/wsl/kiri` stolen from user; a start the engine refused and a lost agent read as the project's exit code | [What changed since `0.3.2`](#kiri-040); single `engine.lock`; `KIRI_WSL_DIR=/run/daodan/wsl`; `KIRI_NO_UPDATE_CHECK=1`; a code of the engine is never the project's (`container._engine_end`); Windows containers capped to WSL VM RAM (#179, #189); `gateway_mode_ipv4=isolated` (`>=0.3.0`); no socket; requires Linux cgroup v2 | `tests/test_codebase_map_kiri_linux.py`, `tests/test_codebase_map_container.py` (gate `CONTAINER`), [`kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |
 | Playwright (`1.64.1`) & Chromium | `*.gvt1.com` calls prompted the person; layout-shift timing exceeded 10% overhead (#196) | `--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND` on browser and Electron (#225); only observer prepares browsers | `tests/test_w3_high_fixes.py`, `tests/test_codebase_map_dynamic_app.py` (gate `MODULE_RUNTIME`) |
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
@@ -1264,6 +1264,22 @@ provenance, without a container CLI or preparation specialist:
 
 **Example.** A live test on the shop fails at 20:10 with a connection refusal. Check the clock before debugging: the
 Janura gateway closes at 19:00 Italian time, and the same test passes at 08:30 the next morning.
+
+### Kiri 0.4.0
+
+Read in the published source between `v0.3.2` and `v0.4.0` on 2 January 2027. No run on a real Kiri `0.4.0` yet: what a
+run must settle is in the [register](../upstream-gaps.md#toolchains-and-build-tools).
+
+| Upgrade hazard | In Kiri `0.4.0` | In Daodan |
+| --- | --- | --- |
+| CPU and memory accounting | A requested limit whose cgroup controller is not delegated now refuses the start (`crates/kiri-init/src/linux/cgroup.rs`). `0.3.2` skipped the limit and started. `--cpuset-cpus` is still not applied | The phase fails with the engine's message. Limits keep going through `--memory`, `--cpus` and `--pids-limit` |
+| Environment and process lifecycle | State moves from JSON files to `state.db` and `images.db` (redb). When the agent ends, every running container gets code 255, as in `0.3.2` | The engine's home is per version, so no store is migrated, and the first analysis installs the engine and pulls the images again. 255 is the engine's only when `daemon.log` says that the agent stopped: PHP ends a fatal error with 255 too |
+| Backward compatibility | From `0.3.4` the API is 1.48 and the engine calls itself 28.0.0. The docker CLI stays 29.9.2 | `internal_network` reads the `Kiri` component, never the API version. The passive ZAP path stays on the version it was measured on (`zap.MEASURED`), so on `0.4.0` it is the gap `passive_scan_not_started` |
+| New network hosts | From `0.3.4` the daemon asks `download.runkiri.com` for a newer release 30 s after its start, then every 6 h. It does not under WSL | `KIRI_NO_UPDATE_CHECK=1` in `container.DAEMON`, for both systems |
+
+**Example.** Daodan gives the shop's tests 4 GiB and the engine cannot set that limit. Kiri refuses to start the
+container, and Docker's command line ends with code 1. Daodan does not say that the tests failed with code 1: the phase `execute`
+fails, and its cause is the engine's sentence on `memory.max`.
 
 ---
 
@@ -1324,7 +1340,7 @@ the free tests, and one real project surfaces a new host: you allow it once and 
 | 0 · Minimal `Verify` | GitHub Actions, on every push to `develop` | `.github/verify.json` (`viewer/`, `tests/references/`, `test_w3_*`, `test_secrets_channels.py`, `test_security_sources.py`, `test_protected_copy.py`, Windows `cargo fmt/clippy`) |
 | 1 · Pure tests of what you touched | a cloud session | `pytest <files> -q` |
 | 2 · The gateway with real clients | a cloud session, as root | `sudo python benchmarks/transparent-gateway/trial.py --out results.json` |
-| 3 · One tool on a real Kiri `0.3.2` | GitHub Actions, by hand | `gh workflow run windows-containers.yml --ref develop -f 'tests=<file> -k <name>'` |
+| 3 · One tool on a real Kiri `0.4.0` | GitHub Actions, by hand | `gh workflow run windows-containers.yml --ref develop -f 'tests=<file> -k <name>'` |
 | 4 · Daodan's window on one project | GitHub Actions, by hand | `gh workflow run windows-app.yml --ref develop -f version=<release> -f url=<project> -f branch=<branch>` |
 
 - Levels 3 and 4 start only when the owner asks ([Real proofs](../development.md#real-proofs)).

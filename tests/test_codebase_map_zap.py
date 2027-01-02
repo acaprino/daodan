@@ -11,7 +11,7 @@ from daodan.core import container
 from daodan.core.dynamic import zap
 from daodan.core.dynamic.passive_route import admitted
 
-ENGINE = container.Engine(f"daodan-kiri@{container.KIRI_VERSION}+pasta@2025_01_01", ("kiri",))
+ENGINE = container.Engine(f"daodan-kiri@{zap.MEASURED}+pasta@2025_01_01", ("kiri",))
 EGRESS = "http://10.89.0.2:3128"
 ORIGIN = ["127.0.0.1:3000", "localhost:3000", "web:3000"]
 LINKS = [["api:4100", 4100], ["localhost:4100", 4100]]
@@ -185,6 +185,7 @@ def test_memory_kills_and_where_the_layout_was_measured(monkeypatch):
     monkeypatch.setattr(zap.sys, "platform", "linux")
     assert zap.supported(ENGINE)
     assert not zap.supported(container.Engine("docker", ("docker",)))
-    assert not zap.supported(container.Engine("daodan-kiri@0.3.1+pasta@x", ("kiri",)))
+    for version in ("0.3.1", "0.3.20", "0.4.0"):  # the pin moves first: a scan waits for its own measure on the new Kiri
+        assert not zap.supported(container.Engine(f"daodan-kiri@{version}+pasta@x", ("kiri",)))
     env = zap.scanner_env({"cpus": 2, "memory": 2**30}, 3000)
     assert env["ZAP_PORT"] == "8090" and "-XX:ActiveProcessorCount=2" in env["JAVA_TOOL_OPTIONS"]

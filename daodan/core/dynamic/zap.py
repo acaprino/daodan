@@ -53,6 +53,10 @@ HAPROXY = ["-ec", f"umask 077\nexec haproxy -db -f {CONFIG}"]
 START = ["-ec", "umask 077\nmkdir /tmp/session\nexec /zap/zap.sh -daemon -silent -host 127.0.0.1 -port \"$ZAP_PORT\" "
          f"-dir /tmp/session -configfile {KEY} >/tmp/zap.log 2>&1"]
 UNAVAILABLE = (RuntimeError, OSError, subprocess.TimeoutExpired)
+# The Kiri the layout was measured on (`benchmarks/zap-proxy/results`). It moves only after a run on another one, never
+# with `container.KIRI_VERSION`.
+MEASURED = "0.3.2"
+UNMEASURED = f"ZAP's isolated path was measured only on Linux with Kiri {MEASURED}"
 NOT_STARTED = "passive_scan_not_started"
 NOT_FINISHED = "passive_scan_not_finished"
 HEADER = """global
@@ -69,9 +73,9 @@ class Leftover(RuntimeError):
 
 
 def supported(engine: container.Engine) -> bool:
-    """Only where the layout was measured: Daodan's own Kiri at `KIRI_VERSION` on Linux, whose internal network keeps
+    """Only where the layout was measured: Daodan's own Kiri at `MEASURED` on Linux, whose internal network keeps
     the host off the bridge (`container.internal_network`). WSL 2 is not measured."""
-    return platform() and engine.name.startswith(f"daodan-kiri@{container.KIRI_VERSION}+")
+    return platform() and engine.name.startswith(f"daodan-kiri@{MEASURED}+")
 
 
 def platform() -> bool:
