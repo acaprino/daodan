@@ -166,9 +166,13 @@ def tasks(data: dict, lines: dict) -> tuple[list[Task], list[tuple[int, str]]]:
                 continue
             if isinstance(command, str) or (isinstance(command, list) and all(isinstance(word, str) for word in command)
                                             and command[0].strip()):
-                said = command if isinstance(command, str) else shlex.join(command)
-                if (private := procfile._private(said)) != said:
-                    command = private  # a list too is a shell's text then: no program reads `$NAME` in an argument
+                given = said = command if isinstance(command, str) else shlex.join(command)
+                for one in _substitutions(said)[1]:
+                    if one.count(":") < 2:  # `${localEnv:NAME}` is no value, and a default after the name is one
+                        given = given.replace(one, "")
+                if procfile._private(given) != given:
+                    # A list too is a shell's text then: no program reads `$NAME` in an argument.
+                    command = procfile._private(said)
                 found.append(Task(hook, name, line, command))
             else:
                 errors.append((line, f"`{name}` is neither a string nor a list of strings"))

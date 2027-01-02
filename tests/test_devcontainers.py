@@ -317,6 +317,14 @@ def test_a_variable_that_is_no_credential_keeps_its_value(tmp_path, command, arg
     assert _starts(tmp_path, {"postStartCommand": command}) == [("npm", argv, None)]
 
 
+@pytest.mark.parametrize("command", ["API_KEY=${localEnv:SHOP_KEY} npm run seed",
+                                     ["env", "API_KEY=${localEnv:SHOP_KEY}", "npm", "run", "seed"]])
+def test_a_credential_taken_from_a_variable_stays_as_written(command):
+    nodes, _, gaps = command_nodes.read(CONFIG, json.dumps({"postCreateCommand": command}))
+    assert gaps == [] and [(node["call"], node["open"]) for node in nodes] == [
+        (command if isinstance(command, list) else ["sh", "-c", command], ["${localEnv:SHOP_KEY}"])]
+
+
 def test_parallel_commands_are_apart_and_only_the_server_starts(tmp_path):
     config = {"postStartCommand": {"web": "vite --port 5173", "types": "tsc --watch"}}
     assert _starts(tmp_path, config) == [("vite", ["vite", "--port", "5173"], 5173)]
