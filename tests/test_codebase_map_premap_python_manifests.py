@@ -258,24 +258,27 @@ def test_a_url_that_pip_names_is_a_package_of_its_origin_and_its_ref_is_no_versi
             "https://files.example.com/bolt-1.2.tar.gz#egg=bolt ; sys_platform == 'linux'\n"
             "https://files.example.com/nut-3.4-py3-none-any.whl\n"
             "gear @ git+https://git.example.com/shop/gear.git@main\n"
+            "cog @ file:///srv/cog-1.0-py3-none-any.whl\n"
             # names no package: no egg, a path, a repository of this machine
             "git+https://git.example.com/shop/unnamed.git@main\n"
             "./libs/local#egg=local\n-e ../shared#egg=shared\ngit+file:///srv/repo#egg=repo\n")})
     assert [(p["name"], p["declared_in"], p.get("version"), p.get("marker")) for p in record["packages"]] == [
         ("widget", "requirements-test.txt#L1", None, None), ("gizmo", "requirements-test.txt#L2", None, None),
         ("bolt", "requirements-test.txt#L3", None, 'sys_platform == "linux"'),
-        ("nut", "requirements-test.txt#L4", "==3.4", None), ("gear", "requirements-test.txt#L5", None, None)]
+        ("nut", "requirements-test.txt#L4", "==3.4", None), ("gear", "requirements-test.txt#L5", None, None),
+        ("cog", "requirements-test.txt#L6", None, None)]
     [stated] = [row["origins"] for row in record["package_origins"] if row["path"] == "requirements-test.txt"]
-    assert {name: stated[name] for name in ("widget", "gizmo", "bolt", "nut", "gear")} == {
+    assert {name: stated[name] for name in ("widget", "gizmo", "bolt", "nut", "gear", "cog")} == {
         "widget": "https://git.example.com", "gizmo": "ssh://git.example.com", "bolt": "https://files.example.com",
-        "nut": "https://files.example.com", "gear": "https://git.example.com"}
+        "nut": "https://files.example.com", "gear": "https://git.example.com", "cog": "file:"}
 
 
 def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the_project_that_holds_it(tmp_path):
     """The shop keeps the requirements of its build and of its tests in `.ops/`, which no criterion names. Each file Git
     tracks there keeps its own lines: a library the shop also asks for elsewhere stays two requests, a file another one
-    includes is read once, and a constraint installs nothing. What Git does not track there is not the shop's, as what
-    Git ignores elsewhere is not, also when a tracked file includes it: the include is a gap."""
+    includes is read once, and a constraint is in no unit (no command says that it only limits: its lines are requests).
+    What Git does not track there is not the shop's, as what Git ignores elsewhere is not, also when a tracked file
+    includes it: the include is a gap."""
     project = tmp_path / "project"
     for rel, text in {
             "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n"
@@ -292,10 +295,11 @@ def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the
         subprocess.run(["git", *argv], cwd=project, check=True, timeout=60)
     record = _scan(tmp_path, {".ops/local.in": "beside\n", ".ops/requirements-mine.in": "mine\n",
                               ".gitignore": "requirements-own.in\n", "requirements-own.in": "own\n"})
-    assert sorted((p["declared_in"], p["name"], p.get("version"), p.get("marker")) for p in record["packages"]
-                  if not p.get("catalog")) == [
+    assert sorted((p["declared_in"], p["name"], p.get("version"), p.get("marker")) for p in record["packages"]) == [
         (".ops/requirements-build.txt#L1", "maker", ">=0.1", None), (".ops/requirements-build.txt#L2", "uploader", None, None),
         (".ops/requirements-common.txt#L2", "common", None, None),
+        (".ops/requirements-limits.txt#L1", "widgets", "<9", None),
+        (".ops/requirements-limits.txt#L2", "never-installed", "==1", None),
         (".ops/requirements-test.txt#L4", "checker", None, 'python_version < "3.13"'),
         (".ops/requirements-test.txt#L5", "notes", None, None), (".ops/requirements-test.txt#L6", "widgets", None, None),
         ("pyproject.toml#L5", "widgets", ">=6", None)]
@@ -306,34 +310,119 @@ def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the
         (".ops/requirements-test.txt", "include not read")]
 
 
-def test_a_constraint_limits_a_version_and_neither_installs_nor_asks_for_it(tmp_path):
-    """pip's `-c` gives the version to take of what something else installs. The lines of a file that only limits stay
-    in the map as a catalog's do, no unit installs them and step 9 does not take them as requests. A file that is also
-    included with `-r` is installed."""
+def _asked(record):
+    """What step 9 takes as a request: `(name, version, file, where its version is)`."""
     from daodan.security.inventory import inventory
+    return [(name, site.get("version", version), site["path"], site.get("version_from"))
+            for _, name, version, site in inventory({}, record, {}, {})]
+
+
+def test_a_constraint_limits_a_version_and_neither_installs_nor_asks_for_it(tmp_path):
+    """pip's `-c` gives the version to take of what something else installs. The image of the shop installs `base.txt`:
+    flask has the version of the constraint, which is where its request says. The lines of the constraint stay in the
+    map as a catalog's do, no unit installs them and step 9 does not take them as requests. A file that is also
+    included with `-r` is installed."""
     record = _scan(tmp_path, {
         "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n",
+        "Dockerfile": "FROM python:3.13\nCOPY . .\nRUN pip install --no-cache-dir -r requirements/base.txt\n",
         "requirements/base.txt": "-c constraints.txt\n-c shared.txt\n-r shared.txt\nflask\n",
         "requirements/shared.txt": "attrs>=23\n", "requirements/constraints.txt": "flask==3.0.0\nunused==1.0\n"})
     assert [(p["name"], p["declared_in"], p.get("version"), p.get("catalog")) for p in record["packages"]] == [
-        ("flask", "requirements/base.txt#L4", None, None),
+        ("flask", "requirements/base.txt#L4", "==3.0.0", None),
         ("flask", "requirements/constraints.txt#L1", "==3.0.0", "constraints"),
         ("unused", "requirements/constraints.txt#L2", "==1.0", "constraints"),
         ("attrs", "requirements/shared.txt#L1", ">=23", None)]
     [unit] = record["units"]
     assert unit["config"]["requirements"] == ["requirements/base.txt", "requirements/shared.txt"]
-    assert [(name, site["path"]) for _, name, _, site in inventory({}, record, {}, {})] == [
-        ("flask", "requirements/base.txt"), ("attrs", "requirements/shared.txt")]
+    assert _asked(record) == [("flask", "==3.0.0", "requirements/base.txt", "requirements/constraints.txt#L1"),
+                              ("attrs", ">=23", "requirements/shared.txt", None)]
 
 
-def test_the_requirements_of_a_folder_are_its_own_also_when_its_tests_take_them_as_a_limit(tmp_path):
-    """`requirements.txt` is the manifest of its folder. That the list of the tests stays within its versions does not
-    make it a list that nobody installs."""
-    record = _scan(tmp_path, {"app.py": "import flask\n", "requirements.txt": "flask==3.0.0\n",
-                              "requirements-dev.txt": "-c requirements.txt\npytest\n"})
+BASE = "install:\n\tpip install -r requirements/base.txt\n"
+
+
+@pytest.mark.parametrize("files,installed", [
+    ({"Dockerfile": "FROM python:3.13\nCOPY . .\nRUN pip install -r requirements/prod.txt\n"}, True),
+    ({".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: pip install -r requirements/prod.txt\n"}, True),
+    ({"tox.ini": "[testenv]\ndeps = -r requirements/prod.txt\ncommands = pytest\n"}, True),
+    ({"Makefile": "install:\n\t$(PIP) install -r requirements/prod.txt\n"}, True),
+    ({}, False),
+    ({"Makefile": BASE + "extra:\n\tpip install -r requirements/$(WHICH).txt\n"}, False),
+    ({"Makefile": BASE, "Dockerfile": "FROM python:3.13\nRUN <<EOF\npip install -r requirements/$LIST.txt\nEOF\n"}, False),
+    ({"Makefile": BASE, "tox.ini": "[testenv]\ndeps = -r{toxinidir}/requirements/{envname}.txt\n"}, False),
+    ({"Makefile": BASE, "setup.sh": "if true; then\n  pip install -r requirements/base.txt\n"}, False),
+    ({"Makefile": BASE, "README.md": "On the server, `pip install -r requirements/prod.txt`.\n"}, False),
+    ({"Makefile": BASE, "noxfile.py": "def test(session):\n    session.install('-r', 'requirements/prod.txt')\n"}, False),
+], ids=["image", "pipeline", "tox", "make", "no command", "a name in a variable", "a variable of an image",
+        "a name that tox computes", "a script that bash refuses", "named in prose", "named in code"])
+def test_a_list_that_limits_another_one_stays_asked_for_where_something_may_install_it(tmp_path, files, installed):
+    """The documentation of the shop stays within the versions of its production list: `-c prod.txt` says that, and not
+    that nobody installs `prod.txt`. Its packages are requests, unless the commands of the shop show that it only
+    limits. The unit has it where a command installs it."""
+    record = _scan(tmp_path, {"app.py": "import flask\n", "requirements/base.txt": "-c prod.txt\nflask\n",
+                              "requirements/prod.txt": "flask==3.0.0\nwerkzeug==3.0.1\n", **files})
+    assert not [p for p in record["packages"] if p.get("catalog")]
+    assert ("werkzeug", "==3.0.1", "requirements/prod.txt", None) in _asked(record)
+    assert ("requirements/prod.txt" in record["units"][0]["config"]["requirements"]) is installed
+
+
+@pytest.mark.parametrize("command", ["    pip-compile requirements/{}.in", None, "    make requirements"],
+                         ids=["header", "--no-header", "CUSTOM_COMPILE_COMMAND"])
+def test_a_layer_that_pip_compile_wrote_is_installed_whatever_its_header_says(tmp_path, command):
+    """The layers of pip-tools' documentation: `dev.in` takes `base.txt`, the lock of production, as its limit. What
+    the header of a lock says can be off or the project's own."""
+    def header(layer):
+        return "" if command is None else (
+            f"#\n# This file is autogenerated by pip-compile with Python 3.13\n# by the following command:\n#\n"
+            f"#{command.format(layer)}\n#\n")
+    record = _scan(tmp_path, {
+        "requirements/base.in": "flask\n", "requirements/base.txt": f"{header('base')}flask==3.0.0\nwerkzeug==3.0.1\n",
+        "requirements/dev.in": "-c base.txt\npytest\n", "requirements/dev.txt": f"{header('dev')}pytest==9.0.2\n",
+        "Makefile": "dev:\n\tpip install -r requirements/dev.in\n"})
+    assert ("werkzeug", "==3.0.1", "requirements/base.txt", None) in _asked(record)
     [unit] = record["units"]
-    assert (unit["manifest"], unit["config"]["requirements"]) == (
-        "requirements.txt", ["requirements-dev.txt", "requirements.txt"])
+    assert unit["config"]["requirements"] == [f"requirements/{name}" for name in ("base.in", "base.txt", "dev.in", "dev.txt")]
+
+
+@pytest.mark.parametrize("folder", ["", "requirements/"])
+def test_a_request_has_the_versions_of_every_line_that_limits_it_in_its_run(tmp_path, folder):
+    """The example of pip's documentation, a list with `-r other-requirements.txt` and `-c constraints.txt`. pip takes
+    every line of the constraint, and a line with a condition only where it holds. A request with versions of its own
+    keeps them. Each line of the constraint is a limit, none a request (`constraints.txt` is a requirements file only in
+    a folder of them)."""
+    record = _scan(tmp_path, {
+        "app.py": "import django\n", "Makefile": f"install:\n\tpip install -r {folder}requirements.txt\n",
+        f"{folder}requirements.txt": "pytest\nkeyring >= 4.1.1\nbeautifulsoup4\nidna ; python_version < '3.14'\n"
+                                     "-r other-requirements.txt\n-c constraints.txt\n",
+        f"{folder}other-requirements.txt": "django\n",
+        f"{folder}constraints.txt": "django>=4,<5\ndjango!=4.2.0\nkeyring<26\nidna==3.7 ; python_version >= '3.9'\n"
+                                    "beautifulsoup4==4.12.2 ; python_version < '3.13'\n"
+                                    "beautifulsoup4==4.13.1 ; python_version >= '3.13'\n"})
+    place = f"{folder}constraints.txt#L"
+    assert {(p["name"], p.get("marker"), p.get("version"), p.get("version_from")) for p in record["packages"]
+            if not p.get("catalog")} == {
+        ("pytest", None, None, None), ("keyring", None, ">=4.1.1", None), ("beautifulsoup4", None, None, None),
+        ("beautifulsoup4", 'python_version < "3.13"', "==4.12.2", f"{place}5"),
+        ("beautifulsoup4", 'python_version >= "3.13"', "==4.13.1", f"{place}6"),
+        ("idna", 'python_version < "3.14"', None, None),
+        ("idna", '(python_version < "3.14") and (python_version >= "3.9")', "==3.7", f"{place}4"),
+        ("django", None, "!=4.2.0,<5,>=4", f"{place}1")}
+    assert [(p["declared_in"], p["version"]) for p in record["packages"] if p.get("catalog")] == ([
+        (f"{place}1", "<5,>=4"), (f"{place}2", "!=4.2.0"), (f"{place}3", "<26"), (f"{place}4", "==3.7"),
+        (f"{place}5", "==4.12.2"), (f"{place}6", "==4.13.1")] if folder else [])
+    assert not [name for name, _, path, _ in _asked(record) if path == f"{folder}constraints.txt"]
+
+
+@pytest.mark.parametrize("name", ["requirements.txt", "requirements.in"])
+def test_the_requirements_of_a_folder_are_its_own_also_when_its_tests_take_them_as_a_limit(tmp_path, name):
+    """`requirements.txt` is the manifest of its folder, and a hosting service installs it by that name with no command
+    of the project. That the list of the tests stays within its versions does not make it a list that nobody
+    installs."""
+    record = _scan(tmp_path, {"app.py": "import flask\n", name: "flask==3.0.0\n",
+                              "requirements-dev.txt": f"-c {name}\npytest\n",
+                              "Makefile": "test:\n\tpip install -r requirements-dev.txt\n"})
+    [unit] = record["units"]
+    assert (unit["manifest"], unit["config"]["requirements"]) == (name, sorted(["requirements-dev.txt", name]))
     assert [(p["name"], p.get("version"), p.get("catalog")) for p in record["packages"]] == [
         ("pytest", None, None), ("flask", "==3.0.0", None)]
 
@@ -453,7 +542,9 @@ def test_no_gap_repeats_a_token_or_a_path_that_a_compile_command_wrote(tmp_path,
     "widget: https://ann:a-token@files.example/widget.zip", "widget https://ann:a-token@files.example/widget.zip",
     "./https://ann:a-token@files.example/widget.zip", "-e widget=https://ann:a-token@git.example/widget.git",
     "git://ann:a-token@git.example/widget.git#egg=widget", "s3://ann:a-token@files.example/widget.zip#egg=widget",
-], ids=["pip.conf", "equals", "colon", "space", "a path and an address", "editable", "Git without -e", "scheme"])
+    "git+git@git.example:a-token/widget.git#egg=widget", "-e git@git.example:a-token/widget.git#egg=widget",
+], ids=["pip.conf", "equals", "colon", "space", "a path and an address", "editable", "Git without -e", "scheme",
+        "Git's own form", "Git's own form with -e"])
 def test_a_line_with_an_address_that_pip_refuses_is_a_gap_with_its_number_alone(tmp_path, line):
     """pip's parser does not look at the disk, so it takes each of these for a path: pip stops at it."""
     record = _scan(tmp_path, {"requirements.txt": f"attrs==26.1.0\n{line}\n"})
@@ -466,7 +557,11 @@ def test_a_line_with_an_address_that_pip_refuses_is_a_gap_with_its_number_alone(
     ("api_key = a-token/b1c2", "dependency_unresolved"), ("./a-token", "dependency_unresolved"),
     ("//ann:a-token@files.example/widget", "local_dependency_refused"),
     ("../a-token", "local_dependency_refused"), ("-r widget=https://ann:a-token@files.example/base.txt", "manifest_partial"),
-], ids=["no address", "missing", "no scheme", "outside", "include"])
+    ("git+file:///srv/a-token/widget.git#egg=widget", "local_dependency_refused"),
+    ("git+file://localhost/srv/a-token/widget.git#egg=widget", "local_dependency_refused"),
+    ("-e a-token@v1", "dependency_unresolved"),
+], ids=["no address", "missing", "no scheme", "outside", "include", "a repository of this machine", "localhost",
+        "a folder with an at sign"])
 def test_no_gap_repeats_a_line_that_names_nothing_of_the_project(tmp_path, line, kind):
     """Nothing says whether such a line is a path, so the gap gives the file and the line."""
     record = _scan(tmp_path, {"requirements.txt": f"attrs==26.1.0\n{line}\n"})

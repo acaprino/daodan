@@ -5,6 +5,8 @@ of the Python tests (`dynamic/python.py`)."""
 import posixpath
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import preparation  # noqa: E402
@@ -32,6 +34,17 @@ def test_a_requirements_file_in_a_subfolder_of_a_root_pyproject_is_an_environmen
     environments = held(["pyproject.toml", "api/requirements.txt", "api/wsgi.py"])
     assert environments == {".": "pip", "api": "pip"}  # a folder marked only by a requirements file is a project of its own (T1.10)
     assert [preparation.python_environment(environments, folder) for folder in (".", "api", "api/v1")] == [".", "api", "api"]
+
+
+@pytest.mark.parametrize("files,environments", [
+    (["requirements/base.txt", "app.py"], {".": "pip"}), (["requirements-dev.txt", "app.py"], {".": "pip"}),
+    (["app/requirements.txt", "app/main.py"], {"app": "pip"}), (["main.go", "go.mod"], {})])
+def test_the_requirements_of_a_dot_folder_that_no_criterion_names_mark_no_environment(files, environments):
+    """The notebooks of the shop have their list in `.binder/`, which repo2docker reads. The app keeps the environment of
+    its own lists, and `.binder` is none, nor the only one of a project without Python. A dot folder that the register
+    names is read as any other."""
+    assert held(files) == held([*files, ".binder/requirements.txt", ".ops/requirements/dev.txt"]) == environments
+    assert held([*files[2:], ".github/requirements.txt"]) == {".github": "pip"}
 
 
 def test_a_poetry_project_is_an_environment_and_its_manager_says_where_the_python_is():

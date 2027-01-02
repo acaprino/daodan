@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import sys
 
+import pytest
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import premap  # noqa: E402
@@ -72,19 +74,41 @@ def test_pytest_among_the_declared_dependencies_declares_it(tmp_path):
          "declared_in": "poetry/pyproject.toml#tool.poetry.group.dev.dependencies"}]
 
 
-def test_a_list_that_a_dot_folder_keeps_is_for_the_tests_of_the_folder_above(tmp_path):
-    """pytest enters no folder whose name starts with a dot (`norecursedirs`), so a requirements file there names no
-    suite of its own. What it lists is installed from its own folder, after a list the project keeps beside its tests."""
+@pytest.mark.parametrize("folder", [".github", ".github/workflows", ".github/.config"])
+def test_a_list_that_a_dot_folder_keeps_is_for_the_tests_of_the_folder_above(tmp_path, folder):
+    """pytest enters no folder whose name starts with a dot (`norecursedirs`), so a requirements file there, at any
+    depth, is for the folder above the outermost one. What it lists is installed from its own folder, after a list the
+    project keeps beside its tests."""
     found = declared(tmp_path, {
         "pyproject.toml": '[project]\nname = "a"\n[tool.pytest.ini_options]\n', "tests/test_a.py": TEST,
-        ".github/requirements-test.txt": "pytest\n",
+        f"{folder}/requirements-test.txt": "pytest\n",
         "svc/pyproject.toml": '[project]\nname = "b"\n[dependency-groups]\ndev = ["pytest"]\n',
-        "svc/.github/requirements/test.txt": "pytest\n"})
+        f"svc/{folder}/requirements/test.txt": "pytest\n"})
     assert found == [
         {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#tool.pytest.ini_options", "args": [],
-         "deps": {"declared_in": ".github/requirements-test.txt", "requirements": ["-r requirements-test.txt"]}},
+         "deps": {"declared_in": f"{folder}/requirements-test.txt", "requirements": ["-r requirements-test.txt"]}},
         {"root": "svc", "runner": "pytest", "declared_in": "svc/pyproject.toml#dependency-groups.dev", "args": [],
          "deps": {"declared_in": "svc/pyproject.toml#dependency-groups.dev", "groups": ["dev"]}}]
+
+
+LISTED = {"declared_in": ".github/requirements.txt", "requirements": ["-r requirements.txt"]}
+
+
+@pytest.mark.parametrize("files,suites", [
+    ({"package.json": "{}\n", "src/a.js": "export const a = 1\n"}, []),
+    ({"shop/a.py": "x = 1\n", "tests/test_a.py": TEST, "Makefile": "test:\n\tpython -m unittest discover -s tests -p 'check_*.py'\n"},
+     [{"root": ".", "runner": "unittest", "declared_in": "Makefile", "args": ["discover", "-s", "tests", "-p", "check_*.py"]}]),
+    ({"shop/a.py": "x = 1\n", "tests/conftest.py": "", "tests/test_a.py": TEST},
+     [{"root": ".", "runner": "pytest", "declared_in": "tests/conftest.py", "args": ["tests"], "deps": LISTED}]),
+    ({"svc/a.py": "x = 1\n", "svc/tests/conftest.py": "", "svc/.github/requirements.txt": "pytest\n"},
+     [{"root": ".", "runner": "pytest", "declared_in": "svc/tests/conftest.py", "args": ["svc/tests"], "deps": LISTED}]),
+], ids=["another language", "the project's own command", "a conftest", "a folder with nothing else"])
+def test_a_list_that_a_dot_folder_keeps_declares_no_suite_and_takes_the_place_of_none(tmp_path, files, suites):
+    """The pipeline of the shop installs pytest for a script of its own from `.github/`. That says nothing of the shop's
+    tests: a project in another language has none, a unittest command that the project writes stays, and the folder that
+    holds the dot folder is no Python project for it. Where the project declares pytest, the list gives it its
+    packages."""
+    assert declared(tmp_path, {".github/requirements.txt": "pytest\nansible\n", **files}) == suites
 
 
 def test_the_reader_leaves_tox_environment_resolution_to_the_model(tmp_path):

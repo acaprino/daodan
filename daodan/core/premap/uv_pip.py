@@ -28,7 +28,7 @@ from daodan.core.premap import requirements
 from daodan.core.premap.origins import source, stated, whole
 
 NAME, VERSION, RANK = "uv-pip", "0.11.28", "model"  # uv at the pre-map's pin (`premap.uv`)
-CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v3", "uv-pip-package-origins-v1")
+CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v4", "uv-pip-package-origins-v1")
 COMPILE = ["uv", "pip", "compile", "--universal", "--no-header", "--quiet", "--emit-index-annotation"]
 ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 

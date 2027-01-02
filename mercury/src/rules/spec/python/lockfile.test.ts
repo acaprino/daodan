@@ -236,6 +236,8 @@ describe('python lockfile: requirements files', () => {
       '-e ../shared#egg=shared',
       'file:///srv/wheels/disk#egg=disk',
       'git+file:///srv/git/repo#egg=repo',
+      // The host a `file:` URL can name is this machine, and only the URL of a repository keeps it.
+      'git+file://localhost/srv/git/repo#egg=repo',
       String.raw`C:\libs\drive#egg=drive`,
       'git+https://git.example.com/shop/unnamed.git@main',
       'https://files.example.com/page#eggs=none',
