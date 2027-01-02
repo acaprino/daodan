@@ -230,7 +230,8 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
 
     for key in JAVA_PROPERTIES:
         toolchain(f"properties.{key}", project.find(f"properties/{key}"))
-    for path in ("parent", "dependencies/dependency", MANAGED):
+    # `build/extensions`: artifacts Maven loads in the build, as its plugins (`Build.getExtensions`; a profile has none)
+    for path in ("parent", "dependencies/dependency", MANAGED, "build/extensions/extension"):
         for node in project.findall(path):
             package(node, managed=path == MANAGED)
     for path in ("build/plugins/plugin", "build/pluginManagement/plugins/plugin", "reporting/plugins/plugin"):

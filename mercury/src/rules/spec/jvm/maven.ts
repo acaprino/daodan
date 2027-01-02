@@ -17,8 +17,8 @@ function children(parent: undefined | XmlElement, key: string): XmlElement[] {
 }
 
 /**
- * What a pom declares: its dependencies, plugins and parent, and apart from them the BOMs it imports. A BOM says the
- * version of libraries that the project uses only where another element declares them.
+ * What a pom declares: its dependencies, plugins, extensions and parent, and apart from them the BOMs it imports. A BOM
+ * says the version of libraries that the project uses only where another element declares them.
  */
 export function mavenProject(
   content: string
@@ -75,9 +75,12 @@ export function mavenProject(
   if (parent) add(parent);
   addImports(root);
   for (const dependency of children(element(root.dependencies), 'dependency')) add(dependency);
-  for (const plugin of children(element(element(root.build)?.plugins), 'plugin')) {
+  const build = element(root.build);
+  for (const plugin of children(element(build?.plugins), 'plugin')) {
     add(plugin, 'org.apache.maven.plugins');
   }
+  // Artifacts that Maven loads in the build, as its plugins (`Build.getExtensions`). A profile's `build` has none.
+  for (const extension of children(element(build?.extensions), 'extension')) add(extension);
   // A profile's dependencies, imports and plugins are the project's when the profile is active (`-P`, a property, the JDK):
   // possible build targets, as the conditional item groups of MSBuild.
   for (const profile of children(element(root.profiles), 'profile')) {

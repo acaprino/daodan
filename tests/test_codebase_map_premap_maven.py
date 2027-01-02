@@ -404,3 +404,15 @@ def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path):
     on = read(tmp_path / "on", files, effective("orders", "/work", "<dependencyManagement><dependencies>" + library(
         "org.invented:core", "5", "org.invented:platform-bom:8.0", 20) + "</dependencies></dependencyManagement>"))
     assert rows(on) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
+
+
+def test_an_extension_of_the_build_is_a_package_as_a_plugin_is(tmp_path):
+    """Maven resolves the artifacts of `build/extensions` and loads them in the build (`Build.getExtensions`). The
+    `extensions` of a plugin is a flag, no artifact."""
+    record = read(tmp_path, {"pom.xml": pom("orders", "<properties><os.extension>1.7</os.extension></properties>\n"
+                                            "<build><extensions><extension><groupId>org.invented</groupId>\n"
+                                            "<artifactId>os-extension</artifactId><version>${os.extension}</version></extension></extensions>\n"
+                                            "<plugins><plugin><groupId>org.invented</groupId><artifactId>flagged-plugin</artifactId>"
+                                            "<version>2</version><extensions>true</extensions></plugin></plugins></build>")})
+    assert rows(record) == {("org.invented:os-extension", "pom.xml#L5"): (None, "1.7"),
+                            ("org.invented:flagged-plugin", "pom.xml#L6"): (None, "2")}

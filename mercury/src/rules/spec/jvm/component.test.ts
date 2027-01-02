@@ -110,6 +110,19 @@ test('keeps the BOMs a pom imports apart from its dependencies, and nothing of w
   expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
 });
 
+test('takes an extension of the build as it takes a plugin, and not the flag of a plugin', () => {
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><build><extensions><extension><groupId>org.invented</groupId>
+    <artifactId>os-extension</artifactId><version>1.7</version></extension></extensions><plugins><plugin>
+    <groupId>org.invented</groupId><artifactId>flagged-plugin</artifactId><version>2</version><extensions>true</extensions>
+    </plugin></plugins></build></project>`);
+
+  expect(project?.dependencies).toStrictEqual([
+    ['maven', 'org.invented:flagged-plugin', '2'],
+    ['maven', 'org.invented:os-extension', '1.7'],
+  ]);
+});
+
 test('a BOM is a declaration with its role, no technology, and the Spring Boot version of its build', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'specfy-jvm-'));
   try {
