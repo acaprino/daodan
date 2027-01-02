@@ -16,6 +16,7 @@ from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  #
 from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, mercury_manifests, requirements  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -61,8 +62,7 @@ def test_fast_scan_preserves_node_declarations_without_resolving_the_workspace(t
     assert libs["remote"] == {"sentry-sdk"}
 
 
-def _versions(tmp_path, files, source) -> dict:
-    """(ecosystem, name, declared file) -> the `version` one source states for that package, None for none."""
+def _snapshot(tmp_path, files) -> Path:
     project = tmp_path / "proj"
     for rel, text in files.items():
         path = project / rel
@@ -70,6 +70,12 @@ def _versions(tmp_path, files, source) -> dict:
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
+    return manifest
+
+
+def _versions(tmp_path, files, source) -> dict:
+    """(ecosystem, name, declared file) -> the `version` one source states for that package, None for none."""
+    manifest = _snapshot(tmp_path, files)
     with open_snapshot(manifest) as store:
         result = source.run(premap.Context(manifest, store)) or {}
     return {(p["ecosystem"], p["name"], p["declared_in"].split("#", 1)[0]): p.get("version")
@@ -648,6 +654,43 @@ def test_a_package_a_unit_depends_on_as_a_unit_of_the_project_is_not_external():
         ("example.com/lib", "tools/go.mod#L3"), ("github.com/x/y", "api/go.mod#L6"), ("react", "web/package.json#L5"),
         ("example.com/lib", "api/go.mod")]
     assert module_graph.external_packages({"modules": [], "edges": []}, packages) == packages  # no unit, nothing leaves
+
+
+def test_the_maven_modules_of_the_project_and_their_parents_are_no_external_packages(tmp_path):
+    """The poms say which coordinates are the project's own, whether Maven ran or not: what asks for one leaves, whoever
+    read it and wherever in the pom (a profile, which Mercury alone reads). A published parent stays, and so does a
+    release of a module that is not the one of the sources: Maven takes that from a registry."""
+    def pom(artifact, body="", parent="<groupId>com.acme</groupId><artifactId>shop</artifactId><version>2.0</version>"):
+        return f"<project><parent>{parent}</parent><artifactId>{artifact}</artifactId>{body}</project>"
+
+    def asks(name, version):
+        return (f"<dependencies><dependency><groupId>com.acme</groupId><artifactId>{name}</artifactId>"
+                f"<version>{version}</version></dependency></dependencies>")
+
+    files = {
+        "pom.xml": pom("shop", "<groupId>com.acme</groupId><version>2.0</version>", "<groupId>org.springframework.boot"
+                       "</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.4.0</version>"),
+        "catalog/pom.xml": pom("catalog"),
+        "checkout/pom.xml": pom("checkout", asks("catalog", "${project.version}")),
+        "stock/pom.xml": pom("stock", f"<profiles><profile><id>all</id>{asks('catalog', '${revision}')}</profile></profiles>"),
+        "compat/pom.xml": pom("compat", asks("catalog", "1.4")),
+    }
+    row = {"ecosystem": "maven"}
+    shop = {**row, "name": "com.acme:shop", "version": "2.0", "role": "parent"}
+    catalog = {**row, "name": "com.acme:catalog"}
+    boot = {**row, "name": "org.springframework.boot:spring-boot-starter-parent", "version": "3.4.0", "role": "parent"}
+    said = [{**boot, "declared_in": "pom.xml"}, {**catalog, "version": "2.0", "declared_in": "checkout/pom.xml"},
+            {**catalog, "declared_in": "stock/pom.xml"}, {**catalog, "version": "1.4", "declared_in": "compat/pom.xml"},
+            *({**shop, "declared_in": f"{name}/pom.xml"} for name in ("catalog", "checkout", "stock", "compat"))]
+    manifest = _snapshot(tmp_path, files)
+    with open_snapshot(manifest) as store:
+        for sources in ((jvm_files,), (premap.stack_packages,), (jvm_files, premap.stack_packages)):
+            found = premap.derive(manifest, store, sources=sources, stack={
+                "package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "packages": said})
+            assert sorted((p["name"], p["version"], p.get("role"), p["declared_in"].split("#")[0])
+                          for p in found["packages"]) == [
+                ("com.acme:catalog", "1.4", None, "compat/pom.xml"),
+                ("org.springframework.boot:spring-boot-starter-parent", "3.4.0", "parent", "pom.xml")]
 
 
 def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_names_it(real_stack, tmp_path):
