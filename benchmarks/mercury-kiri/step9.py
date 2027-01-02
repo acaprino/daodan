@@ -12,7 +12,9 @@ import json
 import re
 import subprocess
 import sys
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 
 def _fields(*names, **nested):
@@ -115,6 +117,22 @@ def replay(record, engine_root, catalogue=None):
     return json.loads(run.stdout)
 
 
+@contextmanager
+def _at_its_date(catalogue):
+    """A frozen edition answers at its own date. A day later the product would call every source stale, and the two
+    sides of a pair repeated on two days would differ for that alone."""
+    from daodan.security import catalog
+
+    with catalog.connect(Path(catalogue)) as db:
+        [date] = db.execute("SELECT max(checked) FROM feeds").fetchone()
+    clock = catalog.time
+    catalog.time = SimpleNamespace(time=lambda: date or clock.time())
+    try:
+        yield
+    finally:
+        catalog.time = clock
+
+
 def _again(engine_root, catalogue=None):
     sys.path.insert(0, str(engine_root))
     from daodan.core import engine_pass
@@ -124,7 +142,11 @@ def _again(engine_root, catalogue=None):
     engine_pass.indexed_dependencies = lambda manifest: tuple(
         record[k] for k in ("environment", "references", "missing")
     )
-    json.dump(scan._analyze(Path(catalogue) if catalogue else None, None, record["stack"], record["facts"]), sys.stdout)
+    with _at_its_date(catalogue) if catalogue else nullcontext():
+        report = scan._analyze(Path(catalogue) if catalogue else None, None, record["stack"], record["facts"])
+    if catalogue and "reason" in report:  # the product goes on without a broken edition, and finds no advisory
+        raise ValueError(report["reason"])
+    json.dump(report, sys.stdout)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ python -B -m pytest benchmarks/mercury-kiri/test_step9.py -q
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -142,3 +143,27 @@ def test_evidence_the_product_refuses_has_its_reason_and_the_product_is_left_as_
     with pytest.raises(ValueError, match="stale dependency evidence"):
         step9.inputs(side)
     assert scan.report is report
+
+
+def test_a_frozen_edition_answers_at_its_own_date(side, tmp_path):
+    catalogue = tmp_path / "advisories.sqlite3"
+    _update(catalogue, _feeds())
+    record = step9.inputs(side)
+    fresh = step9.replay(record, REPO, catalogue)
+    with sqlite3.connect(catalogue) as db:
+        db.execute("UPDATE feeds SET checked = checked - 30 * 86400, updated = updated - 30 * 86400")
+    db.close()
+    later = step9.replay(record, REPO, catalogue)
+    assert later["components"] == fresh["components"] and later["findings"] == fresh["findings"]
+    assert {row["state"] for row in later["feeds"].values()} == {"ready"}
+
+
+def test_a_broken_edition_is_an_error_and_never_an_answer_with_no_advisory(side, tmp_path):
+    catalogue = tmp_path / "advisories.sqlite3"
+    _update(catalogue, _feeds())
+    record = step9.inputs(side)
+    with sqlite3.connect(catalogue) as db:
+        db.execute("DELETE FROM records WHERE feed='crates'")
+    db.close()
+    with pytest.raises(RuntimeError, match="incomplete local feed: crates"):
+        step9.replay(record, REPO, catalogue)
