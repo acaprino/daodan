@@ -13,6 +13,7 @@ from pathlib import PurePosixPath
 from string import ascii_letters, ascii_lowercase, digits
 
 from packaging.markers import Environment, Marker, UndefinedEnvironmentName
+from packaging.requirements import InvalidRequirement, Requirement as PythonRequirement
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
 from semver import Version as SemVer
@@ -313,9 +314,9 @@ def admits(eco, stated, release, *, dist_tags=None) -> bool | None:
 def library_request(eco: str, stated: str) -> str:
     """Use the same PEP 440 spelling as the manifest reader. Preserve Poetry and other native syntax."""
     if eco == "pypi":
-        try:
-            return str(SpecifierSet(stated))
-        except InvalidSpecifier:
+        try:  # PEP 508 takes a specifier in parentheses as well, which are the requirement's and no part of it
+            return str(PythonRequirement(f"x {stated}").specifier) or stated
+        except InvalidRequirement:
             pass
     return stated
 

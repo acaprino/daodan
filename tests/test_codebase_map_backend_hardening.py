@@ -913,7 +913,7 @@ def test_parser_migrations_for_setup_py_versions_toml_npm_tests_and_doc_review(t
     by_name = {p["name"]: p for p in pkgs}
     assert by_name["com.acme:short-lib"]["version"] == "1.2.3"
     assert by_name["io.ktor:ktor-server-core"]["version"] == "3.0.0"
-    assert by_name["org.springframework.boot"]["version"] == "3.4.0"
+    assert by_name["org.springframework.boot:org.springframework.boot.gradle.plugin"]["version"] == "3.4.0"
 
     # 3. npm_tests._starts uses tree-sitter bash: quoted pipe does not split a command.
     starts = npm_tests._starts('cd web && jest --testNamePattern="a|b"', {})

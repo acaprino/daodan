@@ -20,9 +20,10 @@ const PROJECT = 'pyproject.toml';
 // Beside the names of its manager (`requirementsName`), every `.txt` of a `requirements` folder, as Dependabot reads
 // them (`requirements/base.txt`): a file name, text without grammar.
 export const requirementsText = /(?:^|\/)requirements\/[^/]*\.txt$/;
-// A directive, a local path or a URL without an `egg` cannot establish a distribution name.
+// A directive, a local path or a URL without an `egg` cannot establish a distribution name. Nor does a line with a sign
+// that is no operator of PEP 508: a setting of another tool (`password = …`) is refused by pip, and can be a secret.
 const requirement =
-  /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[\w., -]+\])?\s*(?=$|[<>=!~;@(])/;
+  /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[\w., -]+\])?\s*(?=$|[;@(]|(?:[<>]=?|[!~]=|===?)(?![<>=]))/;
 
 /** PEP 503: names that differ only in case and in runs of `-`, `_` and `.` are one distribution. */
 const normalized = (name: string): string => name.toLowerCase().replaceAll(/[-_.]+/g, '-');
@@ -363,10 +364,11 @@ export function parseRequirementsTxt(
   content: string,
   { pl, file }: { pl: Payload; file: string }
 ): void {
+  // As pip does (`break_args_options`), the options start at the first word with a dash. One of them can hold a key.
   const lines = content
     .replaceAll(/\\\r?\n/g, ' ')
     .split(/\r?\n/)
-    .map((line) => before(line, /\s--hash[=\s]/));
+    .map((line) => before(line.trim(), /\s-/));
   pl.dependencies = requirements(lines, {
     pl,
     file,

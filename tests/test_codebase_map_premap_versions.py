@@ -546,8 +546,8 @@ def test_gradle_syntax_keeps_only_declared_literals_and_catalog_uses(tmp_path):
     assert not [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
     packages = {p["name"]: p for p in record["packages"]}
     assert {name: p["version"] for name, p in packages.items()} == {
-        "demo.real": "2", "demo.groovy": "3", "acme:bom": "1", "acme:core": "7", "org.example:artifact": "4",
-        "real:lib": "9", "real:other": "8"}
+        "demo.real:demo.real.gradle.plugin": "2", "demo.groovy:demo.groovy.gradle.plugin": "3", "acme:bom": "1",
+        "acme:core": "7", "org.example:artifact": "4", "real:lib": "9", "real:other": "8"}
     assert packages["acme:core"]["declared_in"] == "gradle/libs.versions.toml#L3"
     assert packages["acme:core"]["used_in"] == ["build.gradle.kts#L11"]
     assert packages["acme:bom"]["declared_in"] == "build.gradle.kts#L14"

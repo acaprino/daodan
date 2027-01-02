@@ -233,6 +233,25 @@ def test_path_dependency_without_a_unit_stays_a_declared_dependency(tmp_path):
                             "detail": "proto-py -> libs/proto-py: no build unit there"}]
 
 
+@pytest.mark.parametrize("manifest, text", [
+    ("pyproject.toml", '[project]\nname="app"\ndependencies=["till"]\n'
+                       '[tool.uv.sources]\ntill = { path = "ADDRESS" }\n'),
+    ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\ntill = { path = "ADDRESS" }\n'),
+    ("Pipfile", '[packages]\ntill = { path = "ADDRESS" }\n'),
+    ("pubspec.yaml", "name: app\ndependencies:\n  till:\n    path: ADDRESS\n"),
+    ("mix.exs", 'defmodule App.MixProject do\n  use Mix.Project\n  def project, do: [app: :app, deps: deps()]\n'
+                '  defp deps, do: [{:till, path: "ADDRESS"}]\nend\n'),
+    ("Package.swift", 'import PackageDescription\n'
+                      'let package = Package(name: "app", dependencies: [.package(path: "ADDRESS")])\n'),
+], ids=["uv", "Poetry", "Pipfile", "Pub", "Mix", "SwiftPM"])
+def test_an_address_given_as_a_path_is_not_in_the_gap(tmp_path, manifest, text):
+    """It can hold a password, and as a path it has lost the slash by which the mask knows an address."""
+    _, _, graph = build(tmp_path, {manifest: text.replace("ADDRESS", "https://shop:s3cr3t@private.example.test/till")})
+    app, = graph["modules"]
+    assert app["gaps"] == [{"kind": "dependency_unresolved",
+                            "detail": "till -> outside the project: no build unit there"}]
+
+
 def test_only_the_perimeter_leaves_a_manifest_unread(tmp_path):
     """`tree_scope.DEPENDENCY_DIRS` keeps `node_modules/` out of the snapshot; a folder with the word in its name is
     the project's own, and its manifest is read."""

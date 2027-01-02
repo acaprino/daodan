@@ -186,6 +186,50 @@ describe('python lockfile: requirements files', () => {
     ]);
   });
 
+  it('should name no distribution from a line that pip refuses', async () => {
+    const refused = [
+      // What a file of the same name holds for Apple's codesign, and the settings of another tool.
+      'designated => anchor apple generic',
+      'password = Summer2026',
+      'API_KEY=Summer2026',
+      ...['=<', '~', '!', '<<', '<>', '==>'].map((sign) => `widget ${sign} 2`),
+    ];
+    const text = [
+      ...refused,
+      'one==1',
+      'two === 1',
+      'three!=1',
+      'four ~=1.0',
+      'five >=1,<2',
+      'six<=1',
+      'seven < 1',
+      'eight>1',
+      'nine==${NINE_VERSION}',
+    ];
+
+    const found = await declared({ 'requirements.txt': text.join('\n') });
+
+    expect(found.map((item) => item.split(' ')[0])).toStrictEqual(
+      text.slice(refused.length).map((line) => line.split(/[^a-z]/)[0])
+    );
+  });
+
+  it('should end a requirement where pip reads the options of its line', async () => {
+    const text = [
+      'one==1.0 --config-settings editable_mode=compat',
+      'two>=2,<3 --global-option="--with-key=Summer2026" --hash=sha256:0f0f',
+      'three-four==3.0 ; python_version < "3.13" --hash=sha256:0f0f',
+      '  -e git+https://git.example.test/five.git@main#egg=five --config-settings editable_mode=compat',
+    ];
+
+    expect(await declared({ 'requirements.txt': text.join('\n') })).toStrictEqual([
+      'one ==1.0 requirements.txt:1',
+      'two >=2,<3 requirements.txt:2',
+      'three-four ==3.0 python_version < "3.13" requirements.txt:3',
+      'five requirements.txt:4',
+    ]);
+  });
+
   it('should name no distribution from a path, or from a URL that does not say one', async () => {
     const text = [
       './libs/local#egg=local',

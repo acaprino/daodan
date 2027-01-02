@@ -540,8 +540,10 @@ def _path_dependency_edges(module: dict, inventory: _Inventory, family: str, bui
         elif len(targets) > 1:
             module["gaps"].append({"kind": "dependency_ambiguous", "detail": f"{item['name']}: several build units match"})
         elif build_by_key.get((item["path"], family, item.get("slot"))) != module["id"]:
+            # An address (`_join` leaves `:/` of its `://`) can hold a password, which the mask no longer recognizes.
+            where = "outside the project" if ":/" in (item["path"] or "") else item["path"] or "no path"
             module["gaps"].append({"kind": "dependency_unresolved",
-                                   "detail": f"{item['name']} -> {item['path'] or 'no path'}: no build unit there"})
+                                   "detail": f"{item['name']} -> {where}: no build unit there"})
             outside.add(_dependency_name(item["name"], family))  # no substitute by name at another location
             continue
         path_names.add(_dependency_name(item["name"], family))

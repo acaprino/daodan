@@ -371,6 +371,53 @@ def test_procfile_bash_ast_analyzes_ports_wrappers_substitutions_and_dynamic_por
     assert entry.opens == expected_opens
 
 
+@pytest.mark.parametrize("name,command,kept", [
+    ("API_KEY", "API_KEY=b4k3ry gunicorn shop:app", 'API_KEY="$API_KEY" gunicorn shop:app'),
+    ("PW", "env PORT=5000 PW='b4k3ry two' node shop.js", 'env PORT=5000 PW="$PW" node shop.js'),
+    ("API_KEY", "export API_KEY=b4k3ry && gunicorn shop:app | tee log", 'export API_KEY="$API_KEY" && gunicorn shop:app | tee log'),
+    ("DB_URL", 'DB_URL="postgres://shop:b4k3ry@$HOST/shop" gunicorn shop:app', 'DB_URL="$DB_URL" gunicorn shop:app'),
+    ("API_KEY", "bash -c 'API_KEY=${API_KEY:-b4k3ry} gunicorn shop:app'", "bash -c 'API_KEY=\"$API_KEY\" gunicorn shop:app'"),
+], ids=["before the program", "env", "export", "address", "nested shell"])
+def test_a_credential_a_procfile_writes_is_left_to_the_person(tmp_path: Path, name: str, command: str, kept: str) -> None:
+    """The command takes the variable the person gives, and neither the map nor the nodes hold the value."""
+    project = _write_tree(tmp_path / "project", {
+        "Procfile": f"web: {command}\nworker: {command}\n", "requirements.txt": "gunicorn==23.0.0\n"})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    modules.ensure_graph(manifest)
+    record = premap.write(manifest)
+    nodes, gaps = procfile.nodes_of("Procfile", (project / "Procfile").read_text(encoding="utf-8"))
+
+    [start] = record["starts"]
+    assert start["argv"] == ["sh", "-c", kept]
+    assert [(node["call"], node["open"]) for node in nodes] == [(start["argv"], [name])] * 2 and not gaps
+    assert "b4k3ry" not in str(record) + str(nodes)
+
+
+@pytest.mark.parametrize("command,argv", [
+    ("bash -lc 'API_KEY=b4k3ry gunicorn shop:app'", ["bash", "-lc", 'API_KEY="$API_KEY" gunicorn shop:app']),
+    ('sh -ec "API_KEY=\'b4k3ry two\' gunicorn shop:app"', ["sh", "-ec", 'API_KEY="$API_KEY" gunicorn shop:app']),
+    ('env "API_KEY=b4k3ry two" gunicorn shop:app', ["sh", "-c", 'env API_KEY="$API_KEY" gunicorn shop:app']),
+    ("bash -c 'API_KEY=b4k3ry gunicorn \"shop:app'",
+     ["bash", "-c", 'API_KEY="$API_KEY" gunicorn "shop:app']),
+], ids=["login shell", "shell with its options", "quoted assignment", "nested script with an error"])
+def test_a_script_in_one_word_keeps_its_command_and_a_value_goes_whole(command: str, argv: list[str]) -> None:
+    [entry], errors, _ = procfile.parse(f"web: {command}\n")
+    assert entry.argv == argv and not errors
+
+
+@pytest.mark.parametrize("command", [
+    "SECRET_KEY=$(cat key.txt) gunicorn shop:app", "API_TOKEN=$SHOP_TOKEN gunicorn shop:app", "TOKEN_TTL=3600 node shop.js",
+    "DATABASE_URL=postgres://$DB_USER:$DB_PASSWORD@db/shop gunicorn shop:app", "API_KEY= gunicorn shop:app"])
+def test_a_value_that_only_the_shell_knows_or_that_is_no_credential_stays(command: str) -> None:
+    [entry], errors, _ = procfile.parse(f"web: {command}\n")
+    assert entry.command_text == command and not errors
+
+
+def test_a_header_that_names_no_process_type_is_a_gap_without_its_words() -> None:
+    assert procfile.parse("API_KEY=b4k3ry: gunicorn\n") == ([], [(1, "invalid process type (expected [A-Za-z0-9_]+)")], False)
+
+
 def test_procfile_comments_malformed_lines_and_duplicates_report_manifest_partial_without_crashing(
     tmp_path: Path,
 ) -> None:

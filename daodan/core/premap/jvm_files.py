@@ -10,10 +10,11 @@ build's Java version, which lives in build scripts only Gradle runs, are `toolch
 build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` and `toolchainVendor`; Gradle's model
 closes the build's gap where it configures the build (`premap.gradle`, `covers`). A `libs.*` accessor in a build
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
-it (`used_in`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
+it (`used_in`). A plugin is the package of its id's artifact (`_marker`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
 dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`) is one
 `manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. The group, the
-artifact and the version of a pom's dependency can name a property of the same pom, its coordinates or its parent's. A BOM
+artifact and the version of a pom's dependency can name a property of the same pom, its coordinates or its parent's. The
+ones that are a module of the project leave where its units do (`module_graph.external_packages`, `projects`). A BOM
 that `dependencyManagement` imports is a package with `role` `bom`, never one for a library it manages, and `expression`,
 what the pom writes, where that names a property. One whose group or artifact the pom does not define is a
 `manifest_partial` gap that quotes it: Maven's model closes it (`premap.maven`, `covers`). The Gradle and Maven models
@@ -35,7 +36,7 @@ from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v12", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v13", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -48,9 +49,16 @@ PROJECT_FILES = {"gradle": (*gradle.SETTINGS, *gradle.BUILDS, WRAPPERS["gradle"]
                  "maven": (POM, WRAPPERS["maven"][0])}
 
 
+def _marker(plugin: str) -> str | None:
+    """The coordinate by which Gradle finds a plugin in a repository from its id («Plugin Marker Artifacts»,
+    https://docs.gradle.org/current/userguide/plugins.html), as Mercury names it (`gradle.ts`). None for a plugin of
+    Gradle's own distribution: a simple name, alone or under `org.gradle`."""
+    return f"{plugin}:{plugin}.gradle.plugin" if "." in plugin.removeprefix("org.gradle.") else None
+
+
 def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | None]]]:
-    """A version catalog's accessors (`junit.jupiter`, `plugins.spring.boot`, `bundles.web`) -> the coordinates or
-    plugin ids they stand for, each with its version: Gradle turns `-`, `_` and `.` of an alias into the accessor's
+    """A version catalog's accessors (`junit.jupiter`, `plugins.spring.boot`, `bundles.web`) -> the coordinates they
+    stand for, each with its version: Gradle turns `-`, `_` and `.` of an alias into the accessor's
     dots; an entry's version is its `version` or the `[versions]` entry its `version.ref` names, a string (a rich
     version, `{ strictly = ... }`, is several constraints, not one)."""
     key = lambda alias: alias.replace("-", ".").replace("_", ".")  # noqa: E731
@@ -81,9 +89,9 @@ def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | No
             continue
         plugin, pinned = ((value.split(":", 1) + [None])[:2] if isinstance(value, str)
                           else (value.get("id"), version(value)))
-        if isinstance(plugin, str) and "." in plugin:
-            add(plugin, lines.get(("plugins", alias)), pinned)
-            out[f"plugins.{key(alias)}"] = [(plugin, pinned)]
+        if isinstance(plugin, str) and (name := _marker(plugin)):
+            add(name, lines.get(("plugins", alias)), pinned)
+            out[f"plugins.{key(alias)}"] = [(name, pinned)]
     for alias, members in command_nodes._table(data, "bundles").items():
         if not isinstance(members, list):
             continue
@@ -183,16 +191,37 @@ def _bom(written: list[str]) -> dict:
     return {"role": "bom", **({"expression": text} if "$" in text else {})}
 
 
-def _pom(project, lines, rel, toolchains, packages, own, gaps):
-    """Only direct declarations. The effective POM supplies project identity, profiles and reactor edges."""
+def _project(project) -> tuple[list[str], dict]:
+    """The group, the artifact and the version of a pom, its parent's where it writes none, and the properties its texts
+    can name."""
     properties = {node.tag: (node.text or "").strip() for node in project.findall("properties/*")}
-    group = (project.findtext("groupId") or project.findtext("parent/groupId") or "").strip()
-    artifact = (project.findtext("artifactId") or "").strip()
-    properties |= coordinates([group, artifact, (project.findtext("version") or project.findtext("parent/version") or "").strip()])
+    written = [(project.findtext(tag) or held or "").strip() for tag, held in (
+        ("groupId", project.findtext("parent/groupId")), ("artifactId", ""), ("version", project.findtext("parent/version")))]
+    properties |= coordinates(written)
     if (parent := project.find("parent")) is not None:
         properties |= coordinates(_written(parent), "parent.")
-    if artifact:
-        own.add((f"{group}:{artifact}" if group else artifact).casefold())
+    return written, properties
+
+
+def projects(inventory) -> dict[str, set[str | None]]:
+    """The `groupId:artifactId`, without case, of each pom.xml of the project, with the versions its sources have; None
+    for one that a property of another pom gives."""
+    found = {}
+    for rel in inventory.files:
+        if PurePosixPath(rel).name != POM:
+            continue
+        try:
+            coord, version = _identity(*_project(xml(inventory.text(rel))[0]))
+        except (expat.ExpatError, ValueError):  # `run` says the file is unread
+            continue
+        if coord:
+            found.setdefault(coord.casefold(), set()).add(version)
+    return found
+
+
+def _pom(project, lines, rel, toolchains, packages, gaps):
+    """Only direct declarations. The effective POM supplies project identity, profiles and reactor edges."""
+    _, properties = _project(project)
 
     def toolchain(field, node):
         if node is None:
@@ -297,7 +326,8 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
 
     unread = []
     for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, unread):
-        add(name, line, version, alias is not None)
+        if name := name if ":" in name else _marker(name):  # a plugin's id in a script
+            add(name, line, version, alias is not None)
     if unread and gaps is not None:
         gaps.append({"kind": "manifest_partial", "path": rel, "cause": "dependency form not read",
                      "detail": f"Dependencies at lines {', '.join(map(str, sorted(set(unread))))} are not a literal "
@@ -317,7 +347,6 @@ def run(context: FactContext) -> FactResult | None:
     if not scripts and not poms and not any(rel.endswith(CATALOGS) for rel in context.inventory.files):
         return None
     toolchains, packages, gaps, seen = [], [], [], set()
-    own = set()
     for rel in poms:
         folder = PurePosixPath(rel).parent.as_posix()
         wrapper(context, "maven", folder, gaps, toolchains)
@@ -329,8 +358,7 @@ def run(context: FactContext) -> FactResult | None:
         except (expat.ExpatError, ValueError) as error:
             gaps.append(_unread(rel, error))
             continue
-        _pom(project, lines, rel, toolchains, packages, own, gaps)
-    packages = [item for item in packages if item["name"].casefold() not in own]
+        _pom(project, lines, rel, toolchains, packages, gaps)
     for folder in sorted({gradle._folder(rel) for rel in scripts}):
         wrapper(context, "gradle", folder, gaps, toolchains)
         if not _daemon(context, folder, toolchains, gaps) and any(
@@ -356,9 +384,9 @@ def run(context: FactContext) -> FactResult | None:
             _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
-    # Kotlin plugin IDs (not their Maven artifacts) share a compiler version within a catalog.
+    # Kotlin's plugins (not its libraries) share a compiler version within a catalog.
     kotlin = dict.fromkeys((item["declared_in"].partition("#")[0], item["version"]) for item in packages
-                           if item["name"].startswith("org.jetbrains.kotlin.") and ":" not in item["name"]
+                           if item["name"].startswith("org.jetbrains.kotlin.") and item["name"].endswith(".gradle.plugin")
                            and item.get("version"))
     toolchains.extend({"tool": "kotlin", "declared_in": path, "version": version} for path, version in kotlin)
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {})}

@@ -44,12 +44,15 @@ function component(
     file,
     deps,
     boms = [],
-  }: { name: string; file: string; deps: Dependency[]; boms?: Dependency[] }
+    parent,
+  }: { name: string; file: string; deps: Dependency[]; boms?: Dependency[]; parent?: string }
 ): Payload {
   const dependencies = [...new Map(deps.map((d) => [JSON.stringify(d), d])).values()];
   const pl = new Payload({ name, folderPath: file, dependencies });
-  for (const [, key, version] of dependencies)
-    pl.declare({ type: 'maven', name: key, path: file, version });
+  for (const [, key, version] of dependencies) {
+    const role = key === parent ? { role: 'parent' as const } : {};
+    pl.declare({ type: 'maven', name: key, path: file, version, ...role });
+  }
   for (const [, key, version] of boms)
     pl.declare({ type: 'maven', name: key, path: file, version, role: 'bom' });
   pl.addTech(tool, {
@@ -81,6 +84,7 @@ export const detectMaven: ComponentMatcher = async (files, provider) => {
         file: pom.fp,
         deps: project.dependencies,
         boms: project.boms,
+        parent: project.parent,
       })
     : false;
 };

@@ -23,6 +23,15 @@ def test_native_version_semantics(ecosystem, spec, yes, no):
     assert versions.admits(ecosystem, spec, no) is False
 
 
+@pytest.mark.parametrize("stated, spelling", [
+    (">=4, <8", "<8,>=4"), ("(>=1.0.1,<2.0.0)", "<2.0.0,>=1.0.1"), ("(==0.9)", "==0.9"),
+    ("^8.1", "^8.1"), ("*", "*"), ("(>=1.0.1", "(>=1.0.1"), ("@ https://example.org/lib.zip", "@ https://example.org/lib.zip"),
+])
+def test_a_python_constraint_has_one_spelling_with_or_without_the_parentheses_of_pep_508(stated, spelling):
+    assert versions.library_request("pypi", stated) == spelling
+    assert versions.library_request("npm", stated) == stated
+
+
 @pytest.mark.parametrize("ecosystem, spec", [
     ("npm", "latest"), ("npm", "workspace:*"), ("npm", "file:../folder"),
     ("crates", "1 || 2"), ("pypi", "git+https://example.org/lib"), ("npm", "9" * 800),
