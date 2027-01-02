@@ -485,6 +485,16 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
     }
 
 
+def test_an_item_that_has_a_version_for_each_condition_has_none_that_the_reader_chooses(tmp_path):
+    """MSBuild takes a condition on the version inside an item too: it alone knows which of the two holds."""
+    both = "".join(f"<Version Condition=\"'$(TargetFramework)' == 'net{major}.0'\">{major}.0.1</Version>" for major in (8, 9))
+    assert _versions(tmp_path, {"App/App.csproj": "<Project><ItemGroup>"
+                                f'<PackageReference Include="Kit">{both}</PackageReference>'
+                                '<PackageReference Include="Plain"><Version>1.2.3</Version></PackageReference>'
+                                "</ItemGroup></Project>"}, project_files) == {
+        ("nuget", "Kit", "App/App.csproj"): None, ("nuget", "Plain", "App/App.csproj"): "1.2.3"}
+
+
 def test_the_reader_states_the_references_a_project_file_writes_and_none_its_sdk_implies():
     """`dotnet new blazorwasm` writes its package with a version, at its line; what an SDK or `UseMaui` references
     for a project only MSBuild's evaluation states (`dotnet`): the reader adds nothing at the Project line."""

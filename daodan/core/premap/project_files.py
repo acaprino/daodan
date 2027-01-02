@@ -27,6 +27,12 @@ SHARED = ("Directory.Build.props", CENTRAL)
 PROJECT_FILES = {"swiftpm": SWIFT, "dotnet": (*(f"*{suffix}" for suffix in PROJECTS), *SHARED)}
 
 
+def _literal(node) -> str | None:
+    """The version that the file itself states: only MSBuild's evaluation states that of an expression."""
+    version = msbuild_version(node)
+    return version if version and "$(" not in version else None
+
+
 def _central(text: str) -> dict[str, str]:
     """A `Directory.Packages.props`' `PackageVersion`s: name (casefolded) -> version."""
     try:
@@ -35,7 +41,7 @@ def _central(text: str) -> dict[str, str]:
         return {}
     return {(node.attrib.get("Include") or node.attrib.get("Update") or "").strip().casefold(): version
             for node in project.iter() if node.tag.rsplit("}", 1)[-1] == "PackageVersion"
-            for version in [msbuild_version(node)] if version}
+            for version in [_literal(node)] if version}
 
 
 def _nearest(rel: str, centrals: dict[str, dict]) -> dict[str, str]:
@@ -68,7 +74,7 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
         if field in ("PackageReference", "PackageVersion", GLOBAL, "FrameworkReference"):
             pkg = (node.attrib.get("Include") or node.attrib.get("Update") or "").strip()
             # a `PackageReference` without its own version takes the central one (central package management)
-            add_pkg(pkg, node, msbuild_version(node) or (central.get(pkg.casefold()) if field == "PackageReference"
+            add_pkg(pkg, node, _literal(node) or (central.get(pkg.casefold()) if field == "PackageReference"
                                                         else None))
         if field not in MSBUILD or not (node.text or "").strip():
             continue
