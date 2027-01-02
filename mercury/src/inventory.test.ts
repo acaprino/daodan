@@ -71,6 +71,43 @@ test('keeps the long-term support line that an nvmrc names, never a path or an a
   ]);
 });
 
+test('reads the release that each version file states', async () => {
+  const stated = [
+    ['.bazelversion', 'bazel', '8.0.1'],
+    ['.bun-version', 'bun', '1.3.2'],
+    ['.node-version', 'node', '22.1.0'],
+    ['.nvmrc', 'node', '24.2.0'],
+    ['.prototools', 'moon', '1.41.0'],
+    ['.python-version', 'python', '3.13.1'],
+    ['.ruby-version', 'ruby', '3.4.1'],
+    ['.terraform-version', 'terraform', '1.10.3'],
+    ['.terragrunt-version', 'terragrunt', '0.72.5'],
+    ['.tool-versions', 'go', '1.24.1'],
+    ['mise.toml', 'deno', '2.1.4'],
+    ['rust-toolchain', 'rust', '1.85.0'],
+    ['rust-toolchain.toml', 'rust', '1.86.0'],
+  ];
+  const text: Record<string, string> = {
+    '.prototools': 'moon = "1.41.0"',
+    '.tool-versions': 'golang 1.24.1',
+    'mise.toml': '[tools]\ndeno = "2.1.4"',
+    'rust-toolchain.toml': '[toolchain]\nchannel = "1.86.0"',
+  };
+  const provider = new FakeProvider({
+    paths: { '/': stated.map(([path]) => path) },
+    files: Object.fromEntries(
+      stated.map(([path, , version]) => [`/${path}`, text[path] ?? version])
+    ),
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
+
+  expect(inventory.toolchains).toStrictEqual(
+    stated.map(([path, tool, version]) => ({ path, tool, version }))
+  );
+});
+
 test('keeps npm and pnpm override selectors separate from dependency requests', async () => {
   const provider = new FakeProvider({
     paths: { '/': ['package.json', 'pnpm-workspace.yaml'] },
