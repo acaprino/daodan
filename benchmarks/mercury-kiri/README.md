@@ -55,6 +55,10 @@ installation, with the count on both sides. [The rule](kiri_evidence.py) applied
 again: 205 comparable pairs, 38 with different outcomes and 11 with a missing source
 (`python -B -m pytest benchmarks/mercury-kiri/test_kiri_evidence.py -q`).
 
+The rule compares how the sources ended, not the work that they did. Of the 38 pairs, 36 are out only because the two
+sides count unreadable manifests or missing toolchains differently: a file that two readers refuse counts twice, and a
+toolchain counts once for each declaration. With those 36 the reduction is 26.6% (68,583.7 to 50,363.9 s).
+
 Eleven pairs have a failed, unavailable or unrun source. For example, Gradle
 failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the
 environment files and prevented multiple readers from running in both revisions.
@@ -511,9 +515,13 @@ revision. Before measuring, both checkouts must have the pinned commit, the `VER
    ```
 
    It writes the register filled in (`corpus.csv`), `timing.csv` and `coverage.csv` with the columns of the tables here,
-   and `summary.json`. `differences.csv` has one row per key, or per installed release, that one side alone has. The exit
+   and `summary.json`. `differences.csv` has one row for each key, or installed release, that one side alone has. The exit
    code is 0 when every case has a complete pair, 1 when some has not and 2 when nothing can be trusted: another
    register, or two records of one case and no choice.
+
+   **Example.** On `axum` 285 rows of `premap.packages` are on the old side alone. The candidate has 248 of those names in
+   the lockfile that it reads and 33 in Cargo's graph: only four are in no table. The same packages are also in
+   `facts.request`, `facts.package_detail` and `facts.site`, so the rows of two kinds never add up.
 
 To measure one case again, start its ID alone. A case with two records needs the one that counts:
 `--main axum=RUN/logs/test_pair_ba_axum_0/axum.log`, the end of its path. Taking the better one would be a selection.
@@ -535,7 +543,8 @@ wsl -u root -e bash /root/mercury-kiri/wsl.sh status
 
 Ask for `status` more than a minute after the start: the list must still be at work. Start the same list again after a
 stop, a restart or a failure. Pairs with a complete record are skipped, and the record of a pair measured again keeps
-what the earlier attempt said. `stop` ends the list and the side at work. The records are in
+what the earlier attempt said. `stop` ends the list and the side at work. Use it before `prepare`, which replaces the
+driver under a list that is still at work. The records are in
 `/root/mercury-kiri/out`, in a folder named by the first 12 digits of the candidate's commit: another candidate is
 measured from the start.
 
@@ -543,16 +552,16 @@ measured from the start.
 
 | Field | What it says |
 | --- | --- |
-| `state`, `phase`, `cause` | `complete`, `incomplete`, `not_started`, or `running` with the phase where it was cut. The first cause, without URLs or credentials |
-| `class`, `reasons` | `comparable` and `different_outcomes` by the rule of the published subset. `source_missing`: a reader failed, did not run or is absent, or the recognizer did not run. `invalid`: the two sides did not read the same files, or are not the pinned versions |
+| `state`, `phase`, `cause` | `complete`, `incomplete`, `not_started`, or `running` with the phase where it was cut. The first cause. Each word with a URL, `token=`, `password=` or `secret=` is a hash and the rest is the text of the error: read it before you publish a record |
+| `class`, `reasons` | `comparable` and `different_outcomes` by the rule of the published subset. A tool that ran on one side alone, or at another release, does not change the class: compare the sources and releases of the two sides. `source_missing`: a source of step 4 failed, was unavailable or did not run, as `tsc` can, the recognizer did not run, or no dependency reader is there. `invalid`: the two sides did not read the same files, or are not the pinned versions |
 | `pins`, `verified`, `driver` | The two revisions expected and found, and the commit of the driver |
 | `runner`, `warm_up` | Machine, image, CPUs, memory, Python and its packages. The pair that is not measured |
 | `arms.a`, `arms.b` | For each side: state and cause, start, monotonic start and end, seconds, steps, inventory digest (it covers the folder's path, so it compares the two sides of a pair and never two machines), files and exclusions, caches present before it, sources with state and seconds, releases installed or missing in each container, its phases, network answers with the host as a hash |
 | `before`, `after`, `totals`, `changes` | The historical outline, counts and keys that only one side has |
-| `traced` | The rows of `stack.json`, `premap.json`, `modules.json` and `technologies.json` by key: lost, added, left without a source, or stated by another source |
+| `traced` | The rows of `stack.json`, `premap.json`, `modules.json` and `technologies.json` by key: lost, added, left without a source, or stated by another source. They leave out the files, languages and tools of a module, the packages inside a lockfile and the gaps that the recognizer states |
 | `earlier` | The records of the attempts before this one, on a machine that keeps its folder |
 
-Beside it, `<case>.rows-a.log` and `<case>.rows-b.log` hold every row with its sources, and `<case>.step9-a.log` and
+Beside it, `<case>.rows-a.log` and `<case>.rows-b.log` hold these rows with their sources, and `<case>.step9-a.log` and
 `<case>.step9-b.log` what step 9 reads of each side. A side that did not finish has no rows file, and its step 9 file
 says `not_run`.
 
