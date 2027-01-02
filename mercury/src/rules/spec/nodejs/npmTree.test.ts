@@ -551,3 +551,20 @@ test.each<{ name: string; manifest: Table; packages: Table }>([
   await expect(read(manifest, { lock, budget })).rejects.toSatisfy(timedOut);
   expect(budget.left).toBeLessThan(0);
 });
+
+test('the limit counts all the time npm takes on a lock without `peer` marks', async () => {
+  // Each package asks for twenty others, so what needs one of them is nearly the whole lock.
+  const size = 1500;
+  const requests = (i: number): Table =>
+    Object.fromEntries(Array.from({ length: 20 }, (_, k) => [`p${(i * 7 + k + 1) % size}`, '1']));
+  const packages = Object.fromEntries(
+    Array.from({ length: size }, (_, i) => [`node_modules/p${i}`, release('1.0.0', requests(i))])
+  );
+  const manifest = { dependencies: { p0: '1' }, overrides: { p1: '1.0.0' } };
+  const budget = { left: 20_000 };
+  const start = performance.now();
+
+  await read(manifest, { lock: locked(manifest, packages), budget });
+
+  expect(20_000 - budget.left).toBeGreaterThan((performance.now() - start) / 2);
+});

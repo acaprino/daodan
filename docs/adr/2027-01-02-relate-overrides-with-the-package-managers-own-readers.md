@@ -33,7 +33,7 @@ missed places in the 14 projects that had shown the loss, and gave wrong ones on
 ## Alternatives considered
 
 - The join written by hand, corrected: each release of npm changes it, and the errors above were not visible in its tests.
-  A corrected one found 108 pairs of a rule and a release on 17 real projects. npm's classes find them all, and 10 more.
+  A corrected one found 108 pairs of a rule and a release on 17 real projects. npm's classes find them all, and 9 more.
 - The public class `Arborist`: it reads the folder from the disk and brings npm's installer, with the code that runs scripts.
 - `npm explain` or `npm query` on the host: another process on the project's files. In the container npm already gives
   its tree in step 4, and this reading must work without a container.

@@ -133,10 +133,11 @@ async function load(
 /** Whether a package that the project needs asks for a peer that is not there. */
 const unmetPeer = (root: Node): boolean =>
   [...root.inventory.values()].some(
-    ({ extraneous, inDepBundle, edgesOut }) =>
-      !extraneous &&
-      !inDepBundle &&
-      [...edgesOut.values()].some(({ type, to }) => type === 'peer' && !to)
+    (node) =>
+      !node.extraneous &&
+      [...node.edgesOut.values()].some(({ type, to }) => type === 'peer' && !to) &&
+      // Last: for each package npm walks through everything that needs it.
+      !node.inDepBundle
   );
 
 /**
@@ -156,7 +157,8 @@ export async function npmRulings(
   // request needs. The lock is the only witness: the flag can come from a command, and `.npmrc`, made to hold
   // credentials, never gets here.
   const marked = Object.values(lock.lock.data.packages).some(({ peer }) => peer);
-  const legacyPeerDeps = !marked && unmetPeer(await bare());
+  const plain = marked ? undefined : await bare();
+  const legacyPeerDeps = plain !== undefined && timed(budget, () => unmetPeer(plain));
   try {
     const root = await load(lock, { pkg: structuredClone(manifest), budget, legacyPeerDeps });
     return timed(budget, () => governed(root));
