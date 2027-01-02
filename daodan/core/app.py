@@ -283,7 +283,7 @@ class App:
                 confinement.reject_link_chain(checkout)
                 if not checkout.is_dir():
                     return
-                service = MapService(checkout.parent, task_environment=self._task_environment)
+                service = MapService(checkout.parent, task_environment=self._task_environment, one_commit=True)
                 run = f"app-{commit[:12]}"
                 if not any(item.get("readable") and item["run_id"] == run for item in service.runs()["runs"]):
                     return
@@ -360,12 +360,14 @@ class App:
             with self._lock:
                 self.job = {"state": "preparing", "step": "snapshot", "detail": f"commit {checked['commit'][:12]}"}
             checkout = Path(checked["path"])
-            service = MapService(checkout.parent, task_environment=self._task_environment)  # the analysis beside the checkout, never inside the project
+            # the analysis beside the checkout, never inside the project
+            service = MapService(checkout.parent, task_environment=self._task_environment, one_commit=True)
             run_id = f"app-{checked['commit'][:12]}"
             if run_id not in [run["run_id"] for run in service.runs()["runs"]]:
                 service.create_run(checkout.name, run_id, **(off or {}))
             else:
-                service.index(run_id, **(off or {}))  # a run already there: a pass that failed starts again
+                # a run already there: a pass that failed starts again, and a map of another version is read again
+                service.index(run_id, **(off or {}))
             with self._lock:
                 self.service, self.context = service, {**checked, "run_id": run_id,
                                                        "initiated_by": egress.person(),

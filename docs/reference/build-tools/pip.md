@@ -35,6 +35,17 @@ command ran, and so which file each name is, unless both are absolute paths unde
 only a header names gives its indexes and nothing else. One that is not read is a gap: it is missing, or its folder
 holds only `.in` files.
 
+A line that pip refuses is a gap with the name of the file and the number of the line. One with `://` that pip does not
+fetch is refused too: no local path holds an address. The gap never repeats the words of a line, because they can hold a
+password or a token.
+
+**Example.** The shop's `requirements.txt` holds `index-url = https://till:secret@pypi.example.test/simple`, copied from
+`pip.conf`. Daodan says "pip rejected line 4." beside the file's name. The address and the password are in no file of the
+map.
+
+Correct the lines that the gap names. Until then the recognition of step 3 takes the text after a name and a sign for a
+version: `acme==1.0 token=secret` is `acme` with the version `==1.0 token=secret`.
+
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
 
 For step 5, the pre-map keeps the name, extras, version constraints and environment marker from each registry

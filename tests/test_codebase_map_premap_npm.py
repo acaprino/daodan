@@ -99,6 +99,18 @@ def test_a_registry_alias_is_external_even_when_a_workspace_has_its_import_name(
     assert (request["name"], request["package_name"], request["version"]) == ("member", "external", "^2")
 
 
+@pytest.mark.parametrize("protocol", ["file:", "link:", "portal:"])
+@pytest.mark.parametrize("address", ["https://shop:s3cr3t@private.example.test/till", "git+ssh://shop:s3/cr3t@host/till"])
+def test_an_address_after_the_protocol_of_a_path_is_no_path(tmp_path, protocol, address):
+    """It can hold a password. A folder outside the package keeps its path."""
+    package = {"name": "app", "dependencies": {"shop": f"{protocol}../shop", "till": f"{protocol}{address}"}}
+    manifest = _project(tmp_path, {"app/package.json": json.dumps(package, indent=2)})
+    facts = premap.write(manifest, sources=(premap.module_graph, premap.npm_lock, premap.npm))
+    [row] = facts["node_declarations"]
+    assert row["path_dependencies"] == [{"name": "shop", "path": "shop"}, {"name": "till", "path": None}]
+    assert "cr3t" not in json.dumps(facts)
+
+
 def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(tmp_path):
     package = {"name": "written", "description": "A package", "dependencies": {
         "tool": "acme/tool", "other": "gitlab:acme/other", "path": "link:../shared", "front": "^2.3.4"}}

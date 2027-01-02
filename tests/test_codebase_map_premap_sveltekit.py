@@ -456,7 +456,7 @@ def spied(monkeypatch):
 
 def nothing_started(started, marks):
     assert [a for a in started if not (isinstance(a, (list, tuple)) and Path(str(a[0])).stem == "git")] == []  # Daodan's own git, only
-    assert all("core.hooksPath=/dev/null" in a and "core.fsmonitor=false" in a for a in started)  # with the hooks and the monitor off
+    assert all("core.hooksPath=/dev/null" in a and "core.fsmonitor=" in a for a in started)  # with the hooks and the monitor off
     assert sorted(path.name for path in marks.iterdir()) == []
 
 

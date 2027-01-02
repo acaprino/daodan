@@ -14,11 +14,11 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
-from daodan.core.module_inventory import _join
+from daodan.core.module_inventory import _is_address, _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v22", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v23", "reader"
 
 OVERRIDES_FROM = "8.3.0"  # the first npm that reads `overrides`
 NO_SHRINKWRAP_FROM = "12.0.0"  # the first npm that does not read npm-shrinkwrap.json
@@ -547,8 +547,9 @@ def run(context: FactContext) -> FactResult | None:
                 declaration.setdefault("workspace_dependencies", []).append({"name": name, "group": field})
                 continue
             if spec.startswith(("file:", "link:", "portal:")):
+                path = spec.partition(":")[2]
                 declaration.setdefault("path_dependencies", []).append(
-                    {"name": name, "path": _join(root, spec.partition(":")[2])})
+                    {"name": name, "path": None if _is_address(path) else _join(root, path)})
             shared = {}
             if spec.startswith("catalog:"):
                 spec, shared = of_catalog(root, name, spec)

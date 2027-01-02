@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import ecosystems, snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
-from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _join, slug
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _is_address, _join, slug
 from daodan.core.paths import holders, inside
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
@@ -24,6 +24,7 @@ PHYSICAL = ("build", "virtual")
 NATURES = ("concrete", "logical", "virtual")
 STATUSES = ("confirmed", "inferred", "incomplete")
 MAX_EDGE_EVIDENCE = 20
+OUTSIDE = "outside the project"  # what a gap says in the place of an address (`_is_address`)
 VIRTUAL_BUILD_KINDS = frozenset({"go-workspace", "stack-workspace", "pnpm-workspace",
                                  "lerna-workspace", "melos-workspace", "angular-workspace", "workspace-member",
                                  "gradle-build"})
@@ -257,8 +258,9 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
         for pattern, manifest in dict.fromkeys(p for p in merged["patterns"] if not p[0].startswith("!")):
             found = [directory] if _join(directory, pattern) == directory else inventory.glob_directories(directory, pattern)
             if not found and not any(ch in pattern for ch in "*?["):
+                where = OUTSIDE if _is_address(pattern) else pattern
                 gaps.append({"kind": "member_missing", "path": manifest,
-                             "detail": f"workspace member {pattern}: {inventory.absence(_join(directory, pattern))}"})
+                             "detail": f"workspace member {where}: {inventory.absence(_join(directory, pattern))}"})
             for member in found:
                 if member in excluded_members:
                     continue
@@ -540,8 +542,9 @@ def _path_dependency_edges(module: dict, inventory: _Inventory, family: str, bui
         elif len(targets) > 1:
             module["gaps"].append({"kind": "dependency_ambiguous", "detail": f"{item['name']}: several build units match"})
         elif build_by_key.get((item["path"], family, item.get("slot"))) != module["id"]:
+            where = OUTSIDE if _is_address(item["path"] or "") else item["path"] or "no path"
             module["gaps"].append({"kind": "dependency_unresolved",
-                                   "detail": f"{item['name']} -> {item['path'] or 'no path'}: no build unit there"})
+                                   "detail": f"{item['name']} -> {where}: no build unit there"})
             outside.add(_dependency_name(item["name"], family))  # no substitute by name at another location
             continue
         path_names.add(_dependency_name(item["name"], family))

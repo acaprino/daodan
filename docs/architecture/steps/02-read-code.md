@@ -62,6 +62,14 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    then keeps its entry when its bytes, language, parser profile and, for C and C++, include context are the same and
    its status is `parsed`, `file-level` or `parse-skipped`. Between two SQLite snapshots the verified headers are
    copied in bulk.
+
+   No reader takes a snapshot with another `parser_fingerprint` (`store_graph._preflight`): a version of Daodan that
+   changes a reader makes the saved ones old. The app reads the commit again into the same run when a person chooses its
+   branch or analyzes it again (`MapService.index`, `one_commit`), and the working run does so at its refresh, where every
+   file counts as changed (`compare_files`). A published run keeps its snapshot, for the documents written on it.
+
+   **Example.** You analyzed the shop with one version of Daodan, then updated it. You choose the same branch, still at
+   the same commit. Daodan reads the files again, and the map opens as after a first analysis.
 5. **Symbol deltas.** When the previous semantic store is reused (same `RESOLVER_VERSION`, and its
    `sem_meta.manifest_digest` still equal to its `logical_digest`) and a symbol changed, `meta_changesets` gets one
    row of counts and `meta_changeset_deltas` one row per symbol, with `change_kind` `added`, `removed`,

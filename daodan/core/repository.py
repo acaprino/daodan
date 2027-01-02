@@ -6,7 +6,7 @@ it is private: it may not exist. The login is a later adapter; this one takes no
 
 Git is the one program started here, and no file of the repository chooses another: it runs without the user's and
 the system's configuration (so no filter, credential helper or alias they define, which a `.gitattributes` of the
-repository could name), with `tree_scope.GIT_OPTIONS` (no fsmonitor, no hooks), no hook template, no submodule, no
+repository could name), by `tree_scope.run_git` (no fsmonitor, no hooks), no hook template, no submodule, no
 symbolic link written, and only the transports `ALLOWED` lists. The checkout is shallow, of one branch, and lives
 under the app's work folder at `repositories/<owner>/<name>/<commit>/source`: a commit's checkout is written once and
 reused, and its folder holds the analysis beside the checkout, so that nothing Daodan writes is inside the project;
@@ -24,7 +24,7 @@ import stat
 import subprocess
 from pathlib import Path
 
-from daodan.core.tree_scope import GIT_OPTIONS, git_executable
+from daodan.core.tree_scope import git_executable, run_git
 
 ADDRESS = re.compile(r"(?:https://)?github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?")
 BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")  # what a listed branch may be called to be asked for
@@ -52,25 +52,24 @@ def parse(address: str) -> dict:
 
 def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd: Path | None = None, text: bool = True,
          objects: Path | None = None):
-    """Git with nothing of the user's or the system's configuration, never asking, in English. `text` false answers
+    """Git with nothing of the user's or the system's configuration, never asking, in English. It starts in `cwd`, else in
+    `work`: the folder Daodan runs in can hold a repository, whose configuration names programs too. `text` false answers
     in bytes, as the project's own text needs (a carriage return is not a line's end); `objects`: another store to
     read from beside the repository's own."""
     work.mkdir(parents=True, exist_ok=True)
     empty = work / "git-config-empty"
     empty.touch(exist_ok=True)
-    environment = {**os.environ, "GIT_CONFIG_GLOBAL": str(empty), "GIT_CONFIG_NOSYSTEM": "1",
+    environment = {"GIT_CONFIG_GLOBAL": str(empty), "GIT_CONFIG_NOSYSTEM": "1",
                    "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "GCM_INTERACTIVE": "never",
                    "GIT_LFS_SKIP_SMUDGE": "1", "LC_ALL": "C",
                    **({"GIT_ALTERNATE_OBJECT_DIRECTORIES": str(objects)} if objects else {})}
-    protocols = ["-c", "protocol.allow=never", *(option for name in transports
-                                                 for option in ("-c", f"protocol.{name}.allow=always"))]
     git_bin = git_executable()
     if not git_bin:
         raise ValueError("git executable not found on PATH")
-    command = [git_bin, *GIT_OPTIONS, "-c", "core.symlinks=false", "-c", "core.longpaths=true",
-               "-c", "core.excludesFile=", *protocols, *arguments]  # nor the user's ignore file
-    return subprocess.run(command, cwd=cwd, env=environment, capture_output=True, timeout=seconds,
-                          stdin=subprocess.DEVNULL, **({"encoding": "utf-8", "errors": "replace"} if text else {}))
+    return run_git(git_bin, "-c", "core.symlinks=false", "-c", "core.longpaths=true",
+                   "-c", "core.excludesFile=", *arguments,  # nor the user's ignore file
+                   transports=transports, environment=environment, cwd=cwd or work, timeout=seconds,
+                   stdin=subprocess.DEVNULL, **({"encoding": "utf-8", "errors": "replace"} if text else {}))
 
 
 def _unreached(error: str) -> tuple[str, str]:
