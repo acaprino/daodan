@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import os
 import re
+import secrets
 import stat
 import subprocess
 from pathlib import Path
@@ -71,13 +72,15 @@ def run_git(git: str, *arguments: str, transports: tuple[str, ...] = (), environ
     - a partial clone fetches an object its store does not hold for any command that needs it, and the configuration
       names what the transport starts (core.sshCommand, an upload-pack, an `ext::` address). GIT_NO_LAZY_FETCH fetches
       nothing, in Git 2.45 and in the security releases 2.39.4 to 2.44.1. An older Git does not read it: there
-      GIT_ALLOW_PROTOCOL refuses every transport but `transports` before its program starts;
+      GIT_ALLOW_PROTOCOL refuses every transport but `transports` before its program starts. Without any it holds a name
+      that no configuration can know. An empty list allows the transport without a name (`::x`), and a fixed name the one
+      it says: Git runs `git remote-<name>` for it, which an alias of the configuration can answer with a program;
     - since Git 2.54 the configuration can define a hook itself (`hook.<name>.command`), which core.hooksPath does not
       reach: with GIT_OPTIONAL_LOCKS off no question writes the index, whose hook it would be.
     """
     return subprocess.run([git, *GIT_OPTIONS, *arguments], capture_output=True, env={
         **os.environ, **(environment or {}), "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0",
-        "GIT_ALLOW_PROTOCOL": ":".join(transports)}, **options)
+        "GIT_ALLOW_PROTOCOL": ":".join(transports) or secrets.token_hex(16)}, **options)
 
 
 def workspace_glob(pattern: str) -> re.Pattern:

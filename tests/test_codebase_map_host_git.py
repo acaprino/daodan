@@ -23,7 +23,7 @@ CLEAN = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHO
 GUARDS = ("GIT_NO_LAZY_FETCH", "GIT_ALLOW_PROTOCOL", "GIT_OPTIONAL_LOCKS")
 QUESTIONS = {"check-ignore", "rev-parse", "ls-files", "check-attr", "grep", "config", "status",  # about the project
              "show", "cat-file", "fetch", "diff"}  # about the app's own checkout
-TRANSPORTS = ("ssh", "uploadpack", "ext", "gitproxy")
+TRANSPORTS = ("ssh", "uploadpack", "ext", "gitproxy", "nameless")
 
 
 def git(folder: Path, *arguments: str) -> str:
@@ -70,6 +70,7 @@ def hostile(tmp_path):
             "remote.uploadpack.url": project.as_posix(), "remote.uploadpack.uploadpack": program("uploadpack"),
             "remote.ext.url": "ext::" + program("ext"), "protocol.ext.allow": "always",
             "remote.gitproxy.url": "git://shop.invalid/shop.git", "core.gitProxy": program("gitproxy"),
+            "remote.nameless.url": "::x", "alias.remote-": "!" + program("nameless"),  # Git asks `git remote-` for it
             "remote.origin.url": "ssh://git@shop.invalid/shop.git"}.items():
         git(project, "config", "--local", name, value)
     for name in TRANSPORTS:
