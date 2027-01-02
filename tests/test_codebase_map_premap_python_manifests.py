@@ -246,6 +246,29 @@ def test_a_marker_does_not_declare_a_host_and_other_manifests_keep_names_intact(
         "@org/api", "prefix:name", "suffix!"]
 
 
+def test_a_url_that_pip_names_is_a_package_of_its_origin_and_its_ref_is_no_version(tmp_path):
+    """pip names a URL without `name @` by its `egg` fragment, editable or not, and a wheel's by its file (PEP 427)."""
+    record = _scan(tmp_path, {
+        "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n",
+        "requirements-test.txt": (
+            "git+https://user:token@git.example.com/shop/widget.git@main#egg=widget\n"
+            "-e git+ssh://git@git.example.com/shop/gizmo.git@v2#egg=Gizmo[all]&subdirectory=py\n"
+            "https://files.example.com/bolt-1.2.tar.gz#egg=bolt ; sys_platform == 'linux'\n"
+            "https://files.example.com/nut-3.4-py3-none-any.whl\n"
+            "gear @ git+https://git.example.com/shop/gear.git@main\n"
+            # names no package: no egg, a path, a repository of this machine
+            "git+https://git.example.com/shop/unnamed.git@main\n"
+            "./libs/local#egg=local\n-e ../shared#egg=shared\ngit+file:///srv/repo#egg=repo\n")})
+    assert [(p["name"], p["declared_in"], p.get("version"), p.get("marker")) for p in record["packages"]] == [
+        ("widget", "requirements-test.txt#L1", None, None), ("gizmo", "requirements-test.txt#L2", None, None),
+        ("bolt", "requirements-test.txt#L3", None, 'sys_platform == "linux"'),
+        ("nut", "requirements-test.txt#L4", "==3.4", None), ("gear", "requirements-test.txt#L5", None, None)]
+    [stated] = [row["origins"] for row in record["package_origins"] if row["path"] == "requirements-test.txt"]
+    assert {name: stated[name] for name in ("widget", "gizmo", "bolt", "nut", "gear")} == {
+        "widget": "https://git.example.com", "gizmo": "ssh://git.example.com", "bolt": "https://files.example.com",
+        "nut": "https://files.example.com", "gear": "https://git.example.com"}
+
+
 def test_an_invalid_pip_requirement_has_a_line_and_action(tmp_path):
     record = _scan(tmp_path, {"requirements.txt": "requests>=2\ninvalid >>> 2\n"})
     assert [(p["name"], p["version"]) for p in record["packages"]] == [("requests", ">=2")]

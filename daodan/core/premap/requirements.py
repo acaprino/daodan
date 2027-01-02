@@ -35,7 +35,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v14", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
@@ -70,6 +70,12 @@ def local_path(link) -> str | None:
     if not is_url(link.url):
         return link.url
     return link.path if link.scheme == "file" else None
+
+
+def _is_package(req) -> bool:
+    """Whether pip's requirement names a package: bare, `name @ URL`, a URL by its `egg` fragment, a wheel's URL by its
+    file. What a path or a repository of this machine holds is a local project, whatever its `egg` says."""
+    return bool(req.name) and (req.link is None or bool(req.req.url) or source(req.link.url) != LOCAL)
 
 
 def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
@@ -400,8 +406,7 @@ def run(context: FactContext) -> FactResult | None:
         if rel in constraints:
             continue
         for req in parsed[rel]["requirements"]:
-            # a named requirement, bare or `name @ URL`; not an editable, a path, or a URL named by its `#egg=`
-            if not req.name or req.is_editable or (req.link is not None and not req.req.url):
+            if not _is_package(req):
                 continue
             norm = normalize_pypi_name(req.name)
             version = str(req.specifier) if req.specifier else None
