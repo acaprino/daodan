@@ -113,8 +113,9 @@ def _mise_request(eco, version):
     return f"={version}" if eco == "crates" and version[:1].isdigit() else version
 
 
+EARTHFILE = "Earthfile"  # the only name of the file of Earthly, in any folder
 PROJECT_FILES = {
-    None: (".prototools", "conanfile.py", "conanfile.txt"),
+    None: (".prototools", "conanfile.py", "conanfile.txt", EARTHFILE),
     "github.actions": ("action.yml", "action.yaml"),
     "asdf": ".tool-versions",
     "bazel": ".bazelversion",
@@ -252,6 +253,15 @@ def _images(path, name, text, scanned):
         services, _ = compose.file_services(path, text)
         for service in services:
             yield service.get("image")
+    elif name == EARTHFILE:
+        # Earthly takes a word with a `+` for a target and any other for an image (its `Converter.From`). An `ARG` stays, as
+        # in a Dockerfile below: here each target has its own, and its callers give them. Earthly's parser is a Go package
+        # under `internal/` (EarthBuild v0.8.20), which no other program can use.
+        root, said, picked = tree("earthfile", text + "\n")
+        for instruction in picked(root, ("from_command", "pull")):
+            for word in instruction.named_children:
+                if word.type in ("image_spec", "string") and said(word) != "scratch" and "+" not in said(word):
+                    yield said(word).strip('"')
     elif scanned is not None:
         # The scan has said whether the file is a Dockerfile and what it names. This grammar refuses what BuildKit and
         # Mercury's parser take (`ARG CI=`, `COPY --link`).
@@ -417,7 +427,8 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(ref, str) and "/" in ref:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
-            elif not is_template_path(path) and (compose.is_compose_file(name) or _names_dockerfile(name)):
+            elif not is_template_path(path) and (
+                    compose.is_compose_file(name) or name == EARTHFILE or _names_dockerfile(name)):
                 seen = None if service_registry._is_excluded(path, unscanned) else scanned
                 for ref in _images(path, name, inventory.text(path), seen):
                     if not isinstance(ref, str) or "://" in ref:
