@@ -41,7 +41,7 @@ attribuita al sito.
 | I1 · Siti candidati | I0 | Un record dei siti accanto allo snapshot, senza interpretazione |
 | I2 · Giudizio del modello | I1 | Un task delegato che sostituisce `delegated_tasks/hosts.py` |
 | I3 · Unione statica | I2 | Archi dalla funzione alla rotta o al servizio, con il loro grado di prova |
-| I4 · Riconoscitore senza host | I3 | `stack-analyzer/` e `stack_recognition` tornano alle sole dichiarazioni |
+| I4 · Riconoscitore senza host | I3 | `mercury/` e `stack_recognition` tornano alle sole dichiarazioni |
 | I5 · Connessioni osservate | I0, I3 | Host, porta e fase per ogni connessione. Sito di origine quando dimostrabile |
 | I6 · Correlazione e consegna | I5 | Lo stesso fatto in grafo, flussi, App e MCP. ADR accettato |
 
@@ -297,9 +297,9 @@ dà un indirizzo non risolto sulla funzione giusta e nessun servizio inventato. 
 
 ## I4 · Togliere gli host dal riconoscitore
 
-- [ ] `stack-analyzer/`: via `src/rules/spec/hosts/`, i campi `hostHints`, `hostGaps` e `mentions` di `src/cli.ts`
-  e le grammatiche incluse solo per loro. Il [workflow](../../.github/workflows/stack-analyzer.yml) ricostruisce
-  `daodan/data/stack-analyzer.tgz`; `SHA256` in `stack_analyser.py` segue.
+- [ ] `mercury/`: via `src/rules/spec/hosts/`, i campi `hostHints`, `hostGaps` e `mentions` di `src/cli.ts`
+  e le grammatiche incluse solo per loro. Il [workflow](../../.github/workflows/mercury.yml) ricostruisce
+  `daodan/data/mercury.tgz`; `SHA256` in `stack_analyser.py` segue.
 - [ ] `stack_recognition`: via `_mention`, la lettura di `hostHints` e `hostGaps` in `_signs`, `HOST_SOURCE`,
   `HOST_REASONS` e la lacuna `host_contract_missing`. `SCHEMA` cambia.
 - [ ] Via `delegated_tasks/hosts.py`, la sua chiamata in `pipeline.FindModules` (l'output `hosts`) e le parti di
