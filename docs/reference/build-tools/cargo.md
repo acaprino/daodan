@@ -50,12 +50,25 @@ Cargo gives the folder of each path dependency, and the link between the two cra
 can hold crates of the same name.
 
 A crate of the workspace can share its name with a published crate of the same `Cargo.lock`. Cargo tells the two apart by
-their source, and only the published one is in the inventory. The
+their source, and the published one is in the inventory. The
 [dependency check](../../architecture/services/security.md#packages-from-another-source) compares it with the advisories.
 A name that the lockfile holds from a folder alone, as with `[patch]`, is not compared.
 
 **Example.** The shop's workspace has an example crate called `tracing`, and its `Cargo.lock` also holds `tracing` 0.1.44
 from crates.io. Daodan compares 0.1.44 with the advisories. The example crate is the shop's own code and is not compared.
+
+**Open:** three cases still get the wrong source.
+
+- The release that
+  [`[replace]`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-replace-section) swaps for a
+  folder stays in the lockfile, and a fast scan compares it.
+- A request that `[patch]` sends to a folder is shown as possibly affected when another release of that crate comes from
+  crates.io.
+- Without a `Cargo.lock`, the full analysis does not compare a request to crates.io when another member takes that name
+  from a folder.
+
+**Example.** The shop replaces `widget` 1.5.0 with its own `vendor/widget`. A fast scan shows an alert on `widget`
+1.5.0, which the shop does not compile. The full analysis says that it was not compared.
 
 ## Commands Daodan runs
 
