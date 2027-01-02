@@ -7,8 +7,10 @@ and whose other members print that root. `RUSTUP_TOOLCHAIN` pins the toolchain, 
 `rust-toolchain` file of the project never makes rustup install another; no build script runs. `read` keeps the
 `--locked` answer, else the `--no-deps` one (a `model_partial` gap: registries unknown), and gives each member the
 gaps of its root's answer. Units are the
-workspace members with their targets, edition, features and build script, and the path dependencies between
-them as edges; registries are the sources of the packages the lockfile resolves, and the `package_origins` of the
+workspace members with their targets, edition, features and build script, and the crates they build from a folder as
+edges, also where `[patch]` or `[replace]` puts that crate in the place of a published one: the request keeps the registry
+as its source, and only the resolved graph says it. Registries are the sources of the packages the lockfile resolves, and
+the `package_origins` of the
 workspace's root and members the packages that a repository, another registry or a path gives, with crates.io for every
 other one of a lock. A resolved workspace
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
@@ -46,7 +48,7 @@ from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v5", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v1")
+              "cargo-package-origins-v5", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v2")
 SERVICE = ".service"  # a systemd unit (`_service_words`)
 PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
                  "rust": register.sources("rust"), None: f"*{SERVICE}"}
@@ -299,6 +301,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if locks:
             said = whole("crates", said, CRATES_INDEX)
         member_dirs = []
+        taken = {node["id"]: [packages[dep["pkg"]] for dep in node["deps"] if dep["pkg"] in packages]  # what each crate builds
+                 for node in (data.get("resolve") or {}).get("nodes", ())}
         for package in members:
             manifest = rel(package["manifest_path"])
             unit_root = PurePosixPath(manifest).parent.as_posix() if "/" in manifest else "."
@@ -317,6 +321,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for dep in package["dependencies"]:
                 if dep.get("path") or dep.get("source") is None:
                     local.setdefault(dep["name"], set()).add(rel(dep["path"]) if dep.get("path") else None)
+            for crate in taken.get(package["id"], ()):
+                if not crate.get("source"):
+                    local.setdefault(crate["name"], set()).add(rel(posixpath.dirname(crate["manifest_path"])))
             roots = {name: folder for name, (folder, *more) in local.items() if folder and not more}
             unit = {"name": package["name"], "kind": "cargo-crate", "root": unit_root, "manifest": manifest,
                     "source_roots": sorted({PurePosixPath(t["path"]).parent.as_posix() for t in targets
