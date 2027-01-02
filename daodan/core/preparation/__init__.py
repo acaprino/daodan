@@ -366,14 +366,14 @@ def _compatible_pin(tool: str, held: str, cand: str) -> str | None:
     return f"{pref}-{same}" if pref else same
 
 
-def _minimum_only(item: dict) -> bool:
+def minimum_only(item: dict) -> bool:
     """Whether the minimum leaves version selection to an explicit request or the stable default."""
     return cmake.oldest(item) or rust.oldest(item)
 
 
 def requests(stated) -> list[dict]:
     """Exclude minimum-only declarations before looking up the nearest version request."""
-    return [item for item in stated or () if not _minimum_only(item)]
+    return [item for item in stated or () if not minimum_only(item)]
 
 
 def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tuple[dict, dict, list, list]:
@@ -387,7 +387,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
     constrained = set()
     for item in sorted(base.project_first(stated), key=_imaged):
         tool, version = item.get("tool"), str(item.get("version") or "").strip()
-        if (not version or _minimum_only(item)) and tool in PROJECT_HOSTS:  # the newest release is one the project takes
+        if (not version or minimum_only(item)) and tool in PROJECT_HOSTS:  # the newest release is one the project takes
             unversioned.add(tool)
             continue
         constrained.add(tool)

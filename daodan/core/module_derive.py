@@ -132,7 +132,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
     def nearness(item: dict) -> tuple[int, bool, bool]:
         """The order of `preparation.base.nearest_toolchains`, among the files one module answers for: what is stated for
         its own folder before the folders below it, and in one folder a file of the project before the image of a
-        container, with a tag that names no release last."""
+        container, with what names no release to take last."""
         parts = PurePosixPath(stated_for(item)).parts
         # a build tool's wrapper and the developer's container speak for the folder above theirs
         depth = (parts.index(".devcontainer") if ".devcontainer" in parts else

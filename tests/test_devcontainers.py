@@ -642,6 +642,8 @@ def test_what_the_project_states_comes_before_the_container_its_developers_work_
     ("node", (".github/workflows/ci.yml", "24"), ("Dockerfile", "22")),
     ("go", ("Dockerfile", "1.27.4"), ("api/v2/go.mod", "1.26.0")),  # no file of its own folder states it: the image does
     ("node", (CONFIG, "22"), ("Dockerfile", "alpine")),  # a tag that names no release
+    *(("rust", (path, "1.100.0"), ("Cargo.toml", "1.98.1"))  # the oldest release the manifest admits
+      for path in ("rust-toolchain.toml", "Dockerfile", CONFIG)),
     *(("node", (".nvmrc", "22"), (path, "20"))
       for path in ("docker-compose.yml", "docker-compose.override.yml", "compose.dev.yaml")),
 ])

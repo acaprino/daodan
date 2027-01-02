@@ -671,6 +671,7 @@ def test_a_python_package_that_two_groups_ask_for_stays_two_rows_however_each_so
 
 
 NET8, NET9 = "'$(TargetFramework)' == 'net8.0'", "'$(TargetFramework)' == 'net9.0'"
+IN8, IN9 = (f'<Version Condition="{one}">{version}</Version>' for one, version in ((NET8, "8.0.1"), (NET9, "9.0.0")))
 
 
 def _joined(*parts):
@@ -763,21 +764,6 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
     }
 
 
-def test_an_item_that_has_a_version_for_each_condition_has_none_that_the_reader_chooses(tmp_path):
-    """MSBuild takes a condition on the version inside an item too: it alone knows which of the two holds."""
-    first, second = (f"<Version Condition=\"'$(TargetFramework)' == 'net{major}.0'\">{major}.0.1</Version>" for major in (8, 9))
-    assert _versions(tmp_path, {"App/App.csproj": "<Project><ItemGroup>"
-                                f'<PackageReference Include="Kit">{first}{second}</PackageReference>'
-                                f'<PackageReference Include="Default"><Version>1.0.0</Version>{second}</PackageReference>'
-                                f'<PackageReference Include="Attribute" Version="1.0.0">{second}</PackageReference>'
-                                '<PackageReference Include="Plain"><Version>1.2.3</Version></PackageReference>'
-                                # Without a condition the last one holds: MSBuild reads the attribute, then the elements.
-                                '<PackageReference Include="Last" Version="1.0.0"><Version>2.0.0</Version></PackageReference>'
-                                "</ItemGroup></Project>"}, project_files) == {
-        **{("nuget", name, "App/App.csproj"): None for name in ("Kit", "Default", "Attribute")},
-        ("nuget", "Plain", "App/App.csproj"): "1.2.3", ("nuget", "Last", "App/App.csproj"): "2.0.0"}
-
-
 def _items(*rows):
     """An MSBuild file whose items are `rows`, one on each line from the second."""
     return "<Project><ItemGroup>\n" + "\n".join(rows) + "\n</ItemGroup></Project>\n"
@@ -855,6 +841,34 @@ def test_a_condition_longer_than_daodan_reads_leaves_its_package_without_it_and_
         ("Kept", "1.0.0", long(512), 2), ("Long", None, None, 3), ("Nested", None, None, 5)]
 
 
+@pytest.mark.parametrize("rows,asked", [
+    ([f'<PackageReference Include="Kit">{IN8}{IN9}</PackageReference>'], [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 2)]),
+    ([f'<PackageReference Include="Kit" Version="1.0.0">{IN9}</PackageReference>'], [("Kit", "1.0.0", None, 2), ("Kit", "9.0.0", NET9, 2)]),
+    # MSBuild reads the attribute, then the elements, and the last one whose condition holds wins.
+    ([f'<PackageReference Include="Kit" Version="1.0.0">{IN9}<Version>2.0.0</Version></PackageReference>'], [("Kit", "2.0.0", None, 2)]),
+    ([f'<PackageReference Include="Kit" Version="1.0.0">{IN9.replace("Version", "VersionOverride")}</PackageReference>'],
+     [("Kit", "1.0.0", None, 2), ("Kit", "9.0.0", NET9, 2)]),
+    (["<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\">" + f"{IN9}</PackageReference>"],
+     [("Kit", "9.0.0", f"('$(CI)' == '') and ({NET9})", 2)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', f'<PackageReference Update="Kit">{IN9}</PackageReference>'],
+     [("Kit", "1.0.0", None, 2), ("Kit", "9.0.0", NET9, 3)]),
+], ids=["one for each", "a default", "the last", "an override", "two conditions", "an update"])
+def test_a_condition_on_the_version_inside_an_item_counts_as_one_on_the_item(rows, asked):
+    assert _read("<Project />", _items(*rows)) == {"Directory.Packages.props": [], "App/App.csproj": asked}
+
+
+@pytest.mark.parametrize("change", [
+    f"<PackageReference Update=\"Kit\" Version=\"2.0.0\" Condition=\"'$(Kit)' == '{'k' * 512}'\" />",
+    "<PackageReference Update=\"Kit\" Version=\"2.0.0\" Condition=\"'$(Feed)' == 'https://packages.example.org/'\" />",
+    '<PackageReference Update="Kit">' + "".join(f"<Version Condition=\"'$(Kit)' == '{i}'\">2.0.{i}</Version>" for i in range(40))
+    + "</PackageReference>",
+], ids=["a long condition", "an address", "many conditions"])
+def test_a_version_whose_condition_is_left_out_leaves_none_for_the_package(change):
+    """The version of before would seem to hold everywhere."""
+    assert _read("<Project />", _items('<PackageReference Include="Kit" Version="1.0.0" />', change)) == {
+        "Directory.Packages.props": [], "App/App.csproj": [("Kit", None, None, 3)]}
+
+
 def _branch(i, content=""):
     return f"<When Condition=\"'$(Kit)' == '{i}'\"><ItemGroup>{content}</ItemGroup></When>"
 
@@ -868,7 +882,9 @@ def _kit(i, condition="true"):
     f"<Choose>{''.join(map(_branch, range(1000)))}<Otherwise><ItemGroup>{''.join(map(_kit, range(1000)))}</ItemGroup></Otherwise></Choose>",
     f"<ItemGroup Condition=\"'$(Kit)' == '{'k' * 50_000}'\">"
     + "".join(_kit(i, f"'$(CI)' == '{i}'") for i in range(1000)) + "</ItemGroup>",
-], ids=["its branches", "its last branch", "a group with a long condition"])
+    f"<ItemGroup><PackageReference Include=\"{';'.join(f'Kit{i}' for i in range(1000))}\">"
+    + "".join(f"<Version Condition=\"'$(Kit)' == '{i}'\">1.0.{i}</Version>" for i in range(1000)) + "</PackageReference></ItemGroup>",
+], ids=["its branches", "its last branch", "a group with a long condition", "an item with many names and versions"])
 def test_the_packages_of_a_project_have_less_text_than_its_file(rows):
     """A file of an untrusted repository: a condition that went with every package below it would grow with its square."""
     found = _read("<Project />", f"<Project>{rows}</Project>")["App/App.csproj"]

@@ -18,7 +18,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.manifest_syntax import tree, xml
 from daodan.core.premap.dotnet import CENTRAL, GLOBAL, PROJECTS, both, package_items, shared_versions
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v12", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v13", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SWIFT = "Package.swift"
