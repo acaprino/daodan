@@ -153,7 +153,7 @@ name has a cause. A name counts once per project.
 | Names only before | Count | What they are |
 | --- | ---: | --- |
 | `docker` | 927 | Debian and Alpine packages that a `RUN` installs |
-| `docker` | 12 | The image of the program that reads the file (`# syntax=docker/dockerfile`). BuildKit downloads it, and the map leaves it out |
+| `docker` | 12 | True images that the map leaves out: the program that reads the file (`# syntax=docker/dockerfile`), which BuildKit downloads |
 | `docker` | 15 | **Lost images, read again**: twelve that a Dockerfile only copies from or mounts, one named by the default of an `ARG`, two in files such as `dockerfile_agent` |
 | `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
 | `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
@@ -691,18 +691,27 @@ python -B benchmarks/mercury-kiri/step9_pairs.py --a CHECKOUT_35 --b CHECKOUT_CA
 
 `pairs.csv` has the counts of each level and the seconds of step 9 alone. `changes.csv` has one row for each change of
 the product, with the package, release or request, files, scope, severity, fixed release and level. `register.csv` is
-the register with the digest of the catalogue and the outcome of each case. The exit code is 0 only when every pair
-was compared and no change is a doubt.
+the register with the digest of the catalogue and the outcome of each case. The exit code is 0 only when every pair in
+the logs was compared and no change is a doubt. A case of the register without logs keeps an empty outcome and does not
+change the exit code: count the empty ones.
 
 A change is a doubt in these cases:
 
 - an advisory, or a release asked about, is lost;
 - an advisory stays, but one of its files no longer has it;
 - a possible advisory is lost, and no release answers its request in the same file;
-- a release that has ended, or that a newer one replaces, is lost;
-- a package of another source is compared with the public advisories.
+- a release that has ended, or that a newer one replaces, is lost from every file;
+- the first side takes a release or a request from another source, and the second compares it with the public
+  advisories.
 
 A doubt is not yet a defect. The published range and the release that the project selects say which side is right.
+
+Zero doubts do not prove where a gained package comes from. When the first side does not know the source of that
+release, nothing contradicts the second. In a project that names a registry of its own, look at each gained package.
+
+**Example.** The shop's `pnpm-workspace.yaml` gives `@shop` the company's registry, in a form that neither side reads.
+`.35` knows only the request for `@shop/badge`. The candidate finds 2.1.0 in the lockfile, takes it for the public
+package and shows an alert. The exit code is 0.
 
 [catalogue.json](catalogue.json) identifies the edition: the date, count, licences and digest of the rows of each
 source. The command refuses any other one and answers at its date, so a pair repeated a week later gives the same rows.

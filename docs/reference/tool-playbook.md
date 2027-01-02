@@ -81,7 +81,9 @@ opaque, walk both paths and report the unsupported Git identity separately.
 - Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
   `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
-  `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
+  `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss, and look for
+  it in the map before you call it kept: 122 of those 379 tools are not there
+  ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
 
   **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
   new one does not. Nothing is lost: `curl` was never an image.
