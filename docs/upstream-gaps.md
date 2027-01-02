@@ -502,15 +502,15 @@ use the members named by the importing module's workspace. The same 79 manifests
 all 3,882 requirements. The [native proof](../benchmarks/mercury-kiri/native/test_go_cargo.py) asks the real `go`
 command about workspaces.
 
-**Replacements in a workspace · 2 January 2027 · Daodan `61c6e5a4` with Mercury `1.27.6-daodan.44`.** The full analysis
-follows [Go's order](https://go.dev/ref/mod#go-work-file-replace), and Mercury does for the `// indirect` lines alone.
-Two limits are open ([rules, examples and limits](reference/build-tools/go.md#in-the-pipeline)). The
-[cases](../tests/test_go_workspaces.py) run on both readers, for Mercury with every request written as `// indirect`,
-and, in Kiri, with the real command. None has two members that replace one module: that the last one wins is
-**unverified**.
+**Replacements in a workspace · 2 January 2027 · Daodan `@@SHA@@` with Mercury `1.27.6-daodan.44`.** The full analysis
+and Mercury follow [Go's order](https://go.dev/ref/mod#go-work-file-replace), for direct and `// indirect` requirements.
+A fork gives one row, with its own name and the path that `go.mod` requires as an alias. One limit is open
+([rules, examples and limits](reference/build-tools/go.md#in-the-pipeline)).
 
-A direct request that a published fork replaces still gives two rows, one for each name. `navidrome` and `e2b-dev/runtime`
-have one each.
+The [cases](../tests/test_go_workspaces.py) run on both readers, with the files as they are written and with every request
+written as `// indirect`. In Kiri the real command agreed with the cases of `61c6e5a4`. Those had no members that replace
+one module differently. The expected values of that case come from Go 1.27.5 on minimal files, outside Kiri. The
+[proof](../benchmarks/mercury-kiri/native/test_go_cargo.py) reads the same cases, so its next run asks the real command.
 
 ### Node override selectors
 

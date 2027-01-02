@@ -865,9 +865,12 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   in `go.sum` nor a replacement on its own produces a release. Include a sibling named by
   `use ../lib`. Only the importing module needs to discover that `go.work` through its ancestors.
   A replacement in one member holds for every member, and a member is never replaced. One missing folder makes Go refuse
-  the whole workspace: read its modules with `GOWORK=off`. When a rule of Go changes, ask the real command in Kiri with
-  [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about three
-  minutes.
+  the whole workspace: read its modules with `GOWORK=off`. Two members that replace one module differently make Go
+  refuse it too, and there `go list -m` can succeed while `go list ./...` fails. For that module each member then follows
+  its own `go.mod`. Write each case with direct and with `// indirect` requests: cases with only the second form hid that
+  Mercury listed a member of the workspace as a published package. When a rule of Go changes, ask the real command in Kiri
+  with [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about
+  three minutes.
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing

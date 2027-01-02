@@ -50,13 +50,20 @@ from there, and lists no published release.
 **Example.** The `go.work` also lists `./legacy`, which the copy lacks. The page shows why Go refused the workspace. `api`
 and `gen` keep their versions, their links and their starts.
 
-**Open:** Go also refuses a workspace whose members replace one module with two different things. Daodan then gives
-every member the `replace` of the last one. **Example.** `api` replaces `example.org/codec` with `fork-a`, and `gen`
-replaces it with `fork-b`. The map says that `api` uses `fork-b`, which it never asked for.
+Go also refuses a workspace whose members put different things in the place of one module. The gap keeps that reason too.
+For that module each member follows its own `go.mod`, as Go builds it with `GOWORK=off`, and the other links of the
+workspace stay. **Example.** `api` replaces `example.org/codec` with `fork-a`, and `gen` replaces it with `fork-b`. The
+map gives `fork-a` to `api` and `fork-b` to `gen`.
 
-**Open:** in a fast scan only the `// indirect` lines follow this order. A direct request follows nothing but a
-`replace` to a folder in its own `go.mod`. **Example.** `api` requires `example.org/codec` v1.0.0, a member of the
-workspace. The fast scan lists it as a published package. The full analysis links `api` to its folder.
+A fast scan, which asks Go nothing, follows the same rules on the files, for direct and `// indirect` requirements. A
+module taken from a folder or from a member is no published package. A fork takes the place of the original. Its row
+keeps the path that `go.mod` requires as an alias, which also tells the technology. **Example.** `api` requires
+`example.org/codec` v1.0.0, a member of the workspace. The fast scan lists no published package for it. The full
+analysis also links `api` to its folder.
+
+**Open:** Mercury opens no folder of examples, so a fast scan misses the `replace` of a member that is there. The full
+analysis has Go's answer for every `go.mod` that Go read. **Example.** `api` requires `example.org/wire`, and the
+member `examples/demo` replaces it with a fork. The fast scan lists the original, the full analysis lists the fork.
 
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -176,7 +183,7 @@ have a test file. The unit is `packages`.
 
 ## Code
 
-- Fast scans defer module names, workspace membership, local replacements and direct requirements to Go.
+- A fast scan leaves the names of the modules and the links between them to Go.
 - [`daodan/core/premap/go.py`](../../../daodan/core/premap/go.py): the model source.
 - [`daodan/core/preparation/go.py`](../../../daodan/core/preparation/go.py): the pin with its SHA-256, the files whose
   version is a minimum (`MINIMUMS`), the restore line;
@@ -209,8 +216,8 @@ have a test file. The unit is `packages`.
 
 ## Tests
 
-- [`tests/test_go_workspaces.py`](../../../tests/test_go_workspaces.py): the rules of a workspace, for Go's answers and,
-  with every request written as `// indirect`, for Mercury's reading of the same files
+- [`tests/test_go_workspaces.py`](../../../tests/test_go_workspaces.py): the rules of a workspace, for Go's answers and
+  for Mercury's reading of the same files, as they are written and with every request written as `// indirect`
 - [`benchmarks/mercury-kiri/native/test_go_cargo.py`](../../../benchmarks/mercury-kiri/native/test_go_cargo.py): the same
   workspaces and 12 public projects with the real `go` command in Kiri, by hand
   ([Real proofs](../../development.md#real-proofs))
