@@ -97,7 +97,7 @@ Le due origini Git di Hoppscotch restano una lacuna esplicita.
 | Componente | Disponibile | Resta da fare |
 |---|---|---|
 | [Registro dei gestori](../../mercury/src/managers.json) | Tutti i 122 identificatori di Renovate 44.239.1 e le categorie. [Selettori interni](../../mercury/src/managerFiles.ts) per i 109 gestori con criteri predefiniti. I 13 che richiedono contesto o configurazione restano inattivi | Verificare per ogni famiglia le varianti di percorso e l'estrazione effettiva. Un gestore censito da solo non dà copertura |
-| [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 194 cartelle di codice dei lettori di Scalibr | Ad ogni aggiornamento esaminare anche librerie comuni, test e nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
+| [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 216 cartelle di Scalibr alla revisione compilata, 22 delle quali fuori dai lettori | Ad ogni aggiornamento esaminare anche i test, il codice che i gestori di Renovate prendono da fuori e i nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
 | [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni npm v2/v3, pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Ampliare i casi indipendenti della fase 3 |
 | [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Nel confronto in Kiri il lettore CI ha lavorato su 225 progetti e il lettore Yarn su 19. Verificare le varianti di configurazione non coperte |
 | [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo sullo stesso runner storico |
@@ -309,6 +309,7 @@ Un'altra voce presente solo nel lock resta elencata con uso sconosciuto.
 
 Riferimento fisso [`49ec7913b240`](https://github.com/google/osv-scalibr/tree/49ec7913b240),
 la revisione inclusa in [OSV-Scanner 2.8.1](https://github.com/google/osv-scanner/blob/v2.8.1/go.mod).
+Mercury compila e sorveglia `51620443f66a`. Le 194 cartelle dei lettori sono uguali nelle due.
 Usare il binario ufficiale offline sui campioni per trovare differenze. Risolverle sul formato e con
 lo strumento nativo. Una coincidenza tra due scanner da sola non certifica la copertura.
 
