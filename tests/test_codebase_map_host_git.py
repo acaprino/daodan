@@ -164,9 +164,12 @@ def test_no_question_writes_the_index_whose_hook_the_configuration_names(tmp_pat
                       ("config", "hook.mark.event", "post-index-change")):
         git(project, *arguments)
     os.utime(project / "app.py", (1, 1))  # the same content at another time: a `status` would write the index again
+    index = (project / ".git/index").read_bytes()
     assert source_files.git_info(project)["dirty"] is False
+    assert (project / ".git/index").read_bytes() == index
     assert not mark.exists()
     git(project, *tree_scope.GIT_OPTIONS, "status")
+    assert (project / ".git/index").read_bytes() != index
     if not mark.exists():
         pytest.skip("this machine's Git takes no hook from the repository's configuration")
 
@@ -249,9 +252,40 @@ def test_a_repository_kept_among_the_files_of_a_clone_runs_nothing(shop, tmp_pat
     git(source, "commit", "-q", "-m", "two")
     git(tmp_path, "clone", "-q", "--no-local", source.as_posix(), "clone")
 
-    source_files.git_info(tmp_path / "clone/packages/shop")
+    folder = tmp_path / "clone/packages/shop"
+    refuses = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "rev-parse", "--git-dir"], cwd=folder,
+                             env={**os.environ, **CLEAN}, capture_output=True).returncode != 0  # from Git 2.38 on
+    assert (source_files.git_info(folder) is None) == refuses
     assert not mark.exists()
-    assert runs_when_asked_plainly(tmp_path / "clone/packages/shop", mark)
+    assert runs_when_asked_plainly(folder, mark)
+
+
+def test_a_partial_clone_that_lacks_an_ignore_file_is_a_gap_not_a_copy_of_what_it_ignores(tmp_path):
+    """Git reads the ignore file of a folder outside a sparse checkout from its store. Where the store does not hold it,
+    Daodan lets Git download nothing, and nobody knows what is ignored."""
+    source, project = tmp_path / "source", tmp_path / "shop"
+    for path, text in {"README.md": "shop\n", "web/.gitignore": ".env.local\n", "web/app.js": "x\n"}.items():
+        (source / path).parent.mkdir(parents=True, exist_ok=True)
+        (source / path).write_text(text, encoding="utf-8")
+    for arguments in (("init", "-q"), ("add", "-A"), ("commit", "-q", "-m", "one"),
+                      ("config", "uploadpack.allowFilter", "true"), ("config", "uploadpack.allowAnySHA1InWant", "true")):
+        git(source, *arguments)
+    try:
+        git(tmp_path, "clone", "-q", "--filter=blob:none", "--sparse", source.as_uri(), project.name)
+    except subprocess.CalledProcessError as error:
+        pytest.skip(f"this machine's Git makes no sparse partial clone: {error}")
+    (project / "web").mkdir()
+    (project / "web/.env.local").write_text("TOKEN=x\n", encoding="utf-8")
+
+    perimeter = tree_scope.Perimeter(project)
+    if perimeter.git_ignore == "applied" and perimeter.covers(project / "web/.env.local"):
+        pytest.skip("this machine's Git passes over an ignore file that it cannot read")  # before 2.39
+    assert perimeter.git_ignore == "unavailable"
+    with pytest.raises(container.Gap, match="cannot say what it ignores") as gap:
+        container.carried(project)
+    assert "git status" in gap.value.remedy
+    git(project, "status")  # that remedy
+    assert [relative for relative, *_ in container.carried(project)[1]] == ["README.md"]
 
 
 def test_a_repository_is_listed_without_the_configuration_of_the_folder_the_app_starts_in(shop, tmp_path, monkeypatch):

@@ -963,10 +963,14 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
                                     list[dict]]:
     """What the copy of `project` carries (`copy_perimeter`), relative to it: the folders the snapshot perimeter
     walks (`.` the root), the files `(relative, path, mode)`, whatever their name, the links Git tracks inside it
-    `(relative, path, target)`, and the gaps of what it leaves out: `link_outside`."""
-    modes = tracked(project)
+    `(relative, path, target)`, and the gaps of what it leaves out: `link_outside`. A Gap when Git cannot say what it
+    ignores (`Perimeter.unanswered`)."""
+    modes, perimeter = tracked(project), Perimeter(project)
+    if perimeter.unanswered:
+        raise Gap(f"Git cannot say what it ignores in {project} ({perimeter.unanswered}): the copy cannot leave it out",
+                  "if you trust this folder, run git status in it once: Git downloads what its partial clone lacks")
     folders, files = {"."}, dict.fromkeys(modes)
-    for directory, names in Perimeter(project).walk():
+    for directory, names in perimeter.walk():
         relative = directory.relative_to(project).as_posix()
         folders.add(relative)
         files.update((name if relative == "." else f"{relative}/{name}", None) for name in names)

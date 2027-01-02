@@ -49,8 +49,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    example](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)).
 2. **Perimeter.** `Perimeter.walk` never descends into:
    - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
-     imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
-     `scope.git_ignore` is `unavailable` and no ignore rule applies;
+     imitated, and only when a work tree holds the target and does not itself ignore it; otherwise, and where a
+     partial clone lacks an ignore file, `scope.git_ignore` is `unavailable` and no ignore rule applies;
    - a dot directory outside `READ_DOT_DIRECTORIES`: the dot folders the criteria of the register name, less `.git`
      and `.daodan`. Git exclusions and link checks still apply inside them.
    - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
