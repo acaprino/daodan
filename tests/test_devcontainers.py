@@ -294,6 +294,29 @@ def test_a_list_is_the_program_s_arguments_as_they_are():
     assert [text for _, text in nodes[1]["runs"]] == ["npm ci", "npm test"]
 
 
+@pytest.mark.parametrize(("command", "said"), [
+    ("API_KEY=s3cr3t npm run dev", 'API_KEY="$API_KEY" npm run dev'),
+    ("cd web && env API_KEY=s3cr3t npm run dev", 'cd web && env API_KEY="$API_KEY" npm run dev'),
+    (["env", "API_KEY=s3cr3t", "npm", "run", "dev"], 'env API_KEY="$API_KEY" npm run dev'),
+    (["bash", "-c", "API_KEY=s3cr3t npm run dev"], "bash -c 'API_KEY=\"$API_KEY\" npm run dev'"),
+    ({"web": "API_KEY=s3cr3t npm run dev"}, 'API_KEY="$API_KEY" npm run dev'),
+    ("API_KEY=${localEnv:API_KEY:s3cr3t} npm run dev", 'API_KEY="$API_KEY" npm run dev')])  # the default is a value
+def test_the_value_of_a_credential_is_left_to_the_person(tmp_path, command, said):
+    """As in a Procfile (`procfile._private`). A list becomes a shell's text: nothing else gives the variable its value."""
+    config = {"forwardPorts": [3000], "postCreateCommand": command, "postStartCommand": command}
+    assert _starts(tmp_path, config) == [("npm", ["sh", "-c", said], 3000)]
+    nodes, _, gaps = command_nodes.read(CONFIG, json.dumps(config))
+    assert gaps == [] and "s3cr3t" not in json.dumps(nodes)
+    assert [(node["call"], node["open"]) for node in nodes[1:]] == [(["sh", "-c", said], ["API_KEY"])] * 2
+
+
+@pytest.mark.parametrize(("command", "argv"), [
+    ("NODE_ENV=development npm run dev", ["env", "NODE_ENV=development", "npm", "run", "dev"]),
+    (["env", "TOKEN_TTL=3600", "npm", "run", "dev"], ["env", "TOKEN_TTL=3600", "npm", "run", "dev"])])
+def test_a_variable_that_is_no_credential_keeps_its_value(tmp_path, command, argv):
+    assert _starts(tmp_path, {"postStartCommand": command}) == [("npm", argv, None)]
+
+
 def test_parallel_commands_are_apart_and_only_the_server_starts(tmp_path):
     config = {"postStartCommand": {"web": "vite --port 5173", "types": "tsc --watch"}}
     assert _starts(tmp_path, config) == [("vite", ["vite", "--port", "5173"], 5173)]

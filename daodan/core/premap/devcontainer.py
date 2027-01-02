@@ -43,7 +43,7 @@ from daodan.core.build_units import jsonc, parse_error
 from daodan.core.paths import in_dev_container, inside, is_dev_container_config, is_template_path
 from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappers, procfile, shell
 
-NAME, VERSION, RANK = "devcontainer", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "devcontainer", "daodan/premap/v3", "reader"
 FILE, HIDDEN = "devcontainer.json", ".devcontainer.json"
 # The three places of `is_dev_container_config`.
 PROJECT_FILES = {"devcontainers": (HIDDEN, f".devcontainer/{FILE}",
@@ -153,7 +153,8 @@ def _substitutions(text: str) -> tuple[str, list[str]]:
 
 
 def tasks(data: dict, lines: dict) -> tuple[list[Task], list[tuple[int, str]]]:
-    """The lifecycle commands in the order the specification runs them, and `(line, cause)` of each that is none."""
+    """The lifecycle commands in the order the specification runs them, and `(line, cause)` of each that is none. The
+    value of a credential that a command sets is left to the person, as in a Procfile (`procfile._private`)."""
     found, errors = [], []
     for hook in (HOST, *SETUP, *RUNNING):
         value = data.get(hook)
@@ -165,6 +166,9 @@ def tasks(data: dict, lines: dict) -> tuple[list[Task], list[tuple[int, str]]]:
                 continue
             if isinstance(command, str) or (isinstance(command, list) and all(isinstance(word, str) for word in command)
                                             and command[0].strip()):
+                said = command if isinstance(command, str) else shlex.join(command)
+                if (private := procfile._private(said)) != said:
+                    command = private  # a list too is a shell's text then: no program reads `$NAME` in an argument
                 found.append(Task(hook, name, line, command))
             else:
                 errors.append((line, f"`{name}` is neither a string nor a list of strings"))
