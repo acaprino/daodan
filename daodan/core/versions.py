@@ -337,31 +337,18 @@ def pnpm_release(reference: str) -> str:
 
 
 @lru_cache(maxsize=1024)
-def npm_ranges_overlap(first: str, second: str) -> bool:
+def npm_ranges_overlap(selector: str, request: str) -> bool:
     """An npm override selector applies to the original edge range, before its version is replaced."""
+    from nodesemver import ANY
     try:
-        a, b = requirement("npm", first), requirement("npm", second)
+        a, b = requirement("npm", selector), requirement("npm", request)
+        # npm's `intersects` also gives `*` to a selector of prereleases, which `*` does not admit.
         # A common release can start at a boundary of either range.
-        return (any(b._allows(v) for v in a._witnesses())
+        return (any(all(c.semver is ANY for c in arm) for arm in b.npm.set)
+                or any(b._allows(v) for v in a._witnesses())
                 or any(a._allows(v) for v in b._witnesses()))
     except (ValueError, TypeError, OverflowError):
         return False
-
-
-@lru_cache(maxsize=1024)
-def npm_override_covers(selector: str, request: str) -> bool:
-    """Whether the range of an npm override key applies to a request (OverrideSet.getEdgeRule of @npmcli/arborist 9.9.4).
-    An alias counts with the range of its target and a repository with its `#semver:`. npm also accepts a request that has
-    no version to compare, such as a tag or a folder."""
-    if request.lstrip().lower().startswith("npm:"):
-        name, _, wanted = request.partition(":")[2].rpartition("@")
-        request = wanted if name else "*"
-    request = request.partition("#semver:")[2] or request
-    try:
-        requirement("npm", request)
-    except (ValueError, TypeError, OverflowError):
-        return True
-    return npm_ranges_overlap(selector, request)
 
 
 def npm_lock_slot(row: dict) -> tuple[str, str] | None:

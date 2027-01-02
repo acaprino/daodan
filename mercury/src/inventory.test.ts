@@ -99,6 +99,7 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
     { ...npm, selector: [parent], name: 'parent', version: '2.1.0' },
     { ...npm, selector: [parent, { name: 'leaf' }], name: '@shop/fork', version: '^1' },
     { ...npm, selector: [{ name: 'paint' }], name: 'paint', version: '^3', reference: 'paint' },
+    { ...npm, selector: [{ name: 'unsafe' }] },
     {
       ...pnpm,
       path: 'package.json',
@@ -411,6 +412,7 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
         { name: 'actual', version: '1.0.0', location: 'web/node_modules/alias', workspace: 'web' },
         { name: 'sub', version: '2.0.0', location: 'web/node_modules/alias/node_modules/sub' },
       ],
+      requests: [{ location: 'web', group: 'dependencies', name: 'alias', range: '1' }],
     },
   ]);
   expect(inventory.toolchains.map(({ tool, version }) => [tool, version])).toStrictEqual([

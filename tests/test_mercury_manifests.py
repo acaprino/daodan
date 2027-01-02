@@ -144,3 +144,18 @@ def test_unsafe_locations_are_not_trusted_even_with_a_valid_lock_path():
         row = {"path": path, "nodes": [{"location": location, "name": "pkg", "version": "1"}], "skipped": 0}
         assert not mercury.facts({"npmLocks": [row]}, {path}, gaps, premap.stack_packages.NAME)
         assert [g["kind"] for g in gaps] == ["evidence_malformed"]
+
+
+def test_a_request_of_an_npm_lock_enters_with_its_place_and_range_only():
+    path = "package-lock.json"
+    request = {"location": "", "group": "peerDependencies", "name": "pkg", "range": "^1 || ^2"}
+
+    def read(changes):
+        gaps = []
+        row = {"path": path, "nodes": [], "skipped": 0, "requests": [{**request, **changes}]}
+        return mercury.facts({"npmLocks": [row]}, {path}, gaps, premap.stack_packages.NAME), [g["kind"] for g in gaps]
+
+    assert read({}) == ({"npm_selections": [{"path": path, "requests": [request]}]}, [])
+    for changes in ({"location": "../web"}, {"group": "engines"}, {"name": "https://host"}, {"text": "^1"},
+                    {"range": "https://user:secret@host/pkg.tgz"}):
+        assert read(changes) == ({}, ["evidence_malformed"])

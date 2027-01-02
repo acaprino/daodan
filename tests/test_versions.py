@@ -49,14 +49,9 @@ def test_npm_override_range_is_checked_against_the_original_request(a, b, expect
     assert versions.npm_ranges_overlap(b, a) is expected
 
 
-@pytest.mark.parametrize("request_, expected", [
-    ("^1.2", True), ("", True), ("^2", False),
-    ("npm:@shop/paint@^1.2", True), ("NPM:paint", True), ("npm:@shop/paint", True), ("npm:@shop/paint@^2", False),
-    ("github:shop/paint#semver:^1.2", True), ("github:shop/paint#semver:^2", False),
-    ("latest", True), ("file:../paint", True),  # nothing to compare: npm accepts the key
-])
-def test_npm_override_key_reads_the_version_a_request_carries(request_, expected):
-    assert versions.npm_override_covers("1", request_) is expected
+def test_any_npm_override_range_takes_a_request_for_everything():
+    assert versions.npm_ranges_overlap("2.0.0-beta.1", "*")
+    assert not versions.npm_ranges_overlap("2.0.0-beta.1", "^1")
 
 
 @pytest.mark.parametrize("spec, tag, expected", [
