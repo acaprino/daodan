@@ -71,8 +71,15 @@ of what another member asks of crates.io.
 **Example.** `tool` takes `widget` from a folder of the workspace, and `app` asks crates.io for `widget = "1.9"`. Daodan
 keeps the request of `app` among those to check.
 
-**Open:** a request that `[patch]` sends to a folder is shown as possibly affected when another release of that crate comes
-from crates.io.
+A request that `[patch]` or `[replace]` sends to a folder keeps the registry as its source. Only Cargo's resolved graph says
+which crate is built there. Daodan links the member to that folder, and the request is no longer one to check. A published
+release of the same crate that another package takes is still compared with the advisories.
+
+**Example.** `[patch.crates-io]` sends the shop's `widget = "1.5"` to `vendor/widget`, and `other` takes `widget` 0.9.9 from
+crates.io. The map links the app to `vendor/widget`, and only 0.9.9 is compared.
+
+**Open:** a fast scan and a project without a `Cargo.lock` have no resolved graph. The link to the folder is unknown there,
+and the request is shown as possibly affected.
 
 ## Commands Daodan runs
 

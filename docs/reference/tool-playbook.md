@@ -871,6 +871,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   Mercury listed a member of the workspace as a published package. When a rule of Go changes, ask the real command in Kiri
   with [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about
   three minutes.
+- **Go: a module that asks only for local ones still downloads (2 January 2027).** `go build` compiles the local modules
+  too. A module with C code that asked no registry for anything itself was prepared without the download, and its
+  compilation database stopped at the first missing module. The registries of a module come from every local module that
+  its requirements lead to, `// indirect` ones too (`builds_on` in `premap/go.py`,
+  [test](../../tests/test_go_workspaces.py)).
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
