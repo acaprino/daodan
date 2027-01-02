@@ -111,6 +111,14 @@
     "locations": {"leaf": ["node_modules/leaf"]},
     "npm": {"<11": {"leaf@1": ["node_modules/leaf"]}}
   },
+  "an-inner-key-answers-before-the-object-of-its-name": {
+    "root": {"dependencies": {"paint": "1"}, "overrides": {"paint": {".": "1", "paint": "2"}}},
+    "packages": {
+      "node_modules/paint": {"version": "1.0.0", "dependencies": {"kit": "1"}},
+      "node_modules/kit": {"version": "1.0.0", "dependencies": {"paint": "*"}},
+      "node_modules/kit/node_modules/paint": {"version": "2.0.0"}},
+    "locations": {"paint": ["node_modules/paint"], "paint>paint": ["node_modules/kit/node_modules/paint"]}
+  },
   "a-tag-target-takes-the-locked-release": {
     "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf": "latest"}},
     "packages": {
