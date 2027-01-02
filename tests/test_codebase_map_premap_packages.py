@@ -426,6 +426,24 @@ def test_a_request_of_its_own_stays_beside_the_one_taken_from_the_shared_file(ec
         (central["declared_in"], "^2.1.0"), (f"{member}#L5", own["version"])]
 
 
+def _pom_sources(model, read):
+    """What Maven's model, the reader of the poms (`read`, with lines) and the scanner (the same, without) state."""
+    return [{"source": source, "rank": rank, "facts": {"packages": rows}} for source, rank, rows in (
+        ("maven@1", "model", model), ("jvm-files@1", "reader", read),
+        ("stack-analyser@1", "scanner", [{**row, "declared_in": row["declared_in"].split("#")[0]} for row in read]))]
+
+
+def test_the_role_a_pom_gives_an_artifact_keeps_its_requests_apart():
+    """A pom can depend on the artifact that is its parent or a BOM it imports: three requests, each with its line, its
+    version and the sources that read it."""
+    kit = {"ecosystem": "maven", "name": "org.invented:platform"}
+    parent, bom, asked = ({**kit, "declared_in": "pom.xml#L4", "version": "6", "role": "parent"},
+                          {**kit, "declared_in": "pom.xml#L9", "version": "7", "role": "bom"}, {**kit, "declared_in": "pom.xml#L15"})
+    joined = premap.join(_pom_sources([{**kit, "declared_in": "pom.xml"}, bom], [parent, bom, asked]))["packages"]
+    assert {p["declared_in"]: (p.get("role"), p.get("version"), len(p["sources"]), "conflicts" in p) for p in joined} == {
+        "pom.xml#L4": ("parent", "6", 2, False), "pom.xml#L9": ("bom", "7", 3, False), "pom.xml#L15": (None, None, 3, False)}
+
+
 def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
     model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",
