@@ -412,12 +412,16 @@ def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
         ("nuget", "Serilog", "b/B.csproj", None, "4.1.0"), ("nuget", "Serilog", "c/C.csproj", 3, "3.0.0")]
 
 
-@pytest.mark.parametrize("model,written,version,conflicts", [
-    ("1.2.3", "$(KitVersion)", "1.2.3", None), ("1.2.3", "1.2.0", "1.2.3", ["1.2.0"]),
-    (None, "$(KitVersion)", "$(KitVersion)", None)], ids=["evaluated", "another version", "not evaluated"])
-def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(model, written, version, conflicts):
+@pytest.mark.parametrize("first,written,version,conflicts", [
+    (("dotnet@1", "model", "1.2.3"), "$(KitVersion)", "1.2.3", None),
+    (("dotnet@1", "model", "1.2.3"), "1.2.0", "1.2.3", ["1.2.0"]), (None, "$(KitVersion)", "$(KitVersion)", None),
+    # No evaluation answers here: a reader that evaluates nothing holds another version, and the file says both.
+    (("project-files@1", "reader", "1.0.0"), "$(KitVersion)", "1.0.0", ["$(KitVersion)"])],
+    ids=["evaluated", "another version", "not evaluated", "a reader's version"])
+def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(first, written, version, conflicts):
     package = {"ecosystem": "nuget", "name": "Kit", "declared_in": "App.csproj"}
-    parts = [{"source": "dotnet@1", "rank": "model", "facts": {"packages": [{**package, "version": model}]}}] * bool(model)
+    parts = [{"source": source, "rank": rank, "facts": {"packages": [{**package, "version": said}]}}
+             for source, rank, said in filter(None, [first])]
     [joined] = premap.join([*parts, {"source": "stack-analyser@1", "rank": "scanner",
                                      "facts": {"packages": [{**package, "version": written}]}}])["packages"]
     assert joined["version"] == version
