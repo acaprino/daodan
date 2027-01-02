@@ -92,6 +92,9 @@ was meant. `dependency_unresolved` says "till -> outside the project: no build u
 in no file of the map. The same address in a list of workspace members is `member_missing`: "workspace member outside the
 project: not a project-relative path".
 
+**Example.** The shop's `pyproject.toml` says `till = "https://shop:secret@git.example.test/till"` under Poetry's
+dependencies, where `{git = "…"}` was meant. The map shows `till` with no version, and the address is in none of its files.
+
 ### The pre-map
 
 Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the source under `daodan/core/premap/`.

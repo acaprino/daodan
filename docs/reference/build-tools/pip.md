@@ -64,13 +64,21 @@ reports the number of the line, and no package.
 `master` as a release.
 
 A line that pip refuses is no package. A word and a sign that [PEP 508](https://peps.python.org/pep-0508/) has no
-operator for (`password = ...`) is one, and so is a line with `://` that pip does not fetch: no local path holds an
-address. The gap names the file and the number of the line and never repeats its words, because such a line can hold a
-password or a token.
+operator for (`password = ...`) is one, and so are a line with more text after its versions (`acme==1.0#note`) and a
+line with `://` that pip does not fetch: no local path holds an address. The gap names the file and the number of the
+line and never repeats its words, because such a line can hold a password or a token.
 
 **Example.** The shop's `requirements.txt` holds `index-url = https://till:secret@pypi.example.test/simple`, copied from
 `pip.conf`. Daodan says "pip rejected line 4." beside the file's name. The address and the password are in no file of the
 map.
+
+**Example.** A lost line break leaves `acme==1.0 other==2.0` on line 2 of the same file. pip refuses the line, so the map
+shows neither package and says "pip rejected line 2." Put each one on a line of its own.
+
+A requirements file is read by its byte order mark, as pip reads it, and as UTF-8 without one.
+
+**Example.** The shop's developer runs `pip freeze > requirements.txt` in Windows PowerShell 5, which writes UTF-16. The
+map shows the same packages as for a file in UTF-8.
 
 The options of a requirement start at the first word of its line with a dash, as in pip (`break_args_options`). They are
 no part of the version.
