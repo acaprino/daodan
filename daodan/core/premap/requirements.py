@@ -6,8 +6,11 @@ A requirements file is a `.txt` or `.in` whose name holds `requirements`, or one
 by name; a requirements file beside a `pyproject.toml` or below a Python unit adds to that unit and makes no
 other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (a `.in` of any
 name is read from disk, as the snapshot holds only one named as above; one not read, or a URL, is a `manifest_partial`
-gap), `-c` constraints to none: a file that only limits gives the versions of a catalog (`catalog: constraints`), which
-no one asks for by that line (https://pip.pypa.io/en/stable/user_guide/#constraints-files); `-e` and bare local paths
+gap), `-c` constraints to none. A `-c` gives the versions to take of what something else installs
+(https://pip.pypa.io/en/stable/user_guide/#constraints-files): a requirement without a version has those of its pip run,
+with the line that gives them (`version_from`). It does not say that no other command installs its file: the lines stay
+requests, and are a catalog's (`catalog: constraints`) only where the project's commands show that the file does nothing
+but limit (`_only_limits`). `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); a gap of a line gives its number, never its words, since a line
 pip refuses can hold a credential; the origins of `--index-url`,
@@ -37,7 +40,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v15", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v16", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
@@ -312,6 +315,60 @@ def _uncompiled(rel: str) -> dict:
             "remedy": "Compile it with --emit-index-url, or keep the .in file beside the compiled one."}
 
 
+def _only_limits(context, files, parsed, cited: set[str], run_of) -> tuple[set[str], set[str]]:
+    """`(limits, commanded)`. The files that only limit, among those that others take with `-c` and none includes
+    (`cited`), and the files that a command of the project installs (`pip_commands`, asked only where a file is cited).
+    A file only limits where a command installs a list that takes it, every file that the commands install is known by
+    its name and no other file of the project names it. The `requirements.txt` that a list of its own folder takes is
+    the folder's manifest, which services install by its name."""
+    if not cited:
+        return set(), set()
+    from daodan.core.premap import pip_commands  # it reads tox's `deps` with this module
+    commanded, whole = pip_commands.installed(context, files)
+    own = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]
+           if requirements_home(_join(_parent(rel), name)) == requirements_home(rel)}
+    taken = graph_algorithms.reachable(commanded, run_of) if whole else ()
+    limits = {rel for rel in cited if rel in taken and rel not in commanded
+              and not (rel in own and PurePosixPath(rel).name in PREFERRED)}
+    return limits - pip_commands.named(context, limits, parsed), commanded
+
+
+def _marker(req) -> str:
+    return req.dumps_marker().lstrip("; ")
+
+
+def _limits(parsed, runs) -> dict[str, list[tuple]]:
+    """By package, `(marker, versions, place)` of each line of the constraints that the files `runs` of a pip run take."""
+    found = {}
+    for rel in sorted({_join(_parent(read), name) for read in runs for name in parsed[read]["constraints"]} & set(parsed)):
+        for req in parsed[rel]["requirements"]:
+            if req.name and req.specifier:
+                found.setdefault(normalize_pypi_name(req.name), []).append(
+                    (_marker(req), req.specifier, f"{rel}#L{req.line_number}"))
+    return found
+
+
+def _bounded(req, runs) -> list[tuple[str, str | None, str | None]]:
+    """`(marker, version, where the version is)` of what `req` asks in the pip runs that install it. `runs` are the lines
+    that limit it in each run (`_limits`), which pip intersects. Its own versions stay as written: a limit admits no
+    other. A limit with a condition that `req` has not is a request with that condition, beside `req`."""
+    marker = _marker(req)
+    if req.specifier or req.link is not None:
+        return [(marker, str(req.specifier) if req.specifier else None, None)]
+    found = {}
+    for lines in runs:
+        plain = [line for line in lines if line[0] in ("", marker)]
+        for condition in [marker] if plain else dict.fromkeys(line[0] for line in lines):
+            held = plain or [line for line in lines if line[0] == condition]
+            versions = held[0][1]
+            for _, more, _ in held[1:]:
+                versions &= more
+            said = condition if condition == marker or not marker else f"({marker}) and ({condition})"
+            found.setdefault((said, str(versions)), held[0][2])
+    rows = [(said, version, place) for (said, version), place in found.items()]
+    return rows if any(said == marker for said, _, _ in rows) else [(marker, None, None), *rows]
+
+
 def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     gaps = []
@@ -367,12 +424,23 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append(_uncompiled(rel))
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
+
+    def run_of(rel: str) -> list[str]:
+        """What a pip run on `rel` reads beside it: its includes, its constraints, and what it was compiled from."""
+        return [*includes(rel, "constraints"), *compiled.get(rel, ())]
+
+    # What pip-compile reads and the lock it writes. A lock can have no header (`--no-header`), or one with a command of
+    # the project's own (`CUSTOM_COMPILE_COMMAND`): by default `base.txt` is the output of `base.in`.
+    layers = {*compiled, *locks, *(rel for source in files if source.endswith(".in") and f"{source[:-3]}.txt" in files
+                                   for rel in (source, f"{source[:-3]}.txt"))}
+    limits, commanded = _only_limits(context, files, parsed, {
+        rel for rel in files if rel in constraints and rel not in included and rel not in layers}, run_of)
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with the first
-    # file that includes it. A compiled file is a lock and a `requirements.txt` the manifest of its folder, even when
-    # another file takes it as a constraint. Any other constraint has none.
+    # file that includes it. A lock is installed and a `requirements.txt` is the manifest of its folder, even when
+    # another file takes it as a constraint. Any other constraint has none, unless a command installs it.
     home = {}
-    installed = [rel for rel in files if rel not in included and (
-        rel in compiled or rel not in constraints or PurePosixPath(rel).name in PREFERRED)]
+    installed = [rel for rel in files if rel not in included and rel not in limits and (
+        rel not in constraints or rel in layers or rel in commanded or PurePosixPath(rel).name in PREFERRED)]
     for rel, (_, includer) in graph_algorithms.breadth_first_search(installed, lambda rel: [
             target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
         home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
@@ -380,16 +448,16 @@ def run(context: FactContext) -> FactResult | None:
         if rel not in home and rel not in constraints:
             home[rel] = requirements_home(rel)
 
-    def run_of(rel: str) -> list[str]:
-        """What a pip run on `rel` reads beside it: its includes, its constraints, and what it was compiled from."""
-        return [*includes(rel, "constraints"), *compiled.get(rel, ())]
-
     given = {rel: [] for rel in files}  # each file: the origins of every run that installs what it lists
+    bounds = {rel: {} for rel in files}  # and, by package, the constraints of each of those runs
     for rel in files:
         runs = graph_algorithms.reachable([rel, *locks.get(rel, ())], run_of)
         said = [pair for read in sorted(runs) for pair in parsed[read]["origins"]]
+        lines = {} if rel in included else _limits(parsed, runs)  # an included file is installed in its includer's run
         for target in graph_algorithms.reachable([rel], includes):
             given[target] += said
+            for name, found in lines.items():
+                bounds[target].setdefault(name, []).append(found)
     units, by_folder, origins = [], {}, []
     gaps += [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
               "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
@@ -435,14 +503,14 @@ def run(context: FactContext) -> FactResult | None:
             if not _is_package(req):
                 continue
             norm = normalize_pypi_name(req.name)
-            version = str(req.specifier) if req.specifier else None
-            marker = req.dumps_marker().lstrip("; ")
-            key = norm, rel, marker
-            if key not in seen_pkgs:
-                seen_pkgs.add(key)
-                packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
-                                 **({"marker": marker} if marker else {}),
-                                 **({"version": version} if version else {}),
-                                 **({} if rel in home else {"catalog": "constraints"})})
+            for marker, version, place in _bounded(req, () if rel in limits else bounds[rel].get(norm, ())):
+                key = norm, rel, marker, version  # pip takes every line of a package, and intersects them
+                if key not in seen_pkgs:
+                    seen_pkgs.add(key)
+                    packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
+                                     **({"marker": marker} if marker else {}),
+                                     **({"version": version} if version else {}),
+                                     **({"version_from": place} if place else {}),
+                                     **({"catalog": "constraints"} if rel in limits else {})})
     return {"facts": {"units": units, **({"packages": packages} if packages else {}),
                       **({"package_origins": origins} if origins else {})}, "gaps": gaps}
