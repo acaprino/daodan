@@ -140,6 +140,18 @@ test.each([
   }
 );
 
+test('gives a pom with no group and no version those of its parent', () => {
+  const project =
+    mavenProject(`<project><parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId>
+    <version>3</version></parent><artifactId>app</artifactId><dependencies><dependency><groupId>\${project.groupId}</groupId>
+    <artifactId>core</artifactId><version>\${project.version}</version></dependency></dependencies></project>`);
+
+  expect(project?.dependencies).toStrictEqual([
+    ['maven', 'org.invented:platform-parent', '3'],
+    ['maven', 'org.invented:core', '3'],
+  ]);
+});
+
 test('takes a property that names itself, or a text that is too long, for no value', () => {
   const long = 'x'.repeat(1025);
   const project =
@@ -157,6 +169,16 @@ test('takes a property that names itself, or a text that is too long, for no val
     '',
     long.slice(1),
   ]);
+});
+
+test('does not write out a long property each time that a text names it', () => {
+  // Written out, this version would be longer than a string can be.
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><properties><a>${'x'.repeat(2 ** 22)}</a></properties>
+    <dependencies><dependency><groupId>org.invented</groupId><artifactId>core</artifactId>
+    <version>${'${a}'.repeat(200)}</version></dependency></dependencies></project>`);
+
+  expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
 });
 
 test('imports only an entry of type pom and scope import', () => {
@@ -276,7 +298,8 @@ test('a dependency or a BOM of the same name as the parent of its pom is a decla
     paths: { '/': ['pom.xml'] },
     files: {
       '/pom.xml': `<project><parent>${same}</parent><artifactId>shop</artifactId><dependencyManagement><dependencies>
-        <dependency>${same}<type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+        <dependency>${same}<type>pom</type><scope>import</scope></dependency><dependency>${same.replace('>1<', '>2<')}<type>pom</type>
+        <scope>import</scope></dependency></dependencies></dependencyManagement>
         <dependencies><dependency>${same}<type>pom</type></dependency></dependencies></project>`,
     },
   });
@@ -288,6 +311,7 @@ test('a dependency or a BOM of the same name as the parent of its pom is a decla
     ['org.invented:platform', '1', 'parent'],
     ['org.invented:platform', '1', undefined],
     ['org.invented:platform', '1', 'bom'],
+    ['org.invented:platform', '2', 'bom'],
   ]);
 });
 
