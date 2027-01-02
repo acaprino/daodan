@@ -27,7 +27,7 @@ import shlex
 import sys
 from typing import Protocol, TypedDict, runtime_checkable
 
-from daodan.core.paths import inside, outermost
+from daodan.core.paths import inside, outermost, project_first
 from daodan.core.tree_scope import Perimeter
 from daodan.formats import detection
 
@@ -98,25 +98,23 @@ def imaged(item: dict) -> bool:
 
 
 def nearest_toolchains(stated, root: str, tools) -> list[dict]:
-    """Prefer the nearest native runtime declaration; a container file describes its image at that root."""
+    """Prefer the nearest native runtime declaration; a container file describes its image at that root, and the
+    developer's container only says what no other file does (`paths.project_first`)."""
     from daodan.core.premap import mercury_ci_files
 
-    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
-    for item in stated:
-        tool = item.get("tool")
-        if tool not in tools:
-            continue
+    def directory(item) -> str:
         source = (item.get("declared_in") or "").partition("#")[0]
-        directory = (
+        return (
             posixpath.normpath(item["root"]) if item.get("root")
             else "." if mercury_ci_files.in_workflows(source)
             else folder_of(source) if source else "."
         )
-        if not inside(root, directory):
-            continue
-        depth = 0 if directory == "." else directory.count("/") + 1
-        native = not source or not imaged(item)
-        rank = (depth, native)
+
+    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
+    for item in project_first(item for item in stated if item.get("tool") in tools and inside(root, directory(item))):
+        tool, held = item["tool"], directory(item)
+        depth = 0 if held == "." else held.count("/") + 1
+        rank = (depth, not item.get("declared_in") or not imaged(item))
         if tool not in nearest or rank > nearest[tool][0]:
             nearest[tool] = (rank, [])
         if rank == nearest[tool][0]:

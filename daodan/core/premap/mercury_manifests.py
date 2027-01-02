@@ -84,20 +84,25 @@ def image_toolchain(reference, path):
 
 
 # The official Features that install a language, each with the name of its tool. Their `version` option is its release
-# (devcontainers/features, `src/<name>/devcontainer-feature.json`). The options of any other Feature are its author's.
+# (devcontainers/features, `src/<name>/devcontainer-feature.json`, where no field says which language a Feature installs).
+# The options of any other Feature are its author's.
 FEATURES = "ghcr.io/devcontainers/features/"
-FEATURE_RUNTIMES = frozenset({"dotnet", "go", "java", "node", "php", "python", "ruby", "rust"})
+FEATURE_RUNTIMES = {FEATURES + name: name for name in ("dotnet", "go", "java", "node", "php", "python", "ruby", "rust")}
+# Their names before they had a registry, which the CLI still takes (devcontainers/cli, `getBackwardCompatibleFeatureId`).
+FEATURE_RUNTIMES |= {"golang": "go", **{name: name for name in ("dotnet", "java", "node", "python", "ruby", "rust")}}
+RELEASE = re.compile(r"\d[\w.+-]*", re.ASCII)  # the value of an option, an identifier
 
 
 def feature_toolchain(reference, options, path):
-    """The release an official Feature installs. A string in place of the options is `version` (devcontainers/spec,
-    `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
-    tool = reference.removeprefix(FEATURES).partition("@")[0].partition(":")[0]
+    """The release an official Feature installs. A string in place of the options is `version`, and the name has no case
+    (devcontainers/spec, `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
+    tool = FEATURE_RUNTIMES.get(reference.lower().partition("@")[0].partition(":")[0])
     stated = options.get("version") if isinstance(options, dict) else options
-    if (reference.startswith(FEATURES) and tool in FEATURE_RUNTIMES
-            and isinstance(stated, str) and mercury.VERSION.fullmatch(stated)):
-        version = _image_version(stated)
-        if version[0].isdigit():
+    if tool and isinstance(stated, str):
+        version = stated.strip().removeprefix("v")
+        if tool == "java":  # a release and its vendor, as SDKMAN writes them (`21-oracle`)
+            version = version.partition("-")[0]
+        if RELEASE.fullmatch(version):
             return {"tool": tool, "declared_in": path, "version": version}
     return None
 

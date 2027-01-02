@@ -9,9 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import dynamic, ecosystems, engine_pass, languages, modules, premap, snapshot
+from daodan.core import (dynamic, ecosystems, engine_pass, languages, module_derive, modules, premap, preparation,
+                         snapshot)
 from daodan.core.delegated_tasks import commands as commands_task, module_commands
-from daodan.core.dynamic import app, runner as dynamic_runner
+from daodan.core.dynamic import app, python as python_observer, runner as dynamic_runner
 from daodan.core.paths import is_dev_container_config
 from daodan.core.premap import command_nodes, compose, devcontainer, dockerfile
 from daodan.core.snapshot_store import open_snapshot
@@ -533,6 +534,10 @@ def test_a_compose_file_of_the_workspace_is_text_and_never_hides_the_application
     ("go", "1.24", [("go", "1.24")]),  # the specification's shorthand for the `version` option
     ("java:1", {"version": "21-oracle"}, [("java", "21")]),  # a release and its vendor, as SDKMAN writes them
     ("python@sha256:" + "a" * 64, {"version": "3.13"}, [("python", "3.13")]),
+    ("Node:2", {"version": "v22.1.0 "}, [("node", "22.1.0")]),  # a Feature's name has no case, and nvm takes the `v`
+    ("dotnet:2", {"version": "10.0-preview"}, [("dotnet", "10.0-preview")]),  # a channel: 10.0 is another release
+    ("ruby:1", {"version": "3.5.0-preview1"}, [("ruby", "3.5.0-preview1")]),
+    ("python:1", {"version": "3.12, 3.13"}, []),
     ("node:2", {}, []),
     *((name, {"version": word}, []) for name, word in (
         ("node:2", "lts"), ("go:1", "none"), ("rust:1", "latest"), ("python:1", "os-provided"),
@@ -545,6 +550,63 @@ def test_an_official_feature_of_a_language_states_its_release(feature, options, 
     assert {one["declared_in"] for one in found} <= {CONFIG}
     other = {"features": {f"ghcr.io/shop/devcontainers-features/{feature}": options}}  # its options are its author's
     assert devcontainer._runtimes(CONFIG, other) == []
+
+
+def test_the_first_names_of_the_features_still_state_a_release():
+    """The CLI takes `golang` and `node` for the Features that have a registry now, and `php` for none."""
+    found = devcontainer._runtimes(CONFIG, {"features": {"golang": "1.24", "node": {"version": "22"}, "php": "8.4"}})
+    assert [(one["tool"], one["version"]) for one in found] == [("go", "1.24"), ("node", "22")]
+
+
+def _module_shows(stated, root):
+    module = {"provenance": "build", "members": [{"path": root}], "ecosystems": [], "languages": {}, "files": [],
+              "manifests": []}
+    module_derive.attach_toolchains([module], stated)
+    return [tool["version"] for tool in module["toolchains"]]
+
+
+def _nearest(stated, root):
+    return [item["version"] for item in preparation.base.nearest_toolchains(stated, root, {"node", "java", "go"})]
+
+
+def _built_on(stated, root):
+    return [str(preparation.build_jdk_major({"jdk": preparation.jvm.build_jdk({"root": root, "tool": "maven"}, stated)}))]
+
+
+def _installed(stated, root):
+    planned = preparation.toolchains(stated)
+    assert planned["gaps"] == []
+    return [item["version"] for item in stated if f"{item['tool']}@{item['version'].removesuffix('.x')}" in str(planned["lines"])]
+
+
+def _tested_on(stated, root):
+    record = {"tests": [{"root": root, "runner": "pytest", "argv": ["pytest"], "declared_in": "pyproject.toml"}],
+              "toolchains": stated}
+    [run] = python_observer.plan(record, ["pyproject.toml"], lambda rel: PYPROJECT)["runs"]
+    return [item["version"] for item in run["toolchains"]]
+
+
+@pytest.mark.parametrize("choose,root,tool,own,container", [
+    (_module_shows, ".", "java", ("pom.xml#L9", "17"), (CONFIG, "21")),
+    (_module_shows, ".", "node", ("prod.Dockerfile", "22"), (".devcontainer/Dockerfile", "18")),
+    (_module_shows, "web", "node", (".nvmrc", "22"), ("web/.devcontainer.json", "18")),
+    (_nearest, "web", "node", (".nvmrc", "22"), ("web/.devcontainer.json", "18")),
+    (_built_on, ".", "java", ("pom.xml#L9", "17"), (CONFIG, "21")),
+    (_installed, ".", "dotnet", (".github/workflows/ci.yml", "8.0.x"), (CONFIG, "9.0")),
+    (_tested_on, ".", "python", ("pyproject.toml", ">=3.12"), (".devcontainer.json", "3.13")),
+])
+def test_what_the_project_states_comes_before_the_container_its_developers_work_in(choose, root, tool, own, container):
+    """The container is where someone edits the code: a pom of Java 17 is not built on the 21 of the editor, whichever
+    of the two was read first. Where no file of the project states the tool, the container's version is the one known."""
+    container, own = ({"tool": tool, "version": version, "declared_in": path} for path, version in (container, own))
+    assert choose([container, own], root) == choose([own, container], root) == [own["version"]]
+    assert choose([container], root) == [container["version"]]
+
+
+def test_a_version_of_another_folder_leaves_the_containers_one():
+    """`demo/.nvmrc` says nothing of the shop, whose only Node is the one of its container."""
+    assert _nearest([{"tool": "node", "version": "14", "declared_in": "demo/.nvmrc"},
+                     {"tool": "node", "version": "22", "declared_in": ".devcontainer.json"}], ".") == ["22"]
 
 
 def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):

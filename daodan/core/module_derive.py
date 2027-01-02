@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 from daodan.core import ecosystems, snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
 from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _join, slug
-from daodan.core.paths import holders, inside
+from daodan.core.paths import holders, inside, project_first
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
 from daodan.formats import register
@@ -124,7 +124,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
             return prefix.rstrip("/") or "."
         return next((root for root in physical_roots if inside(rel_file, root)), _dirname(rel_file))
 
-    by_dir: dict[str, dict[str, dict]] = {}
+    by_dir: dict[str, list[dict]] = {}
     by_file: dict[str, list[dict]] = {}
     for item in stated:
         tool = item.get("tool")
@@ -135,8 +135,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
         rel_file = str(declared_in or "").split("#", 1)[0]
         if rel_file:
             by_file.setdefault(rel_file, []).append(entry)
-            folder = owner_dir(rel_file)
-            by_dir.setdefault(folder, {}).setdefault(tool, entry)
+            by_dir.setdefault(owner_dir(rel_file), []).append(entry)
 
     physical_files = [(m, set(m.get("files") or ())) for m in modules if m["provenance"] in PHYSICAL]
     for module in modules:
@@ -151,15 +150,13 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
                                key=lambda d: (-1 if d == "." else len(d)), reverse=True)
             relevant = set(baseline) | {t for eco in module.get("ecosystems", ()) for t in
                                         ECOSYSTEM_TOOLS.get(eco, ()) + INHERITED_TOOLS.get(_family(eco), ())}
-            for anc in ancestors:
-                for tool, entry in by_dir[anc].items():
-                    if anc == mod_dir or tool in relevant or not relevant:
-                        chosen.setdefault(tool, dict(entry))
+            for entry in project_first(entry for anc in ancestors for entry in by_dir[anc]
+                                       if anc == mod_dir or entry["tool"] in relevant or not relevant):
+                chosen.setdefault(entry["tool"], dict(entry))
         else:
             mod_files = set(module.get("files") or ())
-            for rel in module.get("files") or ():
-                for entry in by_file.get(rel, ()):
-                    chosen.setdefault(entry["tool"], dict(entry))
+            for entry in project_first(entry for rel in module.get("files") or () for entry in by_file.get(rel, ())):
+                chosen.setdefault(entry["tool"], dict(entry))
             owners = [m for m, m_files in physical_files if not mod_files.isdisjoint(m_files)]
             for owner in owners:
                 for entry in owner.get("toolchains") or ():

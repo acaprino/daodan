@@ -49,3 +49,16 @@ def is_dev_container_config(rel: str) -> bool:
     if path.name == ".devcontainer.json":
         return not in_dev_container(rel)
     return path.name == "devcontainer.json" and ".devcontainer" in path.parts[:-1][-2:]
+
+
+def project_first(stated) -> list[dict]:
+    """The declared tools a version is chosen from, without what only the developer's container has of a tool that
+    another of these files states: it is where someone edits the code, not what the code is built and run on. Its version
+    stays the one to take where nothing else states the tool."""
+    def developer(item) -> bool:
+        file = str(item.get("declared_in") or "").partition("#")[0]
+        return in_dev_container(file) or is_dev_container_config(file)
+
+    stated = list(stated or ())
+    own = {item.get("tool") for item in stated if not developer(item)}
+    return [item for item in stated if item.get("tool") not in own or not developer(item)]
