@@ -629,6 +629,8 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   place of a version, in the manifest of any language, gives none: one rule holds where the rows of every source are
   joined (`_is_address`). Run `tests/test_codebase_map_premap_python_manifests.py`,
   `tests/test_codebase_map_premap_packages.py -k address` and Mercury's `src/rules/spec/python/lockfile.test.ts`.
+  **Open:** the secret check, which reads each gap before it is written, does not know the password of a `git+ssh://`
+  address. A gap that quotes the text of a manifest can show it: name the file and the line instead.
 - **One constraint, two spellings (2 January 2027).** `>=4,<8`, `<8,>=4` and PEP 508's `(>=4,<8)` are one constraint. The
   join compared the text and kept a conflict, or a second row where two groups ask for the package. Compare with
   `versions.library_request`, and add no spelling rule elsewhere. Run `tests/test_versions.py` and
@@ -1275,12 +1277,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   names of an action of this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the
   rules of the job: its system, its folder, its conditions. An input has the value the caller writes, else its default.
   It is a text, so `if: inputs.legacy` is false only where that text is empty. The version is stated by the file that
-  writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An action that
-  no job calls states no version.
+  writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap, on the step of
+  the workflow. An action that no job calls states no version.
 
   **Example.** The shop's `.github/actions/prepare/action.yml` sets up Python 3.13, and the test job on Ubuntu says
-  `uses: ./.github/actions/prepare`. The map has Python 3.13, stated by the action. When the action takes the version from
-  an input and the job writes 3.12 in `with`, the map has 3.12, stated by the workflow.
+  `uses: ./.github/actions/prepare`. The map has Python 3.13, stated by the action. When the action takes the version
+  from an input and the job writes 3.12 in `with`, the map has 3.12, stated by the workflow. An action in
+  `tooling/setup` whose step runs at the root gives its version to the whole shop, not to `tooling` alone.
 
   **Open:** an action of another repository is not opened. `./` is taken for this checkout at the root of the workspace, as
   in a job that checks the project out without `path`. Check with `tests/test_findings_ci_conditions.py -k composite`.
