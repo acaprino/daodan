@@ -340,7 +340,11 @@ def test_a_gradle_dependency_inside_another_statement_leaves_a_gap_and_its_coord
     ("if (has(\"a:b:1\", \"x\")) println(\"c:d:2\")", set(), {}),
     ("modules { module(\"a.b:c\") { replacedBy(\"d.e:f\", \"why\") } }", set(), {}),
     ("registerTransform(Unzip::class) { from.attribute(type, \"jar\") }", set(), {}),
-], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform"])
+    ("desktopKit {\n    plugin(\"org.invented.scala:2024.3\")\n    if (old) { bundled(\"a.b:1\") }\n"
+     "    pluginModule(implementation(project(\":editor\")))\n  }\n  api(\"org.invented:kit:1\")",
+     {("org.invented:kit", "1", 7)}, {"dependency form not read": [3, 4]}),
+], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform",
+        "the block of a plugin"])
 def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
     got, left = _gradle(tmp_path, {"build.gradle.kts": f"dependencies {{\n  {statement}\n}}\n"})
     assert got == {(name, version, f"build.gradle.kts#L{line}") for name, version, line in rows}
@@ -364,8 +368,11 @@ def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statemen
     ("api 'org.invented:kit:' + line, 'org.invented:clock:2'",
      {("org.invented:kit", None, 2), ("org.invented:clock", "2", 2)}, {}),
     ("modules { module('a.b:c') { replacedBy 'd.e:f', 'why' } }", set(), {}),
+    ("desktopKit {\n    plugin 'org.invented.scala:2024.3'\n    if (old) { bundled 'a.b:1' }\n"
+     "    pluginModule(implementation(project(':editor')))\n  }\n  api 'org.invented:kit:1'",
+     {("org.invented:kit", "1", 7)}, {"dependency form not read": [3, 4]}),
 ], ids=["if", "if on its own line", "parameters", "a value", "switch", "try", "arguments",
-        "arguments in a block", "arguments after a condition", "a sum", "modules"])
+        "arguments in a block", "arguments after a condition", "a sum", "modules", "the block of a plugin"])
 def test_what_a_groovy_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
     got, left = _gradle(tmp_path, {"build.gradle": f"dependencies {{\n  {statement}\n}}\n"})
     assert got == {(name, version, f"build.gradle#L{line}") for name, version, line in rows}
