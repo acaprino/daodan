@@ -78,8 +78,8 @@ release of the same crate that another package takes is still compared with the 
 **Example.** `[patch.crates-io]` sends the shop's `widget = "1.5"` to `vendor/widget`, and `other` takes `widget` 0.9.9 from
 crates.io. The map links the app to `vendor/widget`, and only 0.9.9 is compared.
 
-**Open:** a fast scan and a project without a `Cargo.lock` have no resolved graph. The link to the folder is unknown there,
-and the request is shown as possibly affected.
+**Open:** without that graph, in a fast scan or in a project without a `Cargo.lock`, the link to the folder is unknown. The
+request then stays one to check, unless the lock holds that crate from a folder alone.
 
 ## Commands Daodan runs
 
