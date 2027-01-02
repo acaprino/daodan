@@ -9,6 +9,12 @@ const yaml = (name: string): string[] => [name + '.yaml', name + '.yml'];
 // reader opens the same ones.
 export const requirementsName = /(?:^|\/)[\w-]*requirements(?:[-._]\w+)?\.(?:txt|pip)$/;
 const gitlab = yaml('.gitlab-ci');
+// Docker takes any name that a build gives it: these are the names of the `dockerfile` manager, and the reader of
+// Dockerfiles opens the same ones.
+export const dockerfileNames = [
+  /(?:^|\/)(?:docker|container)file(?![^/]*\.dockerignore$)[^/]*$/i,
+  /\.(?:docker|container)file$/i,
+];
 const selectors: Partial<Record<keyof typeof managers, FileSelector[]>> = {
   ansible: [/(?:^|\/)tasks\/[^/]+\.ya?ml$/],
   'ansible-galaxy': ['galaxy', 'requirements', 'galaxy.ansible', 'requirements.ansible'].flatMap(
@@ -46,10 +52,7 @@ const selectors: Partial<Record<keyof typeof managers, FileSelector[]>> = {
   devbox: ['devbox.json'],
   devcontainer: ['.devcontainer.json', /(?:^|\/)\.devcontainer\/(?:[^/]+\/)?devcontainer\.json$/],
   'docker-compose': [/(?:^|\/)(?:docker-)?compose[^/]*\.ya?ml$/],
-  dockerfile: [
-    /(?:^|\/)(?:docker|container)file(?![^/]*\.dockerignore$)[^/]*$/i,
-    /\.(?:docker|container)file$/i,
-  ],
+  dockerfile: dockerfileNames,
   droneci: yaml('.drone'),
   fleet: yaml('fleet'),
   flux: yaml('gotk-components'),

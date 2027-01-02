@@ -1,16 +1,14 @@
 import { Arg, Copy, DockerfileParser, From, Run } from 'dockerfile-ast';
 
+import { detectLang } from '../../../common/languages.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
+import { dockerfileNames } from '../../../managerFiles.js';
 import { Payload } from '../../../payload/index.js';
 import { projectPath } from '../packageManifest.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Dockerfile, Instruction, Variable } from 'dockerfile-ast';
-
-/** A name can go on without an extension (`Dockerfile-prod`). `dockerfile-copy.test.js` is only a file about one. */
-export const dockerfile =
-  /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:[\w-]*|\.[\w.-]+)|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
 
 /**
  * Whether BuildKit takes the file (instructions' Parse and parseFrom): an ARG or a FROM comes first, and each FROM has an
@@ -26,6 +24,15 @@ function isDockerfile(parsed: Dockerfile): boolean {
       return words.length === 1 || (words.length === 3 && words[1] === 'AS');
     })
   );
+}
+
+/**
+ * Whether the extension is that of a program, a text or data, as in `Dockerfile.md` and `dockerfile-copy.test.js`: what
+ * BuildKit refuses there is a file about a Dockerfile. What Linguist calls markup can be the template of one.
+ */
+function isAboutOne(name: string): boolean {
+  const language = detectLang(name);
+  return language !== null && language.name !== 'Dockerfile' && language.type !== 'markup';
 }
 
 /** No reference of an image is longer (distribution/reference): a chain of arguments can double at every line. */
@@ -103,14 +110,14 @@ function origins(step: Instruction): string[] {
 export const detectDockerfile: ComponentMatcher = async (files, provider) => {
   const group = new Payload({ name: null, folderPath: new Set<string>() });
   for (const file of files) {
-    if (file.type !== 'file' || !dockerfile.test(file.name)) continue;
+    if (file.type !== 'file' || !dockerfileNames.some((name) => name.test(file.name))) continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
     const parsed = DockerfileParser.parse(content);
     const instructions = parsed.getInstructions();
     if (instructions.length === 0) continue;
     if (!isDockerfile(parsed)) {
-      group.refuse(projectPath(provider.basePath, file.fp));
+      if (!isAboutOne(file.name)) group.refuse(projectPath(provider.basePath, file.fp));
       continue;
     }
     const bases = parsed.getFROMs();

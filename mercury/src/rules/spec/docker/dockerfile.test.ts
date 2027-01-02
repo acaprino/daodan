@@ -173,32 +173,43 @@ test('resolves a base image with the default of its build argument, as a plain b
   }
 }, 20_000);
 
-test('takes a Dockerfile whose name goes on without an extension, never a file about one', async () => {
-  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
-  try {
-    await fs.writeFile(path.join(cwd, 'Dockerfile-prod'), 'FROM node:22\n');
-    await fs.writeFile(path.join(cwd, 'dockerfile_agent'), 'FROM golang:1.27\n');
-    await fs.writeFile(path.join(cwd, 'dockerfile-copy.test.js'), 'FROM mysql:8\n');
-    await fs.writeFile(path.join(cwd, 'Dockerfile-notes.md'), 'FROM redis:7\n');
-    const cli = path.join(import.meta.dirname, '../../../cli.ts');
-    await promisify(execFile)(process.execPath, ['--import', tsxImport, cli, '.', '--flat'], {
-      cwd,
-    });
-    const result = JSON.parse(
-      await fs.readFile(path.join(cwd, 'output.json'), 'utf8')
-    ) as AnalyserJson;
+// The names of Renovate's `dockerfile` manager. What a file holds decides, whatever its extension is.
+test.each([
+  'Dockerfile-prod',
+  'dockerfile_agent',
+  'Dockerfile-py3.12',
+  'Dockerfile-dev.amd64',
+  'dockerfile-node-18.x',
+  'Containerfile-f41.1',
+  'Dockerfile for web',
+  'Dockerfile.go',
+  'web.Containerfile',
+])('takes the image of a Dockerfile named %s', async (name) => {
+  await expect(read(name, 'FROM node:22.1.0\n')).resolves.toMatchObject({
+    images: ['node:22.1.0'],
+    gaps: [],
+  });
+});
 
-    expect(result.dependencies).toHaveLength(2);
-    expect(result.dependencies).toStrictEqual(
-      expect.arrayContaining([
-        ['docker', 'node', '22'],
-        ['docker', 'golang', '1.27'],
-      ])
-    );
-  } finally {
-    await fs.rm(cwd, { recursive: true, force: true });
-  }
-}, 20_000);
+test.each(
+  Object.entries({
+    'a guide': [
+      'Dockerfile.md',
+      '# The image\n\nFrom the shop, run this.\n\n    FROM node:22.1.0\n',
+    ],
+    'a module': [
+      'dockerfile.py',
+      'from fastapi import APIRouter\nfrom shop.orders import models\n',
+    ],
+    'a test': [
+      'dockerfile-copy.test.js',
+      "import { test } from 'vitest';\n\ntest('copies', () => build('FROM mysql:8'));\n",
+    ],
+    'the ignore file of one': ['Dockerfile-py3.12.dockerignore', 'FROM node:22.1.0\n'],
+  })
+)('has nothing to say of %s whose name starts as a Dockerfile', async (_, [name, text]) => {
+  await expect(read(name, text)).resolves.toMatchObject({ images: [], gaps: [] });
+});
 
 test('keeps an image whose tag has a variable with no value, also where the form of the variable holds a slash', async () => {
   // BuildKit fills TARGETPLATFORM at build time and replaces its slash. Only the version of the image is unknown here.
@@ -223,20 +234,12 @@ test('keeps an image whose tag has a variable with no value, also where the form
   ).resolves.toStrictEqual(['registry.internal:5000/acme/web']);
 });
 
-// BuildKit v0.35.1 answers «FROM requires either one or three arguments», and «unknown instruction: import».
+// BuildKit v0.35.1 answers «FROM requires either one or three arguments», or that no FROM comes first.
 test.each(
   Object.entries({
-    'a guide': [
-      'Dockerfile.md',
-      '# The image\n\nFrom the shop, run this.\n\n    FROM node:22.1.0\n',
-    ],
-    'a module': [
-      'dockerfile.py',
-      'from fastapi import APIRouter\nfrom shop.orders import models\n',
-    ],
-    'a module with another first line': ['dockerfile.py', 'import fastapi\nfrom node\n'],
-    'a stage without AS': ['Dockerfile', 'FROM node:22.1.0 build\nRUN npm ci\n'],
-    'another word for AS': ['Dockerfile', 'FROM node:22.1.0 IS build\n'],
+    'another first line': ['Dockerfile', 'RUN npm ci\nFROM node:22.1.0\n'],
+    'a stage without AS': ['Dockerfile-py3.12', 'FROM node:22.1.0 build\nRUN npm ci\n'],
+    'another word for AS': ['web.dockerfile', 'FROM node:22.1.0 IS build\n'],
     'a comment after the image': ['Dockerfile', 'FROM node:22.1.0 # the base\n'],
     'a FROM without an image': ['Dockerfile', 'FROM node:22.1.0\nFROM\n'],
     'a template': ['Dockerfile.j2', 'FROM node:{{ version }} AS web\nFROM nginx:1\nRUN npm ci\n'],
