@@ -12,7 +12,7 @@ version the files hold is the release's notes on GitHub; the pull request into m
 - Bundled files written on one very long line no longer hold up the map.
 - Mercury keeps indirect Go requirements, respects which modules a Go workspace includes, and links npm overrides to the locked copies they change.
 - With a model configured, Daodan can ask it about addresses it found but could not assign, and checks the lines each answer cites.
-- The desktop app and bundled pages now use Sigrid 0.0.86.
+- The desktop app and bundled pages now use Sigrid 0.0.87.
 
 ## 0.2.0
 
