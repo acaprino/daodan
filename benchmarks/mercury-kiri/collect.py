@@ -6,9 +6,10 @@ LOGS are folders, at any depth, with the `logs` artifacts of the workflow or the
 is the CSV with the columns `fase`, `caso` and `commit_progetto`. `--historical` reads the records of `capture.py`.
 
 It writes the register filled in, `timing.csv` and `coverage.csv` with the columns of the historical tables,
-`differences.csv` with one row per key, and `summary.json`. A case without a valid pair keeps its row and its cause, and
-every sum says over how many pairs it goes. Exit code 0: every case has a complete pair. 1: some has not. 2: nothing is
-written, because the register is another one or a case has two records and nobody chose.
+`differences.csv` with one row per key, or per release of a program, that one side alone has, and `summary.json`. A case
+without a valid pair keeps its row and its cause, and every sum says over how many pairs it goes. Exit code 0: every
+case has a complete pair. 1: some has not. 2: nothing is written, because the register is another one or a case has two
+records and nobody chose.
 """
 
 from __future__ import annotations
@@ -252,8 +253,14 @@ def filled(rows, chosen, rejected):
         yield {**row, **values}
 
 
+def installed(arm):
+    """The releases that the setup of each container installed."""
+    return {(analyzer, one) for analyzer, container in arm["containers"].items() for one in container["installed"]}
+
+
 def differences(rows, chosen):
-    """One row per key that one side alone has, or that has its sources changed, over the finished pairs."""
+    """One row per key or installed release that one side alone has, or key that changed its sources, over the finished
+    pairs."""
     for row in rows:
         case = row["caso"]
         record = chosen[case][1] if case in chosen else {}
@@ -269,6 +276,11 @@ def differences(rows, chosen):
                 yield case, name, "unattributed", json.dumps(key, ensure_ascii=False), "", 1
             for move, count in change["moved"].items():
                 yield case, name, "moved", "", move, count
+        if record.get("state") == "complete":
+            a, b = (installed(record["arms"][key]) for key in "ab")
+            for side, only in (("lost", a - b), ("added", b - a)):
+                for one in sorted(only):
+                    yield case, "installed", side, json.dumps(one), "", 1
 
 
 def coverage(rows, chosen):

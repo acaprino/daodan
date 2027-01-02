@@ -34,7 +34,13 @@ def record(case, order="ab", a=100.0, b=70.0, **changes):
     def outline(seconds):
         return {"mode": "invented", "slot": "1", "s": seconds, "stack": 1.0, "modules": seconds - 1}
 
-    first, second = order
+    def arm(clock, node):
+        return {
+            **{"state": "ran", "monotonic": clock, "step9": {"state": "ran"}},
+            "containers": {"tsc": {"installed": [node, "pnpm@11.9.0"]}, "compose": {"installed": []}},
+        }
+
+    clocks = dict(zip(order, ([0, 9], [10, 19]), strict=True))
     return {
         "schema": revisions.SCHEMA,
         "case": case,
@@ -46,10 +52,7 @@ def record(case, order="ab", a=100.0, b=70.0, **changes):
         "pins": revisions.pins(),
         "project": {"commit": commit(case)},
         "runner": {"name": "invented", "slot": "1"},
-        "arms": {
-            first: {"state": "ran", "monotonic": [0, 9], "step9": {"state": "ran"}},
-            second: {"state": "ran", "monotonic": [10, 19], "step9": {"state": "ran"}},
-        },
+        "arms": {key: arm(clock, {"a": "node@20.19.5", "b": "node@18.20.8"}[key]) for key, clock in clocks.items()},
         "before": outline(a),
         "after": outline(b),
         "totals": {"identity": [4, 4, 1, 1]},
@@ -200,6 +203,7 @@ def test_other_logs_are_counted_and_never_read_as_pairs(campaign):
 
 
 def test_every_difference_has_its_key_and_who_states_it(campaign):
+    """A program that the two sides ran at another release is one too: their facts and times are of another work."""
     campaign()
     with (campaign.out / "differences.csv").open(encoding="utf-8", newline="") as handle:
         rows = [tuple(row.values()) for row in csv.DictReader(handle) if row["case"] == "a-shop-0"]
@@ -210,6 +214,8 @@ def test_every_difference_has_its_key_and_who_states_it(campaign):
         ("a-shop-0", "premap.packages", "added", '["npm", "yup", "package.json"]', "mercury-manifests", "1"),
         ("a-shop-0", "premap.packages", "unattributed", '["npm", "react", "package.json"]', "", "1"),
         ("a-shop-0", "premap.packages", "moved", "", "renovate > mercury-manifests", "2"),
+        ("a-shop-0", "installed", "lost", '["tsc", "node@20.19.5"]', "", "1"),
+        ("a-shop-0", "installed", "added", '["tsc", "node@18.20.8"]', "", "1"),
     ]
 
 
