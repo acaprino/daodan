@@ -233,6 +233,25 @@ def test_path_dependency_without_a_unit_stays_a_declared_dependency(tmp_path):
                             "detail": "proto-py -> libs/proto-py: no build unit there"}]
 
 
+@pytest.mark.parametrize("manifest, text", [
+    ("pyproject.toml", '[project]\nname="app"\ndependencies=["till"]\n'
+                       '[tool.uv.sources]\ntill = { path = "ADDRESS" }\n'),
+    ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\ntill = { path = "ADDRESS" }\n'),
+    ("Pipfile", '[packages]\ntill = { path = "ADDRESS" }\n'),
+    ("pubspec.yaml", "name: app\ndependencies:\n  till:\n    path: ADDRESS\n"),
+    ("mix.exs", 'defmodule App.MixProject do\n  use Mix.Project\n  def project, do: [app: :app, deps: deps()]\n'
+                '  defp deps, do: [{:till, path: "ADDRESS"}]\nend\n'),
+    ("Package.swift", 'import PackageDescription\n'
+                      'let package = Package(name: "app", dependencies: [.package(path: "ADDRESS")])\n'),
+], ids=["uv", "Poetry", "Pipfile", "Pub", "Mix", "SwiftPM"])
+def test_an_address_given_as_a_path_is_not_in_the_gap(tmp_path, manifest, text):
+    """It can hold a password, and as a path it has lost the slash by which the mask knows an address."""
+    _, _, graph = build(tmp_path, {manifest: text.replace("ADDRESS", "https://shop:s3cr3t@private.example.test/till")})
+    app, = graph["modules"]
+    assert app["gaps"] == [{"kind": "dependency_unresolved",
+                            "detail": "till -> outside the project: no build unit there"}]
+
+
 def test_only_the_perimeter_leaves_a_manifest_unread(tmp_path):
     """`tree_scope.DEPENDENCY_DIRS` keeps `node_modules/` out of the snapshot; a folder with the word in its name is
     the project's own, and its manifest is read."""
@@ -347,6 +366,34 @@ def test_maven_dependency_uses_declared_project_group(tmp_path):
     app = next(m for m in graph["modules"] if "pom.xml" in m["manifests"])
     assert relations(graph, "declares") == [["org.example-app", "org.example-core"]]
     assert app["external"] == []
+
+
+MANIFEST_OF = {  # the manifest of a small module of each ecosystem, and the kind of its unit
+    "maven": ("pom.xml", "<project/>\n", "maven-module"), "go": ("go.mod", "module example/app\n", "go-module"),
+    "nuget": ("App.csproj", "<Project/>\n", "dotnet-project"), "npm": ("package.json", '{"name":"app"}\n', "npm-package"),
+    "cargo": ("Cargo.toml", '[package]\nname = "app"\n', "cargo-crate"),
+    "pypi": ("pyproject.toml", '[project]\nname = "app"\n', "python-project")}
+
+
+@pytest.mark.parametrize("ecosystem, said, depends", [
+    pytest.param("maven", {"role": "bom"}, False, id="BOM"),
+    pytest.param("maven", {"role": "parent"}, False, id="parent pom"),
+    pytest.param("nuget", {"group": "msbuild-sdks"}, False, id="MSBuild SDK"),
+    pytest.param("go", {"group": "indirect"}, False, id="go indirect"),
+    # A tool that the manifest asks for among its dependencies stays one of them, also where only the build runs it.
+    pytest.param("npm", {"group": "devDependencies"}, True, id="npm dev"),
+    pytest.param("cargo", {"group": "build-dependencies"}, True, id="cargo build"),
+    pytest.param("pypi", {"group": "build-system.requires"}, True, id="python build"),
+    pytest.param("maven", {}, True, id="maven"), pytest.param("nuget", {}, True, id="nuget"),
+    pytest.param("go", {}, True, id="go")])
+def test_a_module_depends_on_the_packages_that_its_manifest_asks_for(tmp_path, ecosystem, said, depends):
+    name, text, kind = MANIFEST_OF[ecosystem]
+    _, manifest, _ = build(tmp_path, {f"app/{name}": text})
+    graph = modules.sync_with_premap(manifest, {
+        "units": [{"name": "app", "kind": kind, "root": "app", "manifest": f"app/{name}", "depends_on": []}],
+        "packages": [{"ecosystem": ecosystem, "name": "example", "declared_in": f"app/{name}#L1", **said}]})
+    app, = (module for module in graph["modules"] if f"app/{name}" in module["manifests"])
+    assert (app["external"], app["dependencies"]) == ((["example"], ["example"]) if depends else ([], []))
 
 
 def test_maven_profiles_require_the_effective_model(tmp_path):

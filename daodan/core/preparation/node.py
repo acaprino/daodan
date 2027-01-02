@@ -815,6 +815,7 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated, *, files=
             **({"yarn": yarn_pin} if yarn_pin else {}),
             **({"corepack_strict": False} if mismatch else {}),
             "manager": owner_mgr,
+            "folder": owner,
             "declared": declarations,
             "failure": failure_marker(owner_mgr, owner) if owner else "",
             "required": sorted({tool for tool, _ in versions}),
@@ -894,22 +895,43 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
     if scope.get("required"):
         check = verify({**scope, "failure": ""})
         marker = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scope.get("failure") else ""
-        manager_name = scope.get("manager") or "node"
-        report = (f"printf 'DAODAN-RESTORE-FAILED {manager_name} .\\n"
-                  f"declared toolchain verification failed\\nDAODAN-RESTORE-END\\n' >&2; ")
-        activate = f"{{ {check}; }} || {{ {report}{marker}exit 1; }}; " + activate
+        failed = shlex.quote(f"DAODAN-RESTORE-FAILED {scope.get('manager') or 'node'} {scope.get('folder') or '.'}")
+        report = f"printf '%s\\n' {failed} \"$unmet\" DAODAN-RESTORE-END >&2; "
+        activate = f"unmet=$({{ {check}; }} 2>&1) || {{ {report}{marker}exit 1; }}; " + activate
     return f"{env}sh -c {shlex.quote(activate + line)} || true"
 
 
+def _asked(declared) -> dict[tuple[str, str], str]:
+    """What the files ask of the installed tools, each request with the files that state it. The choice passes over a
+    channel's name for a version of its tool (`lts/hydrogen` in an `.nvmrc`, 20 in the CI): the version it installed is
+    not asked to be of that channel."""
+    from daodan.core import preparation as _prep
+
+    chosen, files = _prep._requests(declared)[0], {}
+    for item in declared:
+        tool, version = item["tool"], str(item.get("version") or "").strip()
+        if version and (versioning.tool_request(version) != "name"
+                        or _prep._requests([item])[0].get(tool) == chosen.get(tool)):
+            file = str(item.get("declared_in") or "the project").partition("#")[0]
+            files.setdefault((tool, version), set()).add(file)
+    return {request: f"{request[1]} of {' and '.join(sorted(where))}" for request, where in files.items()}
+
+
 def verify(scope: dict) -> str:
-    """Shell predicate verifying that `scope`'s restore succeeded and declared Node/Bun ranges are satisfied."""
+    """Shell predicate verifying that `scope`'s restore succeeded and that its tools meet what the files ask of them. A
+    check that fails says on stderr what is not met and which files ask it."""
     if scope.get("conflict"):
         return "false"
+
+    def told(check: str, said: str) -> str:
+        return f"{{ {check} || {{ printf '%s\\n' {said} >&2; false; }}; }}"
+
+    asked = _asked(scope.get("declared", ()))
     checks = [f'test ! -f {scope["failure"]}'] if scope.get("failure") else []
-    checks += [f'test -x {scope["bin"]}/{tool}' for tool in scope.get("required", ())]
-    for requirement in scope.get("declared", ()):
-        version = str(requirement.get("version") or "")
-        tool = requirement["tool"]
+    for tool in scope.get("required", ()):
+        said = ": ".join([f"{tool} is not installed", *(text for (of, _), text in asked.items() if of == tool)])
+        checks.append(told(f'test -x {scope["bin"]}/{tool}', shlex.quote(said)))
+    for (tool, version), text in asked.items():
         alias = version.lower()
         if tool == "node" and (alias == "lts" or alias.startswith("lts/")):
             name = "*" if alias == "lts" else alias.removeprefix("lts/")
@@ -917,12 +939,13 @@ def verify(scope: dict) -> str:
                 "const lts = process.release.lts; process.exit(typeof lts === 'string' && "
                 "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)"
             )
-            checks.append(f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}")
-        elif version and versioning.tool_request(version) != "name":
-            checks.append(
-                f"v=$({prefix(scope)}{tool} --version)"
-                f' && {T}/node/bin/node -e {SATISFIES} -- "$v" {shlex.quote(version)}'
-            )
+            check = f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}"
+        elif versioning.tool_request(version) != "name":
+            check = f'{T}/node/bin/node -e {SATISFIES} -- "$v" {shlex.quote(version)}'
+        else:
+            continue
+        said = f'"{tool} $v"' + shlex.quote(f" does not meet {text}")
+        checks.append(told(f"v=$({prefix(scope)}{tool} --version) && {check}", said))
     return " && ".join(checks) or ":"
 
 

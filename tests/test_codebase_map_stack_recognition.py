@@ -97,7 +97,7 @@ MANIFESTS = {
     "pypi": ("requirements.txt", "# sample\n%s\n"),
     "rubygems": ("Gemfile", 'source "https://rubygems.org"\ngem "%s"\n'),
 }
-LINELESS = ("build.gradle.kts", "go.mod", "mix.exs")  # cited alone: no reader of theirs gives the line of a package
+LINELESS = ("go.mod", "mix.exs")  # cited alone: no reader of theirs gives the line of a package
 
 
 def declaring(ecosystem: str, name: str) -> tuple[str, str]:

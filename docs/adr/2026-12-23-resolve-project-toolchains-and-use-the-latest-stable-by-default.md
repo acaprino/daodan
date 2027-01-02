@@ -37,8 +37,8 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
   differ from the Go compiler that runs project tests. A user-supplied environment, a wrapper distribution and
   a project's dependency lock continue to govern their own contents.
 
-- The pre-map states the toolchains the project declares (the `toolchains` facet, from Daodan's readers and
-  Renovate's version-file managers, `premap/renovate.py`). The preparation in Daodan's container installs them with
+- The pre-map states the toolchains the project declares (the `toolchains` facet, from Mercury's scan and
+  Daodan's readers, `premap/mercury_manifests.py`). The preparation in Daodan's container installs them with
   mise, pinned at `preparation.mise.VERSION` with the binary checked by sha256 (`preparation.toolchains`), and wraps
   each executable in the container's tool folder so every step runs on the declared version.
 - The version installed is always the most specific one the project allows, at every level, major, minor and patch:
@@ -69,8 +69,9 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     request is a `toolchain_unavailable` gap. Two versions where one is the start of the other are one request, the
     more precise (`preparation._fuzzy`: `.nvmrc` `24` beside `engines` `24.21.0` installs `24.21.0`). Two versions, or
     two names, that ask for different releases are one version per tool per run: the second is a
-    `toolchain_unavailable` gap. Several ranges of a tool with nothing beside them install the newest release that
-    satisfies them all.
+    `toolchain_unavailable` gap. The tag of a container image is always the second, whichever reader found it first
+    (`preparation._imaged`). Several ranges of a tool with nothing beside them install the newest release that satisfies
+    them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
     meets it; beside a range such as `1.24.x` (and with no exact pin), the minimum enters the range set as `>=<min>`.
     When a minimum raises the chosen version to a release that already satisfies an earlier pin (`1.25.0` for `1.25`,

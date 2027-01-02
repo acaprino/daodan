@@ -67,7 +67,7 @@ own. Where its content comes from is Daodan's business, and a person or a model 
 ## Consequences
 
 - The registry keeps names, types and hosts from the recognizer. A missing technology becomes a rule
-  in `stack-analyzer/`.
+  in `mercury/`.
 - A wrong type or site in the registry is Daodan's defect, mended in `registry-additions.json`.
 - A source's new release never changes an entry by itself: raising a pin means rebuilding the registry and its marks
   (`registry_build.py build`, `marks`, `check`) and reading the change.

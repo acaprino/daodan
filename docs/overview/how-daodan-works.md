@@ -176,7 +176,7 @@ Nothing is indexed yet. Every later step needs one file list with known language
 
 | Substep | What it does |
 |---|---|
-| **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …) but those Git tracks a file in and Linguist does not call vendored, dot folders except those a reader or a scanner rule asks for, such as `.github`, `.config` and `.devcontainer` (`READ_DOT_DIRECTORIES`), and links, which it never follows. |
+| **1.1 · Walk the perimeter** | Walks the folder once. It skips what Git ignores, dependency and build folders (`node_modules`, `dist`, `venv`, …) but those Git tracks a file in and Linguist does not call vendored, dot folders except those a reader or a scanner rule asks for, such as `.github`, `.config` and `.devcontainer` (`READ_DOT_DIRECTORIES`; of any other, only pip's requirements files that Git tracks), and links, which it never follows. |
 | **1.2 · Keep the files somebody needs** | One register, `file-criteria.json`, says which files get a row and who needs each kind: the readers of Daodan (`Cargo.lock`, `gradlew`, `*.py`) and Stack Analyzer (`nginx.conf`, a Haskell `.hs`). It is written from what each of them declares, so a file two of them need is named once ([ADR](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)). A file nothing of Daodan's parses gets its row with no language. No file is left out because its name suggests a secret: environment files such as `.env.local` get their row too ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). |
 | **1.3 · Detect languages** | Maps extensions to languages and settles ambiguous ones by content (`.ts`, `.sql`, `.h`). |
 | **1.4 · Mark exclusions and unread files** | Lists vendored, generated, documentation and binary files under `excluded`, a note for later steps (step 2 still reads them). Counts under `unread` the files no reader reads. |
@@ -227,7 +227,7 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
 - **Input:** the step 1 inventory and its perimeter.
 - **Where:** host only. The bundled recognizer runs on Daodan's pinned Node in its own folder and executes
   nothing of the project.
-- **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`stack-analyzer/`](../../stack-analyzer/README.md),
+- **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`mercury/`](../../mercury/README.md),
   `daodan/data/service-registry.json`).
 - **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), `tools`, the build
   tools, and `lockfiles`, the exact releases that the lockfiles record.

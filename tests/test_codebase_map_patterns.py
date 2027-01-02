@@ -43,6 +43,7 @@ ALLOWED = {
     "premap/mercury_manifests.py": 6,  # a PHP extension, an image's tag and digest, a Dockerfile's name
     "premap/sbt.py": 2, "premap/uv.py": 1,
     "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
+    "premap/module_graph.py": 1,  # the digest of an image, as Docker's own pattern reads it: an identifier
     "preparation/__init__.py": 4, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 2, "review_roster.py": 28, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2,

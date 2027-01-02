@@ -16,11 +16,11 @@ function manifestRequirements(data: Record<string, unknown>): Map<string, string
         const name =
           isRecord(spec.hosted) && typeof spec.hosted.name === 'string' ? spec.hosted.name : key;
         const version = typeof spec.version === 'string' ? spec.version : undefined;
-        const git =
-          isRecord(spec.git) && typeof spec.git.ref === 'string' ? spec.git.ref : undefined;
+        // The `ref` of a Git source is no release of the registry.
+        const unstated = 'git' in spec ? '' : 'any';
         packages.set(
           name,
-          version || git || (typeof spec.sdk === 'string' ? `sdk:${spec.sdk}` : 'any')
+          version || (typeof spec.sdk === 'string' ? `sdk:${spec.sdk}` : unstated)
         );
       }
     }

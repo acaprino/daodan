@@ -30,9 +30,9 @@ function workflowUsing(uses: string): string {
 
 describe('github workflow evidence', () => {
   it('should keep each active workflow, reusable workflow and Docker image intact', async () => {
+    const pinned = `4@sha256:${'a'.repeat(64)}`;
     const result = await scan({
-      '/.github/workflows/build.yml':
-        'on: push\njobs:\n  build:\n    container: {image: "docker.io/library/redis:7"}\n    services:\n      db: {image: "registry.example:5000/acme/postgres:4@sha256:abc"}\n',
+      '/.github/workflows/build.yml': `on: push\njobs:\n  build:\n    container: {image: "docker.io/library/redis:7"}\n    services:\n      db: {image: "registry.example:5000/acme/postgres:${pinned}"}\n      api: {image: "redis:weak-word@registry.example/acme/api:1"}\n`,
       '/.github/workflows/deploy.yaml':
         'on: push\njobs:\n  shared:\n    uses: org/shared/.github/workflows/build.yml@v2\n  steps:\n    runs-on: ubuntu-latest\n    steps:\n    - uses: docker://nginx:1.27\n    - uses: actions/setup-node@v4\n',
     });
@@ -44,12 +44,13 @@ describe('github workflow evidence', () => {
     expect(result.dependencies).toStrictEqual(
       expect.arrayContaining([
         ['docker', 'redis', '7'],
-        ['docker', 'registry.example:5000/acme/postgres', '4@sha256:abc'],
+        ['docker', 'registry.example:5000/acme/postgres', pinned],
         ['githubAction', 'org/shared/.github/workflows/build.yml', 'v2'],
         ['docker', 'nginx', '1.27'],
         ['githubAction', 'actions/setup-node', 'v4'],
       ])
     );
+    expect(JSON.stringify(result.dependencies)).not.toContain('weak-word');
   });
 
   it('should not count example workflows, backups, nested directories or unrelated YAML', async () => {

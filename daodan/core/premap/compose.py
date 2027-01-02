@@ -98,8 +98,9 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
         where = f" on line {mark.line + 1}" if mark else ""
         return [], [{"kind": "compose_not_read", "path": path, "detail": f"invalid Compose YAML{where}"}]
 
+    from daodan.core.premap.module_graph import is_image  # module_graph reads Compose files with this module
     services = mapping(document).get("services")
-    found = []
+    found, gaps = [], []
     for name, service in (mapping(services[1]).values() if services else ()):
         if not isinstance(service, yaml.MappingNode) or service.tag == "!reset":
             continue
@@ -108,8 +109,13 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
         for key, value in options.values():
             if (key.value == "image" and isinstance(value, yaml.ScalarNode)
                     and value.tag in ("tag:yaml.org,2002:str", "!override") and value.value):
-                item["image"] = value.value
-                item["image_line"] = value.start_mark.line + 1
+                line = value.start_mark.line + 1
+                if is_image(value.value):
+                    item["image"], item["image_line"] = value.value, line
+                else:
+                    gaps.append({"kind": "model_partial", "path": path,
+                                 "detail": f"Line {line}: the image of the service {name.value} is not a valid reference.",
+                                 "remedy": "Write a valid image reference, without a user or a password."})
             if key.value == "profiles" and isinstance(value, yaml.SequenceNode) and value.tag != "!reset":
                 item["profiles"] = [profile.value for profile in value.value if isinstance(profile, yaml.ScalarNode)]
             if key.value == "env_file" and value.tag != "!reset":
@@ -122,7 +128,7 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
                 if isinstance(policy, yaml.ScalarNode) and policy.tag != "!reset":
                     item["pull_policy"] = policy.value
         found.append(item)
-    return found, []
+    return found, gaps
 
 
 def _env_files(yaml, node) -> list[str]:
@@ -202,7 +208,7 @@ def _prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], li
 
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
-CACHE_KEYS = ("compose-command-files-v7", "image-pull-policy-v1", "service-programs-v1")
+CACHE_KEYS = ("compose-command-files-v7", "image-pull-policy-v1", "image-references-v1", "service-programs-v1")
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
 COMMAND_NODES = True
 SERVICE_NAMES = ("--services", "--no-interpolate", "--no-normalize", "--no-consistency", "--no-env-resolution")
@@ -724,6 +730,17 @@ def _named(value, files: dict):
     return {key: _named(item, files) for key, item in value.items()} if isinstance(value, dict) else value
 
 
+def _resolved(result: CommandResult) -> dict:
+    """The services Compose gives in the JSON of a `config`, where it repeats an `image` Docker refuses (`is_image`): the
+    service keeps the rest."""
+    from daodan.core.premap.module_graph import is_image
+    services = (json.loads(result["stdout"]) or {}).get("services") or {}
+    for service in services.values():
+        if service and isinstance(image := service.get("image"), str) and not is_image(_named(image, {})):
+            del service["image"]
+    return services
+
+
 def _service(compose_rel: str | None, name: str, service: dict, root: str, job_env, *, step=None) -> dict:
     path = step["declared_in"] if step else compose_rel
     files: dict[str, str] = {}
@@ -946,7 +963,7 @@ def _layer(context, commands: list[dict], results: list[dict]) -> tuple[list[dic
             said = _named(quoted(result.get("stderr")), {})
             gaps.append({"kind": "model_failed", "path": rel, "detail": f"{rel}: docker compose config: {said[-400:]}"})
             continue
-        services = (json.loads(result["stdout"]) or {}).get("services") or {}
+        services = _resolved(result)
         listing, missing = _command_listing(context, rel, argv, services)
         listings += [listing] if listing is not None else []
         gaps += missing
@@ -1013,7 +1030,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                    or candidate == ".." or candidate.startswith("../")) else candidate
         else:
             compose_rel = next((primaries[p] for p in (cwd, *cwd.parents) if p in primaries), None)
-        services = (json.loads(result["stdout"]) or {}).get("services") or {}
+        services = _resolved(result)
         if compose_rel:
             remember(compose_rel, _hidden(services, env), result.get("root") or "")
         for name, service in sorted(services.items()):
@@ -1061,7 +1078,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_failed", "path": owner,
                          "detail": f"{owner}: docker compose config{label_p}: {said[-400:]}"})
             continue
-        services = (json.loads(result["stdout"]) or {}).get("services") or {}
+        services = _resolved(result)
         if prof is not None:
             # the services of a run are its first file's stack, as a CI step's are: a layer's join its primary's
             remember(compose_rel, services, result.get("root") or "")

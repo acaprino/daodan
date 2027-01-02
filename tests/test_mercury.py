@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -216,7 +217,24 @@ def test_toolchain_survives_without_packages_and_invalid_lock_is_a_gap(real_stac
 }
 """}, {"path": "pnpm-lock.yaml", "ecosystem": "npm", "packages": [["ms", "2.1.3"]]},
      [("model_partial", "pnpm-lock.yaml")]),
-], ids=["npm 6", "pnpm 13"])
+    ({"pyproject.toml": '[project]\nname = "shop"\nversion = "1"\ndependencies = ["cart"]\n', "uv.lock": """version = 2
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "cart" }]
+[[package]]
+name = "cart"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "leaf" }]
+[[package]]
+name = "leaf"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+"""}, {"path": "uv.lock", "ecosystem": "pypi", "packages": [["cart", "1.0.0"], ["leaf", "1.0.0"]]},
+     [("model_partial", "uv.lock")]),
+], ids=["npm 6", "pnpm 13", "uv 2"])
 def test_a_format_older_than_mercury_is_read_and_a_newer_one_is_a_gap_beside_its_releases(
         real_stack, tmp_path, files, lockfile, gaps):
     stack, facts = recognize(tmp_path, files)
@@ -347,8 +365,8 @@ def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp
     assert {e["kind"] for e in evidence} == {"locked"}
 
 
-@pytest.mark.parametrize("parent_rule, applies", [({}, False), ({".": "2"}, True)])
-def test_override_parent_with_a_broad_request_needs_the_selected_version(real_stack, tmp_path, parent_rule, applies):
+@pytest.mark.parametrize("parent_rule", [{}, {".": "2"}])
+def test_override_parent_with_a_broad_request_governs_its_requests_whatever_its_release(real_stack, tmp_path, parent_rule):
     doc = {"dependencies": {"app": "1"}, "overrides": {"parent@1": {**parent_rule, "leaf": "3"}}}
     lock = {"lockfileVersion": 2, "packages": {
         "": {"dependencies": doc["dependencies"]},
@@ -358,20 +376,47 @@ def test_override_parent_with_a_broad_request_needs_the_selected_version(real_st
     _, facts = recognize(tmp_path, {"package.json": doc, "package-lock.json": lock})
     [unit] = facts["node_declarations"]
     leaf = next(r for r in unit["overrides"] if r["name"] == "leaf")
-    assert leaf.get("locations", []) == (["node_modules/leaf"] if applies else [])
+    assert leaf.get("locations") == ["node_modules/leaf"]
 
 
 OVERRIDES = Path(__file__).parent / "fixtures/npm-overrides.json"
 
 
-def test_npm_itself_selects_the_expected_override_locations():
-    """The expected values of the next test come from npm's own library, which every Node release carries."""
-    node, npm = shutil.which("node"), shutil.which("npm")
+@pytest.fixture
+def npm_library():
+    """The library of the npm in PATH, which every Node release carries."""
+    npm = shutil.which("npm")
     library = Path(npm).resolve().parents[1] / "node_modules/@npmcli/arborist" if npm else None
-    if not (node and library and library.is_dir()):
+    if not (shutil.which("node") and library and library.is_dir()):
         pytest.skip("npm's own library comes with Node")
+    return library
+
+
+def ask_npm(library: Path, cases: Path, *options: str) -> subprocess.CompletedProcess:
     oracle = Path(__file__).parents[1] / "benchmarks/mercury-kiri/npm_oracle.mjs"
-    answer = subprocess.run([node, str(oracle), str(library), str(OVERRIDES)], capture_output=True, text=True, timeout=60)
+    return subprocess.run([shutil.which("node"), *options, str(oracle), str(library), str(cases)],
+                          capture_output=True, text=True, timeout=60)
+
+
+def test_npm_itself_selects_the_expected_override_locations(npm_library):
+    """The expected values of `test_override_locations_follow_the_rule_npm_chooses` come from npm."""
+    answer = ask_npm(npm_library, OVERRIDES)
+    assert answer.returncode == 0, answer.stdout + answer.stderr
+
+
+def test_override_oracle_reports_the_rules_of_npms_tree(npm_library, tmp_path):
+    """An oracle that chose the rules itself would share Daodan's mistakes. This npm keeps none, so none is selected."""
+    (tmp_path / "npm.cjs").write_text(f"""
+        const Arborist = require({json.dumps(str(npm_library))})
+        const load = Arborist.prototype.loadVirtual
+        Arborist.prototype.loadVirtual = async function () {{
+          const tree = await load.call(this)
+          for (const node of tree.inventory.values()) for (const edge of node.edgesOut.values()) delete edge.overrides
+          return tree
+        }}""", encoding="utf-8")
+    case = json.loads(OVERRIDES.read_text(encoding="utf-8"))["inner-key-first"]
+    (tmp_path / "cases.json").write_text(json.dumps({"no-rule": {**case, "locations": {}}}), encoding="utf-8")
+    answer = ask_npm(npm_library, tmp_path / "cases.json", "--require", str(tmp_path / "npm.cjs"))
     assert answer.returncode == 0, answer.stdout + answer.stderr
 
 
@@ -389,6 +434,45 @@ def test_override_locations_follow_the_rule_npm_chooses(real_stack, tmp_path):
                             for rule in unit["overrides"] if "locations" in rule}
              for unit in facts["node_declarations"] if "overrides" in unit}
     assert found == {name: case["locations"] for name, case in cases.items()}
+    assert all("version" in rule for unit in facts["node_declarations"] for rule in unit.get("overrides", ()))
+
+
+def test_plain_override_rules_do_not_multiply_the_walk_of_the_lock():
+    """Counted in lines of code, which no machine changes. Each package of a ring asks for the next five."""
+    def steps(size, count):
+        names = [f"p{i}" for i in range(size)]
+        packages = {"": {"dependencies": {names[0]: "^1"}}, **{f"node_modules/{name}": {
+            "version": "1.0.0", "dependencies": {names[(i + n) % size]: "^1" for n in range(1, 6)}}
+            for i, name in enumerate(names)}}
+        locked = [{"location": f"node_modules/{name}", "name": name, "version": "1.0.0"} for name in names]
+        rules = [{"group": "overrides", "selector": [{"name": name}], "name": name, "version": "1"}
+                 for name in names[::size // count]]
+        lines = 0
+
+        def trace(frame, event, _):
+            nonlocal lines
+            lines += event == "line"
+            return trace if frame.f_code.co_filename == npm_lock.__file__ else None
+        before = sys.gettrace()
+        sys.settrace(trace)
+        try:
+            npm_lock._override_sites(rules, packages, locked, {})
+        finally:
+            sys.settrace(before)
+        assert [rule["locations"] for rule in rules] == [[f"node_modules/{rule['name']}"] for rule in rules]
+        return lines
+
+    few = steps(200, 2)
+    assert steps(200, 20) < 2 * few and steps(400, 2) < 3 * few
+
+
+def test_override_reaches_a_workspace_whose_pattern_daodan_does_not_read():
+    """No package asks for the folder by its path, so its link is a workspace of the root."""
+    packages = {"": {"workspaces": ["{apps,packages}/*"]}, "node_modules/web": {"resolved": "packages/web", "link": True},
+                "packages/web": {"version": "1.0.0", "dependencies": {"leaf": "^1"}}, "node_modules/leaf": {"version": "1.0.0"}}
+    rule = {"group": "overrides", "selector": [{"name": "web"}, {"name": "leaf"}], "name": "leaf", "version": "1.0.0"}
+    npm_lock._override_sites([rule], packages, [{"location": "node_modules/leaf", "name": "leaf", "version": "1.0.0"}], {})
+    assert rule["locations"] == ["node_modules/leaf"]
 
 
 def test_override_relates_to_the_lock_npm_reads(real_stack, tmp_path):
@@ -421,6 +505,14 @@ def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tm
     assert rule["name"] == "leaf" and "locations" not in rule
 
 
+def test_a_manifest_with_too_many_override_rules_is_a_gap_and_the_rest_of_the_project_stays(real_stack, tmp_path):
+    many = {f"part-{i}": "1.0.0" for i in range(130_000)}
+    stack, _ = recognize(tmp_path, {"package.json": {"overrides": many}, "web/package.json": {"overrides": {"leaf": "2"}}})
+    assert [(rule["path"], rule["name"]) for rule in stack["node_overrides"]] == [("web/package.json", "leaf")]
+    [gap] = [gap for gap in stack["gaps"] if gap["kind"] == "model_partial"]
+    assert gap["path"] == "package.json" and "too-large" in gap["detail"]
+
+
 def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
     from daodan.core import stack_analyser
 
@@ -434,6 +526,14 @@ def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
     stack = {**inventory, "ran": ["stack-analyser"], "package_source": stack_analyser.VERSION}
     assert npm_lock.stack_inputs(stack) != npm_lock.stack_inputs({**stack, "node_overrides": []})
     assert npm_lock._overrides({**stack, "package_source": "old"}) == []
+
+
+def test_an_npm_override_key_enters_without_a_release_only_when_it_gives_none():
+    key = {"path": "package.json", "group": "overrides", "selector": [{"name": "kit"}, {"name": "paint"}]}
+    gaps = []
+    rows = [key, {**key, "name": "paint"}, {**key, "version": "1"}, {**key, "reference": "paint"}, {**key, "group": "resolutions"}]
+    assert mercury.facts({"nodeOverrides": rows}, {"package.json"}, gaps, "stack-analyser") == {"node_overrides": [key]}
+    assert len(gaps) == 4
 
 
 def test_a_scanned_toolchain_can_name_a_long_term_line_and_no_path():

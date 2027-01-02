@@ -8,7 +8,7 @@ Family: [C and C++](families/c-cpp.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | manifest read (through Renovate), restore for a CMake consumer in steps 4, 5 and 7, package graph; no command nodes |
+| Capabilities | manifest read, restore for a CMake consumer in steps 4, 5 and 7, package graph; no command nodes |
 | Official site | [conan.io](https://conan.io/) |
 | Project version | The declared Conan release or the latest stable release from PyPI |
 | Trigger files | `conanfile.txt`, `conanfile.py`; beside them `conan.lock` and the profiles of a `profiles` folder (a file with a `[settings]` section) |
@@ -22,7 +22,7 @@ Conan restores only beside a `CMakeLists.txt`, and its dependencies are always R
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | reads the releases of `conan.lock`, each with its kind: `requires`, `build-requires` or `python-requires` | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
-| 4 `find_modules` | container (Renovate `44.239.1`, manager `conan`) | reads the requirements of the conanfile | `packages` of ecosystem `conan` |
+| 4 `find_modules` | host (`mercury-manifests`) | reads the requirements of the conanfile | `packages` of ecosystem `conan` |
 | 4 `find_modules` | container, preparation of [CMake](cmake.md)'s model | installs the dependencies of each top CMake folder that declares Conan, then asks Conan for its graph; one more install and configure per profile | `init.cmake` naming `conan_toolchain.cmake`; `package_graphs` (the project, each package, `context` `build` for a tool requirement); `config.conan_profiles` on the targets |
 | 5 `link_calls` | container, preparation of the index | the default install (Release consumer) before the configure | resolved headers for `scip-clang` |
 | 7 `run_and_observe` | container, preparation of the tests and of a start | the install with a Debug consumer on Release dependencies before the Debug configure | dependencies ready for CTest and for the started program |
@@ -75,7 +75,8 @@ until they end.
 - [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py) chooses the manager in `managed_restores`.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): `conan`, `CONAN_PROFILE`, `GRAPHS`,
   `_manager`, `_profiles`, `_conan`.
-- [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `conan` manager's packages.
+- [`daodan/core/premap/mercury_manifests.py`](../../../daodan/core/premap/mercury_manifests.py): `_conan`, the requirements
+  of the conanfile.
 - `PROJECT_FILES` of [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): step 1 collects every file
   directly in a `profiles` folder, `profiles/gcc-13.2` included.
 - [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 5 and 7

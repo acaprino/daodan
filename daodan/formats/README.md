@@ -11,7 +11,9 @@ as pinned static data ([ADR](../../docs/adr/2026-11-27-use-github-linguist-only-
   each consumer to the technologies it needs the file for. A consumer is a module of Daodan, by its path inside
   `daodan/`, or `stack-analyzer`. `COLLECTED` is the same criteria compiled: `path in COLLECTED` is the whole question
   step 1 asks (`daodan.core.source_files.is_inventory_path`). `READ_DOT_DIRECTORIES` are the dot folders the criteria name, less
-  `.git` and `.daodan`: the only ones the walk enters. `SCANNER_VERSION` is the release the register was written with.
+  `.git` and `.daodan`: the only ones the walk enters for every file it collects. Of any other it reads only pip's
+  requirements files that Git tracks ([step 1](../../docs/architecture/steps/01-list-files.md#mechanics)).
+  `SCANNER_VERSION` is the release the register was written with.
   A technology says why a file is collected. It is no evidence that a project uses it.
 
   | A criterion written as | Holds for |

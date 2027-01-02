@@ -134,7 +134,9 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
    The `mercury-ci-files` reader reports recognized pipelines outside the supported set from the snapshot.
    In the container, `mercury-ci` reads GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut
-   manifests. It retains each external action ref and associates literal setup versions with their steps.
+   manifests. It retains each external action ref and associates literal setup versions with their steps. The version that
+   a Windows or macOS job sets up counts only where no job that Daodan can run sets that tool up
+   ([example](../../reference/tool-playbook.md#ci-evaluation--apt-prerequisites)).
    A separate `mercury-yarn` command reads registry origins and checks local paths before any restore.
    Both use Mercury's verified archive. Project bot settings cannot disable extraction or request outbound access.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
@@ -239,7 +241,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
-| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json` | Nothing: the official CLI is not run |
+| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json`, and the language release that an official one installs | Nothing: the official CLI is not run |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
 A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit
@@ -272,6 +274,8 @@ and comments. Each requirement is validated separately, preserving URL fragments
 Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge
 and an external package. Frozen uv projects take their local edges from uv.
 Cargo's model links only path dependencies.
+Go and Cargo also give the folder of each local dependency, so two workspaces of one repository can hold modules or
+crates of the same name ([decision](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md)).
 Zig has no package ecosystem, so its URL dependencies are no package.
 Where a unit's packages come from is its `registries`. The facet `package_origins` says which package each source gives:
 a row for a folder, or for a requirements file, with the origin of each package that a lockfile, the manager's own model
@@ -282,7 +286,9 @@ only the settings can say its registry, and `==` does not speak of it
 ([origins.py](../../../daodan/core/premap/origins.py)).
 The origins of `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are the ones that
 [Step 3 read](03-recognize-stack.md#lockfiles).
-Of two origins of one name, the one that is not public stays.
+Of two origins of one name, the one that is not public stays. In `Cargo.lock` a crate of the workspace has no source, so
+it does not take the place of a published crate of the same name
+([example](../../reference/build-tools/cargo.md#in-the-pipeline)).
 A lockfile is read also where its `package.json` or `pyproject.toml` is missing or no parser can read it.
 
 **Example.** The shop moved from npm to Yarn and left its `package-lock.json`, which takes every package from npm (`==`).

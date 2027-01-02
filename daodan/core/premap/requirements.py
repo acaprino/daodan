@@ -6,10 +6,14 @@ A requirements file is a `.txt` or `.in` whose name holds `requirements`, or one
 by name; a requirements file beside a `pyproject.toml` or below a Python unit adds to that unit and makes no
 other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (a `.in` of any
 name is read from disk, as the snapshot holds only one named as above; one not read, or a URL, is a `manifest_partial`
-gap), `-c` constraints to none: a file that only limits gives the versions of a catalog (`catalog: constraints`), which
-no one asks for by that line (https://pip.pypa.io/en/stable/user_guide/#constraints-files); `-e` and bare local paths
+gap), `-c` constraints to none. A `-c` gives the versions to take of what something else installs
+(https://pip.pypa.io/en/stable/user_guide/#constraints-files): a requirement without a version has those of its pip run,
+with the line that gives them (`version_from`). It does not say that no other command installs its file: the lines stay
+requests, and are a catalog's (`catalog: constraints`) only where the project's commands show that the file does nothing
+but limit (`_only_limits`). `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
-is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
+is `local_dependency_refused` (`preparation.refusal`); a gap of a line gives its number, never its words, since a line
+pip refuses can hold a credential; the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
 registries. The `package_origins` are each requirements file's: pip reads a file with those it includes and constrains
 in one run and takes any package from any index of the run, so an index holds for every file of the run it installs, and
@@ -36,7 +40,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v14", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v17", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
@@ -46,12 +50,34 @@ def read(text: str):
     """A requirements file as pip reads it, with pip's own parser (`pip-requirements-parser`: pip's `req_file.py`
     and `constructors.py` as a library): its requirements, its option lines (`-r`, `-c`, the indexes), its invalid
     lines; nested files are not followed. The parser reads a path: the text goes to a temporary file with a UTF-8
-    BOM, which pip decodes before any locale."""
-    from pip_requirements_parser import RequirementsFile
+    BOM, which pip decodes before any locale. It does not look at the disk, as pip does, so it takes for a path every
+    other line with a `/`: one that holds an address (pip.conf's `index-url = https://...`) is an invalid line here."""
+    from pip_requirements_parser import InvalidRequirementLine, RequirementsFile
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "requirements.txt"
         path.write_text(text, encoding="utf-8-sig")
-        return RequirementsFile.from_file(str(path))
+        found = RequirementsFile.from_file(str(path))
+    kept = []
+    for req in found.requirements:
+        if req.link is None or not _address(req.link.url) or _fetched(req):
+            kept.append(req)
+        else:
+            found.invalid_lines.append(InvalidRequirementLine(req.requirement_line, "not an address pip fetches"))
+    found.requirements = kept
+    return found
+
+
+def _address(text: str) -> bool:
+    """Whether `text` is an address, or holds one: no local path does, and its userinfo can be a credential. Git's
+    `user@host:path` is one, that pip fetches only as a URL (`git+ssh://user@host/path`)."""
+    from pip_requirements_parser import is_url
+    return is_url(text) or "://" in text or ":" in text and origin(text) is not None
+
+
+def _fetched(req) -> bool:
+    """Whether pip fetches what `req` names. It reads `-e git://host/x.git` as `git+git://` (pip's `parse_editable`)."""
+    from pip_requirements_parser import is_url
+    return is_url(req.link.url) or req.is_editable and is_url(f"{req.link.scheme}+{req.link.url}")
 
 
 def wheel_requirements(parsed) -> list[str]:
@@ -64,27 +90,29 @@ def wheel_requirements(parsed) -> list[str]:
 
 
 def local_path(link) -> str | None:
-    """The path pip's `link` names (a folder, an archive): as written, or a `file:` URL's; None for another URL."""
-    from pip_requirements_parser import is_url
+    """The path of this machine that pip's `link` names (a folder, an archive, a repository): as written, or that of a
+    `file:` URL, a VCS's too; None for another address."""
     if link is None:
         return None
-    if not is_url(link.url):
+    if not _address(link.url):
         return link.url
-    return link.path if link.scheme == "file" else None
+    return link.path if link.scheme.rpartition("+")[2] == "file" else None
 
 
 def _is_package(req) -> bool:
     """Whether pip's requirement names a package: bare, `name @ URL`, a URL by its `egg` fragment, a wheel's URL by its
-    file. What a path or a repository of this machine holds is a local project, whatever its `egg` says."""
-    return bool(req.name) and (req.link is None or bool(req.req.url) or source(req.link.url) != LOCAL)
+    file. What a path or a repository of this machine holds (`local_path`) is a local project, whatever its `egg`
+    says."""
+    return bool(req.name) and (local_path(req.link) is None or bool(req.req.url))
 
 
 def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     """The local dependencies a Python manifest declares, `(entry, path as written)`: in a requirements file
-    (pip's parser) each `-e PATH`, bare path or `file:` URL; in `pyproject.toml` (`tomllib`) each `path` source of
+    (pip's parser) each `-e PATH`, bare path or `file:` URL, its entry the line's number, since the line can hold
+    options too; in `pyproject.toml` (`tomllib`) each `path` source of
     `[tool.uv.sources]` and of Poetry's dependency tables, and each PEP 508 `name @ file:...` of its lists."""
     if PurePosixPath(rel).name != "pyproject.toml":
-        return [(req.line or "", path) for req in read(text).requirements
+        return [(f"line {req.line_number}", path) for req in read(text).requirements
                 for path in [local_path(req.link)] if path is not None]
     from pip_requirements_parser import build_install_req
     try:
@@ -215,7 +243,7 @@ def _places(rel: str, name: str, output: str | None) -> list[str]:
 
 def _parse(text: str) -> dict:
     found = read(text)
-    out = {"includes": [], "constraints": [], "origins": [], "paths": [], "requirements": found.requirements,
+    out = {"includes": [], "constraints": [], "origins": [], "paths": {}, "requirements": found.requirements,
            "invalid": [item.line_number for item in found.invalid_lines]}
     first = min((item.line_number for item in [*found.options, *found.requirements, *found.invalid_lines]),
                 default=None)
@@ -229,7 +257,7 @@ def _parse(text: str) -> dict:
     for req in found.requirements:
         path, name = local_path(req.link), req.name and normalize_pypi_name(req.name)
         if path is not None:  # `-e PATH`, a bare path, a `file:` URL: an edge to the unit there
-            out["paths"].append(path)
+            out["paths"].setdefault(path, req.line_number)
             out["origins"].append((name, LOCAL))
         elif req.link is not None:  # `name @ URL`, a VCS URL, `-e URL`, an archive's URL
             out["origins"].append((name, source(req.link.url)))
@@ -275,9 +303,8 @@ def _in_files(context, gaps: list[dict]) -> dict[str, str]:
 
 def _unread(rel: str, name: str) -> dict:
     """The gap of an include (`-r`) not read: a URL is named by its origin, since its userinfo can hold a token."""
-    from pip_requirements_parser import is_url
-    said = (origin(name) or "a URL") if is_url(name) else name
-    where = "a URL pip fetches" if is_url(name) else _join(_parent(rel), name)
+    said = (origin(name) or "a URL") if _address(name) else name
+    where = "a URL pip fetches" if _address(name) else _join(_parent(rel), name)
     return {"kind": "manifest_partial", "path": rel, "cause": "include not read",
             "detail": f"-r {said}: {where} was not read, so the requirements pip reads there are not in the map.",
             "remedy": "Keep the included file in the project, readable and not a link, or correct the path."}
@@ -289,6 +316,60 @@ def _uncompiled(rel: str) -> dict:
     return {"kind": "manifest_partial", "path": rel, "cause": "source not read",
             "detail": f"{rel} was compiled from a file that was not read: an index that only that file sets is not known.",
             "remedy": "Compile it with --emit-index-url, or keep the .in file beside the compiled one."}
+
+
+def _only_limits(context, files, parsed, cited: set[str], run_of) -> tuple[set[str], set[str]]:
+    """`(limits, commanded)`. The files that only limit, among those that others take with `-c` and none includes
+    (`cited`), and the files that a command of the project installs (`pip_commands`, asked only where a file is cited).
+    A file only limits where a command installs a list that takes it, every file that the commands install is known by
+    its name and no other file of the project names it. The `requirements.txt` that a list of its own folder takes is
+    the folder's manifest, which services install by its name."""
+    if not cited:
+        return set(), set()
+    from daodan.core.premap import pip_commands  # it reads tox's `deps` with this module
+    commanded, whole = pip_commands.installed(context, files)
+    own = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]
+           if requirements_home(_join(_parent(rel), name)) == requirements_home(rel)}
+    taken = graph_algorithms.reachable(commanded, run_of) if whole else ()
+    limits = {rel for rel in cited if rel in taken and rel not in commanded
+              and not (rel in own and PurePosixPath(rel).name in PREFERRED)}
+    return limits - pip_commands.named(context, limits, parsed), commanded
+
+
+def _marker(req) -> str:
+    return req.dumps_marker().lstrip("; ")
+
+
+def _limits(parsed, runs) -> dict[str, list[tuple]]:
+    """By package, `(marker, versions, place)` of each line of the constraints that the files `runs` of a pip run take."""
+    found = {}
+    for rel in sorted({_join(_parent(read), name) for read in runs for name in parsed[read]["constraints"]} & set(parsed)):
+        for req in parsed[rel]["requirements"]:
+            if req.name and req.specifier:
+                found.setdefault(normalize_pypi_name(req.name), []).append(
+                    (_marker(req), req.specifier, f"{rel}#L{req.line_number}"))
+    return found
+
+
+def _bounded(req, runs) -> list[tuple[str, str | None, str | None]]:
+    """`(marker, version, where the version is)` of what `req` asks in the pip runs that install it. `runs` are the lines
+    that limit it in each run (`_limits`), which pip intersects. Its own versions stay as written: a limit admits no
+    other. A limit with a condition that `req` has not is a request with that condition, beside `req`."""
+    marker = _marker(req)
+    if req.specifier or req.link is not None:
+        return [(marker, str(req.specifier) if req.specifier else None, None)]
+    found = {}
+    for lines in runs:
+        plain = [line for line in lines if line[0] in ("", marker)]
+        for condition in [marker] if plain else dict.fromkeys(line[0] for line in lines):
+            held = plain or [line for line in lines if line[0] == condition]
+            versions = held[0][1]
+            for _, more, _ in held[1:]:
+                versions &= more
+            said = condition if condition == marker or not marker else f"({marker}) and ({condition})"
+            found.setdefault((said, str(versions)), held[0][2])
+    rows = [(said, version, place) for (said, version), place in found.items()]
+    return rows if any(said == marker for said, _, _ in rows) else [(marker, None, None), *rows]
 
 
 def run(context: FactContext) -> FactResult | None:
@@ -321,11 +402,10 @@ def run(context: FactContext) -> FactResult | None:
         their includes too, to the last. pip's parser can follow them (`include_nested`), but it opens each from disk,
         past the snapshot and the refusal of links, and merges their lines into one file. `options` adds the lists of
         other files (`constraints`)."""
-        from pip_requirements_parser import is_url
         if rel not in parsed:
             parsed[rel] = _parse(text(rel))
         return [target for option in ("includes", *options) for name in parsed[rel][option]
-                if not is_url(name) and held(target := _join(_parent(rel), name))]
+                if not _address(name) and held(target := _join(_parent(rel), name))]
 
     def sources(rel: str) -> dict[str, str | None]:
         """By the name in its header, the `.in` files that `rel` was compiled from. None for one that is not read.
@@ -347,12 +427,23 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append(_uncompiled(rel))
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
+
+    def run_of(rel: str) -> list[str]:
+        """What a pip run on `rel` reads beside it: its includes, its constraints, and what it was compiled from."""
+        return [*includes(rel, "constraints"), *compiled.get(rel, ())]
+
+    # What pip-compile reads and the lock it writes. A lock can have no header (`--no-header`), or one with a command of
+    # the project's own (`CUSTOM_COMPILE_COMMAND`): by default `base.txt` is the output of `base.in`.
+    layers = {*compiled, *locks, *(rel for source in files if source.endswith(".in") and f"{source[:-3]}.txt" in files
+                                   for rel in (source, f"{source[:-3]}.txt"))}
+    limits, commanded = _only_limits(context, files, parsed, {
+        rel for rel in files if rel in constraints and rel not in included and rel not in layers}, run_of)
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with the first
-    # file that includes it. A compiled file is a lock and a `requirements.txt` the manifest of its folder, even when
-    # another file takes it as a constraint. Any other constraint has none.
+    # file that includes it. A lock is installed and a `requirements.txt` is the manifest of its folder, even when
+    # another file takes it as a constraint. Any other constraint has none, unless a command installs it.
     home = {}
-    installed = [rel for rel in files if rel not in included and (
-        rel in compiled or rel not in constraints or PurePosixPath(rel).name in PREFERRED)]
+    installed = [rel for rel in files if rel not in included and rel not in limits and (
+        rel not in constraints or rel in layers or rel in commanded or PurePosixPath(rel).name in PREFERRED)]
     for rel, (_, includer) in graph_algorithms.breadth_first_search(installed, lambda rel: [
             target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
         home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
@@ -360,16 +451,16 @@ def run(context: FactContext) -> FactResult | None:
         if rel not in home and rel not in constraints:
             home[rel] = requirements_home(rel)
 
-    def run_of(rel: str) -> list[str]:
-        """What a pip run on `rel` reads beside it: its includes, its constraints, and what it was compiled from."""
-        return [*includes(rel, "constraints"), *compiled.get(rel, ())]
-
     given = {rel: [] for rel in files}  # each file: the origins of every run that installs what it lists
+    bounds = {rel: {} for rel in files}  # and, by package, the constraints of each of those runs
     for rel in files:
         runs = graph_algorithms.reachable([rel, *locks.get(rel, ())], run_of)
         said = [pair for read in sorted(runs) for pair in parsed[read]["origins"]]
+        lines = {} if rel in included else _limits(parsed, runs)  # an included file is installed in its includer's run
         for target in graph_algorithms.reachable([rel], includes):
             given[target] += said
+            for name, found in lines.items():
+                bounds[target].setdefault(name, []).append(found)
     units, by_folder, origins = [], {}, []
     gaps += [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
               "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
@@ -397,9 +488,10 @@ def run(context: FactContext) -> FactResult | None:
                 if target:
                     depends.add(roots[target])
                 elif path in paths:  # one outside the copy or absolute is the preparation's refusal (`preparation.refusal`)
-                    gaps.append(preparation.refusal(rel, path, folder, path) or {
+                    number = parsed[rel]["paths"][path]
+                    gaps.append(preparation.refusal(rel, f"line {number}", folder, path) or {
                         "kind": "dependency_unresolved", "path": rel, "cause": "missing local project",
-                        "detail": f"{path}: no build unit at {_join(folder, path)}",
+                        "detail": f"Line {number} names a local path with no build unit.",
                         "remedy": "Check the local requirement's path and its package manifest."})
         unit.update(registries(own))
         origins += stated("pypi", folder if owner is None else owner, [pair for pair in own if pair[0] != EVERY])
@@ -414,14 +506,14 @@ def run(context: FactContext) -> FactResult | None:
             if not _is_package(req):
                 continue
             norm = normalize_pypi_name(req.name)
-            version = str(req.specifier) if req.specifier else None
-            marker = req.dumps_marker().lstrip("; ")
-            key = norm, rel, marker
-            if key not in seen_pkgs:
-                seen_pkgs.add(key)
-                packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
-                                 **({"marker": marker} if marker else {}),
-                                 **({"version": version} if version else {}),
-                                 **({} if rel in home else {"catalog": "constraints"})})
+            for marker, version, place in _bounded(req, () if rel in limits else bounds[rel].get(norm, ())):
+                key = norm, rel, marker, version  # pip takes every line of a package, and intersects them
+                if key not in seen_pkgs:
+                    seen_pkgs.add(key)
+                    packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
+                                     **({"marker": marker} if marker else {}),
+                                     **({"version": version} if version else {}),
+                                     **({"version_from": place} if place else {}),
+                                     **({"catalog": "constraints"} if rel in limits else {})})
     return {"facts": {"units": units, **({"packages": packages} if packages else {}),
                       **({"package_origins": origins} if origins else {})}, "gaps": gaps}

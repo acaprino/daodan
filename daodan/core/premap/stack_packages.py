@@ -23,9 +23,14 @@ def lockfiles(stack: dict) -> list:
     return mercury.releases(_facts(stack))
 
 
-def _facts(stack: dict) -> dict:
+def scanned(stack: dict) -> bool:
+    """Whether the Mercury of this release read this snapshot. A scan that found no fact records no `package_source`."""
     from daodan.core import stack_analyser
-    if stack.get("package_source") != stack_analyser.VERSION or NAME not in (stack.get("ran") or ()):
+    return NAME in (stack.get("ran") or ()) and stack.get("package_source") in (None, stack_analyser.VERSION)
+
+
+def _facts(stack: dict) -> dict:
+    if not scanned(stack):
         return {}
     return {key: stack[key] for key in ("packages", "toolchains", "node_lockfiles", "lockfiles") if stack.get(key)}
 

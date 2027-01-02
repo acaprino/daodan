@@ -16,17 +16,16 @@ function dependency(
   )
     return;
   let name = items[start + 2].value;
-  // The requirement may be missing: `{:dep, ...}` can end after its options.
+  // The requirement may be missing: `{:dep, ...}` can end after its options. The tag, branch or commit of a Git source
+  // is no release of the registry.
   const requirement = items.at(start + 4);
-  let version = requirement?.kind === 'string' ? requirement.value : '';
+  const version = requirement?.kind === 'string' ? requirement.value : '';
   for (let i = start + 4; i + 2 < stop; i++) {
     if (items[i].kind !== 'word' || items[i + 1].value !== ':') continue;
     const key = items[i].value;
     if (key === 'path' || key === 'in_umbrella') return;
     if (key === 'hex' && items[i + 2].value === ':' && items[i + 3]?.kind === 'word')
       name = items[i + 3].value;
-    if (!version && ['tag', 'ref', 'branch'].includes(key) && items[i + 2].kind === 'string')
-      version = items[i + 2].value;
   }
   packages.set(name, version);
 }

@@ -51,7 +51,14 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
      imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
    - a dot directory outside `READ_DOT_DIRECTORIES`: the dot folders the criteria of the register name, less `.git`
-     and `.daodan`. Git exclusions and link checks still apply inside them.
+     and `.daodan`. Git exclusions and link checks still apply inside them. Of any other dot directory the walk reads
+     one kind of file: pip's requirements files that Git tracks, directly in it or in its `requirements/`
+     (`Perimeter._requirements`). Without Git the folder stays out whole.
+
+     **Example.** The shop keeps `.ops/requirements-test.txt` in Git, beside `.ops/deploy.sh`. Daodan lists the first,
+     so the map and the dependency check know the packages of the shop's tests. The script stays out, and the header
+     still names `.ops/` among the skipped folders.
+
    - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
      `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
      (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.

@@ -79,23 +79,22 @@ prima di promuovere il lotto. Per la sola visibilità vale la [prova del primo l
 
 ## 1. Sistemi CI/CD
 
-Il [lettore CI](../../daodan/core/premap/renovate.py) riconosce i workflow di GitHub, Forgejo e Gitea,
+Il [lettore CI](../../daodan/core/premap/mercury_ci.py) riconosce i workflow di GitHub, Forgejo e Gitea,
 `.gitlab-ci.yml` e i manifesti SourceHut `.build.yml` e `.builds/*.{yml,yaml}`.
 
-**Lotto 1 · Visibilità.** Per le altre CI, Daodan usa i [pattern di Renovate](../../daodan/data/ci-managers.json)
-e `CI_PIPELINE_PATTERNS`. Gli otto servizi privi di avviso nella base erano Jenkins, Tekton,
-AppVeyor, AWS CodeBuild, Cirrus CI, Semaphore, Concourse e TeamCity.
+**Lotto 1 · Visibilità.** Per le altre CI, Daodan usa
+[`CI_PIPELINE_PATTERNS`](../../daodan/core/premap/mercury_ci_files.py). Gli otto servizi privi di avviso nella base
+erano Jenkins, Tekton, AppVeyor, AWS CodeBuild, Cirrus CI, Semaphore, Concourse e TeamCity.
 
 La [matrice](../../tests/test_findings_ci.py) verifica l’inventario e le evidenze per il modello
 con e senza Git. Conta un solo `ci_not_read` per file riconosciuto ma non letto. Esclude i file
 estranei, i percorsi esclusi dal progetto e le pipeline già lette. Dopo il lotto 9 restano 19 servizi
-nella matrice dei file non letti su 21 iniziali. Per aggiungere un percorso confrontare
-i [pattern estratti](../../benchmarks/minimum-product/ci_managers.py) con la
+nella matrice dei file non letti su 21 iniziali. Per aggiungere un percorso seguire la
 [decisione sulle CI](../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md).
 
 **Stato del Lotto 9 (Forgejo Actions e Gitea Actions, voci 2 e 3).** Il lettore dei workflow di GitHub legge anche i
 file YAML nella radice di `.forgejo/workflows/` e `.gitea/workflows/` (`WORKFLOW_FOLDERS` in
-[`renovate.py`](../../daodan/core/premap/renovate.py)): servizi, versioni degli strumenti, Compose, build, suite,
+[`mercury_readers.py`](../../daodan/core/premap/mercury_readers.py)): servizi, versioni degli strumenti, Compose, build, suite,
 pacchetti APT e verdetto di ogni job.
 
 **Esempio.** Il negozio ha `.forgejo/workflows/test.yml` con `runs-on: docker`, una matrice `php: ['8.3', '8.4']` e il
@@ -132,18 +131,18 @@ libreria esterna mancano dal repository.
 
 | # | Servizio | File o percorso | Situazione iniziale a `915a17a3c` | Via da valutare |
 | ---: | --- | --- | --- | --- |
-| 1 | Jenkins | `Jenkinsfile`, `.jenkins/` | [Regola di stack](../../stack-analyzer/src/rules/ci/jenkins.ts) presente. `Jenkinsfile` fuori dallo snapshot e senza avviso | Script per il dichiarativo, modello per Groovy imperativo, dato esterno per librerie remote |
+| 1 | Jenkins | `Jenkinsfile`, `.jenkins/` | [Regola di stack](../../mercury/src/rules/ci/jenkins.ts) presente. `Jenkinsfile` fuori dallo snapshot e senza avviso | Script per il dichiarativo, modello per Groovy imperativo, dato esterno per librerie remote |
 | 2 | Forgejo Actions | `.forgejo/workflows/*.{yml,yaml}` | `ci_not_read` tramite `github-actions`. Manca una regola Forgejo | Script con il lettore Actions |
-| 3 | Gitea Actions | `.gitea/workflows/*.{yml,yaml}` | `ci_not_read` tramite `github-actions`. La [regola Gitea](../../stack-analyzer/src/rules/tool/gitea.ts) rileva l’SDK Go | Script con il lettore Actions |
+| 3 | Gitea Actions | `.gitea/workflows/*.{yml,yaml}` | `ci_not_read` tramite `github-actions`. La [regola Gitea](../../mercury/src/rules/tool/gitea.ts) rileva l’SDK Go | Script con il lettore Actions |
 | 4 | Travis CI | `.travis.yml`, `.travis.yaml` | `travisci` nello stack e `ci_not_read` | Script |
 | 5 | Google Cloud Build | `cloudbuild.yaml`, `cloudbuild.yml` | `ci_not_read`. La regola `gcp.cloudbuild` usa dipendenze e risorse Terraform | Script |
-| 6 | Buildkite | `.buildkite/pipeline.yml`, `buildkite.yml` | `ci_not_read`. Stack Analyzer cerca [passi con comandi](../../stack-analyzer/src/rules/spec/hosts/configSignals.ts) in `.buildkite/pipeline.{yml,yaml}` | Script |
+| 6 | Buildkite | `.buildkite/pipeline.yml`, `buildkite.yml` | `ci_not_read`. Stack Analyzer cerca [passi con comandi](../../mercury/src/rules/spec/hosts/configSignals.ts) in `.buildkite/pipeline.{yml,yaml}` | Script |
 | 7 | Tekton | `.tekton/*.yaml` | Catalogo a `none` e nessun avviso. Il gestore `tekton` ha zero pattern | Script |
 | 8 | CircleCI | `.circleci/config.yml` | `circleci` nello stack e `ci_not_read` | Modello |
 | 9 | Azure Pipelines | `azure-pipelines.yml`, `.azuredevops/*.yml` | `ci_not_read`. La regola `azure.ci` cerca `azure-pipelines.{yml,yaml}` | Modello |
 | 10 | Bitbucket Pipelines | `bitbucket-pipelines.yml` | Regola di stack e `ci_not_read` | Modello |
 | 11 | AppVeyor | `appveyor.yml`, `.appveyor.yml` | Nessun avviso. La regola di stack cerca `.appveyor.{yml,yaml}` | Modello |
-| 12 | AWS CodeBuild | `buildspec.yml` | Nessun avviso. La [regola dello stack](../../stack-analyzer/src/rules/ci/aws.codebuild.ts) usa SDK, Terraform e GitHub Actions | Modello |
+| 12 | AWS CodeBuild | `buildspec.yml` | Nessun avviso. La [regola dello stack](../../mercury/src/rules/ci/aws.codebuild.ts) usa SDK, Terraform e GitHub Actions | Modello |
 | 13 | Woodpecker CI | `.woodpecker.yml`, `.woodpecker/*.yml` | `woodpecker-ci` a `none` e `ci_not_read` | Modello. La validazione del file da sola non estrae i passi |
 | 14 | Drone CI | `.drone.yml` | `droneci` nello stack e `ci_not_read` | Modello |
 | 15 | Crow CI | `.crow.yml`, `.crow/*.yml` | `ci_not_read`, senza regola di stack dedicata | Modello |
@@ -162,7 +161,7 @@ Il risultato atteso è poter risalire alla suite e alle variabili d’ambiente d
 [`python_scripts.py`](../../daodan/core/premap/python_scripts.py) integrato in
 [`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
 [`python_tests.py`](../../daodan/core/premap/python_tests.py) (`daodan/premap/v9`) e
-[`renovate.py`](../../daodan/core/premap/renovate.py) (`ci-prerequisites-v14`), Daodan legge con `tomllib` e la
+[`mercury_ci.py`](../../daodan/core/premap/mercury_ci.py), Daodan legge con `tomllib` e la
 grammatica `toml` di tree-sitter (zero espressioni regolari) i nodi comando statici e srotola nei workflow CI le
 invocazioni di **Hatch** (`[tool.hatch.envs.*.scripts]` e `hatch.toml`, ereditarietà `template`/`default`, `detached`,
 `env-vars`, `matrix`, selettori `+py=...`, prefisso `-` e `hatch run` / `hatch env run` / `hatch test`), **PDM**
@@ -226,7 +225,7 @@ dichiara quel comando.
 **Stato del Lotto 6 (cargo-nextest, voce 36).** Daodan riconosce `cargo-nextest` nello stack da
 `.config/nextest.toml` e ne legge i profili ([`nextest.py`](../../daodan/core/premap/nextest.py)). Un `cargo nextest run`
 di GitHub Actions, GitLab CI o SourceHut è una suite con le parole del progetto, il profilo e il file che lo contiene
-([`renovate.py`](../../daodan/core/premap/renovate.py), `ci-prerequisites-v15`). Pacchetti APT, passi, servizi e variabili
+([`mercury_ci.py`](../../daodan/core/premap/mercury_ci.py)). Pacchetti APT, passi, servizi e variabili
 del suo job restano legati a lei. Il file da solo, `archive`, `list`, `show-config`, `self` e `run --no-run` non sono
 suite. Kiri non installa nextest: al passo 7 [`rust.py`](../../daodan/core/dynamic/rust.py) esegue gli stessi test con
 `cargo test` sotto Callgrind ([decisione](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)) e una lacuna dice che cosa cambia. Le
@@ -263,7 +262,7 @@ la suite Vitest e le sue dipendenze occorre seguire il rimando a Wireit.
 **Stato del Lotto 3 (`Wireit`, `npm-run-all` / `npm-run-all2`, `Concurrently`).** Il modulo statico
 [`npm_wrappers.py`](../../daodan/core/premap/npm_wrappers.py), collegato a [`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
 [`npm_tests.py`](../../daodan/core/premap/npm_tests.py) (`v10`), [`npm_start.py`](../../daodan/core/premap/npm_start.py) (`v9`) e
-[`renovate.py`](../../daodan/core/premap/renovate.py), risolve `wireit.<script>.command`, `dependencies` (locali, con prefisso `:` e
+[`mercury_ci.py`](../../daodan/core/premap/mercury_ci.py), risolve `wireit.<script>.command`, `dependencies` (locali, con prefisso `:` e
 tra pacchetti) e `service`, espande in ordine `run-s`, `run-p` e `npm-run-all` con globbing per segmento `:` e argomenti
 inoltrati, ed espande `concurrently` (abbreviazioni `<pm>:<pattern>` con esclusioni `(!...)` e comandi shell paralleli),
 distinguendo il server applicativo dai watcher/checker secondari ([`test_npm_script_wrappers.py`](../../tests/test_npm_script_wrappers.py)
@@ -287,7 +286,7 @@ Con `"forwardPorts": [8000]` l'avvio ha la porta 8000. Con `[8000, 5432]` resta 
 non dice quale delle due sia del server.
 
 **Stato del Lotto 10 (`devcontainer.json`).** Il lettore statico
-[`devcontainer.py`](../../daodan/core/premap/devcontainer.py) (`devcontainer@daodan/premap/v1`) e
+[`devcontainer.py`](../../daodan/core/premap/devcontainer.py) e
 [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) leggono come JSONC i tre percorsi della specifica
 (`.devcontainer/devcontainer.json`, `.devcontainer/<profilo>/devcontainer.json`, `.devcontainer.json`), ora nello
 snapshot con e senza Git. Ogni comando del ciclo di vita è un nodo con la sua riga. `initializeCommand` appartiene
@@ -330,7 +329,7 @@ distinti gli script eseguiti durante l’installazione.
 
 **Stato del Lotto 4 (`Composer Scripts`).** Il lettore statico [`composer_scripts.py`](../../daodan/core/premap/composer_scripts.py)
 (`composer-scripts@daodan/premap/v1`), collegato a [`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
-[`renovate.py`](../../daodan/core/premap/renovate.py) (`composer-scripts-ci-v2`) e [`dynamic/__init__.py`](../../daodan/core/dynamic/__init__.py),
+[`mercury_ci.py`](../../daodan/core/premap/mercury_ci.py) e [`dynamic/__init__.py`](../../daodan/core/dynamic/__init__.py),
 risolve gli script utente di `composer.json` (`@php`, `@composer`, `@putenv`, catene `@<script>`), collega `composer test` /
 `composer run[-script]` e `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` alle suite PHPUnit e Pest (inclusi
 prerequisiti APT e servizi CI come MySQL in BookStack), estrae gli avvii `dev`/`serve`/`start` ignorando
@@ -342,7 +341,7 @@ progetti poliglotti.
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
 | 64 | Composer Scripts | `composer.json`, `scripts` | Risolvere `composer test`, `composer dev` e gli script post-installazione. |
-| 65 | Rake | `Rakefile` | [Stack Analyzer lo associa a Ruby](../../stack-analyzer/src/rules/spec/ruby/index.ts). Per i task documentati provare `bundle exec rake -T` in Kiri. |
+| 65 | Rake | `Rakefile` | [Stack Analyzer lo associa a Ruby](../../mercury/src/rules/spec/ruby/index.ts). Per i task documentati provare `bundle exec rake -T` in Kiri. |
 | 66 | Cake (C# Make) | `build.cake`, `cake.config` | Individuare build e test .NET di `dotnet cake`. |
 | 67 | NUKE | `.nuke/`, `build/_build.csproj` | Ricostruire i target C# di build e test. |
 | 68 | Xmake | `xmake.lua` | Individuare target C/C++, test e generazione di `compile_commands.json`. |
@@ -368,4 +367,4 @@ prima un comando o un prerequisito che sfugge al supporto esistente.
 | 76 | Bazelisk e target Bazel | [Bazel](../reference/build-tools/bazel.md) produce già nodi `build`, `run` e `test`. L’[indicizzatore C/C++](../../daodan/core/indexers/clang.py) considera la versione dichiarata | Confrontare i target selezionati dalla CI con quelli di `bazel query` e verificare la versione effettiva rispetto a `.bazelversion`. |
 | 77 | Docker Bake | [BuildKit e Buildx](../../daodan/core/premap/dockerfile.py) leggono Dockerfile e build indicate da Compose o CI | Provare `docker buildx bake --print` in Kiri su [Vaultwarden](../../examples/vaultwarden/commands.json). Distinguere il gruppo predefinito da un target esplicito di `docker-bake.hcl` senza pubblicare immagini. |
 | 78 | systemd e altri gestori di servizi | Per un binario [Cargo](../adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md) già dichiarato, Daodan usa il sottocomando di `ExecStart` se tutti i servizi pertinenti concordano | Valutare lo stesso principio per altri eseguibili. Escludere `oneshot`, valori sensibili e comandi discordanti. Un’unità da sola non autorizza un avvio. |
-| 79 | Ansible e Molecule | [Stack Analyzer](../../stack-analyzer/src/rules/iac/ansible.ts) riconosce Ansible da dipendenze, immagini e azioni CI | Collegare `molecule test` a `molecule/<scenario>/molecule.yml` e ai prerequisiti dei playbook locali. Segnalare ciò che dipende da host o inventari esterni. |
+| 79 | Ansible e Molecule | [Stack Analyzer](../../mercury/src/rules/iac/ansible.ts) riconosce Ansible da dipendenze, immagini e azioni CI | Collegare `molecule test` a `molecule/<scenario>/molecule.yml` e ai prerequisiti dei playbook locali. Segnalare ciò che dipende da host o inventari esterni. |

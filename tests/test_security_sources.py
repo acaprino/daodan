@@ -171,6 +171,14 @@ def deep_lock(depth=1200):
     ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml":
       f"packages: [.]\nregistries:\n  default: {NPM}/\n  '@scope': {CORP}/\n"}, {}, CORP),
     ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml": f"packages: [.]\nregistries:\n  default: {CORP}/\n"}, {}, CORP),
+    # pnpm also keys each registry by its address, with the scopes it serves: "@" alone is every package without one.
+    ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml": f"registries:\n  {CORP}/:\n    scopes: ['@x', '@scope']\n"},
+     {"web": [["*", NPM]]}, CORP),
+    ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml": f"registries:\n  {CORP}/:\n    scopes: ['@']\n"}, {}, CORP),
+    ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml":
+      f"registries:\n  {CORP}/:\n    scopes: ['@other']\n    prefix: work\n"}, {}, None),
+    ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml": f"registry: {CORP}/\n"}, {"web": [["*", NPM]]}, CORP),
+    ({"web/package.json": PACKAGE, "web/pnpm-workspace.yaml": f"registry: {NPM}/\n"}, {}, None),
     ({"web/package.json": PACKAGE, "web/pnpm-lock.yaml": f"lockfileVersion: '9.0'\npackages:\n  '{NAME}@file:vendor':\n"
       "    resolution: {directory: vendor, type: directory}\n"}, {}, "file:"),
     ({"web/package.json": PACKAGE, "web/bun.lock": {"packages": {NAME: [
@@ -264,6 +272,7 @@ def deep_lock(depth=1200):
       "pnpm-workspace.yaml": f"catalog:\n  '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG,
       "web/package-lock.json": {"lockfileVersion": 3, "packages": {}}}, {}, None),
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
+        "pnpm address", "pnpm default address", "pnpm address of others", "pnpm registry", "pnpm public registry",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
         "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
         "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn",

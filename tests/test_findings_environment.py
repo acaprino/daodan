@@ -130,11 +130,15 @@ def test_requirements_files_that_do_not_install_together_leave_one_installed_and
 
 @pytest.mark.parametrize("files, run, stops", [
     (["requirements-dev.txt", "requirements-apt.txt"], "pip install -r requirements-dev.txt", False),
+    (["requirements-dev.txt", ".ci/requirements.txt"], "pip install -r requirements-dev.txt", False),
     (["requirements-dev.txt"], None, True), (["requirements.txt"], "pip install -r requirements-dev.txt", True)])
 def test_a_suite_whose_own_step_installs_its_requirements_is_not_stopped_by_the_restore(tmp_path, files, run, stops):
     """Requirements files of other names alone say not which one a suite needs: a project's step that installs them does,
-    and a failed restore of all of them together does not keep the suite from running."""
+    and a failed restore of all of them together does not keep the suite from running. The `requirements.txt` that a
+    pipeline keeps in `.ci/` changes nothing of that."""
     root = project(tmp_path, {**{rel: "flask\n" for rel in files}, "app.py": ""})
+    for argv in (["init", "-q"], ["add", "-A"]):  # of `.ci/` the perimeter has only what Git tracks
+        subprocess.run(["git", *argv], cwd=root, check=True, timeout=60)
     planned = {"apps": [{"root": ".", "family": "python", "verify": [{"runner": "pytest", "argv": ["pytest"]}]}],
                "beside": {"steps": [{"cwd": ".", "run": run}] if run else []}}
     prepared = preparation.python.plan(root, planned)

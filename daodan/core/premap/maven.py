@@ -17,8 +17,8 @@ property), not the text the pom writes, which `jvm_files` states. A dependency w
 reactor writes (a parent's `dependencyManagement`), as the help plugin's `verbose` comments locate it, is one package
 at that pom and the line of its version, `used_in` each module's pom and the line of its dependency's artifactId. The
 effective pom leaves out a BOM that `dependencyManagement` imports and holds what it manages, each entry with the model
-that wrote it: the import is a package with `role` `bom` and the release Maven imported, at its line in the pom
-(`jvm_files.imported`), and what the BOM manages is none. A pom.xml no reactor holds states nothing: Maven does not
+that wrote it: the import is a package with `role` `bom` and the release in force, at its line in the pom, only where the
+model proves it (`jvm_files.imported`), and what the BOM manages is none. A pom.xml no reactor holds states nothing: Maven does not
 build it.
 
 A module whose effective pom's `build/plugins` holds a plugin of `STARTS` (the first one; a goal that needs a parameter,
@@ -50,7 +50,7 @@ CACHE_KEYS = (
     "maven-managed-versions-v1",
     "maven-starts-v2",
     "maven-direct-modules-v1",
-    "maven-imported-boms-v1",
+    "maven-imported-boms-v2",
 )
 MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
@@ -61,8 +61,12 @@ FILE = "pom.xml"
 PROJECT_FILES = {"maven": (FILE, ".mvn/maven.config", ".mvn/jvm.config", ".mvn/extensions.xml"),
                  "java": register.sources("java"), "kotlin": register.sources("kotlin")}
 HELP = "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom"
-# `verbose`: each element with the pom and line it comes from, as a comment (the help plugin's InputLocation)
-SCRIPT = f'o=$(mktemp) && mvn -B -ntp -q {HELP} -Dverbose -Doutput="$o" >&2 && cat "$o"'
+# `verbose`: each element with the pom and line it comes from, as a comment (the help plugin's InputLocation).
+# `disableGlobalModelCache`: Maven 3.9.0 to 3.10.1 read the pom of a build extension first, without lines, and give the
+# project the BOM they imported then (`DefaultArtifactDescriptorReader`, `DefaultProjectBuilder`). Maven 3.10.2 keeps the
+# two apart (`ModelCacheTag.IMPORT_WITH_LOCATIONS`), and 4 ignores the property.
+SCRIPT = (f'o=$(mktemp) && mvn -B -ntp -q {HELP} -Dverbose '
+          '-Dmaven.defaultProjectBuilder.disableGlobalModelCache=true -Doutput="$o" >&2 && cat "$o"')
 NS = "{http://maven.apache.org/POM/4.0.0}"
 # Where a plugin's configuration names the folders it compiles: kotlin-maven-plugin, build-helper-maven-plugin.
 PLUGIN_SOURCES = (("sourceDirs", "sourceDir"), ("sources", "source"))
@@ -237,10 +241,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if models:  # an import leaves at least a managed version
                 properties = {node.tag.removeprefix(NS): (node.text or "").strip()
                               for node in project.iterfind(f"{NS}properties/*") if isinstance(node.tag, str)}
-                properties |= jvm_files.coordinates(model_id(project).split(":"))
-                if (parent := project.find(f"{NS}parent")) is not None:
-                    properties |= jvm_files.coordinates(model_id(parent).split(":"), "parent.")
-                boms, whole = jvm_files.imported(context, manifest, properties, models)
+                parent = project.find(f"{NS}parent")
+                boms, whole = jvm_files.imported(context, manifest, jvm_files.values(
+                    properties, model_id(project).split(":"), model_id(parent).split(":") if parent is not None else ()), models)
                 packages += [bom for bom in boms if bom["name"] not in found]
                 if boms and whole:
                     answered.append(manifest)

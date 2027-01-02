@@ -6,25 +6,24 @@ By hand only, on `windows-containers.yml`, one item per case so that a lost one 
 
 `STATED` holds what a case must state after the reading of its containers and runtimes was corrected, as its own files
 write it. `INCOMPLETE` names the sources that did not end in both revisions of the recorded pair: their items say why.
-`anything-llm` exports each installed package with its folder, because one of them changed between the two revisions and
-the record kept only the count. Every item writes `<case>.log`: names, versions, paths and the first line of an error,
-without addresses, quoted commands or values.
+`INSTALLED` names the cases whose Node restores the record counts as done, with their packages and no `restore_failed`:
+their items ask the same and export each package with its folder, because the record kept only the count. Every item
+writes `<case>.log`: names, versions, paths and the first line of an error, with the secrets Daodan's rules find masked.
 """
 from __future__ import annotations
 
 import json
 import os
-import re
 import sys
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO), str(REPO / "benchmarks" / "module-discovery")]
 import discovery  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 
 SMOKE = "DAODAN_COVERAGE_SMOKE"
 STATED = {  # case: its images, and its runtimes as (tool, version, file)
@@ -44,21 +43,17 @@ INCOMPLETE = {
     "nowinandroid": ("gradle",), "nx-examples": ("npm-installed", "nx", "tsc"),
     "plausible": ("buildkit", "npm-installed", "tsc"), "polar": ("tsc",), "wallabag": ("buildkit",),
 }
-INSTALLED = ("anything-llm",)
+INSTALLED = ("anything-llm", "caprine", "elk")
 CASES = sorted({*STATED, *INCOMPLETE, *INSTALLED})
 ENDED = ("ran", "not_needed")
 CAUSES = ("source_failed", "source_unavailable", "model_failed", "model_not_run", "restore_failed", "toolchain_unavailable",
           "manifest_unreadable")
-# An error's line is plain text, with no grammar: what can quote an address, a command or a value leaves it.
-ADDRESS = re.compile(r"[a-z][a-z0-9+.-]*://[^\s'\"`]+", re.I)
-QUOTED = re.compile(r"`[^`]{24,}`|'[^']{24,}'|\"[^\"]{24,}\"|\[[^\]]{24,}\]")
-VALUE = re.compile(r"(?<=[=:])\S*[A-Za-z0-9+/_-]{24,}\S*")
 
 
 def first_line(text) -> str:
-    line = next((one.strip() for one in str(text or "").splitlines() if one.strip()), "")
-    line = ADDRESS.sub(lambda found: f"<{urlsplit(found[0]).hostname or 'address'}>", line)
-    return VALUE.sub("<value>", QUOTED.sub("<quoted>", line))[:240]
+    """Masked whole, then cut: half a secret no longer looks like one."""
+    lines = secret_mask.mask_prompt(str(text or "")).splitlines()
+    return next((line.strip()[:240] for line in lines if line.strip()), "")
 
 
 def name_of(source) -> str:
@@ -94,6 +89,10 @@ def differences(case: str, held: dict) -> list[str]:
         if source and source["state"] not in ENDED and not (
                 source.get("error") or any(row["source"] == name and row["error"] for row in held["causes"])):
             said.append(f"{name} is {source['state']} and says no cause")
+    if case in INSTALLED and not any(row["packages"] for row in held["restores"]):
+        said.append("no package is installed")
+    if case in INSTALLED and held["gaps"].get("restore_failed"):
+        said.append(f"{held['gaps']['restore_failed']} restore_failed")
     return said
 
 
@@ -108,11 +107,13 @@ def test_real_case(tmp_path, case):
     held = outline(json.loads(record.read_text(encoding="utf-8")), case in INSTALLED) if record.is_file() else None
     wrong = differences(case, held) if held else ["step 4 wrote no record"]
     log = {"case": case, "commit": source["commit"], "state": measured["state"], "seconds": measured["seconds"],
+           "failed": {name: first_line(step["failed"]) for name, step in measured.get("failed", {}).items()},
            "incomplete_before": INCOMPLETE.get(case, ()), "differences": wrong, **(held or {})}
     (tmp_path / f"{case}.log").write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     assert measured["state"] == "ran" and not wrong, wrong
 
 
+TOKEN = "ghp_" + "a1B2" * 9
 RECORD = {
     "sources": [
         {"source": "buildkit@v0.35.1", "state": "failed", "seconds": 111.0,
@@ -120,7 +121,7 @@ RECORD = {
         {"source": "gradle@9.9.1", "state": "not_needed"}, {"source": "npm@bundled with Node", "state": "ran"}],
     "gaps": [
         {"kind": "model_failed", "source": "tsc@6.0.3", "path": "web/tsconfig.json",
-         "detail": "'node_modules/.bin/tsc --noEmit -p web/tsconfig.json --pretty false' ended with TS5083, TOKEN=abcdefghijklmnopqrstuvwxyz12"},
+         "detail": f"\nnpm error 401 for {TOKEN} of web\nnpm error A complete log of this run is in the cache"},
         {"kind": "no_analyzer", "detail": "not exported"}],
     "packages": [
         {"ecosystem": "docker", "name": "golang", "version": "1.27", "declared_in": "Dockerfile", "sources": ["buildkit@v0.35.1"]},
@@ -131,13 +132,15 @@ RECORD = {
         {"name": "react", "version": "19.3.0", "location": "node_modules/react"}]}]}
 
 
-def test_the_log_keeps_the_cause_without_addresses_commands_or_values():
+def test_the_log_keeps_the_cause_without_the_secrets_it_quotes():
     held = outline(RECORD, installed=True)
-    assert held["sources"]["buildkit"] == {
-        "state": "failed", "seconds": 111.0, "error": "RuntimeError: buildkit: pull <registry.example.test> failed"}
     assert set(held["sources"]) == {"buildkit", "npm"}
-    assert held["causes"] == [{"kind": "model_failed", "source": "tsc", "path": "web/tsconfig.json",
-                               "error": "<quoted> ended with TS5083, TOKEN=<value>"}]
+    pulled, (stopped,) = held["sources"]["buildkit"], held["causes"]
+    assert (pulled["state"], pulled["seconds"]) == ("failed", 111.0) and "hunter2" not in pulled["error"]
+    assert pulled["error"].startswith("RuntimeError: buildkit: pull *") and pulled["error"].endswith(" failed")
+    assert (stopped["kind"], stopped["source"], stopped["path"]) == ("model_failed", "tsc", "web/tsconfig.json")
+    assert stopped["error"].startswith("npm error 401 for **") and stopped["error"].endswith("* of web") and TOKEN not in str(held)
+    assert "ghp_" not in first_line("x" * 225 + " " + TOKEN)
     assert held["images"] == [("golang", "1.27", "Dockerfile", "buildkit")]
     assert ("python", "3.14", ".github/workflows/build.yml") in held["runtimes"]
     assert held["restores"][0]["installed"] == [["react", "19.3.0", "node_modules/react"]]
@@ -151,6 +154,17 @@ def test_an_item_fails_for_a_fact_it_does_not_state_and_for_a_failure_without_a_
     assert differences("microbin", held) == []
     silent = {**held, "sources": {"buildkit": {"state": "failed"}}}
     assert differences("microbin", silent) == ["buildkit is failed and says no cause"]
+
+
+def test_an_item_fails_when_a_restore_it_counts_on_installed_nothing_or_failed():
+    gap = {"kind": "restore_failed", "source": "npm-installed", "path": ".", "detail": "node v20.20.2 does not meet 18 of .nvmrc"}
+    failed = {**RECORD, "gaps": [*RECORD["gaps"], gap]}
+    assert differences("caprine", outline({**failed, "node_installations": []}, installed=True)) == [
+        "no package is installed", "1 restore_failed"]
+    assert differences("caprine", outline(failed, installed=True)) == ["1 restore_failed"]
+    assert differences("caprine", outline({**RECORD, "node_installations": [
+        {"root": ".", "partial": True, "installed": []}]}, installed=True)) == ["no package is installed"]
+    assert differences("microbin", outline({**failed, "node_installations": []}, installed=False)) == []
 
 
 def test_every_case_names_a_pinned_source():

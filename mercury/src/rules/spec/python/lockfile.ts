@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parser } from '@lezer/python';
 import { parse as parseToml } from 'smol-toml';
 
-import { portablePath } from '../../../common/helpers.js';
+import { append, portablePath } from '../../../common/helpers.js';
 import { l } from '../../../common/log.js';
 import { requirementsName } from '../../../managerFiles.js';
 import { Payload } from '../../../payload/index.js';
@@ -20,9 +20,10 @@ const PROJECT = 'pyproject.toml';
 // Beside the names of its manager (`requirementsName`), every `.txt` of a `requirements` folder, as Dependabot reads
 // them (`requirements/base.txt`): a file name, text without grammar.
 export const requirementsText = /(?:^|\/)requirements\/[^/]*\.txt$/;
-// A directive, a local path or a URL without an `egg` cannot establish a distribution name.
+// A directive, a local path or a URL without an `egg` cannot establish a distribution name. Nor does a line with a sign
+// that is no operator of PEP 508: a setting of another tool (`password = …`) is refused by pip, and can be a secret.
 const requirement =
-  /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[\w., -]+\])?\s*(?=$|[<>=!~;@(])/;
+  /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[\w., -]+\])?\s*(?=$|[;@(]|(?:[<>]=?|[!~]=|===?)(?![<>=]))/;
 
 /** PEP 503: names that differ only in case and in runs of `-`, `_` and `.` are one distribution. */
 const normalized = (name: string): string => name.toLowerCase().replaceAll(/[-_.]+/g, '-');
@@ -341,16 +342,15 @@ function setupPy(content: string, site: { pl: Payload; file: string }): Dependen
           name === 'install_requires' &&
           ['ArrayExpression', 'TupleExpression'].includes(value.name)
         ) {
-          lines.push(
-            ...(stringList(tokens(content.slice(value.from, value.to), 'python'), 0) ?? [])
-          );
+          append(lines, stringList(tokens(content.slice(value.from, value.to), 'python'), 0) ?? []);
         } else if (name === 'extras_require' && value.name === 'DictionaryExpression') {
           for (let list = value.firstChild; list; list = list.nextSibling) {
             if (list.prevSibling?.name !== ':' || list.prevSibling.prevSibling?.name !== 'String')
               continue;
             if (['ArrayExpression', 'TupleExpression'].includes(list.name))
-              lines.push(
-                ...(stringList(tokens(content.slice(list.from, list.to), 'python'), 0) ?? [])
+              append(
+                lines,
+                stringList(tokens(content.slice(list.from, list.to), 'python'), 0) ?? []
               );
           }
         }
@@ -364,10 +364,11 @@ export function parseRequirementsTxt(
   content: string,
   { pl, file }: { pl: Payload; file: string }
 ): void {
+  // As pip does (`break_args_options`), the options start at the first word with a dash. One of them can hold a key.
   const lines = content
     .replaceAll(/\\\r?\n/g, ' ')
     .split(/\r?\n/)
-    .map((line) => before(line, /\s--hash[=\s]/));
+    .map((line) => before(line.trim(), /\s-/));
   pl.dependencies = requirements(lines, {
     pl,
     file,
@@ -404,7 +405,7 @@ function parsePyproject(content: string, file: ProviderFile): false | Payload {
   // Hatch environments, PDM's development groups and uv's development list declare requirements as PEP 508 strings.
   const pdm = isRecord(tool.pdm) ? tool.pdm['dev-dependencies'] : undefined;
   for (const table of [prj['optional-dependencies'], json['dependency-groups'], pdm]) {
-    if (isRecord(table)) groups.push(...Object.values(table));
+    if (isRecord(table)) append(groups, Object.values(table));
   }
   const envs = isRecord(tool.hatch) ? tool.hatch.envs : undefined;
   if (isRecord(envs)) {

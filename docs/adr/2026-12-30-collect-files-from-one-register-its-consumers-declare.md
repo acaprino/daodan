@@ -28,7 +28,7 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 - **One register decides what step 1 collects:** [`file-criteria.json`](../../daodan/formats/data/file-criteria.json).
   Each criterion is written once and names every consumer that needs it and, for each consumer, the technologies it needs
   it for. `source_files.is_inventory_path` asks nothing else, and the dot folders the walk enters are read from the same
-  criteria (`register.READ_DOT_DIRECTORIES`).
+  criteria (`register.READ_DOT_DIRECTORIES`), with the one exception below for pip.
 - **The register is generated, and each need is written where it arises.** A module of Daodan declares the project files it
   chooses in its own `PROJECT_FILES`, beside the code that reads them. Stack Analyzer exports what its rules match and what
   its readers open (`cli.mjs --inventory`): `files` and `extensions` of a rule, and `reads` for a file its code opens. No
@@ -44,6 +44,10 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
   its SHA-256. No module declares a file made to hold credentials (`.npmrc`, `.netrc`, keys).
 - **A folder is a criterion of its own** (`.meteor/`): the walk enters it and every file directly in it is collected,
   whatever its name, because a rule that recognizes a folder can see it only through a file.
+- **Of a dot folder that no criterion names, the walk reads only pip's requirements files that Git tracks,** directly in it
+  or in its `requirements/` (`tree_scope.Perimeter._requirements`). pip fixes neither their name nor their folder: a
+  command gives the path (`pip install -r .meta/requirements-test.txt`), so no criterion can name the folder. Git tells
+  them from what a tool wrote there. [Step 1](../architecture/steps/01-list-files.md#mechanics) has an example.
 - **Step 1 runs neither Node nor the scanner.** It reads the committed register.
 
 ### What fails when the two drift apart
@@ -52,8 +56,8 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 | --- | --- |
 | A module declares a file and the register was not written again, or the reverse | `tests/test_file_criteria.py` and `daodan formats check` |
 | A module looks for a file name, suffix or folder that no criterion covers | `tests/test_file_criteria.py`, which reads the literals of the code from its syntax tree |
-| A reader of the scanner opens a file its `reads` do not name | The scanner's own suite, which records every file opened in every test (`stack-analyzer/src/tests/openedFiles.ts`) |
-| A rule or reader changes and the register does not | The [Stack Analyzer workflow](../../.github/workflows/stack-analyzer.yml), which compares the register with the CLI it builds |
+| A reader of the scanner opens a file its `reads` do not name | The scanner's own suite, which records every file opened in every test (`mercury/src/tests/openedFiles.ts`) |
+| A rule or reader changes and the register does not | The [Mercury workflow](../../.github/workflows/mercury.yml), which compares the register with the CLI it builds |
 | The archive changes and the register names another release | `tests/test_file_criteria.py` |
 | The scanner says less on Daodan's copy than on the project | The manual comparison of the same workflow, which names everything the copy loses |
 
@@ -67,6 +71,9 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
   told apart from other text. The declaration is explicit, and the literals of the code are only its control.
 - **Ask the scanner for its files while listing.** Rejected: step 1 would need Node and the unpacked release.
 - **Record every walked file.** Rejected: binaries, images and data would enter the map.
+- **Enter every dot folder, or name those seen with a requirements file.** Rejected: the first takes Yarn's SDK copies
+  (`.yarn/sdks/*/package.json`), agent files and code templates for manifests of the project. The second is a list of the
+  projects seen so far.
 
 ## Consequences
 
@@ -84,7 +91,8 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 - An expression of the scanner is JavaScript's and is read with `re` and `re.ASCII`; one `re` cannot read fails the check.
   It is tried on the name and on every trailing part of the path, so the inventory can hold a file the rule then does not
   match, never lack one it does.
-- The walk enters a dot folder only when a criterion names it. On the 254 pinned projects the scanner loses
+- The walk enters a dot folder only when a criterion names it or Git tracks pip's requirements files there. On the 254
+  pinned projects the second adds two files, both in `tqdm`. Without them the scanner loses
   [191 signs of 85,693](../../benchmarks/stack-coverage/README.md#what-daodans-copy-loses) in 29 folders nobody names.
   A module names one with a file it reads there (`.docker/Dockerfile`): the walk then enters the folder and every other
   file in it is collected by its own kind. A criterion for the whole folder (`.docker/`) would take any file in it, a key too.
@@ -98,6 +106,7 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 - [`tests/test_file_criteria.py`](../../tests/test_file_criteria.py) and its list of the 618 kinds of path the lists before
   the register collected, [`collected-before.json`](../../tests/fixtures/file-criteria/collected-before.json)
 - [`tests/test_codebase_map_stack_recognition.py`](../../tests/test_codebase_map_stack_recognition.py)
+- [`tests/test_findings_perimeter.py`](../../tests/test_findings_perimeter.py), for the dot folders
 - [Step 1](../architecture/steps/01-list-files.md) and [step 3](../architecture/steps/03-recognize-stack.md)
 
 ## Related

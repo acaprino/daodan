@@ -266,8 +266,18 @@ says «4 test finora», with no percentage.
 - An SDK can add packages to its project by itself: `MSTest.Sdk` references `MSTest.TestFramework`, and `Aspire.AppHost.Sdk`
   references `Aspire.Hosting.AppHost`. The evaluation holds them, defined in a file outside the project. Step 4 lists one
   only where the project's `Directory.Packages.props` gives its version.
+- An SDK that the .NET SDK carries is listed as a package where the project writes a version for it
+  (`Microsoft.NET.Sdk/9.0.100`). MSBuild never asks NuGet for it: the resolver of the .NET SDK comes first (priority 5000
+  against 6000) and ignores the version.
 - With `Microsoft.Build.CentralPackageVersions`, the versions of `Packages.props` come from the evaluation. A
-  `GlobalPackageReference` that this file writes is not read: NuGet's own file is `Directory.Packages.props`.
+  `GlobalPackageReference` is read in `Directory.Packages.props` alone, not in `Packages.props` nor in a file that
+  either imports.
+- **Example.** The shop's `Till.csproj` asks for `Shop.Printer` without a version, and a later group gives it 2.1.0 with
+  `PackageReference Update`. MSBuild cannot evaluate the project, and Daodan lists `Shop.Printer` without a version: of
+  several lines about one package, the reader of a project file keeps the first. Of two `PackageVersion` of one package,
+  each with its own condition, the central file keeps the first and the project takes the last, without a gap.
+- A version written as `$(Name)` in a `Directory.Build.props` is missing. What MSBuild gives reaches the references of the
+  project file alone.
 - NuGet reads the `global.json` above the solution when a solution is built, and the one above the project otherwise. Daodan
   takes the second.
 - An SDK that NuGet cannot download stops the evaluation of its project (`model_failed`, MSB4236). The declaration stays.
