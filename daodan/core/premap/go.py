@@ -136,7 +136,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             cleaned = origins.origin(entry)
             if cleaned and cleaned not in registries:
                 registries.append(cleaned)
-    declarations = []
+    declarations, answered = [], []  # the requirements, and the go.mod files that have all of theirs here
     work_replacements = {}
     for cwd, argv, _mode in [k for k in answers if k[1] == "go work edit -json"]:
         text = answer(cwd, argv, None)
@@ -220,6 +220,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if broken:
             gaps.append({"kind": "model_failed", "path": mod, "detail": "go list: " + "; ".join(broken[:5])})
         requires = (written or {}).get("Require") or []
+        if written is not None:
+            answered.append(manifest)
         # A module of the checkout is built from its folder only through a `replace` to a path, or when one
         # `go.work` lists both; otherwise Go takes the version it requires as published: no edge.
         depends = {}  # a local dependency's name, or its folder when the module there has another name -> its folder
@@ -286,4 +288,4 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
                       **({"packages": declarations} if declarations else {}),
                       **({"starts": starts} if starts else {}),
-                      **({"builds": builds} if builds else {})}, "gaps": gaps}
+                      **({"builds": builds} if builds else {})}, "gaps": gaps, "covers": {"packages": answered}}

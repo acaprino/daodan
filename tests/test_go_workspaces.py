@@ -234,6 +234,23 @@ def test_mercury_alone_and_with_the_go_command_leaves_the_same_requirements_to_a
     assert all(unit["depends_on"] == [] for unit in record["units"] if unit["root"].startswith("indirect/"))  # no edge
 
 
+def test_the_go_command_s_answer_for_a_go_mod_takes_the_place_of_what_mercury_reads_there(real_stack, tmp_path):
+    """Mercury opens no folder of examples, so it misses the `replace` lines of a member there, which hold for the others."""
+    files = {"go.work": work("./app", "./examples/demo"), "codec/go.mod": mod(CODEC),
+             "app/go.mod": mod("example.org/app", f"{WIRE} v1.1.0", f"{CODEC} v1.0.0", f"{LIB} v1.0.0 indirect"),
+             "examples/demo/go.mod": mod("example.org/demo", replace=(
+                 f"{WIRE} => {FIRST}", f"{CODEC} => ../../codec", f"{LIB} => {SECOND}"))}
+    manifest = project(tmp_path, files)
+    alone = left(stack_packages.declarations(stack_recognition.ensure(manifest)))
+
+    def joined(runner):
+        return left(premap.write(manifest, sources=(go, stack_packages), runner=runner)["packages"])
+
+    assert joined(lambda commands, **_: answers(files, commands)) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
+    assert joined(lambda commands, **_: [{"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"}
+                                         for _ in commands]) == alone
+
+
 @pytest.mark.parametrize("files", [files for files, _, _ in CASES.values() if refused(files)],
                          ids=[name for name, (files, _, _) in CASES.items() if refused(files)])
 def test_a_workspace_the_go_command_refuses_keeps_its_cause_beside_the_modules_it_describes_alone(files):
