@@ -55,9 +55,11 @@ from __future__ import annotations
 import json
 import posixpath
 from pathlib import PurePosixPath
+import re
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
+from daodan.core.build_units import msbuild_version
 from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
@@ -82,6 +84,7 @@ PROJECT_FILES = {"dotnet": (*(f"*{suffix}" for suffix in (*PROJECTS, *SOLUTIONS)
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
 CENTRAL, GLOBAL = "Directory.Packages.props", "GlobalPackageReference"  # GLOBAL is asked only where CENTRAL writes one
+PACKAGE_ID = re.compile(r"\w+([.-]\w+)*")  # an identifier, by the rule NuGet itself has for it (`PackageIdValidator`)
 INNER = "\x1d"  # starts the answer of each inner build in `EVALUATE`'s output
 EVALUATE = ('o=$(dotnet msbuild "$0" -nologo "$@"); s=$?; printf "%s\\n" "$o"; [ "$s" = 0 ] || exit "$s"; for f in'
             ' $(printf "%s" "$o" | python3 -c \'import json, sys; p = json.load(sys.stdin)["Properties"];'
@@ -99,6 +102,67 @@ ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FI
 
 def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
+
+
+def _condition(node) -> str | bool:
+    """What a literal `Condition` says, True for none, else the condition as written: only MSBuild evaluates it."""
+    said = (node.get("Condition") or "").strip()
+    return {"": True, "true": True, "'true'": True, "false": False, "'false'": False}.get(said.casefold(), said)
+
+
+def _conditions(node, parents: dict) -> list[str] | None:
+    """The conditions of an item and of the elements that hold it, the outermost first. None for an item that no
+    evaluation has: a literal excludes it, or a target makes it when it runs."""
+    found: list[str] = []
+    while node is not None:
+        parent, said = parents.get(node), []
+        if parent is not None and parent.tag == "Choose":  # MSBuild takes the first branch whose condition holds
+            for branch in parent:
+                if branch is node:
+                    break
+                if (before := _condition(branch)) is True:
+                    return None
+                said += [f"!({before})"] if before else []
+        if node.tag == "Target" or (own := _condition(node)) is False:
+            return None
+        found[:0] = [*said, *([] if own is True else [own])]
+        node = parent
+    return found
+
+
+def every(conditions: list[str]) -> str:
+    """The condition of MSBuild that holds where each of these does."""
+    return f"({') and ('.join(conditions)})" if len(conditions) > 1 else "".join(conditions)
+
+
+def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], list[dict]]:
+    """The items of `kinds` that a file of MSBuild states, read from its tree (`manifest_syntax.xml`): by kind and name
+    (casefolded), one row for each condition, with the `version` and the condition (`target`) as the file writes them, and
+    the `line`. In the order of the file, as MSBuild evaluates it, an `Update` changes the items before it, or gives a row
+    to those of the files that import this one, and a `Remove` takes them away, unless a condition leaves it to MSBuild.
+    Of two items with one name NuGet keeps the first (`CheckForDuplicateNuGetItemsTask`)."""
+    parents = {child: parent for parent in project.iter() for child in parent}
+    held: dict[tuple[str, str], list[dict]] = {}
+    for node in project.iter():
+        if node.tag not in kinds or (conditions := _conditions(node, parents)) is None:
+            continue
+        target, version, update = every(conditions), msbuild_version(node), not node.get("Include")
+        if not target:
+            for name in (node.get("Remove") or "").split(";"):
+                held.pop((node.tag, name.strip().casefold()), None)
+        for name in map(str.strip, (node.get("Include") or node.get("Update") or "").split(";")):
+            if not PACKAGE_ID.fullmatch(name):
+                continue
+            rows = held.setdefault((node.tag, name.casefold()), [])
+            if not version and (rows if update else any("target" not in row for row in rows)):
+                continue  # it asks for no more than what is there
+            same = rows if update and not target else [row for row in rows if row.get("target", "") == target]
+            for row in same if update else ():
+                row.update(version=version, line=lines[node])
+            if not same:
+                rows.append({"name": name, "line": lines[node], **({"version": version} if version else {}),
+                             **({"target": target} if target else {})})
+    return held
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:

@@ -533,6 +533,83 @@ def test_an_item_that_has_a_version_for_each_condition_has_none_that_the_reader_
         ("nuget", "Kit", "App/App.csproj"): None, ("nuget", "Plain", "App/App.csproj"): "1.2.3"}
 
 
+def _items(*rows):
+    """An MSBuild file whose items are `rows`, one on each line from the second."""
+    return "<Project><ItemGroup>\n" + "\n".join(rows) + "\n</ItemGroup></Project>\n"
+
+
+def _read(central, project) -> dict:
+    """What the reader states of a central file and of the project below it: {file: [(name, version, condition, line)]}."""
+    from types import SimpleNamespace
+
+    texts = {"Directory.Packages.props": central, "App/App.csproj": project}
+    result = project_files.run(SimpleNamespace(inventory=SimpleNamespace(files=list(texts), text=texts.__getitem__)))
+    out = {"Directory.Packages.props": [], "App/App.csproj": []}
+    for row in result["facts"]["packages"] if result else ():
+        path, _, line = row["declared_in"].partition("#L")
+        out[path].append((row["name"], row.get("version"), row.get("target"), int(line)))
+    return out
+
+
+@pytest.mark.parametrize("central,project,given,asked", [
+    # The form that NuGet's documentation gives for a project with several target frameworks.
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />',
+            f'<PackageVersion Include="Kit" Version="9.0.0" Condition="{NET9}" />'),
+     _items('<PackageReference Include="Kit" />'),
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 3)], [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 2)]),
+    (f'<Project><Choose><When Condition="{NET8}"><ItemGroup><PackageVersion Include="Kit" Version="8.0.1" /></ItemGroup>'
+     '</When>\n<Otherwise><ItemGroup><PackageVersion Include="Kit" Version="9.0.0" /></ItemGroup></Otherwise></Choose></Project>',
+     _items('<PackageReference Include="Kit" />'),
+     [("Kit", "8.0.1", NET8, 1), ("Kit", "9.0.0", f"!({NET8})", 2)],
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", f"!({NET8})", 2)]),
+    # A project that gives its own version to a reference, in a group with a condition.
+    ("<Project />", '<Project><ItemGroup><PackageReference Include="Kit" /></ItemGroup>\n'
+                    f'<ItemGroup Condition="{NET8}">\n<PackageReference Update="Kit" Version="8.0.1" /></ItemGroup></Project>',
+     [], [("Kit", "8.0.1", NET8, 3)]),
+    # The reference and the version have a condition each: both must hold.
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />'),
+     _items("<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\" />"),
+     [("Kit", "8.0.1", NET8, 2)], [("Kit", "8.0.1", f"('$(CI)' == '') and ({NET8})", 2)]),
+    # MSBuild alone knows the value: the request stays, with its condition and no version.
+    ("<Project />", _items(f'<PackageReference Include="Kit" Version="$(KitVersion)" Condition="{NET8}" />'),
+     [], [("Kit", None, NET8, 2)]),
+    # A literal condition needs no evaluation, and a version without a condition has none to keep.
+    (_items('<PackageVersion Include="Kit" Version="1.2.3" Condition="true" />',
+            """<PackageVersion Include="Kit" Version="1.0.0" Condition="'false'" />"""),
+     _items('<PackageReference Include="Kit" />'), [("Kit", "1.2.3", None, 2)], [("Kit", "1.2.3", None, 2)]),
+], ids=["central alternatives", "branches", "an update", "two conditions", "an expression", "literal conditions"])
+def test_each_condition_of_an_msbuild_file_has_its_version_and_none_is_chosen(central, project, given, asked):
+    assert _read(central, project) == {"Directory.Packages.props": given, "App/App.csproj": asked}
+
+
+@pytest.mark.parametrize("rows,asked", [
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" Version="1.5.0" />'],
+     [("Kit", "1.5.0", None, 3)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" PrivateAssets="all" />'],
+     [("Kit", "1.0.0", None, 2)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Remove="kit" />'], []),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', f'<PackageReference Remove="Kit" Condition="{NET8}" />'],
+     [("Kit", "1.0.0", None, 2)]),
+    (['<PackageReference Include="Kit; Other.Kit" Version="1.0.0" />'], [("Kit", "1.0.0", None, 2), ("Other.Kit", "1.0.0", None, 2)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Include="Kit" Version="2.0.0" />'],
+     [("Kit", "1.0.0", None, 2)]),
+], ids=["updated", "updated without a version", "removed", "removed in one case", "two names", "twice"])
+def test_the_items_of_an_msbuild_file_are_read_in_its_order(rows, asked):
+    """The last `Update` and `Remove` win, as MSBuild evaluates them. Of two references to one package NuGet keeps the first."""
+    assert _read("<Project />", _items(*rows, '<PackageReference Include="Last" Version="1.0.0" />')) == {
+        "Directory.Packages.props": [], "App/App.csproj": [*asked, ("Last", "1.0.0", None, len(rows) + 2)]}
+
+
+@pytest.mark.parametrize("rows,names", [
+    (['<GlobalPackageReference Include="Kit" Version="1.0.0" />'], ["Kit"]),
+    (['<GlobalPackageReference Include="Kit" Version="1.0.0" Condition="false" />'], []),
+    (['<GlobalPackageReference Include="Kit" Version="1.0.0" />', '<GlobalPackageReference Remove="Kit" />'], []),
+    (['<GlobalPackageReference Include="Kit;Other" Version="1.0.0" />'], ["Kit", "Other"]),
+], ids=["given", "excluded", "removed", "two names"])
+def test_a_global_package_reference_that_msbuild_drops_is_no_package(rows, names):
+    assert [name for name, *_ in _read(_items(*rows), "<Project />")["Directory.Packages.props"]] == names
+
+
 def test_the_reader_states_the_references_a_project_file_writes_and_none_its_sdk_implies():
     """`dotnet new blazorwasm` writes its package with a version, at its line; what an SDK or `UseMaui` references
     for a project only MSBuild's evaluation states (`dotnet`): the reader adds nothing at the Project line."""

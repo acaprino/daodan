@@ -4,22 +4,21 @@
 the file's first line. An MSBuild project (`.csproj`) or `Directory.Build.props`: `TargetFramework`, each of
 `TargetFrameworks`, and C#'s `LangVersion`, with `line`. A value naming an MSBuild property is a
 `toolchain_undeclared` gap: only MSBuild's evaluation states it. The `PackageReference`, `PackageVersion`,
-`GlobalPackageReference` and `FrameworkReference` items the file writes are `packages`, with their line; what a
-project's SDK references for it (the Web SDK's `Microsoft.AspNetCore.App`) only MSBuild's evaluation states (`dotnet`).
+`GlobalPackageReference` and `FrameworkReference` items the file writes are `packages`, with their line, one for each
+condition (`target`): which one holds, and what a project's SDK references for it (the Web SDK's
+`Microsoft.AspNetCore.App`), only MSBuild's evaluation states (`dotnet`).
 """
 from __future__ import annotations
 
 from pathlib import PurePosixPath
-import xml.etree.ElementTree as ET
 from xml.parsers import expat
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
-from daodan.core.premap.dotnet import CENTRAL, GLOBAL, PROJECTS
+from daodan.core.premap.dotnet import CENTRAL, GLOBAL, PROJECTS, every, package_items
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v9", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v10", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SWIFT = "Package.swift"
@@ -27,24 +26,21 @@ SHARED = ("Directory.Build.props", CENTRAL)
 PROJECT_FILES = {"swiftpm": SWIFT, "dotnet": (*(f"*{suffix}" for suffix in PROJECTS), *SHARED)}
 
 
-def _literal(node) -> str | None:
-    """The version that the file itself states: only MSBuild's evaluation states that of an expression."""
-    version = msbuild_version(node)
-    return version if version and "$(" not in version else None
-
-
-def _central(text: str) -> dict[str, str]:
-    """A `Directory.Packages.props`' `PackageVersion`s: name (casefolded) -> version."""
+def _central(text: str) -> dict[str, list[dict]]:
+    """A `Directory.Packages.props`' `PackageVersion`s: name (casefolded) -> one row for each condition."""
     try:
-        project = ET.fromstring(text)
-    except ET.ParseError:
+        return {name: rows for (_, name), rows in package_items(*xml(text), "PackageVersion").items()}
+    except (ValueError, expat.ExpatError):
         return {}
-    return {(node.attrib.get("Include") or node.attrib.get("Update") or "").strip().casefold(): version
-            for node in project.iter() if node.tag.rsplit("}", 1)[-1] == "PackageVersion"
-            for version in [_literal(node)] if version}
 
 
-def _nearest(rel: str, centrals: dict[str, dict]) -> dict[str, str]:
+def _supplied(row: dict, central: list[dict]) -> list[dict]:
+    """A reference without a version of its own, with each version that the central file gives it, and its condition."""
+    return [{**row, "version": one.get("version", ""), "target": every([each["target"] for each in (row, one) if "target" in each])}
+            for one in central]
+
+
+def _nearest(rel: str, centrals: dict[str, dict]) -> dict[str, list[dict]]:
     """The versions of the `Directory.Packages.props` MSBuild imports for `rel`: the first in its folder or above."""
     folder = PurePosixPath(rel).parent
     while folder.as_posix() not in centrals and folder.as_posix() != ".":
@@ -52,8 +48,7 @@ def _nearest(rel: str, centrals: dict[str, dict]) -> dict[str, str]:
     return centrals.get(folder.as_posix(), {})
 
 
-def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, gaps: list,
-             central: dict[str, str]) -> None:
+def _msbuild(rel: str, text: str, toolchains: list, packages: list, gaps: list, central: dict[str, list[dict]]) -> None:
     try:
         project, lines = xml(text)
     except (ValueError, expat.ExpatError) as error:
@@ -61,21 +56,22 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
                      "remedy": "Correct the project XML and rescan."})
         return
 
-    def add_pkg(name: str, element, version: str | None) -> None:
-        if not name or "$(" in name or (name.casefold(), rel) in seen:
-            return
-        seen.add((name.casefold(), rel))
-        line = lines.get(element)
-        packages.append({"ecosystem": "nuget", "name": name, "declared_in": f"{rel}#L{line}" if line else rel,
-                         **({"version": version} if version else {})})
+    seen = set()
+    for (kind, name), rows in package_items(project, lines, "PackageReference", "PackageVersion", GLOBAL,
+                                            "FrameworkReference").items():
+        if name in seen:
+            continue
+        seen.add(name)
+        if kind == "PackageReference" and name in central:  # central package management
+            rows = [given for row in rows for given in ([row] if "version" in row else _supplied(row, central[name]))]
+        # A reference without a version says no more than the conditions that give it one.
+        rows = [row for row in rows if row.get("version") or row.get("target")] or rows
+        packages += [{"ecosystem": "nuget", "name": row["name"], "declared_in": f"{rel}#L{row['line']}",
+                      **({"version": row["version"]} if row.get("version") and "$(" not in row["version"] else {}),
+                      **({"target": row["target"]} if row.get("target") else {})} for row in rows]
 
     for node in project.iter():
-        field = node.tag.rsplit("}", 1)[-1]
-        if field in ("PackageReference", "PackageVersion", GLOBAL, "FrameworkReference"):
-            pkg = (node.attrib.get("Include") or node.attrib.get("Update") or "").strip()
-            # a `PackageReference` without its own version takes the central one (central package management)
-            add_pkg(pkg, node, _literal(node) or (central.get(pkg.casefold()) if field == "PackageReference"
-                                                        else None))
+        field = node.tag
         if field not in MSBUILD or not (node.text or "").strip():
             continue
         value = node.text.strip()
@@ -104,7 +100,7 @@ def _swift_version(text):
 
 
 def run(context: FactContext) -> FactResult | None:
-    toolchains, packages, gaps, seen = [], [], [], set()
+    toolchains, packages, gaps = [], [], []
     centrals = {PurePosixPath(rel).parent.as_posix(): _central(context.inventory.text(rel))
                 for rel in context.inventory.files if PurePosixPath(rel).name == CENTRAL}
     for rel in context.inventory.files:
@@ -118,7 +114,7 @@ def run(context: FactContext) -> FactResult | None:
             else:
                 toolchains.append({"tool": "swift", "version": version, "declared_in": rel, "line": 1})
         elif name.endswith(PROJECTS) or name in SHARED:
-            _msbuild(rel, context.inventory.text(rel), toolchains, packages, seen, gaps, _nearest(rel, centrals))
+            _msbuild(rel, context.inventory.text(rel), toolchains, packages, gaps, _nearest(rel, centrals))
     if not toolchains and not packages and not gaps:
         return None
     facts = {**({"toolchains": toolchains} if toolchains else {}),
