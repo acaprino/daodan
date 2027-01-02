@@ -75,6 +75,9 @@ opaque, walk both paths and report the unsupported Git identity separately.
   **Example.** The same commit is packed twice. Right after `npm ci` the archive has 22 source maps more than
   after the tests, which write in `node_modules` and make npm read each `package.json`. The CI comparison names
   the 22 files and the release waits for the archive of the job.
+- Review the OSV-Scalibr that Mercury compiles. The pin once watched another revision, and the comparison answered that
+  nothing had changed while two linked packages differed. [`refresh.py`](../../mercury/upstream/README.md#review-an-update)
+  now refuses that, and asks `go list -deps` which packages are linked.
 - Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
   `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
@@ -800,7 +803,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `alpine`/`bookworm` in `beszel`), Renovate's `github-actions` `uses-with` emitted unexpanded `${{ ... }}` expressions
   (poisoning Python `3.12` in `healthchecks` and appearing in 6 other repos), and `_requests` flagged pins already
   satisfied after a `go.mod` minimum (`go 1.27.4` vs `1.27.4` in `pocket-id`, `1.25` vs `1.25.0` in `apache-answer`,
-  `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `renovate.py` skips `${{ ... }}`
+  `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `mercury_ci.py` skips `${{ ... }}`
   expressions (already recorded as `model_partial` by `_setup_tools`), `preparation._requests` rejects any cached
   `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
   `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and the workflow folders, and `_compatible_pin`
@@ -890,7 +893,7 @@ only in the environment.
 | [CMake](build-tools/cmake.md#commands-daodan-runs) (5/5) | `CMakeLists.txt`, `CMakePresets.json` | CMake's configure presets; its File API (`codemodel-v2`, `cache-v2` and `configureLog-v1`); CTest's test list as JSON | Conan/vcpkg pass `-C init.cmake` (vcpkg wins with `choice` gap if both exist). Step 5 disconnects `FetchContent` with `provider.cmake` (fallback Dockerfile replay). `WORKERS=("CMAKE_BUILD_PARALLEL_LEVEL",)`. Multi-executable targets fixed (W2 C4). Only `arm-none-eabi-*` cross-compiler supported (Arm GitLab SHA-256). Note: step 4 and step 5 can use different CMake releases — check both |
 | [Meson](build-tools/meson.md#commands-daodan-runs) (5/5) | `meson.build`, cross files (`[host_machine]`) | `meson setup` with wrap downloads off; `meson introspect` of targets, project info, tests, build files and installed files | **Never downloads wraps** ([ADR 11/12](../adr/2026-12-11-configure-meson-without-downloading-wraps.md)). Uses Ninja (`1.13.2`). Failed setup falls back to plain introspection (`model_partial`). Multi-executable targets fixed (W2 C4) |
 | [Autotools](build-tools/autotools.md#commands-daodan-runs) (5/5) | `configure.ac`/`configure.in`, `Makefile.am` | `autoconf` traces; `autoreconf`; an out-of-tree `configure` (exit status preserved, W2); Make's printed database | Uses Bear `3.1.3` (SHA-256 `.deb`) in step 5. Symlinked/unreadable `configure.ac` emits per-file gap (#111). System-interpreter tests under `/usr/*` are skipped by Callgrind |
-| [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Renovate reads the manifest; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
+| [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Mercury's manifest reader reads it; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
 | [vcpkg](build-tools/vcpkg.md#commands-daodan-runs) (5/5) | `vcpkg.json` | a host JSON reader (`premap/vcpkg.py`); the CMake preparation runs `vcpkg install` for the `x64-linux` triplet, `vcpkg list` and `x-package-info` | Restores **only beside `CMakeLists.txt`** (`VCPKG_MANIFEST_INSTALL=OFF`). `vcpkg-glibc` SHA-256 verified from GitHub release (`native_tools.py`); registry baseline is not the program version. Needs GitHub host approval |
 | [Bazel](build-tools/bazel.md#commands-daodan-runs) (5/5 C/C++) | top `MODULE.bazel`, `WORKSPACE(.bazel)` | `bazel query` of the library, binary and test rules as streamed JSON, going on past errors; `bazel mod graph` as JSON (min 3 GB, `USER=daodan`, one output root for preparation and execution) | `package_graphs` schema & `@@//` confinement fixed (W2 C3). Step 5 uses `aquery` for C/C++ compdb; non-C/C++ targets stop at step 4. BCR/GitHub hosts require approval |
 
@@ -1163,7 +1166,7 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
   - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not
     run on it, because it is often a layer that is invalid without the application's file.
-  - Renovate alone reads the toolchain in an official image's tag.
+  - The toolchain in an official image's tag comes from `image_toolchain` in `mercury_manifests.py` alone.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
@@ -1330,7 +1333,7 @@ provenance, without a container CLI or preparation specialist:
 | Bundler / RubyGems | `Gemfile`, `*.gemspec` | `.rb` included in stack inventory; `.gemspec` deps attributed to own file |
 | Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved |
 | SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`) |
-| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. Renovate gives a task that names no package as a dependency, with the whole command and its passwords as the name: `renovate.py` drops it (28 December 2026). A task that runs `npm:vite@5.4.0` still gives Vite |
+| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. A task gives only the package that its `deno run`, `install` or `add` names: `deno run npm:vite@5.4.0` gives Vite. The command and its other words, which can hold a password, are never stored |
 | Cabal & Stack (Haskell) | `*.cabal`, `stack.yaml` | `manifest_partial` (no Cabal grammar in pinned pack; no GHC model) |
 | Dune (OCaml) | `dune-project` | `manifest_partial` (no Dune grammar; no `dune describe` model) |
 | MSBuild C++ | `*.vcxproj`, `*.vcproj` | Recognized (Stack Analyzer `.23`), no `compile_commands.json` -> no step 5 |

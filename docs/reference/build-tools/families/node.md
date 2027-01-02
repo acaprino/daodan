@@ -29,8 +29,8 @@ Step 3 also reads, on the host, the releases of `pnpm-lock.yaml`, `yarn.lock`, `
 Yarn's and Bun's do not. For npm 7 and later Mercury gives the releases, and `npm-files` who needs them.
 
 A source this file names runs only when the stack found one of its tools. A source it does not name is offered on
-every project: `angular-workspace` (which asks for a command only where a workspace file is), `renovate` and the
-static module graph are such sources (`daodan/core/premap/__init__.py`, `BUILD_TOOLS` and `_chosen`).
+every project: `angular-workspace` (which asks for a command only where a workspace file is), `mercury-manifests`,
+`mercury-yarn` and the static module graph are such sources (`daodan/core/premap/__init__.py`, `BUILD_TOOLS` and `_chosen`).
 
 ## Model (step 4)
 
@@ -41,12 +41,13 @@ source reads files and runs nothing of the project.
 |---|---|---|
 | module graph (`daodan/core/build_units.py`) | host | pnpm workspace declarations and named standalone Nx projects outside an Nx workspace |
 | `npm` (`premap/npm.py`) | container | the selected manager's package units, membership, edges and entry files. npm can also confirm script nodes |
-| `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, descriptions, file links, registry URLs and install script warnings |
+| `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, catalogs, descriptions, file links, registry URLs and install script warnings |
 | `npm-tests` (`premap/npm_tests.py`) | host | the `tests` entries: the `test` script and the runner it names |
 | `npm-start` (`premap/npm_start.py`) | host | the `starts` and `builds` entries of the `dev`, `start` and `build` scripts, Electron and Tauri apps |
 | `tsc` (`premap/tsc.py`) | container | each `tsconfig*.json` as TypeScript resolves it ([tsc](../tsc.md)) |
 | `angular-workspace` (`premap/angular_workspace.py`) | container | the projects and targets of an Angular workspace ([Angular CLI](../angular-cli.md)) |
-| `renovate` (`premap/renovate.py`) | container | the stated toolchains (Node, Bun, `packageManager`), catalogs, and the `yarn.lock` check ([Yarn](../yarn.md)) |
+| `mercury-manifests` (`premap/mercury_manifests.py`) | host | the stated toolchains (Node, Bun, `packageManager`) |
+| `mercury-yarn` (`premap/mercury_yarn.py`) | container | the `yarn.lock` check ([Yarn](../yarn.md)) |
 
 **Fast scan.** The map opens with package declarations and scripts. Package units, npm links, Lerna membership,
 Nx workspace projects and Angular projects wait for their tools in the container. A `model_not_run` gap identifies
@@ -345,7 +346,7 @@ is free, with the remedy to close programs.
 - `daodan/core/preparation/base.py`, `__init__.py`: restore and rebuild lines, `toolchains` (mise), gap parsers.
 - `daodan/core/node_preparation.py`: the shared seed volumes.
 - `daodan/core/premap/npm.py`, `npm_lock.py`, `npm_start.py`, `npm_tests.py`, `tsc.py`, `angular_workspace.py`,
-  `renovate.py`, and `daodan/core/build_units.py`: the model.
+  `mercury_manifests.py`, `mercury_yarn.py`, and `daodan/core/build_units.py`: the model.
 - `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 6 tool.
 - `daodan/core/indexers/typescript.py`, `components.py`: the index.
 - `daodan/core/dynamic/javascript.py`, `runner.py`, `app.py`, `module_runtime.py`: tests, builds and starts.

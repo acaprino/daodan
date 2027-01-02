@@ -26,7 +26,7 @@ vcpkg restores only beside a `CMakeLists.txt`:
 | 5 `link_calls` | container, preparation of the index | the same install before the configure | resolved headers for `scip-clang` |
 | 7 `run_and_observe` | container, preparation of the tests and of a start | the same install before the Debug configure | dependencies ready for CTest and for the started program |
 
-Renovate, which reads the other manifests, has no vcpkg manager: the reader is Daodan's (`premap/vcpkg.py`). The
+Mercury's file dictionary has no vcpkg manager: the reader is Daodan's (`premap/vcpkg.py`). The
 initial cache and how every configure reads it are in the [family](families/c-cpp.md#dependencies).
 
 ## Commands Daodan runs

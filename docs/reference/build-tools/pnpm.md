@@ -81,8 +81,7 @@ changed in pnpm 12.
 - `daodan/core/build_units.py`: `_pnpm_workspace`.
 - `daodan/core/preparation/node.py`: `RESTORES["pnpm"]`, `pnpm`, `PNPM_LINES`, `pnpm_lock_version`,
   `corepack_names`, `prefix`, `restore_scoped`, `_workspaces`, `local_entries`.
-- `daodan/core/premap/npm_lock.py`, `npm_start.py`: registries and the runner.
-- `daodan/core/premap/renovate.py`: catalogs (`pnpm.catalog.<name>`) as shared version tables.
+- `daodan/core/premap/npm_lock.py` (registries, and catalogs in `_catalogs`), `npm_start.py` (the runner).
 
 ## Limits and known gaps
 

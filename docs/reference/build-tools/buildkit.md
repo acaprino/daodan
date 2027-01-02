@@ -105,7 +105,7 @@ number of steps can grow while the build is solved. Daodan builds with `--progre
 - [`daodan/core/premap/dockerfile.py`](../../../daodan/core/premap/dockerfile.py) and
   [`dockerfile_stages.go`](../../../daodan/core/premap/dockerfile_stages.go): the `buildkit` source and its
   helper.
-- [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): `_ci_builds`, the `ci_builds`
+- [`daodan/core/premap/mercury_ci.py`](../../../daodan/core/premap/mercury_ci.py): `_ci_builds`, the `ci_builds`
   facet.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["daodan-dockerfile"]`,
   `DOCKERFILE`.

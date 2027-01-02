@@ -123,7 +123,7 @@ a JSON array of them, and they are recognised with the same rules as the manifes
 ```json
 [
   { "type": "python", "name": "requests", "version": ">=2", "path": "setup.cfg", "line": 4, "source": "python-build" },
-  { "type": "npm", "name": "react", "path": "package.json", "source": "renovate" }
+  { "type": "npm", "name": "react", "path": "package.json", "source": "npm-files" }
 ]
 ```
 
@@ -287,7 +287,7 @@ import './autoload.js';
 import { analyser, FSProvider, type Declaration } from './index.js';
 
 const declarations: Declaration[] = [
-  { type: 'npm', name: 'react', path: 'package.json', line: 12, source: 'renovate' },
+  { type: 'npm', name: 'react', path: 'package.json', line: 12, source: 'npm-files' },
 ];
 
 const result = await analyser({
