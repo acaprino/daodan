@@ -83,6 +83,78 @@ test('reads local declarations and those of profiles without promoting POM defau
   expect(mavenProject('<project><artifactId>broken</artifactId>')).toBeNull();
 });
 
+test('keeps the BOMs a pom imports apart from its dependencies, and nothing of what they manage', () => {
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><properties><platform.group>org.invented</platform.group>
+    <line>7.2</line><platform.version>\${line}.1</platform.version></properties>
+    <dependencyManagement><dependencies>
+      <dependency><groupId>\${platform.group}</groupId><artifactId>platform-bom</artifactId><version>\${platform.version}</version>
+        <type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>org.invented</groupId><artifactId>inherited-bom</artifactId><version>\${of.the.parent}</version>
+        <type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>\${of.the.parent}</groupId><artifactId>unnamed-bom</artifactId><version>1</version>
+        <type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>org.invented</groupId><artifactId>parts</artifactId><version>3</version><type>pom</type></dependency>
+      <dependency><groupId>org.invented</groupId><artifactId>core</artifactId><version>4</version></dependency>
+    </dependencies></dependencyManagement>
+    <dependencies><dependency><groupId>org.invented</groupId><artifactId>core</artifactId></dependency></dependencies>
+    <profiles><profile><dependencyManagement><dependencies><dependency><groupId>org.invented</groupId>
+      <artifactId>next-bom</artifactId><version>8</version><type>pom</type><scope>import</scope></dependency>
+    </dependencies></dependencyManagement></profile></profiles></project>`);
+
+  expect(project?.boms).toStrictEqual([
+    ['maven', 'org.invented:platform-bom', '7.2.1'],
+    ['maven', 'org.invented:inherited-bom', ''],
+    ['maven', 'org.invented:next-bom', '8'],
+  ]);
+  expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
+});
+
+test('a BOM is a declaration with its role, no technology, and the Spring Boot version of its build', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'specfy-jvm-'));
+  try {
+    const pom = (
+      id: string,
+      { version, dependency }: { version: string; dependency: string }
+    ): string => `<project><artifactId>${id}</artifactId>
+      <dependencyManagement><dependencies><dependency><groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-dependencies</artifactId><version>${version}</version><type>pom</type><scope>import</scope>
+      </dependency></dependencies></dependencyManagement><dependencies>${dependency}</dependencies></project>`;
+    const starter =
+      '<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId></dependency>';
+    const files = {
+      'unused/pom.xml': pom('unused', { version: '3.4.0', dependency: '' }),
+      'before/pom.xml': pom('before', { version: '2.1.9.RELEASE', dependency: starter }),
+      'after/pom.xml': pom('after', { version: '2.2.0.RELEASE', dependency: starter }),
+    };
+    for (const [file, content] of Object.entries(files)) {
+      const full = path.join(root, file);
+      await mkdir(path.dirname(full), { recursive: true });
+      await writeFile(full, content);
+    }
+    const result = await analyser({ provider: new FSProvider({ path: root }) });
+    const named = (name: string): (typeof result)['childs'][number] | undefined =>
+      result.childs.flatMap((pl) => [pl, ...pl.childs]).find((pl) => pl.name === name);
+
+    expect([...(named('unused')?.techs ?? [])]).toStrictEqual(['maven']);
+    expect(named('unused')?.dependencies).toStrictEqual([]);
+    expect(named('unused')?.toJson(root, true).declarations).toStrictEqual([
+      {
+        type: 'maven',
+        name: 'org.springframework.boot:spring-boot-dependencies',
+        path: 'unused/pom.xml',
+        source: 'stack-analyser',
+        version: '3.4.0',
+        role: 'bom',
+      },
+    ]);
+    expect(named('before')?.techs.has('junit-jupiter')).toBe(false);
+    expect(named('after')?.techs.has('junit-jupiter')).toBe(true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('reads literal Gradle dependencies and skips unapplied plugins and non-dependency strings', () => {
   expect(
     gradleDependencies(
