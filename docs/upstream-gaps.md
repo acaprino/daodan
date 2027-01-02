@@ -254,6 +254,7 @@ This case leaves execution with Go `1.22` unverified.
 | Java with pinned Gradle | JDK 17 when Java is unspecified | **Source.** [Initial JDK selection](../daodan/core/preparation/jvm.py) can change on a plugin request. Check the [Gradle compatibility matrix](https://docs.gradle.org/current/userguide/compatibility.html#java_runtime) for the actual pair. |
 | sbt | 1.13.1 | **Benchmark.** [Module discovery](../benchmarks/tool-coverage/results/jvm-real-graph.json) and [one test class under the JVM agent](../benchmarks/tool-coverage/jvm-and-dotnet.md#result). |
 | .NET SDK | 10.0.404 | **Benchmark.** [MSBuild, restore and launch](../benchmarks/tool-coverage/jvm-and-dotnet.md#result) of a .NET 7 sample with `DOTNET_ROLL_FORWARD=Major`. |
+| .NET SDK, C# calls through scip-dotnet 0.2.16 from the fork (`6dda376aa17f`), step 5 | SDK 10.0.404 builds the tool; the project's own SDK loads it | **Unverified** in Daodan's container at this commit. [The fork's tests](https://github.com/acaprino/scip-dotnet/actions/runs/53293706692) pass on net8.0, net9.0 and net10.0 with the SDKs 8.0.428, 9.0.321 and 10.0.405 (2 January 2027), and the [reader's tests](../tests/test_codebase_map_indexers_csharp.py) on a written index. |
 | .NET SDK, programs with a window | 10.0.404 | **Reader test** (27 December 2026, from Daodan `011d10b7`). [MSBuild's `WinExe`, the target framework and the choice among several](../tests/test_codebase_map_premap_dotnet.py), on recorded answers for eight projects. A program for Windows alone is on the `windows` surface, which no step runs. One on .NET Core 3.1 or earlier has no start. |
 | .NET SDK, a GTK 4 window through GirCore | 10.0.404; GirCore 0.8.1; Ubuntu 24.04's GTK 4.14.5 | **Reader test** (27 December 2026, from Daodan `82a46845`). [The surface](../tests/test_codebase_map_premap_dotnet.py), on recorded answers for three projects, and [the libraries it asks for](../tests/test_preparation_libraries.py). The restore and the installation ran by hand in Daodan's image, without a build: they bring `libgtk-4.so.1`. **Real container · supported** (27 December 2026, on `4dd0959a`, Kiri 0.3.2 on `windows-2025`: [run 52113139762](https://github.com/acaprino/daodan/actions/runs/52113139762)): a small [program](../tests/test_desktop_languages.py) (`gircore`) opened its window and AT-SPI read its three controls. **Real container · failed** with DevToys, whose build order only its solution states ([limit](reference/build-tools/dotnet.md#programs-with-a-window)): [run 52113079335](https://github.com/acaprino/daodan/actions/runs/52113079335). |
 | .NET SDK, windows of real projects | 11.0.100 for ILSpy, as its `global.json` asks. The runs of the others did not record the SDK that Daodan chose. Avalonia; Kiri 0.3.2 on `windows-2025` | **Real container · supported** (27 December 2026, on `4dd0959a`): ShareX's image editor, with 39 controls ([run 52113121842](https://github.com/acaprino/daodan/actions/runs/52113121842)), and YoutubeDownloader ([run 52113135206](https://github.com/acaprino/daodan/actions/runs/52113135206)). Subtitle Edit, with 53 controls (on `2585b279`: [run 52118648996](https://github.com/acaprino/daodan/actions/runs/52118648996)), after two corrections. Its compilation alone passed the 90 seconds of the wait ([run 52113126117](https://github.com/acaprino/daodan/actions/runs/52113126117)), and a start is now [built first](../tests/test_codebase_map_premap_dotnet.py). It leaves out Avalonia's software renderer, and Avalonia refuses `llvmpipe` through GLX, so it ended without a window ([run 52116543025](https://github.com/acaprino/daodan/actions/runs/52116543025)) until the container had [`libegl1`](../tests/test_preparation_libraries.py). **Real container · failed:** ILSpy, whose build runs PowerShell, which the container does not have ([run 52113099109](https://github.com/acaprino/daodan/actions/runs/52113099109)): a limit. |
@@ -649,8 +650,9 @@ of the tool and at least once a month; whoever checks updates the date.
 | scip-typescript 0.6.2 | A configuration with any error counts as none, and no file is indexed (`loadConfigFile` in `dist/src/main.js`). `tsc` reports the error and reads on. Measured on [case 13 of `evidence30`](../benchmarks/scip-indexing/README.md), whose `tsconfig.json` extends a file Nuxt writes | `typescript_config.js` writes the configuration as TypeScript could read it and prints each error, which is a gap (`_unread` in `daodan/core/indexers/typescript.py`). Tests: [`test_typescript_config.py`](../tests/test_typescript_config.py) | No issue of ours opened | 1 January 2027: 0.6.2 is the version in use | A release indexes what TypeScript reads and reports the errors |
 | scip-python 0.6.8 | Its Pyright is older than 1.1.317. Comparing `numpy.ndarray` with a recursive protocol never ends with numpy 2.6.0 (one `np.mean(x)`), and overflows the stack with scipy 1.18.1 (`scipy.signal`, `scipy.cluster`), with numpy 2.5.5 too | The owner's [fork](https://github.com/acaprino/scip-python/tree/daodan-0.6.8), branch `daodan-0.6.8` at `0b3effba`: release 0.6.8 and the commit of PR #260 ([ADR](adr/2027-01-01-install-scip-python-from-the-owners-fork.md)). scipy 1.18.1 with numpy 2.6.0 still overflows there. After an error, or 180 silent seconds, the project is read again without the packages' type stubs, and Python is `partial` (`STILL` and `BOX` in `daodan/core/indexers/python.py`, [ADR](adr/2027-01-01-index-python-again-without-package-stubs-when-scip-python-does-not-end.md), [measurements](../benchmarks/scip-indexing/README.md#python-the-types-that-never-end)) | Pyright repaired it in 1.1.317. On scip-python the same change is PR [#260](https://github.com/sourcegraph/scip-python/pull/260) by a third party, open. Issue [#258](https://github.com/sourcegraph/scip-python/issues/258) has the overflow. No issue of ours opened | 1 January 2027: 0.6.8 is the latest release | Leave the fork when a release contains the change of #260. Drop the second run when a release also ends scipy 1.18 with numpy 2.6 |
 | scip-clang v0.4.1 | The kind of a symbol: `SymbolInformation.kind` is always 0 | Worked around: the kind is read from the suffix of the SCIP descriptor (`code_graph.node_kind`), and a type defined only in C files is a value (`classify` in `daodan/core/indexers/clang.py`). A C++ `typedef` used in a cast stays callable | No issue and no PR found (searches "kind SymbolInformation", "symbol kind", "UnspecifiedKind"); no issue of ours opened | 9 December 2026: on `main` neither `indexer/Indexer.cc` nor `SymbolFormatter.cc` writes the `kind`; the latest release is v0.4.3 | A release writes the `kind`: Daodan reads that |
-| [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `35d118a0e6d3` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with a comment of ours | 9 December 2026: not merged, no review; `main` lacks `VisitGenericName` and `CandidateSymbols` | A release contains #138 and #140 |
-| [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 9 December 2026: open, no review | As above |
+| [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `6dda376aa17f` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with two comments of ours | 2 January 2027: not merged, no review. A second user [confirms it on .NET 10](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8304422767) | A release contains #138 and #140 |
+| [scip-dotnet 0.2.16](#scip-dotnet) | The overload of a reduced extension call or of a constructed generic call: always the first | The same commit of the fork. The reader no longer marks those calls `uncertain` | The same PR #138 | 2 January 2027: as above | As above |
+| [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 2 January 2027: open, no review; its tests wait for a maintainer to start them | As above |
 | [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
 | pnpm 11.5.3 to 11.28.0 | Before `pnpm run`, `verifyDepsBeforeRun` takes the `enableGlobalVirtualStore` that `CI` turns off for a changed setting when the install ran without `CI`, and installs again. In Daodan's container that second install ends with EPERM on the lockfile. Measured on Paperless-ngx (11.15.1), whose start and two test scripts never ran | The restore runs with the `CI=true` of the commands that follow ([pnpm](reference/build-tools/pnpm.md#commands-daodan-runs)), at every version | [Issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in [11.28.1](https://github.com/pnpm/pnpm/releases/tag/v11.28.1) | 22 December 2026, on 11.0.0 to 12.30.1 | No project of the corpus pins a version of the range |
 | pnpm 10 and later | A lockfile in format 6.0, which pnpm 8 wrote by default: the restore ends with `ERR_PNPM_BROKEN_LOCKFILE`. Measured on Next Subscriptions with 12.31.0, whose Next.js was not installed | A folder that declares no pnpm gets pnpm 9, the last that installs the format, and its lockfile is not written (`PNPM_LINES` in `daodan/core/preparation/node.py`, [ADR](adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)). Formats 5.x and 6.1 stay a restore gap | The [changelog of 10.0.0](https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md) removes the conversion on purpose and names pnpm 9 for it. pnpm [no longer supports](https://github.com/pnpm/pnpm/security/policy) the 9 line, whose last release is 9.15.9, of March 2025 | 26 December 2026: 12.31.0 is the latest release | Never expected. Check each major release for a format it drops: format 9.0 would be the next line |
@@ -682,7 +684,7 @@ of the tool and at least once a month; whoever checks updates the date.
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
 in `indexer/SymbolFormatter.cc`; for scip-dotnet, `ScipDotnet/ScipCSharpSyntaxWalker.cs` has `VisitGenericName` and
-reads `CandidateSymbols`; for scip-python, `packages/pyright-internal/src/analyzer/types.ts` has
+reads `CandidateSymbols`, and `ScipDotnet/ScipDocumentIndexer.cs` reads `OriginalDefinition`; for scip-python, `packages/pyright-internal/src/analyzer/types.ts` has
 `protocolCompatibility`. For Noir, run the `anything-llm` measurement again with the new release and count the routes
 that start with `/api`.
 
@@ -1205,19 +1207,31 @@ occurrences measured on Modal (`tests/modal_pytest.py`) on eShop at commit `913a
   the [ADR](adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md).
 - Upstream, PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) adds `VisitGenericName` and brings a
   constructed or reduced method back to its definition (`ReducedFrom`, `OriginalDefinition`). It covers the first case,
-  and a defect the fork does not touch: `MethodDisambiguator` compares the symbol with the members of its type, a
-  constructed method equals none, and the call receives the symbol of the first overload. It does not read the
-  candidates: method groups passed as `Delegate` stay without an occurrence, which PR
-  [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) covers.
+  and a third defect: `MethodDisambiguator` compares the symbol with the members of its type, a constructed method
+  equals none, and the call receives the symbol of the first overload. It does not read the candidates: method groups
+  passed as `Delegate` stay without an occurrence, which PR
+  [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) covers. A generic one (`Map("/orders", Handle<Order>)`)
+  needs both.
 - Checked on 9 December 2026: no scip-dotnet issue treats the two cases, and no release note touches them. On `main`
-  the fork's change applies unmodified, and Roslyn is 5.6.0, on which the two cases are not measured.
+  Roslyn is 5.6.0, on which method groups are not measured.
+
+**Example.** The shop declares `Twice(this Order order)` and `Twice(this Order order, int times)`, and the till calls
+`order.Twice(3)`. The release of scip-dotnet names the first method. Daodan's build names the second, and the map has one
+arrow to it, without «uncertain».
 
 ### The fix in the fork
 
-The fix is one changed file (`ScipDotnet/ScipCSharpSyntaxWalker.cs`) holding both cases, at commit `35d118a0e6d3` of
-branch `daodan-0.2.16` of `acaprino/scip-dotnet`, on top of the commit of release 0.2.16. Upstream it corresponds to PR
-#138 plus PR #140. `csharp.py` takes the archive of that commit, pinned by sha256 (`COMMIT`, `SOURCE`); the branch stays
-as long as Daodan uses it.
+The fix is two changed files, at commit `6dda376aa17f` of branch `daodan-0.2.16` of `acaprino/scip-dotnet`, on top of the
+commit of release 0.2.16: `ScipDotnet/ScipCSharpSyntaxWalker.cs` holds the two cases without an occurrence, and
+`ScipDotnet/ScipDocumentIndexer.cs` the overloads. Upstream it corresponds to PR #138 plus PR #140. `csharp.py` takes the
+archive of that commit, pinned by sha256 (`COMMIT`, `SOURCE`); the branch stays as long as Daodan uses it.
+
+The branch keeps its proof in the tool's own snapshot tests: `GenericNames.cs`, the input of PR #138, and
+`MethodGroups.cs`, with a generic method group. On 2 January 2027
+[they passed](https://github.com/acaprino/scip-dotnet/actions/runs/53293706692) for net8.0, net9.0 and net10.0. Between the
+fork's earlier commit, `35d118a0e6d3`, and this source the net10.0 snapshots differ only in overload numbers and in the
+ids of locals. The eShop numbers above are of the earlier commit: not measured again, and neither is the build in
+Daodan's container.
 
 <a id="noir"></a>
 
@@ -1252,6 +1266,11 @@ The texts of the contributions that support the rows above. A pull request with 
 >
 > One case this PR does not cover: a method group converted to `System.Delegate` (`app.MapGet("/items", GetItems)`) has no `SymbolInfo.Symbol`, only the method as its single candidate. I am opening a small separate PR for it; the same helper would serve `VisitGenericName` for a generic method group.
 
+The [answer of 2 January 2027](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8306149180) to the user
+who tested #138:
+
+> Thanks for testing this. Our local patch already uses the #140 helper in `VisitGenericName`, so it should cover `Handle<Order>` as well. Whichever of the two PRs goes in second, I'm happy to do the merge: if #138 lands first, I'll rebase #140 and add the generic method group with a snapshot case.
+
 **2. PR [sourcegraph/scip-dotnet#140](https://github.com/sourcegraph/scip-dotnet/pull/140): method groups**
 
 Title: `Index method groups converted to System.Delegate`
@@ -1262,7 +1281,7 @@ Title: `Index method groups converted to System.Delegate`
 >
 > Measured on dotnet/eShop (commit 913acea) with scip-dotnet 0.2.16 and Roslyn 5.3.0: 86 names gain an occurrence, most of them minimal-API handlers such as `CatalogApi.GetAllItemsV1` and `OrdersApi.CancelOrderAsync`. Not re-measured on the Roslyn 5.6.0 that `main` uses now.
 >
-> Independent of #138 (names with type arguments); the helper takes a `SimpleNameSyntax` so that `VisitGenericName` can use it too.
+> Independent of #138 (names with type arguments): either can go in first. #138 alone still leaves a generic method passed as a `Delegate` (`Map("/orders", Handle<Order>)`) without an occurrence, as [noted there](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8304422767). The helper takes a `SimpleNameSyntax`, so `VisitGenericName` can use it too: with both changes on top of 0.2.16, that name gets its reference on net8.0, net9.0 and net10.0 ([run](https://github.com/acaprino/scip-dotnet/actions/runs/53293706692), [snapshot](https://github.com/acaprino/scip-dotnet/blob/6dda376aa17f9d09584777abcb44a6fd0e462bef/snapshots/output-net10.0/syntax/Main/MethodGroups.cs)). Both PRs add code right after `VisitIdentifierName`, so whichever goes in second needs a small merge.
 >
 > The snapshot input has a new case in `Expressions.cs`; the expected outputs are regenerated with `SCIP_UPDATE_SNAPSHOTS=true dotnet test` for net8.0, net9.0 and net10.0.
 

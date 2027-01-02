@@ -521,7 +521,7 @@ public static class Extensions
 {
     public static decimal Twice(this Order order) => order.Total * 2;
     public static decimal Twice(this Order order, int times) => order.Total * times;
-    public static decimal Both(Order order) => order.Twice() + Twice(order, 3);
+    public static decimal Both(Order order) => order.Twice() + order.Twice(3);
 }
 
 public class MarkerAttribute : System.Attribute { }
@@ -607,7 +607,7 @@ OCCURRENCES = {
         (35, "Both", C + "Core/Extensions#Both().", True), (35, "Order", C + "Core/Order#", False),
         (35, "order", C + "Core/Extensions#Both().(order)", True),
         (35, "order@2", C + "Core/Extensions#Both().(order)", False),
-        # a reduced extension call is written without its overload number, a call in static form with it
+        # Daodan's build gives a reduced extension call the number of the overload it binds (`CreateScipSymbol`)
         (35, "Twice", C + "Core/Extensions#Twice().", False), (35, "Twice@2", C + "Core/Extensions#Twice(+1).", False),
         (35, "order@3", C + "Core/Extensions#Both().(order)", False),
         (38, "MarkerAttribute", C + "Core/MarkerAttribute#", True), (38, "System", C + "System/", False),
@@ -793,17 +793,13 @@ def test_a_constructor_the_class_does_not_write_leads_to_the_class(shop):
         "project-callable", "src/Core/Order.cs:38", ["implicit-constructor"])
 
 
-def test_a_first_overload_a_reduced_or_generic_call_may_stand_for_is_uncertain(shop):
-    """scip-dotnet numbers an overload by comparing the called symbol with the type's members: a reduced extension
-    call and a constructed generic call match none and are written as the first overload. Where a later overload
-    is an extension or generic method, a reference to the first names every overload as a candidate."""
-    overloads = [C + "Core/Extensions#Twice().", C + "Core/Extensions#Twice(+1)."]
-    for site in ("src/Api/Program.cs:6", "src/Core/Order.cs:35"):
-        [edge] = _edges(shop, site, overloads[0])
-        assert shop["lines"][edge["target"]] == "src/Core/Order.cs:33"
-        assert edge["uncertain"] == {"reason": "first overload of a reduced or generic call", "candidates": overloads}
-    [exact] = _edges(shop, "src/Core/Order.cs:35", overloads[1])  # the static form carries its number
-    assert shop["lines"][exact["target"]] == "src/Core/Order.cs:34" and "uncertain" not in exact
+def test_a_reduced_extension_call_reaches_the_overload_it_binds_and_is_certain(shop):
+    """`order.Twice()` and `order.Twice(3)` are two overloads of an extension method: Daodan's build of scip-dotnet
+    numbers each from the method's definition, so neither edge is a guess."""
+    for site, number, declared in (("src/Api/Program.cs:6", "", 33), ("src/Core/Order.cs:35", "", 33),
+                                   ("src/Core/Order.cs:35", "+1", 34)):
+        [edge] = _edges(shop, site, C + f"Core/Extensions#Twice({number}).")
+        assert shop["lines"][edge["target"]] == f"src/Core/Order.cs:{declared}" and "uncertain" not in edge
 
 
 def test_two_declarations_under_one_symbol_are_uncertain_and_the_parts_of_one_are_not(shop, tmp_path):
