@@ -6278,6 +6278,16 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 
 **Scelta del 25 dicembre.** Il confronto usa i casi che ci sono già. Escono da questa scheda i due disegni a mano e il criterio che li chiedeva: nessun criterio di D31.2, D31.3 e D31.4 li usava. Il riferimento della mappa del flusso lo prepara D29.1 nei casi di `examples/`.
 
+**Scelta del 2 gennaio 2027.** Hai chiesto un'introduzione «dolce» al progetto: descrizioni e flussi grafici prima molto semplici e ad alto livello, poi sempre più dettagliati, compresi i flussi funzionali dell'utente. Un criterio è aggiunto qui sotto. La scala che propongo ha cinque gradini, e il documento la conferma o la cambia:
+
+1. **Introduzione.** Una frase su che cosa fa l'app, poche parti con nomi da persona e i due o tre flussi funzionali principali per nome.
+2. **Flussi raccontati.** Ogni flusso visto sulle schermate, con una frase semplice per passo. Schermate e gesti sono quelli di [D29.1](#99--d291--definire-il-modello-della-mappa-del-flusso-applicativo).
+3. **Mappa del sistema.** Nodi e flussi di oggi, con la riga di sintesi della scheda ([D31.4](#103--d314--mostrare-le-schede-sui-nodi-a-ogni-livello-di-dettaglio)).
+4. **Codice.** Moduli, file e simboli.
+5. **Prove.** Righe, chiamate registrate e lacune.
+
+Lo spunto per il primo gradino viene da [Show My Code](../../reference/upstream-repositories.md), che a chi non legge codice mostra al massimo dodici parti, sette per colonna, con le colonne ordinate da ciò che l'utente tocca ai servizi esterni, e percorsi di sei passi al massimo con una frase breve per passo. Da lì si prendono le regole di leggibilità dell'ingresso e nient'altro: i suoi collegamenti li scrive un agente e nessuno li confronta con il codice, mentre qui ogni gradino si apre nel successivo e ogni freccia conserva il suo stato di prova. Il tetto vale solo per il primo gradino, non per il modello. Due domande restano al documento: chi scrive la frase di ogni passo, e che cosa mostra il primo gradino senza la mappa del sistema, che oggi si scrive solo con un profilo IA.
+
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
@@ -6288,6 +6298,7 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 - [ ] Dice da dove vengono le cinque nature e che cosa mostra il grafo quando la mappa del sistema manca
 - [ ] Decide come un nodo della mappa del sistema entra nel grafo quando un file che lo realizza ha già un genitore e può realizzare anche altri nodi, e come envelope e mappa del sistema condividono l'identità di un nodo
 - [ ] Nomina i progetti del cancello e scrive, prima della misura, la regola con cui il cancello si giudica
+- [ ] Definisce il primo livello come un'introduzione per chi non legge codice (una frase su che cosa fa l'app, poche parti con nomi da persona entro un tetto che il documento fissa, i flussi funzionali principali per nome) e il livello successivo come quei flussi raccontati sulle schermate, una frase per passo; da lì si scende fino alle prove e nessuna freccia perde il suo stato di prova
 
 #### 99 · D29.1 · Definire il modello della mappa del flusso applicativo
 
