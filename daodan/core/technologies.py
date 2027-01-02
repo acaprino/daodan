@@ -30,7 +30,9 @@ from daodan.core.build_units import _family
 from daodan.core import confinement
 from daodan.core import ecosystems
 from daodan.core import graph_algorithms
+from daodan.core import mercury
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM, package_scopes
+from daodan.core.module_inventory import _join
 from daodan.core import modules
 from daodan.core import premap
 from daodan.core import python_manifests
@@ -40,7 +42,7 @@ from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 20  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 21  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -402,21 +404,22 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     configured_by_path: dict[str, list[dict]] = {}
     for service in configured:
         configured_by_path.setdefault(service["path"], []).append(service)
-    locked = {}
-    overridden = {}
+    locked, overridden, sources = {}, {}, {}
     for declaration in facts.get("node_declarations", ()):
-        # Several selectors can lead to one slot. Keep all rules on the declaration and one release here.
-        rules = {location: rule for rule in declaration.get("overrides", ()) for location in rule.get("locations", ())}
         for row in declaration.get("locked", ()):
-            if rule := rules.get(row["location"]):
-                local = rule["selector"][-1]["name"]
-                pin = {**row, "ecosystem": "npm", "direct": False, "role": "override",
-                       "declared_in": rule["path"], **({"alias": local} if local != row["name"] else {}),
-                       "sources": declaration.get("sources", [])}
-                overridden.setdefault(rule["path"], {})[row["path"], row["location"]] = pin
             if slot := versions.npm_lock_slot(row):
                 # Multiple locks for the same request are ambiguous. Never choose by input order.
                 locked[slot] = None if slot in locked else (row, declaration.get("sources"))
+        sources[_join(declaration["root"], "package.json")] = declaration.get("sources", [])
+    roots = {(lock["path"], edge["to"], edge.get("declared_in")) for lock in facts.get("node_lockfiles", ())
+             for edge in lock["roots"]}
+    for site, rule, row in mercury.overridden(facts):
+        # Several selectors can lead to one slot. Keep all rules on the declaration and one release here.
+        local = rule["selector"][-1]["name"]
+        overridden.setdefault(site, {})[row["path"], row["location"]] = {
+            **{k: row[k] for k in ("path", "location", "name", "version", "groups") if k in row},
+            "ecosystem": "npm", "direct": (row["path"], row["location"], site) in roots, "role": "override", "declared_in": site,
+            **({"alias": local} if local != row["name"] else {}), "sources": sources[site]}
     installations = {(Path(tree["root"]) / "package.json").as_posix(): tree
                      for tree in facts.get("node_installations", ())}
     resolved_members = {}

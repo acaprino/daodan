@@ -94,7 +94,13 @@ def _origins(locks: list) -> list:
 
 def run(context: FactContext) -> FactResult | None:
     from daodan.core import mercury
+    from daodan.core.premap import npm_lock
     if facts := _facts(context.stack):
+        # Of npm's two lockfiles in a folder, only the one that npm reads says something of the project.
+        if npm := {lock["path"] for lock in facts.get("lockfiles", ())
+                   if lock["path"].endswith(("package-lock.json", "npm-shrinkwrap.json"))}:
+            idle = npm - set(npm_lock.effective_locks(context.inventory.files).values())
+            facts["lockfiles"] = [lock for lock in facts["lockfiles"] if lock["path"] not in idle]
         if rows := facts.get("packages"):
             facts["packages"] = _cargo_sites([dict(row) for row in rows], context.inventory)
         if stated := _origins(mercury.releases(facts)):
