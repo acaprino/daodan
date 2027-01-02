@@ -58,6 +58,13 @@ The background run asks Gradle for project paths, the root display name, the inc
 dependencies. This keeps relocated projects and projects without a build file in the correct workspace.
 The wrapper can state a tool version before Gradle supplies the root unit that owns its configuration.
 
+A plugin is one package, named by the artifact that Gradle publishes for it: `<id>:<id>.gradle.plugin`. An `alias` of the
+version catalog is a use of the catalog's row. A plugin that comes with Gradle has no artifact and is no package.
+
+**Example.** The shop's catalog gives `ksp = { id = "com.example.ksp", version = "2.0" }` and two build scripts apply it
+with `alias(libs.plugins.ksp)`. Daodan shows `com.example.ksp:com.example.ksp.gradle.plugin` 2.0 once, at the line of the
+catalog, used in both scripts.
+
 ## Commands Daodan runs
 
 Step 4 (`GRADLE_OPTS=-Xmx512m`, `LC_ALL=C.UTF-8`; `$1` is the init script's text):

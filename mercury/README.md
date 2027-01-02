@@ -110,12 +110,16 @@ table (the one `package.workspace` names, or the nearest ancestor); where that t
 as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
 `composer-*-api`) are not declared, as Composer installs none of them. A Dockerfile declares the images it starts from,
 and the ones it copies from (`COPY --from`) or mounts (`RUN --mount=from=`), which have that instruction as `group`
-(`COPY`, `RUN`). The version is the tag, the digest or both, as the file writes them, with the defaults of the arguments
-above the first `FROM`. Its own stages are not declared. A file that BuildKit refuses gives nothing and is in
-`readerGaps`. A Maven POM also declares the BOMs it imports, each with `role` `bom`: a list of versions, with no technology
-and no entry in `dependencies`. What a BOM manages is not declared. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK
-has the group `msbuild-sdks`, its `Condition` as `target` and `inherited` when `global.json` gives the version. Flattening keeps the original manifest paths.
-The lockfile pins that this module's own readers know stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
+(`COPY`, `RUN`). The version is the tag, the digest or both, as the file writes them, with the defaults of the
+arguments above the first `FROM`. Its own stages are not declared. A file that BuildKit refuses gives nothing and is in
+`readerGaps`. A Maven POM also declares the BOMs it imports, each with `role` `bom`: a list of versions, with no
+technology and no entry in `dependencies`. What a BOM manages is not declared. The parent of a Maven POM has `role`
+`parent`. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK has the group
+`msbuild-sdks`, its `Condition` as `target` and `inherited` when `global.json` gives the version. A SwiftPM requirement
+keeps its kind (`from 1.2.0`, `exact 1.2.0`). The reference of a Git dependency (a tag, a branch or a commit in Hex,
+Pub and SwiftPM) is no version and is left out. A line of a requirements file ends where pip reads its options.
+Flattening keeps the original manifest paths. The lockfile pins that this module's own readers know stay in
+`dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools
 

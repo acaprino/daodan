@@ -161,6 +161,11 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really
    makes. The record keeps `shop` too, under `conflicts`, with the source that said it.
 
+   Two spellings of one Python constraint are no disagreement (`versions.library_request`).
+
+   **Example.** One reader gives `>=4,<8` for the shop's `gadget` and the other `<8,>=4`. The package has one version and no
+   conflict. If the second said `<9,>=4`, the entry would keep it under `conflicts`.
+
    After the join, `premap.desktop_entries` puts a start on the `desktop` surface where a desktop entry of the project
    runs its program alone, outside a terminal ([example](../services/desktop-windows.md#the-path-of-one-app)). It adds
    no start.
@@ -339,15 +344,15 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
   local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
-  range or `.upToNextMajor`), written as its kind and bounds. Branches and revisions identify commits. A change
-  to the `dependencies` of the variable bound to the declaration, outside it, leaves a gap. The Swift tools
-  version comes from the directive in the first line comment.
+  range or `.upToNextMajor`), written as its kind and bounds, by this reader and by step 3. Branches and revisions
+  identify commits. A change to the `dependencies` of the variable bound to the declaration, outside it, leaves a gap.
+  The Swift tools version comes from the directive in the first line comment.
 
 - Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
   modules. A `git:` or `github:` option marks the dependency as a repository: no unit of the project takes it
-  by its name, and it stays a `hex` package. Unrelated tuples in aliases or
-  other functions do not contribute packages.
+  by its name, and it stays a `hex` package. The `tag`, `branch` or `ref` of a repository is no version. Unrelated
+  tuples in aliases or other functions do not contribute packages.
 
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
   A `source` key inside an object belongs to that object. A `.tf.json` file is read the same way with JSON.

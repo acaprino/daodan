@@ -196,7 +196,7 @@ Il lettore proposto mostrerebbe separatamente il comando del server e quello che
 
 **Stato del Lotto 5 (`Procfile` e `Procfile.dev`).** Con `Procfile` e `Procfile.dev` nel
 [registro del passo 1](../../daodan/formats/data/file-criteria.json) (escludendo il falso avviso `no_analyzer` per la voce
-Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v2`)
+Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v4`)
 e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) distinguono `web:` (unico processo promosso in `starts`
 con `mode` `start` o `dev`, porta letterale estratta dall'AST Bash e `port: None` quando la porta arriva da `$PORT`) da
 `release:` e dai processi ausiliari o watcher degli asset (`worker:`, `webpack:`, `js:`, `css:`, mantenuti come nodi

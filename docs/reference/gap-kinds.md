@@ -74,18 +74,23 @@ Daodan that reads the new one.
 | `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
 | `directory_missing` | `daodan/core/build_units.py`, `daodan/core/module_derive.py` | a unit's folder is not in the inventory | include the unit's folder and rescan |
 | `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py`, `daodan/core/premap/dotnet.py`, `daodan/core/premap/requirements.py`, `daodan/core/premap/nextest.py` | a computed declaration needs evaluation, a value of `.config/nextest.toml` has a type nextest refuses and is left out (cause `profile not read`), a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, the entry points of a `setup.cfg` (a `file:` reference) or of a `setup()` call (a computed value) are not read (cause `entry points not read`), a NuGet package source names an environment variable (cause `package source not read`), or a requirements file includes (`-r`) one the snapshot does not hold (cause `include not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs literally or in `pyproject.toml` (`[project.scripts]`); for a package source, write its URL in the `nuget.config`; for an include, keep the file in the project or correct its path |
-| `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory, or a model workspace member has no unit of its build tool | check the member path and the build tool's output |
+| `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory, or a model workspace member has no unit of its build tool; a member given as an address is "outside the project", without its text | check the member path and the build tool's output |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
 | `proposal_superseded` | `daodan/core/module_derive.py` | a proposed module has the name of a declared one | |
 | `ownership_ambiguous` | `daodan/core/module_derive.py` | two units in one folder hold its files at the same depth | |
 | `dependency_ambiguous` | `daodan/core/module_derive.py` | several build units match a dependency | |
-| `dependency_unresolved` | `daodan/core/module_derive.py`, `daodan/core/premap/dotnet.py`, `daodan/core/premap/requirements.py` | a local dependency or project reference names a place with no build unit, or a model unit's dependency matches none or several units | check the dependency's path or project reference, include the project it names, and read the build tool's diagnostics |
+| `dependency_unresolved` | `daodan/core/module_derive.py`, `daodan/core/premap/dotnet.py`, `daodan/core/premap/requirements.py` | a local dependency or project reference names a place with no build unit, or a model unit's dependency matches none or several units; for a requirements file, the detail names the line and not its text; an address given as a path is "outside the project", without its text | check the dependency's path or project reference, include the project it names, and read the build tool's diagnostics |
 | `calls_unavailable` | `daodan/core/module_derive.py` | the call edges between modules could not be derived | |
 
 **Example.** The server's `pyproject.toml` lists `api` and `legacy` as parts of one uv workspace, and somebody deleted
 the folder `legacy`. The map shows `api`, and `member_missing` names the folder that is not there. Remove the old name
 from the list, or bring the folder back.
+
+**Example.** The shop's `pubspec.yaml` asks for `till` with `path: https://shop:secret@git.example.test/till`, where `git:`
+was meant. `dependency_unresolved` says "till -> outside the project: no build unit there". The address and its password are
+in no file of the map. The same address in a list of workspace members is `member_missing`: "workspace member outside the
+project: not a project-relative path".
 
 ### The pre-map
 
@@ -116,7 +121,7 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py` | a toolchain version is a property or value the manifest does not define, a Gradle build's Java version with no `gradle/gradle-daemon-jvm.properties` until Gradle's model configures the build, a directive or constraint Daodan cannot read, or an Android SDK version Gradle's model does not give | the source's own: declare the version as a literal, or the property it references, in a field the tool reads (for Swift, the first-line `// swift-tools-version:` directive); declare the daemon JVM version or run the Gradle model in the container; set an Android value to a level or version the SDK manager installs |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
 | `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
-| `manifest_unreadable` | `cmake.py`, `jvm_files.py`, `mercury_manifests.py`, `nextest.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `CMakePresets.json`, a pom, a lockfile, a script), or, for `requirements.py`, a `.in` file is a link or cannot be read, or, for `mercury_manifests.py`, a Dockerfile that BuildKit refuses, such as `FROM node:22 build` without `AS`, or the template of one | check the file's syntax; keep the file itself in the project, not a link; write a `FROM` as BuildKit takes it (a template needs none) |
+| `manifest_unreadable` | `cmake.py`, `jvm_files.py`, `mercury_manifests.py`, `nextest.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `CMakePresets.json`, a pom, a lockfile, a script), or, for `requirements.py`, a `.in` file is a link or cannot be read, or pip refuses a line, which the gap gives by its number, or, for `mercury_manifests.py`, a Dockerfile that BuildKit refuses, such as `FROM node:22 build` without `AS`, or the template of one | check the file's syntax; keep the file itself in the project, not a link; write a `FROM` as BuildKit takes it (a template needs none) |
 | `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
 | `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
 | `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | `npm_start.py`'s: declare a `dev` or `start` script that starts the app, or state the folder's start command in the App |
@@ -155,9 +160,10 @@ them. Add a script that runs them once.
 | `system_package_unavailable` | `daodan/core/preparation/pkgconfig.py`, `daodan/core/preparation/configure_packages.py` | a build or a test that stopped asked pkg-config for a module the image lacks, and the detail names the Ubuntu package that ships it; or a configure of CMake or Meson that stopped looked for a name that several Ubuntu packages ship, and the detail names them | install the package the detail names, or state it in the CI's steps |
 | `system_packages_failed` | `daodan/core/container_runner.py`, `daodan/core/preparation/configure_packages.py`, `daodan/core/indexers/clang.py` | the second run of a configure, which installs the system packages it lacks, did not end or lost its vcpkg or Conan restore, and the first answer stays; or APT did not install a package the configure still asks for, which the detail names; or APT did not install them again for the index of step 5, which ran without them ([rule](build-tools/cmake.md#system-packages-the-configure-lacks)) | read the cause in the detail and analyze again |
 
-**Example.** `api/requirements.txt` asks for `../../widget`, a folder outside the project. The container gets no copy
-of it, so Daodan installs none of the packages of `api`, and `local_dependency_refused` names the entry. Move the
-folder into the project and correct the path. A folder missing inside the project is `dependency_unresolved` instead.
+**Example.** Line 3 of `api/requirements.txt` asks for `../../widget`, a folder outside the project. The container gets no
+copy of it, so Daodan installs none of the packages of `api`, and `local_dependency_refused` names the file and the line.
+Move the folder into the project and correct the path. A folder missing inside the project is `dependency_unresolved`
+instead.
 
 ### Delegated tasks
 

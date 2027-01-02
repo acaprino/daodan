@@ -63,6 +63,22 @@ reports the number of the line, and no package.
 `checks` from `https://github.com`. The check says that it cannot compare it with PyPI's advisories, and never shows
 `master` as a release.
 
+A line that pip refuses is no package. A word and a sign that [PEP 508](https://peps.python.org/pep-0508/) has no
+operator for (`password = ...`) is one, and so is a line with `://` that pip does not fetch: no local path holds an
+address. The gap names the file and the number of the line and never repeats its words, because such a line can hold a
+password or a token.
+
+**Example.** The shop's `requirements.txt` holds `index-url = https://till:secret@pypi.example.test/simple`, copied from
+`pip.conf`. Daodan says "pip rejected line 4." beside the file's name. The address and the password are in no file of the
+map.
+
+The options of a requirement start at the first word of its line with a dash, as in pip (`break_args_options`). They are
+no part of the version.
+
+**Example.** `gadget==3.0.0 --config-settings editable_mode=compat` is `gadget` with the version `==3.0.0`. The pinned
+`pip-requirements-parser` 32.0.1 does not know this option, which pip takes since 23.1. Until the library does, the package
+is on the map with "pip rejected line 1." beside its file, and that gap is wrong.
+
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes.
 
 For step 5, the pre-map keeps the name, extras, version constraints and environment marker from each registry

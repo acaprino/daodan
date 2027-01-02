@@ -616,6 +616,15 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   Makefile. It now only gives its packages to a suite that something else declares. Run
   `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py` and
   `tests/test_codebase_map_dynamic_python.py`.
+- **A password in the words of a gap (2 January 2027).** pip's parser does not look at the disk, so every line with a `/`
+  that it cannot read passed for a local path, `pip.conf` lines with an address included, and the gap repeated it. Gaps of
+  a requirements file now give the number of the line. Mercury took any sign after a name for a constraint and gave
+  `password = ...` as a package. Run `tests/test_codebase_map_premap_python_manifests.py` and Mercury's
+  `src/rules/spec/python/lockfile.test.ts`.
+- **One constraint, two spellings (2 January 2027).** `>=4,<8`, `<8,>=4` and PEP 508's `(>=4,<8)` are one constraint. The
+  join compared the text and kept a conflict, or a second row where two groups ask for the package. Compare with
+  `versions.library_request`, and add no spelling rule elsewhere. Run `tests/test_versions.py` and
+  `tests/test_codebase_map_premap_packages.py -k "spelling or spells"`.
 - **`PyGObject` and `pycairo` (#49).** Need `SOURCE_BUILDS` `-dev` packages before restore and Ubuntu `girepository-1.0`
   typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
 - **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)
@@ -749,6 +758,16 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the
   effective `<properties>`, and the marks only refuse a release they contradict. Those POMs had lost their platform
   because the static reader dropped every coordinate written as a property.
+- **The project's own POMs among the external packages (2 January 2027).** Mercury gives every `dependency` and `parent` of
+  a POM. A module that asks for a sibling, or names the parent beside it, became an external package: 156 rows in four
+  projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of the project
+  builds, in that version or without a version that can be read. A parent that someone else publishes stays, with the
+  role `parent`. Run `tests/test_codebase_map_premap_packages.py -k maven_modules`.
+- **One Gradle plugin, two names (2 January 2027).** The step 4 reader named a plugin by its id and Mercury by the artifact
+  that Gradle publishes for it, `<id>:<id>.gradle.plugin`
+  ([Plugin Marker Artifacts](https://docs.gradle.org/current/userguide/plugins.html#sec:plugin_markers)), so each plugin was
+  two packages. Both now give the artifact. A plugin of the distribution (`java`, `application`, `org.gradle.*`) has none
+  and is no package. Run `tests/test_codebase_map_premap_packages.py -k gradle_plugin`.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -1218,6 +1237,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
+    A command never carries the value of a credential it sets. `secret_mask.credential` judges each assignment, those after
+    `env`, `export` or `cross-env` and in the script of `sh -c` included, and the variable itself takes the place of the
+    value. A line whose process type is not valid is a gap that does not repeat it.
+
+    **Example.** The shop's `Procfile` says `web: API_KEY=s3cr3t gunicorn shop:app`. The start is
+    `API_KEY="$API_KEY" gunicorn shop:app`, and `API_KEY` is among the variables that the command leaves to the person. A
+    password given as an option (`--password s3cr3t`) stays in the command: Daodan cannot tell it from any other value.
 - **Dev Containers (`premap/devcontainer.py`):** tests `tests/test_devcontainers.py`.
 
   **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
@@ -1252,6 +1278,12 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     in `[8000, 5432]` nothing says which one is the server's.
   - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
     listed in the node's `open`, and a server whose command holds one is a gap, not a start.
+  - A command never carries the value of a credential it sets, as in a `Procfile`. A value taken from a variable stays as
+    written, and the default written after its name is a value.
+
+    **Example.** The shop's `postStartCommand` is `API_KEY=s3cr3t npm run dev`. The start is `API_KEY="$API_KEY" npm run dev`,
+    and the person gives the value. With `API_KEY=${localEnv:SHOP_KEY}` the command is unchanged and
+    `${localEnv:SHOP_KEY}` is open. A password given as an option (`mysql -p…`) stays in the command.
   - A Dockerfile under `.devcontainer/` keeps its image and packages and gives no `starts`, also when a CI step builds
     it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
   - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not
@@ -1423,16 +1455,20 @@ provenance, without a container CLI or preparation specialist:
 
 | Tool | Manifests | Current boundary / declared gap |
 | --- | --- | --- |
-| Composer (PHP) | `composer.json` | Platform packages (`php`, `ext-*`) excluded by Stack Analyzer `.17+`; quality test rejects non-`vendor/package` names (#88) |
+| Composer (PHP) | `composer.json` | Platform packages (`php`, `ext-*`) excluded by Stack Analyzer `.17+`; quality test rejects non-`vendor/package` names (#88); a package in both `require` and `require-dev` is one row with a conflict |
 | Bundler / RubyGems | `Gemfile`, `*.gemspec` | `.rb` included in stack inventory; `.gemspec` deps attributed to own file |
-| Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved |
-| SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`) |
+| Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved; the `ref` of a Git dependency is no version |
+| SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`); the requirement keeps its kind (`from 2.14.2`, `exact 2.1.3`), a branch or a revision is none |
 | Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. A task gives only the package that its `deno run`, `install` or `add` names: `deno run npm:vite@5.4.0` gives Vite. The command and its other words, which can hold a password, are never stored |
 | Cabal & Stack (Haskell) | `*.cabal`, `stack.yaml` | `manifest_partial` (no Cabal grammar in pinned pack; no GHC model) |
 | Dune (OCaml) | `dune-project` | `manifest_partial` (no Dune grammar; no `dune describe` model) |
 | MSBuild C++ | `*.vcxproj`, `*.vcproj` | Recognized (Stack Analyzer `.23`), no `compile_commands.json` -> no step 5 |
 | Terraform | `*.tf`, `*.tf.json` | Literal sources via `tree-sitter-hcl`; `*.tfvars*` quarantined as `secret_file` and `profile_mechanism_not_supported` |
-| Mix, Julia, Buf | `mix.exs`, `Project.toml`, `buf.yaml` | Static unit only |
+| Mix, Julia, Buf | `mix.exs`, `Project.toml`, `buf.yaml` | Static unit only; the `tag`, `branch` or `ref` of a Mix Git dependency is no version |
+
+**Example.** The shop's `composer.json` asks for `acme/receipt` `^2.1` in `require` and `^3.0` in `require-dev`. The map shows
+one row with `^2.1` and keeps `^3.0` under its conflicts. Composer takes `^3.0` in development and warns that this "can lead
+to unexpected behavior" (`ConfigValidator`, 2.8.12). None of the 6 `composer.json` files of the corpus does it.
 
 ---
 

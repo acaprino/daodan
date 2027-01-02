@@ -78,6 +78,22 @@ without a version. Daodan shows `org.invented:platform-bom` 7.2.1 with the role 
 `platform.group`, the fast scan would show a gap that quotes the import, never a guessed name, until Maven's model
 answers it.
 
+## Modules and parents of the project
+
+A POM can ask for another POM of the same project, as a dependency or as its parent. That one is a unit of the project
+and no external package. Daodan reads the coordinate and the version of every POM of the snapshot and compares them with
+what the other POMs ask for. Without a version, or with one that only Maven can evaluate, the POM of the project is
+meant, as in Maven's reactor. A version that no POM of the project builds is a published release and stays a package. So
+does a parent from a repository, with the role `parent`: what it manages reaches the module through Maven.
+
+**Example.** `till/pom.xml` has the parent `org.invented:shop` 1.0, which is the root of the project, and asks for
+`org.invented:catalogue` with `${project.version}`, its sibling. Neither is a package. The root's own parent,
+`spring-boot-starter-parent` 3.4.1, is one with the role `parent`. If `till` asked for `catalogue` 0.9, that would be a
+published release, and the fast scan would show it.
+
+Maven's effective model still links a module by its group and artifact alone. After the background run a module of the
+project asked for in another version than its source is shown as the module. No project of the corpus does this.
+
 ## Commands Daodan runs
 
 Step 4 (`MAVEN_OPTS=-Xmx512m`):
