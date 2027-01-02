@@ -218,7 +218,7 @@ def _places(places: list[str]) -> list[str]:
 def _used(packages: list[dict]) -> list[dict]:
     """Group central declarations by catalog, then fold unambiguous uses with their original scopes."""
     def key(entry, place):
-        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place)
+        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place), _sdk(entry)
 
     def fold(target, entry, places):
         target["used_in"] = _places([*target["used_in"], *places])
@@ -270,6 +270,11 @@ def _used(packages: list[dict]) -> list[dict]:
     return out
 
 
+def _sdk(item: dict) -> str | None:
+    """An MSBuild project can name an SDK as it names a package: two requests, with a version each."""
+    return item.get("group") if item["ecosystem"] == "nuget" else None
+
+
 def package_variant(item: dict):
     """A workflow can use several refs, and two npm groups can give one alias distinct targets."""
     if item.get("ecosystem") == "npm" and item.get("package_name"):
@@ -283,7 +288,7 @@ def _package_matcher(entries: list[dict], source: str):
     def site(item):
         ecosystem, name = item["ecosystem"], item["name"]
         return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
-                _file(item.get("declared_in")))
+                _file(item.get("declared_in")), _sdk(item))
 
     def keys(item):
         base = site(item)

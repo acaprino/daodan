@@ -4,7 +4,7 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import premap, stack_analyser, stack_recognition, technologies
+from daodan.core import premap, service_registry, stack_analyser, stack_recognition, technologies
 
 GROUP = "msbuild-sdks"
 SOURCES = (premap.project_files, premap.stack_packages)
@@ -95,6 +95,33 @@ def test_the_module_of_a_project_has_its_sdk_apart_from_its_packages_and_no_modu
         ("quality/Load/Load.csproj", "Example.Testing", "4.0.2", GROUP, "global.json#L4"),
         ("tools/One/One.csproj", "Example.Testing", "5.0.0", GROUP, "tools/global.json#L1"),
         ("tools/Two/Two.csproj", "Example.Signing", "$(SigningVersion)", GROUP, None)}
+
+
+@pytest.mark.parametrize("version", ["1.0.0", None], ids=["own version", "version from elsewhere"])
+def test_an_sdk_and_a_package_reference_of_one_name_stay_two_requests(tmp_path, monkeypatch, version):
+    """Only the reader of project files sees this reference: it changes one that an imported file could state."""
+    written = f' Version="{version}"' if version else ""
+    path = "App/App.csproj"
+    _, facts = _facts(tmp_path, monkeypatch, {
+        "global.json": '{ "msbuild-sdks": { "Example.Tool": "1.0.0" } }\n',
+        path: f'<Project Sdk="Example.Tool">\n  <ItemGroup>\n    <PackageReference Update="Example.Tool"{written} />\n'
+              "  </ItemGroup>\n</Project>\n",
+    }, [_sdk("Example.Tool", "global.json", 1, version="1.0.0"), _sdk("Example.Tool", path, 1, inherited=True)])
+    rows = {(row.get("group"), place, line, row.get("version"))
+            for _, _, place, line, row in service_registry.package_declarations(facts["packages"])}
+    assert rows == {(GROUP, "global.json", 1, "1.0.0"), (GROUP, path, 1, "1.0.0"), (None, path, 3, version)}
+
+
+def test_a_package_reference_still_joins_its_two_readers_and_its_central_version(tmp_path, monkeypatch):
+    path = "App/App.csproj"
+    _, facts = _facts(tmp_path, monkeypatch, {
+        "Directory.Packages.props": '<Project><ItemGroup><PackageVersion Include="Example.Library" Version="1.2.3" />'
+                                    "</ItemGroup></Project>\n",
+        path: '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="Example.Library" />'
+              "</ItemGroup></Project>\n",
+    }, [{"type": "nuget", "name": "Example.Library", "path": path, "source": "stack-analyser"}])
+    assert {(row["declared_in"], row["version"], len(row["sources"])) for row in facts["packages"]} == {
+        ("Directory.Packages.props#L1", "1.2.3", 1), (f"{path}#L1", "1.2.3", 2)}
 
 
 def test_the_release_declares_what_these_tests_record(real_stack, tmp_path):
