@@ -98,6 +98,17 @@ def test_the_module_of_a_project_has_its_sdk_apart_from_its_packages_and_no_modu
         ("tools/Two/Two.csproj", "Example.Signing", "$(SigningVersion)", GROUP, None)}
 
 
+def test_a_project_beside_global_json_has_its_own_sdk_and_none_that_the_file_only_lists(tmp_path, monkeypatch):
+    """The module of this project holds `global.json` too: its rows are versions, never libraries of the module."""
+    manifest, facts = _facts(
+        tmp_path, monkeypatch, {"global.json": FILES["global.json"], "App.csproj": '<Project Sdk="Example.Testing" />\n'},
+        [*DECLARED[:2], _sdk("Example.Testing", "App.csproj", 1, inherited=True)])
+    facts["units"] = [{"name": "App", "kind": "dotnet-project", "manifest": "App.csproj", "root": ".", "depends_on": []}]
+    assert [(row["path"], row["name"], row["version"], row.get("version_from"))
+            for unit in technologies.ensure(manifest, facts=facts)["units"] for row in unit["libraries"]] == [
+        ("App.csproj", "Example.Testing", "4.0.2", "global.json#L4")]
+
+
 def _asked(manifest, facts):
     """What each module of `facts` depends on: `{its project file: its external packages}`."""
     graph = modules.sync_with_premap(manifest, facts)["modules"]
