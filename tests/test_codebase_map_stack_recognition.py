@@ -136,7 +136,8 @@ def declared(work: Path, packages) -> dict[tuple[str, str], set[tuple[str, str]]
     assert read | {path for _, _, path, _ in signs} == set(written)  # no technology from a manifest nobody read proves nothing
     for ident, value, path, line in signs:
         package, text = written[path]
-        rows = [number for number, row in enumerate(text.splitlines(), 1) if value.rpartition(":")[2] in row]
+        stated = value.rpartition(":")[2].removesuffix(".gradle.plugin")  # a script states a plugin's id, not its marker
+        rows = [number for number, row in enumerate(text.splitlines(), 1) if stated in row]
         # An extension is what the running PHP has: no package of the pre-map, so no line.
         alone = PurePosixPath(path).name in LINELESS or value.startswith("ext-")
         assert line in rows or (alone and line is None), (path, value, line)
