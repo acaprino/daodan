@@ -17,6 +17,8 @@ import importlib
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -849,6 +851,20 @@ def test_setup_tools_skips_foreign_and_rejects_escaped_or_multiline_versions():
     gap_paths = {g["path"] for g in gaps if g["kind"] == "model_partial"}
     assert {f"{CI}#jobs.check.steps.0", f"{CI}#jobs.check.steps.1"} <= gap_paths
     assert not any("jobs.win" in path for path in gap_paths)
+
+
+@pytest.mark.parametrize("read, said", [
+    ("job = {}; ci._alternatives(job, [('job', script + 'make test', '.', ())]); print(job['alternatives'][0]['line'])", "301"),
+    ("print(ci._gitlab_setup([('first', script + 'apt-get install -y curl'), ('second', 'make')], {}, {})"
+     "['prepares'][0]['declared_in'])", "first"),
+])
+def test_a_command_far_down_a_long_script_leaves_the_memory_whole(read, said):
+    """tree-sitter 0.26.0 lends the number behind `Point.row`. Above 256 Python shares no number, so the read frees it and the
+    process ends later, anywhere: its debug allocator ends it here. In a process of its own, for the tests that follow."""
+    code = f"from daodan.core.premap import mercury_ci as ci; script = '\\n' * 300; {read}"
+    ended = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1], capture_output=True,
+                           text=True, env={**os.environ, "PYTHONMALLOC": "debug"})
+    assert (ended.returncode, ended.stdout.strip()) == (0, said)
 
 
 def setup(tool: str, version: str, *, system: bool | None) -> dict:
