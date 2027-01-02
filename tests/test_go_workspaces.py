@@ -17,7 +17,7 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import modules, stack_recognition
+from daodan.core import modules, premap, stack_recognition
 from daodan.core.premap import go, stack_packages
 
 
@@ -90,14 +90,13 @@ def answers(files, commands):
 def read(files):
     context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files)))
     commands = go.commands(context)
-    result = go.read(context, commands, answers(files, commands))
-    return {**result["facts"], "gaps": result["gaps"]}
+    return go.read(context, commands, answers(files, commands))
 
 
 LIB, CODEC, WIRE, FORK = (f"example.org/{name}" for name in ("lib", "codec", "wire", "wire-fork"))
 FIRST, SECOND = (f"example.org/fork-{name}" for name in ("a v1.0.1", "b v1.0.2"))
 # name -> the files, the edges `folder -> folder` of the modules that build from the checkout, and the requirements left to a
-# registry, `folder path version [the path go.mod writes]`.
+# registry, `folder path version [the path go.mod writes, where a fork takes its place]`.
 CASES = {
     "a member beside the folder of the go.work is local to the members alone": (
         {"team/go.work": work("./app", "../lib"), "team/app/go.mod": mod("example.org/app", f"{LIB} v1.2.0"),
@@ -184,14 +183,16 @@ def project(tmp_path, files):
 
 
 def indirect(files):
-    """The same files with every requirement marked `// indirect`, the only ones Mercury declares with their role."""
+    """The same files with every requirement marked `// indirect`."""
     return {rel: {**doc, **({"Require": [{**one, "Indirect": True} for one in doc["Require"]]} if "Require" in doc else {})}
             for rel, doc in files.items()}
 
 
 def left(packages):
-    return {" ".join(filter(None, (posixpath.dirname(p["declared_in"]) or ".", p["name"], p["version"], p.get("alias"))))
-            for p in packages if p["ecosystem"] == "go"}
+    rows = [" ".join(filter(None, (posixpath.dirname(p["declared_in"]) or ".", p["name"], p["version"], p.get("alias"))))
+            for p in packages if p["ecosystem"] == "go"]
+    assert len(rows) == len(set(rows))
+    return set(rows)
 
 
 def refused(files):
@@ -208,32 +209,36 @@ def check(manifest, record, files, edges, registry):
     folder = {module["id"]: module["members"][0]["path"] for module in graph["modules"] if module["members"]}
     assert {(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"} == edges
     assert not [gap for gap in graph["gaps"] if gap["kind"] == "dependency_unresolved"]
-    # A direct requirement keeps no alias: Mercury declares the path go.mod writes beside it.
-    assert left(record.get("packages", ())) == {" ".join(line.split()[:3]) for line in registry}
+    assert left(record.get("packages", ())) == registry
     # Only a module that leaves a requirement to a registry names one.
     assert {unit["root"] for unit in record["units"] if unit.get("registries")} == {line.split()[0] for line in registry}
 
 
 @pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
 def test_the_go_command_s_answers_give_the_edges_and_the_requirements_left_to_a_registry(tmp_path, files, edges, registry):
-    check(project(tmp_path, files), read(files), files, edges, registry)
+    result = read(files)
+    check(project(tmp_path, files), {**result["facts"], "gaps": result["gaps"]}, files, edges, registry)
 
 
-@pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
-def test_mercury_and_the_go_command_leave_the_same_indirect_requirements_to_a_registry(
-        real_stack, tmp_path, files, edges, registry):
-    files = indirect(files)
-    native = read(files)
-    assert all(unit["depends_on"] == [] for unit in native["units"])  # an indirect requirement is no edge
-    assert left(native.get("packages", ())) == registry
-    found = stack_packages.declarations(stack_recognition.ensure(project(tmp_path, files)))
-    assert left(found) == registry and all(item["group"] == "indirect" for item in found)
+@pytest.mark.parametrize("files, _, registry", CASES.values(), ids=CASES)
+def test_mercury_alone_and_with_the_go_command_leaves_the_same_requirements_to_a_registry(
+        real_stack, tmp_path, files, _, registry):
+    """The files as they are written, and beside them the same ones with every requirement `// indirect`."""
+    files = {f"{role}/{rel}": doc for role, docs in (("direct", files), ("indirect", indirect(files))) for rel, doc in docs.items()}
+    manifest = project(tmp_path, files)
+    alone = stack_packages.declarations(stack_recognition.ensure(manifest))
+    record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
+    for packages in (alone, record.get("packages", ())):
+        assert left(packages) == {f"{role}/{line}" for role in ("direct", "indirect") for line in registry}
+        assert all(p["declared_in"].startswith(f"{p.get('group', 'direct')}/") for p in packages)
+    assert all(unit["depends_on"] == [] for unit in record["units"] if unit["root"].startswith("indirect/"))  # no edge
 
 
 @pytest.mark.parametrize("files", [files for files, _, _ in CASES.values() if refused(files)],
                          ids=[name for name, (files, _, _) in CASES.items() if refused(files)])
 def test_a_workspace_the_go_command_refuses_keeps_its_cause_beside_the_modules_it_describes_alone(files):
-    record, causes = read(files), refused(files)
-    assert [(gap["kind"], gap["path"]) for gap in record["gaps"]] == [("model_failed", folder) for folder in sorted(causes)]
-    assert all(causes[gap["path"]] in gap["detail"] for gap in record["gaps"])
-    assert {(t["version"], t["declared_in"]) for t in record["toolchains"]} >= {("1.22", f"{folder}/go.mod") for folder in causes}
+    result, causes = read(files), refused(files)
+    assert [(gap["kind"], gap["path"]) for gap in result["gaps"]] == [("model_failed", folder) for folder in sorted(causes)]
+    assert all(causes[gap["path"]] in gap["detail"] for gap in result["gaps"])
+    assert {(t["version"], t["declared_in"]) for t in result["facts"]["toolchains"]} >= {
+        ("1.22", f"{folder}/go.mod") for folder in causes}

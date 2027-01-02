@@ -252,7 +252,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 declarations.append({"ecosystem": "go", "name": package, "declared_in": manifest,
                                      **({"version": version} if version else {}),
                                      **({"group": "indirect"} if indirect else {}),
-                                     **({"alias": name} if indirect and package != name else {})})
+                                     **({"alias": name} if package != name else {})})
         unit = {"name": module["Path"], "kind": "go-module", "root": mod, "manifest": manifest, "source_roots": [mod]}
         if written is not None and every_path_known:  # a module whose path is unknown may be one of its requirements
             unit["depends_on"] = sorted(depends)

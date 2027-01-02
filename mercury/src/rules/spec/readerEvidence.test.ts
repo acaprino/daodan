@@ -1002,6 +1002,37 @@ test('go shares the replacements of a member with its workspace and never replac
   );
 });
 
+test('go resolves a direct requirement in its workspace before it is a release or a technology', async () => {
+  const result = await scan({
+    'go.work': 'go 1.22\nuse (\n ./app\n ./orm\n)\nreplace github.com/jmoiron/sqlx => ./store\n',
+    'app/go.mod': [
+      'module example.org/app',
+      'require example.org/pkg v1.0.0',
+      'require gorm.io/gorm v1.25.0 // a member',
+      'require github.com/jmoiron/sqlx v1.4.0 // a folder of the go.work',
+      'require github.com/qiniu/qmgo v1.1.8 // a fork',
+      'replace github.com/qiniu/qmgo => example.org/qmgo v1.1.9',
+    ].join('\n'),
+    'orm/go.mod': 'module gorm.io/gorm\n',
+    'apart/go.mod': 'module example.org/apart\nrequire gorm.io/gorm v1.25.0\n',
+  });
+  const items = result.toJson('/', true).declarations ?? [];
+
+  expect(items.map((d) => [d.path, d.name, d.version, d.alias]).sort()).toStrictEqual([
+    ['apart/go.mod', 'gorm.io/gorm', 'v1.25.0', undefined],
+    ['app/go.mod', 'example.org/pkg', 'v1.0.0', undefined],
+    ['app/go.mod', 'example.org/qmgo', 'v1.1.9', 'github.com/qiniu/qmgo'],
+  ]);
+
+  // The code imports a fork by the path that it replaces.
+  const named = result.evidence.filter((e) => e.kind === 'package');
+
+  expect(named.map((e) => [e.path, e.value]).sort()).toStrictEqual([
+    ['/apart/go.mod', 'gorm.io/gorm'],
+    ['/app/go.mod', 'github.com/qiniu/qmgo'],
+  ]);
+});
+
 test('go leaves a module that two members replace differently to the go.mod of each, and keeps the rest', async () => {
   const result = await scan({
     'go.work':
