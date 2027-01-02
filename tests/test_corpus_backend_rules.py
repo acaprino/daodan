@@ -124,11 +124,11 @@ def test_a_fast_scan_given_the_models_units_identifies_spring_boot_in_its_declar
         ("org.springframework.boot:spring-boot-starter-web", "3.4.0", "api/pom.xml#L7"),
         ("org.example:spring-boot-starter-web", "3.4.0", "other/pom.xml#L7"),
         ("org.example:org.springframework.boot", "3.4.0", "collision/pom.xml#L7"),
-        ("org.springframework.boot", "3.4.0", "worker/build.gradle.kts#L2"),
+        ("org.springframework.boot:org.springframework.boot.gradle.plugin", "3.4.0", "worker/build.gradle.kts#L2"),
     } <= packages
     owners = {tuple(unit["paths"]): unit["technology_evidence"]["spring-boot"]
               for unit in record["units"] if "spring-boot" in unit["frameworks"]}
     assert owners == {
         ("api",): {"path": "api/pom.xml", "line": 7},
-        ("worker",): {"path": "worker/build.gradle.kts"},  # the release names the plugin by its marker artifact: no line
+        ("worker",): {"path": "worker/build.gradle.kts", "line": 2},
     }
