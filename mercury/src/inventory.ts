@@ -2,7 +2,7 @@ import { parse as toml } from 'smol-toml';
 import { parse as yaml } from 'yaml';
 
 import { managersFor } from './managerFiles.js';
-import { nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
+import { OlderFormat, nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { overrides } from './rules/spec/nodejs/overrides.js';
 import { isRecord, nodeManifest, projectPath } from './rules/spec/packageManifest.js';
 
@@ -243,7 +243,8 @@ export class Inventory {
             }
         }
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof OlderFormat) return;
       this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
     }
   }
