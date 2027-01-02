@@ -12,7 +12,7 @@ import pytest
 from daodan.core import premap, snapshot, stack_analyser, technologies
 from daodan.core.premap import cargo, module_graph, npm, npm_lock, python_build, requirements, stack_packages
 from daodan.security import scan
-from test_cargo_resolution import UNLOCKED, at_the_root, workspace
+from test_cargo_resolution import PATCH, PATCHED, UNLOCKED, at_the_root, workspace
 from test_security import _feeds, _update
 
 CORP, NPM, PYPI = "https://corp.example", "https://registry.npmjs.org", "https://pypi.org"
@@ -641,10 +641,12 @@ def test_a_crate_of_the_workspace_hides_no_advisory_of_the_published_one_with_it
 
 @pytest.mark.parametrize("place", [dict, at_the_root])  # `app` is a member, or the root
 @pytest.mark.parametrize("crates, members, tables, lock, found, asked", [
-    (UNLOCKED, ["app 0.1.0", "tool 0.1.0", "widget 1.5.0"], "", False, [], ["1.9"])], ids=["no lock"])
+    (PATCHED, ["app 0.1.0"], PATCH, True, ["0.9.9"], []),
+    (UNLOCKED, ["app 0.1.0", "tool 0.1.0", "widget 1.5.0"], "", False, [], ["1.9"])], ids=["patch", "no lock"])
 def test_a_request_of_a_cargo_workspace_is_checked_when_the_crate_it_takes_is_published(
         database, tmp_path, cargo_scanner, monkeypatch, place, crates, members, tables, lock, found, asked):
-    """Without a lock the folder that `tool` names hides no request of `app`."""
+    """`app` builds the folder's crate that `[patch]` gives, and its namesake on crates.io stays checked for the crate that takes it.
+    Without a lock the folder that `tool` names hides no request of `app`."""
     from daodan.core import stack_recognition
     files, run = workspace(place(crates), members, tables, lock)
     manifest, _ = record(tmp_path, files, ())

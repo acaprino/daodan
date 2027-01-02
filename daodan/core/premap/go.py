@@ -23,14 +23,14 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core import graph_algorithms
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
-
 from daodan.core.paths import inside
 from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v7", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v8", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -192,6 +192,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     # and does not say which go.mod writes a requirement.
     shared = {w["root"]: [(w["root"], work_replacements[w["root"]]),
                           *((m, replaced[m]) for m in reversed(w["members"]) if m in replaced)] for w in workspaces}
+    builds_on, fetching = {}, set()  # folder -> those of the local modules it uses; the folders that leave a requirement to a registry
     for mod in mods:
         mode = mode_of[mod]
         module = next((m for m in _stream(answer(mod, "go list -m -json", mode, report=False) or "")
@@ -242,6 +243,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                         break
             if local is not None:
                 if local in mods:
+                    builds_on.setdefault(mod, set()).add(local)
                     if not indirect:
                         depends[name if mains.get(local) == name else local] = local
                 else:
@@ -262,8 +264,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 unit["dependency_roots"] = roots
         if config:
             unit["config"] = config
-        if registries is not None and len(declarations) > published:
-            unit["registries"] = registries
+        if len(declarations) > published:
+            fetching.add(mod)
         units.append(unit)
         windows = []  # the packages of the module's programs with windows
         for package in packages:
@@ -285,6 +287,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                            "declared_in": manifest})
         toolchains += [{"tool": "go", "version": v, "declared_in": manifest}
                        for v in (module.get("GoVersion"), (written or {}).get("Toolchain")) if v]
+    for unit in units if registries is not None else ():  # a build compiles the local modules too, with what they download
+        if fetching & graph_algorithms.reachable([unit["root"]], lambda folder: builds_on.get(folder, ())):
+            unit["registries"] = registries
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
                       **({"packages": declarations} if declarations else {}),
                       **({"starts": starts} if starts else {}),
