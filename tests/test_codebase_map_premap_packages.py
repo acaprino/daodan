@@ -426,6 +426,47 @@ def test_a_request_of_its_own_stays_beside_the_one_taken_from_the_shared_file(ec
         (central["declared_in"], "^2.1.0"), (f"{member}#L5", own["version"])]
 
 
+def _pom_sources(model, read):
+    """What Maven's model, the reader of the poms (`read`, with lines) and the scanner (the same, without) state."""
+    return [{"source": source, "rank": rank, "facts": {"packages": rows}} for source, rank, rows in (
+        ("maven@1", "model", model), ("jvm-files@1", "reader", read),
+        ("stack-analyser@1", "scanner", [{**row, "declared_in": row["declared_in"].split("#")[0]} for row in read]))]
+
+
+def test_the_role_a_pom_gives_an_artifact_keeps_its_requests_apart():
+    """A pom can depend on the artifact that is its parent or a BOM it imports: three requests, each with its line, its
+    version and the sources that read it."""
+    kit = {"ecosystem": "maven", "name": "org.invented:platform"}
+    parent, bom, asked = ({**kit, "declared_in": "pom.xml#L4", "version": "6", "role": "parent"},
+                          {**kit, "declared_in": "pom.xml#L9", "version": "7", "role": "bom"}, {**kit, "declared_in": "pom.xml#L15"})
+    joined = premap.join(_pom_sources([{**kit, "declared_in": "pom.xml"}, bom], [parent, bom, asked]))["packages"]
+    assert {p["declared_in"]: (p.get("role"), p.get("version"), len(p["sources"]), "conflicts" in p) for p in joined} == {
+        "pom.xml#L4": ("parent", "6", 2, False), "pom.xml#L9": ("bom", "7", 3, False), "pom.xml#L15": (None, None, 3, False)}
+
+
+@pytest.mark.parametrize("model, expected", [
+    ([], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 2)}),
+    ([("pom.xml#L10", "2")], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 3)}),
+    ([("pom.xml#L5", "1"), ("pom.xml#L10", "2")], {("pom.xml#L5", "1", 3), ("pom.xml#L10", "2", 3)}),
+], ids=["not run", "the second in force", "both in force"])
+def test_two_imports_of_one_bom_are_two_requests_each_at_its_line(model, expected):
+    """A profile can import the release that replaces the one of the pom, and the model then states that one alone."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom"}
+    rows = [[{**bom, "declared_in": place, "version": version} for place, version in said]
+            for said in (model, [("pom.xml#L5", "1"), ("pom.xml#L10", "2")])]
+    joined = premap.join(_pom_sources(*rows))["packages"]
+    assert {(p["declared_in"], p["version"], len(p["sources"])) for p in joined} == expected
+    assert len(joined) == 2 and not [p for p in joined if "conflicts" in p]
+
+
+def test_another_release_at_the_line_of_an_import_is_a_conflict_of_that_import():
+    """An active profile can give the property of the version another value: one import, and what the pom writes for it."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom", "declared_in": "pom.xml#L5"}
+    [joined] = premap.join(_pom_sources([{**bom, "version": "8"}], [{**bom, "version": "7"}]))["packages"]
+    assert (joined["version"], [(c["value"], c["source"]) for c in joined["conflicts"]]) == (
+        "8", [("7", "jvm-files@1"), ("7", "stack-analyser@1")])
+
+
 def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
     model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",

@@ -1,7 +1,7 @@
 """The Maven source of the pre-map: `help:effective-pom` answers, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/maven/<case>.json`, captured on Modal with Maven 3.10.0 on OpenJDK 17 from the
-project beside them (`tests/fixtures/premap/maven/<case>/`) by `record.py` there.
+The answers are in `tests/fixtures/premap/maven/<case>.json`, captured with Maven 3.10.0 from the project beside them
+(`tests/fixtures/premap/maven/<case>/`) by the steps of `record.py` there; `image` says where.
 """
 from __future__ import annotations
 
@@ -10,9 +10,12 @@ from pathlib import Path
 import shutil
 import sys
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
+from daodan.core.build_units import TEXT_LIMIT  # noqa: E402
 from daodan.core.premap import maven  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
@@ -355,17 +358,32 @@ def test_a_bom_this_pom_does_not_resolve_keeps_its_expression_and_invents_nothin
     assert not [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
 
 
-def test_a_bom_can_take_its_group_and_version_from_the_parent_of_the_pom(tmp_path):
-    """`${project.parent.version}` is a value of Maven's model, for the pom and for the effective one, which keeps the parent."""
-    parent = "<parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId><version>{}</version></parent>"
-    files = {"pom.xml": pom("orders", managed(entry("${project.parent.groupId}", "platform-bom", "${project.parent.version}")),
-                            parent.format("3"))}
+@pytest.mark.parametrize("prefix, group, version", [
+    (prefix, *(("com.acme", "1") if prefix in ("project.", "pom.", "") else ("org.invented", "3")))
+    for prefix in ("project.", "pom.", "", "project.parent.", "pom.parent.", "parent.")])
+def test_a_bom_can_take_its_group_and_version_from_the_pom_or_its_parent(tmp_path, prefix, group, version):
+    """Maven's model gives them under three prefixes (`AbstractStringBasedModelInterpolator.createValueSources`), for the
+    pom and for the effective one, which keeps the parent."""
+    parent = "<parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId><version>3</version></parent>"
+    files = {"pom.xml": pom("orders", managed(entry(f"${{{prefix}groupId}}", "platform-bom", f"${{{prefix}version}}")), parent)}
     body = "<dependencyManagement><dependencies>" + library(
-        "org.invented:core", "5", "org.invented:platform-bom:3", 20) + "</dependencies></dependencyManagement>"
-    for answer, sources in ((None, 1), (effective("orders", "/work", body, parent.format("3")), 2)):
+        "org.invented:core", "5", f"{group}:platform-bom:{version}", 20) + "</dependencies></dependencyManagement>"
+    for answer, sources in ((None, 1), (effective("orders", "/work", body, parent), 2)):
         [bom] = [p for p in read(tmp_path / str(sources), files, answer)["packages"] if p["role"] == "bom"]
         assert (bom["name"], bom["version"], bom["declared_in"], len(bom["sources"])) == (
-            "org.invented:platform-bom", "3", "pom.xml#L4", sources)
+            f"{group}:platform-bom", version, "pom.xml#L4", sources)
+
+
+def test_a_property_is_read_after_the_prefixed_coordinates_and_before_the_bare_ones(tmp_path):
+    """Maven 3.10.0 gives these values to this pom: a property named `project.version` is never read, one named `version` is."""
+    names = ("project.version", "pom.version", "version", "parent.version")
+    versions = lambda own: {p["name"]: p["version"] for p in read(tmp_path / own, {"pom.xml": pom("orders", own + managed(  # noqa: E731
+        *(entry("org.forms", name, f"${{{name}}}", "") for name in names)),
+        "<parent><groupId>org.invented</groupId><artifactId>line</artifactId><version>3</version></parent>")})["packages"]
+        if p["name"].startswith("org.forms:")}
+    of = lambda *values: dict(zip((f"org.forms:{name}" for name in names), values))  # noqa: E731
+    assert versions("") == of("1", "1", "1", "3")
+    assert versions("<properties>" + "".join(f"<{name}>own</{name}>" for name in names) + "</properties>") == of("1", "1", "own", "own")
 
 
 def test_a_bom_manages_versions_and_only_the_modules_that_ask_for_a_library_use_it(tmp_path):
@@ -409,14 +427,120 @@ def test_the_model_states_the_release_in_force_over_the_one_the_pom_writes(tmp_p
         assert [c["value"] for c in bom.get("conflicts", ())] == conflicts and len(bom["sources"]) == sources
 
 
+@pytest.mark.parametrize("version, config, profile, proven", [
+    ("${line}", {}, "", True),
+    ("${line}", {"maven.config": "-T4\n-DskipTests=true\n"}, "", True),
+    ("${line}", {"maven.config": "-Dline=2\n"}, "", False),
+    ("${line}", {"maven.config": "--define\nline=2\n"}, "", False),
+    ("1", {"maven.config": "-Dline=2\n"}, "", True),
+    ("${line}", {}, "umbrella-bom", False),
+    ("${line}", {}, "other-bom", True),
+    ("${line}", {}, "${undefined}", False),
+], ids=["nothing else", "another option", "-D", "--define", "a literal", "a profile", "another bom", "an unknown bom"])
+def test_a_bom_without_a_mark_is_in_force_only_where_nothing_wins_over_the_pom(tmp_path, version, config, profile, proven):
+    """A BOM that only imports others leaves no mark of its release in the effective pom. Maven reads a `-D` before the
+    properties of the pom (`AbstractStringBasedModelInterpolator.createValueSources`) and the effective pom does not show
+    it. An active profile replaces the import (`DefaultProfileInjector`), and which one is active is not shown either. The
+    gap on the group, which only the parent defines, closes with the proof."""
+    files = {"pom.xml": pom("orders", "<properties><line>1</line></properties>\n" + managed(
+        entry("${platform.group}", "umbrella-bom", version)) + (profile and "<profiles><profile><id>next</id>\n" + managed(
+            entry("org.invented", profile, "2")) + "</profile></profiles>\n")),
+        **{f".mvn/{name}": text for name, text in config.items()}}
+    record = read(tmp_path, files, effective(
+        "orders", "/work", "<properties><line>1</line><platform.group>org.invented</platform.group></properties>"
+        "<dependencyManagement><dependencies>" + library("org.invented:core", "4", "org.invented:parts-bom:2", 9)
+        + "</dependencies></dependencyManagement>"))
+    stated = [(p["version"], p["declared_in"]) for p in record.get("packages", ())
+              if p["name"] == "org.invented:umbrella-bom" and LABEL in p["sources"]]
+    assert stated == ([("1", "pom.xml#L5")] if proven else [])
+    assert bool([g for g in record["gaps"] if g["kind"] == "manifest_partial"]) is not proven
+
+
+def profiled(*entries, name="next"):
+    return f"<profiles><profile><id>{name}</id>\n{managed(*entries)}</profile></profiles>\n"
+
+
+def in_force(record):
+    return {(p["version"], p["declared_in"]) for p in record.get("packages", ()) if LABEL in p["sources"]}
+
+
+def shows(*releases):
+    """Maven's effective pom of `orders` where the BOM `platform-bom` of each of `releases` manages a library."""
+    return effective("orders", "/work", "<dependencyManagement><dependencies>" + "".join(
+        library(f"org.invented:part-{release}", "5", f"org.invented:platform-bom:{release}", 20) for release in releases)
+        + "</dependencies></dependencyManagement>")
+
+
 def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path):
-    files = {"pom.xml": pom("orders", "<profiles><profile><id>next</id>\n" + managed(
-        entry("org.invented", "platform-bom", "8.0")) + "</profile></profiles>")}
-    off = read(tmp_path / "off", files, effective("orders", "/work", ""))
-    assert "packages" not in off
-    on = read(tmp_path / "on", files, effective("orders", "/work", "<dependencyManagement><dependencies>" + library(
-        "org.invented:core", "5", "org.invented:platform-bom:8.0", 20) + "</dependencies></dependencyManagement>"))
-    assert rows(on) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
+    files = {"pom.xml": pom("orders", profiled(entry("org.invented", "platform-bom", "8.0")))}
+    for answer, proven in ((effective("orders", "/work", ""), set()), (shows("8.0"), {("8.0", "pom.xml#L5")})):
+        record = read(tmp_path / str(len(proven)), files, answer)
+        assert rows(record) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
+        assert in_force(record) == proven
+
+
+@pytest.mark.parametrize("answer, proven", [
+    (None, set()), (shows("1"), {("1", "pom.xml#L4")}), (shows("2"), {("2", "pom.xml#L8")})],
+    ids=["files", "profile off", "profile on"])
+def test_the_bom_that_a_profile_puts_in_the_place_of_another_has_its_own_row(tmp_path, answer, proven):
+    """An active profile replaces the import (`DefaultProfileInjector`): the pom writes two, each with its line and its
+    release, and the effective pom shows which one Maven took. Neither release contradicts the other."""
+    files = {"pom.xml": pom("orders", managed(entry("org.invented", "platform-bom", "1"))
+                            + profiled(entry("org.invented", "platform-bom", "2")))}
+    record = read(tmp_path, files, answer)
+    assert rows(record) == {("org.invented:platform-bom", "pom.xml#L4"): ("bom", "1"),
+                            ("org.invented:platform-bom", "pom.xml#L8"): ("bom", "2")}
+    assert in_force(record) == proven and not [p for p in record["packages"] if "conflicts" in p]
+
+
+def test_a_bom_of_a_profile_whose_name_the_pom_does_not_define_is_a_gap_until_maven_imports_it(tmp_path):
+    """The effective pom gives the property of a parent. With the profile off it is no import, and no row says its name."""
+    files = {"pom.xml": pom("orders", managed(entry("org.invented", "other-bom", "1"))
+                            + profiled(entry("${platform.group}", "platform-bom", "2")))}
+    group = "<properties><platform.group>org.invented</platform.group></properties>"
+    for answer, open_ in ((None, True), (shows("3"), True), (shows("2"), False)):
+        record = read(tmp_path / str((answer or "")[-400:].__hash__()), files, answer and answer.replace("<dependencyM", f"{group}<dependencyM", 1))
+        gaps = [g["detail"] for g in record["gaps"] if g["kind"] == "manifest_partial"]
+        assert [g.split("define: ")[1] for g in gaps] == ["line 8: ${platform.group}:platform-bom:2."] * open_
+        assert ("org.invented:platform-bom" in {p["name"] for p in record["packages"]}) is not open_
+
+
+def test_the_text_of_a_pom_has_a_bound_in_a_row_and_in_a_gap(tmp_path):
+    """The one of a value (`build_units.pom_value`): the file decides neither the size of a row nor that of a gap."""
+    long = "${" + "x" * 5000 + "}"
+    record = read(tmp_path, {"pom.xml": pom("orders", f"<properties><java.version>{long}</java.version></properties>"
+                                            + managed(entry("org.invented", "platform-bom", long), entry(long, "other-bom", "1")))})
+    [bom] = record["packages"]
+    assert (bom["name"], len(bom["expression"]), "version" in bom) == ("org.invented:platform-bom", TEXT_LIMIT, False)
+    for kind in ("manifest_partial", "toolchain_undeclared"):
+        [gap] = [g for g in record["gaps"] if g["kind"] == kind]
+        assert TEXT_LIMIT < len(gap["detail"]) < TEXT_LIMIT + 200
+
+
+@pytest.mark.parametrize("modelled", [False, True], ids=["files", "with the model"])
+def test_a_bom_a_parent_and_a_dependency_of_one_name_are_three_declarations(tmp_path, modelled):
+    """Each keeps its role and its line. Maven takes an import out of `dependencyManagement` before it gives a dependency
+    the managed version (`DefaultModelBuilder`): the dependency does not get the release of the import."""
+    files = {"pom.xml": pom("orders", managed(entry("org.invented", "platform", "7")) + "<dependencies>\n"
+                            + entry("org.invented", "platform", "", "<type>pom</type>") + "</dependencies>\n",
+                            "<parent><groupId>org.invented</groupId><artifactId>platform</artifactId><version>6</version></parent>")}
+    shown = library("org.invented:platform", "8", "org.invented:platform:7", 20)
+    record = read(tmp_path, files, modelled and effective(
+        "orders", "/work", f"<dependencyManagement><dependencies>{shown}</dependencies></dependencyManagement>"
+        f"<dependencies>{shown}</dependencies>"))
+    assert rows(record) == {("org.invented:platform", "pom.xml#L1"): ("parent", "6"),
+                            ("org.invented:platform", "pom.xml#L4"): ("bom", "7"),
+                            ("org.invented:platform", "pom.xml#L7"): (None, None)}
+    assert not [p for p in record["packages"] if "conflicts" in p]
+    assert {p["declared_in"] for p in record["packages"] if LABEL in p["sources"]} == (
+        {"pom.xml#L4", "pom.xml#L7"} if modelled else set())
+
+
+def test_a_managed_library_of_the_name_of_a_dependency_still_gives_it_its_version(tmp_path):
+    """Of type pom and not imported, it is managed as any other: one declaration, at the dependency's line."""
+    record = read(tmp_path, {"pom.xml": pom("orders", managed(entry("org.invented", "parts", "3", "<type>pom</type>"))
+                                            + "<dependencies>\n" + entry("org.invented", "parts", "", "<type>pom</type>") + "</dependencies>\n")})
+    assert rows(record) == {("org.invented:parts", "pom.xml#L7"): (None, "3")}
 
 
 def test_an_extension_of_the_build_is_a_package_as_a_plugin_is(tmp_path):

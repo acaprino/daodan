@@ -3,8 +3,8 @@
 The help plugin's effective pom leaves an import out and says which model wrote each value, so what is kept of a module is
 the profiles Maven activated, the value of the properties its imports name, how many versions each model manages there, and
 the libraries the module asks for, each with its version and the model that gives it. No text of the project, command or
-address is kept. A real project comes from its `source.json`. `RULES` is a reactor with invented names that holds each rule
-of Maven's model once, with what must come out written before the run.
+address is kept. A real project comes from its `source.json`, and `IMPORTS` holds what its poms write. `RULES` is a reactor
+with invented names that holds each rule of Maven's model once. What must come out is written before the run, from the poms.
 
 Without `SMOKE` only the reduction runs, on a made-up answer. `windows-containers.yml` sets the variable:
 
@@ -13,6 +13,7 @@ Without `SMOKE` only the reduction runs, on a made-up answer. `windows-container
 from __future__ import annotations
 
 from collections import Counter
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -27,7 +28,29 @@ from daodan.core import build_units, container, container_runner, egress, premap
 from daodan.core.premap import jvm_files, maven, stack_packages  # noqa: E402
 
 SMOKE = "DAODAN_BUILD_TOOLS_SMOKE"
-CASES = ("quarkus-super-heroes", "spring-boot-admin")
+# What the poms of each case write at the commit of its `source.json`, read by hand: the line of the import's artifactId, the
+# BOM and the value of the property that its version names, in the same pom or in a parent's. Neither project has a
+# `.mvn/maven.config`, and no profile of theirs imports a BOM or sets one of those properties.
+QUARKUS = "io.quarkus.platform:quarkus-bom"
+SPRING_CLOUD = "org.springframework.cloud:spring-cloud-dependencies"
+IMPORTS = {
+    "quarkus-super-heroes": {
+        "docs/pom.xml#L26": (QUARKUS, "3.40.1"),
+        "event-statistics/pom.xml#L31": (QUARKUS, "3.40.1.2"),
+        "grpc-locations/pom.xml#L32": (QUARKUS, "3.40.1.2"),
+        "rest-fights/pom.xml#L36": (QUARKUS, "3.40.1"),
+        "rest-heroes/pom.xml#L33": (QUARKUS, "3.40.1"),
+        "rest-narration/pom.xml#L34": (QUARKUS, "3.40.1"),
+        "rest-narration/pom.xml#L41": ("io.quarkiverse.langchain4j:quarkus-langchain4j-bom", "1.14.2"),
+        "rest-villains/pom.xml#L33": (QUARKUS, "3.40.1"),
+        "ui-super-heroes/pom.xml#L32": (QUARKUS, "3.40.1")},
+    "spring-boot-admin": {
+        "spring-boot-admin-build/pom.xml#L40": ("org.springframework.boot:spring-boot-dependencies", "4.1.2"),
+        "spring-boot-admin-build/pom.xml#L47": (SPRING_CLOUD, "2025.1.5"),
+        "spring-boot-admin-server-mcp/pom.xml#L38": ("org.springframework.ai:spring-ai-bom", "2.1.0"),
+        "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml#L38": ("org.springframework.ai:spring-ai-bom", "2.1.0")}}
+# The only BOMs whose release Maven's effective pom may not show, each with the reason.
+UNMARKED = {SPRING_CLOUD: "each entry of its dependencyManagement imports another BOM, and Maven shows what those manage"}
 PROFILES = "org.apache.maven.plugins:maven-help-plugin:3.5.1:active-profiles"
 NS = maven.NS
 MANAGED = f"{NS}dependencyManagement/{NS}dependencies/{NS}dependency"
@@ -89,6 +112,10 @@ OVERRIDE = {"pom.xml": pom("till", "<properties><test.version>5.10.2</test.versi
                            *managed(entry("org.junit:junit-bom", "${test.version}", IMPORT)),
                            *uses("org.junit.jupiter:junit-jupiter-api"), parent=False),
             ".mvn/maven.config": "-Dtest.version=5.9.3\n"}
+# the same on a BOM that leaves no mark: the release of a BOM it imports says which one Maven took
+UMBRELLA = {"pom.xml": pom("till", "<properties><cloud.version>2025.1.0</cloud.version></properties>",
+                           *managed(entry(SPRING_CLOUD, "${cloud.version}", IMPORT)), parent=False),
+            ".mvn/maven.config": "-Dcloud.version=2025.1.3\n"}
 UNRESOLVED = {"pom.xml": pom("till", *managed(entry("org.junit:junit-bom", "${test.version}", IMPORT)), parent=False)}
 
 
@@ -173,41 +200,34 @@ def keep(tmp_path: Path, name: str, data: dict) -> None:
 real = pytest.mark.skipif(os.environ.get(SMOKE) != "1", reason=f"set {SMOKE}=1 to run Maven in a real container")
 
 
+def proven(data: dict, expected: dict[str, tuple[str, str]]) -> None:
+    """Maven states each import of `expected` (its line -> the BOM and the release) and no other, with no other value, and
+    its effective pom marks every managed version: with that release of the BOM, but for the BOMs of `UNMARKED`."""
+    assert {row["declared_in"]: (row["name"], row.get("version")) for row in data["boms"]
+            if any(source.startswith(f"{maven.NAME}@") for source in row["sources"])} == expected, data["gaps"]
+    assert not [row for row in data["boms"] if "conflicts" in row]
+    assert not {rel: module["managed"]["?"] for rel, module in data["modules"].items() if "?" in module["managed"]}
+    silent = {name for place, (name, version) in expected.items()
+              if f"{name}:{version}" not in data["modules"][place.partition("#")[0]]["managed"]}
+    assert silent == {name for name, _ in expected.values()} & set(UNMARKED)
+
+
 @real
-@pytest.mark.parametrize("case", CASES)
+@pytest.mark.parametrize("case", IMPORTS)
 def test_effective_pom(tmp_path, case):
-    """Each import that a pom of the reactor writes outside a profile is a row at that pom, or a module of the project, and
-    its version is a release that Maven's effective pom shows for that BOM, where it shows one."""
+    """Each import that the poms of the reactor write is a row that Maven states, at its line and with its release."""
     from real_build_tools import checkout_source
     project = tmp_path / "project"
     checkout_source(project, json.loads((REPO / "examples" / case / "source.json").read_text(encoding="utf-8")))
-    record, data = measure(project, tmp_path / "map")
-    units = {(unit.get("name") or "").rpartition(":")[2] for unit in record["units"]}
-    data["written"] = {}
-    for rel in data["modules"]:
-        root = ET.parse(project / rel).getroot()
-        imports = [node for node in root.iterfind(MANAGED) if (node.findtext(f"{NS}type") or "").strip() == "pom"
-                   and (node.findtext(f"{NS}scope") or "").strip() == "import"]
-        if imports:
-            data["written"][rel] = [(node.findtext(f"{NS}artifactId") or "").strip() for node in imports]
+    _, data = measure(project, tmp_path / "map")
     keep(tmp_path, case, data)
-    assert data["modules"], data["gaps"]
-    for rel, artifacts in data["written"].items():
-        stated = {(row.get("expression") or row["name"]).split(":")[1] for row in data["boms"]
-                  if row["declared_in"].startswith(f"{rel}#L")}
-        assert set(artifacts) - units <= stated, rel
-    for row in data["boms"]:
-        shown = {model.rpartition(":")[2] for model in data["modules"].get(row["declared_in"].partition("#")[0], {}).get("managed", ())
-                 if model.rpartition(":")[0] == row["name"]}
-        assert not shown or row["version"] in shown, (row, shown)
+    proven(data, IMPORTS[case])
 
 
 def rules(record: dict, data: dict) -> None:
-    from_maven = {row["name"]: (row["declared_in"], row["version"]) for row in data["boms"]
-                  if any(source.startswith(f"{maven.NAME}@") for source in row["sources"])}
-    assert from_maven == {"org.junit:junit-bom": (line(RULES, "pom.xml", "junit-bom"), "5.10.2"),
-                          "com.fasterxml.jackson:jackson-bom": (line(RULES, "stock/pom.xml", "jackson-bom"), "2.17.1"),
-                          "org.mockito:mockito-bom": (line(RULES, "later/pom.xml", "mockito-bom"), "5.12.0")}
+    proven(data, {line(RULES, "pom.xml", "junit-bom"): ("org.junit:junit-bom", "5.10.2"),
+                  line(RULES, "stock/pom.xml", "jackson-bom"): ("com.fasterxml.jackson:jackson-bom", "2.17.1"),
+                  line(RULES, "later/pom.xml", "mockito-bom"): ("org.mockito:mockito-bom", "5.12.0")})
     [shared] = [row for row in data["boms"] if row["name"] == "org.junit:junit-bom"]
     assert shared["expression"] == "${test.group}:junit-bom:${test.version}"
     used = {rel: module["used"] for rel, module in data["modules"].items() if module["used"]}
@@ -229,24 +249,29 @@ def test_rules_of_the_model(tmp_path):
 
 
 @real
-@pytest.mark.parametrize(("name", "files"), [("override", OVERRIDE), ("unresolved", UNRESOLVED)], ids=["override", "unresolved"])
-def test_a_version_the_pom_does_not_decide(tmp_path, name, files):
-    """A `-D` wins over the property of the pom: the model shows the other release and states no import, so the row keeps
-    what the pom writes. A property nobody defines stops Maven: the row keeps the expression and has no version."""
-    record, data = measure(write(tmp_path / "project", files), tmp_path / "map")
+@pytest.mark.parametrize(("name", "files", "version", "taken"), [
+    ("override", OVERRIDE, "5.10.2", "org.junit:junit-bom:5.9.3"),
+    ("umbrella", UMBRELLA, "2025.1.0", "org.springframework.cloud:spring-cloud-commons-dependencies:5.0.3"),
+    ("unresolved", UNRESOLVED, None, None)], ids=["override", "umbrella", "unresolved"])
+def test_a_version_the_pom_does_not_decide(tmp_path, name, files, version, taken):
+    """A `-D` wins over the property of the pom: Maven takes the other release (`taken`) and states no import, so the row
+    keeps what the pom writes. A property nobody defines stops Maven: the row keeps the expression and has no version."""
+    _, data = measure(write(tmp_path / "project", files), tmp_path / "map")
     keep(tmp_path, name, data)
     [row] = data["boms"]
-    assert row["declared_in"] == line(files, "pom.xml", "junit-bom") and row["expression"] == "org.junit:junit-bom:${test.version}"
+    assert row["declared_in"] == line(files, "pom.xml", row["name"].partition(":")[2]) and row["expression"].startswith(f"{row['name']}:${{")
     assert not any(source.startswith(f"{maven.NAME}@") for source in row["sources"])
-    if name == "override":
-        assert row["version"] == "5.10.2" and data["modules"]["pom.xml"]["managed"].get("org.junit:junit-bom:5.9.3"), data["modules"]
+    assert row.get("version") == version
+    if taken:
+        assert data["modules"]["pom.xml"]["managed"].get(taken), data["modules"]
     else:
-        assert "version" not in row and data["gaps"].get("model_failed ."), data["gaps"]
+        assert data["gaps"].get("model_failed ."), data["gaps"]
 
 
 def test_the_reduction_of_a_made_up_answer(tmp_path, monkeypatch):
     """The effective poms of `RULES` as the help plugin writes them, without a container: the log holds what the assertions
-    of the real run read, and `rules` is a check that these values pass."""
+    of the real run read, and these values pass. They no longer pass when Maven's model states no import, when a managed
+    version has no mark, as with a BOM that a build extension read first, or when only other models have one."""
     def library(name, version, model, user=""):
         group, artifact = name.split(":")
         return (f"<dependency><groupId>{group}</groupId><!-- {user or model}, line 9 --><artifactId>{artifact}</artifactId>"
@@ -269,7 +294,7 @@ def test_the_reduction_of_a_made_up_answer(tmp_path, monkeypatch):
         "The following profiles are active:\n\n - now (source: pom)\n" if name == "later" else "There are no active profiles.\n")
         for name in given)
 
-    def container_stub(commands, toolchains=(), refused=()):
+    def container_stub(commands, toolchains=(), refused=(), answer=answer):
         texts = {maven.SCRIPT: answer, "-version": "Apache Maven 3.10.0 (abc)\nMaven home: /secret\nJava version: 21.0.4, vendor: x\n"}
         return [{"returncode": 0, "stdout": texts.get(command["argv"][-1], profiles), "stderr": "", "root": "/work", "memory": None}
                 for command in commands]
@@ -282,3 +307,11 @@ def test_the_reduction_of_a_made_up_answer(tmp_path, monkeypatch):
     assert data["modules"]["pom.xml"]["properties"] == {"test.group": "org.junit", "test.version": "5.10.2"}
     assert data["versions"] == ["Apache Maven 3.10.0 (abc)", "Java version: 21.0.4, vendor: x"]
     assert "/secret" not in (tmp_path / "sample.log").read_text(encoding="utf-8")
+
+    jackson = "com.fasterxml.jackson:jackson-bom:2.17.1"
+    for name, text, imported in (("model", answer, lambda *_: ([], False)), ("marks", answer.replace(f"<!-- {jackson}, line 9 -->", ""), None),
+                                 ("others", answer.replace(jackson, "com.fasterxml.jackson:parts-bom:2.17.1"), None)):
+        with monkeypatch.context() as broken, pytest.raises(AssertionError):
+            if imported:
+                broken.setattr(jvm_files, "imported", imported)
+            rules(*measure(tmp_path / "project", tmp_path / name, partial(container_stub, answer=text)))

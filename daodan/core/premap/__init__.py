@@ -223,7 +223,7 @@ def _places(places: list[str]) -> list[str]:
 def _used(packages: list[dict]) -> list[dict]:
     """Group central declarations by catalog, then fold unambiguous uses with their original scopes."""
     def key(entry, place):
-        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place), _sdk(entry)
+        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place), _request(entry)
 
     def fold(target, entry, places):
         target["used_in"] = _places([*target["used_in"], *places])
@@ -275,9 +275,18 @@ def _used(packages: list[dict]) -> list[dict]:
     return out
 
 
-def _sdk(item: dict) -> str | None:
-    """An MSBuild project can name an SDK as it names a package: two requests, with a version each."""
-    return item.get("group") if item["ecosystem"] == "nuget" else None
+def _request(item: dict) -> str | None:
+    """What tells apart two requests of one name in one file, with a version each: an MSBuild project can name an SDK as it
+    names a package, and a pom depend on the artifact that is its parent or a BOM it imports. Of a Gradle script only the
+    build's model knows the role, which the same request in the file does not have."""
+    if item["ecosystem"] == "nuget":
+        return item.get("group")
+    return item.get("role") if PurePosixPath(_file(item.get("declared_in"))).name == jvm_files.POM else None
+
+
+def _import_line(item: dict) -> str:
+    """The line of a BOM that a pom imports, where a source gives it: a profile can import another release of the same one."""
+    return str(item["declared_in"]).partition("#")[2] if _request(item) == "bom" else ""
 
 
 def package_variant(item: dict):
@@ -294,7 +303,7 @@ def _package_matcher(entries: list[dict], source: str):
     def site(item):
         ecosystem, name = item["ecosystem"], item["name"]
         return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
-                _file(item.get("declared_in")), _sdk(item))
+                _file(item.get("declared_in")), _request(item))
 
     def request(item):
         version = item.get("version")
@@ -317,7 +326,9 @@ def _package_matcher(entries: list[dict], source: str):
             return None
         base, variant, version = site(item), package_variant(item) or None, request(item)
         found = index.get((base, variant, ...))
-        if found:
+        if line := _import_line(item):  # two sources that give one line read one import, whatever release each gives it
+            found = {i for i in found or () if _import_line(entries[i]) == line}
+        elif found:
             if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
                 # Two groups can take the package from a catalog, whose version only one of the two sources reads.
                 found = index.get((base, variant, version)) or {
