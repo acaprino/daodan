@@ -3,6 +3,9 @@
 import collections
 import hashlib
 import json
+from pathlib import PurePosixPath
+
+from daodan.core import modules
 
 
 def digest(obj):
@@ -126,6 +129,69 @@ def facts(d):
     return c
 
 
+def npm(d):
+    """What one run says of npm overrides, in the shape `node_overrides.study` gives: the units of the real graph, the
+    places of each rule, the releases linked to each unit, and what npm installed at those places."""
+    graph, facts = d["modules"], d["premap"]
+    units = {m["id"]: m for m in graph["modules"]}
+    names = {m["name"] for m in units.values()}
+    uses = {k: set(m.get("dependencies") or ()) - set(m.get("external") or ()) for k, m in units.items()}
+    for edge in graph.get("edges") or ():
+        if edge["kind"] == "declares" and edge["source"] in units and edge["target"] in units:
+            uses[edge["source"]].add(units[edge["target"]]["name"])
+    uses = {k: sorted(found & names - {units[k]["name"]}) for k, found in uses.items()}
+    declarations = facts.get("node_declarations", [])
+    selections = sorted({val(r, "path", "location", "name", "version") for q in declarations for r in q.get("locked", ())})
+    rules = [
+        (rule["lock"], ">".join(s["name"] + ("@" + s["range"] if "range" in s else "") for s in rule["selector"]), place)
+        for q in declarations
+        for rule in q.get("overrides", ())
+        if rule.get("lock")
+        for place in rule["locations"]
+    ]
+    places = {(PurePosixPath(lock).parent.as_posix(), place) for lock, _, place in rules}
+    sites = {PurePosixPath(row[0]).with_name("package.json").as_posix() for row in selections}
+    return {
+        "units": [
+            {
+                "id": k,
+                "unit": m["name"],
+                "kind": m["kind"],
+                "manifests": m.get("manifests") or [],
+                "uses": uses[k],
+                "used_by": sorted(o["name"] for o in units.values() if m["name"] in uses[o["id"]]),
+            }
+            for k, m in units.items()
+        ],
+        "owners": {path: modules.owners_of(graph, path) for path in sorted(sites)},
+        "selections": selections,
+        "mercury": sorted(set(rules)),
+        "pins": {
+            u["id"]: [
+                {k: r.get(k) for k in ("path", "location", "name", "version", "role")}
+                for r in u.get("resolved_libraries", ())
+                if r["ecosystem"] == "npm"
+            ]
+            for u in d["technologies"]["units"]
+        },
+        "installed": {
+            r["root"]: {
+                "partial": r["partial"],
+                "count": len(r["installed"]),
+                "at": sorted(
+                    val(i, "location", "name", "version") for i in r["installed"] if (r["root"], i["location"]) in places
+                ),
+            }
+            for r in facts.get("node_installations", ())
+        },
+        "gaps": [
+            {k: g.get(k) for k in ("kind", "path")}
+            for g in [*d["stack"].get("gaps", ()), *facts.get("gaps", ())]
+            if g["kind"].startswith("override_")
+        ],
+    }
+
+
 def outline(d):
     """Keep errors by source and the affected Node roots for the comparable subset."""
     m = d["meta"]
@@ -192,7 +258,7 @@ def compare(case, a, b):
             "language": sorted(clean(k) for k in both if left[k][1] != right[k][1]),
         }
     assert a["meta"]["kiri"] == b["meta"]["kiri"] == "0.3.2"
-    assert a["meta"]["analyzer"].endswith(".35") and b["meta"]["analyzer"].endswith(".37")
+    assert a["meta"]["analyzer"].endswith(".35") and b["meta"]["analyzer"].endswith(".44")
     old, new = facts(a), facts(b)
     totals = {}
     delta = {}
@@ -260,4 +326,5 @@ def compare(case, a, b):
         "after": outline(b),
         "totals": totals,
         "changes": {k: v for k, v in delta.items() if k in fields},
+        "npm": {"a": npm(a), "b": npm(b)},
     }

@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-PINS = {"a": "22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb", "b": "c13de38e55565b183f27598d615e9c4711e316aa"}
+PINS = {"a": "22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb", "b": "318b333762e0e28c4c4106e0869eccb12ab57611"}
 
 
 def checkout(folder, commit):
@@ -117,11 +117,15 @@ def read_arm(directory):
     record = read(directory / "measurement.json")
     snapshot = directory / "snapshot"
     stack = read(snapshot / "stack.json")
-    record["stack"] = {"found": [i["id"] for i in stack["found"]], "digest": stack["inventory_digest"]}
+    graph = read(snapshot / "modules.json")
+    record["stack"] = {
+        "found": [i["id"] for i in stack["found"]],
+        "digest": stack["inventory_digest"],
+        "gaps": stack["gaps"],
+    }
     record["modules"] = {
-        "modules": [
-            m for m in read(snapshot / "modules.json")["modules"] if m.get("provenance") in ("build", "virtual")
-        ]
+        "modules": [m for m in graph["modules"] if m.get("provenance") in ("build", "virtual")],
+        "edges": graph.get("edges") or [],
     }
     record["premap"] = read(snapshot / "premap.json")
     record["technologies"] = read(snapshot / "technologies.json")
