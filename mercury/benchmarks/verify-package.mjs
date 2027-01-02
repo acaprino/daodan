@@ -52,15 +52,25 @@ async function readJson(file, what) {
 // name the package and the version it was taken for. A package with WebAssembly needs the second even when it has a file
 // of its own: that is the licence of the packaging, or of one of the sources, and the code of others is compiled in. A text
 // taken for another version is refused as well: an upgrade may change the licence, or that code.
+// The code of a development package travels inside dist/cli.mjs, where esbuild names every file it takes: the text that
+// src/scripts/bundle.ts gathers has to name each of them, at the version of package-lock.json.
 async function assertLicences(root, files) {
   const taken = new Set();
+  const gathered = new Set();
   for (const file of files.filter((file) => dirname(file) === 'licenses')) {
     const text = await readFile(join(root, file), 'utf8');
     for (const [, name, version] of text.matchAll(/^Licence of .*?(\S+) (\d\S*) \(https:/gm)) taken.add(`${name} ${version}`);
+    for (const [, id] of text.matchAll(/^(\S+ \d\S*) \([^()]+\)$/gm)) gathered.add(id);
   }
 
   const shipped = new Set();
   const without = [];
+  const { packages } = await readJson(join(repo, 'package-lock.json'), 'npm');
+  const cli = await readFile(join(root, 'dist', 'cli.mjs'), 'utf8');
+  for (const folder of new Set(Array.from(cli.matchAll(/^\/\/ ((?:\S+\/)?node_modules\/(?:@[^/\s]+\/)?[^/\s]+)\//gm), ([, folder]) => folder))) {
+    const id = `${folder.slice(folder.lastIndexOf('node_modules/') + 'node_modules/'.length)} ${packages[folder].version}`;
+    if (packages[folder].dev && !gathered.has(id)) without.push(id);
+  }
   for (const file of files.filter((file) => /(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(file))) {
     const { name, version } = await readJson(join(root, file), file);
     const folder = `${dirname(file)}/`;
