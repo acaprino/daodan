@@ -218,6 +218,24 @@ def test_excluded_rows_and_unknown_events_do_not_authorize_replay(evaluate):
     assert result["jobs"]["check"]["daodanUbuntu"] is None
 
 
+@pytest.mark.parametrize("on, event, ubuntu, versions", [
+    ("workflow_call", "push", None, ["20"]),
+    ({"workflow_call": {"inputs": {"release": {"type": "boolean"}}}}, "push", None, ["20"]),
+    (["push", "workflow_call"], "push", None, ["20"]),
+    (["push"], "push", True, ["20"]),
+    (["push"], "pull_request", False, []),
+], ids=["reusable", "reusable with inputs", "push or reusable", "push", "never on push"])
+def test_a_reusable_workflow_has_the_event_of_its_caller(evaluate, on, event, ubuntu, versions):
+    """A job that runs on one event alone sets Node up. Where another workflow can call this one, the event is the
+    caller's and Daodan does not know it: the job may run, and its version counts."""
+    job = {"runs-on": "ubuntu-latest", "if": f"github.event_name == '{event}'",
+           "steps": [{"uses": "actions/setup-node@v4", "with": {"node-version": "20"}}]}
+    annotated = evaluate({"on": on, "jobs": {"check": job}})
+    assert annotated["jobs"]["check"]["daodanUbuntu"] is ubuntu
+    facts, _ = read(annotated)
+    assert [item["version"] for item in facts.get("toolchains", ())] == versions
+
+
 @pytest.mark.parametrize("job", [
     {"runs-on": ["self-hosted", "linux"]},
     {"runs-on": "ubuntu-latest", "container": "node:22"},
