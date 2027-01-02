@@ -715,8 +715,8 @@ def for_tool(stated, tool: str | None) -> list[dict]:
     ]
 
 
-def wanted_jdk(stated) -> dict | None:
-    java = project_first(item for item in stated or () if item.get("tool") == "java")
+def wanted_jdk(stated, root: str | None = None) -> dict | None:
+    java = project_first((item for item in stated or () if item.get("tool") == "java"), root)
     java = [item for item in java if daemon_jdk(item)] or java
     default_vendor = vendor_key(None)
     other = lambda item: vendor_key(item.get("vendor")) != default_vendor  # noqa: E731
@@ -737,7 +737,7 @@ def applying(stated, root: str) -> list[dict]:
 
 def build_jdk(run: dict, stated) -> dict | None:
     filtered = [item for item in applying(for_tool(stated, run["tool"]), run["root"]) if item.get("tool") == "java"]
-    above = wanted_jdk(filtered)
+    above = wanted_jdk(filtered, run["root"])
     if above or run["tool"] != "maven":
         return above
     poms = [

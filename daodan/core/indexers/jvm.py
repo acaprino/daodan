@@ -621,7 +621,7 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     checkout = Path(checkout or project_dir)
     root = Path(project_dir).relative_to(checkout).as_posix().removeprefix(".")
     toolchains = applying(toolchains, root)
-    jdk = jdk or wanted_jdk(toolchains)
+    jdk = jdk or wanted_jdk(toolchains, root)
     chains = jdks(jdk, toolchains, jvm_prep.unwrapped(Path(project_dir), builder))
     java = "latest" if not jdk and jvm_prep.default_java(toolchains) == "latest" else ""
     sdk = preparation.android(toolchains)

@@ -589,11 +589,11 @@ def test_the_first_names_of_the_features_still_state_a_release():
     assert [(one["tool"], one["version"]) for one in found] == [("go", "1.24"), ("node", "22")]
 
 
-def _module_shows(stated, root):
-    module = {"provenance": "build", "members": [{"path": root}], "ecosystems": [], "languages": {}, "files": [],
-              "manifests": []}
-    module_derive.attach_toolchains([module], stated)
-    return [tool["version"] for tool in module["toolchains"]]
+def _module_shows(stated, root, *others):
+    modules = [{"provenance": "build", "members": [{"path": path}], "ecosystems": [], "languages": {}, "files": [],
+                "manifests": []} for path in (root, *others)]
+    module_derive.attach_toolchains(modules, stated)
+    return [tool["version"] for tool in modules[0]["toolchains"]]
 
 
 def _nearest(stated, root):
@@ -641,6 +641,9 @@ def test_what_the_project_states_comes_before_the_container_its_developers_work_
     ("gradle", ("gradle/wrapper/gradle-wrapper.properties", "8.10"), ("Dockerfile", "8.5")),
     ("node", (".github/workflows/ci.yml", "24"), ("Dockerfile", "22")),
     ("go", ("Dockerfile", "1.27.4"), ("api/v2/go.mod", "1.26.0")),  # no file of its own folder states it: the image does
+    ("node", (CONFIG, "22"), ("Dockerfile", "alpine")),  # a tag that names no release
+    *(("node", (".nvmrc", "22"), (path, "20"))
+      for path in ("docker-compose.yml", "docker-compose.override.yml", "compose.dev.yaml")),
 ])
 def test_a_module_shows_the_version_of_its_own_folder_and_a_project_file_before_an_image(tool, first, after):
     first, after = ({"tool": tool, "version": version, "declared_in": path} for path, version in (first, after))
@@ -657,10 +660,42 @@ def test_an_image_whose_tag_names_no_release_leaves_the_containers_version():
     assert "node@22" not in str(preparation.toolchains([{**image, "version": "24-alpine"}, container])["lines"])
 
 
-def test_a_version_of_another_folder_leaves_the_containers_one():
+@pytest.mark.parametrize("choose,tool,below,container", [
+    (_nearest, "node", ("demo/.nvmrc", "14"), (".devcontainer.json", "22")),
+    (_module_shows, "node", ("demo/.nvmrc", "14"), (CONFIG, "22")),
+    (_built_on, "java", ("demo/pom.xml#L9", "8"), (CONFIG, "21")),
+])
+def test_a_version_of_another_folder_leaves_the_containers_one(choose, tool, below, container):
     """`demo/.nvmrc` says nothing of the shop, whose only Node is the one of its container."""
-    assert _nearest([{"tool": "node", "version": "14", "declared_in": "demo/.nvmrc"},
-                     {"tool": "node", "version": "22", "declared_in": ".devcontainer.json"}], ".") == ["22"]
+    below, container = ({"tool": tool, "version": version, "declared_in": path} for path, version in (below, container))
+    assert choose([below, container], ".") == choose([container, below], ".") == [container["version"]]
+
+
+def test_a_version_a_pipeline_sets_for_one_folder_is_of_that_folder():
+    """A step that runs in `web` on Node 18 says nothing of the shop around it, on the 22 of its `.nvmrc`."""
+    step = {"tool": "node", "version": "18", "declared_in": ".github/workflows/ci.yml#jobs.test.steps.1", "root": "web"}
+    own = {"tool": "node", "version": "22", "declared_in": ".nvmrc"}
+    for stated in ([step, own], [own, step]):
+        assert _module_shows(stated, ".") == _module_shows(stated, ".", "web") == _nearest(stated, ".") == ["22"]
+        assert _module_shows(stated, "web", ".") == _nearest(stated, "web") == ["18"]
+    assert _module_shows([step], ".", "web") == _nearest([step], ".") == []
+
+
+@pytest.mark.parametrize("path", ["docker-compose.yml", "docker-compose.override.yml", "compose.dev.yaml"])
+def test_the_image_of_a_compose_file_comes_after_the_projects_own_version(path):
+    """Compose runs a service on Node 20 beside a shop on the 22 of its `.nvmrc`, whatever the file is called."""
+    image, own = ({"tool": "node", "version": version, "declared_in": rel} for rel, version in ((path, "20"), (".nvmrc", "22")))
+    for stated in ([image, own], [own, image]):
+        assert _nearest(stated, ".") == ["22"]
+        assert "node@22" in str(preparation.toolchains(stated)["lines"])
+
+
+def test_a_module_made_of_files_leaves_the_containers_version_out_too():
+    module = {"provenance": "symbols", "members": [], "ecosystems": [], "languages": {}, "manifests": [],
+              "files": [CONFIG, ".nvmrc"]}
+    module_derive.attach_toolchains([module], [{"tool": "node", "version": "18", "declared_in": CONFIG},
+                                               {"tool": "node", "version": "22", "declared_in": ".nvmrc"}])
+    assert [tool["version"] for tool in module["toolchains"]] == ["22"]
 
 
 def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):

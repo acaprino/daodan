@@ -94,43 +94,50 @@ def imaged(item: dict) -> bool:
     return (
         detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"]
         or name.lower().startswith(("dockerfile", "containerfile"))
-        or name in (*compose.COMPOSE_FILES, "Earthfile", "devcontainer.json", ".devcontainer.json")
+        or compose.is_compose_file(name) or name in ("Earthfile", "devcontainer.json", ".devcontainer.json")
     )
 
 
-def project_first(stated) -> list[dict]:
+def released(item: dict) -> bool:
+    """Whether `item` names a release of its tool: the tag of an image can name none (`alpine`)."""
+    version = str(item.get("version") or "")
+    return bool(version) and not (imaged(item) and tool_request(version) == "name")
+
+
+def stated_for(item: dict) -> str:
+    """The folder a declared version is for: the one its reader names (where a step of a pipeline runs), the whole
+    project for a workflow, else the folder of its file."""
+    from daodan.core.premap import mercury_ci_files
+
+    source = str(item.get("declared_in") or "").partition("#")[0]
+    return (
+        posixpath.normpath(item["root"]) if item.get("root")
+        else "." if mercury_ci_files.in_workflows(source)
+        else folder_of(source)
+    )
+
+
+def project_first(stated, root: str | None = None) -> list[dict]:
     """The declared tools a version is chosen from, without what only the developer's container has of a tool whose
     release another of these files names: it is where someone edits the code, not what the code is built and run on. Its
-    version stays the one to take where the others say none, as the tag of an image can (`alpine`)."""
+    version stays the one to take where the others say none, as the tag of an image can (`alpine`), or where, given the
+    folder `root`, they say it only of a folder below."""
     def developer(item) -> bool:
         file = str(item.get("declared_in") or "").partition("#")[0]
         return in_dev_container(file) or is_dev_container_config(file)
 
-    def released(item) -> bool:
-        version = str(item.get("version") or "")
-        return bool(version) and not (imaged(item) and tool_request(version) == "name")
-
     stated = list(stated or ())
-    own = {item.get("tool") for item in stated if not developer(item) and released(item)}
+    own = {item.get("tool") for item in stated
+           if not developer(item) and released(item) and (root is None or inside(root, stated_for(item)))}
     return [item for item in stated if item.get("tool") not in own or not developer(item)]
 
 
 def nearest_toolchains(stated, root: str, tools) -> list[dict]:
     """Prefer the nearest native runtime declaration; a container file describes its image at that root, and the
     developer's container only says what no other file does (`project_first`)."""
-    from daodan.core.premap import mercury_ci_files
-
-    def directory(item) -> str:
-        source = (item.get("declared_in") or "").partition("#")[0]
-        return (
-            posixpath.normpath(item["root"]) if item.get("root")
-            else "." if mercury_ci_files.in_workflows(source)
-            else folder_of(source) if source else "."
-        )
-
     nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
-    for item in project_first(item for item in stated if item.get("tool") in tools and inside(root, directory(item))):
-        tool, held = item["tool"], directory(item)
+    for item in project_first(item for item in stated if item.get("tool") in tools and inside(root, stated_for(item))):
+        tool, held = item["tool"], stated_for(item)
         depth = 0 if held == "." else held.count("/") + 1
         rank = (depth, not item.get("declared_in") or not imaged(item))
         if tool not in nearest or rank > nearest[tool][0]:
