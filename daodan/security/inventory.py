@@ -172,7 +172,12 @@ def inventory(stack, facts, environment, gaps, references=()):
         if ecosystems.canonical(space["tool"]) == "npm":
             members.update(dict.fromkeys(manifests, space["tool"]))
     installed, slots = defaultdict(list), defaultdict(list)
-    selections = defaultdict(set)
+    selections, moved = defaultdict(set), defaultdict(set)
+    # An override replaced these requests: the release it chose answers them, whatever range they ask for.
+    for _, rule, row in mercury.overridden(facts):
+        for request in rule.get("requests", ()):
+            if request["to"] == row["location"]:
+                moved[request["declared_in"], rule["selector"][-1]["name"]].add((row["name"], row["version"]))
     pnpm = {PurePosixPath(lock["path"]).with_name("package.json").as_posix(): lock
             for lock in [*lockfiles, *graphs] if PurePosixPath(lock["path"]).name == "pnpm-lock.yaml"
             and (lock.get("packages") or "nodes" in lock)}
@@ -202,6 +207,9 @@ def inventory(stack, facts, environment, gaps, references=()):
                 # A transitive use of the same release can contribute a different group.
                 for edge in edges:
                     selections[edge["declared_in"], edge["name"], edge["group"]].add((node["name"], node["version"]))
+            if lock["manager"] == "bun" and manifest not in members:
+                for edge in edges:  # one place for each name of a manifest, as in npm's tree
+                    slots[edge["declared_in"], edge["name"]].append({**node, "path": lock["path"]})
             if "groups" in node:
                 edges = [{"group": group} for group in node["groups"]] or [{}]
             elif not edges or not dev and all(edge["group"] == "devDependencies" for edge in edges):
@@ -226,7 +234,7 @@ def inventory(stack, facts, environment, gaps, references=()):
             yield "npm", row["name"], row["version"], {
                 "kind": "installed", "root": tree["root"], "observed_at": tree["observed_at"],
                 **{k: row[k] for k in ("direct", "location", "alias", "tag") if k in row}}
-    locks = set()
+    locks = {(lock["path"], node["key"], node["name"], node["version"]) for lock in graphs for node in lock["nodes"]}
     for unit in units:
         for row in unit.get("locked", ()):
             slot = versions.npm_lock_slot(row)
@@ -259,6 +267,9 @@ def inventory(stack, facts, environment, gaps, references=()):
                 yield {"version": distributions.get((root, catalog.key(eco, name)))}
             yield from placed(installed)
         yield from resolved
+        if eco == "npm" and len(moved.get((path, name), ())) == 1:
+            (found, release), = moved[path, name]
+            yield {"name": found, "version": release, "moved": True}
         target = versions.npm_alias_target(row) or name
         # npm's and pnpm's lockfiles say the release at the place of the request, whatever it asks for.
         locked = {(slot["name"], slot.get("version")) for slot in placed(slots)}
@@ -278,10 +289,13 @@ def inventory(stack, facts, environment, gaps, references=()):
 
     def asked(row, resolved=(), **site):
         eco, name, stated, site = _request(row, **site)
-        release = next((choice["version"] for choice in answers(row, site.get("path"), resolved)
-                        if versions.library_match(row, choice) is True), None)
-        return (eco, name, release, {**site, "requirement": _display(stated or "*", eco)}) if release else (
-            eco, name, stated, site)
+        answer = next((choice for choice in answers(row, site.get("path"), resolved)
+                       if choice.get("moved") or versions.library_match(row, choice) is True), None)
+        if not answer:
+            return eco, name, stated, site
+        if answer.get("moved") and answer["name"] != name:  # the override also names another package
+            name, site = answer["name"], {**site, "alias": row["name"]}
+        return eco, name, answer["version"], {**site, "requirement": _display(stated or "*", eco)}
 
     represented = set()
     projected = set()

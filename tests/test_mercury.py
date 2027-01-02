@@ -415,6 +415,168 @@ def test_override_key_is_matched_against_the_request_not_the_selected_release(re
     assert leaf["locations"] == (["node_modules/leaf"] if applies else [])
 
 
+def _npm(packages, requests):
+    return {"lockfileVersion": 3, "packages": {"": {"workspaces": ["web"]}, "web": {"dependencies": requests},
+                                               "node_modules/web": {"resolved": "web", "link": True}, **packages}}
+
+
+REQUEST = {"dependencies": {"paint": "^1"}}
+SPACE = {"web/package.json": REQUEST}
+MOVED = {
+    "npm": {**SPACE, "package.json": {"workspaces": ["web"], "overrides": {"paint": "2"}},
+            "package-lock.json": _npm({"node_modules/paint": {"version": "2.0.0"}}, REQUEST["dependencies"])},
+    "npm-fork": {**SPACE, "package.json": {"workspaces": ["web"], "overrides": {"paint": "npm:@shop/fork@2"}},
+                 "package-lock.json": _npm({"node_modules/paint": {"name": "@shop/fork", "version": "2.0.0"}},
+                                           REQUEST["dependencies"])},
+    "pnpm": {"package.json": {**REQUEST, "pnpm": {"overrides": {"paint": "2"}}}, "pnpm-lock.yaml": """lockfileVersion: '9.0'
+overrides: {paint: '2'}
+importers:
+  .:
+    dependencies:
+      paint: {specifier: '2', version: 2.0.0}
+packages:
+  paint@2.0.0: {resolution: {integrity: sha512-A==}}
+snapshots:
+  paint@2.0.0: {}
+"""},
+    "yarn": {"package.json": {"name": "shop", **REQUEST, "resolutions": {"paint": "2.0.0"}}, "yarn.lock": """__metadata:
+  version: 10
+"paint@npm:2.0.0":
+  version: 2.0.0
+  resolution: "paint@npm:2.0.0"
+  checksum: 10/abc
+  languageName: node
+  linkType: hard
+"shop@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "shop@workspace:."
+  dependencies:
+    paint: "npm:^1"
+  languageName: unknown
+  linkType: soft
+"""},
+    "bun": {"package.json": {**REQUEST, "overrides": {"paint": "2"}}, "bun.lock": """{"lockfileVersion": 1,
+  "workspaces": {"": {"name": "shop", "dependencies": {"paint": "^1"}}}, "overrides": {"paint": "2"},
+  "packages": {"paint": ["paint@2.0.0", "", {}, "sha512-A=="]}}"""},
+}
+
+
+@pytest.mark.parametrize("case", MOVED)
+def test_a_request_that_an_override_moved_has_the_release_at_its_place(real_stack, tmp_path, database, case):
+    _, facts = recognize(tmp_path, MOVED[case])
+    assert not facts["gaps"]
+    if case.startswith("npm"):
+        facts["workspace"] = [{"tool": "npm", "root": ".", "members": ["web"]}]
+    report = scan.report(database, {"modules": []}, facts)
+    [row] = [row for row in report["components"] if row["ecosystem"] == "npm"]
+    [declared] = [site for site in row["evidence"] if site["kind"] == "declared"]
+    assert (row["name"], row["version"]) == ("@shop/fork" if case == "npm-fork" else "paint", "2.0.0")
+    assert declared["requirement"] == "^1" and declared.get("alias") == ("paint" if case == "npm-fork" else None)
+    assert not report["unresolved"]
+
+
+@pytest.mark.parametrize("case", ["npm", "bun"])
+def test_a_lock_older_than_a_request_answers_nothing_without_an_override(real_stack, tmp_path, database, case):
+    files = {path: {k: v for k, v in text.items() if k != "overrides"} if path == "package.json" else text
+             for path, text in MOVED[case].items()}
+    if case == "bun":
+        files["bun.lock"] = files["bun.lock"].replace('"overrides": {"paint": "2"},', "")
+    _, facts = recognize(tmp_path, files)
+    facts["workspace"] = [{"tool": "npm", "root": ".", "members": ["web"]}] if case == "npm" else []
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+
+
+@pytest.mark.parametrize("case", ["npm", "npm-key", "npm-legacy-peer", "pnpm", "bun"])
+def test_a_rule_answers_only_the_requests_that_it_moved(real_stack, tmp_path, database, case):
+    """The release that a rule chose for `cart` stands where the request of `web` is looked up. npm and pnpm refuse this
+    lockfile, older than that request, and npm with `legacy-peer-deps` accepts it."""
+    web = {"peerDependencies" if case == "npm-legacy-peer" else "dependencies": {"paint": "^3"}}
+    root = {"dependencies": {"cart": "1.0.0"}}
+    rules = {"npm": {"cart": {"paint": "2.0.0"}}, "npm-key": {"paint@1": "2.0.0"}, "npm-legacy-peer": {"paint": "2.0.0"},
+             "pnpm": {"cart>paint": "2.0.0"}, "bun": {"cart": {"paint": "2.0.0"}}}[case]
+    lock = {"pnpm": {"pnpm-lock.yaml": {
+        "lockfileVersion": "9.0", "overrides": rules,
+        "importers": {".": {"dependencies": {"cart": {"specifier": "1.0.0", "version": "1.0.0"}}}, "web": {
+            "dependencies": {"paint": {"specifier": "2.0.0", "version": "2.0.0"}}}},
+        "packages": {"cart@1.0.0": {}, "paint@2.0.0": {}},
+        "snapshots": {"cart@1.0.0": {"dependencies": {"paint": "2.0.0"}}, "paint@2.0.0": {}}}},
+        "bun": {"bun.lock": {
+            "lockfileVersion": 1, "overrides": rules,
+            "workspaces": {"": {"name": "shop", **root}, "web": {"name": "web", **web}},
+            "packages": {"cart": ["cart@1.0.0", "", {"dependencies": {"paint": "^1"}}, ""],
+                         "web": ["web@workspace:web"], "paint": ["paint@2.0.0", "", {}, ""]}}},
+    }.get(case) or {"package-lock.json": {"lockfileVersion": 3, "packages": {
+        "": {**root, "workspaces": ["web"]}, "web": web, "node_modules/web": {"resolved": "web", "link": True},
+        "node_modules/cart": {"version": "1.0.0", "dependencies": {"paint": "^1"}, "peerDependencies": {
+            "wax": "1"} if case == "npm-legacy-peer" else {}},
+        "node_modules/paint": {"version": "2.0.0"}}}}
+    _, facts = recognize(tmp_path, {
+        "package.json": {**root, "workspaces": ["web"], **({"pnpm": {"overrides": rules}} if case == "pnpm" else {
+            "overrides": rules})}, "web/package.json": web, **lock})
+    facts["workspace"] = [{"tool": case.partition("-")[0], "root": ".", "members": ["web"]}]
+    unit = next(row for row in facts["node_declarations"] if row["root"] == ".")
+    assert [len(rule["locations"]) for rule in unit["overrides"]] == [1]  # for the paint of cart
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^3"]
+
+
+@pytest.mark.parametrize("case", ["pnpm", "yarn", "bun"])
+def test_an_override_of_a_direct_dependency_keeps_it_direct(real_stack, tmp_path, case):
+    from daodan.core import technologies
+
+    manifest, _ = record(tmp_path, MOVED[case], ())
+    stack = stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages))
+    graph = {"modules": [{"name": "shop", "id": "shop", "kind": "npm-package", "paths": ["."], "provenance": "build",
+                          "manifests": ["package.json"], "files": list(MOVED[case])}]}
+    result = technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
+                                 inputs=("digest", str(tmp_path), {}, graph))
+    [pin] = result["modules"][0]["resolved_libraries"]
+    assert (pin["name"], pin["version"], pin["direct"], pin["role"]) == ("paint", "2.0.0", True, "override")
+
+
+def test_two_lockfiles_that_move_a_request_to_different_releases_leave_it_open(real_stack, tmp_path, database):
+    own = MOVED["pnpm"]
+    files = {"package.json": {"workspaces": ["web"], "overrides": {"paint": "3"}},
+             "package-lock.json": _npm({"web/node_modules/paint": {"version": "3.0.0"}}, REQUEST["dependencies"]),
+             "web/package.json": own["package.json"], "web/pnpm-lock.yaml": own["pnpm-lock.yaml"]}
+    _, facts = recognize(tmp_path, files)
+    assert [rule["locations"] for unit in facts["node_declarations"] for rule in unit["overrides"]] == [
+        ["web/node_modules/paint"], ["paint@2.0.0"]]
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+
+
+def test_each_request_that_one_rule_moved_has_the_release_at_its_own_place(real_stack, tmp_path, database):
+    lock = _npm({"": {"workspaces": ["api", "web"]}, "api": REQUEST, "node_modules/api": {"resolved": "api", "link": True},
+                 "node_modules/paint": {"version": "2.0.0"}, "web/node_modules/paint": {"version": "3.0.0"}},
+                REQUEST["dependencies"])
+    _, facts = recognize(tmp_path, {
+        "package.json": {"workspaces": ["api", "web"], "overrides": {"paint": ">=2"}}, "package-lock.json": lock,
+        "api/package.json": REQUEST, "web/package.json": REQUEST})
+    facts["workspace"] = [{"tool": "npm", "root": ".", "members": ["api", "web"]}]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {site["path"]: row["version"] for row in report["components"] for site in row["evidence"]
+            if site["kind"] == "declared"} == {"api/package.json": "2.0.0", "web/package.json": "3.0.0"}
+    assert not report["unresolved"]
+
+
+def test_an_override_of_one_parent_moves_no_direct_request(real_stack, tmp_path, database):
+    files = {"package.json": {"dependencies": {"cart": "1", "paint": "^1"}, "overrides": {"cart": {"paint": "2"}}},
+             "package-lock.json": {"lockfileVersion": 3, "packages": {
+                 "": {"dependencies": {"cart": "1", "paint": "^1"}},
+                 "node_modules/cart": {"version": "1.0.0", "dependencies": {"paint": "1"}},
+                 "node_modules/cart/node_modules/paint": {"version": "2.0.0"},
+                 "node_modules/paint": {"version": "1.5.0"}}}}
+    _, facts = recognize(tmp_path, files)
+    [unit] = facts["node_declarations"]
+    assert [rule["locations"] for rule in unit["overrides"]] == [["node_modules/cart/node_modules/paint"]]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {(row["version"], site["kind"]) for row in report["components"] if row["name"] == "paint"
+            for site in row["evidence"]} == {("2.0.0", "locked"), ("1.5.0", "locked"), ("1.5.0", "declared")}
+
+
 @pytest.mark.parametrize("manifest, locks, rules, reasons", [
     ({"packageManager": "yarn@1.22.22", "overrides": {"paint": "2"}, "resolutions": {"paint": "3.0.0"}},
      ("package-lock.json", "yarn.lock"), {"overrides": None, "resolutions": "yarn.lock"}, ["unread"]),
