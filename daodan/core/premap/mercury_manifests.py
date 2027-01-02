@@ -21,7 +21,7 @@ from daodan.core.premap.mercury_readers import _tool
 from daodan.core.premap.module_graph import IMAGE_DIGEST, declared_image, tag_and_digest
 from daodan.formats import detection
 
-NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v4", "reader"
+NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v5", "reader"
 
 # Composer's platform packages (php, hhvm, ext-*, lib-*, composer, composer-plugin-api, composer-runtime-api): what the
 # PHP running the project has, never downloaded, so no package; `php` is a toolchain where the file states it. Composer's
@@ -115,8 +115,24 @@ def image_toolchains(bases, copied, path):
     return [tool for reference in used if (tool := image_toolchain(reference, path))]
 
 
+# The backends with which mise installs a command-line tool from the registry of a package manager, by the ecosystem of its
+# names (mise.jdx.dev/dev-tools/backends at 2026.11.8). The others name no package of a registry: release files, plugins,
+# conda's packages, which no ecosystem here has, the repository of `spm:` and the program of a module that `go:` builds.
+MISE_PACKAGES = {"npm": "npm", "pypi": "pypi", "pipx": "pypi", "cargo": "crates", "gem": "rubygems", "dotnet": "nuget"}
+MISE_REGISTRIES = {"registry_url", "source"}  # the options of `pypi:` and `gem:` for a registry that is not the public one
+
+
+def _mise_request(eco, version):
+    """What mise asks of the registry, as a manifest of the ecosystem says it: one or two numbers start the release it
+    takes, three are that one, which Cargo reads in a manifest as any later compatible one."""
+    if NUMBER.fullmatch(version) and version.count(".") < 2:
+        return f"{version}.*"
+    return f"={version}" if eco == "crates" and version[:1].isdigit() else version
+
+
+EARTHFILE = "Earthfile"  # the only name of the file of Earthly, in any folder
 PROJECT_FILES = {
-    None: (".prototools", "conanfile.py", "conanfile.txt"),
+    None: (".prototools", "conanfile.py", "conanfile.txt", EARTHFILE),
     "github.actions": ("action.yml", "action.yaml"),
     "asdf": ".tool-versions",
     "bazel": ".bazelversion",
@@ -261,11 +277,25 @@ def _scanned(stack):
     return found
 
 
+def _unscanned(name):
+    """Whether this reader takes the images of the file also after a scan, whose parsers do not."""
+    return name == EARTHFILE or compose.is_compose_file(name)
+
+
 def _images(path, name, text):
     if compose.is_compose_file(name):
         services, _ = compose.file_services(path, text)
         for service in services:
             yield service.get("image")
+    elif name == EARTHFILE:
+        # Earthly takes a word with a `+` for a target and any other for an image (its `Converter.From`). An `ARG` stays, as
+        # in a Dockerfile below: here each target has its own, and its callers give them. Earthly's parser is a Go package
+        # under `internal/` (EarthBuild v0.8.20), which no other program can use.
+        root, said, picked = tree("earthfile", text + "\n")
+        for instruction in picked(root, ("from_command", "pull")):
+            for word in instruction.named_children:
+                if word.type in ("image_spec", "string") and said(word) != "scratch" and "+" not in said(word):
+                    yield said(word).strip('"')
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
         said, instructions = _dockerfile(name, text, "from_instruction")
@@ -344,7 +374,8 @@ def _constraints(context, path, name, text):
         doc = tomllib.loads(text)
         for key, value in (doc if name == ".prototools" else _table(doc.get("tools"))).items():
             for item in value if isinstance(value, list) else [value]:
-                yield key, _table(item).get("version", item)
+                if not MISE_REGISTRIES & _table(item).keys():
+                    yield key, _table(item).get("version", item)
     elif name in ("pubspec.yaml", "pubspec.yml"):
         env = _table(_table(build_units._yaml(text)).get("environment"))
         yield "dart", env.get("sdk")
@@ -380,6 +411,8 @@ def run(context: FactContext) -> FactResult | None:
 
     for path in inventory.files:
         name = PurePosixPath(path).name
+        mise = name == ".tool-versions" or name.endswith(".toml") and (
+            name.startswith(("mise.", ".mise.", ".rtx.")) or not {"mise", ".mise"}.isdisjoint(PurePosixPath(path).parts))
         try:
             if name == "dotnet-tools.json":
                 doc = _table(build_units.jsonc(inventory.text(path)))
@@ -417,8 +450,8 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(ref, str) and "/" in ref:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
-            elif not is_template_path(path) and (compose.is_compose_file(name) or _names_dockerfile(name)):
-                if scanned is None or compose.is_compose_file(name) or service_registry._is_excluded(path, unscanned):
+            elif not is_template_path(path) and (_unscanned(name) or _names_dockerfile(name)):
+                if scanned is None or _unscanned(name) or service_registry._is_excluded(path, unscanned):
                     images = [ref for ref in _images(path, name, inventory.text(path)) if isinstance(ref, str)], []
                     for ref in images[0]:
                         image, _, digest = ref.partition("@")
@@ -443,14 +476,19 @@ def run(context: FactContext) -> FactResult | None:
                 from daodan.core.preparation.jvm import parse_properties
                 values, _, _ = parse_properties(inventory.text(path))
                 tool("sbt", values.get("sbt.version"))
-            elif path not in known and (name in VERSIONS or name in {
-                    ".tool-versions", "package.json", "pyproject.toml", "Pipfile", "Cargo.toml", ".prototools",
+            elif mise or path not in known and (name in VERSIONS or name in {
+                    "package.json", "pyproject.toml", "Pipfile", "Cargo.toml", ".prototools",
                     "rust-toolchain", "rust-toolchain.toml", "pubspec.yaml", "pubspec.yml", "global.json"}
-                    or name.endswith("composer.json") or name.endswith(".toml") and (
-                        name.startswith(("mise.", ".mise.", ".rtx.")) or "mise" in PurePosixPath(path).parts
-                        or ".mise" in PurePosixPath(path).parts)):
+                    or name.endswith("composer.json")):
                 for key, value in _constraints(context, path, name, "" if name == "package.json" else inventory.text(path)):
-                    tool(key, value)
+                    backend, colon, given = key.partition(":") if mise else (key, "", "")
+                    if eco := MISE_PACKAGES.get(backend) if colon else None:
+                        package(eco, given.partition("[")[0], _mise_request(eco, value) if isinstance(value, str) else None,
+                                group="tools")
+                    elif backend == "core" and colon:
+                        tool(given, value)
+                    elif path not in known:
+                        tool(key, value)
         except (ValueError, SyntaxError, LookupError, OSError, RecursionError, configparser.Error, ImportError):
             gaps.append({"kind": "manifest_unreadable", "path": path,
                          "detail": "Mercury could not parse the declaration with the format parser.",

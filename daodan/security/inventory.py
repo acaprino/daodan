@@ -26,7 +26,8 @@ SCOPES = {
     "runtime": ("prod", "dependencies", "peerDependencies", "packages", "project.dependencies", "tool.poetry.dependencies",
                 "setup.install_requires", "options.install_requires", "requires"),
     "dev": ("dev", "devDependencies", "dev-dependencies", "dev-packages", "dependency-groups.", "tool.uv.dev-dependencies",
-            "tool.pdm.dev-dependencies.", "tool.poetry.dev-dependencies", "tool.poetry.group.", "tool.hatch.envs.", "envs."),
+            "tool.pdm.dev-dependencies.", "tool.poetry.dev-dependencies", "tool.poetry.group.", "tool.hatch.envs.", "envs.",
+            "tools"),
     "build": ("build-dependencies", "build-system.requires", "build-requires", "python-requires", "msbuild-sdks"),
     "optional": ("optional", "optionalDependencies", "project.optional-dependencies.", "setup.extras_require",
                  "setup.extras_require.", "options.extras_require."),
@@ -252,6 +253,8 @@ def inventory(stack, facts, environment, gaps, references=()):
         """The releases that answer a request, from the closest knowledge of what the project installs: a lockfile can be
         older, or of another tool."""
         eco, name = ecosystems.canonical(row["ecosystem"]), row["name"]
+        if row.get("group") == "tools":  # mise puts each in a folder of its own
+            return
 
         def placed(found):
             return found.get((path, name)) or found.get((above.get(path), name), ()) if eco == "npm" else ()

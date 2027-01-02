@@ -869,6 +869,35 @@ def test_lib_ciao_only_selected_versions_are_findings(local):
         assert not result["unresolved"] and result["checked"] == 1 and len(result["findings"]) == count
 
 
+def test_a_tool_that_mise_installs_is_checked_and_no_module_depends_on_it(local, tmp_path):
+    """mise puts each tool in a folder of its own: what the module asks for, or has installed, is another copy. The release
+    that `mise.toml` writes meets the advisories. `latest` names none."""
+    from daodan.core import technologies
+    from daodan.core.premap import mercury_manifests, npm_lock
+    from test_security_sources import record as scanned
+    _update(local, {"npm": _zip(_record("npm", "MAL-ciao", "lib-ciao", versions=["20.1.7"]))})
+    manifest, facts = scanned(tmp_path / "shop", {
+        "package.json": {"name": "shop", "devDependencies": {"lib-ciao": "19.0.0"}},
+        "mise.toml": '[tools]\n"npm:lib-ciao" = "20.1.7"\n"npm:shop-docs" = "latest"\n"pypi:shop-scan" = "1"\n',
+    }, (npm_lock, mercury_manifests))
+    unit = {"id": "shop", "name": "shop", "kind": "npm-package", "provenance": "build", "paths": ["."],
+            "manifests": ["package.json"], "files": ["package.json", "mise.toml"]}
+    stack = technologies.derive(manifest, {"entries": []}, facts, recognized={
+        "found": [], "ran": ["stack-analyser"], "inputs_digest": "stack", "gaps": [], "checkers": []},
+        inputs=("digest", str(tmp_path / "shop/project"), {}, {"modules": [unit]}))
+    [module] = stack["units"]
+    assert [(row["name"], row["version"], row["path"]) for row in module["libraries"]] == [
+        ("lib-ciao", "19.0.0", "package.json")]
+    report = scan.report(local, stack, facts, {"source": "indexer", "packages": {".": {"shop-scan": "1.4.0"}}})
+    tools = {row["name"]: (row["reason"], row["requirement"] if "requirement" in row else None, row["candidates"])
+             for row in report["unresolved"] if row["evidence"]["path"] == "mise.toml"}
+    assert tools == {
+        "lib-ciao": ("possible_match", "20.1.7", [{"id": "MAL-ciao", "malware": True, "version": "20.1.7"}]),
+        "shop-docs": ("unsupported_version", None, []), "shop-scan": ("not_resolved", "1.*", [])}
+    assert {row["name"]: row["scope"] for row in report["components"] if row["evidence"][0].get("path") == "mise.toml"} == {
+        "lib-ciao": ["dev"], "shop-docs": ["dev"], "shop-scan": ["dev"]}
+
+
 def test_cli_publishes_last_edition_during_an_outage(local, tmp_path, monkeypatch):
     from daodan.security import runtime
     events, errors = [], []

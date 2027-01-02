@@ -1,7 +1,12 @@
 import path from 'node:path';
 
-import { gradleCatalog, gradleDependencies, gradleTestFrameworks } from './gradle.js';
-import { mavenProject } from './maven.js';
+import {
+  gradleCatalog,
+  gradleDependencies,
+  gradlePluginVersions,
+  gradleTestFrameworks,
+} from './gradle.js';
+import { mavenProject, versionSources } from './maven.js';
 import { sbtDependencies } from './sbt.js';
 import { Payload } from '../../../payload/index.js';
 import { sourceText } from '../manifestTokens.js';
@@ -12,29 +17,33 @@ import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
 import type { Dependency } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 
-// spring-boot-starter-test and the test starter of each Spring Boot 4 module, which depends on it.
-const bootTestStarter =
-  /^org\.springframework\.boot:spring-boot-starter-(?:[\w-]+-)?test(?:-classic)?$/;
-// What says the Spring Boot version of a build: its parent, its plugin, its BOM, or Spring Boot itself.
-const bootVersionSource =
-  /^org\.springframework\.boot:(?:spring-boot-starter-parent|spring-boot-dependencies|org\.springframework\.boot\.gradle\.plugin|spring-boot)$/;
+const bootTestStarter = 'org.springframework.boot:spring-boot-starter-test';
+// The test starters of the modules of Spring Boot, each on top of spring-boot-starter-test: 4.0 is the first to have them.
+const bootModuleTestStarter =
+  /^org\.springframework\.boot:spring-boot-starter-(?:[\w-]+-test|test-classic)$/;
+// What gives spring-boot-starter-test its version: an entry for it, or the parent, the BOM or the Gradle plugin of Spring Boot.
+const bootVersionSources = new Set([
+  bootTestStarter,
+  'org.springframework.boot:spring-boot-starter-parent',
+  'org.springframework.boot:spring-boot-dependencies',
+  'org.springframework.boot:org.springframework.boot.gradle.plugin',
+]);
 
 /**
  * The test starter of Spring Boot that brings JUnit Jupiter, when the build has one. spring-boot-starter-test held
- * JUnit 4 up to Spring Boot 2.1 and JUnit Jupiter from 2.2 ("Starter for testing Spring Boot applications with
- * libraries including JUnit Jupiter"): a version below 2.2 that the build states rules it out, an unknown one does not.
+ * JUnit 4 up to Spring Boot 2.1 and holds JUnit Jupiter from 2.2 (its pom at the tags v2.1.18.RELEASE and
+ * v2.2.0.RELEASE), so it needs a known version: its own, or the one of the first source in `versions`, which are in the
+ * order in which the build takes them.
  */
-function bootJupiterStarter(deps: Dependency[]): string | undefined {
-  const starter = deps.find(([, key]) => bootTestStarter.test(key));
-  if (!starter) return undefined;
-  const stated = [starter, ...deps.filter(([, key]) => bootVersionSource.test(key))];
-  const beforeJupiter = stated.some((dependency) => {
-    const release = /^(\d+)\.(\d+)(?:\D|$)/.exec(dependency[2]);
+function bootJupiterStarter(deps: Dependency[], versions: Dependency[]): string | undefined {
+  const given = versions.find(([, key]) => bootVersionSources.has(key))?.[2] ?? '';
+  return deps.find(([, key, version]) => {
+    if (key !== bootTestStarter) return bootModuleTestStarter.test(key);
+    const release = /^(\d+)\.(\d+)(?:\D|$)/.exec(version || given);
     if (!release) return false;
     const [major, minor] = [Number(release[1]), Number(release[2])];
-    return major < 2 || (major === 2 && minor < 2);
-  });
-  return beforeJupiter ? undefined : starter[1];
+    return major > 2 || (major === 2 && minor >= 2);
+  })?.[1];
 }
 
 function component(
@@ -46,6 +55,7 @@ function component(
     boms = [],
     conditionalBoms = [],
     parent,
+    versions = [],
   }: {
     name: string;
     file: string;
@@ -53,6 +63,8 @@ function component(
     boms?: Dependency[];
     conditionalBoms?: Dependency[];
     parent?: Dependency;
+    /** What gives a version to the dependencies that state none, in the order in which the build takes it. */
+    versions?: Dependency[];
   }
 ): Payload {
   const dependencies = [...new Map(deps.map((d) => [JSON.stringify(d), d])).values()];
@@ -73,7 +85,7 @@ function component(
     dependencies.map(([, key]) => key),
     { type: 'maven', file }
   );
-  const starter = bootJupiterStarter([...dependencies, ...boms]);
+  const starter = bootJupiterStarter(dependencies, versions);
   if (starter) {
     pl.addTech('junit-jupiter', {
       reason: [`${starter} brings JUnit Jupiter from Spring Boot 2.2`],
@@ -88,17 +100,30 @@ export const detectMaven: ComponentMatcher = async (files, provider) => {
   if (!pom) return false;
   const source = await provider.open(pom.fp);
   const project = source === null ? null : mavenProject(source);
-  return project
-    ? component('maven', {
-        name: project.name,
-        file: pom.fp,
-        deps: project.dependencies,
-        boms: project.boms,
-        conditionalBoms: project.conditionalBoms,
-        parent: project.parent,
-      })
-    : false;
+  if (!project) return false;
+  // The poms above are read only for the one dependency whose version decides a technology.
+  const undecided = project.dependencies.some(
+    ([, key, version]) => key === bootTestStarter && !version
+  );
+  return component('maven', {
+    name: project.name,
+    file: pom.fp,
+    deps: project.dependencies,
+    boms: project.boms,
+    conditionalBoms: project.conditionalBoms,
+    parent: project.parent,
+    versions: undecided ? await versionSources(provider, pom.fp) : [],
+  });
 };
+
+/** The version catalog of the Gradle build that `folder` belongs to, when `source`, a script of that build, names one. */
+async function catalogOf(
+  provider: BaseProvider,
+  { source, folder, files }: { source: string; folder: string; files: ProviderFile[] }
+): Promise<ReturnType<typeof gradleCatalog>> {
+  const catalog = source.includes('libs.') ? await catalogFile(provider, { folder, files }) : null;
+  return catalog ?? new Map<string, Dependency[]>();
+}
 
 /** The version catalog of the Gradle build that `folder` belongs to, or `null`. */
 async function catalogFile(
@@ -138,13 +163,18 @@ async function catalogFile(
 }
 
 /**
- * The test framework calls that the root build of the Gradle build that `folder` belongs to makes for its subprojects,
- * with that build file; nothing when `folder` is the root itself or has no root above it in the analysed copy.
+ * What the root script of the Gradle build that `folder` belongs to says for the builds below it: the test framework
+ * calls that it makes for them, and the versions of its plugins. Nothing when `folder` is the root itself or has no
+ * root above it in the analysed copy.
  */
-async function rootTestFrameworks(
+async function rootBuild(
   provider: BaseProvider,
   { folder, files }: { folder: string; files: ProviderFile[] }
-): Promise<{ file: ProviderFile; calls: Map<TestFramework, number> } | null> {
+): Promise<{
+  file: ProviderFile;
+  calls: Map<TestFramework, number>;
+  plugins: Dependency[];
+} | null> {
   const base = path.resolve(provider.basePath);
   const settings = (list: ProviderFile[]): boolean =>
     list.some((f) => ['settings.gradle', 'settings.gradle.kts'].includes(f.name));
@@ -164,11 +194,22 @@ async function rootTestFrameworks(
     );
     if (!build) return null;
     // Every module of the build asks for the same root script.
-    const calls = await oncePerRun(provider, {
-      key: `gradle-tests:${build.fp}`,
-      read: async () => gradleTestFrameworks((await provider.open(build.fp)) ?? '').shared,
+    const script = await oncePerRun(provider, {
+      key: `gradle-root:${build.fp}`,
+      read: async () => {
+        const source = (await provider.open(build.fp)) ?? '';
+        const catalog = await catalogOf(provider, {
+          source,
+          folder: path.dirname(build.fp),
+          files: children,
+        });
+        return {
+          calls: gradleTestFrameworks(source).shared,
+          plugins: gradlePluginVersions(source, catalog),
+        };
+      },
     });
-    return { file: build, calls };
+    return { file: build, ...script };
   }
 }
 
@@ -180,16 +221,17 @@ export const detectGradle: ComponentMatcher = async (files, provider) => {
   const source = await provider.open(build.fp);
   if (source === null) return false;
   const folder = path.dirname(build.fp);
-  const catalog = source.includes('libs.') ? await catalogFile(provider, { folder, files }) : null;
-  const deps = gradleDependencies(source, catalog ?? new Map<string, Dependency[]>());
+  const catalog = await catalogOf(provider, { source, folder, files });
+  const deps = gradleDependencies(source, catalog);
+  const root = await rootBuild(provider, { folder, files });
   const pl = component('gradle', {
     name: path.basename(folder) || 'Gradle project',
     file: build.fp,
     deps,
+    versions: [...gradlePluginVersions(source, catalog), ...(root?.plugins ?? [])],
   });
   // The test task's framework, chosen in this script or, for its subprojects, in the root script of the build.
   const { own } = gradleTestFrameworks(source);
-  const root = await rootTestFrameworks(provider, { folder, files });
   const chosen = (method: TestFramework): { file: ProviderFile; line: number } | undefined => {
     const line = own.get(method);
     if (line !== undefined) return { file: build, line };

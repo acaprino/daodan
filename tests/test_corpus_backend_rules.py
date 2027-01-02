@@ -13,7 +13,7 @@ from daodan.core import snapshot  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
 from model_answers import answered  # noqa: E402
-from test_codebase_map_stack_recognition import declared  # noqa: E402
+from test_codebase_map_stack_recognition import declared, package_signs, recognized  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -24,8 +24,10 @@ def entries():
 DECLARED = [
     # fixtures/jvm-spring-boot-managed/build.gradle.kts lines 21 and 25.
     ("maven", "org.springframework.boot:spring-boot-starter-web", {"spring-boot": "framework"}),
-    ("maven", "org.springframework.boot:spring-boot-starter-test",
-     {"spring-boot": "framework", "mockito": "tool", "junit-jupiter": "tool"}),
+    ("maven", "org.springframework.boot:spring-boot-starter-test", {"spring-boot": "framework", "mockito": "tool"}),
+    # Up to Spring Boot 2.1 the starter brings JUnit 4, from 2.2 JUnit Jupiter: its pom.xml at the tags v2.1.18.RELEASE and
+    # v2.2.0.RELEASE of spring-projects/spring-boot.
+    ("maven", "org.springframework.boot:spring-boot-starter-test:2.2.0.RELEASE", {"junit-jupiter": "tool"}),
     ("maven", "org.springframework.boot:spring-boot-starter-data-jpa", {"spring-boot": "framework", "hibernate": "library"}),
     ("maven", "org.springframework.boot:org.springframework.boot.gradle.plugin", {"spring-boot": "framework"}),
     # quarkusio/quarkus-super-heroes@f2404b0510d0 rest-heroes/pom.xml lines 64 and 110.
@@ -57,8 +59,6 @@ NOT_DECLARED = [
     ("maven", "org.springframework:spring-context", {"spring-boot"}),
     ("maven", "org.springframework.boot:unrelated", {"spring-boot"}),
     ("pypi", "spring-boot-starter-web", {"spring-boot"}),
-    # Up to Spring Boot 2.1 the starter brings JUnit 4, from 2.2 JUnit Jupiter (its pom.xml at the tags v2.1.18.RELEASE and
-    # v2.2.0.RELEASE of spring-projects/spring-boot). Without a version the build has a current one, as the first table says.
     ("maven", "org.springframework.boot:spring-boot-starter-test:2.1.18.RELEASE", {"junit-jupiter"}),
     ("maven", "org.springframework.boot:spring-boot-starter-jdbc", {"hibernate"}),
     ("maven", "org.example:quarkus-rest-qute", {"quarkus", "quarkus-rest", "qute"}),
@@ -77,14 +77,59 @@ def shown(real_stack, tmp_path_factory):
 @pytest.mark.parametrize(("ecosystem", "package", "expected"), DECLARED)
 def test_declared_backend_package_carries_its_project_category_and_source(shown, entries, ecosystem, package, expected):
     categories = {e["id"]: service_registry.entry_category(e) for e in entries if e["kind"] == "project"}
+    name = ":".join(package.split(":")[:2])  # a sign gives the package without the version that a Maven row can end with
     for ident, category in expected.items():
-        assert (ident, package) in shown[ecosystem, package]  # in its manifest, at its line (`declared`)
+        assert (ident, name) in shown[ecosystem, package]  # in its manifest, at its line (`declared`)
         assert categories[ident] == category
 
 
 @pytest.mark.parametrize(("ecosystem", "package", "not_declared"), NOT_DECLARED)
 def test_similar_names_and_optional_transitives_do_not_declare_a_backend(shown, ecosystem, package, not_declared):
     assert not_declared.isdisjoint(ident for ident, _ in shown[ecosystem, package])
+
+
+def test_the_spring_boot_release_above_a_module_says_whether_its_test_starter_brings_jupiter(real_stack, tmp_path):
+    """The module `orders` names the starter without a version, as the modules of a build do. Its release is the one of the
+    parent or of the BOM of the pom above, or of the plugin of the root script. Where no file says it, neither does Daodan."""
+    boot = "org.springframework.boot"
+
+    def pom(artifact, body):
+        return ('<project xmlns="http://maven.apache.org/POM/4.0.0">\n  <modelVersion>4.0.0</modelVersion>\n'
+                f"  <groupId>com.shop</groupId><artifactId>{artifact}</artifactId><version>1</version>\n{body}</project>\n")
+
+    def parent(group, artifact, version):
+        return (f"  <parent><groupId>{group}</groupId><artifactId>{artifact}</artifactId>"
+                f"<version>{version}</version></parent>\n")
+
+    def reactor(above):
+        return {"pom.xml": pom("shop", above + "  <packaging>pom</packaging><modules><module>orders</module></modules>\n"),
+                "orders/pom.xml": pom("orders", parent("com.shop", "shop", "1") + (
+                    f"  <dependencies><dependency>\n    <groupId>{boot}</groupId>\n"
+                    "    <artifactId>spring-boot-starter-test</artifactId><scope>test</scope>\n"
+                    "  </dependency></dependencies>\n"))}
+
+    def under_parent(version):
+        return reactor(parent(boot, "spring-boot-starter-parent", version))
+
+    def under_bom(version):
+        return reactor(f"  <dependencyManagement><dependencies><dependency>\n    <groupId>{boot}</groupId>"
+                       f"<artifactId>spring-boot-dependencies</artifactId><version>{version}</version>"
+                       "<type>pom</type><scope>import</scope>\n  </dependency></dependencies></dependencyManagement>\n")
+
+    def under_plugin(version):
+        return {"settings.gradle": "include 'orders'\n",
+                "build.gradle": f"plugins {{\n    id '{boot}' version '{version}' apply false\n}}\n",
+                "orders/build.gradle": f"plugins {{\n    id '{boot}'\n}}\n"
+                                       f"dependencies {{\n    testImplementation '{boot}:spring-boot-starter-test'\n}}\n"}
+
+    builds = {"parent-1.5": under_parent("1.5.22.RELEASE"), "parent-2.1": under_parent("2.1.18.RELEASE"),
+              "parent-2.2": under_parent("2.2.0.RELEASE"), "bom-2.1": under_bom("2.1.18.RELEASE"),
+              "bom-3.5": under_bom("3.5.9"), "plugin-2.1": under_plugin("2.1.18.RELEASE"), "plugin-3.5": under_plugin("3.5.9"),
+              "unknown": reactor("")}
+    signs = package_signs(recognized(tmp_path, {f"{name}/{path}": text for name, files in builds.items()
+                                                for path, text in files.items()}))
+    assert {(path.partition("/")[0], value) for ident, value, path, _ in signs if ident == "junit-jupiter"} == {
+        (name, f"{boot}:spring-boot-starter-test") for name in ("parent-2.2", "bom-3.5", "plugin-3.5")}
 
 
 def test_a_fast_scan_given_the_models_units_identifies_spring_boot_in_its_declaring_modules(real_stack, tmp_path):

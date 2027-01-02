@@ -27,6 +27,49 @@ def test_only_constraint_fields_count_even_when_another_value_matches(tmp_path):
         ("python", "3.12", ".tool-versions"), ("bun", "1.3.2", ".prototools"), ("go", "1.23.1", "mise.toml")}
 
 
+def test_mise_installs_a_tool_from_the_registry_of_a_package_manager(tmp_path):
+    """`<backend>:<name>` is that package, and `core:` a tool mise has built in. Two numbers are the newest release that
+    starts with them, three that one: each as a manifest of the ecosystem says it."""
+    _, facts = record(tmp_path, {
+        "mise.toml": '''[tools]
+"core:node" = "24"
+go = "1.26"
+"npm:shop-types" = "16.0.0"
+"npm:@shop/cli" = ["3.1", "latest"]
+"pipx:shop-scan" = {version = "1.185.0", uvx_args = "--python 3.12"}
+"pypi:shop-lint[extras=jupyter]" = "24"
+"cargo:shop-sql" = {version = "0.23.5", features = ["postgres"]}
+"gem:shop-cop" = "1.80.0"
+"dotnet:Shop.Tool" = "6.0.5"
+"npm:shop-next" = "prefix:1.20"
+''', "docs/.tool-versions": "npm:shop-docs 2.0.0 # the site\n"}, (mercury_manifests,))
+    assert {(p["ecosystem"], p["name"], p.get("version"), p["declared_in"]) for p in facts["packages"]} == {
+        ("npm", "shop-types", "16.0.0", "mise.toml"), ("npm", "@shop/cli", "3.1.*", "mise.toml"),
+        ("npm", "@shop/cli", "latest", "mise.toml"), ("pypi", "shop-scan", "1.185.0", "mise.toml"),
+        ("pypi", "shop-lint", "24.*", "mise.toml"), ("crates", "shop-sql", "=0.23.5", "mise.toml"),
+        ("rubygems", "shop-cop", "1.80.0", "mise.toml"), ("nuget", "Shop.Tool", "6.0.5", "mise.toml"),
+        ("npm", "shop-next", None, "mise.toml"), ("npm", "shop-docs", "2.0.0", "docs/.tool-versions")}
+    assert {p["group"] for p in facts["packages"]} == {"tools"}
+    assert {(t["tool"], t["version"]) for t in facts["toolchains"]} == {("node", "24"), ("go", "1.26")}
+
+
+@pytest.mark.parametrize("name, options", [
+    # a repository, an archive or a path in the place of a name of the registry
+    ("npm:git+https://example.test/shop.git", ""), ("npm:github:acme/shop", ""), ("npm:https://example.test/shop.tgz", ""),
+    ("pypi:acme/shop", ""), ("pypi:git+https://example.test/shop", ""), ("cargo:acme/shop", ""),
+    ("cargo:https://example.test/shop", ""), ("spm:acme/Shop", ""),
+    ("go:example.test/shop/cmd/shop", ""),  # a program of a module, whose own path only the proxy tells
+    ("aqua:acme/shop", ""), ("github:acme/shop", ""), ("ubi:acme/shop", ""), ("http:shop", ""), ("conda:shop", ""),
+    ("asdf:acme/shop", ""), ("vfox:acme/shop", ""),
+    # the package of another registry, which has the name of a public one and is not it
+    ("pypi:shop", ", registry_url = 'https://pypi.example.test/{}/json'"), ("gem:shop", ", source = 'https://gems.example.test'")])
+def test_a_tool_that_mise_takes_from_elsewhere_names_no_package(tmp_path, name, options):
+    _, facts = record(tmp_path, {"mise.toml": f'[tools]\nnode = "24"\n"{name}" = {{version = "1.2.3"{options}}}\n'},
+                      (mercury_manifests,))
+    assert not facts.get("packages")
+    assert [(t["tool"], t["version"]) for t in facts["toolchains"]] == [("node", "24")]
+
+
 def test_the_long_term_line_an_nvmrc_names_is_a_constraint(tmp_path):
     _, facts = record(tmp_path, {
         ".nvmrc": "lts/hydrogen # the line of Electron\n", "docs/.nvmrc": "lts/*\n", "old/.nvmrc": "lts/-1\n",
@@ -69,6 +112,57 @@ def test_image_digest_is_not_the_runtime_version_and_aliases_are_local(tmp_path)
     [image] = facts["packages"]
     assert (image["name"], image["version"], image["digest"]) == ("node", "22-alpine", digest)
     assert [t["version"] for t in facts["toolchains"]] == ["22"]
+
+
+def test_an_earthfile_gives_the_images_its_targets_start_from(tmp_path, monkeypatch):
+    """Earthly takes a word with a `+` for a target of this file, of another folder or of another repository, and any other
+    word after `FROM` or `--pull` for an image. An `ARG` in the tag leaves the image without a version, as in a Dockerfile."""
+    files = {"shop/Earthfile": """VERSION 0.8
+IMPORT ./lib AS lib
+FROM --platform=linux/amd64 alpine:3.21  # for the targets without one of their own
+ARG --global RELEASE=1.90
+
+deps:
+    FROM "golang:1.24.2-alpine"
+    SAVE IMAGE --push shop/deps:latest
+
+api:
+    FROM +deps
+    RUN echo "
+FROM ruby:3.4
+" > Dockerfile
+
+plugin:
+    FROM \\
+        rust:$RELEASE
+    BUILD ./web+dist
+
+check:
+    ARG BASE=node:22
+    FROM $BASE
+    FROM ../tools+lint
+    FROM lib+base
+    FROM github.com/acme/shop:v2+image
+    WITH DOCKER --load shop/api:test=+api --pull postgres:17.2 --pull registry.example.test:5000/shop/mail:2
+        RUN docker run shop/api:test
+    END
+
+empty:
+    FROM scratch
+
+image:
+    FROM DOCKERFILE -f Dockerfile .
+""", "Earthfile.md": "FROM node:22\n", "docs/Earthfile": "VERSION 0.8\nsite:\n    FROM node:22\n    IF [ -f index.md ]\n"}
+    manifest, facts = record(tmp_path, files, (mercury_manifests,))
+    images = {("alpine", "3.21"), ("golang", "1.24.2-alpine"), ("rust", None), ("postgres", "17.2"),
+              ("registry.example.test:5000/shop/mail", "2")}
+    assert {(p["name"], p.get("version")) for p in facts["packages"]} == images
+    assert [(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]] == [("go", "1.24.2", "shop/Earthfile")]
+    assert [gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"] == ["docs/Earthfile"]
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {
+        "childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": []})
+    stack_recognition.ensure(manifest)  # the scan reads no Earthfile: what it names there does not depend on one
+    assert {(p["name"], p.get("version")) for p in premap.write(manifest, sources=(mercury_manifests,))["packages"]} == images
 
 
 def test_the_scan_gives_the_images_of_a_dockerfile_the_host_grammar_refuses(tmp_path, monkeypatch):

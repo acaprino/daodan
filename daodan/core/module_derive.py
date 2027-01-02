@@ -1048,10 +1048,10 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     system_additions: dict[str, set[str]] = {}
     for package in packages:
         # The inventory lists these, the module asks for none of them: the parts of a manifest that its tool resolves before
-        # it reads the dependencies (the SDKs of an MSBuild project, the parent of a pom and the BOMs it imports), and what
-        # another dependency needs (`// indirect` in a go.mod).
+        # it reads the dependencies (the SDKs of an MSBuild project, the parent of a pom and the BOMs it imports), what
+        # another dependency needs (`// indirect` in a go.mod), and a program that mise installs in a folder of its own.
         if not package.get("name") or package.get("optional") or package.get("role") in ("bom", "parent") or (
-                package.get("group") in ("msbuild-sdks", "indirect")):
+                package.get("group") in ("msbuild-sdks", "indirect", "tools")):
             continue
         is_system = ecosystems.describe(package.get("ecosystem") or "").category == "system"
         bucket = system_additions if is_system else additions
