@@ -21,7 +21,8 @@ Directory.Packages.props writes one, the evaluation is asked for these items too
 them. A version that the project file writes is for its reader to declare (`project_files`, by the same
 `package_items`). Where the file writes an expression or one version for each condition, or another file gives the
 version to its reference (`PackageReference Update`), the fact has the one MSBuild evaluates, with the condition
-(`target`) that gives it. Each
+(`target`) that gives it. NuGet restores a project with several target frameworks from its inner builds (below), which
+are not asked for their packages: its facts have the versions that the files write, one for each condition. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
 defines it, the project file where that is the SDK's own; where that is a file the project imports (a
@@ -312,6 +313,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                      {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
             if where != manifest:
                 fact["used_in"] = sorted({*fact.get("used_in", ()), manifest})
+        # A version that the outer build evaluates, without a target framework, can be one that no restored build has.
+        outer_build = properties.get("IsCrossTargetingBuild") == "true"
         versions = {}
         if (properties.get("ManagePackageVersionsCentrally") or "").lower() == "true":
             versions = {item["Identity"].casefold(): (kind, item) for kind in ("PackageVersion", GLOBAL)
@@ -320,17 +323,20 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             name = item["Identity"].casefold()
             if version := item.get("VersionOverride") or item.get("Version"):
                 rows = written(manifest).get(("PackageReference", name), ())
-                if rel(item["DefiningProjectFullPath"]) == manifest and [version] != [row.get("version") for row in rows]:
+                if not outer_build and rel(item["DefiningProjectFullPath"]) == manifest and (
+                        [version] != [row.get("version") for row in rows]):
                     own.setdefault((name, manifest), {"ecosystem": "nuget", "name": item["Identity"],
                                                       "declared_in": manifest, **_taken(rows, version)})
             elif name in versions and (where := rel(versions[name][1]["DefiningProjectFullPath"])):
                 kind, held = versions[name]
-                said = _taken(written(where).get((kind, name), ()), held.get("Version"))
+                rows = written(where).get((kind, name), ())
                 user = rel(item["DefiningProjectFullPath"]) or manifest  # an SDK's file made it for the project
-                fact = central.setdefault((name, where, *said.items()), {
-                    "ecosystem": "nuget", "name": held["Identity"], "declared_in": where, **said, "used_in": []})
-                if user not in fact["used_in"]:
-                    fact["used_in"].append(user)
+                for row in (rows or [{}]) if outer_build else [_taken(rows, held.get("Version"))]:
+                    said = {key: row[key] for key in ("version", "target") if key in row}
+                    fact = central.setdefault((name, where, *said.items()), {
+                        "ecosystem": "nuget", "name": held["Identity"], "declared_in": where, **said, "used_in": []})
+                    if user not in fact["used_in"]:
+                        fact["used_in"].append(user)
     packages = [*shared.values(), *own.values(),
                 *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),

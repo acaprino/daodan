@@ -370,6 +370,52 @@ def test_an_evaluated_version_has_the_condition_that_gave_it_where_one_alone_can
     assert ["used_in" in p for p in held] == [central, *[False] * (len(said) - 1)]
 
 
+def outer(answer):
+    """The same evaluation as the outer build of two target frameworks, in the form of the recorded ones: the inner
+    builds say nothing of their packages."""
+    data = json.loads(answer["stdout"])
+    data["Properties"] |= {"TargetFramework": "", "TargetFrameworks": "net8.0;net9.0", "IsCrossTargetingBuild": "true"}
+    inner = json.dumps({"Properties": {"OutputType": "Library", "TargetPlatformIdentifier": ""}, "Items": {"FrameworkReference": []}})
+    return {**answer, "stdout": json.dumps(data) + "".join(f"\n{dotnet.INNER}{one}\n{inner}" for one in ("net8.0", "net9.0"))}
+
+
+@pytest.mark.parametrize("build,own,central", [
+    (lambda answer: answer, [("1.0.0", None)], [("1.0.0", None, True)]),
+    (outer, [(None, None)], [("$(KitVersion)", None, True)])], ids=["one framework", "two frameworks"])
+def test_a_version_that_only_the_outer_build_evaluates_is_none_of_the_project(tmp_path, build, own, central):
+    """`KitVersion` is 1.0.0 without a target framework and another one in each inner build, which NuGet restores.
+    Example.Own has it from the project and Example.Kit from the central file."""
+    path, project = "src/App/App.csproj", "/work/src/App/App.csproj"
+    record, _ = evaluate(tmp_path, {
+        "Directory.Packages.props": '<Project><ItemGroup><PackageVersion Include="Example.Kit" Version="$(KitVersion)" />'
+                                    "</ItemGroup></Project>\n",
+        path: '<Project><ItemGroup><PackageReference Include="Example.Own" VersionOverride="$(KitVersion)" />'
+              '<PackageReference Include="Example.Kit" /></ItemGroup></Project>\n',
+    }, {"App.csproj": build(evaluated(
+        PackageVersion=[("Example.Kit", CENTRAL, {"Version": "1.0.0"})],
+        PackageReference=[("Example.Own", project, {"VersionOverride": "1.0.0"}), ("Example.Kit", project, {})]))})
+    rows = {name: [(p.get("version"), p.get("target"), *([f"{path}#L1" in p["used_in"]] if "used_in" in p else []))
+                   for p in record["packages"] if p["name"] == name] for name in ("Example.Own", "Example.Kit")}
+    assert rows == {"Example.Own": own, "Example.Kit": central}
+
+
+def test_a_project_with_two_frameworks_uses_the_central_version_of_each(tmp_path):
+    """The outer build holds the version of neither: no condition of the file is true without a target framework."""
+    path, project = "src/App/App.csproj", "/work/src/App/App.csproj"
+    record, _ = evaluate(tmp_path, {
+        "Directory.Packages.props": "<Project><ItemGroup>\n"
+                                    f'<PackageVersion Include="Example.Kit" Version="8.0.1" Condition="{NET8}" />\n'
+                                    f'<PackageVersion Include="Example.Kit" Version="9.0.0" Condition="{NET9}" />\n'
+                                    '<PackageVersion Include="Example.Kit" Version="1.0.0" Condition="\'$(TargetFramework)\' == \'\'" />\n'
+                                    "</ItemGroup></Project>\n",
+        path: '<Project><ItemGroup><PackageReference Include="Example.Kit" /></ItemGroup></Project>\n',
+    }, {"App.csproj": outer(evaluated(
+        PackageVersion=[("Example.Kit", CENTRAL, {"Version": "1.0.0"})], PackageReference=[("Example.Kit", project, {})]))})
+    held = {(p["version"], p["target"]) for p in record["packages"] if p.get("used_in")}
+    assert held == {("8.0.1", NET8), ("9.0.0", NET9), ("1.0.0", "'$(TargetFramework)' == ''")}
+    assert not [p for p in record["packages"] if p.get("conflicts")]
+
+
 def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
     """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
