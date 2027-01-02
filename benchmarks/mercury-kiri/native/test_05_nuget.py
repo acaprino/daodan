@@ -8,7 +8,8 @@ Each writes `<case>.log`, a JSON with four facts apart: `declared` (step 4), `ev
 `dotnet msbuild -preprocess` names, and the package items of the pre-map's own evaluation, whose versions step 4 has to
 have), `selected` (the project.assets.json that `dotnet restore` writes) and `checked` (step 9). It holds names, versions
 and paths of the project. Of a diagnostic it keeps the code: its text can quote a command or the URL of a package source. An item fails
-with the facts that do not agree (`differences`) or with the commands whose answer is missing (`unproved`).
+with the facts that do not agree (`differences`) or with the commands whose answer is missing (`unproved`), but for
+those that `ONLY_ON_WINDOWS` names. A project that Daodan's own list of files leaves out is in `left_out`.
 """
 from __future__ import annotations
 
@@ -27,8 +28,9 @@ sys.path.insert(0, str(REPO / "tests"))
 from real_build_tools import checkout_source  # noqa: E402
 
 from daodan.core import (  # noqa: E402
-    container_runner, pipeline, premap, snapshot, stack_analyser, stack_recognition, technologies)
+    container_runner, pipeline, premap, service_registry, snapshot, stack_analyser, stack_recognition, technologies)
 from daodan.core.premap import dotnet  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from daodan.security import scan  # noqa: E402
 
 SMOKE = "DAODAN_NUGET_SDKS_SMOKE"
@@ -39,9 +41,17 @@ SOURCES = (premap.module_graph, premap.mercury_manifests, premap.project_files, 
 # `-preprocess` writes the full path of each imported file on a line of its own (MSBuild's Preprocessor.cs).
 IMPORTS = ('o=$(mktemp) && dotnet msbuild "$0" -nologo -preprocess:"$o" >&2 && '
            "{ tr -d '\\r' < \"$o\" | grep -iE '^/.*/sdk/sdk\\.(props|targets)$' | sort -u; }")
-# A project for Windows restores on Linux with the property that the .NET SDK documents for it.
-RESTORE = ('dotnet restore "$0" -nologo -p:EnableWindowsTargeting=true >&2 && python3 -c "$1" '
+# A project for Windows restores on Linux with the property that the .NET SDK documents for it. NuGet's audit is off:
+# a project that treats warnings as errors would stop on the advisories of the day (NU1901 to NU1904), and this command
+# only asks which packages are selected.
+RESTORE = ('dotnet restore "$0" -nologo -p:EnableWindowsTargeting=true -p:NuGetAudit=false >&2 && python3 -c "$1" '
            '"$(dotnet msbuild "$0" -nologo -p:EnableWindowsTargeting=true -getProperty:ProjectAssetsFile)"')
+# What a Linux container cannot prove of these programs for Windows, with the codes that MSBuild and NuGet stop with.
+ONLY_ON_WINDOWS = {
+    "files-winui": {"the restore of src/Files.App.Server/Files.App.Server.csproj": ["NETSDK1083", "NETSDK1203"]},
+    "winui-gallery": {"the SDKs of WinUIGallery/WinUIGallery.csproj": ["MSB4019"],
+                      "the restore of WinUIGallery/WinUIGallery.csproj": ["NU1301"]},
+}
 ASSETS = ("import json, sys; held = json.load(open(sys.argv[1])); print(json.dumps({'libraries': list(held['libraries']),"
           " 'direct': sorted({n for f in held['project']['frameworks'].values() for n in f.get('dependencies', {})})}))")
 
@@ -68,8 +78,9 @@ def sdk_uses(facts: dict) -> dict[str, dict]:
     return found
 
 
-def reduce(facts: dict, report: dict, evaluations: dict, imports: dict, restores: dict) -> dict:
-    """The four facts, and where they do not agree. The last three arguments have the container's answer by project file."""
+def reduce(facts: dict, report: dict, evaluations: dict, imports: dict, restores: dict, left_out: tuple[str, ...] = ()) -> dict:
+    """The four facts, and where they do not agree. `evaluations`, `imports` and `restores` have the container's answer by
+    project file; `left_out` has the paths that Daodan does not read (`examples/` is documentation)."""
     uses, differences = sdk_uses(facts), []
     declared = [{key: row[key] for key in ("name", "version", "declared_in", "used_in", "group", "target", "sources") if key in row}
                 for row in facts.get("packages", ()) if row["ecosystem"] == "nuget" and row.get("group") == GROUP]
@@ -85,11 +96,13 @@ def reduce(facts: dict, report: dict, evaluations: dict, imports: dict, restores
                         "imports": "ran" if answer["returncode"] == 0 else "failed", "import_codes": codes(answer),
                         "sdks": sorted({one for line in answer["stdout"].splitlines() if (one := packaged(line))})}
                  for file, answer in imports.items()}
+    outside = [file for file in evaluated if service_registry._is_excluded(file, left_out)]
     for file, said in evaluated.items():
         if said["imports"] != "ran":
             continue
         imported, written = dict(said["sdks"]), uses.get(file, {})
-        differences += [f"{file} imports {name}/{version}, not declared" for name, version in imported.items() if name not in written]
+        if file not in outside:
+            differences += [f"{file} imports {name}/{version}, not declared" for name, version in imported.items() if name not in written]
         differences += [f"{file} declares {name}/{row.get('version')}, MSBuild imports {imported.get(name)}"
                         for name, row in written.items()
                         if imported.get(name) != row.get("version") and not (name not in imported and row.get("target"))]
@@ -127,10 +140,11 @@ def reduce(facts: dict, report: dict, evaluations: dict, imports: dict, restores
     names = {row["name"].casefold() for row in checked}
     differences += [f"step 9 gives {row['name']} the scope {row['scope']}" for row in checked if row["scope"] != ["build"]]
     differences += [f"step 9 has an advisory for {row['name']}" for row in report["findings"] if row["name"].casefold() in names]
-    unproved = [f"the SDKs of {file}" for file in uses if evaluated.get(file, {}).get("imports") != "ran"]
-    unproved += [f"the restore of {file}" for file, said in selected.items() if said["state"] != "ran"]
+    unproved = {f"the SDKs of {file}": evaluated[file]["import_codes"] or evaluated[file]["codes"] if file in evaluated else []
+                for file in uses if evaluated.get(file, {}).get("imports") != "ran"}
+    unproved |= {f"the restore of {file}": said["codes"] for file, said in selected.items() if said["state"] != "ran"}
     return {"declared": declared, "evaluated": evaluated, "global": shared, "selected": selected, "checked": checked,
-            "differences": differences, "unproved": unproved}
+            "left_out": outside, "differences": differences, "unproved": unproved}
 
 
 @pytest.mark.skipif(os.environ.get(SMOKE) != "1", reason=f"set {SMOKE}=1 to run a real container")
@@ -171,12 +185,15 @@ def test_real_case(tmp_path, case):
     for (kind, file), answer in zip(probes, answers):
         found[kind][file] = answer
     report = scan.report(None, technologies.ensure(manifest, facts=facts), facts)
+    with open_snapshot(manifest) as store:
+        left_out = stack_recognition._left_out(store)
     result = {"case": case, "commit": source["commit"], "analyser": stack_analyser.VERSION, "sdk": dotnet.VERSION,
               "toolchains": [one.get("version") for one in toolchains if one.get("tool") == "dotnet"],
-              "seconds": round(time.monotonic() - began), **reduce(facts, report, evaluations, **found)}
+              "seconds": round(time.monotonic() - began), **reduce(facts, report, evaluations, **found, left_out=left_out)}
     (tmp_path / f"{case}.log").write_text(json.dumps(result, indent=1, sort_keys=True), encoding="utf-8")
     assert any(one["imports"] == "ran" for one in result["evaluated"].values()), "MSBuild evaluated no project"
-    assert not result["differences"] and not result["unproved"], (result["differences"], result["unproved"])
+    assert not result["differences"] and result["unproved"] == ONLY_ON_WINDOWS.get(case, {}), (
+        result["differences"], result["unproved"])
 
 
 # The reduction on a made-up shop: no container, no network.
@@ -240,12 +257,21 @@ def test_a_fact_that_does_not_agree_is_a_difference(change, difference):
     assert any(difference in one for one in reduce(**given)["differences"])
 
 
+def test_an_sdk_of_a_project_that_daodan_does_not_read_is_no_difference():
+    given = shop()
+    del given["facts"]["packages"][0]
+    assert reduce(**given)["differences"] and not reduce(**given)["left_out"]
+    result = reduce(**given, left_out=("src",))
+    assert not result["differences"] and result["left_out"] == [APP]
+
+
 def test_a_condition_that_is_false_is_no_difference_and_a_command_that_failed_proves_nothing():
     given = shop()
     given["facts"]["packages"][0]["target"] = "'$(OS)' == 'Windows_NT'"
     given["imports"] = {APP: answer(), TOOL: answer(returncode=1, stderr="Tool.csproj : error MSB4236: not found at https://x")}
     given["restores"] = {APP: answer(returncode=1, stderr="error NU1301: https://x")}
     result = reduce(**given)
-    assert not result["differences"] and result["unproved"] == [f"the SDKs of {TOOL}", f"the restore of {APP}"]
+    assert not result["differences"] and result["unproved"] == {
+        f"the SDKs of {TOOL}": ["MSB4236"], f"the restore of {APP}": ["NU1301"]}
     assert result["evaluated"][TOOL]["import_codes"] == ["MSB4236"] and result["selected"][APP]["codes"] == ["NU1301"]
     assert "https" not in json.dumps(result)
