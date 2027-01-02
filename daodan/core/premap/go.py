@@ -30,7 +30,7 @@ from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v9", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v10", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -231,8 +231,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         depends = {}  # a local dependency's name, or its folder when the module there has another name -> its folder
         published = len(declarations)
         workspace = active.get(mod)
+        # A `tool` line makes a program a dependency of the module, whose requirement is `// indirect` as a rule
+        # (https://go.dev/ref/mod#go-mod-file-tool). The longest path that holds the program's is its module.
+        tools = {max((one["Path"] for one in requires if inside(tool["Path"], one["Path"])), key=len, default=None)
+                 for tool in (written or {}).get("Tool") or ()}
         for requirement in requires:
-            indirect = requirement.get("Indirect", False)
+            indirect = requirement.get("Indirect", False) and requirement["Path"] not in tools
             name = requirement["Path"]
             local, remote = members[workspace].get(name) if workspace is not None else None, None
             if local is None:  # a member is never replaced (Go's own script `work_replace_main_module`)
