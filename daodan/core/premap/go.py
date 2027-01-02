@@ -30,7 +30,7 @@ from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v8", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v9", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -158,6 +158,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             active[mod] = nearest["root"]
     mode_of = {mod: None if mod in active else "off" for mod in mods}
     mains = {}  # folder -> module path. Separate workspaces can use the same path.
+    unnamed = set()  # the folders whose go.mod Go reads and has no `module` line, often an empty file: nobody can ask for them
     replaced, asked = {}, {}  # folder -> what its go.mod replaces, and the releases it asks for
     list_failed = set()
     for mod in mods:
@@ -167,6 +168,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         asked[mod] = [(r["Path"], r.get("Version")) for r in written.get("Require") or []]
         if name := (written.get("Module") or {}).get("Path"):
             mains[mod] = name
+        elif edit is not None:
+            unnamed.add(mod)
         listed_mod = answer(mod, "go list -m -json", mode_of[mod])
         if listed_mod is None and mode_of[mod] is None:
             # The go command refuses a whole workspace for one member. Each module still describes itself alone.
@@ -183,7 +186,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         # `go list -m` loads no required module, so it can succeed where Go refuses the packages of the same workspace.
         if contested[work] and mode_of[mod] is None and answer(mod, "go list -e -json ./...", None) is None:
             mode_of[mod] = "off"
-    every_path_known = set(mods) <= mains.keys()
+    every_path_known = set(mods) <= mains.keys() | unnamed
     # A workspace may use a sibling outside its directory. That member need not discover this go.work itself.
     members = {w["root"]: {mains[m]: m for m in w["members"] if m in mains} for w in workspaces}
     # A member's `replace` holds for its whole workspace, after those of the go.work: Go keeps the last member's
