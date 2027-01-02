@@ -204,6 +204,9 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     elif (facet, where, entry.get("ecosystem")) == ("packages", "version", "nuget") and "$(" in str(value) and (
             entry["_from"][where].startswith(f"{dotnet.NAME}@")):
         pass  # the expression that the file writes: the value kept is the one MSBuild evaluates
+    elif (facet, where, entry.get("ecosystem")) == ("packages", "target", "nuget") and (
+            str(holder[name]).startswith(f"({value}) and (")):
+        pass  # the condition of the reference alone: the one kept holds it with that of its version (`dotnet.both`)
     elif not _same(facet, field, holder[name], value, entry.get("ecosystem")):
         entry.setdefault("conflicts", []).append({"field": where, "value": value, "source": source,
                                                   "kept_from": entry["_from"][where]})
@@ -349,8 +352,12 @@ def _package_matcher(entries: list[dict], source: str):
             found = index.get((base, fallback, version if variant and item["ecosystem"] == "nuget" else version or ...))
             if not found and version:
                 found = index.get((base, fallback, None))
-            if found and not version and not variant and item["ecosystem"] == "nuget":
-                found = {min(found)}  # the reference alone, whose versions another file gives: each of its rows says it
+            if not version and item["ecosystem"] == "nuget":
+                # The reference alone, whose versions another file gives: each of its rows says it, with its condition first
+                # (`dotnet.both`).
+                said = [i for i in index.get((base, ..., ...), ())
+                        if not variant or (entries[i].get("target") or "").startswith(f"({variant}) and (")]
+                found = {min(said)} if said else found
         if not found or len(found) != 1:
             return None
         i = next(iter(found))

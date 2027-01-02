@@ -798,6 +798,14 @@ def test_a_version_that_msbuild_evaluated_without_its_condition_is_not_given_one
                    ("stack-analyser@1", "scanner", [("$(Kit8)", NET8), ("9.0.0", NET9)])) == rows
 
 
+def test_a_reference_with_a_condition_whose_versions_another_file_gives_is_no_request_of_its_own():
+    """Each row of the reader has the condition of the reference and that of the version. The scanner has the first alone."""
+    ci = "'$(CI)' == ''"
+    both = [("8.0.1", f"({ci}) and ({NET8})"), ("9.0.0", f"({ci}) and ({NET9})")]
+    assert _joined(("project-files@1", "reader", both), ("stack-analyser@1", "scanner", [(None, ci)])) == [
+        (*both[0], ["project-files@1", "stack-analyser@1"], []), (*both[1], ["project-files@1"], [])]
+
+
 def test_a_reference_whose_versions_another_file_gives_is_no_request_of_its_own():
     """The scanner reads the project alone. The reader has one row for each version that the central file gives it."""
     assert _joined(("project-files@1", "reader", [("8.0.1", NET8), ("9.0.0", NET9)]),
