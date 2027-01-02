@@ -135,8 +135,8 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    The `mercury-ci-files` reader reports recognized pipelines outside the supported set from the snapshot.
    In the container, `mercury-ci` reads GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut
    manifests. It retains each external action ref and associates literal setup versions with their steps. The version that
-   a Windows or macOS job sets up counts only where no job that Daodan can run sets that tool up
-   ([example](../../reference/tool-playbook.md#ci-evaluation--apt-prerequisites)).
+   a Windows or macOS job sets up counts only where no job that Daodan can run sets that tool up and no other source gives
+   its version ([example](../../reference/tool-playbook.md#ci-evaluation--apt-prerequisites)).
    A separate `mercury-yarn` command reads registry origins and checks local paths before any restore.
    Both use Mercury's verified archive. Project bot settings cannot disable extraction or request outbound access.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
@@ -161,6 +161,11 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really
    makes. The record keeps `shop` too, under `conflicts`, with the source that said it.
 
+   Two spellings of one Python constraint are no disagreement (`versions.library_request`).
+
+   **Example.** One reader gives `>=4,<8` for the shop's `gadget` and the other `<8,>=4`. The package has one version and no
+   conflict. If the second said `<9,>=4`, the entry would keep it under `conflicts`.
+
    After the join, `premap.desktop_entries` puts a start on the `desktop` surface where a desktop entry of the project
    runs its program alone, outside a terminal ([example](../services/desktop-windows.md#the-path-of-one-app)). It adds
    no start.
@@ -177,14 +182,25 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    Any other write of the graph (`modules.write_graph`: a proposal, a forced build, a stale graph) applies the
    pre-map beside the manifest in the same way when it is bound to the same snapshot.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
-   package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`, the `msbuild-sdks` of `global.json`) does not make that file's
-   module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
-   pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
+   package that stands in a file only to have its version does not make that file's module the owner, nor is it one of its
+   `libraries`: a version catalog (`*.versions.toml`, `Directory.Packages.props`, the `msbuild-sdks` of `global.json`), a
+   pnpm or Yarn catalog, a file that pip takes only as a constraint. For the last two the row says it: it has a `catalog`,
+   no `version_from`, and its own file is not in its `used_in`. Entries with only `mentioned` signs stay under `mentioned`.
+   Each sign carries `scan`, the pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
    follows each member's graph to give the direct and transitive packages in `resolved_libraries`. The original
    requirements stay in `libraries`, including separate groups, markers, aliases and target constraints.
    An npm lock location supplies a resolution. It cannot prove which of two differently constrained
    requests is satisfied or whether the package was installed. An installed tree supplies
    `installed_libraries`. An observed reference is evidence from the index or a run.
+
+   **Example.** The shop's `pnpm-workspace.yaml` gives a version to `react` and to `vue`, and only `ui/package.json`
+   takes one, React's. React is a library and a technology of `ui`. Vue is of no module, and the root has neither.
+
+   `libraries` starts with what the module asks for. What only its dependencies need, the `// indirect` lines of a
+   `go.mod`, comes after. The commands step gives a model the first 20 (`commands.LIST_ITEMS`) and `daodan/ui` the first 12.
+
+   **Example.** The shop's `go.mod` asks for 2 modules and lists 30 more as `// indirect`. The model sees those 2 first,
+   then 18 of the others and `+12`.
 9. **Questions on the modules** (`FindModules.TASKS`). `runnable` asks what each module is, for the plan of step 7 and
    the views (above). `compose_services` asks which module each Compose service starts, for the map
    ([below](#which-module-each-compose-service-starts-compose_services)). Each has its own record. A failed or partial
@@ -334,15 +350,15 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
   local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
-  range or `.upToNextMajor`), written as its kind and bounds. Branches and revisions identify commits. A change
-  to the `dependencies` of the variable bound to the declaration, outside it, leaves a gap. The Swift tools
-  version comes from the directive in the first line comment.
+  range or `.upToNextMajor`), written as its kind and bounds, by this reader and by step 3. Branches and revisions
+  identify commits. A change to the `dependencies` of the variable bound to the declaration, outside it, leaves a gap.
+  The Swift tools version comes from the directive in the first line comment.
 
 - Mix uses the keyword list returned by `project/0`. It reads `app`, `apps_path` and the dependency tuples in
   `deps`, including a list returned by a local zero-argument function. Path and umbrella options link local
   modules. A `git:` or `github:` option marks the dependency as a repository: no unit of the project takes it
-  by its name, and it stays a `hex` package. Unrelated tuples in aliases or
-  other functions do not contribute packages.
+  by its name, and it stays a `hex` package. The `tag`, `branch` or `ref` of a repository is no version. Unrelated
+  tuples in aliases or other functions do not contribute packages.
 
 - Terraform links a local member only for a literal `./` or `../` source on a top-level `module` block.
   A `source` key inside an object belongs to that object. A `.tf.json` file is read the same way with JSON.

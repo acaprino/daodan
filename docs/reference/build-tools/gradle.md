@@ -49,14 +49,33 @@ and waits for its window.
 ## Fast scan
 
 The fast scan reads literal package arguments and catalog uses in `plugins`, `dependencies` and `constraints` from
-the Kotlin and Groovy syntax trees, in any configuration a call names ([family](families/jvm.md)). A dependency in
-another form is a `manifest_partial` gap in both scans: the background run's model states only the platforms.
-The TOML catalog supplies versions and declaration lines. A missing grammar or syntax
-error leaves a `manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan.
+the Kotlin and Groovy syntax trees, in any configuration a call names ([family](families/jvm.md)) and in a Kotlin source set
+(`commonMain.dependencies { }`). It reads every `*.gradle` and `*.gradle.kts` of the project: also one that another script
+applies, and an init script. What a script leaves to Gradle is a `manifest_partial` gap with its lines, in both
+scans, because the background run's model states only the platforms:
+
+- a dependency in another form, as a map, a computed name or a function of the build;
+- a dependency inside a condition, a loop or a function. A coordinate written in full there is a package too, and the gap
+  says that Gradle alone knows whether it applies;
+- a script that `apply from` takes from elsewhere, as a URL or a file that a tool generates.
+
+The TOML catalog supplies versions and declaration lines. A missing grammar or syntax error leaves a
+`manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan.
+
+**Example.** The shop's `till/build.gradle.kts` has `if (release) { implementation("org.invented:signer:2") }` and
+`apply(from = "https://shop.example/publish.gradle.kts")`. The map shows `org.invented:signer` 2 at its line, with a gap
+that says the line is conditional, and another gap at the line that applies the script.
 
 The background run asks Gradle for project paths, the root display name, the included builds and the project
 dependencies. This keeps relocated projects and projects without a build file in the correct workspace.
 The wrapper can state a tool version before Gradle supplies the root unit that owns its configuration.
+
+A plugin is one package, named by the artifact that Gradle publishes for it: `<id>:<id>.gradle.plugin`. An `alias` of the
+version catalog is a use of the catalog's row. A plugin that comes with Gradle has no artifact and is no package.
+
+**Example.** The shop's catalog gives `ksp = { id = "com.example.ksp", version = "2.0" }` and two build scripts apply it
+with `alias(libs.plugins.ksp)`. Daodan shows `com.example.ksp:com.example.ksp.gradle.plugin` 2.0 once, at the line of the
+catalog, used in both scripts.
 
 ## Commands Daodan runs
 
@@ -177,6 +196,11 @@ stays at the tasks where:
 - Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.
+- A rule of a configuration, as `resolutionStrategy.force`, is no dependency and is not read.
+- `apply { from(…) }`, the block form, leaves no gap. `kotlin("test")` is a package for Mercury and a dependency not read for
+  `jvm-files`.
+- The Groovy grammar does not read a list at the start of a statement nor `a ? b : c`: the whole script is then
+  `manifest_unreadable`.
 - Gradle scripts (`.kts`) and `buildSrc` have no document in the Kotlin index: no Kotlin compile task scip-java reads
   compiles them. A project whose Kotlin is only those is `unavailable`.
 - A build that clears its test JVMs' environment (Gradle's `environment`) is `not_observed`.

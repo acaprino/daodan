@@ -109,11 +109,17 @@ own declaration and its line from the TOML grammar. An inherited package is name
 table (the one `package.workspace` names, or the nearest ancestor); where that table is out of reach it keeps its key
 as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
 `composer-*-api`) are not declared, as Composer installs none of them. A Dockerfile declares the images it starts from,
-copies from (`COPY --from`) and mounts (`RUN --mount=from=`), with the defaults of its arguments. Its own stages are not
-declared. A Maven POM also declares the BOMs it imports, each with `role` `bom`: a list of versions, with no technology
-and no entry in `dependencies`. What a BOM manages is not declared. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK
-has the group `msbuild-sdks`, its `Condition` as `target` and `inherited` when `global.json` gives the version. Flattening keeps the original manifest paths.
-The lockfile pins that this module's own readers know stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
+and the ones it copies from (`COPY --from`) or mounts (`RUN --mount=from=`), which have that instruction as `group`
+(`COPY`, `RUN`). The version is the tag, the digest or both, as the file writes them, with the defaults of the
+arguments above the first `FROM`. Its own stages are not declared. A file that BuildKit refuses gives nothing and is in
+`readerGaps`. A Maven POM also declares the BOMs it imports, each with `role` `bom`: a list of versions, with no
+technology and no entry in `dependencies`. What a BOM manages is not declared. The parent of a Maven POM has `role`
+`parent`. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK has the group
+`msbuild-sdks`, its `Condition` as `target` and `inherited` when `global.json` gives the version. A SwiftPM requirement
+keeps its kind (`from 1.2.0`, `exact 1.2.0`). The reference of a Git dependency (a tag, a branch or a commit in Hex,
+Pub and SwiftPM) is no version and is left out. A line of a requirements file ends where pip reads its options.
+Flattening keeps the original manifest paths. The lockfile pins that this module's own readers know stay in
+`dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools
 
@@ -195,6 +201,14 @@ between them. `yarn.lock` and `Pipfile.lock` are not in the table: Yarn 2 and la
 
 **Example.** The shop's `uv.lock` says `version = 2`, which uv 0.14 refuses. Its releases are in `lockfiles`, without what
 tells those of development, and `readerGaps` names the file. At `version = 1` nothing is missing, and there is no gap.
+
+An npm lock also has `requests`, for the override rules alone. It lists each request whose text is not what npm compares with
+the range of an override key: its folder, its section, its name and the `range` that npm compares. A repository without
+`#semver:` has no `range`. The text of the request never leaves the file. In `nodeOverrides` an npm key that gives no release
+of the registry has only its `selector`, and its file is in `readerGaps`.
+
+**Example.** `kit` asks for `"leaf": "npm:shop-leaf@^2"`. The row has `leaf` and `^2`. For `"paint": "github:shop/paint"`
+it has `paint` alone.
 
 All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
 element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,

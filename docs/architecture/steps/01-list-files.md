@@ -24,7 +24,7 @@ from these files. Step 2 does not extract code symbols from them.
 | **Step ID** | `list_files` (`file_inventory.write`) |
 | **Reads** | The target directory, or a single file; optionally `parse_results` (content the caller supplies) and the `progress` and `capture` callbacks |
 | **Writes** | A SQLite store with inventory rows `{path, size, mtime, raw_hash, language}` in walk order and no file entries. Header: `schema` (`file_inventory.SCHEMA = 1`), `target`, `root`, `git`, `metrics`, `scope`, `unread`, `excluded`, `reading: "not-started"` and, when there is something to say, `excluded_unknown` and `gaps` |
-| **Executes project code** | Never. Git runs on the host with `tree_scope.GIT_OPTIONS` ([ADR](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)) |
+| **Executes project code** | Never. Git runs on the host through `tree_scope.run_git` ([ADR](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)) |
 | **Failure policy** | Fatal: a target that does not exist, or a store that cannot be written, stops the run. One file that cannot be read is a gap, not a failure |
 | **Atomicity** | The store is written beside `out` and published with `os.replace`. Inside `snapshot.read_project` the inventory is a staged temporary file, removed at the end: only the reading publishes ([ADR](../../adr/2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md)) |
 | **Fingerprint** | `snapshot_store.inventory_digest`, computed on demand: the header's `schema`, `root`, `target` and `scope`, and each file's path, `raw_hash` and `language`. `excluded` is not part of it |
@@ -38,14 +38,18 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | Module | Role |
 |---|---|
 | [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | The single walk (`write`), the reasons a file is not the project's own code (`excluded`, `grouped`), the header |
-| [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `GIT_OPTIONS`, `program()` |
+| [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `run_git`, `program()` |
 | [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | The walk iterator (`iter_walked`), the kinds of file recorded (`is_inventory_path`), `MAX_FILE_BYTES`, the Git queries (`git_attributes`, `git_binary`, `git_info`), `scope_record` |
 | [`daodan/formats/`](../../../daodan/formats/README.md) | The one register of what is collected (`file-criteria.json`), what a format is (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
 | [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`is_env_file`); it forbids none |
 
 1. **Host programs.** `tree_scope.program()` resolves `git`, `docker` and `uv` only from absolute `PATH` entries, never
-   from a bare name or the working directory. Every Git command line starts with
-   `GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")`.
+   from a bare name or the working directory. Every Git command starts in `tree_scope.run_git`, which turns off the
+   programs, the hooks and the fetches that the project's configuration can name
+   ([ADR](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)).
+
+   **Example.** The shop's `.git/config` says that its clone is partial, and names `./fetch.sh` as the program that
+   connects. Daodan asks Git which files are ignored. Git does not fetch, and `fetch.sh` does not run.
 2. **Perimeter.** `Perimeter.walk` never descends into:
    - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
      imitated, and only when a work tree holds the target and does not itself ignore it; otherwise

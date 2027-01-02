@@ -20,7 +20,8 @@ reads build stages, and step 7 builds images.
 Images follow BuildKit’s expanded stages: the ones a stage starts from, the ones a `COPY --from` copies from and the ones
 a `RUN --mount` mounts. Each external repository is a package, at the line of the first stage that starts from it, else of
 the first instruction that copies from it or mounts it. A stage, its position and `scratch` supply no package. The tag
-that BuildKit expands also gives a runtime, so `ARG GO=1.27` with `FROM golang:${GO}` states Go 1.27. A CI target that
+that BuildKit expands also gives a runtime, so `ARG GO=1.27` with `FROM golang:${GO}` states Go 1.27. An image that a
+build only copies from or mounts gives a runtime where no base of that file gives one of the same tool. A CI target that
 inherits the first stage has `base_stage` equal to zero. An unresolved base produces a `model_partial` gap. A fast scan
 takes the images that Mercury read, with the defaults of the arguments above the first `FROM` and without the values a
 build receives ([example](../tool-playbook.md#images-compose-and-kubernetes)).

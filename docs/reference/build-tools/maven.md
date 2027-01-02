@@ -41,11 +41,13 @@ plugin's own configuration, or that of its execution `default-cli`. The entry ha
 ## Fast scan
 
 The XML parser reads the POM's direct toolchain declarations, package versions, parent, plugin and build extension
-coordinates and their source lines. A coordinate can name a property of the same POM, the POM's own coordinates or those
-of its parent. A dependency or plugin without a version takes the one the same POM's
-`dependencyManagement` or `pluginManagement` section writes. Invalid XML leaves a `manifest_unreadable` gap for that
-POM. Correct the XML and repeat the scan. Values that depend on an undeclared compiler property leave a
-`toolchain_undeclared` gap.
+coordinates and their source lines. A coordinate can name a property of the same POM, or the group, the artifact and
+the version of the POM or of its parent, as `${project.version}`, `${pom.version}`, `${version}` or
+`${parent.version}`. Maven looks at the prefixed names first, then at the properties, then at the bare ones, and so
+does Daodan. A text longer than 1,024 characters is cut in a row and in a gap, and gives no name and no version. A
+dependency or plugin without a version takes the one the same POM's `dependencyManagement` or `pluginManagement`
+section writes. Invalid XML leaves a `manifest_unreadable` gap for that POM. Correct the XML and repeat the scan.
+Values that depend on an undeclared compiler property leave a `toolchain_undeclared` gap.
 
 The background run asks Maven for the effective reactor with active profiles. It supplies each module's coordinates,
 artifact name, description, source folders, workspace membership and edges to the other modules.
@@ -61,16 +63,27 @@ and the libraries it then asks for need no version of their own. Daodan keeps th
 - The import is a package with the role `bom`, at its line in the POM. `expression` holds what the POM writes where
   that names a property.
 - A library that a module asks for is a package at that module's POM. A BOM adds none by itself.
-- A BOM that is a module of the same project is a unit, no external package.
+- A BOM that is a module of the same project is a unit, no external package, in the fast scan too. Another release of it
+  is external: Maven takes that one from a registry.
+
+**Example.** The shop has `shop-bom` 2.0 among its modules. `samples/pom.xml` imports the published `shop-bom` 1.4. The map
+shows 1.4 as an external BOM of the samples, and no package for the modules that import 2.0.
 
 Maven's effective POM leaves the import out and marks each managed version with the model that wrote it. The background
-run resolves the import with the properties of the effective POM, those of the parents included, and states it unless
-the marks show another release of that BOM alone. It states the import of a profile only when the marks show its
-release. The fast scan lists that one too, without a line, because another build can activate the profile.
+run resolves the import with the properties of the effective POM, those of the parents included. Maven is a source of its
+release only with a proof:
 
-Two kinds of BOM leave no mark: one that only imports others, and one that a build extension has already loaded, as
-`quarkus-maven-plugin` does with the platform of Quarkus. There the run states the release that the properties give,
-with no proof that Maven took it.
+- a managed version has the mark of that release;
+- or no mark of that BOM can exist, because it only imports others, and nothing can have changed what the POM
+  writes: no `-D` of `.mvn/maven.config` or `.mvn/jvm.config` names its property, and the POM imports it once, its
+  profiles included.
+
+In every other case the release is the one that the POM writes, stated by the readers of the file alone, and a gap on the
+name of the BOM stays open. An import of a profile has a row at its own line, beside the one it replaces: the map does not
+call the two releases a conflict.
+
+**Example.** The `next` profile of the shop's `orders` imports `platform-bom` 8.0 in place of 7.2.1. Daodan shows two rows,
+one for each line. In a build that leaves `next` off, Maven is a source of 7.2.1 only.
 
 **Example.** The shop's `orders` imports `${platform.group}:platform-bom:${platform.version}` and asks for `core`
 without a version. Daodan shows `org.invented:platform-bom` 7.2.1 with the role `bom` at the line of the import, and
@@ -78,12 +91,30 @@ without a version. Daodan shows `org.invented:platform-bom` 7.2.1 with the role 
 `platform.group`, the fast scan would show a gap that quotes the import, never a guessed name, until Maven's model
 answers it.
 
+## Modules and parents of the project
+
+A POM can ask for another POM of the same project, as a dependency or as its parent. That one is a unit of the project
+and no external package. Daodan reads the coordinate and the version of every POM of the snapshot and compares them with
+what the other POMs ask for. Without a version, or with one that only Maven can evaluate, the POM of the project is
+meant, as in Maven's reactor. A version that no POM of the project builds is a published release and stays a package. So
+does a parent from a repository, with the role `parent`: what it manages reaches the module through Maven.
+
+**Example.** `till/pom.xml` has the parent `org.invented:shop` 1.0, which is the root of the project, and asks for
+`org.invented:catalogue` with `${project.version}`, its sibling. Neither is a package. The root's own parent,
+`spring-boot-starter-parent` 3.4.1, is one with the role `parent`. If `till` asked for `catalogue` 0.9, that would be a
+published release, and the fast scan would show it.
+
+The background run draws an edge to another module at the release of its sources, or for a range, as Maven joins the
+projects of a reactor. Another release of it is an external package. **Example.** `compat` asks for the published
+`shop-core` 0.9 to test the shop against it, beside the module `shop-core` 2.0. The map shows the package 0.9 at its line
+and no edge to the module.
+
 ## Commands Daodan runs
 
 Step 4 (`MAVEN_OPTS=-Xmx512m`):
 
 ```sh
-o=$(mktemp) && mvn -B -ntp -q org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Dverbose -Doutput="$o" >&2 && cat "$o"
+o=$(mktemp) && mvn -B -ntp -q org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Dverbose -Dmaven.defaultProjectBuilder.disableGlobalModelCache=true -Doutput="$o" >&2 && cat "$o"
 ```
 
 Restore:
@@ -176,10 +207,19 @@ Surefire, it would say «14 test finora».
   package at the line of that version, `used_in` each module's pom. The version is the text a pom writes, read by
   `jvm-files` at the dependency or in the same pom's `dependencyManagement` or `pluginManagement`; one an imported
   BOM or a parent outside the reactor manages stays unknown.
-- Where the effective POM shows only another release of an imported BOM, as with a `-D` in `.mvn/maven.config` or with the
-  same BOM imported first by another one, the model does not say which release that import took. The package keeps the
-  version the POM writes. For a BOM that leaves no mark nothing shows that other release, and the map names Maven
-  among the sources of the one in the POM.
+- Where the effective POM does not prove the release of an import, the package keeps the version that the POM writes and
+  Maven is not among its sources.
+- An import is stated at the POM that writes it, with the release in force there. A child that gives another value to
+  the property has another release in force, because Maven inherits the import before it reads the property. The map
+  does not say it. **Example.** The shop's parent imports `platform-bom` at `${platform.version}`, which is 2, and `till`
+  sets the property to 1. The map shows release 2 at the line of the parent, while Maven manages the libraries of `till`
+  with release 1.
+- What a profile alone manages, in `pluginManagement` or in `dependencyManagement`, is not read, except the BOMs it
+  imports: the file does not say whether the profile is on, and the effective POM does not show one that is off.
+  **Example.** The `docker` profile of the shop's parent gives `exec-maven-plugin` the version 3.1.1, and each module uses
+  the plugin in the same profile with no version. The map shows the plugin in each module without a version.
+- An extension of `.mvn/extensions.xml` can set a property while Maven starts. Daodan does not read it: a BOM without a
+  mark that names such a property shows the release that the POM writes.
 - Coordinates inside a plugin's `configuration`, such as `artifactItem` of the dependency plugin, are that plugin's own
   text and are not read. The extensions of `.mvn/extensions.xml` are not read either.
 - `starts` carry no port.
@@ -191,7 +231,7 @@ Surefire, it would say «14 test finora».
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`
-- `benchmarks/mercury-kiri/native/test_04_maven.py`: imported BOMs, active profiles and who uses a managed library, from
-  the effective POM of two real reactors and of a small one that holds each rule once
+- `benchmarks/mercury-kiri/native/test_04_maven.py`: Maven among the sources of each BOM that two real reactors import, at
+  its line and release, and the rules of the model on small projects
 - `tests/test_tool_progress.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

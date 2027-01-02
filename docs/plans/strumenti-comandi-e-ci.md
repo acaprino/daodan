@@ -196,7 +196,7 @@ Il lettore proposto mostrerebbe separatamente il comando del server e quello che
 
 **Stato del Lotto 5 (`Procfile` e `Procfile.dev`).** Con `Procfile` e `Procfile.dev` nel
 [registro del passo 1](../../daodan/formats/data/file-criteria.json) (escludendo il falso avviso `no_analyzer` per la voce
-Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v2`)
+Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v4`)
 e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) distinguono `web:` (unico processo promosso in `starts`
 con `mode` `start` o `dev`, porta letterale estratta dall'AST Bash e `port: None` quando la porta arriva da `$PORT`) da
 `release:` e dai processi ausiliari o watcher degli asset (`worker:`, `webpack:`, `js:`, `css:`, mantenuti come nodi
@@ -302,7 +302,7 @@ la copertura delle `features` è nel [piano delle dipendenze](copertura-dipenden
 | 52 | Devbox | `devbox.json` | Leggere pacchetti Nix, `init_hook` e `shell.scripts` per `devbox run`. |
 | 53 | Devenv | `devenv.nix`, `devenv.yaml` | Individuare pacchetti, servizi locali, `processes` e `scripts`. |
 | 54 | Flox | `.flox/env/manifest.toml` | Collegare `[install]`, `[vars]`, `[hook]` e `[services]`. |
-| 55 | Earthly | `Earthfile` | Ricostruire i target containerizzati come `+build` e `+test` e le relazioni fra target. |
+| 55 | Earthly | `Earthfile` | Daodan ne legge le immagini e il runtime del loro tag. Restano i target containerizzati come `+build` e `+test`, i loro comandi e le relazioni fra target. |
 | 56 | Dagger | `dagger.json` | Individuare moduli e funzioni CI in Go, Python o TypeScript. |
 | 57 | Tilt | `Tiltfile` | Il catalogo riporta `tilt` a `none`. Restano build, `local_resource`, `serve_cmd` e inoltri di porte Kubernetes e Docker. |
 

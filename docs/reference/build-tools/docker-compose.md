@@ -119,7 +119,9 @@ Daodan runs only `config`, which prints a model at once.
   The service names still give partial command nodes.
 - **`model_partial`.** An example environment file stood in for a missing one; the only example beside a missing
   one is withheld by the secret check, which names the example and never its text, so Compose reads no copy; or
-  Compose interpolated a variable it did not find as blank.
+  Compose interpolated a variable it did not find as blank. A service whose `image` is not a valid reference, such as
+  `user:password@registry.example.com/shop/web`, keeps the rest and has no image
+  ([example](../tool-playbook.md#images-compose-and-kubernetes)).
 - **`compose_not_read`.** Invalid Compose YAML; an `up` whose words the shell computes (`$`, a backtick); a script
   that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose;
   an `up` behind a wrapper's options, `env`'s variables or Docker's global options (`sudo -E docker compose`,

@@ -90,8 +90,9 @@ waits for its window.
 ## Project SDKs
 
 **Example.** `Till.csproj` starts with `<Project Sdk="Shop.Testing">`, and `global.json` has `"Shop.Testing": "4.0.2"` under
-`msbuild-sdks`. Daodan lists `Shop.Testing` 4.0.2 among the packages of `Till`, needed for the build alone. `Api.csproj` starts
-with `<Project Sdk="Microsoft.NET.Sdk.Web">`: the .NET SDK carries that one, so it is no package.
+`msbuild-sdks`. Daodan lists `Shop.Testing` 4.0.2 among the packages of `Till`, needed for the build alone, and not among the
+dependencies of its module. `Api.csproj` starts with `<Project Sdk="Microsoft.NET.Sdk.Web">`: the .NET SDK carries that one,
+so it is no package.
 
 MSBuild names an SDK in three forms: `<Project Sdk="Name/Version">` (several split by `;`), `<Sdk Name Version>` and
 `<Import Sdk Version>`. An SDK is a NuGet package only with a version: NuGet's resolver takes the one written, else that of
@@ -111,6 +112,30 @@ Neither the name nor nuget.org's package type tells them apart: `PublishWithSato
 | `<Import Sdk>` with a `Condition` that only MSBuild can evaluate | The package, with the condition in `target` |
 | `<Sdk>` with a `Condition` | The package: MSBuild gives no condition to the imports that the element stands for |
 | A `PackageReference` with the name of the SDK | Two requests, each with its version |
+
+## Versions with a condition
+
+**Example.** The shop's `Directory.Packages.props` gives `Shop.Printer` 8.0.1 where `TargetFramework` is `net8.0`, and 9.0.0
+where it is `net9.0`. `Till.csproj` asks for `Shop.Printer` without a version. Daodan lists both versions for `Till`, each
+with its condition, and chooses neither.
+
+A package has one row for each condition that a file writes for it, with the condition in `target`. The reader of step 4 and
+Mercury write it in the same words, because the join compares the text. Elements count in the order of the file.
+
+| In the file | What Daodan records |
+| --- | --- |
+| No condition, or `Condition="true"` | The version, without a condition |
+| `Condition="false"` | Nothing |
+| A condition on the group and one on the item | `(group) and (item)` |
+| `<When>` in a `<Choose>` | The condition that the branch writes |
+| `<Otherwise>` | The negation of the conditions of the other branches |
+| `Update` | Its version goes to the items before it. With a condition it is one more row |
+| `Remove` | The items before it go away. With a condition they stay |
+| Two `Include` of one package under the same condition | The first, as NuGet keeps it |
+| A `Version` attribute and `<Version>` elements in one item | The last one, as MSBuild reads them |
+
+Where MSBuild answers, its version replaces the expression of the row that gave it. MSBuild evaluates a project with several
+target frameworks outside them, where a version can be one that NuGet restores for none: Daodan keeps what the files write.
 
 ## Commands Daodan runs
 
@@ -268,16 +293,32 @@ says «4 test finora», with no percentage.
   only where the project's `Directory.Packages.props` gives its version.
 - An SDK that the .NET SDK carries is listed as a package where the project writes a version for it
   (`Microsoft.NET.Sdk/9.0.100`). MSBuild never asks NuGet for it: the resolver of the .NET SDK comes first (priority 5000
-  against 6000) and ignores the version.
+  against 6000) and ignores the version. **Example.** `Till.csproj` starts with `<Project Sdk="Microsoft.NET.Sdk/9.0.100">`.
+  Daodan lists `Microsoft.NET.Sdk` 9.0.100, which MSBuild never asks NuGet for.
 - With `Microsoft.Build.CentralPackageVersions`, the versions of `Packages.props` come from the evaluation. A
   `GlobalPackageReference` is read in `Directory.Packages.props` alone, not in `Packages.props` nor in a file that
   either imports.
-- **Example.** The shop's `Till.csproj` asks for `Shop.Printer` without a version, and a later group gives it 2.1.0 with
-  `PackageReference Update`. MSBuild cannot evaluate the project, and Daodan lists `Shop.Printer` without a version: of
-  several lines about one package, the reader of a project file keeps the first. Of two `PackageVersion` of one package,
-  each with its own condition, the central file keeps the first and the project takes the last, without a gap.
+- In a project with several target frameworks, a version written as an expression stays missing. Step 4 asks the inner builds
+  for their shared frameworks, not for their packages. **Example.** `Till` targets `net8.0` and `net9.0` and asks for
+  `Shop.Printer` at `$(PrinterVersion)`: Daodan lists it without a version.
+- MSBuild takes the first `<When>` whose condition holds. Daodan gives each branch its own condition alone, so where two of them
+  can hold together both rows seem to apply.
+- A condition longer than 512 characters leaves its package without the condition and the version. 512 is the longest version
+  that Daodan reads (`MAX_LENGTH` in `daodan/core/versions.py`). An `<Otherwise>` after many branches can have one.
+- Each project repeats the versions that the central file gives to its packages. Where their conditions are together longer
+  than 512 characters, or where the project and the central file have more than one condition each, the project has the
+  package without a version. The versions stay with `Directory.Packages.props`.
+- A condition on a `<Version>` element inside an item leaves the package without a version. **Example.** `Shop.Printer` has
+  `<Version>2.1.0</Version>`, and 3.0.0 in a second `<Version>` for `net9.0` alone: Daodan lists it without a version.
+- A condition or a version that holds an address (`://`) is left out with the version: an address can hold a credential.
+- NuGet stops reading `global.json` after `msbuild-sdks`. Daodan reads it whole, and takes no version where there is a syntax
+  error anywhere in the file.
 - A version written as `$(Name)` in a `Directory.Build.props` is missing. What MSBuild gives reaches the references of the
   project file alone.
+
+  **Example.** `Directory.Packages.props` imports `Shared.props`, which adds `Shop.Analyzer` as a `GlobalPackageReference`.
+  Every project gets the package, and Daodan does not list it. In the same way `Shop.Paper`, at `$(PaperVersion)` in
+  `Directory.Build.props`, is listed without its version.
 - NuGet reads the `global.json` above the solution when a solution is built, and the one above the project otherwise. Daodan
   takes the second.
 - An SDK that NuGet cannot download stops the evaluation of its project (`model_failed`, MSB4236). The declaration stays.
@@ -303,6 +344,9 @@ says «4 test finora», with no percentage.
 
 - [`tests/test_codebase_map_premap_dotnet.py`](../../../tests/test_codebase_map_premap_dotnet.py)
 - [`tests/test_nuget_project_sdks.py`](../../../tests/test_nuget_project_sdks.py): an SDK from its declaration to step 9.
+- [`tests/test_codebase_map_premap_packages.py`](../../../tests/test_codebase_map_premap_packages.py): conditions, `Update` and
+  `Remove`, and the join of the sources.
+- [`mercury/src/rules/spec/nuget/component.test.ts`](../../../mercury/src/rules/spec/nuget/component.test.ts): the same in Mercury.
 - [`benchmarks/mercury-kiri/native/test_05_nuget.py`](../../../benchmarks/mercury-kiri/native/test_05_nuget.py), with the real
   tools: which SDKs MSBuild imports, and what a restore selects.
 - [`tests/test_codebase_map_indexers_csharp.py`](../../../tests/test_codebase_map_indexers_csharp.py)

@@ -132,8 +132,6 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   non scrive l'arco, quindi un avviso su una libreria del frontend non si collega al jar. Il modello Maven legge già i plugin.
 - **`resolutions` di Yarn con un padre o un glob.** Caso: `anything-llm/server`, `**/graphql-request/form-data`. Serve la
   semantica di Yarn 1.
-- **Regola npm con destinazione Git o file.** Mercury la rifiuta con una lacuna. Se una regola più esterna ha lo stesso
-  nome, può ricevere la sua copia. Nessun caso nei 14 progetti della prova.
 - **BuildKit con un `.env` segnalato.** Se il controllo dei segreti trova qualcosa in un `.env` tracciato, Daodan nasconde
   ogni suo valore nella risposta di `daodan-dockerfile`, anche `0`. La cartella `results/0` diventa un percorso non sicuro
   e il progetto perde [tutti i Dockerfile](../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end).

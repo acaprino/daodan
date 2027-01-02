@@ -64,6 +64,9 @@ Beside the profiles, the two sources state facts that the starts read and the ma
 - `image_builds`: the name a project file gives to an image it builds, with its `context`, `dockerfile` and `target` or,
   for Jib, its `module`. Skaffold's artifacts and the Compose services with both `build` and `image` state them.
 
+A container or a Skaffold artifact whose image is not a valid reference is left out, and a `model_partial` gap names the
+container. `initContainers` are not read.
+
 `daodan/core/dynamic/deployment.py` joins the two where the names are equal without tag and digest and the start builds
 the same Dockerfile over the same context. A Jib module is a start of Maven or Gradle. An image start that declares no
 port gets the one its containers answer on, and the variables become the profile `kubernetes` of `dynamic.variables_of`.

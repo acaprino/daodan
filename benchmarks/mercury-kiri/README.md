@@ -116,15 +116,14 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   loses `@rollup/wasm-node 4.60.1` in one unit. Both selections survive in their locks.
   Navidrome's `tsc` and `npm-installed` sources failed on both sides. Check pnpm override
   selectors separately in `react-email` and `umami`.
-- **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks),
-  and nine PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported
-  Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line, with the role `bom` and the release
-  that the properties of each POM give: 3.40.1 in six and 3.40.1.2 in two. Which release Maven imports there is not
-  proven. In [the run in Kiri](https://github.com/acaprino/daodan/actions/runs/53305849228) of 2 January 2027, on the trial build
-  `61c6e5a4`, the effective POM marks none of the 2,176 entries of that BOM. Seven of the eight modules use libraries of
-  the platform without a version, and Maven gives them that same release, but
-  [the test](native/test_04_maven.py) does not compare them. Of the 13 imports of that project and of
-  `spring-boot-admin`, the marks confirm four.
+- **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks), and nine
+  PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported Quarkus BOM is back
+  in the eight POMs of `quarkus-super-heroes`, at its line and with the role `bom`: 3.40.1 in six and 3.40.1.2 in two.
+  [The test](native/test_04_maven.py) wants Maven's own answer to prove the release of the 13 imports of that project
+  and of `spring-boot-admin`: @@MAVEN_RUN@@. The first [run in
+  Kiri](https://github.com/acaprino/daodan/actions/runs/53305849228), on the trial build `61c6e5a4`, proved four: the
+  effective POM of the eight modules had no mark of that BOM, and the test did not ask for one. It does not say which
+  release a library takes in a module that manages it itself, nor under another profile.
 - **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
   workflows ask for Node 20 and `.nvmrc` for `lts/hydrogen`, which is Node 18. Every revision installs Node 20, because
   a number wins over a name. The old one then asked for the line too, and the restore did not start. `.37` dropped the
@@ -134,9 +133,10 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   2 January 2027, npm installs 1,377 entries. On `anything-llm` one installed package has another version or folder, and
   the two records keep only counts. Both sides are partial in the same three roots. One item of the
   [coverage proof](native/test_06_copertura.py) exports each row, and it has not run yet. The three Windows and macOS
-  workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost. In eight projects, `pyfa` and
-  `sharex` among them, no Linux job gives the version of a tool and a Windows or macOS job does. It is read again. In
-  `pyfa`, `pot-desktop` and `flow-launcher` a file of the project states it too.
+  workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost. In eight projects no
+  Linux job gives the version of a tool and a Windows or macOS job does. It is read again where nothing else states one: in
+  `beekeeper-studio`, `jellyfin-ios`, `peopleinspace` and `sharex`. In `pyfa`, `pot-desktop`, `flow-launcher` and
+  `otel-demo` a file of the project states it too, and the map has that one.
 - **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
   `localsend` and `WORKSPACE.bzlmod` in `re2`. None of them adds or removes a name: no reader opens the first three
   kinds, and the last holds only comments. Common files have matching hashes. The other 250 pairs have identical
@@ -157,13 +157,15 @@ name has a cause. A name counts once per project.
 | `docker` | 927 | Debian and Alpine packages that a `RUN` installs |
 | `docker` | 12 | True images that the map leaves out: the program that reads the file (`# syntax=docker/dockerfile`), which BuildKit downloads |
 | `docker` | 15 | **Lost images, read again**: twelve that a Dockerfile only copies from or mounts, one named by the default of an `ARG`, two in files such as `dockerfile_agent` |
-| `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
+| `docker` | 2 | **Lost images, read again**: two of one `Earthfile` |
+| `docker` | 4 | Targets of that `Earthfile`, which are no image |
 | `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
 | `github-actions` | 286 | Labels of `runs-on` |
-| `github-actions` | 257 | Tools of a `with` input that are toolchains of the map |
-| `github-actions` | 122 | Tools of a `with` input that the map does not have, such as `golangci-lint`, `uv` and `goreleaser`. In 39 the file writes the version. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
+| `github-actions` | 246 | Tools of a `with` input that are toolchains of the map |
+| `github-actions` | 128 | Tools of a `with` input whose version the map does not have: 119 are not in it, such as `golangci-lint`, `uv` and `goreleaser`, and 9 have the version of another file, such as Rust in `axum`. In 52 the file writes a number. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
+| `github-actions` | 4 | Tools that a Windows or macOS job sets up and a file of the project states too. The file's version is the one in the map: `flow-launcher`, `gaphor`, `ink-lib` and `otel-demo` |
 | `github-actions` | 104 | The repository of an action in a folder (`github/codeql-action` for `github/codeql-action/analyze`) |
-| `github-actions` | 69 | 67 images of `container`, `services` or `docker://`, now under `docker`, and two workflows GitHub does not run |
+| `github-actions` | 70 | 67 images of `container`, `services` or `docker://`, now under `docker`, and three workflows GitHub does not run |
 | `swiftpm` | 15 | The same packages, named by owner and repository in place of SwiftPM's identity |
 | `rubygems` | 2 | The `ruby` line of a `Gemfile`, which is the language |
 
@@ -174,12 +176,13 @@ other ecosystems belong to the rules of their own sections.
 | --- | ---: | --- |
 | Runtimes that the tag of an image names, in files the host's grammar refused or in the forms above | 30 | Read again |
 | `typescript` under an npm alias (`npm:@typescript/typescript6@…`) | 24 | Still a package. Whether an alias states the version of a tool is [open](../../docs/backlog.md#5-scelte-aperte-non-bloccanti) |
-| `.nvmrc` with a long-term support line, and a version only a Windows or macOS job sets up | 3 | Read again |
-| Windows and macOS jobs of `fluent-m3u8` | 3 | The Linux jobs state the same 3.11 |
+| `.nvmrc` with a long-term support line | 2 | Read again |
+| Windows and macOS jobs of `fluent-m3u8` and `pyfa` | 4 | Nothing lost: the Linux jobs of the first state the same 3.11, and `.python-version` of the second the same 3.14 |
 | Five images without a version, a list over several lines that the old reader took for one value, an empty version that is now 10 | 7 | Nothing lost |
 | Templates, `.oss-scanner`, a link to a Dockerfile that is read | 5 | Outside the map, or stated at the target |
 | The Node that a Feature of a dev container installs | 4 | Two read again from `53b6792e`. The other two write no version |
-| Tools that mise installs as packages, a composite action, an `Earthfile` | 5 | Open |
+| Tools that mise installs as packages | 3 | Read again, as packages of npm and PyPI |
+| The Python of a composite action and the Rust of an `Earthfile` | 2 | Read again |
 | Kotlin and Scala in build scripts | 3 | Open |
 | The edition of a crate of `hoppscotch` | 1 | Recovered by the [Cargo minimum](#cargo-minimum-and-workspace-discovery) |
 
@@ -238,23 +241,29 @@ the graph Kiri would build. No project ran and no timing was repeated.
 under `paint` follows only the second rule: npm takes the first key that matches, from the
 innermost object outwards.
 
-**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) walks each lock by the rule that Daodan
-follows and asks npm's own `OverrideSet` and `dep-valid` about every request. npm 10.9.9, 11.21.3 and 12.2.3
-(Arborist 8.0.5, 9.9.4 and 10.0.5) give the same 106 pairs of rule and slot as Daodan `92affcc7` in the 14
-projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general rule also took copies that a more
-specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through `minimatch@10`,
-a key that holds only other keys. Daodan writes no rule for them.
+**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) loads each lock with npm's own library and reads
+which rule npm gave to every request. npm 11.21.3 and 12.2.3 (Arborist 9.9.4 and 10.0.5) give the same 106 pairs of
+rule and slot as Daodan `ca5fc4267` in the 14 projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general
+rule also took copies that a more specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through
+`minimatch@10`, a key that holds only other keys. Daodan writes no rule for them.
 
-That script can show a wrong comparison, not a wrong rule. The tree that npm itself loads from the 14 locks
-gives the same 106 pairs with 11.21.3 and 12.2.3. The tree of 10.9.9 leaves six out: four in `tududi`, one in
-`bruno` and one in `geolibre`, so npm 10 does not confirm the row on `undici`.
+npm 10.9.9 (Arborist 8.0.5) leaves six of the pairs out: four in `tududi`, one in `bruno` and one in `geolibre`, so it does
+not confirm the row on `undici`. It gives a request its rule only while it reads the lock. A package that the lock lists
+before its parent, and what a workspace asks for, miss the rules inside that parent.
 
-To repeat both checks, take the revisions in [timing.csv](timing.csv). For every
-distinct case and lock path in [npm-overrides.csv](npm-overrides.csv), copy the lock to
-`INPUTS/npm/<case>/<lockfile>`, with its sibling `package.json` and that of every workspace
-at their own paths. For each pnpm case put `package.json`, `pnpm-workspace.yaml`
-and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. `ARBORIST` is `node_modules/@npmcli/arborist` of
-an npm release. Run from the repository root with the packaged reader available. Nothing is installed.
+**Example.** The shop has a rule for `leaf` inside `paint`. `paint` asks for `kit`, `kit` asks for `leaf`, and the lock lists
+`kit` first. npm 10 leaves that request without a rule. npm 11, npm 12 and Daodan apply it.
+
+**Time.** On an invented lock of 5,000 packages that ask for five others each, 200 plain rules took 0.6 seconds at
+`37b49904c`, 34.6 at `68c3809c3`, which opened a scope for each rule, and 0.5 to 0.6 at `ca5fc4267`. In the 14 projects the
+rules take less than half a second.
+
+To repeat both checks, take the revisions in [timing.csv](timing.csv). For every distinct case and lock path in
+[npm-overrides.csv](npm-overrides.csv), copy the lock to `INPUTS/npm/<case>/<lockfile>`, with its sibling
+`package.json` and that of every workspace at their own paths. For each pnpm case put `package.json`,
+`pnpm-workspace.yaml` and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. `ARBORIST` is `node_modules/@npmcli/arborist` of
+an npm release, 11 or later for the second command. Run from the repository root with the packaged reader available.
+Nothing is installed.
 
 ```sh
 node benchmarks/mercury-kiri/npm_oracle.mjs ARBORIST INPUTS/npm > oracle.jsonl
@@ -270,15 +279,16 @@ The replay checks a SHA-256 digest from the `.42` inventory. To reproduce it, co
 paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF-8 bytes
 of Python's `json.dumps(rows, separators=(",", ":"))`.
 
-[native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in
-Kiri, then runs `npm ci --ignore-scripts` and compares the name and version of every governed slot. On
-2 January 2027 the 82 rows agreed, and 13 projects installed what their lock says in all 99 slots. npm
-refuses the lock of `owncast` beside its own `package.json` (`EUSAGE`), so no install speaks of its one
-row. Runs [53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
+[native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in Kiri, then runs
+`npm ci --ignore-scripts` and compares the name and version of every governed slot. On 2 January 2027 the 82 rows
+agreed, and 13 projects installed what their lock says in all 99 slots. npm refuses the lock of `owncast` beside its
+own `package.json` (`EUSAGE`), so no install speaks of its one row. Each log lists the answers that the hosts of the
+scan got, each host as a digest. Since `cb3b0cc74` it also lists those of `npm ci`, and no run has used that yet. Runs
+[53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
 [53307957340](https://github.com/acaprino/daodan/actions/runs/53307957340) and
 [53307976254](https://github.com/acaprino/daodan/actions/runs/53307976254) on the trial build `d7495be0`, and
-[53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for
-`primer-react`: its first run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
+[53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for `primer-react`: its first
+run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
 
 ## Go indirect requirements
 
@@ -368,10 +378,10 @@ tenth is a `GlobalPackageReference`.
 | `devtoys` | MSBuild.Sdk.Extras | 3.0.44 | `global.json`, no project |
 | `ilspy` | TomsToolbox.Composition.Analyzer | `$(TomsToolboxVersion)` | `GlobalPackageReference` |
 
-`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Two versions of `winui-gallery`
-are still missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
-`Microsoft.Windows.SDK.BuildTools.MSIX`: the project gives them with `PackageReference Update`, in a group with a
-condition.
+`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Since `a82a61949` it also lists two
+versions of `winui-gallery` that were missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
+`Microsoft.Windows.SDK.BuildTools.MSIX`. The project gives them with `PackageReference Update`, in a group whose
+condition is now with them: `'$(IsInWinUIRepo)' != 'true'`.
 
 What MSBuild and NuGet do with the ten names ran in Kiri on 2 January 2027 with the .NET SDK 10.0.404, one case per
 item, on the trial builds `61c6e5a4` and `d7495be0`:
@@ -390,10 +400,11 @@ it imports `Common.props` and the file is `common.props`, which Linux tells apar
 the twelve uses are under `sample/`, which the scan leaves out. In `ilspy` the restore of one project selects the
 global package, which the map gives to 16 projects at 2.26.1.
 
-These runs prove the rule for the SDKs, not the versions of the packages. The test compares those with the evaluation
-that step 4 takes them from, not with the releases that NuGet selects. Four forms have never met a real MSBuild: a version
-that changes with the target framework, central versions with conditions, a `GlobalPackageReference` in an imported file,
-and a version written for an SDK that the .NET SDK carries. The eight projects have none of them.
+These runs prove the rule for the SDKs, not the versions of the packages. The test now compares those with what NuGet
+is asked for, in `project.frameworks.<framework>.dependencies` of the `project.assets.json`, and restores one project
+with several target frameworks where Linux has them all. No run has done it yet. Four forms have never met a real
+MSBuild: a version that changes with the target framework, central versions with conditions, a `GlobalPackageReference`
+in an imported file, and a version written for an SDK that the .NET SDK carries. The eight projects have none of them.
 
 Four cases failed in the first two runs and passed once the test was corrected. It counted the projects under `sample/`,
 required two restores that do not end on Linux, and let
@@ -404,11 +415,12 @@ gh workflow run windows-containers.yml --ref develop \
   -f 'tests=benchmarks/mercury-kiri/native/test_05_nuget.py::test_real_case[files-winui]'
 ```
 
-`<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that
-it adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for
-Windows, and [the test](native/test_05_nuget.py) names what the Linux container did not prove of them: both restores,
-and the evaluation of the second. The log keeps only the codes of the errors (NETSDK1083 and NETSDK1203 for the first,
-NU1301 and MSB4019 for the second), so it does not show that Linux is the cause.
+`<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that it
+adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for Windows, and
+`UNPROVED` in [the test](native/test_05_nuget.py) names what the Linux container did not prove of them: both restores,
+and the evaluation of the second. Each has the likely cause beside it, as a hypothesis. The log keeps only the codes of
+the errors (NETSDK1083 and NETSDK1203 for the first, NU1301 and MSB4019 for the second), so it does not show that Linux
+is the cause.
 
 ## Python requirements
 

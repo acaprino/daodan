@@ -89,10 +89,10 @@ opaque, walk both paths and report the unsupported Git identity separately.
   now refuses that, and a copy that a `replace` puts in its place. It asks `go list -deps` which packages are linked.
 - Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
-  `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
-  `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss, and look for
-  it in the map before you call it kept: 122 of those 379 tools are not there
-  ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
+  `runs-on` and 379 tools of a `with` input. Seventeen images were really lost, and all of them are read again, the
+  last two from an `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a
+  loss, and look for it in the map before you call it kept: of 128 of those 379 tools the map does not have the version
+  that the CI asks for ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
 
   **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
   new one does not. Nothing is lost: `curl` was never an image.
@@ -497,7 +497,13 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   it. npm takes the first key that matches, from the innermost object outwards, and the package it leads to continues from
   that key: never match a rule by itself, and check a slot against npm's own choice. After a new npm run
   [npm's comparison](../../benchmarks/mercury-kiri/README.md#node-overrides) with its Arborist, and
-  `tests/test_mercury.py -k override`.
+  `tests/test_mercury.py -k override`. A case whose answer changes gets the new answer under `npm`, with its range of
+  versions, and a limit in the [registry](../upstream-gaps.md#node-override-selectors).
+- **A check that repeats the rule it checks (2 January 2027).** The first `npm_oracle.mjs` walked the lock by Daodan's own
+  rule. Both said that a parent outside its key ends the chain, so 104,660 comparisons were clean and the rule was wrong. The
+  script now reads the rules from the tree that npm builds, and
+  `test_override_oracle_reports_the_rules_of_npms_tree` fails if a rule comes back into it. Ask npm 11 or later for the
+  comparison with real projects: npm 10 gives a request its rule only while it loads the package.
 - **A private folder in the restored home stops the next container (2 January 2027, open).** The restore leaves folders
   that only its user opens: `.config` in `navidrome`, `.cache/swc-native-65532` in `bootzooka` and `plausible`, `.nx` in
   `nx-examples`. `clone-node` copies them as they are. `own` then runs `chown -R` as root with `CHOWN` alone, which
@@ -603,11 +609,28 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   Step 1 left the folder out, so ten declarations never reached Mercury, the map or step 9. Neither name that folder in a
   criterion nor [open every dot folder](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md#alternatives-considered).
   Run `tests/test_findings_perimeter.py` and
-  `tests/test_codebase_map_premap_python_manifests.py -k "dot_folder or constraint or url"`.
+  `tests/test_codebase_map_premap_python_manifests.py -k "dot_folder or constraint or limit or url"`.
 - **A file on disk outside the perimeter.** The `requirements` source reads an included `.in` from disk, and read files
   that Git ignores. It now asks `Inventory.perimeter` first.
-- **A constraint is no request.** A package that only a `-c` file names reached step 9 as one the project asks for. Its
-  row now has `catalog: constraints`, and `daodan/security/inventory.py::_asks` leaves such a row out.
+- **`-c` does not say that nobody installs the file (2 January 2027).** A package that only a `-c` file names first reached
+  step 9 as one the project asks for. Then every file cited with `-c` became a list of limits, and lists that an image, a
+  pipeline or pip-tools' layers install lost their packages with no gap. `pip_commands.installed` now asks the commands,
+  and a file with no answer stays a list of requests. Run
+  `tests/test_codebase_map_premap_python_manifests.py -k "limit or constraint or layer or own_also"`.
+- **A hidden requirements file is no mark of a project (2 January 2027).** Once step 1 read `.ops/requirements.txt`, it took
+  the place of the environment of `app/`, gave a JavaScript project a pytest suite and hid a `unittest` command of the
+  Makefile. It now only gives its packages to a suite that something else declares. Run
+  `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py` and
+  `tests/test_codebase_map_dynamic_python.py`.
+- **A password in the words of a gap (2 January 2027).** pip's parser does not look at the disk, so every line with a `/`
+  that it cannot read passed for a local path, `pip.conf` lines with an address included, and the gap repeated it. Gaps of
+  a requirements file now give the number of the line. Mercury took any sign after a name for a constraint and gave
+  `password = ...` as a package. Run `tests/test_codebase_map_premap_python_manifests.py` and Mercury's
+  `src/rules/spec/python/lockfile.test.ts`.
+- **One constraint, two spellings (2 January 2027).** `>=4,<8`, `<8,>=4` and PEP 508's `(>=4,<8)` are one constraint. The
+  join compared the text and kept a conflict, or a second row where two groups ask for the package. Compare with
+  `versions.library_request`, and add no spelling rule elsewhere. Run `tests/test_versions.py` and
+  `tests/test_codebase_map_premap_packages.py -k "spelling or spells"`.
 - **`PyGObject` and `pycairo` (#49).** Need `SOURCE_BUILDS` `-dev` packages before restore and Ubuntu `girepository-1.0`
   typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
 - **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)
@@ -735,12 +758,40 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   `ORG_GRADLE_PROJECT_<name>`: a shell drops a variable whose name has dots.
 - **Maven's effective POM never shows an import (2 January 2027).** `DefaultModelBuilder` interpolates the POM, takes each
   entry of type `pom` and scope `import` out of `dependencyManagement` and puts the BOM's entries in. The `verbose`
-  comments name the model that wrote each version, so a BOM that only imports others, as `spring-cloud-dependencies`,
-  leaves no mark of its own. A plugin loaded as an extension takes the marks away too: Maven resolves its POM first,
-  without tracking the lines, and then reads the BOM from its cache of models. The eight POMs of
-  `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the
-  effective `<properties>`, and the marks only refuse a release they contradict. Those POMs had lost their platform
-  because the static reader dropped every coordinate written as a property.
+  comments name the model that wrote each version, and they are the only proof of the release. Two things take them
+  away. A plugin loaded as an extension makes Maven 3.9.0 to 3.10.1 read its POM first, without the lines, and the
+  project gets that BOM from the cache of models: the eight POMs of `quarkus-super-heroes` had 2,176 entries each and
+  no mark. Maven's own property `maven.defaultProjectBuilder.disableGlobalModelCache` gives the marks back. Maven 3.10.2
+  keeps the two models apart, and 4 ignores the property. A BOM that only imports others, as
+  `spring-cloud-dependencies`, never has a mark: the release that the POM writes stands only where no `-D` of `.mvn`
+  names its property and no other import of the same BOM is in the POM. Never compare a release with itself: with no
+  mark the first version of this reader called it proven.
+- **A mark has the version as the POM writes it (2 January 2027).** `ModelProblemUtils.toId` reads it before a property has
+  its value: in a project at `${revision}` the marks say `com.acme:shop:${revision}`. Compare the release only where it
+  is a literal.
+- **A name in the reactor is not enough (2 January 2027).** Maven joins two projects at the exact release of the
+  dependency, or for a range (`ProjectSorter.addEdge`), and imports a BOM the same way. A module that asks for the published
+  0.9 of a project at 1.0 gets it from a registry. Daodan compared `groupId:artifactId` alone: it drew an edge to the module
+  and lost the package.
+- **A changed command leaves the recorded answers behind (2 January 2027).** A replay finds an answer by its whole
+  command. One option more made five recordings of the corpus `model_not_run`, and only the whole suite saw it.
+  `test_every_recorded_answer_of_maven_is_to_the_command_the_source_asks_today` reads them all. Change the key alone only
+  where the answer cannot change: those five have every mark and load no extension.
+- **A node of a chain of calls holds the whole chain before it (2 January 2027).** In the Kotlin grammar the name of the
+  last link of `a.b().c()` is the text from `a`. A reader that took it for each link, or went back to the parents of
+  each node, needed 48 s for a script of 31 KB, and now 0.6 s.
+- **The Groovy grammar ends a command at its line (2 January 2027).** `implementation 'a:b:1',` with the next argument on
+  the line below is two commands. The reader joins them where the first one ends with a comma.
+- **The project's own POMs among the external packages (2 January 2027).** Mercury gives every `dependency` and `parent` of
+  a POM. A module that asks for a sibling, or names the parent beside it, became an external package: 156 rows in four
+  projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of the project
+  builds, in that version or without a version that can be read. A parent that someone else publishes stays, with the
+  role `parent`. Run `tests/test_codebase_map_premap_packages.py -k maven_modules`.
+- **One Gradle plugin, two names (2 January 2027).** The step 4 reader named a plugin by its id and Mercury by the artifact
+  that Gradle publishes for it, `<id>:<id>.gradle.plugin`
+  ([Plugin Marker Artifacts](https://docs.gradle.org/current/userguide/plugins.html#sec:plugin_markers)), so each plugin was
+  two packages. Both now give the artifact. A plugin of the distribution (`java`, `application`, `org.gradle.*`) has none
+  and is no package. Run `tests/test_codebase_map_premap_packages.py -k gradle_plugin`.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -750,7 +801,9 @@ host, the App pauses and asks.
 
 **When it changes.** Re-record `tests/fixtures/premap/versions/gradle/record.py --all`,
 `tests/fixtures/premap/maven/record.py`, and `tests/fixtures/premap/sbt/record.py` in a container. Verify pinned Maven
-plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new release.
+plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new release. After a change of Maven's
+command also look at `tests/fixtures/benchmarks/project-model/results/premap-runs/`:
+`test_every_recorded_answer_of_maven_is_to_the_command_the_source_asks_today` names the archives with an older one.
 
 **Reference tests.** `tests/test_codebase_map_premap_maven.py`, `benchmarks/mercury-kiri/native/test_04_maven.py` (gate
 `BUILD_TOOLS`), `tests/test_codebase_map_premap_versions.py`,
@@ -799,6 +852,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   takes `tracing` 0.1.44 from crates.io. Origins go by name, the folder's was kept, and step 9 did not compare the
   published release. Only a name that the lock holds from a folder alone keeps the folder
   ([tests](../../tests/test_cargo_resolution.py)).
+- **`[replace]` leaves in the lock a crate that Cargo does not build (2 January 2027).** Once the published namesake of a
+  folder's crate was compared with the advisories, `widget` 1.5.0 of crates.io had a confirmed alert where Cargo builds
+  `vendor/widget`. The row has a `replace` field, and the two rows have the same name and version, so the published one goes
+  out of SCALIBR's list too (`mercury/scalibr/main.go`, [test](../../tests/test_stack_package_declarations.py)). After a
+  change there, build the readers again with `mercury/scalibr/build.sh`.
 - **Go requirements after removing the external reader.** Filtering indirect requirements out of both
   Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
   [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
@@ -868,6 +926,16 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   before to [an analysis](../../benchmarks/app-on-windows/README.md). A proof that only asks which packages are selected
   passes `-p:NuGetAudit=false`. Daodan's own restore does not yet
   ([PRB-98](../plans/analisi-motore-sca/05-lacune-e-problemi.md)).
+- **A condition of MSBuild goes with every package below it (2 January 2027).** One `<Choose>` with 150,000 empty branches took
+  Mercury 216 seconds, because each branch carried the conditions before it. With a package in each, 10,000 branches filled the
+  memory of both readers. A row now has the condition that its element writes, no longer than 512 characters. After a change to a
+  reader, measure 10,000, 20,000 and 40,000 elements: the time doubles each time, and no more. The tests are «a large file of an
+  untrusted repository» in `component.test.ts` and its twins in `tests/test_codebase_map_premap_packages.py`.
+- **MSBuild's outer build has no version of a project with several target frameworks (2 January 2027).** It evaluates
+  `'$(TargetFramework)' == ''`, a condition that no restored build has. The answer looks like any other: read
+  `IsCrossTargetingBuild` before a version.
+- **Compare a version with the item that states it, never with the text of the file (2 January 2027).** `1.0` is also in the XML
+  declaration, and `3.1.0` in the project's own `<Version>`.
 - **A command with recorded answers is a contract.** `tests/fixtures/premap/dotnet/` finds an answer by the whole command.
   An item is added to `ITEMS` together with new recordings, or asked only where a file needs it.
 - **Still open** for these tools: the
@@ -1020,27 +1088,81 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   segments (`paths.is_template_path`, e.g. `fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile` and
   `docker-compose.yaml`) are skipped by `premap/dockerfile.py`, `premap/compose.py` and `premap/module_graph.py` so
   template repositories do not emit failing image builds or Compose parse errors.
-- **One Dockerfile, two readers on the host (2 January 2027).** Mercury read the images with `dockerfile-ast`, step 4 read
-  the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on one
-  line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial tree is
-  not a fix: the stages after the error disappear. Take the images from Mercury's facts. Check with
-  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name,
-  gives no image and no tool. A `manifest_unreadable` gap names it, and the full analysis, which asks BuildKit, adds a
-  `model_failed`.
+- **One Dockerfile, one reader on the host (2 January 2027).** Mercury read the images with `dockerfile-ast`, step 4 read
+  the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on
+  one line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial
+  tree is not a fix: the stages after the error disappear. The images of a Dockerfile are now Mercury's rows alone, and
+  step 4 follows the scan on what is a Dockerfile and which runtimes its images name. The grammar reads a file only
+  without a scan, or where the scan leaves it out (`docs/Dockerfile`). Check with `tests/test_mercury_manifests.py`.
+- **The content says what is a Dockerfile (2 January 2027).** Docker takes any file name. Mercury opens each one that
+  begins with `Dockerfile` or `Containerfile` or has one of them as its extension (`dockerfileNames`, the names of
+  Renovate's `dockerfile` manager). BuildKit's rule decides (`instructions.Parse`, `parseFrom`): an `ARG` or a `FROM`
+  comes first, and each `FROM` has an image alone, or an image, `AS` and a name. A file that breaks it gives no image and
+  no tool, and a `manifest_unreadable` gap names it. A page, a program or data, such as `Dockerfile.md` or
+  `dockerfile.py`, is a file about a Dockerfile: it leaves no gap, and it counts as one only if each of its instructions
+  is BuildKit's. In a Dockerfile an instruction BuildKit does not know is accepted, because a frontend named by
+  `# syntax=` can have its own.
+
+  **Example.** The shop has `Dockerfile-py3.12`, and its guide `Dockerfile.md` holds the line `FROM node:22.1.0`. Daodan
+  shows the image and the Python of the first. Node 22.1.0 is nowhere in the map, and the guide leaves no gap.
 - **An image that a build only copies from or mounts (2 January 2027).** `COPY --from` and `RUN --mount=from=` name a
   stage, also one further down the file, and otherwise an image that BuildKit downloads. Reading the images of `FROM`
   alone had lost twelve of them in ten projects. `dockerfile.external_images` and Mercury's `dockerfile.ts` follow
-  BuildKit's own rule (`toCommand` and `detectRunMount` in `dockerfile2llb`). A number is the position of a stage and a
-  variable there stops the build, so neither is an image.
+  BuildKit's own rule (`toCommand`, `detectRunMount` in `dockerfile2llb`, `extractBuilderFlags` for the quotes of a flag).
+  A number is the position of a stage and a variable there stops the build, so neither is an image. No part of the project
+  runs on such an image. It can show a tool and never a service, and it gives a runtime only where no base of the file
+  gives one of that tool (`image_toolchains`): two versions of Node had stopped the installation of the project.
 
-  **Example.** The shop's Dockerfile ends with `COPY --from=caddy:2.8 /usr/bin/caddy /usr/bin/` and names Caddy nowhere
-  else. Daodan lists `caddy` 2.8 among the images of that file. `COPY --from=build` and `COPY --from=0` take files from
-  a stage and add nothing.
-- **The default of an argument is part of the image (2 January 2027).** A plain build fills `${NAME}` with the default of
-  the `ARG` above the first `FROM`, and the scan does the same.
+  **Example.** The shop's Dockerfile says `FROM node:22.1.0`, `COPY --from=node:16 /usr/local/bin/node /opt/node16` and
+  `COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/`. Daodan lists the three images. The project uses Node
+  22.1.0, and Redis is not among its services.
+- **The arguments of a base image have the values of a plain build (2 January 2027).** An argument above the first `FROM`
+  has its default, which can name the ones above it, and `${NAME:-word}` and `${NAME:+word}` give their word. Four cases
+  keep the image without its version on a fast scan: a form that takes a shell to read (`${GO%.*}`, `${GO#go}`,
+  `${PY/_/.}`, a default inside a default), a form without the colon (`${NAME-word}`), an argument without a value, and a
+  platform argument such as `TARGETARCH`. BuildKit reads the first two in the container.
 
-  **Example.** The shop writes `ARG NODE_VERSION=22.14.0`, then `FROM node:${NODE_VERSION}-slim`. The scan alone says Node
-  22.14.0.
+  **Example.** The shop writes `ARG PYTHON=3.13`, `ARG BASE=python:${PYTHON}-slim`, then `FROM ${BASE}`. The scan alone
+  says Python 3.13. With `FROM golang:${GO%.*}` it lists `golang` without a version, and the full analysis has the version.
+- **An image has its tag and its digest in two fields (2 January 2027).** Mercury wrote `22-alpine@sha256:…` as the version
+  and a second reader wrote the two apart. Each such image had two rows, or one row with a conflict: 95 in the corpus.
+  `stack_packages` now divides them by the one rule of `module_graph.tag_and_digest`, and nobody signs what it copies from
+  Mercury. The security step writes the two together again, as Docker does.
+
+  **Example.** The shop's Dockerfile says `FROM node:22-alpine@sha256:…`. The map has one row for it: version `22-alpine`,
+  with the digest beside it. An image with its digest alone has the digest as its version too.
+- **Only a digest follows the `@` of an image (2 January 2027).** In `user:password@registry.example.com/shop/web` a
+  registry follows it. Docker refuses the reference, and its text took the password into the map. `module_graph.is_image`
+  and Mercury's `imageReference` take a digest, by distribution/reference's own pattern, or a variable for one. Each reader
+  of images asks it: Compose, Kubernetes, Skaffold, the services of a CI job.
+
+  **Example.** The shop's `compose.yaml` says `image: user:password@registry.example.com/shop/web:1`. The service `web` is
+  in the map without an image, and a `model_partial` gap gives the line and never its text. `docker login` is the place of
+  that password.
+- **Compose takes away what follows `!reset` (2 January 2027).** The YAML library gives the text after a tag it does not
+  know, so `image: !reset null` was an image called `null`. Mercury now tells the library that nothing stays of a value
+  with that tag, an option or a whole service. What follows `!override` is the value, which the library gives by itself.
+
+  **Example.** The shop's `compose.override.yaml` says `image: !reset null` for `db`, which the override builds. Daodan
+  lists no image for it there. With `image: !override postgres:17` it lists `postgres` 17.
+- **`latest` names no version (2 January 2027).** The tag moves, so it does not say what the image holds. Mercury gives the
+  image without a version, and a fast scan states no runtime for it.
+
+  **Example.** The shop's Dockerfile says `FROM rust:latest` and its `rust-toolchain.toml` says 1.90. Daodan lists the image
+  `rust` without a version and uses Rust 1.90. Without that file it installs the newest stable Rust, which `latest` asks for.
+- **An `Earthfile` names images too (2 January 2027).** Mercury opens none, so the host reads it with the tree-sitter grammar
+  `earthfile` of the pinned pack, like a Compose file (`mercury_manifests._images`). The images are the words after `FROM` and
+  after `--pull` of `WITH DOCKER`. By Earthly's own rule (`Converter.From`) a word with a `+` is a target: `+deps`,
+  `./web+dist`, `github.com/acme/shop:v2+image`. The old reader had listed four of them as images. Earthly's parser does not
+  serve here: its Go package is internal, and the hidden `earth debug ast` takes the whole program in a container.
+
+  **Example.** The shop's `Earthfile` has a target that starts `FROM golang:1.24.2-alpine` and another that starts
+  `FROM +deps`. The map has the image `golang` `1.24.2-alpine` and Go 1.24.2, and nothing called `deps`. With
+  `FROM rust:$RELEASE` it has the image `rust` without a version.
+
+  **Open:** the value of an `ARG`, which each target has of its own and its callers can set. A file with a form the grammar
+  lacks, such as `LET a = b` with spaces or `HEALTHCHECK CMD`, is a `manifest_unreadable` gap. Check with
+  `tests/test_mercury_manifests.py -k earthfile`.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs), and a tracked `.env`
@@ -1090,28 +1212,60 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   The `mercury-ci-files` reader uses the snapshot for unsupported pipeline names and collects Compose calls
   from npm test scripts. Rebuild the file criteria when changing those paths.
 
-- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`mercury_ci_files.WORKFLOW_FOLDERS`), GitLab CI files
-  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/mercury_ci.py`
-  (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
-  images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
-  `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
-  Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
-- **A version that only an excluded job sets up is kept (2 January 2027).** A runner's system does not change the version a
-  project builds with. The jobs that Daodan can run come first: one of them that sets the same tool up, also at a version
-  the CI computes, is enough to leave the others out. A job that its own condition turns off counts as excluded.
-  **Open:** that version has the rank of the project's own files, and the one of a job that never runs has it too.
+- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`mercury_ci_files.WORKFLOW_FOLDERS`), GitLab
+  CI files and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/mercury_ci.py`
+  (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only
+  matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*` images) and jobs that GitHub never runs (`if: false`) are
+  excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`, `alpine/*`) and
+  matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so Daodan maps
+  leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **The version that only a Windows or macOS job sets up counts last (2 January 2027).** A runner's system does not change
+  the version a project builds with, so that version stays where it is the one statement there is. A job that Daodan can run
+  goes before it, also when it takes the version from a file, computes it or leaves the default (`mercury_ci._workflows`).
+  So does a version that a file or an image of the project states, in any folder (`premap._ranked`). Windows and macOS jobs
+  that name different versions name none, and no gap says so.
 
-  **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and no other file
-  names a .NET version. Daodan takes 10.0.x. When a job on Ubuntu sets up 9.0.x, that one alone counts.
+  **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and nothing else
+  names a .NET version. Daodan takes 10.0.x. With a `global.json` at 9.0.304, or a job on Ubuntu that sets up 9.0.x, that
+  one alone counts.
 
-  **Example.** The shop's `.nvmrc` says 22, its Ubuntu job reads that file and its Windows job sets up Node 16. Daodan
-  sees two versions of Node for one folder, and `npm ci` does not start.
+  **Example.** The shop's iOS job builds `mobile/` with Node 24, and the one other version of Node is the 26.12.1 of
+  `site/Dockerfile`. The map keeps 26.12.1 alone, and `mobile/` gets the newest Node.
+- **A job or a step that GitHub never runs states no version (2 January 2027).** `if: false`, or a condition that is false on
+  every runner of the job, leaves it out, whatever its system. A condition that Daodan cannot resolve is not a false one.
+  The evaluator tells the two apart: `daodanElsewhere` marks a step that only Windows or macOS runs (`workflow_linux.mjs`).
+
+  **Example.** The shop keeps an old job with `if: false` that sets Node 16 up. Daodan does not see that version. With
+  `if: github.ref == 'refs/heads/main'` it counts.
+- **An absolute folder is none of the checkout, on Windows too.** A drive, a share and a path from the root give no version.
+
+  **Example.** A Windows job of the shop works in `D:\a\shop` and sets .NET up. Daodan takes no version from it. With
+  `src\app` it takes the version for the folder `src/app`.
+- **A composite action of the project runs in the job that calls it (2 January 2027).** GitHub runs its steps there
+  ([metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)), so the version one
+  of them sets up is a version of the job. `workflow_linux.mjs` opens `./folder` and `$/folder`, the two names of an action of
+  this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the rules of the job: its
+  system, its folder, its conditions. An input has the value the caller writes, else its default. The version is stated by
+  the file that writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An
+  action that no job calls states no version.
+
+  **Example.** The shop's `.github/actions/prepare/action.yml` sets up Python 3.13, and the test job on Ubuntu says
+  `uses: ./.github/actions/prepare`. The map has Python 3.13, stated by the action. When the action takes the version from
+  an input and the job writes 3.12 in `with`, the map has 3.12, stated by the workflow.
+
+  **Open:** an action of another repository is not opened. `./` is taken for this checkout at the root of the workspace, as
+  in a job that checks the project out without `path`. Check with `tests/test_findings_ci_conditions.py -k composite`.
 - **Only the setup actions of a runtime give a version (open).** `_setup_tools` reads `actions/setup-*`,
-  `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows only. The version of any
-  other tool in a `with` input is read by nothing, and no gap says so.
+  `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows and in the composite
+  actions of the project that they call. The version of any other tool in a `with` input is read by nothing, and no gap
+  says so. A runtime that another action sets up is not read either, and the map then shows the version of another
+  file.
 
   **Example.** The shop's workflow runs `golangci/golangci-lint-action` with `version: v2.11`. The map lists the action
   and not the tool.
+
+  **Example.** The shop's workflow sets Rust up with `dtolnay/rust-toolchain@stable`, and its `Cargo.toml` says
+  `rust-version = "1.90"`. The map shows 1.90 alone.
 - **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
   and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
   Gitea Runner 6.2.1:
@@ -1169,6 +1323,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
+    A command never carries the value of a credential it sets. `secret_mask.credential` judges each assignment, those after
+    `env`, `export` or `cross-env` and in the script of `sh -c` included, and the variable itself takes the place of the
+    value. A line whose process type is not valid is a gap that does not repeat it.
+
+    **Example.** The shop's `Procfile` says `web: API_KEY=s3cr3t gunicorn shop:app`. The start is
+    `API_KEY="$API_KEY" gunicorn shop:app`, and `API_KEY` is among the variables that the command leaves to the person. A
+    password given as an option (`--password s3cr3t`) stays in the command: Daodan cannot tell it from any other value.
 - **Dev Containers (`premap/devcontainer.py`):** tests `tests/test_devcontainers.py`.
 
   **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
@@ -1185,8 +1346,8 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   - A version is chosen through `preparation.base.project_first`, whatever chooses it (the module, the JDK of a build, the Python
     of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only where no
     other file of that folder, or of one that holds it, states the same tool. An image's tag that names no release
-    (`FROM node:alpine`) states none. On 2 January 2027 the module of five projects of the corpus showed the
-    container's version in place of the project's (spring-petclinic 21 for 17, hoppscotch 18 for 22).
+    (`FROM node:alpine`) states none. On 2 January 2027 the module of four projects of the corpus showed the
+    container's version in place of the project's (spring-petclinic 21 for 17, linkwarden 20 for 22.23.4).
   - The `version` option is read as written. Only Java's loses what follows the first `-`, which is the vendor
     (`21-oracle`): `10.0-preview` of .NET is a channel, and `10.0` is another release.
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
@@ -1203,6 +1364,12 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     in `[8000, 5432]` nothing says which one is the server's.
   - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
     listed in the node's `open`, and a server whose command holds one is a gap, not a start.
+  - A command never carries the value of a credential it sets, as in a `Procfile`. A value taken from a variable stays as
+    written, and the default written after its name is a value.
+
+    **Example.** The shop's `postStartCommand` is `API_KEY=s3cr3t npm run dev`. The start is `API_KEY="$API_KEY" npm run dev`,
+    and the person gives the value. With `API_KEY=${localEnv:SHOP_KEY}` the command is unchanged and
+    `${localEnv:SHOP_KEY}` is open. A password given as an option (`mysql -p…`) stays in the command.
   - A Dockerfile under `.devcontainer/` keeps its image and packages and gives no `starts`, also when a CI step builds
     it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
   - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not
@@ -1374,16 +1541,20 @@ provenance, without a container CLI or preparation specialist:
 
 | Tool | Manifests | Current boundary / declared gap |
 | --- | --- | --- |
-| Composer (PHP) | `composer.json` | Platform packages (`php`, `ext-*`) excluded by Stack Analyzer `.17+`; quality test rejects non-`vendor/package` names (#88) |
+| Composer (PHP) | `composer.json` | Platform packages (`php`, `ext-*`) excluded by Stack Analyzer `.17+`; quality test rejects non-`vendor/package` names (#88); a package in both `require` and `require-dev` is one row with a conflict |
 | Bundler / RubyGems | `Gemfile`, `*.gemspec` | `.rb` included in stack inventory; `.gemspec` deps attributed to own file |
-| Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved |
-| SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`) |
+| Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved; the `ref` of a Git dependency is no version |
+| SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`); the requirement keeps its kind (`from 2.14.2`, `exact 2.1.3`), a branch or a revision is none |
 | Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. A task gives only the package that its `deno run`, `install` or `add` names: `deno run npm:vite@5.4.0` gives Vite. The command and its other words, which can hold a password, are never stored |
 | Cabal & Stack (Haskell) | `*.cabal`, `stack.yaml` | `manifest_partial` (no Cabal grammar in pinned pack; no GHC model) |
 | Dune (OCaml) | `dune-project` | `manifest_partial` (no Dune grammar; no `dune describe` model) |
 | MSBuild C++ | `*.vcxproj`, `*.vcproj` | Recognized (Stack Analyzer `.23`), no `compile_commands.json` -> no step 5 |
 | Terraform | `*.tf`, `*.tf.json` | Literal sources via `tree-sitter-hcl`; `*.tfvars*` quarantined as `secret_file` and `profile_mechanism_not_supported` |
-| Mix, Julia, Buf | `mix.exs`, `Project.toml`, `buf.yaml` | Static unit only |
+| Mix, Julia, Buf | `mix.exs`, `Project.toml`, `buf.yaml` | Static unit only; the `tag`, `branch` or `ref` of a Mix Git dependency is no version |
+
+**Example.** The shop's `composer.json` asks for `acme/receipt` `^2.1` in `require` and `^3.0` in `require-dev`. The map shows
+one row with `^2.1` and keeps `^3.0` under its conflicts. Composer takes `^3.0` in development and warns that this "can lead
+to unexpected behavior" (`ConfigValidator`, 2.8.12). None of the 6 `composer.json` files of the corpus does it.
 
 ---
 

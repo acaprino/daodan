@@ -48,7 +48,11 @@ Readers run on the host and only read files:
 | --- | --- | --- |
 | `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]` and of the `console_scripts` and `gui_scripts` of `setup.cfg` or a literal `setup(entry_points=...)` where setuptools reads them (no other build backend; setup()'s in place of setup.cfg's; none beside a `[project]` with programs of its own; a gap beside one whose `dynamic` misses a table they fill, where setuptools 61–68 and 69 onward differ). Which of them opens a window is `script_discovery/launchers.py`'s |
 | `requirements` | `premap/requirements.py` | Units, `packages` and registries from requirements files, read with `pip-requirements-parser` |
-| `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies. One in a dot folder speaks for the folder above, because pytest enters no dot folder (`norecursedirs`) |
+| `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies. One in a dot folder only gives its packages to the suite that a configuration, another manifest or a `conftest.py` declares for the folder above the outermost dot folder. It declares no suite, and takes the place of none |
+
+**Example.** The shop keeps `pytest` in `.github/workflows/requirements.txt`, and its Makefile runs
+`python -m unittest discover -s tests`. The suite is the unittest one. In another project, `pyproject.toml` has
+`[tool.pytest.ini_options]`: its suite runs with the packages of that hidden file.
 
 The module reader uses TOML, INI and Python syntax. A single `setup()` call can supply a literal name.
 A direct call at module scope can also refer to a literal assigned there before the call, when nothing else in the
@@ -80,7 +84,11 @@ the tool's own words. The cards give the commands. See [Step 4](../../../archite
 `RESTORES` in `daodan/core/preparation/python.py` has three managers of the family `python`. A folder is a Python
 environment when it holds `pyproject.toml`, `requirements.txt` or `setup.py`; the lockfile beside the manifest chooses
 the manager. In a project where no folder does, each folder another requirements file speaks for is one
-(`requirements-dev.txt`, `requirements/base.txt`: `requirements_only`).
+(`requirements-dev.txt`, `requirements/base.txt`: `requirements_only`). A requirements file in a dot folder that no
+criterion names makes no folder an environment: it only serves the suite that declares it.
+
+**Example.** The shop has its application in `app/requirements.txt` and `.ops/requirements-test.txt` at the top. Its one
+environment is `app/`, and the tests at the top use it.
 
 | Manager | Chosen by | Restore line | Hosts beside the registries |
 | --- | --- | --- | --- |
