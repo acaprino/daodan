@@ -1,10 +1,10 @@
 import path from 'node:path';
 
 import { MAX_LOCKFILE_BYTES, readWasm } from '../../../lockfiles.js';
-import { insideProject, packageComponent, projectPath } from '../packageManifest.js';
+import { Payload } from '../../../payload/index.js';
+import { insideProject, projectPath } from '../packageManifest.js';
 
 import type { AnalyserOptions } from '../../../analyser/index.js';
-import type { Payload } from '../../../payload/index.js';
 import type { BaseProvider } from '../../../provider/base.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 
@@ -13,19 +13,31 @@ interface Module {
   Version: string;
 }
 
+/** What a `replace` line puts in the place of a module: a release, or the folder at `Folder`. */
+interface Replacement extends Module {
+  Folder?: string;
+}
+
 interface Manifest {
   Module: string;
   Require: ({ Indirect: boolean } & Module)[] | null;
-  Replace: Record<string, Module | undefined>;
+  /** By `path@version` or `path@`. */
+  Replace: Record<string, Replacement | undefined>;
   Use: null | string[];
 }
 
 // A workspace's members can come after the module requiring them. Only use files the
 // provider actually visited, never open a path taken from a use or replace directive.
-const manifests = new WeakMap<BaseProvider, Map<string, Manifest | null>>();
+// A go.mod goes with its own Payload, whose parent is the one that holds its facts.
+const manifests = new WeakMap<BaseProvider, Map<string, [Manifest | null, Payload?]>>();
+
+/** The module that a `replace` line is about. */
+function replaced(line: string): string {
+  return line.slice(0, line.lastIndexOf('@'));
+}
 
 /** What the first of `files` to replace the request puts in its place. */
-function replacement(files: Manifest[], request: Module): Module | undefined {
+function replacement(files: Manifest[], request: Module): Replacement | undefined {
   const key = request.Path + '@';
   for (const { Replace } of files) {
     const target = Replace[key + request.Version] ?? Replace[key];
@@ -34,51 +46,49 @@ function replacement(files: Manifest[], request: Module): Module | undefined {
   return undefined;
 }
 
+/** Whether the analysed copy holds the folder that takes the place of a module. */
+function held({ basePath }: BaseProvider, target?: Replacement): boolean {
+  return (
+    target?.Folder !== undefined &&
+    insideProject(basePath, { from: basePath, target: target.Folder })
+  );
+}
+
+/** Read the files alone: `declareGoRequirements` says what they ask for when every one is read. */
 export const detectGolangLockfile: ComponentMatcher = async (files, provider) => {
-  let mod: Manifest | null = null;
-  let file = '';
+  let found: false | Payload = false;
   for (const entry of files) {
     if (entry.type !== 'file' || (entry.name !== 'go.mod' && entry.name !== 'go.work')) continue;
     const text = await provider.open(entry.fp, MAX_LOCKFILE_BYTES);
     const parsed = text
       ? ((await readWasm(entry.name, text).catch(() => null)) as Manifest | null)
       : null;
+    for (const target of Object.values(parsed?.Replace ?? {})) {
+      if (target && !target.Version)
+        target.Folder = path.resolve(path.dirname(entry.fp), target.Path);
+    }
     let seen = manifests.get(provider);
     if (!seen) {
       seen = new Map();
       manifests.set(provider, seen);
     }
-    seen.set(entry.fp, parsed);
-    if (entry.name === 'go.mod') {
-      file = entry.fp;
-      mod = parsed;
+    if (entry.name !== 'go.mod' || !parsed) {
+      seen.set(entry.fp, [parsed]);
+      continue;
+    }
+    found = new Payload({ name: null, folderPath: entry.fp });
+    seen.set(entry.fp, [parsed, found]);
+    for (const request of parsed.Require ?? []) {
+      if (request.Indirect) continue;
+      const target = replacement([parsed], request);
+      found.dependencies.push([
+        'golang',
+        request.Path,
+        target && held(provider, target) ? target.Path : request.Version,
+      ]);
     }
   }
-  if (!mod) return false;
-
-  // Only direct requirements are technology evidence. Preserve the existing direct
-  // component's treatment of a path replacement inside the analysed copy.
-  const modules = new Map<string, string>();
-  const local = new Set<string>();
-  for (const request of mod.Require ?? []) {
-    if (request.Indirect) continue;
-    const target = replacement([mod], request);
-    if (
-      target &&
-      !target.Version &&
-      insideProject(provider.basePath, { from: path.dirname(file), target: target.Path })
-    ) {
-      modules.set(request.Path, target.Path);
-      local.add(request.Path);
-    } else modules.set(request.Path, request.Version);
-  }
-  return packageComponent(null, {
-    folderPath: file,
-    ecosystem: 'golang',
-    requirements: modules,
-    file,
-    local,
-  });
+  return found;
 };
 
 interface Workspace {
@@ -86,18 +96,52 @@ interface Workspace {
   files: Manifest[];
   members: Set<string>;
   local: Set<string>;
+  contested: Set<string>;
 }
 
-/** Keep indirect requirements as sited declarations, separate from direct dependency matches. */
-export function declareGoIndirect(
-  payload: Payload,
-  { provider, inventory }: AnalyserOptions
-): void {
+/**
+ * The modules for which Go refuses a workspace, because its members replace them differently: two members give one line
+ * different targets and the go.work replaces that module at no version (`makeMainModules`,
+ * cmd/go/internal/modload/init.go), or the line for the very release asked differs from that of an earlier member
+ * (`replacementFrom`, modfile.go). Only GOWORK=off builds a member then, each with its own go.mod.
+ */
+function findContested(work: Manifest, members: Manifest[]): Set<string> {
+  const contested = new Set<string>();
+  const decided = new Set(Object.keys(work.Replace).map((line) => replaced(line)));
+  const lines = new Map<string, string>();
+  for (const { Replace } of members) {
+    for (const [line, target] of Object.entries(Replace)) {
+      if (!target) continue;
+      const to = target.Folder ?? `${target.Path}@${target.Version}`;
+      if ((lines.get(line) ?? to) !== to && !decided.has(replaced(line)))
+        contested.add(replaced(line));
+      lines.set(line, to);
+    }
+  }
+  for (const request of members.flatMap(({ Require }) => Require ?? [])) {
+    const line = `${request.Path}@${request.Version}`;
+    if (!lines.has(line) || replacement([work], request)) continue;
+    let earlier: Module | undefined;
+    for (const mod of members) {
+      const exact = mod.Replace[line];
+      if (earlier && exact && (exact.Path !== earlier.Path || exact.Version !== earlier.Version))
+        contested.add(request.Path);
+      earlier = replacement([mod], request) ?? earlier;
+    }
+  }
+  return contested;
+}
+
+/**
+ * Declare the releases that each go.mod asks for, as Go resolves them in its workspace. A module that comes from a folder
+ * is no release. Only a direct requirement is evidence of a technology, by the path that the code imports.
+ */
+export function declareGoRequirements({ provider, inventory }: AnalyserOptions): void {
   const seen = manifests.get(provider);
   if (!seen) return;
   manifests.delete(provider);
   const workspaces = new Map<string, Workspace>();
-  for (const [file, work] of seen) {
+  for (const [file, [work]] of seen) {
     if (!work) {
       inventory?.readerGaps.push({
         path: projectPath(provider.basePath, file),
@@ -113,12 +157,17 @@ export function declareGoIndirect(
     const local = new Set<string>();
     const mods: Manifest[] = [];
     for (const member of members) {
-      const mod = seen.get(path.join(member, 'go.mod'));
+      const [mod] = seen.get(path.join(member, 'go.mod')) ?? [];
       if (!mod) continue;
-      mods.unshift(mod);
+      mods.push(mod);
       if (mod.Module) local.add(mod.Module);
     }
-    workspaces.set(folder, { files: [work, ...mods], members, local });
+    workspaces.set(folder, {
+      files: [work, ...mods.toReversed()],
+      members,
+      local,
+      contested: findContested(work, mods),
+    });
   }
 
   const active = (folder: string): undefined | Workspace => {
@@ -130,22 +179,26 @@ export function declareGoIndirect(
     const work = workspaces.get(dir);
     return work?.members.has(folder) ? work : undefined;
   };
-  for (const [file, mod] of seen) {
-    if (!mod?.Require) continue;
+  for (const [file, [mod, facts]] of seen) {
+    if (!mod?.Require || !facts) continue;
     const work = active(path.dirname(file));
+    const external: string[] = [];
     for (const request of mod.Require) {
-      // Go never replaces a member, and builds a path replacement from its folder.
-      if (!request.Indirect || work?.local.has(request.Path)) continue;
-      const target = replacement(work?.files ?? [mod], request);
-      if (target && !target.Version) continue;
-      payload.declare({
+      if (work?.local.has(request.Path)) continue; // Go never replaces a member
+      const alone = !work || work.contested.has(request.Path);
+      const target = replacement(alone ? [mod] : work.files, request);
+      if (!request.Indirect && !held(provider, target)) external.push(request.Path);
+      if (target?.Folder !== undefined) continue;
+      facts.declare({
         type: 'golang',
         name: target?.Path ?? request.Path,
         version: target?.Version ?? request.Version,
         path: file,
-        group: 'indirect',
-        ...(target && target.Path !== request.Path ? { alias: request.Path } : {}),
+        ...(request.Indirect && { group: 'indirect' }),
+        ...(target && target.Path !== request.Path && { alias: request.Path }),
       });
     }
+    facts.addDependencyTechs(external, { type: 'golang', file });
+    facts.parent?.absorb(facts);
   }
 }

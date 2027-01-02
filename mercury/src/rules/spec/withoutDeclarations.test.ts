@@ -357,13 +357,14 @@ describe('local dependencies inside and outside the copy', () => {
     ]);
   });
 
-  it('should read a Go module replaced by a folder outside the copy as before', async () => {
+  it('should read a Go module replaced by a folder outside the copy as before, and declare no release', async () => {
     const result = await project({
       'copy/go.mod': goMod('../outside/sentry'),
       'outside/sentry/go.mod': 'module x\n',
     });
 
     expect(result.techs.has('sentry')).toBe(true);
+    expect(result.toJson('/', true).declarations).toBeUndefined();
   });
 
   it('should not apply a Go replacement for another version', async () => {
