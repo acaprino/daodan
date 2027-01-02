@@ -1,4 +1,8 @@
-"""Replay the missing npm rows against inert copies of the input files. See README for the layout."""
+"""Replay the missing npm rows against inert copies of the input files. See README for the layout.
+
+`node_overrides.py INPUTS [ORACLE]`. ORACLE is the output of `npm_oracle.mjs ARBORIST INPUTS/npm`. Add the package.json of
+every workspace to INPUTS for it: npm finds the members on disk.
+"""
 import csv
 from collections import Counter
 import hashlib
@@ -17,7 +21,11 @@ from daodan.core.premap import npm_lock, stack_packages
 BASELINE = "44c4e9cd969f19a21116abd45a4ed621491829c76fa682987e0082ccbfa15231"
 
 
-def review(inputs: Path, work: Path) -> None:
+def chain(rule: dict) -> str:
+    return ">".join(part["name"] + ("@" + part["range"] if "range" in part else "") for part in rule["selector"])
+
+
+def review(inputs: Path, work: Path, oracle: Path | None = None) -> None:
     with Path(__file__).with_name("npm-overrides.csv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     project, manifest = work / "project", work / "map/manifest.sqlite"
@@ -76,15 +84,25 @@ def review(inputs: Path, work: Path) -> None:
         assert outcome == entry["outcome"], (entry, outcome)
         counts[outcome] += 1
     print("npm slots", len(selections), dict(counts))
+    places = Counter()
+    for line in oracle.read_text(encoding="utf-8").splitlines() if oracle else ():
+        row = json.loads(line)
+        rules = {chain(rule): rule.get("locations", []) for rule in declarations[row["project"]].get("overrides", ())}
+        for key in rules.keys() | row["locations"].keys():
+            # npm also narrows the package of a key such as `paint@1` that only holds other keys. It is no rule of its own.
+            kind = "rule" if key in rules else "narrowed by the key"
+            assert kind != "rule" or rules[key] == row["locations"].get(key, []), (row["project"], key)
+            places[kind] += len(row["locations"].get(key, []))
+    if oracle:
+        print("places npm selects", dict(places))
     for case in ("react-email", "umami"):
         expected = yaml.safe_load((project / case / "pnpm-workspace.yaml").read_text(encoding="utf-8"))["overrides"]
         rules = declarations[case]["overrides"]
-        actual = {">".join(p["name"] + ("@" + p["range"] if "range" in p else "") for p in r["selector"]):
-                  r["version"] for r in rules}
+        actual = {chain(rule): rule["version"] for rule in rules}
         assert actual == expected and not any("locations" in r for r in rules)
         print(case, len(actual), "pnpm selectors")
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
-        review(Path(sys.argv[1]), Path(folder))
+        review(Path(sys.argv[1]), Path(folder), *map(Path, sys.argv[2:3]))

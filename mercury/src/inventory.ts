@@ -46,11 +46,20 @@ export class Inventory {
   toolchains: { path: string; tool: string; version: string }[] = [];
   readerGaps: { path: string; reason: string }[] = [];
 
-  // A Yarn workspace can appear after its lock in the inventory. Neither raw input is exported.
+  // A Yarn workspace can appear after its lock in the inventory, and a root manifest after the
+  // settings of its pnpm workspace. No raw input is exported.
   #manifests = new Map<string, unknown>();
   #yarn = new Map<string, string>();
+  #workspaces = new Map<string, unknown>();
 
   finish(): void {
+    for (const [path, doc] of [...this.#manifests, ...this.#workspaces]) {
+      const root = this.#manifests.get(path.replace(/pnpm-workspace\.yaml$/, 'package.json'));
+      const { rules, partial } = overrides(path, { doc: table(doc), root: table(root) });
+      this.nodeOverrides.push(...rules);
+      if (partial) this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
+    }
+    this.#workspaces.clear();
     for (const [path, text] of this.#yarn) {
       try {
         const lock = readLock(path, { text, manifests: this.#manifests });
@@ -122,14 +131,10 @@ export class Inventory {
         this.npmLocks.push(npmSelections(path, text));
         return;
       }
-      if (workspace || name === 'package.json') {
-        const doc: unknown = workspace
-          ? yaml(text, { schema: 'failsafe', logLevel: 'error', maxAliasCount: 100 })
-          : manifest;
-        const { rules, partial } = overrides(path, table(doc));
-        this.nodeOverrides.push(...rules);
-        if (partial) this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
-        if (workspace) return;
+      if (workspace) {
+        const options = { schema: 'failsafe', logLevel: 'error', maxAliasCount: 100 } as const;
+        this.#workspaces.set(path, yaml(text, options));
+        return;
       }
       if (name === '.tool-versions') {
         // asdf reads whitespace-separated fields, in fallback order. Ignore comments and path: plugins.

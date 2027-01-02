@@ -41,30 +41,37 @@ function npmSelector(key: string): Selector {
   return select(part.name, part.rawSpec);
 }
 
-// npm's Arborist Edge.spec looks up $references in the root in this order.
-function reference(doc: Fields, key: string): string {
-  for (const field of [
-    'devDependencies',
-    'optionalDependencies',
-    'dependencies',
-    'peerDependencies',
-  ]) {
-    const table = doc[field];
-    if (isRecord(table) && Object.hasOwn(table, key) && typeof table[key] === 'string')
-      return table[key];
-  }
-  throw new Error('unresolved reference');
-}
+// Where each manager looks a $reference up, in order: Edge.spec of npm's Arborist and
+// createVersionReferencesReplacer of pnpm, which also reads resolutions and leaves peer dependencies out.
+const pnpmFields = ['optionalDependencies', 'dependencies', 'devDependencies'];
+const referenceFields = {
+  overrides: ['devDependencies', 'optionalDependencies', 'dependencies', 'peerDependencies'],
+  'pnpm.overrides': pnpmFields,
+  resolutions: pnpmFields,
+};
 
-export function overrides(path: string, doc: Fields): { rules: Override[]; partial: boolean } {
+/** `root` is the manifest that a `$name` refers to: pnpm-workspace.yaml has the one beside it. */
+export function overrides(
+  path: string,
+  { doc, root }: { doc: Fields; root: Fields }
+): { rules: Override[]; partial: boolean } {
   const rules: Override[] = [];
   const workspace = path === 'pnpm-workspace.yaml' || path.endsWith('/pnpm-workspace.yaml');
   let partial = false;
 
+  function reference(key: string, group: Override['group']): string {
+    for (const field of referenceFields[group]) {
+      const table = root[field];
+      if (isRecord(table) && Object.hasOwn(table, key) && typeof table[key] === 'string')
+        return table[key];
+    }
+    throw new Error('unresolved reference');
+  }
+
   function add({ group, selector }: Pick<Override, 'group' | 'selector'>, value: unknown): void {
     if (typeof value !== 'string') throw new Error('invalid override');
     const ref = value.startsWith('$') ? identifier(value.slice(1)) : undefined;
-    const spec = ref ? reference(doc, ref) : value;
+    const spec = ref ? reference(ref, group) : value;
     const leaf = selector.at(-1);
     if (!leaf) throw new Error('missing selector');
     const request = resolve(leaf.name, spec);
