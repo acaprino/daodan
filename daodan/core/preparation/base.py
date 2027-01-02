@@ -99,9 +99,12 @@ def imaged(item: dict) -> bool:
 
 
 def released(item: dict) -> bool:
-    """Whether `item` names a release of its tool: the tag of an image can name none (`alpine`)."""
+    """Whether `item` names the release to take of its tool: the tag of an image can name none (`alpine`), and the oldest
+    one a manifest admits (`rust-version`) leaves the choice to the others (`preparation.minimum_only`)."""
+    from daodan.core.preparation import minimum_only
+
     version = str(item.get("version") or "")
-    return bool(version) and not (imaged(item) and tool_request(version) == "name")
+    return bool(version) and not minimum_only(item) and not (imaged(item) and tool_request(version) == "name")
 
 
 def stated_for(item: dict) -> str:
