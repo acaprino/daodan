@@ -141,6 +141,13 @@ def every(conditions: list[str]) -> str:
     return f"({') and ('.join(conditions)})" if len(conditions) > 1 else "".join(conditions)
 
 
+def _unmanaged(project, parents: dict) -> bool:
+    """Whether the file always turns central package management off: NuGet then takes no `GlobalPackageReference`."""
+    said = [((node.text or "").strip().casefold(), _conditions(node, parents))
+            for node in project.iter("ManagePackageVersionsCentrally")]
+    return ("false", []) in said and all(value == "false" for value, _ in said)
+
+
 def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], list[dict]]:
     """The items of `kinds` that a file of MSBuild states, read from its tree (`manifest_syntax.xml`): by kind and name
     (casefolded), one row for each condition, with the `version` and the condition (`target`) as the file writes them, and
@@ -148,6 +155,7 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
     to those of the files that import this one, and a `Remove` takes them away, unless a condition leaves it to MSBuild.
     Of two items with one name NuGet keeps the first (`CheckForDuplicateNuGetItemsTask`)."""
     parents = {child: parent for parent in project.iter() for child in parent}
+    kinds = tuple(kind for kind in kinds if kind != GLOBAL or not _unmanaged(project, parents))
     held: dict[tuple[str, str], list[dict]] = {}
     for node in project.iter():
         if node.tag not in kinds or (conditions := _conditions(node, parents)) is None:

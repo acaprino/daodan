@@ -617,6 +617,20 @@ def test_a_global_package_reference_that_msbuild_drops_is_no_package(rows, names
     assert [name for name, *_ in _read(_items(*rows), "<Project />")["Directory.Packages.props"]] == names
 
 
+@pytest.mark.parametrize("settings,names", [
+    ([("", "false")], ["Pinned"]),
+    # Another value, or a condition, leaves it to MSBuild.
+    ([("", "true")], ["Kit", "Pinned"]), ([("", "false"), (NET8, "true")], ["Kit", "Pinned"]), ([(NET8, "false")], ["Kit", "Pinned"]),
+], ids=["off", "on", "on in one case", "off in one case"])
+def test_a_file_that_turns_central_management_off_gives_no_global_package(settings, names):
+    """A project below can turn it on again for itself, so the versions that the file pins stay."""
+    field = "ManagePackageVersionsCentrally"
+    written = "".join(f'<{field} Condition="{condition}">{value}</{field}>' for condition, value in settings)
+    central = _items('<GlobalPackageReference Include="Kit" Version="1.0.0" />', '<PackageVersion Include="Pinned" Version="1.0.0" />')
+    read = _read(central.replace("<Project>", f"<Project><PropertyGroup>{written}</PropertyGroup>"), "<Project />")
+    assert [name for name, *_ in read["Directory.Packages.props"]] == names
+
+
 def test_the_reader_states_the_references_a_project_file_writes_and_none_its_sdk_implies():
     """`dotnet new blazorwasm` writes its package with a version, at its line; what an SDK or `UseMaui` references
     for a project only MSBuild's evaluation states (`dotnet`): the reader adds nothing at the Project line."""

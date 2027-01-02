@@ -339,4 +339,22 @@ describe('global package references', () => {
     ]);
     expect(result.techs).not.toContain('xunit');
   });
+
+  it('should declare none where the file turns central management off', async () => {
+    const off = '<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>';
+    const given = { name: 'Example.Analyzer', path: 'Directory.Packages.props', version: '1.0.0' };
+    const cases: [settings: string, declarations: object[]][] = [
+      ['', [given]],
+      [off, []],
+      // Another value, or a condition, leaves it to MSBuild.
+      [off.replace('>', ` Condition="${net8}">`), [given]],
+      [off + off.replace('false', 'true').replace('>', ` Condition="${net8}">`), [given]],
+    ];
+    for (const [settings, declarations] of cases)
+      expect(
+        await declared({
+          'Directory.Packages.props': `<Project><PropertyGroup>${settings}</PropertyGroup><ItemGroup><GlobalPackageReference Include="Example.Analyzer" Version="1.0.0" /></ItemGroup></Project>`,
+        })
+      ).toStrictEqual(declarations);
+  });
 });

@@ -98,9 +98,12 @@ const frameworkAssemblies = new Map<string, AllowedKeys>([
   ['system.windows.forms', 'winforms'],
 ]);
 
-// Only a literal, unconditional project property opts in. A target or a conditional
+// Only a literal, unconditional project property turns something on or off. A target or a conditional
 // branch can conflict with that declaration, but cannot establish it.
-function enables(project: Record<string, unknown>, property: string): boolean {
+function sets(
+  project: Record<string, unknown>,
+  [property, setting]: [property: string, setting: 'false' | 'true']
+): boolean {
   const wanted = property.toLowerCase();
   const pending = [project];
   let declared = false;
@@ -110,7 +113,7 @@ function enables(project: Record<string, unknown>, property: string): boolean {
         if (name.toLowerCase() !== wanted) continue;
         for (const value of Array.isArray(values) ? (values as unknown[]) : [values]) {
           const literal = isRecord(value) ? value['#text'] : value;
-          if (typeof literal !== 'string' || literal.toLowerCase() !== 'true') return false;
+          if (typeof literal !== 'string' || literal.toLowerCase() !== setting) return false;
           if (container === project && unguarded(group) && !(isRecord(value) && !unguarded(value)))
             declared = true;
         }
@@ -307,7 +310,10 @@ function nearestFile(
   });
 }
 
-/** The packages one kind of item of Directory.Packages.props names. */
+/**
+ * The packages one kind of item of Directory.Packages.props names. NuGet takes a `GlobalPackageReference` only with
+ * central package management.
+ */
 async function centralPackages(
   props: ProviderFile,
   { tag, provider }: { tag: 'GlobalPackageReference' | 'PackageVersion'; provider: BaseProvider }
@@ -316,7 +322,10 @@ async function centralPackages(
     namespaces: msbuildNamespaces,
     preserveOrder: true,
   })?.Project;
-  return isRecord(root) ? packageItems(itemGroups(root), tag) : [];
+  if (!isRecord(root)) return [];
+  if (tag === 'GlobalPackageReference' && sets(root, ['ManagePackageVersionsCentrally', 'false']))
+    return [];
+  return packageItems(itemGroups(root), tag);
 }
 
 // A version in the nearest Directory.Packages.props is only evidence for an actual PackageReference in the
@@ -417,7 +426,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     });
     const where = projectPath(provider.basePath, file.fp);
     for (const [property, tech] of frameworkProperties) {
-      if (!enables(project, property)) continue;
+      if (!sets(project, [property, 'true'])) continue;
       payload.addTech(tech, {
         reason: [`MSBuild ${property}=true in ${where}`],
         evidence: [{ kind: 'file', value: file.name, path: file.fp }],
