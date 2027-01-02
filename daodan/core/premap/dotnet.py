@@ -189,7 +189,7 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
     (`CheckForDuplicateNuGetItemsTask`)."""
     kinds = tuple(kind for kind in kinds if kind != GLOBAL or not _unmanaged(project))
     held: dict[tuple[str, str], dict[str, dict]] = {}  # each item's rows, by their condition
-    others: dict[tuple[str, str], dict[str, dict]] = {}  # the same, for what only an `Update` names so far
+    others: set[tuple[str, str]] = set()  # the packages that only an `Update` names so far: the items of another file
     updated: dict[tuple[str, str], dict] = {}  # the last `Update` of each without one, for every row before it
     for at, (node, around) in enumerate((node, around) for group, around in _item_groups(project) for node in group):
         if node.tag not in kinds or (own := _condition(node)) is None:
@@ -197,8 +197,7 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
         whole, update = both(around, own), not node.get("Include")
         if whole == "":
             for name in (node.get("Remove") or "").split(";"):
-                for gone in (held, others):
-                    gone.pop((node.tag, name.strip().casefold()), None)
+                held.pop((node.tag, name.strip().casefold()), None)
         stated = [(both(whole, inner), version) for inner, version in _versions(node).items()]
         conditions = [target for target, _ in stated]
         # Each package of the item repeats them: together they are no longer than one can be. An address can hold a credential,
@@ -210,7 +209,12 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
             if not PACKAGE_ID.fullmatch(name):
                 continue
             key = (node.tag, name.casefold())
-            rows = (others if update and key not in held else held).setdefault(key, {})
+            rows = held.setdefault(key, {})
+            if update and not rows:
+                others.add(key)
+            elif not update and key in others:
+                others.remove(key)
+                rows.clear()
             for target, version in stated:
                 if version is None and (rows if update else "" in rows):
                     continue  # it asks for no more than what is there
@@ -224,7 +228,7 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
     return {key: [{"name": row["name"], "line": said["line"], **({"version": said["version"]} if said["version"] else {}),
                    **({"target": target} if target else {})}
                   for target, row in rows.items() for said in [max(row, updated.get(key, row), key=lambda one: one["at"])]]
-            for key, rows in {**others, **held}.items()}
+            for key, rows in held.items()}
 
 
 def _taken(rows: list[dict], version: str | None) -> dict:
