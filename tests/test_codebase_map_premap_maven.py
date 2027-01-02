@@ -9,13 +9,14 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import tracemalloc
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
-from daodan.core.build_units import TEXT_LIMIT  # noqa: E402
+from daodan.core.build_units import TEXT_LIMIT, pom_value  # noqa: E402
 from daodan.core.premap import maven  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
@@ -336,13 +337,15 @@ def test_a_bom_whose_coordinates_are_properties_of_its_pom_keeps_site_role_and_v
 
 def test_a_bom_this_pom_does_not_resolve_keeps_its_expression_and_invents_nothing(tmp_path):
     """A version that the pom does not define stays the expression. A group it does not define leaves no name: the import
-    is a gap that quotes it, as the effective pom never shows one. An entry of type pom that is not imported, and a
-    managed library, are no BOM."""
+    is a gap that quotes it, as the effective pom never shows one. An entry of type pom that is not imported, one of scope
+    import that is no pom (Maven warns and takes it for a library) and a managed library are no BOM."""
     files = {"pom.xml": pom("orders", managed(
         entry("${platform.group}", "platform-bom", "${platform.version}"), entry("org.invented", "known-bom", "${known}"),
-        entry("org.invented", "parts", "3", "<type>pom</type>"), entry("org.invented", "core", "4", "")))}
+        entry("org.invented", "parts", "3", "<type>pom</type>"), entry("org.invented", "core", "4", ""),
+        entry("org.invented", "jar", "6", "<scope>import</scope>")))}
     record = read(tmp_path / "files", files)
-    others = {("org.invented:parts", "pom.xml#L6"): (None, "3"), ("org.invented:core", "pom.xml#L7"): (None, "4")}
+    others = {("org.invented:parts", "pom.xml#L6"): (None, "3"), ("org.invented:core", "pom.xml#L7"): (None, "4"),
+              ("org.invented:jar", "pom.xml#L8"): (None, "6")}
     assert rows(record) == {("org.invented:known-bom", "pom.xml#L5"): ("bom", None), **others}
     assert [p["expression"] for p in record["packages"] if "expression" in p] == ["org.invented:known-bom:${known}"]
     [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
@@ -471,12 +474,18 @@ def shows(*releases):
         + "</dependencies></dependencyManagement>")
 
 
-def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path):
-    files = {"pom.xml": pom("orders", profiled(entry("org.invented", "platform-bom", "8.0")))}
-    for answer, proven in ((effective("orders", "/work", ""), set()), (shows("8.0"), {("8.0", "pom.xml#L5")})):
-        record = read(tmp_path / str(len(proven)), files, answer)
-        assert rows(record) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
-        assert in_force(record) == proven
+# Maven's effective pom of `orders` where another BOM manages a library: `platform-bom` leaves no mark.
+ANOTHER = effective("orders", "/work", "<dependencyManagement><dependencies>" + library(
+    "org.invented:core", "4", "org.invented:parts-bom:2", 9) + "</dependencies></dependencyManagement>")
+
+
+@pytest.mark.parametrize("answer, proven", [
+    (effective("orders", "/work", ""), set()), (ANOTHER, set()), (shows("8.0"), {("8.0", "pom.xml#L5")})],
+    ids=["nothing managed", "another bom", "profile on"])
+def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path, answer, proven):
+    record = read(tmp_path, {"pom.xml": pom("orders", profiled(entry("org.invented", "platform-bom", "8.0")))}, answer)
+    assert rows(record) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
+    assert in_force(record) == proven
 
 
 @pytest.mark.parametrize("answer, proven", [
@@ -490,7 +499,26 @@ def test_the_bom_that_a_profile_puts_in_the_place_of_another_has_its_own_row(tmp
     record = read(tmp_path, files, answer)
     assert rows(record) == {("org.invented:platform-bom", "pom.xml#L4"): ("bom", "1"),
                             ("org.invented:platform-bom", "pom.xml#L8"): ("bom", "2")}
-    assert in_force(record) == proven and not [p for p in record["packages"] if "conflicts" in p]
+    assert in_force(record) == proven and not [p for p in record["packages"] if "conflicts" in p or "expression" in p]
+
+
+@pytest.mark.parametrize("answer, proven", [
+    (shows("1", "2"), {("1", "pom.xml#L4"), ("2", "pom.xml#L5")}), (shows("1"), {("1", "pom.xml#L4")}), (ANOTHER, set())],
+    ids=["both manage something", "the first manages all", "neither leaves a mark"])
+def test_each_release_of_a_bom_that_a_pom_imports_twice_is_in_force_where_maven_shows_it(tmp_path, answer, proven):
+    """Maven imports both, and the second manages what the first does not (`DefaultDependencyManagementImporter`). Without
+    a mark nothing says which one decided a version."""
+    record = read(tmp_path, {"pom.xml": pom("orders", managed(*(entry("org.invented", "platform-bom", v) for v in "12")))}, answer)
+    assert rows(record) == {("org.invented:platform-bom", f"pom.xml#L{3 + int(v)}"): ("bom", v) for v in "12"}
+    assert in_force(record) == proven
+
+
+def test_a_pom_that_maven_reads_and_xml_does_not_is_unread_and_states_no_import(tmp_path):
+    """Maven's parser knows the entities of HTML, which XML does not define: the model answers for a file that no reader opens."""
+    files = {"pom.xml": pom("orders", "<name>caf&eacute;</name>" + managed(entry("org.invented", "platform-bom", "1")))}
+    record = read(tmp_path, files, shows("1"))
+    assert [(g["path"], g["cause"]) for g in record["gaps"] if g["kind"] == "manifest_unreadable"] == [("pom.xml", "ExpatError")]
+    assert "packages" not in record and [u["name"] for u in record["units"]] == ["com.acme:orders"]
 
 
 def test_a_bom_of_a_profile_whose_name_the_pom_does_not_define_is_a_gap_until_maven_imports_it(tmp_path):
@@ -505,11 +533,30 @@ def test_a_bom_of_a_profile_whose_name_the_pom_does_not_define_is_a_gap_until_ma
         assert ("org.invented:platform-bom" in {p["name"] for p in record["packages"]}) is not open_
 
 
+@pytest.mark.parametrize("text, properties, value", [
+    ("${a}", {"a": "${b}.1", "b": "2"}, "2.1"), ("${a}", {"a": "${b}", "b": "${a}"}, None), ("${a}-${c}", {"a": "1"}, None),
+    ("x" * TEXT_LIMIT, {}, "x" * TEXT_LIMIT), ("x" * (TEXT_LIMIT + 1), {}, None),
+    ("${a}", {"a": "x" * TEXT_LIMIT}, "x" * TEXT_LIMIT), ("${a}", {"a": "x" * (TEXT_LIMIT + 1)}, None),
+    ("${a}${a}", {"a": "x" * TEXT_LIMIT}, None), ("", {}, None), (None, {}, None)])
+def test_a_text_of_a_pom_has_its_whole_value_or_none(text, properties, value):
+    assert pom_value(text, properties) == value
+
+
+def test_a_long_property_is_not_written_out_for_each_time_a_text_names_it():
+    tracemalloc.start()
+    try:
+        assert pom_value("${a}" * 200, {"a": "x" * 100_000}) is None
+        assert tracemalloc.get_traced_memory()[1] < 1_000_000  # twenty times less than the text it would be
+    finally:
+        tracemalloc.stop()
+
+
 def test_the_text_of_a_pom_has_a_bound_in_a_row_and_in_a_gap(tmp_path):
     """The one of a value (`build_units.pom_value`): the file decides neither the size of a row nor that of a gap."""
     long = "${" + "x" * 5000 + "}"
     record = read(tmp_path, {"pom.xml": pom("orders", f"<properties><java.version>{long}</java.version></properties>"
-                                            + managed(entry("org.invented", "platform-bom", long), entry(long, "other-bom", "1")))})
+                                            + managed(entry("org.invented", "platform-bom", long),
+                                                      entry(long, "other-bom", "1"), entry(long, "third-bom", "1")))})
     [bom] = record["packages"]
     assert (bom["name"], len(bom["expression"]), "version" in bom) == ("org.invented:platform-bom", TEXT_LIMIT, False)
     for kind in ("manifest_partial", "toolchain_undeclared"):
@@ -541,6 +588,14 @@ def test_a_managed_library_of_the_name_of_a_dependency_still_gives_it_its_versio
     record = read(tmp_path, {"pom.xml": pom("orders", managed(entry("org.invented", "parts", "3", "<type>pom</type>"))
                                             + "<dependencies>\n" + entry("org.invented", "parts", "", "<type>pom</type>") + "</dependencies>\n")})
     assert rows(record) == {("org.invented:parts", "pom.xml#L7"): (None, "3")}
+
+
+def test_a_library_that_a_profile_manages_is_no_declaration_and_gives_no_version(tmp_path):
+    """The file does not say whether the profile is active: of what it manages, only a BOM is read."""
+    record = read(tmp_path, {"pom.xml": pom("orders", "<dependencies>\n" + entry("org.invented", "parts", "", "")
+                                            + "</dependencies>\n" + profiled(entry("org.invented", "parts", "3", ""),
+                                                                             entry("org.invented", "core", "4", "")))})
+    assert rows(record) == {("org.invented:parts", "pom.xml#L4"): (None, None)}
 
 
 def test_an_extension_of_the_build_is_a_package_as_a_plugin_is(tmp_path):
