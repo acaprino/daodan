@@ -140,6 +140,18 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   Succede in quattro progetti. Il proprietario deve decidere quali valori nascondere in quella risposta, che cita file già
   tracciati: la [regola di oggi](architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
   li nasconde tutti.
+- **Un sink di Serilog fa comparire un servizio che il progetto non usa.** `graylog` e `azure.applicationinsights` si
+  riconoscono dal solo pacchetto NuGet del loro sink. I due progetti del corpus che ne hanno uno non usano il servizio:
+  in [`jellyfin`](../examples/jellyfin/expected.json) né il codice né `logging.json` nominano il sink di Graylog, in
+  [`ardalis-cleanarchitecture`](../examples/ardalis-cleanarchitecture/expected.json) la configurazione di Application
+  Insights è commentata. Il proprietario deve decidere se il solo pacchetto basta: lo dicono le righe 21
+  (`azure.applicationinsights`) e 80 (`graylog`) di
+  [`service-rule-evidence.tsv`](../tests/fixtures/benchmarks/project-model/service-rule-evidence.tsv). Se non basta, si
+  tolgono le due righe con le due regole, e il servizio aspetta una prova d'uso, come la sezione `Serilog` della
+  configurazione.
+
+  **Esempio.** `Shop.csproj` ha `Serilog.Sinks.Graylog` e nessun file lo configura. Daodan scrive lo stesso Graylog tra i
+  servizi dichiarati, con la riga del `.csproj` come prova.
 - **Alias di TypeScript.** In quattro progetti `typescript` è un alias npm di `@typescript/typescript6`. Il pacchetto è
   nell'inventario, la versione dello strumento no. Nessuna installazione la usa, solo la scheda del modulo. Da decidere se
   un alias dichiara la versione di uno strumento.
