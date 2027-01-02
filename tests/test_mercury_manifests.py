@@ -171,7 +171,8 @@ def test_the_digest_of_an_image_is_apart_from_its_tag_wherever_it_stands(tmp_pat
     image with its digest alone has it as its version too, and one without a digest has none."""
     digest = "sha256:" + "c" * 64
     _, rows = images_of(tmp_path, monkeypatch, {
-        "Dockerfile": f"FROM gcr.io/acme/base@{digest}\n", "compose.yml": f"services:\n  db:\n    image: postgres:17@{digest}\n",
+        "Dockerfile": f"FROM gcr.io/acme/base@{digest}\n",
+        "compose.yml": f"services:\n  db:\n    image: postgres:17@{digest}\n",
         ".github/workflows/ci.yml": f"jobs:\n  test:\n    container: alpine:3.24@{digest}\n"},
         [(".github/workflows/ci.yml", "alpine", f"3.24@{digest}"), (".github/workflows/ci.yml", "ubuntu", "24.04"),
          ("Dockerfile", "gcr.io/acme/base", digest), ("compose.yml", "postgres", f"17@{digest}")])
@@ -186,13 +187,16 @@ def test_the_name_of_a_dockerfile_goes_on_in_any_way_and_its_content_decides(tmp
     has the extension of another language, is no Dockerfile that nothing can read."""
     named = ("Dockerfile-py3.12", "docker/Dockerfile-ubuntu22.04", "Dockerfile-dev.amd64", "dockerfile-node-18.x",
              "Containerfile-f41.1", "Dockerfile.go", "web.Containerfile")
-    about = {"Dockerfile.md": "# The image\n\nFrom the shop, run this.\n", "dockerfile.py": "from shop import orders\n",
+    about = {"Dockerfile.md": "# The image\n\nFROM node:22.1.0\n\nThe shop runs on it.\n",
+             "dockerfile.py": "from shop import orders\n",
              "test/dockerfile-copy.test.js": "const text = `\nFROM ruby:3.4\n`\n",
              "Dockerfile-py3.12.dockerignore": "FROM ruby:3.4\n"}
     refused = {"Dockerfile-alpine3.19": "FROM node:22.1.0 build\n", "Dockerfile.j2": "FROM node:{{ node }} AS web\n"}
     _, facts = record(tmp_path, {**dict.fromkeys(named, "FROM python:3.12-slim\n"), **about, **refused}, (mercury_manifests,))
-    assert {(p["declared_in"], p["name"], p["version"]) for p in facts["packages"]} == {(path, "python", "3.12-slim") for path in named}
-    assert {(t["declared_in"], t["tool"], t["version"]) for t in facts["toolchains"]} == {(path, "python", "3.12") for path in named}
+    assert {(p["declared_in"], p["name"], p["version"]) for p in facts["packages"]} == {
+        (path, "python", "3.12-slim") for path in named}
+    assert {(t["declared_in"], t["tool"], t["version"]) for t in facts["toolchains"]} == {
+        (path, "python", "3.12") for path in named}
     assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == set(refused)
 
 

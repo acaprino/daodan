@@ -548,9 +548,13 @@ test('exports inventory inputs separately from technology signs without reading 
   expect(inputs.version).toMatch(/-daodan\.\d+$/);
   expect(inputs.rules).toStrictEqual(catalogue(rules.list));
   expect(inputs.readers).toContainEqual({ tech: 'rust', reads: ['Cargo.toml', 'Cargo.lock'] });
-  expect(inputs.readers.find(({ tech }) => tech === 'docker')?.reads).toStrictEqual([
-    { pattern: expect.stringContaining('Containerfile') as string, flags: 'i' },
-  ]);
+
+  const names = {
+    pattern: expect.stringContaining('(?:docker|container)file') as string,
+    flags: 'i',
+  };
+
+  expect(inputs.readers.find(({ tech }) => tech === 'docker')?.reads).toStrictEqual([names, names]);
 
   const conflict = await runCatalogueCli(['--inventory', 'i', '--catalogue', 'c'], { inputs: {} });
 
