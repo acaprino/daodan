@@ -64,14 +64,13 @@ from xml.parsers import expat
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import xml
 from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 from daodan.core.versions import MAX_LENGTH
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v4")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v5")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -156,6 +155,23 @@ def _item_groups(project):
             pending += reversed(held)
 
 
+def _versions(node) -> dict[str, str | None]:
+    """The versions that an item states, as the file writes them, by the condition of their own element: "" for one without,
+    and None for no version. One naming an MSBuild property (`$(`) has the value that only MSBuild's evaluation states. MSBuild
+    reads the attribute, then the child elements, and the last one whose condition holds wins. NuGet takes a `VersionOverride`
+    before a `Version`."""
+    found = {}
+    for field in ("Version", "VersionOverride"):
+        elements = ((_condition(child), child.text) for child in node if child.tag == field)
+        for condition, text in (("", node.get(field)), *elements):
+            if condition is None or not (text or "").strip():
+                continue
+            if not condition:
+                found.clear()
+            found[condition] = text.strip()
+    return found or {"": None}
+
+
 def _unmanaged(project) -> bool:
     """Whether the file always turns central package management off: NuGet then takes no `GlobalPackageReference`."""
     setting = "ManagePackageVersionsCentrally"
@@ -176,26 +192,32 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
     for at, (node, around) in enumerate((node, around) for group, around in _item_groups(project) for node in group):
         if node.tag not in kinds or (own := _condition(node)) is None:
             continue
-        target, version, update = both(around, own), msbuild_version(node), not node.get("Include")
-        if target == "":
+        whole, update = both(around, own), not node.get("Include")
+        if whole == "":
             for name in (node.get("Remove") or "").split(";"):
                 held.pop((node.tag, name.strip().casefold()), None)
-        # An address can hold a credential, as `stack_recognition` says of a declaration's.
-        if target is None or "://" in f"{target} {version}":
-            target, version = "", None  # a version without its condition would seem to hold everywhere
+        stated = [(both(whole, inner), version) for inner, version in _versions(node).items()]
+        conditions = [target for target, _ in stated]
+        # Each package of the item repeats them: together they are no longer than one can be. An address can hold a credential,
+        # as `stack_recognition` says of a declaration's. A version left without its condition would seem to hold everywhere,
+        # so the package has none: "", where None asks for no version.
+        if None in conditions or len("".join(conditions)) > MAX_LENGTH or "://" in str(stated):
+            stated = [("", "")]
         for name in map(str.strip, (node.get("Include") or node.get("Update") or "").split(";")):
             if not PACKAGE_ID.fullmatch(name):
                 continue
-            key, said = (node.tag, name.casefold()), {"at": at, "version": version, "line": lines[node]}
+            key = (node.tag, name.casefold())
             rows = held.setdefault(key, {})
-            if not version and (rows if update else "" in rows):
-                continue  # it asks for no more than what is there
-            if update and rows and not target:
-                updated[key] = said
-            elif target not in rows:
-                rows[target] = {"name": name, **said}
-            elif update:
-                rows[target].update(said)
+            for target, version in stated:
+                if version is None and (rows if update else "" in rows):
+                    continue  # it asks for no more than what is there
+                said = {"at": at, "version": version, "line": lines[node]}
+                if update and rows and not target:
+                    updated[key] = said
+                elif target not in rows:
+                    rows[target] = {"name": name, **said}
+                elif update:
+                    rows[target].update(said)
     return {key: [{"name": row["name"], "line": said["line"], **({"version": said["version"]} if said["version"] else {}),
                    **({"target": target} if target else {})}
                   for target, row in rows.items() for said in [max(row, updated.get(key, row), key=lambda one: one["at"])]]
