@@ -1,7 +1,8 @@
-import { Copy, DockerfileParser, Run } from 'dockerfile-ast';
+import { Arg, Copy, DockerfileParser, From, Run } from 'dockerfile-ast';
 
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
 import { Payload } from '../../../payload/index.js';
+import { projectPath } from '../packageManifest.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
@@ -10,6 +11,22 @@ import type { Dockerfile, Instruction } from 'dockerfile-ast';
 /** A name can go on without an extension (`Dockerfile-prod`). `dockerfile-copy.test.js` is only a file about one. */
 export const dockerfile =
   /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:[\w-]*|\.[\w.-]+)|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
+
+/**
+ * Whether BuildKit takes the file (instructions' Parse and parseFrom): an ARG or a FROM comes first, and each FROM has an
+ * image alone, or an image, AS and the name of a stage. The parser reads any text, such as the prose of a `Dockerfile.md`
+ * or the imports of a `dockerfile.py`.
+ */
+function isDockerfile(parsed: Dockerfile): boolean {
+  const [first] = parsed.getInstructions();
+  return (
+    (first instanceof Arg || first instanceof From) &&
+    parsed.getFROMs().every((from) => {
+      const words = from.getArguments().map((word) => word.getValue().toUpperCase());
+      return words.length === 1 || (words.length === 3 && words[1] === 'AS');
+    })
+  );
+}
 
 /** The parser finds the variables of a word only inside an instruction. */
 const WORD = 'ARG _=';
@@ -64,25 +81,27 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
     const content = await provider.open(file.fp);
     if (!content) continue;
     const parsed = DockerfileParser.parse(content);
-    const instructions = parsed.getFROMs();
+    const instructions = parsed.getInstructions();
     if (instructions.length === 0) continue;
+    if (!isDockerfile(parsed)) {
+      group.refuse(projectPath(provider.basePath, file.fp));
+      continue;
+    }
+    const bases = parsed.getFROMs();
+    if (bases.length === 0) continue;
 
     const stages = new Set<string>();
     const images = new Set<string>();
     const values = defaults(parsed);
-    for (const from of instructions) {
+    for (const from of bases) {
       const reference = expand(from.getImage() ?? '', values);
       if (reference && !stages.has(reference.toLowerCase())) images.add(reference);
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
     }
-    // BuildKit takes one or three arguments after FROM (instructions' parseFrom). A line with others belongs to a
-    // template, so the name of its stage is not known here and a copy from it would read as an image.
-    const whole = instructions.every((from) => [1, 3].includes(from.getArguments().length));
-    const steps = whole ? parsed.getInstructions() : [];
     // BuildKit takes `from` for a stage, also one further down, and then for an image (dockerfile2llb's toCommand and
     // detectRunMount). A number is a stage's position, and a variable there stops the build.
-    for (const reference of steps.flatMap((step) => origins(step))) {
+    for (const reference of instructions.flatMap((step) => origins(step))) {
       if (!stages.has(reference.toLowerCase()) && !/^\d*$|\$/.test(reference))
         images.add(reference);
     }
@@ -92,7 +111,7 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       reason: [`FROM in ${file.name}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
-    for (const step of parsed.getInstructions()) {
+    for (const step of instructions) {
       if (!(step instanceof Run) || step.getOpeningBracket() || step.getHeredocs().length > 0)
         continue;
       const range = step.getArgumentsRange();
@@ -119,5 +138,5 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
     group.addChild(component);
     group.path.add(file.fp);
   }
-  return group.childs.length > 0 ? group : false;
+  return group;
 };
