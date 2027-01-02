@@ -450,6 +450,32 @@ def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path):
     assert rows(on) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
 
 
+@pytest.mark.parametrize("modelled", [False, True], ids=["files", "with the model"])
+def test_a_bom_a_parent_and_a_dependency_of_one_name_are_three_declarations(tmp_path, modelled):
+    """Each keeps its role and its line. Maven takes an import out of `dependencyManagement` before it gives a dependency
+    the managed version (`DefaultModelBuilder`): the dependency does not get the release of the import."""
+    files = {"pom.xml": pom("orders", managed(entry("org.invented", "platform", "7")) + "<dependencies>\n"
+                            + entry("org.invented", "platform", "", "<type>pom</type>") + "</dependencies>\n",
+                            "<parent><groupId>org.invented</groupId><artifactId>platform</artifactId><version>6</version></parent>")}
+    shown = library("org.invented:platform", "8", "org.invented:platform:7", 20)
+    record = read(tmp_path, files, modelled and effective(
+        "orders", "/work", f"<dependencyManagement><dependencies>{shown}</dependencies></dependencyManagement>"
+        f"<dependencies>{shown}</dependencies>"))
+    assert rows(record) == {("org.invented:platform", "pom.xml#L1"): ("parent", "6"),
+                            ("org.invented:platform", "pom.xml#L4"): ("bom", "7"),
+                            ("org.invented:platform", "pom.xml#L7"): (None, None)}
+    assert not [p for p in record["packages"] if "conflicts" in p]
+    assert {p["declared_in"] for p in record["packages"] if LABEL in p["sources"]} == (
+        {"pom.xml#L4", "pom.xml#L7"} if modelled else set())
+
+
+def test_a_managed_library_of_the_name_of_a_dependency_still_gives_it_its_version(tmp_path):
+    """Of type pom and not imported, it is managed as any other: one declaration, at the dependency's line."""
+    record = read(tmp_path, {"pom.xml": pom("orders", managed(entry("org.invented", "parts", "3", "<type>pom</type>"))
+                                            + "<dependencies>\n" + entry("org.invented", "parts", "", "<type>pom</type>") + "</dependencies>\n")})
+    assert rows(record) == {("org.invented:parts", "pom.xml#L7"): (None, "3")}
+
+
 def test_an_extension_of_the_build_is_a_package_as_a_plugin_is(tmp_path):
     """Maven resolves the artifacts of `build/extensions` and loads them in the build (`Build.getExtensions`). The
     `extensions` of a plugin is a flag, no artifact."""

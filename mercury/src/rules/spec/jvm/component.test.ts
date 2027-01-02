@@ -107,8 +107,8 @@ test('keeps the BOMs a pom imports apart from its dependencies, and nothing of w
   expect(project?.boms).toStrictEqual([
     ['maven', 'org.invented:platform-bom', '7.2.1'],
     ['maven', 'org.invented:inherited-bom', ''],
-    ['maven', 'org.invented:next-bom', '8'],
   ]);
+  expect(project?.conditionalBoms).toStrictEqual([['maven', 'org.invented:next-bom', '8']]);
   expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
 });
 
@@ -148,10 +148,21 @@ test('a BOM is a declaration with its role, no technology, and the Spring Boot v
       </dependency></dependencies></dependencyManagement><dependencies>${dependency}</dependencies></project>`;
     const starter =
       '<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId></dependency>';
+    // The same pom with its import inside a profile, under a parent of Spring Boot that is on JUnit Jupiter.
+    const profile = (text: string): string =>
+      text
+        .replace(
+          '<dependencyManagement>',
+          `<parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>
+          <version>3.3.0</version></parent><profiles><profile><id>legacy</id><dependencyManagement>`
+        )
+        .replace('</dependencyManagement>', '</dependencyManagement></profile></profiles>');
+    const before = { version: '2.1.9.RELEASE', dependency: starter };
     const files = {
       'unused/pom.xml': pom('unused', { version: '3.4.0', dependency: '' }),
-      'before/pom.xml': pom('before', { version: '2.1.9.RELEASE', dependency: starter }),
+      'before/pom.xml': pom('before', before),
       'after/pom.xml': pom('after', { version: '2.2.0.RELEASE', dependency: starter }),
+      'legacy/pom.xml': profile(pom('legacy', before)),
     };
     for (const [file, content] of Object.entries(files)) {
       const full = path.join(root, file);
@@ -176,6 +187,13 @@ test('a BOM is a declaration with its role, no technology, and the Spring Boot v
     ]);
     expect(named('before')?.techs.has('junit-jupiter')).toBe(false);
     expect(named('after')?.techs.has('junit-jupiter')).toBe(true);
+    // No build has activated the profile: its BOM is a declaration, and the release stays the parent's.
+    expect(named('legacy')?.techs.has('junit-jupiter')).toBe(true);
+    expect(
+      named('legacy')
+        ?.toJson(root, true)
+        .declarations?.map(({ name, version, role }) => [name, version, role])
+    ).toContainEqual(['org.springframework.boot:spring-boot-dependencies', '2.1.9.RELEASE', 'bom']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -199,6 +217,28 @@ test('the parent of a pom is a declaration with its role that still names the te
   ).toStrictEqual([
     ['org.springframework.boot:spring-boot-starter-parent', '3.4.0', 'parent'],
     ['org.invented:till', '1', undefined],
+  ]);
+});
+
+test('a dependency or a BOM of the same name as the parent of its pom is a declaration of its own', async () => {
+  const same =
+    '<groupId>org.invented</groupId><artifactId>platform</artifactId><version>1</version>';
+  const provider = new FakeProvider({
+    paths: { '/': ['pom.xml'] },
+    files: {
+      '/pom.xml': `<project><parent>${same}</parent><artifactId>shop</artifactId><dependencyManagement><dependencies>
+        <dependency>${same}<type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+        <dependencies><dependency>${same}<type>pom</type></dependency></dependencies></project>`,
+    },
+  });
+  const result = flatten(await analyser({ provider }), { merge: true });
+
+  expect(
+    result.toJson('/', true).declarations?.map(({ name, version, role }) => [name, version, role])
+  ).toStrictEqual([
+    ['org.invented:platform', '1', 'parent'],
+    ['org.invented:platform', '1', undefined],
+    ['org.invented:platform', '1', 'bom'],
   ]);
 });
 

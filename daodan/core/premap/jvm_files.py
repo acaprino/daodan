@@ -36,7 +36,7 @@ from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v13", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v14", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -249,9 +249,10 @@ def _pom(project, lines, rel, toolchains, packages, gaps):
             if "expression" in role:
                 unresolved.append(f"line {lines[artifact_node]}: {role['expression']}")
             return
-        key = coord.casefold()
+        # A pom can depend on the artifact that is its parent or a BOM it imports, and import a BOM twice. Maven takes the
+        # imports out before it manages the dependencies (`DefaultModelBuilder`): they give none its version.
+        key = coord.casefold(), role.get("role"), version if role.get("role") == "bom" else None
         if key in seen:
-            seen[key].update(role)
             # Maven gives a dependency or a plugin with no version the one its managed section writes
             if managed and version and "version" not in seen[key]:
                 seen[key]["version"] = version

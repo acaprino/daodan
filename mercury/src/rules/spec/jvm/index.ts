@@ -44,16 +44,26 @@ function component(
     file,
     deps,
     boms = [],
+    conditionalBoms = [],
     parent,
-  }: { name: string; file: string; deps: Dependency[]; boms?: Dependency[]; parent?: string }
+  }: {
+    name: string;
+    file: string;
+    deps: Dependency[];
+    boms?: Dependency[];
+    conditionalBoms?: Dependency[];
+    parent?: Dependency;
+  }
 ): Payload {
   const dependencies = [...new Map(deps.map((d) => [JSON.stringify(d), d])).values()];
   const pl = new Payload({ name, folderPath: file, dependencies });
-  for (const [, key, version] of dependencies) {
-    const role = key === parent ? { role: 'parent' as const } : {};
+  // `deps`, and not their distinct values: a pom can also depend on the artifact that is its parent.
+  for (const dependency of deps) {
+    const [, key, version] = dependency;
+    const role = dependency === parent ? { role: 'parent' as const } : {};
     pl.declare({ type: 'maven', name: key, path: file, version, ...role });
   }
-  for (const [, key, version] of boms)
+  for (const [, key, version] of [...boms, ...conditionalBoms])
     pl.declare({ type: 'maven', name: key, path: file, version, role: 'bom' });
   pl.addTech(tool, {
     reason: [`build manifest: ${path.basename(file)}`],
@@ -84,6 +94,7 @@ export const detectMaven: ComponentMatcher = async (files, provider) => {
         file: pom.fp,
         deps: project.dependencies,
         boms: project.boms,
+        conditionalBoms: project.conditionalBoms,
         parent: project.parent,
       })
     : false;

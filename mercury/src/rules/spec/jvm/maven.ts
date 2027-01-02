@@ -16,14 +16,20 @@ function children(parent: undefined | XmlElement, key: string): XmlElement[] {
     .filter((item): item is XmlElement => !!item);
 }
 
-/**
- * What a pom declares: its dependencies, plugins, extensions and parent, which `parent` names among them, and apart from
- * them the BOMs it imports. A BOM says the version of libraries that the project uses only where another element declares
- * them.
- */
-export function mavenProject(
-  content: string
-): { name: string; dependencies: Dependency[]; boms: Dependency[]; parent?: string } | null {
+/** What a pom declares, each list as it writes it. */
+interface MavenProject {
+  name: string;
+  /** Its dependencies, plugins and extensions, and its parent, which is also `parent`. */
+  dependencies: Dependency[];
+  /** The BOMs it imports: each says the version of libraries that the project uses only where another element declares
+   * them. */
+  boms: Dependency[];
+  /** Those a profile imports: they say it only for the builds that activate the profile. */
+  conditionalBoms: Dependency[];
+  parent?: Dependency;
+}
+
+export function mavenProject(content: string): MavenProject | null {
   const root = element(
     parseProjectXml(content, {
       namespaces: ['http://maven.apache.org/POM/4.0.0', 'http://maven.apache.org/POM/4.1.0'],
@@ -66,19 +72,20 @@ export function mavenProject(
 
   const dependencies: Dependency[] = [];
   const boms: Dependency[] = [];
+  const conditionalBoms: Dependency[] = [];
   function add(entry: XmlElement, defaultGroup?: string): void {
     dependencies.push(...stated(entry, defaultGroup));
   }
   // Maven imports the entries of type pom and scope import (`DefaultModelBuilder.importDependencyManagement`).
-  function addImports(holder: XmlElement): void {
+  function addImports(holder: XmlElement, into: Dependency[]): void {
     const managed = element(element(holder.dependencyManagement)?.dependencies);
     for (const entry of children(managed, 'dependency')) {
-      if (entry.type === 'pom' && entry.scope === 'import') boms.push(...stated(entry));
+      if (entry.type === 'pom' && entry.scope === 'import') into.push(...stated(entry));
     }
   }
   const inherited = parent ? stated(parent) : [];
   dependencies.push(...inherited);
-  addImports(root);
+  addImports(root, boms);
   for (const dependency of children(element(root.dependencies), 'dependency')) add(dependency);
   const build = element(root.build);
   for (const plugin of children(element(build?.plugins), 'plugin')) {
@@ -89,11 +96,11 @@ export function mavenProject(
   // A profile's dependencies, imports and plugins are the project's when the profile is active (`-P`, a property, the JDK):
   // possible build targets, as the conditional item groups of MSBuild.
   for (const profile of children(element(root.profiles), 'profile')) {
-    addImports(profile);
+    addImports(profile, conditionalBoms);
     for (const dependency of children(element(profile.dependencies), 'dependency')) add(dependency);
     for (const plugin of children(element(element(profile.build)?.plugins), 'plugin')) {
       add(plugin, 'org.apache.maven.plugins');
     }
   }
-  return { name: root.artifactId, dependencies, boms, parent: inherited.at(0)?.[1] };
+  return { name: root.artifactId, dependencies, boms, conditionalBoms, parent: inherited.at(0) };
 }
