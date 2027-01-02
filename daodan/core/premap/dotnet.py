@@ -18,8 +18,10 @@ same name the evaluation holds: one `packages` fact per package and file that de
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. So has
 each `GlobalPackageReference`, of which NuGet's targets make a reference and its version in every project: where a
 Directory.Packages.props writes one, the evaluation is asked for these items too, as they alone say which file defines
-them. A version that the project file writes is for that file to declare. Where it writes an expression, or another file
-gives the version to its reference (`PackageReference Update`), the fact has the one MSBuild evaluates. Each
+them. A version that the project file writes is for its reader to declare (`project_files`, by the same
+`package_items`). Where the file writes an expression or one version for each condition, or another file gives the
+version to its reference (`PackageReference Update`), the fact has the one MSBuild evaluates, with the condition
+(`target`) that gives it. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
 defines it, the project file where that is the SDK's own; where that is a file the project imports (a
@@ -52,19 +54,22 @@ project's folder, declared by its project file.
 """
 from __future__ import annotations
 
+from functools import cache
 import json
 import posixpath
 from pathlib import PurePosixPath
 import re
+from xml.parsers import expat
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.build_units import msbuild_version
+from daodan.core.manifest_syntax import xml
 from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v1")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v2")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -165,6 +170,15 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
     return held
 
 
+def _taken(rows: list[dict], version: str | None) -> dict:
+    """The `version` that MSBuild evaluates, with the condition (`target`) of the row that gives it, where only one can: the
+    row that writes that version, else the one whose version the file does not say, an expression or none."""
+    given = [row for row in rows if row.get("version") == version] or [
+        row for row in rows if "$(" in row.get("version", "$(")]
+    target = given[0].get("target") if len(given) == 1 else None
+    return {**({"version": version} if version else {}), **({"target": target} if target else {})}
+
+
 def commands(context: FactContext) -> list[NativeCommand] | None:
     projects = sorted((rel for rel in context.inventory.files if PurePosixPath(rel).suffix.lower() in PROJECTS),
                       key=lambda r: (r.count("/"), r))
@@ -188,6 +202,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     def rel(path: str) -> str | None:
         value = posixpath.relpath(posixpath.normpath(path.replace("\\", "/")), root)
         return None if value == ".." or value.startswith("../") else value
+
+    @cache
+    def written(path: str) -> dict[tuple[str, str], list[dict]]:
+        """What the file at `path` states of its packages, as `project_files` reads it: nothing where it is no XML."""
+        if path not in context.inventory.headers:
+            return {}
+        text = context.inventory.text(path)
+        try:
+            return package_items(*xml(text), "PackageReference", "PackageVersion", GLOBAL)
+        except (ValueError, expat.ExpatError):
+            return {}
 
     for command, result in zip(commands, results):
         if command["argv"][1] == "nuget":
@@ -289,19 +314,21 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 fact["used_in"] = sorted({*fact.get("used_in", ()), manifest})
         versions = {}
         if (properties.get("ManagePackageVersionsCentrally") or "").lower() == "true":
-            versions = {item["Identity"].casefold(): item for kind in ("PackageVersion", GLOBAL) for item in items.get(kind, [])}
+            versions = {item["Identity"].casefold(): (kind, item) for kind in ("PackageVersion", GLOBAL)
+                        for item in reversed(items.get(kind, []))}  # NuGet keeps the first of two
         for item in items.get("PackageReference", []):
             name = item["Identity"].casefold()
             if version := item.get("VersionOverride") or item.get("Version"):
-                text = context.inventory.text(manifest)
-                if ("$(" in text or version not in text) and rel(item["DefiningProjectFullPath"]) == manifest:
+                rows = written(manifest).get(("PackageReference", name), ())
+                if rel(item["DefiningProjectFullPath"]) == manifest and [version] != [row.get("version") for row in rows]:
                     own.setdefault((name, manifest), {"ecosystem": "nuget", "name": item["Identity"],
-                                                      "declared_in": manifest, "version": version})
-            elif (written := versions.get(name)) and (where := rel(written["DefiningProjectFullPath"])):
+                                                      "declared_in": manifest, **_taken(rows, version)})
+            elif name in versions and (where := rel(versions[name][1]["DefiningProjectFullPath"])):
+                kind, held = versions[name]
+                said = _taken(written(where).get((kind, name), ()), held.get("Version"))
                 user = rel(item["DefiningProjectFullPath"]) or manifest  # an SDK's file made it for the project
-                fact = central.setdefault((name, where), {
-                    "ecosystem": "nuget", "name": written["Identity"], "declared_in": where,
-                    **({"version": written["Version"]} if written.get("Version") else {}), "used_in": []})
+                fact = central.setdefault((name, where, *said.items()), {
+                    "ecosystem": "nuget", "name": held["Identity"], "declared_in": where, **said, "used_in": []})
                 if user not in fact["used_in"]:
                     fact["used_in"].append(user)
     packages = [*shared.values(), *own.values(),

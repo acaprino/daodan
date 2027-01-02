@@ -322,6 +322,54 @@ def test_a_reference_has_the_version_that_another_file_gives_it(tmp_path):
         ("Example.Library", f"{path}#L4", "1.2.3", 2), ("Example.Own", f"{path}#L5", "4.0.0", 1)]
 
 
+@pytest.mark.parametrize("version,shared,project", [
+    ("2.0.0", "2.0.0", '<Project>\n<ItemGroup><PackageReference Include="Example.Library" />'
+                       '<PackageReference Include="Example.Other" Version="12.0.0" /></ItemGroup></Project>\n'),
+    ("1.0", "1.0", '<?xml version="1.0"?>\n<Project><ItemGroup><PackageReference Include="Example.Library" /></ItemGroup></Project>\n'),
+    ("3.1.0", "3.1.0", "<Project><PropertyGroup><Version>3.1.0</Version></PropertyGroup>\n"
+                       '<ItemGroup><PackageReference Include="Example.Library" /></ItemGroup></Project>\n'),
+    # What the project writes last is no version of another file: its reader has it.
+    ("1.5.0", None, '<Project><ItemGroup><PackageReference Include="Example.Library" Version="1.0.0" />\n'
+                    '<PackageReference Update="Example.Library" Version="1.5.0" /></ItemGroup></Project>\n'),
+    # MSBuild has the last word where the file of the project says another version.
+    ("2.0.0", "2.0.0", '<Project>\n<ItemGroup><PackageReference Include="Example.Library" Version="1.0.0" /></ItemGroup></Project>\n'),
+], ids=["part of another version", "the xml declaration", "the version of the project", "updated in the project", "updated elsewhere"])
+def test_the_version_of_a_reference_is_compared_with_its_item_and_not_with_the_text(tmp_path, version, shared, project):
+    path = "src/App/App.csproj"
+    given = evaluated(PackageReference=[("Example.Library", f"/work/{path}", {"Version": version})])
+    given["stdout"] = given["stdout"].replace('"ManagePackageVersionsCentrally": "true"', '"ManagePackageVersionsCentrally": ""')
+    files = {path: project, **({"Packages.props": '<Project><ItemGroup><PackageReference Update="Example.Library" '
+                                                  f'Version="{shared}" /></ItemGroup></Project>\n'} if shared else {})}
+    record, _ = evaluate(tmp_path, files, {"App.csproj": given})
+    [row] = [p for p in record["packages"] if p["name"] == "Example.Library"]
+    assert (row["declared_in"], row["version"]) == (f"{path}#L2", version)
+
+
+NET8, NET9 = "'$(TargetFramework)' == 'net8.0'", "'$(TargetFramework)' == 'net9.0'"
+
+
+@pytest.mark.parametrize("central", [True, False], ids=["central", "own"])
+@pytest.mark.parametrize("written,version,said", [
+    ([("8.0.1", NET8), ("9.0.0", NET9)], "9.0.0", [("9.0.0", NET9), ("8.0.1", NET8)]),
+    ([("$(KitVersion)", NET8), ("9.0.0", NET9)], "8.0.7", [("8.0.7", NET8), ("9.0.0", NET9)]),
+    # MSBuild says the version and not which of the two gave it.
+    ([("$(Kit8)", NET8), ("$(Kit9)", NET9)], "8.0.7", [("8.0.7", None), (None, NET8), (None, NET9)]),
+], ids=["the one it writes", "the only expression", "one of two expressions"])
+def test_an_evaluated_version_has_the_condition_that_gave_it_where_one_alone_can(tmp_path, central, written, version, said):
+    path, project = "src/App/App.csproj", "/work/src/App/App.csproj"
+    kind, file = ("PackageVersion", "Directory.Packages.props") if central else ("PackageReference", path)
+    rows = "".join(f'<{kind} Include="Example.Kit" Version="{one}" Condition="{condition}" />\n' for one, condition in written)
+    given = (evaluated(PackageVersion=[("Example.Kit", CENTRAL, {"Version": version})], PackageReference=[("Example.Kit", project, {})])
+             if central else evaluated(PackageReference=[("Example.Kit", project, {"VersionOverride": version})]))
+    record, _ = evaluate(tmp_path, {path: '<Project><ItemGroup><PackageReference Include="Example.Kit" /></ItemGroup></Project>\n',
+                                    file: f"<Project><ItemGroup>\n{rows}</ItemGroup></Project>\n"}, {"App.csproj": given})
+    held = [p for p in record["packages"] if p["declared_in"].split("#")[0] == file]
+    if central:
+        said = [row for row in said if row[0]]  # the join folds the rows without a version into the one that is used
+    assert [(p.get("version"), p.get("target")) for p in held] == said and not [p for p in held if p.get("conflicts")]
+    assert ["used_in" in p for p in held] == [central, *[False] * (len(said) - 1)]
+
+
 def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
     """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
