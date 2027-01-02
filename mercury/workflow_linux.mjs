@@ -1,8 +1,10 @@
 // Kiri only. Keep the replay verdict separate from evidence of compatible matrix rows.
 // An unknown input cannot become true through null coercion or negation.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { posix, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { Lexer, Parser, Evaluator, data } from '@actions/expressions';
+import { parse } from 'yaml';
 
 const doc = JSON.parse(readFileSync(0, 'utf8'));
 
@@ -144,18 +146,93 @@ function ubuntu(job, eligible, ubuntuRows) {
   if (sawForeign && !sawUnresolved) return false;
 }
 
-function stepApplies(stepIf, matrix, ubuntuRows) {
+// `guards`: the step's `if`, after those of the steps that call the composite action it is in, each with the inputs it
+// reads. One row must pass them all.
+function stepApplies(guards, matrix, ubuntuRows) {
   if (!matrix) return matrix ?? null;
+  const verdict = row => {
+    const answers = guards.map(([test, given]) => condition(test, {matrix: row, ...contexts, runner: {os: 'Linux'}, ...given}));
+    return answers.includes(false) ? false : answers.includes(null) ? null : true;
+  };
   if (ubuntuRows.length > 1) {
-    let allFalse = true;
-    for (const row of ubuntuRows) {
-      const verdict = condition(stepIf, {matrix: row, ...contexts, runner: {os: 'Linux'}});
-      if (verdict === true) return true;
-      if (verdict !== false) allFalse = false;
-    }
-    return allFalse ? false : null;
+    const answers = ubuntuRows.map(verdict);
+    return answers.includes(true) ? true : answers.includes(null) ? null : false;
   }
-  return condition(stepIf, {...matrix, ...contexts, runner: {os: 'Linux'}});
+  return verdict(matrix.matrix);
+}
+
+// GitHub runs the steps of a composite action in the job that calls it (docs.github.com, «Metadata syntax»). `./` names a
+// folder of the workspace and `$/` one of the repository of the file, with no ref: here both are this checkout.
+const checkout = realpathSync('.') + sep;
+const composites = new Map();
+
+function composite(uses) {
+  if (typeof uses !== 'string' || !(uses.startsWith('./') || (uses.startsWith('$/') && !uses.includes('@')))) return null;
+  const folder = posix.join('.', uses.slice(2));
+  if (!composites.has(folder)) composites.set(folder, manifest(folder));
+  return composites.get(folder);
+}
+
+// The runner takes `action.yml`, then `action.yaml`. The reader of the manifests tells of a file that is no YAML.
+function manifest(folder) {
+  for (const name of ['action.yml', 'action.yaml']) {
+    const file = posix.join(folder, name);
+    try {
+      if (!realpathSync(file).startsWith(checkout)) return null;
+      const {inputs, runs} = parse(readFileSync(file, 'utf8'), {strict: true, merge: true, logLevel: 'error'}) ?? {};
+      return String(runs?.using).toLowerCase() === 'composite' && Array.isArray(runs.steps) ? {file, inputs, steps: runs.steps} : null;
+    } catch (error) {
+      if (error.code !== 'ENOENT') return null;
+    }
+  }
+  return null;
+}
+
+// The text an action gets for an input, or undefined where an expression reads what Daodan does not know.
+function input(value, given) {
+  if (value !== null && typeof value === 'object') return;
+  const text = String(value ?? '');
+  if (!text.includes('${{')) return text;
+  try {
+    const answer = resolveLabel(text, given);
+    if (['string', 'number', 'boolean'].includes(typeof answer)) return String(answer);
+  } catch { /* a context other than the inputs */ }
+}
+
+// The actions a composite action uses, as steps of the job that calls it. An input is what the caller writes in `with`,
+// else its default (the runner's `ActionRunner`). `daodanGiven` names what a step takes from the caller: the caller
+// states it, the action (`daodanPlace`) the rest. Ten actions one inside the other are the runner's limit
+// (`CompositeActionsMaxDepth`).
+// shortcut: 1,000 calls in a workflow. Only actions that call each other in a loop get there.
+let calls = 0;
+
+// Whether no system of GitHub's runners takes a step: what its inputs switch off is not the step of another system.
+function never(test, given) {
+  return ['Linux', 'Windows', 'macOS'].every(os => condition(test, {...contexts, runner: {os}, ...given}) === false);
+}
+
+function composed(step, given, guards, applies) {
+  const action = composite(step.uses);
+  if (!action || guards.length > 10 || ++calls > 1000) return [];
+  const inputs = {}, own = {};
+  for (const [name, value] of Object.entries(step.with ?? {})) inputs[name.toLowerCase()] = input(value, given);
+  for (const [name, one] of Object.entries(action.inputs ?? {})) {
+    if (!Object.hasOwn(inputs, name.toLowerCase())) own[name.toLowerCase()] = input(one?.default, {});
+  }
+  const all = {inputs: {...own, ...inputs}};
+  return action.steps.flatMap((one, index) => {
+    if (typeof one?.uses !== 'string' || never(one.if, all)) return [];
+    const held = [...guards, [one.if, all]];
+    if (composite(one.uses)) return composed(one, all, held, applies);
+    const values = {}, asked = [];
+    for (const [name, value] of Object.entries(one.with ?? {})) {
+      const said = input(value, {inputs: own});
+      if (said === undefined) asked.push(name);
+      values[name] = said ?? input(value, all) ?? value;
+    }
+    return [{uses: one.uses, with: values, daodanGiven: asked, daodanPlace: `${action.file}#runs.steps.${index}`,
+      daodanUbuntu: applies(held)}];
+  });
 }
 
 // The text of a step as each row of the matrix writes it, each text once. Evidence for the reader of the suites, never
@@ -187,13 +264,17 @@ for (const job of Object.values(doc?.jobs ?? {})) {
   if (!Array.isArray(job.steps)) continue;
   // A job on a runner Daodan cannot place still declares its suites: then every row counts.
   const written = ubuntuRows.length ? ubuntuRows : rows(job.strategy?.matrix);
+  const applies = guards => stepApplies(guards, matrix, ubuntuRows);
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;
     delete step.daodanRows;
     delete step.daodanRuns;
+    for (const key of ['daodanSteps', 'daodanGiven', 'daodanPlace']) delete step[key];
     const texts = runs(step, written);
     if (texts.length) step.daodanRuns = texts;
-    step.daodanUbuntu = stepApplies(step.if, matrix, ubuntuRows);
+    step.daodanUbuntu = applies([[step.if]]);
+    const steps = composed(step, {}, [[step.if]], applies);
+    if (steps.length) step.daodanSteps = steps;
     const shell = step.shell ?? job.defaults?.run?.shell ?? doc.defaults?.run?.shell ?? 'bash';
     if (!eligible.size || !['bash', 'sh'].includes(shell) || typeof step.run !== 'string'
         || !step.run.includes('${{')) continue;

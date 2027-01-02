@@ -378,10 +378,11 @@ def test_an_install_before_a_matrix_step_and_a_literal_one_of_the_same_job_is_sa
 
 
 def test_the_project_s_yaml_cannot_write_the_evaluator_s_marks(tools, tmp_path):
+    own = dict.fromkeys(("daodanRuns", "daodanSteps", "daodanGiven", "daodanPlace"), ["pytest"])
     job = {"runs-on": "docker", "daodanUbuntu": True,
-           "steps": [{"run": "make ${{ inputs.goal }}", "daodanRuns": ["pytest"], "daodanUbuntu": True}]}
+           "steps": [{"run": "make ${{ inputs.goal }}", **own, "daodanUbuntu": True}]}
     verdict, [step] = verdicts(tools, tmp_path, job)
-    assert verdict is None and step["daodanUbuntu"] is None and "daodanRuns" not in step
+    assert verdict is None and step["daodanUbuntu"] is None and not own.keys() & step.keys()
 
 
 # ------------------------------------------------------------------------------------------- what is not a workflow
