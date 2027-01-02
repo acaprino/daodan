@@ -73,9 +73,9 @@ VALUED = {"--name", "--network", "--memory", "--memory-swap", "--pids-limit", "-
 box = lambda name: state / "containers" / name
 volume = lambda name: state / "volumes" / name
 verb = args[0] if args else ""
-if verb == "version" or verb == "info":  # as Kiri 0.3.0, Daodan's engine: API 1.47 and its own server component
+if verb == "version" or verb == "info":  # as Kiri 0.4.0, Daodan's engine: API 1.48 and its own server component
     kiri = any("Server.Components" in arg for arg in args)
-    print("1.47" if "{{.Server.APIVersion}}" in args else "Kiri=0.3.0" if kiri else "linux")
+    print("1.48" if "{{.Server.APIVersion}}" in args else "Kiri=0.4.0" if kiri else "linux")
 elif verb == "create":
     rest, mounts, files = args[1:], [], []
     while rest[0] in VALUED or rest[0] == "-i":
@@ -179,7 +179,22 @@ elif verb == "start":
         script = next(word for word in command if "@@daodan-apt-" in word)
         sys.exit(subprocess.run(["sh", "-c", script, "sh", "true"], timeout=10).returncode)
     elif command[:1] == ["exit"]:
+        (box(name) / "code").write_text(command[1])
         sys.exit(int(command[1]))
+    elif command[:1] == ["refused"]:  # a start the engine refuses: its message and 1, its own code in the container's state
+        (box(name) / "code").write_text("128")
+        sys.exit("Error response from daemon: " + command[1])
+    elif command[:1] == ["agent-lost"]:  # Kiri closes the container with 255, then writes why to its daemon's output
+        import subprocess
+        (box(name) / "code").write_text("255")
+        late = ("import sys, time; time.sleep(0.3); open(sys.argv[1], 'a', encoding='utf-8').write("
+                "'2027-01-02T09:41:07.123Z ERROR the host agent stopped unexpectedly reason=unknown')")
+        subprocess.Popen([sys.executable, "-c", late, command[1]], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        sys.exit(255)
+    elif command[:1] == ["engine-gone"]:
+        (state / "gone").touch()
+        sys.exit(1)
     elif command[:1] == ["python3"]:  # a script of Daodan's (the reader of the .env files), run for real in /work
         import subprocess
         sys.exit(subprocess.run([sys.executable, *command[1:]], cwd=box(name) / "fs" / "work").returncode)
@@ -191,6 +206,11 @@ elif verb == "image" and args[1] == "rm":
     shutil.rmtree(state / "images" / args[-1].replace(":", "_"), ignore_errors=True)
 elif verb == "inspect" and any("IPAddress" in arg for arg in args):  # the address of a container on a network
     print("" if (state / "no-address").is_file() else "172.30.0.2")
+elif verb == "inspect" and "{{.State.ExitCode}}" in args:
+    if (state / "gone").is_file():
+        sys.exit("Cannot connect to the Docker daemon at unix:///run/kiri/docker.sock. Is the docker daemon running?")
+    code = box(args[-1]) / "code"
+    print(code.read_text() if code.is_file() else "")
 elif verb == "logs":
     print("ready")
     if (state / "refused.log").is_file():  # what the proxy said of the hosts it refused
@@ -389,6 +409,66 @@ class FakeEngineTest(unittest.TestCase):
         self.assertNotIn("private-view", json.dumps(result))
         self.assertNotIn("private-view", (self.out / container.RECORD_NAME).read_text(encoding="utf-8"))
         self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
+
+    def test_an_end_of_the_engine_is_never_the_result_of_the_project(self):
+        """A start the engine refuses, a lost agent and an engine that no longer answers all reach Daodan as the exit
+        code of Docker's command line. The phase fails with the engine's own words, and no code is the project's."""
+        limit = ("memory.max unavailable in /sys/fs/cgroup/kiri/1f (controller memory is available on cgroup v2 root "
+                 "but not delegated to this cgroup)")
+        home = self.scratch / "home"
+        home.mkdir()
+
+        def ended():  # as `kiri_linux.verify_daemon`, before every command on Linux
+            if (self.state / "gone").is_file():
+                raise RuntimeError("Daodan's Kiri daemon (pid 4242) is no longer running")
+        plain, checking = self.engine, self.engine._replace(check=ended)
+        for command, why, engine in ((["refused", limit], limit, plain),
+                                     (["agent-lost", str(home / "daemon.log")], "it lost its agent", plain),
+                                     (["engine-gone"], "Cannot connect to the Docker daemon", plain),
+                                     (["engine-gone"], "Daodan's Kiri daemon (pid 4242)", checking)):
+            for name in ("prepare", "execute"):
+                with self.subTest(command=command[0], why=why, phase=name), \
+                        mock.patch.object(self, "engine", engine), \
+                        mock.patch.object(container, "engine_home", return_value=home):
+                    (self.state / "gone").unlink(missing_ok=True)
+                    result = (self.run_operation(["true"], prepare=command) if name == "prepare"
+                              else self.run_operation(command))
+                    self.assertEqual(result["state"], "failed")
+                    self.assertIsNone(result.get("exit_code"))
+                    self.assertIn(f"{name}: Daodan's Kiri did not run the command to its end: {why}", result["cause"])
+                    if engine is plain:  # an engine whose daemon ended removes nothing
+                        box = [call[-1] for call in self.calls() if call[:2] == ["start", "-a"]][-1]
+                        self.assertIn(box, [call[-1] for call in self.calls() if call[0] == "rm"])
+
+    def test_a_state_that_does_not_come_in_time_leaves_the_word_to_the_engines_output(self):
+        home, cli = self.scratch / "home", container.cli
+        home.mkdir()
+
+        for error in (subprocess.TimeoutExpired("docker", 10), BlockingIOError("no process to spare")):
+            def unread(engine, *args, **options):
+                if "{{.State.ExitCode}}" in args:
+                    raise error
+                return cli(engine, *args, **options)
+            with self.subTest(error=error), mock.patch.object(container, "engine_home", return_value=home), \
+                    mock.patch.object(container, "cli", unread):
+                lost = self.run_operation(["agent-lost", str(home / "daemon.log")])
+                self.assertEqual((lost["state"], lost.get("exit_code")), ("failed", None))
+                self.assertIn("it lost its agent", lost["cause"])
+                for code in (1, 255):
+                    own = self.run_operation(["exit", str(code)])
+                    self.assertEqual((own["state"], own["exit_code"]), ("done", code))
+
+    def test_the_projects_own_exit_code_stays_its_result(self):
+        """255, as PHP ends a fatal error, also after an agent lost in an earlier phase, and any other code."""
+        home = self.scratch / "home"
+        home.mkdir()
+        (home / "daemon.log").write_bytes(b"ERROR " + container.AGENT_LOST + b"\n")
+        with mock.patch.object(container, "engine_home", return_value=home):
+            for code in (1, 128, 255):
+                with self.subTest(code=code):
+                    result = self.run_operation(["exit", str(code)])
+                    self.assertEqual((result["state"], result["exit_code"]), ("done", code))
+                    self.assertNotIn("cause", result)
 
     def test_private_output_is_replaced_before_scanning_logs_json_progress_and_the_record(self):
         private = {"PASSWORD": "some-ordinary-password", "PIN": "6732", "CODE": "zQ"}
@@ -1081,7 +1161,7 @@ class FakeEngineTest(unittest.TestCase):
             with self.subTest(said=said):
                 (self.state / "calls.jsonl").unlink(missing_ok=True)
                 fake = self.scratch / "fake_old.py"
-                fake.write_text(FAKE_CLI.replace('"1.47" if', f'"{said}" if').replace('"Kiri=0.3.0" if kiri',
+                fake.write_text(FAKE_CLI.replace('"1.48" if', f'"{said}" if').replace('"Kiri=0.4.0" if kiri',
                                                                                       '"Engine=28.0.0" if kiri'),
                                 encoding="utf-8")
                 old = container.Engine("old", (sys.executable, str(fake), str(self.state)))
@@ -1097,15 +1177,16 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertIn("Kiri 0.3.0", gap["remedy"])
                 self.assertNotIn("Docker", gap["remedy"])
 
-    def test_kiri_0_3_0_or_newer_isolates_the_internal_network_despite_api_1_47(self):
-        """Kiri 0.3.0+ still advertises API 1.47, puts its own semver in `Server.Components` (`Kiri`), and takes the
-        host's address off `--internal` bridges via `gateway_mode_ipv4=isolated`. Older Kiri (0.2.x), pre-releases and
-        engines without a `Kiri` component stop with `gateway_open`."""
+    def test_kiri_0_3_0_or_newer_isolates_the_internal_network_whatever_api_it_advertises(self):
+        """Kiri advertises API 1.47 up to 0.3.3 and 1.48 from 0.3.4, puts its own semver in `Server.Components`
+        (`Kiri`), and takes the host's address off `--internal` bridges via `gateway_mode_ipv4=isolated`. Older Kiri
+        (0.2.x), pre-releases and engines without a `Kiri` component stop with `gateway_open`."""
         option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
         cases = (
             ("Engine=27.5.1\nKiri=0.3.0\n", True),
             ("Engine=27.5.1\nKiri=0.3.1\n", True),
-            ("Engine=27.5.1\nKiri=1.0.0\n", True),
+            ("Engine=28.0.0\nKiri=0.4.0\n", True),
+            ("Engine=28.0.0\nKiri=1.0.0\n", True),
             ("Engine=27.5.1\nKiri=0.3.0+build.1\n", True),
             ("Engine=27.5.1\nKiri=0.2.0\n", False),
             ("Engine=27.5.1\nKiri=0.2.1\n", False),
@@ -1116,7 +1197,7 @@ class FakeEngineTest(unittest.TestCase):
             with self.subTest(output=output):
                 (self.state / "calls.jsonl").unlink(missing_ok=True)
                 fake = self.scratch / "fake_kiri.py"
-                fake.write_text(FAKE_CLI.replace('"Kiri=0.3.0" if kiri', f"{output!r} if kiri"), encoding="utf-8")
+                fake.write_text(FAKE_CLI.replace('"Kiri=0.4.0" if kiri', f"{output!r} if kiri"), encoding="utf-8")
                 engine = container.Engine("kiri-probe", (sys.executable, str(fake), str(self.state)))
                 with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
                     result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
@@ -1132,7 +1213,7 @@ class FakeEngineTest(unittest.TestCase):
                     self.assertEqual(networks, [])
                     self.assertEqual(self.ran(), [])
                     [gap] = gaps
-                    self.assertEqual((gap["engine"], gap["api"]), ("kiri-probe", "1.47"))
+                    self.assertEqual((gap["engine"], gap["api"]), ("kiri-probe", "1.48"))
                     self.assertIn("Kiri 0.3.0", gap["remedy"])
 
     # Guarantee 3: the preparation and the execution reach out only through the proxy (`T1.F.3`).
@@ -2482,7 +2563,8 @@ class FakeEngineTest(unittest.TestCase):
                 mock.patch.object(container, "program", side_effect=AssertionError("no engine of the user's")), \
                 mock.patch.object(container, "wsl_executable", return_value="wsl.exe"), \
                 mock.patch.object(container, "wsl", side_effect=wsl), \
-                mock.patch.object(container, "engine_home", return_value=self.scratch / "home"), \
+                mock.patch.object(container, "engine_home",
+                                  return_value=self.scratch / "kiri" / container.KIRI_VERSION), \
                 mock.patch.object(container, "ensure_distro", return_value=(False, "2026.05.26-r0")), \
                 mock.patch.object(container.subprocess, "Popen", Daemon), \
                 mock.patch.object(container, "cli", return_value=answer):
@@ -2501,6 +2583,7 @@ class FakeEngineTest(unittest.TestCase):
         self.assertIn(f"unshare --net={netns} true", container.DAEMON)
         self.assertIn(f"--netns {netns}", container.DAEMON)  # pasta joins it to the outside
         self.assertIn("KIRI_WSL_DIR=/run/daodan/wsl", container.DAEMON)
+        self.assertIn(" KIRI_NO_UPDATE_CHECK=1;", container.DAEMON)  # Daodan alone chooses its engine's version
         self.assertTrue(container.DAEMON.endswith(f"exec nsenter --net={netns} /usr/bin/kiri daemon"))
 
     def test_no_engine_of_the_user_is_ever_started_on_any_system(self):
@@ -3289,6 +3372,36 @@ except OSError:
         self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))  # behind the same proxy
         self.assertEqual(user_settings(), before_settings)
 
+    @unittest.skipUnless(os.name == "nt", "the engine ends with its distribution only on Windows")
+    def test_the_store_opens_again_after_the_machine_went_off_while_it_was_written(self):
+        """`stop` terminates the distribution with Kiri's daemon at work. From 0.4.0 its containers and volumes are in
+        one redb file and its images in another: each new start still has the image, without the registry, and the
+        volume with what the earlier starts wrote. The volumes made in the last moment are only counted."""
+        label, told = "daodan.store-smoke", []
+        for turn in range(4):
+            with container.lease() as engine:
+                def run(*args):
+                    return container.checked(container.cli(engine, *args), args[0]).stdout.decode().split()
+                if not turn:
+                    run("pull", ALPINE)
+                    kept = run("volume", "create", "--label", label)[0]
+                held = run("volume", "ls", "--quiet", "--filter", f"label={label}")
+                starts = run("run", "--rm", "--pull", "never", "--network", "none", "-v", f"{kept}:/kept", ALPINE,
+                             "sh", "-c", "echo start >> /kept/starts; grep -c start /kept/starts")
+                print("STORE", turn, "starts", starts, "told", len(told), "lost", len(set(told) - set(held)), flush=True)
+                self.assertIn(kept, held)
+                self.assertEqual(starts, [str(turn + 1)])
+                if turn == 3:
+                    run("volume", "rm", *held)
+                    break
+                writing = subprocess.Popen(
+                    [*container.distro_argv(), "/bin/sh", "-c",
+                     f"while {container.DOCKER} -H {container.SOCKET} volume create --label {label}; do :; done"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True)
+                before = [writing.stdout.readline().strip() for _ in range(20)]
+                self.assertTrue(all(before), before)
+            told += before + writing.communicate(timeout=60)[0].split()
+
     @unittest.skipUnless(os.name == "nt", "Daodan brings its own engine only on Windows")
     def test_own_engine_installs_into_the_shared_directory(self):
         free = shutil.disk_usage(Path(container.engine_home().anchor)).free
@@ -3512,9 +3625,9 @@ args = sys.argv[2:]
 with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
     log.write(json.dumps(args) + "\n")
 verb = args[0] if args else ""
-if verb in ("version", "info"):  # as Kiri 0.3.0, Daodan's engine: API 1.47 and its own server component
+if verb in ("version", "info"):  # as Kiri 0.4.0, Daodan's engine: API 1.48 and its own server component
     kiri = any("Server.Components" in arg for arg in args)
-    print("1.47" if "{{.Server.APIVersion}}" in args else "Kiri=0.3.0" if kiri else "linux")
+    print("1.48" if "{{.Server.APIVersion}}" in args else "Kiri=0.4.0" if kiri else "linux")
 elif verb == "image":
     action = args[1]
     if action == "inspect":

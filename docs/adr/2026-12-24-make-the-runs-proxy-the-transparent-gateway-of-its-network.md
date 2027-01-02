@@ -96,7 +96,7 @@ host into `host_denied`. A gateway with no room answers `503` at ports 80 and 31
 connection.
 
 **How a container finds the gateway** (`container.start_proxy`, `name_resolver`, `resolver`, `RESOLVERS`). Kiri
-0.3.2's own resolver answers no outside name to a container whose networks are all internal, with `--dns` too, and
+0.4.0's own resolver answers no outside name to a container whose networks are all internal, with `--dns` too, and
 refuses `--dns` to a container that joins another's network namespace. So once the proxy says `ready`,
 `name_resolver` reads the address the engine gave it on the run's network and creates a volume `daodan-dns-<12 hex>`
 whose one file `resolv.conf` is `nameserver <that address>`, written with `cp` into a container that never starts.
@@ -188,7 +188,7 @@ program that was told nothing, a host that is asked, a host that is refused and 
   the gateway's log shows nothing for that host.
 - The gateway listens at ports 53, 80 and 443 as uid `65532` with no capability, and Daodan passes no `--sysctl`
   for it. It can because Kiri, like Docker, sets `net.ipv4.ip_unprivileged_port_start=0` in each container's own
-  network namespace (Kiri 0.3.2, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`). A proxy that cannot take its ports never says `ready`, and the run
+  network namespace (Kiri 0.4.0, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`). A proxy that cannot take its ports never says `ready`, and the run
   fails before any project code.
 - Daodan maintains the gateway. Its isolation (no imports, no regex, empty default allowlist), its guards on addresses
   and archive paths, the hold and the DNS answers are tested.

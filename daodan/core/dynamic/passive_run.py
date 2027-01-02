@@ -218,7 +218,7 @@ class Visits:
         if app.get("serve"):
             return self.served(run, number, app, work)
         if not zap.supported(run["engine"]):
-            return self.ordinary(run, number, app, work, "ZAP's isolated path needs Daodan's Kiri on Linux")
+            return self.ordinary(run, number, app, work, zap.UNMEASURED)
         found = passive_route.admitted(f"daodan-app-{number}", run["services"], run["rows"])
         if found["port"] is None or found["port"] != app["port"]:
             return self.ordinary(run, number, app, work, "; ".join(found["limits"]) or "the app has no checked port")
@@ -273,7 +273,7 @@ class Visits:
         (`run["project"]`, `DAODAN_SERVE`), visited behind ZAP while its driver answers the marks of each press over
         Daodan's channel, then stopped by the browser's STOP, or killed. Its `DAODAN-READY <port> <marks>` line is
         checked before anything trusts it."""
-        cause = None if zap.supported(run["engine"]) else "ZAP's isolated path needs Daodan's Kiri on Linux"
+        cause = None if zap.supported(run["engine"]) else zap.UNMEASURED
         cause = cause or self.pinned(run)  # before the app starts, so it does not wait on a pull
         folder = Path(run["out_dir"]) / f"served-{number}"
         shutil.rmtree(folder, ignore_errors=True)  # an earlier run's leftover is never read as this one's

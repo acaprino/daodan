@@ -441,7 +441,7 @@ def plan(
             ),
         })
     has_passive_request = False
-    zap_supported = zap.platform()
+    zap_supported = zap.runnable()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
         own = stated(entry, ui_by_root)
@@ -455,8 +455,7 @@ def plan(
             unsupported = on != WEB or bool(entry.get("pilot"))
             gaps.append({"kind": "passive_scan_not_piloted" if unsupported else "passive_scan_not_started",
                          "root": norm_root, "path": entry["declared_in"],
-                         "detail": ("ZAP requires a web browser pilot" if unsupported else
-                                    "ZAP's isolated path needs Daodan's Kiri on Linux")})
+                         "detail": "ZAP requires a web browser pilot" if unsupported else zap.UNMEASURED})
         # a proposal runs only where the person chose it, and then with the build it names (`module_commands.merged`),
         # whatever that build's grade: choosing the start chose the pair
         named = entry.get("built_by") if entry["needs_build"] and entry.get("grade") == GRADES["assistant"] else None

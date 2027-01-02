@@ -262,6 +262,40 @@ def test_a_run_whose_process_ended_says_nothing_of_its_container(wsl):
     assert machine._phases() == {}
 
 
+@pytest.mark.skipif(os.name != "nt", reason="the engine's lock is Windows's")
+def test_an_operation_of_another_version_of_kiri_is_seen_too(tmp_path):
+    old, new = tmp_path / "0.3.2", tmp_path / "0.4.0"
+    old.mkdir()
+    taken = container.engine_lock(old)
+    try:
+        assert machine._busy(new) is True and container.engine_lock(new) is None
+    finally:
+        taken.close()
+    assert machine._busy(new) is False
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows's own lock is in the test above")
+def test_the_lock_of_windows_is_that_of_every_version_or_none(tmp_path, monkeypatch):
+    import fcntl
+    monkeypatch.setitem(sys.modules, "msvcrt", types.SimpleNamespace(
+        LK_NBLCK=2, locking=lambda fd, mode, size: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)))
+    old, new = tmp_path / "0.3.2", tmp_path / "0.4.0"
+    old.mkdir()
+    container.engine_lock(old).close()
+    new.mkdir()
+    for first, second in ((old, new), (new, old)):
+        taken = container.engine_lock(first)
+        assert taken is not None and container.engine_lock(second) is None
+        taken.close()
+
+
+def test_a_machine_on_since_before_an_update_goes_off(wsl, lock):
+    """The new version's home comes with its first analysis: the distribution is the same one."""
+    container.engine_home().rmdir()
+    machine.Machine().stop()
+    assert wsl.running == [] and wsl.given == [("--terminate", container.DISTRO)]
+
+
 @pytest.fixture
 def lock(monkeypatch):
     """The engine's lock: `held` while an operation has it."""
@@ -586,19 +620,28 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
 
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1" or os.name != "nt",
                     reason="set DAODAN_CONTAINER_SMOKE=1 on a Windows with WSL 2")
-def test_the_real_machine_is_turned_on_and_off_by_hand_and_an_analysis_takes_it_over():
+def test_the_real_machine_is_turned_on_and_off_by_hand_and_an_analysis_takes_it_over(monkeypatch):
     """The page's two buttons on Daodan's own distribution. WSL turns off by itself one in which nothing works: what a
-    person turned on is still on after a minute and a half. The user's own distributions are never started."""
+    person turned on is still on after a minute and a half. The user's own distributions are never started: each
+    command that Daodan gives WSL names its own. What else runs proves nothing: a hosted Windows starts the user's by
+    itself (benchmarks/wsl-neighbour)."""
     import time
-    one = machine.Machine()
+    one, given = machine.Machine(), []
+
+    class Told(subprocess.Popen):
+        def __init__(self, args, *rest, **options):
+            given.append([str(word) for word in args])
+            super().__init__(args, *rest, **options)
+    monkeypatch.setattr(subprocess, "Popen", Told)
 
     def state():
         time.sleep(machine.FRESH + 1)
         found = one.read()
         running = container.wsl("--list", "--running", "--quiet").stdout.decode("utf-8", "replace").split()
         print("MACHINE", time.strftime("%H:%M:%S"), found, running, flush=True)
-        assert set(running) <= {container.DISTRO}
-        return found["state"], found["busy"], bool(running)
+        asked = [words[1:3] for words in given if words[0] == container.wsl_program()]
+        assert asked and all(words[0] == "--list" or words[1] == container.DISTRO for words in asked), asked
+        return found["state"], found["busy"], container.DISTRO in running
     on, off = ("on", False, True), ("off", False, False)
     try:
         one.start()

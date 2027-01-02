@@ -74,7 +74,9 @@ downloaded. The engine is reached only through its Docker-compatible command lin
 - **Windows** (`own_engine`). Kiri's release package and an Alpine base, both checked by SHA-256, are imported as the
   WSL 2 distribution `daodan-kiri`, with automount and Windows interop off (`WSL_CONF`). The daemon runs in a network
   namespace of its own that `pasta` joins to the outside (`DAEMON`), so it changes nothing of the namespace all WSL
-  distributions share. `engine.lock` allows one operation at a time; stopping the engine terminates the distribution.
+  distributions share. `engine.lock` allows one operation at a time, whichever installed version of Daodan asks
+  (`engine_locks`, with [one exception](../../reference/tool-playbook.md#kiri-040)); stopping the engine terminates the
+  distribution.
   A person can also keep it on [by hand](#the-machine-by-hand).
 - **Linux as root** (`kiri_linux.start`). The daemon runs in private mount, PID, cgroup, UTS, IPC and network
   namespaces, after `pivot_root` into an engine root made of the Alpine base, Kiri's binaries and `pasta`, with a
@@ -199,12 +201,12 @@ Symbols are in `container.py` unless another module is named.
    host address on the bridge. The proxy container runs `PROXY_IMAGE` by digest as `65532` with no capability and
    128 MiB, under the alias `proxy`; if it is not ready within 10 s the run fails. It listens at ports 53, 80 and
    443 with no `--sysctl`: Kiri, like Docker, sets `net.ipv4.ip_unprivileged_port_start=0` in each container's own
-   network namespace (Kiri 0.3.2, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`), and a run on a real
-   Kiri showed it ([ADR][gateway], Evidence). Once it is ready, `name_resolver`
+   network namespace (Kiri 0.4.0, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`), and a run on a real
+   Kiri 0.3.2 showed it ([ADR][gateway], Evidence). Once it is ready, `name_resolver`
    reads the address the engine gave it on that network and writes `nameserver <address>` as the one file
    `resolv.conf` of a volume `daodan-dns-<12 hex>`, with `cp` into a container that never starts. Each later
    container that may ask the outside mounts that file read-only over `/etc/resolv.conf` (`resolver`, `RESOLVERS`).
-   Kiri 0.3.2 offers no other way: its resolver answers no outside name on an internal network, with `--dns` too, and
+   Kiri 0.4.0 offers no other way: its resolver answers no outside name on an internal network, with `--dns` too, and
    it refuses `--dns` to a container that joins another's network. Without an address, or with a failed write, the
    run fails before any project code.
 9. **Tools** (`tool_phase`). The recipes of `preparation.NEEDS` install into the state volume only, without `/work`,
@@ -228,7 +230,9 @@ Symbols are in `container.py` unless another module is named.
     A Dockerfile build can receive its own declared arguments. It cannot inherit private start inputs.
 12. **Execution** (`phase` `execute`). `--cap-drop ALL`, plus `DAC_OVERRIDE` where the copy belongs to `65532`; the
     image's default user. `attached` counts the phase's seconds without the time a held connection waits for the
-    person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB). Within an analyzer of
+    person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB). When the code that
+    `docker start -a` ends with is the engine's and not the command's, the phase is `failed` with the engine's own
+    message and no exit code (`_engine_end`, [example](../../reference/tool-playbook.md#kiri-040)). Within an analyzer of
     step 5 a phase gets the smaller of its own limit and
     [what the analyzer has left](../steps/05-link-calls.md#time-and-phases) (`StageTime`).
     When a process start has private inputs, its build and verification run first in a separate container.
@@ -550,7 +554,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Over HTTP/2 a client may send requests for a second host on the TLS connection the proxy opened for an allowed one, when that host's certificate also names the second and its server answers for it: every name resolves to the proxy's one address, and the proxy decides once per connection, by the server name of the greeting. The reach ends at the names the allowed host's own certificate and server cover. Not measured | medium | `egress_proxy.dns_answer`, `_serve_tls` | None known: the proxy cannot see inside TLS | No: a known limit with no code ([ADR, with an example][gateway]) |
 | The engine pulls service images, base images, BuildKit and Dockerfile stage images outside the project proxy without a separate host decision | medium | `container.pin`, `phase`, `docker_build.pinned`, `network_guard` | Check each image's registry host with `egress.decide` | Yes ([ADR][perimeter]) |
 | No `--dns` is set, since Kiri's resolver answers no outside name on an internal network with it: the run's resolver is the mounted `resolv.conf`. UDP, ICMP and the isolation of the bridge's own gateway from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A probe from a prepare phase on a real Kiri | Yes ([ADR][perimeter]) |
-| Part of the proxy's wiring in the engine has no run on a real Kiri: the mounted `resolv.conf` in a joiner of the pod. A phase's resolver, ports 53, 80 and 443 bound by uid `65532`, and BuildKit's base-image pull and `RUN` through the proxy are measured | medium | `name_resolver`, `resolver` | A run of a pod with services on a real Kiri | No: it waits for that run ([ADR][gateway]) |
+| The proxy's wiring in the engine is measured on Kiri 0.3.2 and has no run on 0.4.0: the mounted `resolv.conf` of a phase and of a joiner of the pod, ports 53, 80 and 443 bound by uid `65532`, and BuildKit's base-image pull and `RUN` through the proxy | medium | `name_resolver`, `resolver` | The same tests on a real Kiri 0.4.0 | No: it waits for that run ([ADR][gateway]) |
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `pyright` and what the hash-checked package of `scip-python` depends on, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |

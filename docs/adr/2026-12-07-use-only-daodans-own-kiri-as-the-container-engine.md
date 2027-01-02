@@ -38,7 +38,7 @@ Podman or Kiri, nor any other engine. `container.find_engine` (`daodan/core/cont
 
 - On macOS and rootless Linux an analysis is static only until Kiri runs there; the gap names cause and remedy.
 - Linux hosts with AppArmor enabled or SELinux enforcing are a gap until measured (`kiri_linux.check_lsm`).
-- The pin moves only with Daodan (`container.KIRI_VERSION`, 0.3.2; upstream withdrew 0.3.0).
+- The pin moves only with Daodan (`container.KIRI_VERSION`). Kiri's own check for a newer release is off (`container.DAEMON`).
 - Image pulls go through the engine, outside the proxy: an open isolation gap.
 - Kiri's licence for redistribution is still to be verified.
 
