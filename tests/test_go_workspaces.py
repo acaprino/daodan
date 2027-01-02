@@ -158,11 +158,10 @@ def left(packages):
             for p in packages if p["ecosystem"] == "go"}
 
 
-@pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
-def test_the_go_command_s_answers_give_the_edges_and_the_requirements_left_to_a_registry(tmp_path, files, edges, registry):
-    facts = read(files)["facts"]
+def check(manifest, facts, files, edges, registry):
+    """The facts of the go command's answers against a case, up to the module graph."""
     assert {unit["root"] for unit in facts["units"]} == {posixpath.dirname(rel) for rel in files if rel.endswith("go.mod")}
-    graph = modules.sync_with_premap(project(tmp_path, files), facts)
+    graph = modules.sync_with_premap(manifest, facts)
     folder = {module["id"]: module["members"][0]["path"] for module in graph["modules"] if module["members"]}
     assert {(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"} == edges
     assert not [gap for gap in graph["gaps"] if gap["kind"] == "dependency_unresolved"]
@@ -170,6 +169,11 @@ def test_the_go_command_s_answers_give_the_edges_and_the_requirements_left_to_a_
     assert left(facts.get("packages", ())) == {" ".join(line.split()[:3]) for line in registry}
     # Only a module that leaves a requirement to a registry names one.
     assert {unit["root"] for unit in facts["units"] if unit.get("registries")} == {line.split()[0] for line in registry}
+
+
+@pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
+def test_the_go_command_s_answers_give_the_edges_and_the_requirements_left_to_a_registry(tmp_path, files, edges, registry):
+    check(project(tmp_path, files), read(files)["facts"], files, edges, registry)
 
 
 @pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
