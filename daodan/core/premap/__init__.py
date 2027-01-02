@@ -272,6 +272,13 @@ def _used(packages: list[dict]) -> list[dict]:
     return out
 
 
+def _ranked(toolchains: list[dict]) -> list[dict]:
+    """The version of a tool that only a Windows or macOS job sets up (`elsewhere`, `mercury_ci`) has the lowest rank: it
+    counts where no other statement gives one, in any folder, since not every reader of the record looks for the nearest."""
+    stated = {entry["tool"] for entry in toolchains if entry.get("version") and "elsewhere" not in entry}
+    return [entry for entry in toolchains if not entry.pop("elsewhere", False) or entry["tool"] not in stated]
+
+
 def _sdk(item: dict) -> str | None:
     """An MSBuild project can name an SDK as it names a package: two requests, with a version each."""
     return item.get("group") if item["ecosystem"] == "nuget" else None
@@ -413,6 +420,8 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
             entry.pop("_from")
     if out.get("packages"):
         out["packages"] = _used(out["packages"])
+    if out.get("toolchains"):
+        out["toolchains"] = _ranked(out["toolchains"])
     covers = _covered(parts)
     kept, superseded = [], []
     for unit in out.get("units", []):

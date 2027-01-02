@@ -207,6 +207,24 @@ def test_two_model_commands_disagreeing_keep_the_first_declared():
     assert only["conflicts"] == [{"field": "version", "value": "1.80.0", "source": "rustup@1", "kept_from": "cargo@1"}]
 
 
+@pytest.mark.parametrize("stated, versions", [
+    ({"version": "22", "declared_in": ".nvmrc"}, ["22"]),
+    ({"version": "22", "declared_in": "docs/.nvmrc"}, ["22"]),
+    ({"version": "22", "declared_in": "Dockerfile"}, ["22"]),
+    ({"declared_in": "shop.csproj"}, ["20", None]),
+], ids=["a file", "a file of another folder", "an image", "a tool without a version"])
+def test_a_version_that_only_another_system_sets_up_counts_where_no_other_source_gives_one(stated, versions):
+    """A Windows job sets Node.js 20 up (`elsewhere`). Every other statement of a version goes before it, the one of
+    another tool does not count, and the record never shows the mark."""
+    windows = {"tool": "node", "version": "20", "declared_in": ".github/workflows/win.yml#jobs.app.steps.1", "root": ".",
+               "elsewhere": True}
+    joined = premap.join([part("mercury-ci", "reader", toolchains=[windows]), part("mercury-manifests", "reader", toolchains=[
+        {"tool": "node", **stated}, {"tool": "go", "version": "1.24", "declared_in": "go.mod"}])])["toolchains"]
+    assert [item.get("version") for item in joined if item["tool"] == "node"] == versions
+    assert [item["version"] for item in joined if item["tool"] == "go"] == ["1.24"]
+    assert not [item for item in joined if "elsewhere" in item]
+
+
 def test_a_field_one_source_does_not_give_is_no_conflict():
     reader = unit(".", "python-project", "Acme_Cli", manifest="pyproject.toml")
     model = unit(".", "python-project", "acme-cli", manifest="pyproject.toml", source_roots=["src"])
