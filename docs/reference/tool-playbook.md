@@ -826,13 +826,19 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `DOTNET_ROLL_FORWARD=Major`, which takes the next major version only where the one asked for is missing.
 - **A project SDK is a package only with a version (2 January 2027).** `<Project Sdk="Microsoft.NET.Sdk">` is carried by the
   .NET SDK. `<Project Sdk="Shop.Testing/4.0.2">`, or the same name pinned under `msbuild-sdks`, is downloaded by NuGet. Tell
-  them apart by the version, never by a list of names.
+  them apart by the version, never by a list of names. The one exception is a version written for an SDK that the .NET SDK
+  carries ([limits](build-tools/dotnet.md#limits-and-known-gaps)).
 - **What MSBuild adds is defined outside the project.** NuGet's targets make a `PackageReference` and a `PackageVersion` of each
   `GlobalPackageReference`. Their `DefiningProjectFullPath` is NuGet.targets, so a reader that keeps the project's files alone
   drops them. Ask for the item that the project writes.
 - **A reference without a version is not always central (2 January 2027).** `PackageReference Update` in a file that every
   project imports gives the version to the project's own item. The item's `DefiningProjectFullPath` stays the project file, and
   nothing names the other file.
+- **NuGet's audit can stop a restore (2 January 2027).** `dotnet restore` warns of the advisories of the day (NU1901 to
+  NU1904), and a project that treats warnings as errors does not restore. It happened to two cases of the NuGet proof, and
+  before to [an analysis](../../benchmarks/app-on-windows/README.md). A proof that only asks which packages are selected
+  passes `-p:NuGetAudit=false`. Daodan's own restore does not yet
+  ([PRB-98](../plans/analisi-motore-sca/05-lacune-e-problemi.md)).
 - **A command with recorded answers is a contract.** `tests/fixtures/premap/dotnet/` finds an answer by the whole command.
   An item is added to `ITEMS` together with new recordings, or asked only where a file needs it.
 - **Still open** for these tools: the
