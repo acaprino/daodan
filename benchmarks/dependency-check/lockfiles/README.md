@@ -131,6 +131,10 @@ TypeScript is a development dependency. OSV-Scanner labels neither sample for de
 so this comparison measures additional classifications. It cannot verify them independently.
 The [scope tests](../../../tests/test_mercury.py) check known paths, shared releases and cycles.
 
+**2 January 2027, Mercury `1.27.6-daodan.43`, OSV-Scanner 2.8.1.** The same eight inputs give the same counts: 3,594
+pairs in Daodan, 3,600 in OSV-Scanner, 3,593 checked. The six pairs that only OSV-Scanner lists are workspaces of the
+projects. The one that is not checked is the patched package. The two Git packages stay outside npm in both.
+
 Use the same binary and files as in [Repeat](#repeat), plus Daodan's pinned Node release and bundled archive.
 
 ```sh
