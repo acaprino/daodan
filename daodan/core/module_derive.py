@@ -126,7 +126,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
             prefix = rel_file.split("gradle/wrapper/", 1)[0] if "gradle/wrapper/" in rel_file else rel_file.split(".mvn/wrapper/", 1)[0]
             return prefix.rstrip("/") or "."
         folder = stated_for(item)
-        folder = _dirname(rel_file) if folder == "." else folder
+        folder = _dirname(rel_file) if folder == "." and not item.get("root") else folder
         return next((root for root in physical_roots if inside(folder, root)), folder)
 
     def nearness(item: dict) -> tuple[int, bool, bool]:
