@@ -156,6 +156,8 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
         if not target:
             for name in (node.get("Remove") or "").split(";"):
                 held.pop((node.tag, name.strip().casefold()), None)
+        if "://" in f"{target} {version}":  # an address can hold a credential, as `stack_recognition` says of a declaration's
+            target, version = "", None  # a version without its condition would seem to hold everywhere
         for name in map(str.strip, (node.get("Include") or node.get("Update") or "").split(";")):
             if not PACKAGE_ID.fullmatch(name):
                 continue

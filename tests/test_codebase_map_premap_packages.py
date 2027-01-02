@@ -582,6 +582,13 @@ def test_each_condition_of_an_msbuild_file_has_its_version_and_none_is_chosen(ce
     assert _read(central, project) == {"Directory.Packages.props": given, "App/App.csproj": asked}
 
 
+@pytest.mark.parametrize("fields", ["Version=\"1.0.0\" Condition=\"'$(Feed)' == 'https://user:invented@packages.example.org/'\"",
+                                    'Version="https://user:invented@packages.example.org/"'], ids=["condition", "version"])
+def test_a_package_keeps_neither_an_address_nor_the_version_that_depends_on_it(fields):
+    assert _read("<Project />", _items(f'<PackageReference Include="Kit" {fields} />')) == {
+        "Directory.Packages.props": [], "App/App.csproj": [("Kit", None, None, 2)]}
+
+
 @pytest.mark.parametrize("rows,asked", [
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" Version="1.5.0" />'],
      [("Kit", "1.5.0", None, 3)]),
