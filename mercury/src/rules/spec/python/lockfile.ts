@@ -365,10 +365,11 @@ export function parseRequirementsTxt(
   content: string,
   { pl, file }: { pl: Payload; file: string }
 ): void {
+  // As pip does (`break_args_options`), the options start at the first word with a dash. One of them can hold a key.
   const lines = content
     .replaceAll(/\\\r?\n/g, ' ')
     .split(/\r?\n/)
-    .map((line) => before(line, /\s--hash[=\s]/));
+    .map((line) => before(line.trim(), /\s-/));
   pl.dependencies = requirements(lines, {
     pl,
     file,

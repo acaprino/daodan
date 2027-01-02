@@ -214,6 +214,22 @@ describe('python lockfile: requirements files', () => {
     );
   });
 
+  it('should end a requirement where pip reads the options of its line', async () => {
+    const text = [
+      'one==1.0 --config-settings editable_mode=compat',
+      'two>=2,<3 --global-option="--with-key=Summer2026" --hash=sha256:0f0f',
+      'three-four==3.0 ; python_version < "3.13" --hash=sha256:0f0f',
+      '  -e git+https://git.example.test/five.git@main#egg=five --config-settings editable_mode=compat',
+    ];
+
+    expect(await declared({ 'requirements.txt': text.join('\n') })).toStrictEqual([
+      'one ==1.0 requirements.txt:1',
+      'two >=2,<3 requirements.txt:2',
+      'three-four ==3.0 python_version < "3.13" requirements.txt:3',
+      'five requirements.txt:4',
+    ]);
+  });
+
   it('should name no distribution from a path, or from a URL that does not say one', async () => {
     const text = [
       './libs/local#egg=local',
