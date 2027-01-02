@@ -5,6 +5,9 @@ import type { FileSelector } from './types/rule.js';
 // Mercury's file dictionary. A filename is a candidate for a parser, never a package or a
 // technology declaration. Only filenames and paths (not file contents) are matched as expressions.
 const yaml = (name: string): string[] => [name + '.yaml', name + '.yml'];
+// pip fixes no name for a requirements file: these are the names of the `pip_requirements` manager, and the Python
+// reader opens the same ones.
+export const requirementsName = /(?:^|\/)[\w-]*requirements(?:[-._]\w+)?\.(?:txt|pip)$/;
 const gitlab = yaml('.gitlab-ci');
 const selectors: Partial<Record<keyof typeof managers, FileSelector[]>> = {
   ansible: [/(?:^|\/)tasks\/[^/]+\.ya?ml$/],
@@ -114,7 +117,7 @@ const selectors: Partial<Record<keyof typeof managers, FileSelector[]>> = {
   osgi: [/(?:^|\/)src\/main\/features\/.+\.json$/],
   paket: ['paket.dependencies'],
   pep621: ['pyproject.toml'],
-  pip_requirements: [/(?:^|\/)[\w-]*requirements(?:[-._]\w+)?\.(?:txt|pip)$/],
+  pip_requirements: [requirementsName],
   pip_setup: ['setup.py'],
   pipenv: ['Pipfile', 'Pipfile.lock'],
   pixi: ['pixi.toml', 'pyproject.toml'],

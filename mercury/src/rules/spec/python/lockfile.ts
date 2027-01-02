@@ -5,6 +5,7 @@ import { parse as parseToml } from 'smol-toml';
 
 import { portablePath } from '../../../common/helpers.js';
 import { l } from '../../../common/log.js';
+import { requirementsName } from '../../../managerFiles.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
 import { closing, sourceText, tokens } from '../manifestTokens.js';
@@ -16,10 +17,8 @@ import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Token } from '../manifestTokens.js';
 
 const PROJECT = 'pyproject.toml';
-// pip fixes no name for a requirements file. These are the names Renovate's `pip_requirements` manager reads by default
-// (`(^|/)[\w-]*requirements([-.]\w+)?\.(txt|pip)$`), plus every `.txt` of a `requirements` folder, as Dependabot reads
+// Beside the names of its manager (`requirementsName`), every `.txt` of a `requirements` folder, as Dependabot reads
 // them (`requirements/base.txt`): a file name, text without grammar.
-export const requirementsName = /^[\w-]*requirements(?:[-.]\w+)?\.(?:txt|pip)$/;
 export const requirementsText = /(?:^|\/)requirements\/[^/]*\.txt$/;
 // A bare URL, directive or local path cannot establish a distribution name.
 const requirement =
@@ -103,7 +102,7 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
       manifests.push(pl);
     } else if (
       file.type === 'file' &&
-      (requirementsName.test(file.name) || requirementsText.test(portablePath(file.fp)))
+      [requirementsName, requirementsText].some((name) => name.test(portablePath(file.fp)))
     ) {
       const content = await provider.open(file.fp);
       if (!content) {
