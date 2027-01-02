@@ -338,6 +338,28 @@ test('yarn Classic and Berry omit local sources and keep the registry identity',
   expect(berry.nodes).toStrictEqual([{ key: 'real@1.0.0', name: 'real', version: '1.0.0' }]);
 });
 
+test('a yarn.lock of a later version has its packages and no gap, as Yarn reads it', async () => {
+  const provider = new FakeProvider({
+    paths: { '/': ['yarn.lock'] },
+    files: {
+      '/yarn.lock': `__metadata:
+  version: 99
+"part@npm:1":
+  resolution: "part@npm:1.0.0"
+  version: 1.0.0
+`,
+    },
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
+
+  expect(inventory.nodeLocks.flatMap(({ nodes }) => nodes)).toStrictEqual([
+    { key: 'part@1.0.0', name: 'part', version: '1.0.0' },
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([]);
+});
+
 test('bun reads JSONC, skips workspace entries and refuses malformed JSON', () => {
   const bun = readLock(
     'bun.lock',
