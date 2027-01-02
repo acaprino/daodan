@@ -480,12 +480,26 @@ def test_a_lockfile_marked_as_generated_is_still_evidence():
     assert left_out == ("api/client.py", "gen/")
 
 
-def test_the_lockfiles_are_among_those_the_scanner_reads(real_stack, tmp_path):
-    """Its inventory names them in the reader of no rule, beside the other files of the package managers."""
+def test_the_lockfiles_are_the_ones_the_scanner_reads(real_stack, tmp_path):
+    """Every name the scanner asks for and every one of `LOCKFILES`, each alone in a folder: what it answers as a lockfile
+    is what Daodan takes for one. A name on one side only would lose the releases of a lockfile marked as generated, or
+    keep a generated file that is no lockfile."""
     written = tmp_path / "inventory.json"
     subprocess.run([stack_analyser.node(tmp_path), stack_analyser.cli(), "--inventory", written], check=True)
     [reads] = [reader["reads"] for reader in json.loads(written.read_text(encoding="utf-8"))["readers"] if "tech" not in reader]
-    assert stack_recognition.LOCKFILES <= {name for name in reads if isinstance(name, str)}
+    names = {name for name in reads if isinstance(name, str) and not {"*", "/"} & set(name)}
+    names |= {"pylock.dev.toml", *stack_recognition.LOCKFILES}
+    # A Node lockfile is answered when it is well formed: any other text in it is a gap, as in a manifest.
+    npm = '{"packages": {}}'
+    empty = {"bun.lock": '{"lockfileVersion": 1, "workspaces": {"": {}}, "packages": {}}', "npm-shrinkwrap.json": npm,
+             "package-lock.json": npm, "pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}\n", "yarn.lock": ""}
+    for at, name in enumerate(sorted(names)):
+        folder = tmp_path / "app" / str(at)
+        folder.mkdir(parents=True)
+        (folder / name).write_text(empty.get(name, "x\n"), encoding="utf-8")
+    answer = stack_analyser.run(tmp_path / "app")
+    read = {Path(lock["path"]).name for field in ("lockfiles", "nodeLocks", "npmLocks") for lock in answer[field]}
+    assert read == {name for name in names if stack_recognition._is_lockfile(name)}
 
 
 def test_an_untrusted_host_cannot_be_smuggled_in_as_a_declaration():
