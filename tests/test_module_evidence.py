@@ -532,8 +532,8 @@ def test_go_goproxy_sanitization_remote_replace_and_single_failure_gap():
         {"returncode": 0, "root": "/work", "stderr": "", "stdout": ""},
     ])
     assert ok["facts"]["units"][0]["registries"] == ["https://proxy.corp.example:8443", "https://proxy.golang.org"]
-    assert ok["facts"]["packages"] == [
-        {"ecosystem": "go", "name": "fork.example/a", "declared_in": "go.mod", "version": "v1.2.3"}]
+    assert ok["facts"]["packages"] == [  # the alias is the path that go.mod requires, which proves the fork's technology
+        {"ecosystem": "go", "name": "fork.example/a", "declared_in": "go.mod", "version": "v1.2.3", "alias": "old.example/a"}]
 
     failed = go.read(ctx, cmds, [
         {"returncode": 0, "root": "/work", "stderr": "", "stdout": json.dumps({"GOPROXY": "https://proxy.golang.org"})},
