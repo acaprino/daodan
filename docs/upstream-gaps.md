@@ -501,8 +501,9 @@ have one each.
 with a fork at `^2`. A qualifying lock entry has to resolve from that parent to the fork at 2.x.
 Another copy at the root cannot stand in for a nearer copy at 1.x.
 
-**Example.** An app accepts any version of `paint` and the lock chooses 2. A nested rule
-for `paint@1` has no matching parent unless the rule itself replaces that parent with 2.
+**Example.** An app accepts any version of `paint` and the lock chooses 2. npm still applies a nested
+rule for `paint@1` to the dependencies of that copy, and npm 10 also calls the copy invalid. Daodan
+relates no copy to the rule.
 
 **Example.** A shop keeps `"paint": "*"` among its overrides. npm leaves every request for `paint` as its
 package wrote it, so Daodan relates no copy to that rule.
@@ -519,18 +520,21 @@ manager. A v1 lock lacks package locations.
 follows npm's order in the selected lock's `packages` table (v2 or v3). For each request it takes the first key
 that matches, from the innermost object outwards, and the package it leads to continues from that key. A copy
 counts only if its name and release answer the rule. A key with a range reads the request: an alias counts with the
-range of its target, a tag or a folder always passes and a repository needs `#semver:`. A bundled copy and a package
-with its own shrinkwrap keep their releases. The comparison of ranges is `npm_override_covers` in the shared
-[version adapter](../daodan/core/versions.py). npm 11.21.3 and 10.9.9 select the same 106 pairs of rule and slot in
-the 14 projects, and agree on [15 invented cases](../tests/fixtures/npm-overrides.json). **Real container ·
-supported** (2 January 2027): on the units that Daodan finds the 82 rows agree, and `npm ci` installs what the lock
-says in 13 of the 14 projects ([runs, and the lock that npm refuses](../benchmarks/mercury-kiri/README.md#node-overrides)).
-A v2 lock of a real project is **unverified**.
+range of its target, a tag or a folder always passes and a repository needs `#semver:`. A bundled copy keeps its
+release. The packages under one with its own shrinkwrap keep theirs too, which npm 12 no longer grants. The comparison
+of ranges is `npm_override_covers` in the shared [version adapter](../daodan/core/versions.py). npm 11.21.3 and 12.2.3
+load the same 106 pairs of rule and slot from the 14 projects, and npm 10.9.9
+[leaves six of them out](../benchmarks/mercury-kiri/README.md#node-overrides). npm 10 and 11 agree with Daodan on
+[15 invented cases](../tests/fixtures/npm-overrides.json), and npm 12 on all but the one of the shrinkwrap. **Real
+container · supported** (2 January 2027): on the units that Daodan finds the 82 rows agree, and `npm ci` installs what
+the lock says in 13 of the 14 projects
+([runs, and the lock that npm refuses](../benchmarks/mercury-kiri/README.md#node-overrides)). A v2 lock of a real
+project is **unverified**.
 
 **Known limits.** A key that holds only other keys, such as `minimatch@10`, also narrows its own package in npm, and
-Daodan writes no rule for it. `legacy-peer-deps` is not read. A prerelease in a key can give a different answer.
-`paint` and `paint@*` in one object count as one key. npm keeps one set of rules for a package with two consumers,
-while Daodan keeps every rule that reaches it.
+Daodan writes no rule for it. `legacy-peer-deps` is not read. A prerelease in a key can give a different answer, and so
+can a request or a copy that comes from a Git repository. `paint` and `paint@*` in one object count as one key. npm
+keeps one set of rules for a package with two consumers, while Daodan keeps every rule that reaches it.
 
 **pnpm references · from Mercury `1.27.6-daodan.44`.** In `pnpm-workspace.yaml` a `$name` refers to the
 `package.json` beside it. As in the source of pnpm 10.28.0 and 11.29.2, the reader looks in `optionalDependencies`,

@@ -53,8 +53,8 @@ Nella stessa cartella c’è anche un progetto Python. Solo l’unità npm ricev
 alla copia che il pacchetto può usare secondo il lockfile.
 
 **Node, verifica statica.** Sui 14 progetti della [prova sugli override](../../benchmarks/mercury-kiri/README.md#node-overrides)
-restano identiche le 22.062 selezioni npm. Delle 82 associazioni storiche 62 sono confermate con npm 11 e npm 10,
-18 erano assegnate all’unità o alla regola sbagliata e 2 avevano una versione che nessuna regola governa.
+restano identiche le 22.062 selezioni npm. Delle 82 associazioni storiche 62 sono confermate con npm 11 e npm 12 (61
+con npm 10), 18 erano assegnate all’unità o alla regola sbagliata e 2 avevano una versione che nessuna regola governa.
 Nessuna associazione giusta è andata persa. Il confronto con npm ha tolto 11 collegamenti in più fra regola e copia
 in `bruno` e `tududi`. Su altri due progetti Mercury conserva tutti i 39 selettori pnpm e le loro destinazioni.
 La prova usa le identità storiche delle unità e un grafo ridotto.

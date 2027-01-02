@@ -228,12 +228,16 @@ the graph Kiri would build. No project ran and no timing was repeated.
 under `paint` follows only the second rule: npm takes the first key that matches, from the
 innermost object outwards.
 
-**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) asks npm's own `OverrideSet` and
-`dep-valid` which lock slots each rule selects. npm 11.21.3 (Arborist 9.9.4) and npm 10.9.9
-(Arborist 8.0.5) give the same 106 pairs of rule and slot as Daodan `92affcc7` in the 14 projects.
-`5aa59f3a8` related 11 more: in `bruno` and `tududi` a general rule also took copies that a more
+**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) walks each lock by the rule that Daodan
+follows and asks npm's own `OverrideSet` and `dep-valid` about every request. npm 10.9.9, 11.21.3 and 12.2.3
+(Arborist 8.0.5, 9.9.4 and 10.0.5) give the same 106 pairs of rule and slot as Daodan `92affcc7` in the 14
+projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general rule also took copies that a more
 specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through `minimatch@10`,
 a key that holds only other keys. Daodan writes no rule for them.
+
+That script can show a wrong comparison, not a wrong rule. The tree that npm itself loads from the 14 locks
+gives the same 106 pairs with 11.21.3 and 12.2.3. The tree of 10.9.9 leaves six out: four in `tududi`, one in
+`bruno` and one in `geolibre`, so npm 10 does not confirm the row on `undici`.
 
 To repeat both checks, take the revisions in [timing.csv](timing.csv). For every
 distinct case and lock path in [npm-overrides.csv](npm-overrides.csv), copy the lock to
