@@ -169,3 +169,99 @@ def test_no_question_writes_the_index_whose_hook_the_configuration_names(tmp_pat
     git(project, *tree_scope.GIT_OPTIONS, "status")
     if not mark.exists():
         pytest.skip("this machine's Git takes no hook from the repository's configuration")
+
+
+@pytest.fixture
+def shop(tmp_path):
+    """`(make, mark)`: `make(folder)` is a repository with one committed file, and `mark` is what the program of its
+    `filter` leaves. `make(..., filter=name)` names that program in the configuration, for a file changed since."""
+    mark = tmp_path / "MARK"
+
+    def make(folder: Path, **settings: str) -> Path:
+        folder.mkdir(parents=True)
+        (folder / "app.py").write_text("import django\n", encoding="utf-8")
+        for arguments in (("init", "-q"), ("add", "app.py"), ("commit", "-q", "-m", "one")):
+            git(folder, *arguments)
+        for name, value in settings.items():
+            git(folder, "config", "--local", name.replace("__", "."), value)
+        return folder
+
+    return make, mark
+
+
+def program(mark: Path) -> str:
+    return f"touch '{mark.as_posix()}' && cat"
+
+
+def runs_when_asked_plainly(folder: Path, mark: Path) -> bool:
+    """The control: the same `git status`, without what Daodan puts before it. Git reads the content of a changed file
+    only when its length is still the same."""
+    subprocess.run(["git", "status", "--porcelain"], cwd=folder, env={**os.environ, **CLEAN}, capture_output=True)
+    return mark.exists()
+
+
+@pytest.mark.parametrize("setting", ["clean", "process"])
+@pytest.mark.parametrize("name", ["unspecified", "unset"])
+def test_a_filter_called_like_no_filter_runs_nothing(shop, tmp_path, name, setting):
+    """`check-attr` says `unspecified` and `unset` both where there is no filter and for a filter of that name."""
+    make, mark = shop
+    project = make(tmp_path / "shop", **{f"filter__{name}__{setting}": program(mark)})
+    (project / ".gitattributes").write_text(f"*.py filter={name}\n", encoding="utf-8")
+    (project / "app.py").write_text("import bottle\n", encoding="utf-8")
+
+    assert source_files.git_info(project)["dirty"] is True
+    assert not mark.exists()
+    assert runs_when_asked_plainly(project, mark)
+
+
+@pytest.mark.parametrize("attributes, second", [("app.py filter=shop", "../../b"), ("b/app.py filter=shop", "../..")],
+                         ids=["another work tree", "a work tree around the one asked"])
+def test_status_is_asked_only_of_the_repository_that_said_its_filters(shop, tmp_path, attributes, second):
+    """A `core.worktree` sends the questions of the folder to `a`, whose own one sends them on."""
+    make, mark = shop
+    project = make(tmp_path / "shop", core__worktree="../a")
+    make(project / "b")
+    middle = make(project / "a", core__worktree=second, filter__shop__clean=program(mark))
+    (middle / ".git/info").mkdir(exist_ok=True)
+    (middle / ".git/info/attributes").write_text(attributes + "\n", encoding="utf-8")
+    if second == "../..":  # the index of `a` names the files of the whole shop
+        git(middle, "update-index", "--add", "--cacheinfo", f"100644,{git(middle, 'rev-parse', 'HEAD:app.py')},b/app.py")
+    (project / "b/app.py").write_text("import bottle\n", encoding="utf-8")
+
+    said = source_files.git_info(project)
+    assert (said["dirty"], said["dirty_unknown"]) == (None, source_files.UNASKED)
+    assert not mark.exists()
+    assert runs_when_asked_plainly(middle, mark)
+
+
+def test_a_repository_kept_among_the_files_of_a_clone_runs_nothing(shop, tmp_path):
+    """A clone carries no configuration of its own, but any file: these are those of a whole repository."""
+    make, mark = shop
+    source, kept = make(tmp_path / "source"), make(tmp_path / "kept")
+    folder = source / "packages/shop"
+    shutil.copytree(kept / ".git", folder, ignore=shutil.ignore_patterns("hooks", "logs"))
+    for file, text in {"app.py": "import bottle\n", ".gitattributes": "*.py filter=unset\n", "refs/tags/.keep": "",
+                       "config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = .\n"
+                                 f"[filter \"unset\"]\n\tclean = \"{program(mark)}\"\n"}.items():
+        (folder / file).parent.mkdir(exist_ok=True)
+        (folder / file).write_text(text, encoding="utf-8")
+    git(source, "add", "-A", "-f")
+    git(source, "commit", "-q", "-m", "two")
+    git(tmp_path, "clone", "-q", "--no-local", source.as_posix(), "clone")
+
+    source_files.git_info(tmp_path / "clone/packages/shop")
+    assert not mark.exists()
+    assert runs_when_asked_plainly(tmp_path / "clone/packages/shop", mark)
+
+
+def test_a_repository_is_listed_without_the_configuration_of_the_folder_the_app_starts_in(shop, tmp_path, monkeypatch):
+    make, _ = shop
+    asked, other = make(tmp_path / "asked"), make(tmp_path / "other")
+    git(other, "branch", "-m", "other")
+    git(asked, "branch", "-m", "main")
+    start = make(tmp_path / "start", **{f"url__{other.as_uri()}__insteadOf": asked.as_uri()})
+    monkeypatch.chdir(start)
+
+    listed = repository._listed(asked.as_uri(), tmp_path / "work", ("file",))
+    assert [branch["name"] for branch in listed["branches"]] == ["main"]
+    assert "other" in git(start, "ls-remote", asked.as_uri())

@@ -52,7 +52,8 @@ def parse(address: str) -> dict:
 
 def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd: Path | None = None, text: bool = True,
          objects: Path | None = None):
-    """Git with nothing of the user's or the system's configuration, never asking, in English. `text` false answers
+    """Git with nothing of the user's or the system's configuration, never asking, in English. It starts in `cwd`, else in
+    `work`: the folder Daodan runs in can hold a repository, whose configuration names programs too. `text` false answers
     in bytes, as the project's own text needs (a carriage return is not a line's end); `objects`: another store to
     read from beside the repository's own."""
     work.mkdir(parents=True, exist_ok=True)
@@ -67,7 +68,7 @@ def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd
         raise ValueError("git executable not found on PATH")
     return run_git(git_bin, "-c", "core.symlinks=false", "-c", "core.longpaths=true",
                    "-c", "core.excludesFile=", *arguments,  # nor the user's ignore file
-                   transports=transports, environment=environment, cwd=cwd, timeout=seconds,
+                   transports=transports, environment=environment, cwd=cwd or work, timeout=seconds,
                    stdin=subprocess.DEVNULL, **({"encoding": "utf-8", "errors": "replace"} if text else {}))
 
 

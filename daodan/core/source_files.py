@@ -259,8 +259,11 @@ def git_info(root: Path) -> dict | None:
     checkout declares for it (.gitattributes, its configuration's program),
     which would run the project's code on the host: where a tracked file has
     one (`check-attr`, which reads attributes and runs nothing), or Git does
-    not say, `dirty` is None and `dirty_unknown` says why. Status asks no
-    submodule (each would run its own filters) and writes no index (`run_git`).
+    not say, `dirty` is None and `dirty_unknown` says why. All of it is asked
+    at the top of the tree, and only where the repository found there is the
+    root's: a `core.worktree` can put another one there, whose filters nobody
+    asked for. Status asks no submodule (each would run its own filters) and
+    writes no index (`run_git`).
     """
     git = git_executable()
     top = work_tree(root) if git is not None else None
@@ -279,11 +282,13 @@ def git_info(root: Path) -> dict | None:
     declared = (run("config", "--local", "--get-all", "remote.origin.url") or b"").decode("utf-8", "replace").split("\n")[0]
     if name := repository_name(declared.strip()):
         info["repository"] = name
-    listed = run("ls-files", "-z", at=top)
+    place = ("rev-parse", "--show-toplevel", "--absolute-git-dir")
+    asked = run(*place)
+    listed = run("ls-files", "-z", at=top) if asked and asked == run(*place, at=top) else None
     said = run("check-attr", "--stdin", "-z", "filter", at=top, given=listed) if listed is not None else None
     if said is None or any(value not in (b"unspecified", b"unset") for value in said.split(b"\0")[2::3]):
         return {**info, "dirty": None, "dirty_unknown": UNASKED if said is None else FILTERED}
-    status = run("status", "--porcelain", "--ignore-submodules=all")
+    status = run("status", "--porcelain", "--ignore-submodules=all", at=top)
     return {**info, "dirty": bool(status.strip()) if status is not None else None,
             **({"dirty_unknown": "git status did not answer"} if status is None else {})}
 

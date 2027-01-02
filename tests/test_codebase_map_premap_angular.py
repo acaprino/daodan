@@ -355,7 +355,7 @@ def test_nothing_of_angular_starts_on_the_host_without_an_engine(tmp_path, monke
     assert "framework_entries" not in record
     # Daodan's own git lists the files of the perimeter (hooks and fsmonitor off); the project's code, nothing else, is what must not start
     assert {Path(argv[0]).stem for (argv, *_) in started} <= {"git"}
-    assert all("core.hooksPath=/dev/null" in argv and "core.fsmonitor=false" in argv for (argv, *_) in started)
+    assert all("core.hooksPath=/dev/null" in argv and "core.fsmonitor=" in argv for (argv, *_) in started)
     assert sorted(path.name for path in marks.iterdir()) == []
 
 
