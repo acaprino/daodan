@@ -16,6 +16,9 @@ from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from test_codebase_map_stack_recognition import declared  # noqa: E402
 
+# A package the project references and never uses: its reference says in a trap that this is no service of the project.
+REFERENCED_ONLY = {("ardalis-cleanarchitecture", "Azure Application Insights"), ("jellyfin", "Graylog")}
+
 
 class CorpusServiceRulesTests(unittest.TestCase):
     def work(self) -> Path:
@@ -36,8 +39,12 @@ class CorpusServiceRulesTests(unittest.TestCase):
                     expected = CORPUS / "fixtures" / fixture / "expected.json"
                     if not expected.is_file():
                         expected = ROOT / "examples" / fixture / "expected.json"
-                    labels[fixture] = {s["name"] for s in json.loads(expected.read_text(encoding="utf-8"))["services"]}
-                self.assertIn(row["expected_service"], labels[fixture])
+                    labels[fixture] = json.loads(expected.read_text(encoding="utf-8"))
+                service, label = row["expected_service"], labels[fixture]
+                if (fixture, service) in REFERENCED_ONLY:
+                    self.assertTrue(any(service in trap and "not a service" in trap for trap in label["traps"]))
+                else:
+                    self.assertIn(service, {s["name"] for s in label["services"]})
                 self.assertGreater(int(row["line"]), 0)
                 self.assertEqual(service_registry.entry_category(self.entries[row["id"]]), "service")
 
