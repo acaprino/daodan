@@ -37,10 +37,11 @@ SOURCES = (premap.module_graph, premap.python_build, premap.requirements, premap
            uv_pip, premap.stack_packages)
 # `requested` in the report is a name that the file asks for, and not one that another package needs.
 PIP = ["uv", "tool", "run", "--from", "pip", "pip", "install", "--dry-run", "--ignore-installed", "--quiet", "--report", "-", "-r"]
-# A shop that keeps its lists in a hidden folder: `limits` only limits, and the tests take the list of the shop as a limit.
-# Its extra asks for `idna` too, and nobody resolves an extra: the one name is two rows of step 9.
+# A shop that keeps its lists in a hidden folder: `limits` only limits, as its one command shows, and the tests take the list
+# of the shop as a limit. Its extra asks for `idna` too, and nobody resolves an extra: the one name is two rows of step 9.
 SHOP = {"pyproject.toml": '[project]\nname = "shop"\nversion = "1"\noptional-dependencies.names = ["idna>=2"]\n\n'
                           '[tool.pytest.ini_options]\ntestpaths = ["tests"]\n',
+        "Makefile": "install:\n\tpip install -r .ops/requirements.txt -r .ops/requirements-test.txt\n",
         ".ops/requirements.txt": "-c limits-requirements.txt\nidna\n",
         ".ops/limits-requirements.txt": "idna==3.7\ncertifi==2024.7.4\n",
         ".ops/requirements-test.txt": "-c requirements.txt\npytest==8.3.4\n"}
@@ -98,7 +99,8 @@ def reduce(facts: dict, report: dict, installs: dict[str, dict]) -> dict:
         for name, one in installed.items():
             said = final.get(name, {})
             if one["direct"]:
-                if one.get("requested_revision") in (said.get("version"), said.get("requirement")) or not said.get("origin"):
+                revision = one.get("requested_revision")  # only of a repository whose address says a branch, a tag or a commit
+                if revision and revision in (said.get("version"), said.get("requirement")) or not said.get("origin"):
                     differences.append(f"step 9 takes {name}, from an address, for a release of the index")
             elif name in resolved and said.get("version") != resolved[name]:
                 differences.append(f"step 9 checks {name} {said.get('version')}, uv resolved {resolved[name]}")
@@ -201,6 +203,23 @@ def test_the_four_facts_of_a_hidden_folder_agree(shop):
 def test_a_fact_that_does_not_agree_is_a_difference(shop, answer, difference):
     facts, report, installs = shop
     assert any(difference in one for one in reduce(facts, report, {**installs, ".ops/requirements.txt": answer})["differences"])
+
+
+@pytest.mark.parametrize("vcs,version,differs", [
+    ({}, None, False), ({"commit_id": "0" * 40}, None, False),
+    ({"requested_revision": "main", "commit_id": "0" * 40}, None, False),
+    ({"requested_revision": "main", "commit_id": "0" * 40}, "main", True),
+], ids=["an archive", "a repository", "its branch", "its branch as a version"])
+def test_an_address_agrees_unless_its_revision_is_taken_for_a_version(vcs, version, differs):
+    """pip's report has no revision for an archive, nor for a repository whose address says none."""
+    facts = {"packages": [{"ecosystem": "pypi", "name": "bolt", "declared_in": "requirements.txt#L1"}], "package_graphs": [
+        {"ecosystem": "pypi", "path": "requirements.txt", "nodes": [
+            {"name": ".", "version": None, "dependencies": [{"to": 1}]}, {"name": "bolt", "version": "1.2", "dependencies": []}]}]}
+    report = {"components": [{"ecosystem": "pypi", "name": "bolt", "origin": "https://files.example.com", "version": version,
+                              "state": "unsupported_source", "evidence": [{"path": "requirements.txt"}]}]}
+    result = reduce(facts, report, {"requirements.txt": installation(("bolt", "1.2", True), bolt=vcs)})
+    assert result["files"]["requirements.txt"]["checked"]["bolt"]["origin"] == "https://files.example.com"
+    assert result["differences"] == (["step 9 takes bolt, from an address, for a release of the index"] if differs else [])
 
 
 def test_a_command_that_failed_proves_nothing(shop):
