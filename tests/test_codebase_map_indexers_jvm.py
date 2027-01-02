@@ -564,6 +564,15 @@ class PreparationTests:
         self.assertNotIn("install java@", script)
         self.assertNotIn("api.adoptium.net", self.created()[0])
 
+    def test_the_build_of_a_folder_that_states_no_jdk_runs_on_the_one_of_the_dev_container(self):
+        """The demo beside it is on Java 8, which says nothing of the root."""
+        self.serve_mise()
+        self.play_success()
+        self.index(toolchains=[
+            {"tool": "java", "version": "21", "declared_in": ".devcontainer/devcontainer.json#image"},
+            {"tool": "java", "version": "1.8", "declared_in": "demo/pom.xml#maven.compiler.release"}])
+        self.assertIn("install java@21", (self.state / "scripts/prepare.sh").read_text(encoding="utf-8"))
+
     def test_a_jdk_the_preparation_could_not_install_is_a_gap_and_the_build_still_needs_it(self):
         self.serve_mise()
         self.play("prepare", text="DAODAN-MISSING java@21\n" + log(
