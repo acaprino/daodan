@@ -127,7 +127,7 @@ Mercury write it in the same words, because the join compares the text. Elements
 | No condition, or `Condition="true"` | The version, without a condition |
 | `Condition="false"` | Nothing |
 | A condition on the group and one on the item | `(group) and (item)` |
-| A condition on a `<Version>` inside an item | One more row. The item keeps the row it has in the other cases, without a version where every version has a condition |
+| A condition on a `<Version>` inside an item | One more row. The version of the other cases stays, the item's own or the central file's |
 | `<When>` in a `<Choose>` | The condition that the branch writes |
 | `<Otherwise>` | The negation of the conditions of the other branches |
 | `Update` | Its version goes to the items before it, never to one below. With a condition it is one more row. A package that the file only updates has the row of the `Update` |
@@ -310,6 +310,12 @@ says «4 test finora», with no percentage.
   `Shop.Printer` at `$(PrinterVersion)`: Daodan lists it without a version.
 - Where two conditions can hold together both rows seem to apply. MSBuild takes the first `<When>`, and the last `<Version>` of
   an item. Daodan gives each its own condition alone.
+- In a group with a condition, an item whose versions all have one of their own has a further row without a version.
+  **Example.** `Till.csproj` asks for `Shop.Printer` in a group for `'$(CI)' == ''`, with 8.0.1 for `net8.0` and 9.0.0 for
+  `net9.0`. Daodan lists the two versions and, for the group's condition, the package without one.
+- Where the central file gives one version under two conditions, MSBuild's answer for the project can stand beside the
+  condition of the other. **Example.** `Shop.Printer` is 8.0.1 for `net8.0` and for `netstandard2.0`, and `Till` targets
+  `netstandard2.0`. Daodan shows 8.0.1 with the condition of `net8.0`.
 - A condition longer than 512 characters leaves its package without the condition and the version, and so do the conditions
   of the `<Version>` elements of one item when they are longer together. 512 is the longest version that Daodan reads
   (`MAX_LENGTH` in `daodan/core/versions.py`). An `<Otherwise>` after many branches can have such a condition.

@@ -1184,8 +1184,9 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   `FROM +deps`. The map has the image `golang` `1.24.2-alpine` and Go 1.24.2, and nothing called `deps`. With
   `FROM rust:$RELEASE` it has the image `rust` without a version.
 
-  **Open:** the value of an `ARG`, which each target has of its own and its callers can set. A file with a form the grammar
-  lacks, such as `LET a = b` with spaces or `HEALTHCHECK CMD`, is a `manifest_unreadable` gap. Check with
+  **Open:** the value of an `ARG`, which each target has of its own and its callers can set: with `ARG BASE=node:22`
+  and `FROM $BASE` the map has no image, and no gap says it. A file with a form the grammar lacks, such as `LET a = b`
+  with spaces or `HEALTHCHECK CMD`, is a `manifest_unreadable` gap. Check with
   `tests/test_mercury_manifests.py -k earthfile`.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
@@ -1377,13 +1378,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 
   - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
     downloads the Features and gives no lines.
-  - A version is chosen through `preparation.base.project_first`, whatever chooses it (the module, the JDK of a build, the Python
-    of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only where no
-    other file of that folder, or of one that holds it, states the same tool. An image's tag that names no release
-    (`FROM node:alpine`) states none. On 2 January 2027 the module of four projects of the corpus showed the
-    container's version in place of the project's (spring-petclinic 21 for 17, linkwarden 20 for 22.23.4). Ask for a
-    version together with its folder: until `4da4ff5c9` a demo on Java 8 silenced the container's 21 at the root too, and
-    the root was built on Daodan's own 17.
+  - A version is chosen through `preparation.base.project_first`, whatever chooses it (the module, the JDK of a build,
+    the Python of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only
+    where no other file of that folder, or of one that holds it, states the same tool. An image's tag that names no
+    release (`FROM node:alpine`) states none. On 2 January 2027 the module of three projects of the corpus showed the
+    container's version in place of the project's (spring-petclinic 21 for 17). Ask for a version together with its
+    folder: until `4da4ff5c9` a demo on Java 8 silenced the container's 21 at the root too, and the root was built on
+    Daodan's own 17.
   - The `version` option is read as written. Only Java's loses what follows the first `-`, which is the vendor
     (`21-oracle`): `10.0-preview` of .NET is a channel, and `10.0` is another release.
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
