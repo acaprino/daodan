@@ -3,6 +3,7 @@ import { parseSyml } from '@yarnpkg/parsers';
 import { parse as jsonc } from 'jsonc-parser';
 import { parseAllDocuments } from 'yaml';
 
+import { append } from '../../../common/helpers.js';
 import { knowsVersion } from '../../../lockfileFormats.js';
 import { isRecord } from '../packageManifest.js';
 import { comparedRange } from './overrides.js';
@@ -384,7 +385,7 @@ export function npmSelections(path: string, text: string): NpmLock {
     const slot = parts.lastIndexOf('node_modules');
     const inside =
       safeKey(location) && !parts.some((part) => !part || part === '.' || part === '..');
-    if (inside || !location) requests.push(...npmRequests(location, entry));
+    if (inside || !location) append(requests, npmRequests(location, entry));
     if (slot === -1 || Boolean(entry.link)) continue;
     const local = parts.slice(slot + 1).join('/');
     const name = entry.name ?? local;

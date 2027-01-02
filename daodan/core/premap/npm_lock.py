@@ -31,7 +31,7 @@ SOURCES = tuple(name for names in PROJECT_FILES.values() for name in names if na
 GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
              "gist": "https://gist.github.com"}
 PNPM_KEY_SEPARATOR = {"5": "/", "5.0": "/", "5.1": "/", "5.2": "/", "5.3": "/", "5.4": "/",
-                      "6": "@", "6.0": "@"}
+                      "6": "@", "6.0": "@", "6.1": "@"}  # pnpm 8.6.0 and 8.6.1 alone write 6.1
 
 
 def stack_inputs(stack: dict) -> list:
