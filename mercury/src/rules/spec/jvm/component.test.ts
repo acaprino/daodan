@@ -419,42 +419,153 @@ test('gives TestNG for useTestNG(), and JUnit Jupiter for kotlin.test on the JUn
   }
 });
 
-test('gives JUnit Jupiter for a Spring Boot test starter only from Spring Boot 2.2', async () => {
+const boot = 'org.springframework.boot';
+const starterTest = `<dependencies><dependency><groupId>${boot}</groupId>
+  <artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency></dependencies>`;
+const starterAt = (version: string): string =>
+  starterTest.replace('<scope>', `<version>${version}</version><scope>`);
+const bootParent = (version: string): string =>
+  `<parent><groupId>${boot}</groupId><artifactId>spring-boot-starter-parent</artifactId>
+  <version>${version}</version></parent>`;
+const managed = (...entries: string[]): string =>
+  `<dependencyManagement><dependencies>${entries.join('')}</dependencies></dependencyManagement>`;
+const bootBom = (version: string): string =>
+  managed(`<dependency><groupId>${boot}</groupId><artifactId>spring-boot-dependencies</artifactId>
+  <version>${version}</version><type>pom</type><scope>import</scope></dependency>`);
+const shopPom = (id: string, body: string): string =>
+  `<project><groupId>com.shop</groupId><artifactId>${id}</artifactId><version>1</version>${body}</project>`;
+const shopParent = (id: string, relativePath = ''): string =>
+  `<parent><groupId>com.shop</groupId><artifactId>${id}</artifactId><version>1</version>${relativePath}</parent>`;
+
+/** The modules of a project made of `files` that show `tech`, by name. */
+async function modulesWith(
+  tech: 'junit-jupiter' | 'mockito',
+  files: Record<string, string>
+): Promise<string[]> {
   const root = await mkdtemp(path.join(os.tmpdir(), 'specfy-jvm-'));
   try {
-    const pom = (id: string, version: string): string => `<project><artifactId>${id}</artifactId>
-      <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>
-      <version>${version}</version></parent><dependencies><dependency><groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency></dependencies></project>`;
-    const files = {
-      'legacy/pom.xml': pom('legacy', '1.5.22.RELEASE'),
-      'vintage/pom.xml': pom('vintage', '2.1.4.RELEASE'),
-      'current/pom.xml': pom('current', '3.4.0'),
-      'modules/pom.xml':
-        '<project><artifactId>modules</artifactId><parent><groupId>com.example</groupId><artifactId>parent</artifactId>' +
-        '<version>1.0</version></parent><dependencies><dependency><groupId>org.springframework.boot</groupId>' +
-        '<artifactId>spring-boot-starter-webmvc-test</artifactId></dependency></dependencies></project>',
-      'gradle/build.gradle.kts':
-        'plugins { id("org.springframework.boot") version "2.0.9.RELEASE" }\n' +
-        'dependencies { testImplementation("org.springframework.boot:spring-boot-starter-test") }',
-    };
     for (const [file, content] of Object.entries(files)) {
       const full = path.join(root, file);
       await mkdir(path.dirname(full), { recursive: true });
       await writeFile(full, content);
     }
     const result = await analyser({ provider: new FSProvider({ path: root }) });
-    const components = result.childs.flatMap((pl) => [pl, ...pl.childs]);
-    const holders = (tech: 'junit-jupiter' | 'mockito'): string[] =>
-      components
-        .filter((pl) => pl.techs.has(tech))
-        .map((pl) => pl.name)
-        .sort();
-
-    // JUnit 4 up to Spring Boot 2.1; an unknown version is taken to be a current one.
-    expect(holders('junit-jupiter')).toStrictEqual(['current', 'modules']);
-    expect(holders('mockito')).toStrictEqual(['current', 'gradle', 'legacy', 'modules', 'vintage']);
+    return result.childs
+      .flatMap((pl) => [pl, ...pl.childs])
+      .filter((pl) => pl.techs.has(tech))
+      .map((pl) => pl.name)
+      .sort();
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+test('gives JUnit Jupiter for a Spring Boot test starter only from Spring Boot 2.2', async () => {
+  const files = {
+    'legacy/pom.xml': shopPom('legacy', bootParent('1.5.22.RELEASE') + starterTest),
+    'vintage/pom.xml': shopPom('vintage', bootParent('2.1.4.RELEASE') + starterTest),
+    'first/pom.xml': shopPom('first', bootParent('2.2.0.RELEASE') + starterTest),
+    'current/pom.xml': shopPom('current', bootParent('3.4.0') + starterTest),
+    // The company's parent is not in the copy, so nothing says which Spring Boot this module has.
+    'unknown/pom.xml': shopPom('unknown', shopParent('company') + starterTest),
+    // Spring Boot 4 is the first with a test starter for each module.
+    'modules/pom.xml': shopPom(
+      'modules',
+      shopParent('company') + starterTest.replace('starter-test', 'starter-webmvc-test')
+    ),
+    'gradle/build.gradle.kts':
+      `plugins { id("${boot}") version "2.0.9.RELEASE" }\n` +
+      `dependencies { testImplementation("${boot}:spring-boot-starter-test") }`,
+  };
+
+  await expect(modulesWith('junit-jupiter', files)).resolves.toStrictEqual([
+    'current',
+    'first',
+    'modules',
+  ]);
+  await expect(modulesWith('mockito', files)).resolves.toStrictEqual([
+    'current',
+    'first',
+    'gradle',
+    'legacy',
+    'modules',
+    'unknown',
+    'vintage',
+  ]);
+});
+
+test('reads the Spring Boot version of a Maven module in the poms it inherits from', async () => {
+  const inBase = shopParent('base', '<relativePath>../base</relativePath>');
+  const files = {
+    'old/pom.xml': shopPom('old', bootParent('2.1.18.RELEASE')),
+    'old/orders/pom.xml': shopPom('old-orders', shopParent('old') + starterTest),
+    'new/pom.xml': shopPom('new', bootParent('3.5.0')),
+    'new/orders/pom.xml': shopPom('new-orders', shopParent('new') + starterTest),
+    // The BOM one pom above, its version in a property two poms above, and a module with a value of its own.
+    'shop/pom.xml': shopPom(
+      'shop',
+      '<properties><boot.version>3.4.1</boot.version><old>2.1.18.RELEASE</old></properties>'
+    ),
+    'shop/base/pom.xml': shopPom('base', shopParent('shop') + bootBom(`\${boot.version}`)),
+    'shop/orders/pom.xml': shopPom('bom-orders', inBase + starterTest),
+    'shop/billing/pom.xml': shopPom(
+      'bom-billing',
+      `${inBase}<properties><boot.version>2.1.18.RELEASE</boot.version></properties>${starterTest}`
+    ),
+    // A version that the module states with a property from above, where a BOM gives another and where nothing else does.
+    'shop/invoices/pom.xml': shopPom('bom-invoices', inBase + starterAt(`\${old}`)),
+    'plain/pom.xml': shopPom('plain', '<properties><boot>3.5.0</boot></properties>'),
+    'plain/orders/pom.xml': shopPom('plain-orders', shopParent('plain') + starterAt(`\${boot}`)),
+    // What a pom manages itself wins over its parent, and the parent over a BOM.
+    'held/pom.xml': shopPom(
+      'held',
+      bootParent('3.5.0') +
+        managed(`<dependency><groupId>${boot}</groupId><artifactId>spring-boot-starter-test</artifactId>
+        <version>2.1.18.RELEASE</version></dependency>`)
+    ),
+    'held/orders/pom.xml': shopPom('held-orders', shopParent('held') + starterTest),
+    'mixed/pom.xml': shopPom('mixed', bootParent('2.1.18.RELEASE') + bootBom('3.5.0')),
+    'mixed/orders/pom.xml': shopPom('mixed-orders', shopParent('mixed') + starterTest),
+    // The pom above is not the parent that the module states, or the module looks for its parent in a repository.
+    'moved/pom.xml': shopPom('moved', bootParent('3.5.0')),
+    'moved/orders/pom.xml': shopPom('moved-orders', shopParent('company') + starterTest),
+    'moved/billing/pom.xml': shopPom(
+      'moved-billing',
+      shopParent('moved', '<relativePath/>') + starterTest
+    ),
+    // Two poms that name each other as parent.
+    'loop/pom.xml': shopPom(
+      'loop',
+      shopParent('knot', '<relativePath>knot</relativePath>') + starterTest
+    ),
+    'loop/knot/pom.xml': shopPom('knot', shopParent('loop')),
+  };
+
+  await expect(modulesWith('junit-jupiter', files)).resolves.toStrictEqual([
+    'bom-orders',
+    'new-orders',
+    'plain-orders',
+  ]);
+});
+
+test('reads the Spring Boot version of a Gradle module in the plugins of its root build', async () => {
+  const tests = `dependencies { testImplementation("${boot}:spring-boot-starter-test") }`;
+  const files = {
+    'old/settings.gradle': "include 'old-orders'",
+    'old/build.gradle': `plugins { id '${boot}' version '2.1.18.RELEASE' apply false }`,
+    'old/old-orders/build.gradle.kts': `plugins { id("${boot}") }\n${tests}`,
+    'new/settings.gradle.kts': 'include("new-orders")',
+    'new/gradle/libs.versions.toml': `[plugins]\nboot = "${boot}:3.5.0"`,
+    'new/build.gradle.kts': 'plugins { alias(libs.plugins.boot) apply false }',
+    'new/new-orders/build.gradle.kts': `plugins { id("${boot}") }\n${tests}`,
+    // A dependency of the root is its own: it says nothing of the module.
+    'unknown/settings.gradle.kts': 'include("unknown-orders")',
+    'unknown/build.gradle.kts': tests.replace('starter-test', 'starter-test:3.5.0'),
+    'unknown/unknown-orders/build.gradle.kts': `plugins { id("${boot}") }\n${tests}`,
+  };
+
+  await expect(modulesWith('junit-jupiter', files)).resolves.toStrictEqual([
+    'new-orders',
+    'unknown',
+  ]);
 });
