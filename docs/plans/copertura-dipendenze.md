@@ -139,6 +139,21 @@ sono nella [sua scheda](../reference/build-tools/pip.md#in-the-pipeline).
 | Registro e catalogo | Nessuna estensione e nessun adattatore | `purl` e `osv` entrano insieme alla fonte degli avvisi e allo schema di versione | Nessuna estensione e nessun adattatore |
 | Test | [Pre-mappa di Maven](../../tests/test_codebase_map_premap_maven.py), [di Gradle](../../tests/test_codebase_map_premap_packages.py), [Mercury](../../mercury/src/rules/spec/jvm/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_nuget_project_sdks.py), [Mercury](../../mercury/src/rules/spec/nuget/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_codebase_map_premap_python_manifests.py), [perimetro](../../tests/test_findings_perimeter.py), [Mercury](../../mercury/src/rules/spec/python/lockfile.test.ts) |
 
+**Esempio.** Il negozio scrive in `mise.toml` `"pypi:shop-lint" = "1.4.0"` e in un `Earthfile` `FROM rust:1.97.1-alpine`. Prima
+nessuno dei due arrivava nell’inventario. Ora il primo è un pacchetto PyPI di sviluppo, che il passo 9 confronta con gli
+avvisi, e il secondo un’immagine nello stato «Ecosistema non coperto».
+
+| Criterio | Strumenti di mise | Immagini di un `Earthfile` |
+|---|---|---|
+| Dipendenze identificabili | I pacchetti che mise installa da cinque registri: `npm:`, `pypi:` o `pipx:`, `cargo:`, `gem:` e `dotnet:` | Le immagini di `FROM` e di `--pull`. Un bersaglio (`+deps`, `./web+dist`) non è un’immagine |
+| Campi | Nome, versione richiesta, file, gruppo `tools`, uso di sviluppo. Nessun modulo li ha tra le sue librerie | Nome, tag, digest, file. Con un `ARG` nel tag l’immagine resta senza versione, e `FROM $BASE` non ne dà nessuna |
+| Prova | Una richiesta del progetto, mai una versione installata | Lo stesso |
+| Identità | `npm`, `pypi`, `crates`, `rubygems` e `nuget`, già in `ecosystems.py` | `docker`, già in `ecosystems.py` |
+| Versioni | npm, PyPI e Cargo già in `versions.py`. RubyGems e NuGet restano testo | Nessun confronto, come per le altre immagini |
+| Avvisi | OSV per npm, PyPI e crates.io. RubyGems e NuGet restano `unsupported_ecosystem` | `unsupported_ecosystem` |
+| Registro e catalogo | Nessuna estensione e nessun adattatore | Lo stesso |
+| Test | [Dai manifesti](../../tests/test_mercury_manifests.py) e [al passo 9](../../tests/test_security.py). L’App non cambia | [Dai manifesti](../../tests/test_mercury_manifests.py). L’App non cambia |
+
 **Da decidere quando NuGet avrà gli avvisi.** Un SDK e un `PackageReference` con lo stesso nome e la stessa versione sono
 un solo componente, con i due siti nelle prove e lo scopo `build`. `Component.scope` ignora una richiesta senza gruppo, per
 ogni ecosistema: con gli avvisi quel componente dovrà dire anche `unknown`.
@@ -184,6 +199,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | C++ · MSBuild Windows | `*.vcxproj`, `*.vcproj` | Provare una build nativa e il collegamento ai pacchetti per configurazione |
 | GitHub Actions, GitLab CI e SourceHut Builds | Riferimenti, alcuni strumenti e prerequisiti dei job (inclusi `.build.yml` e `.builds/*.yml` su immagini Ubuntu 24.04) | Risolvere tag e revisioni, distinguere azioni e immagini dai pacchetti che installano; su SourceHut con immagini non Ubuntu (`archlinux`, `alpine/*`, `*bsd`) i `packages` non usano APT e restano una lacuna esplicita. Le azioni composite del progetto danno anche le versioni degli strumenti che impostano, come passi del lavoro che le chiama: nel corpus dieci progetti, e in `normcap` è l'unica. Nei workflow la versione scritta in `with` si legge [solo per i runtime](../reference/tool-playbook.md#ci-evaluation--apt-prerequisites), non per strumenti come uv o golangci-lint |
 | Forgejo Actions e Gitea Actions | Le azioni di `uses:`, i servizi, i pacchetti APT e le versioni degli strumenti dei workflow in `.forgejo/workflows/` e `.gitea/workflows/`, come per GitHub Actions. Mercury legge già queste cartelle. Un'azione su un altro host (`https://code.forgejo.org/actions/checkout@v6`) entra nell'inventario con l'host nel nome, una con l'indirizzo di `github.com` con il suo nome breve | L'ecosistema `github-actions` resta `unsupported_ecosystem`. OSV ha la fonte `GitHub Actions` (GHSA, CC-BY-4.0), non abilitata nel catalogo; per le azioni di altri host non è stata trovata una fonte. `versions.py` non conosce lo schema dei tag. Per abilitarla servono il campo `osv` in `ecosystems.py`, il confronto dei tag, l'adattatore del catalogo e l'host nell'identità (PRB-61, T-82). `actions/checkout@v4` in un workflow Forgejo viene da `data.forgejo.org`, ma nell'inventario ha lo stesso nome dell'azione di `github.com`. Serve l'host di origine nell'identità prima di confrontare le versioni |
+| mise · strumenti da un registro di pacchetti | `npm:`, `pypi:` o `pipx:`, `cargo:`, `gem:` e `dotnet:` di `mise.toml` e `.tool-versions` come pacchetti di npm, PyPI, crates.io, RubyGems e NuGet, gruppo `tools`, uso di sviluppo | Leggere `mise.lock` e il pacchetto che mise ha installato. Restano fuori `go:`, `spm:`, `conda:`, i file di rilascio, i plugin e i registri privati |
 | Terraform e Buf | Lettura di moduli e manifesti | Acquisire identità e versioni di provider, moduli e plugin |
 
 **Esempio.** Il negozio scrive in `mise.toml` `"npm:shop-schema-tool" = "2.1.0"`. Daodan elenca quel pacchetto npm e il passo 9
