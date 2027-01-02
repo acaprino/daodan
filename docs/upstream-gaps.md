@@ -532,11 +532,11 @@ The [replay](../benchmarks/mercury-kiri/README.md#node-overrides) covers
 14 v3 locks and 62 exact matches. Synthetic v2 tests cover parent selection and a conflicting
 manager. A v1 lock lacks package locations.
 
-**npm's own choice · 2 January 2027 · Daodan `ca5fc4267` with Mercury `1.27.6-daodan.44`.** The
+**npm's own choice · 2 January 2027 · Daodan `e964129dc` with Mercury `1.27.6-daodan.44`.** The
 [pre-map](../daodan/core/premap/npm_lock.py) follows npm's order in the selected lock's `packages` table (v2 or v3). For
 each request it takes the first key that matches, from the innermost object outwards, and the package it leads to continues
-from that key, whatever release the lock holds. A copy counts only if its name and release answer the rule. Where the rule
-names a tag, such as `latest`, any release from an address counts, and no copy from Git or a folder (since `e964129d`).
+from that key, whatever release the lock holds. A copy counts only if its name and release answer the rule. For a tag such
+as `latest` the lock must have the address of the copy, so a copy from Git or a folder does not count.
 
 - **A key with a range reads the request, never the copy.** An alias counts with the range of its target, a tag or a folder
   always passes and a repository needs `#semver:`. Mercury reads that with `npm-package-arg`. The comparison of ranges is
@@ -550,11 +550,11 @@ names a tag, such as `latest`, any release from an address counts, and no copy f
 
 npm 11.21.3 and 12.2.3 load the same 106 pairs of rule and slot from the 14 projects, and npm 10.9.9
 [leaves six of them out](../benchmarks/mercury-kiri/README.md#node-overrides). The three were asked about
-[33 invented cases](../tests/fixtures/npm-overrides.json): they agree with Daodan on 22, and each of the others holds what the
+[34 invented cases](../tests/fixtures/npm-overrides.json): they agree with Daodan on 23, and each of the others holds what the
 version that differs answers (eight for npm 10, two for npm 12, one for all three). **Real container · supported**
 (2 January 2027): on the units that Daodan finds the 82 rows agree, and `npm ci` installs what the lock says in 13 of the 14
 projects ([runs, and the lock that npm refuses](../benchmarks/mercury-kiri/README.md#node-overrides)). Those runs came before
-`ca5fc4267`, which gives the 14 projects the same rules and slots. A v2 lock of a real project is **unverified**.
+`e964129dc`, which gives the 14 projects the same rules and slots. A v2 lock of a real project is **unverified**.
 
 **Known limits**, each tried on an invented lock with npm 10.9.9, 11.21.3 and 12.2.3.
 
@@ -584,7 +584,7 @@ projects ([runs, and the lock that npm refuses](../benchmarks/mercury-kiri/READM
   `"leaf@2": ">=1"`, in this order. npm 10 reads the request again after replacing it, so `>=1` goes to the first rule, while
   npm 11, npm 12 and Daodan stay with the second.
 - **Many rules inside other rules.** **Example.** In a lock of 1,000 packages that ask for five others each, 50 such rules
-  take about a second. On 5,000 packages 200 plain rules take half a second.
+  take 0.4 seconds of processor time. So do 200 plain rules in a lock of 5,000.
 - **A v1 lock.** **Example.** The shop's lock has `lockfileVersion` 1, and its `package.json` has `overrides`. Daodan lists the
   rules without any copy, because that format has no table of places, and the lock has a gap.
 

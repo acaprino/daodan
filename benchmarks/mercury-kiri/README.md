@@ -243,7 +243,7 @@ innermost object outwards.
 
 **Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) loads each lock with npm's own library and reads
 which rule npm gave to every request. npm 11.21.3 and 12.2.3 (Arborist 9.9.4 and 10.0.5) give the same 106 pairs of
-rule and slot as Daodan `ca5fc4267` in the 14 projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general
+rule and slot as Daodan `e964129dc` in the 14 projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general
 rule also took copies that a more specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through
 `minimatch@10`, a key that holds only other keys. Daodan writes no rule for them.
 
@@ -254,9 +254,9 @@ before its parent, and what a workspace asks for, miss the rules inside that par
 **Example.** The shop has a rule for `leaf` inside `paint`. `paint` asks for `kit`, `kit` asks for `leaf`, and the lock lists
 `kit` first. npm 10 leaves that request without a rule. npm 11, npm 12 and Daodan apply it.
 
-**Time.** On an invented lock of 5,000 packages that ask for five others each, 200 plain rules took 0.6 seconds at
-`37b49904c`, 34.6 at `68c3809c3`, which opened a scope for each rule, and 0.5 to 0.6 at `ca5fc4267`. In the 14 projects the
-rules take less than half a second.
+**Time.** On an invented lock of 5,000 packages that ask for five others each, 200 plain rules took 0.4 seconds
+of processor time at `37b49904c`, 22.8 at `68c3809c3`, which opened a scope for each rule, and 0.4 at `ca5fc4267`. In the 14
+projects the rules take less than half a second.
 
 To repeat both checks, take the revisions in [timing.csv](timing.csv). For every distinct case and lock path in
 [npm-overrides.csv](npm-overrides.csv), copy the lock to `INPUTS/npm/<case>/<lockfile>`, with its sibling
