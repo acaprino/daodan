@@ -118,6 +118,13 @@
       "node_modules/leaf": {"version": "3.0.0", "resolved": "https://registry.npmjs.org/leaf/-/leaf-3.0.0.tgz"}},
     "locations": {"leaf": ["node_modules/leaf"]}
   },
+  "a-tag-target-leaves-a-copy-from-a-repository": {
+    "root": {"dependencies": {"leaf": "github:shop/leaf", "parent": "1"}, "overrides": {"parent": {"leaf": "latest"}}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "1.2.0", "resolved": "git+ssh://git@github.com/shop/leaf.git#0123456789abcdef0123456789abcdef01234567"}},
+    "locations": {}
+  },
   "a-star-changes-nothing": {
     "root": {"dependencies": {"parent": "1", "other": "1"}, "overrides": {"leaf": "^1", "parent": {"leaf": "*"}, "other": ""}},
     "packages": {
@@ -240,6 +247,15 @@
       "node_modules/leaf": {"version": "2.0.0"},
       "api/node_modules/leaf": {"version": "2.5.0"}},
     "locations": {"web>leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {}}
+  },
+  "a-range-key-accepts-a-workspace": {
+    "root": {"workspaces": ["web"], "overrides": {"web@2": {".": "*", "leaf": "2"}}},
+    "packages": {
+      "web": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/web": {"resolved": "web", "link": true},
+      "node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"web@2>leaf": ["node_modules/leaf"]},
     "npm": {"<11": {}}
   },
   "a-range-key-accepts-a-folder": {

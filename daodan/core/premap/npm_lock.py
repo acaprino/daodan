@@ -496,11 +496,14 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict], compa
 
     def governed(place, rule):
         """Whether the slot has the release of the rule. `"paint": "*"` keeps each request as its package wrote it. A tag
-        has no range to compare: npm takes whatever registry release the lock holds for it."""
+        has no range to compare: npm takes whatever release the lock holds from an address, and no copy from Git or from a
+        path (lib/dep-valid.js)."""
         row = slots[place]
         unchanged = rule["version"] == "*" and rule["name"] == rule["selector"][-1]["name"] and "reference" not in rule
-        return (not unchanged and row["name"] == rule["name"]
-                and versions.admits("npm", rule["version"], row["version"]) is not False)
+        admitted = versions.admits("npm", rule["version"], row["version"])
+        if admitted is None:
+            admitted = str(packages[place].get("resolved")).startswith(("https:", "http:"))
+        return not unchanged and row["name"] == rule["name"] and admitted
 
     def published_as_is(place):
         """npm overrides neither a bundled package nor one that a published shrinkwrap pins."""
