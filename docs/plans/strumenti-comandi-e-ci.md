@@ -286,7 +286,7 @@ Con `"forwardPorts": [8000]` l'avvio ha la porta 8000. Con `[8000, 5432]` resta 
 non dice quale delle due sia del server.
 
 **Stato del Lotto 10 (`devcontainer.json`).** Il lettore statico
-[`devcontainer.py`](../../daodan/core/premap/devcontainer.py) (`devcontainer@daodan/premap/v1`) e
+[`devcontainer.py`](../../daodan/core/premap/devcontainer.py) e
 [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) leggono come JSONC i tre percorsi della specifica
 (`.devcontainer/devcontainer.json`, `.devcontainer/<profilo>/devcontainer.json`, `.devcontainer.json`), ora nello
 snapshot con e senza Git. Ogni comando del ciclo di vita è un nodo con la sua riga. `initializeCommand` appartiene

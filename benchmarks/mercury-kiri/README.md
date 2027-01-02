@@ -176,7 +176,8 @@ other ecosystems belong to the rules of their own sections.
 | Windows and macOS jobs of `fluent-m3u8` | 3 | The Linux jobs state the same 3.11 |
 | Five images without a version, a list over several lines that the old reader took for one value, an empty version that is now 10 | 7 | Nothing lost |
 | Templates, `.oss-scanner`, a link to a Dockerfile that is read | 5 | Outside the map, or stated at the target |
-| Feature versions of dev containers, tools that mise installs as packages, a composite action, an `Earthfile` | 9 | Open |
+| The Node that a Feature of a dev container installs | 4 | Two read again from `53b6792e`. The other two write no version |
+| Tools that mise installs as packages, a composite action, an `Earthfile` | 5 | Open |
 | Kotlin and Scala in build scripts | 3 | Open |
 | The edition of a crate of `hoppscotch` | 1 | Recovered by the [Cargo minimum](#cargo-minimum-and-workspace-discovery) |
 

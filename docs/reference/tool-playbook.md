@@ -1164,7 +1164,8 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 
   **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
   `"postStartCommand": "symfony server:start"` and `"initializeCommand": "make certs"`. The map shows the three commands
-  with their lines and one start, the server's, with no port because none is written.
+  with their lines and one start, the server's, with no port because none is written. Among its `features` it has
+  `"ghcr.io/devcontainers/features/node:2": {"version": "22"}`, so Node 22 is a tool of that file.
 
   - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
     downloads the Features and gives no lines.
@@ -1186,7 +1187,11 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
   - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not
     run on it, because it is often a layer that is invalid without the application's file.
-  - The toolchain in an official image's tag comes from `image_toolchain` in `mercury_manifests.py` alone.
+  - The toolchain in an official image's tag comes from `image_toolchain` in `mercury_manifests.py` alone. Beside it,
+    `feature_toolchain` reads the `version` of the eight official Features that install a language, also when a plain
+    string stands in place of the options. A word such as `lts` gives no release, and the options of another author's
+    Feature mean what that author says. Both versions come
+    [after every one that the project states itself](#how-versions-and-toolchains-are-resolved).
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
