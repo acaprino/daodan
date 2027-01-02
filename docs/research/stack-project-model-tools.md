@@ -30,10 +30,10 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 
   Daodan departs from it on two points: it uses no file scanner, and every model command, those of the second piece
   included, runs in the container and never on the host (section 1).
-- **Toolchain versions.** The pre-map reports the versions the project declares, read by Renovate
-  (`premap/renovate.py`), and the preparation installs exactly those in the container with mise
-  (`preparation/mise.py`); a range such as `>=20` is a `toolchain_unavailable` gap. Frameworks come from
-  Stack Analyzer.
+- **Toolchain versions.** The pre-map reports the versions the project declares, read by Mercury
+  (`premap/mercury_manifests.py`), and the preparation installs them in the container with mise
+  (`preparation/mise.py`). The tool's own resolver turns a range such as `>=20` into one release
+  ([rules](../reference/build-tools/mise.md#project-toolchains)). Frameworks come from Stack Analyzer.
 - **Projects without a build tool.** Honest readers exist: uv for PEP 723 scripts; deptry for Python,
   dependency-cruiser for JS/TS and `go list` for Go, when there are only imports. Each however guesses or runs
   something at a precise point, written below. For an unpinned list (`requests>=2`), only OSV-SCALIBR keeps the
@@ -48,23 +48,23 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
 | Language per file | GitHub Linguist's data, pinned and static, in the file-format register ([ADR](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)) | `daodan/formats/` |
 | Build units and workspaces | Readers that read manifests on the host and run nothing; model sources, the build tool's own command, run only in the container (`go list`, `cargo metadata`, `npm query`, a Gradle init script, `mvn help:effective-pom`, the CMake file API and the others of [step 4](../architecture/steps/04-find-modules.md)). Without a container a model source is `model_not_run`, never a run on the host | `daodan/core/premap/`, `daodan/core/build_units.py`, `daodan/core/container_runner.py` |
 | Configuration for the indexers | `tsc --showConfig`, in the container | `daodan/core/premap/tsc.py` |
-| Toolchain versions | Renovate's local extraction reads what the files declare; mise installs it in the container | `daodan/core/premap/renovate.py`, `daodan/core/preparation/mise.py` |
+| Toolchain versions | Mercury reads what the files declare; mise installs it in the container | `daodan/core/premap/mercury_manifests.py`, `daodan/core/preparation/mise.py` |
 | Dependencies | Step 3 reads the releases of the lockfiles with Mercury's readers and OSV-SCALIBR's ([ADR](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md)). Step 4 keeps the original requirements and each available native graph. Step 5 resolves the build inputs and records references to external packages. | `mercury/scalibr/`, `daodan/core/premap/`, `daodan/core/preparation/`, `daodan/core/code_graph.py` |
-| Frameworks and services | Daodan's internal stack recognizer in step 3 ([ADR](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)) | `stack-analyzer/`, `daodan/core/stack_analyser.py` |
+| Frameworks and services | Daodan's internal stack recognizer in step 3 ([ADR](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)) | `mercury/`, `daodan/core/stack_analyser.py` |
 | Git submodules | `.gitmodules`, read as a file; a submodule whose folder is missing or empty is a `submodule_absent` gap | `daodan/core/premap/gitmodules.py` |
 
-Of the tools surveyed in section 2, Daodan uses Renovate, mise, the native model commands, `tsc --showConfig`,
+Of the tools surveyed in section 2, Daodan uses mise, the native model commands, `tsc --showConfig`,
 Linguist's data, stack-analyser and, since 31 December 2026, the lockfile readers of OSV-SCALIBR. It does not use Trivy,
 Syft, component-detection, ORT, a BSP server, go-enry, deptry or dependency-cruiser.
 
 ### 1.2 Versions declared by the project: what Daodan honours
 
 - The declared versions are facts of the pre-map (`toolchains`, each with `tool`, `version`, `declared_in`), stated by
-  the Renovate source from the version files, the engine fields of manifests and the `go` and `requires-python`
+  the Mercury source from the version files, the engine fields of manifests and the `go` and `requires-python`
   directives.
 - The preparation installs an exact version with mise, in the container, for the tools mise has a host for
   (`preparation.MISE_HOSTS`).
-- A version that is a range, a tool with no installer, or a JDK vendor mise does not carry is a
+- A range that no resolver reads, a tool with no installer, or a JDK vendor mise does not carry is a
   `toolchain_unavailable` gap with its cause; nothing is guessed in its place.
 - A file that states a minimum (the `go` directive) asks for at least that version: a bundled or requested newer one
   satisfies it.
@@ -170,7 +170,7 @@ The first three columns are the survey's proposal; the last says what Daodan doe
 | **Pre-map of the explicit modules** | Three pieces: the file scanner Trivy or Syft for manifests, lockfiles, packages and relationships; on the host `go list`, `cargo metadata --frozen`, `npm`/`pnpm ls` with lockfile only, `uv --frozen --no-build`, `tsc --showConfig`; in the container the native model of Gradle (BSP or Tooling API), Maven (`help:effective-pom`), .NET, CMake (File API), Bazel | Puts each output in a `BuildTarget` (root, languages, dependencies between units, sources, external dependencies with version). One adapter per command, tens of lines each | Files per unit where there is no model command: for a Python package, without running its build backend, nothing fits. Gradle and Maven without a container: a declared gap. Rust modules shared between test crates: only rust-analyzer sees them | One adapter per source in `daodan/core/premap/`, joined per facet with every source that states a fact. No scanner is used, no `BuildTarget` type exists, and every model command runs in the container |
 | Language per file | go-enry, compiled once; or Linguist's data | Translates go-enry's language name and uses `IsVendor`, `IsGenerated`, `IsDocumentation` for the perimeter | go-enry follows Linguist 9.5.0 and lacks some heuristics (RE2). With Linguist's data alone the order of the strategies has to be rewritten: that is own code | Linguist's data, pinned; go-enry is not used |
 | Configuration for the indexers | `tsc --showConfig -p` for each `tsconfig`; `cargo metadata` for the targets; `go list` for the packages; in the container, the source folders of BSP | Follows the `references` of the root `tsconfig` and launches `--showConfig` on each | The options Vite or webpack add at runtime (aliases, `additionalData` of the CSS) exist only by running their configuration: a declared gap | `tsc --showConfig`, `cargo metadata` and `go list` are pre-map sources, in the container; no BSP server |
-| Toolchain versions | mise (`MISE_SAFE`, `MISE_OFFLINE`, idiomatic files on) to read; `GOTOOLCHAIN`, uv and rustup's semantics to honour | Passes the version read to a verified download, or to the native mechanism | Java release of the pom, Gradle `toolchain`, `go X.Y` without patch, ranges such as `>=18` or `lts/*` (the network is needed). The Java version is read only from the native model in the container: **nothing fits on the host** | Renovate reads, mise installs in the container; a range is a `toolchain_unavailable` gap |
+| Toolchain versions | mise (`MISE_SAFE`, `MISE_OFFLINE`, idiomatic files on) to read; `GOTOOLCHAIN`, uv and rustup's semantics to honour | Passes the version read to a verified download, or to the native mechanism | Java release of the pom, Gradle `toolchain`, `go X.Y` without patch, ranges such as `>=18` or `lts/*` (the network is needed). The Java version is read only from the native model in the container: **nothing fits on the host** | Mercury reads, mise installs in the container; the tool's own resolver turns a range into one release |
 | Dependencies and files on disk | Inventory: Trivy or Syft. Files on disk: the native commands, plus the project's package manager (pnpm, yarn) with `--ignore-scripts` and lockfile | Converts the inventory into the list to install; chooses the manager from the lockfile | Gradle without a lockfile (only the native model in the container); no SBOM downloads the files | No scanner; the preparation restores with each ecosystem's own tool ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)) |
 | Frameworks and services | Specfy stack-analyser for all the ecosystems; @vercel/fs-detectors if the version of the JS framework is needed | The registry is the adapter (data from Specfy's rules) | Specfy has no release since January 2026; Java and C# partial; no maintained catalog covers code-side services for all the languages | Daodan's pinned Stack Analyzer; @vercel/fs-detectors is not used |
 | Project with only a list of dependencies | uv (`--script`, `--frozen`, `--no-build`) for Python; OSV-SCALIBR to keep the constraints | Marks "declared, not pinned" every line without `==` | No tool reports by itself that a version is not pinned | Not adopted; the `requirements` source reads the list |
