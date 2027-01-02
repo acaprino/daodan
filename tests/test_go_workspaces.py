@@ -252,9 +252,14 @@ def test_the_go_command_s_answer_for_a_go_mod_takes_the_place_of_what_mercury_re
     def joined(runner):
         return left(premap.write(manifest, sources=(go, stack_packages), runner=runner)["packages"])
 
-    assert joined(lambda commands, **_: answers(files, commands)) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
-    assert joined(lambda commands, **_: [{"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"}
-                                         for _ in commands]) == alone
+    def without(*refused):
+        return lambda commands, **_: [
+            {"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"} if " ".join(one["argv"][1:]).startswith(refused)
+            else said for one, said in zip(commands, answers(files, commands))]
+
+    assert joined(without("nothing")) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
+    assert joined(without("")) == alone  # no command answers
+    assert joined(without("mod edit")) == alone  # Go names the modules, and did not read their requirements
 
 
 def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_stack, tmp_path):
