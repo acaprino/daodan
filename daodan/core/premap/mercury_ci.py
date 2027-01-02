@@ -37,6 +37,7 @@ literal APT arguments. Keep their source in `packages` and their order and test 
 """
 from __future__ import annotations
 
+from collections import Counter
 from functools import lru_cache
 import json
 from pathlib import PurePosixPath, PureWindowsPath
@@ -57,7 +58,7 @@ from daodan.core.premap.mercury_readers import (
 )
 
 NAME, VERSION, RANK = "mercury-ci", stack_analyser.VERSION, "reader"
-CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v2")
+CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v3")
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 # The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
@@ -128,14 +129,15 @@ def _unresolved_job(job: dict) -> str:
 
 
 def _foreign(item) -> bool:
-    """Only a job or step the evaluator proves foreign (Windows or macOS) is left out. An unresolved one is still the
-    project's: its services, tests, Compose and builds stay reported, and only the dynamic step decides what runs."""
+    """Only a job or step that the evaluator proves no Ubuntu runs is left out: it is of Windows or macOS
+    (`daodanElsewhere` on each such step), or GitHub never runs it. An unresolved one is still the project's: its
+    services, tests, Compose and builds stay reported, and only the dynamic step decides what runs."""
     return not isinstance(item, dict) or item.get("daodanUbuntu") is False
 
 
 def _ci_jobs(rel: str, doc) -> list[dict]:
     """Each job of a workflow with the verdict GitHub's evaluator gives it in the container (`workflow_linux.mjs`,
-    `daodanUbuntu`: true Daodan's Ubuntu runs it, false another system does, null its condition is unresolved) and
+    `daodanUbuntu`: true Daodan's Ubuntu runs it, false no Ubuntu does, null its condition is unresolved) and
     its steps' verdicts in order, as the `ci_jobs` facet states them: what the model reads beside the job's text."""
     jobs = doc.get("jobs") if isinstance(doc, dict) else None
     return [{"declared_in": f"{rel}#jobs.{job_id}", "ubuntu": job.get("daodanUbuntu"),
@@ -789,21 +791,25 @@ SETUP_INPUTS = {
 }
 
 
-def _setup_tools(rel, doc, gaps, foreign=False):
-    """Each tool a setup action installs at its workflow step, with the literal version of its input, or None and a gap
-    where the CI computes it. With `foreign`, the steps of another system's runner instead of the others."""
+def _setup_tools(rel, doc, gaps):
+    """Each tool a setup action installs at its workflow step, with the literal version of its input, or None where the
+    CI computes it (and a gap) or the action takes it from a file or from its own default. `elsewhere` marks a step that
+    only Windows or macOS runs, also where the job's condition is unresolved. One that GitHub never runs installs none."""
     for name, job in build_units._table(doc.get("jobs")).items():
         if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
             continue
         for index, step in enumerate(job["steps"]):
-            if not isinstance(step, dict) or (_foreign(job) or _foreign(step)) != foreign:
+            elsewhere = isinstance(step, dict) and step.get("daodanElsewhere") is True
+            foreign = _foreign(job) or _foreign(step)
+            if foreign and not elsewhere:
                 continue
             place = f"{rel}#jobs.{name}.steps.{index}"
             folder = str(step.get("working-directory") or _directory(job) or _directory(doc) or ".")
-            norm = posixpath.normpath(PureWindowsPath(folder).as_posix() if foreign else folder)
+            path = (PureWindowsPath if elsewhere else PurePosixPath)(folder)
+            norm = posixpath.normpath(path.as_posix())
             uses = _action(str(step.get("uses") or ""))
             script = step.get("run")
-            if isinstance(script, str) and ("${{" in script or (
+            if not foreign and isinstance(script, str) and ("${{" in script or (
                     shell.written("") is not None and shell.folder(script, norm) is None)):
                 gaps.append({"kind": "model_partial", "path": place,
                              "detail": "Computed CI command or directory. Check the resolved workflow step."})
@@ -815,16 +821,17 @@ def _setup_tools(rel, doc, gaps, foreign=False):
             else:
                 continue
             version = build_units._table(step.get("with")).get(field)
-            if version is None:
-                continue
-            text = str(version)
-            if (not isinstance(version, (str, int, float)) or isinstance(version, bool) or
+            text = None if version is None else str(version)
+            if text is not None and (
+                    not isinstance(version, (str, int, float)) or isinstance(version, bool) or
                     "${{" in text or "\n" in text or "\r" in text or
                     "${{" in norm or norm.startswith("/") or norm == ".." or norm.startswith("../")):
-                gaps.append({"kind": "model_partial", "path": place,
-                             "detail": "Computed setup version or directory. Check the resolved workflow inputs."})
+                if not foreign:
+                    gaps.append({"kind": "model_partial", "path": place,
+                                 "detail": "Computed setup version or directory. Check the resolved workflow inputs."})
                 text = None
-            yield {"tool": _tool(tool), "version": text, "declared_in": place, "root": norm}
+            yield {"tool": _tool(tool), "version": text, "declared_in": place, "root": norm,
+                   **({"elsewhere": True} if elsewhere else {})}
 
 
 def _ci_builds(rel: str, doc) -> list[dict]:
@@ -1843,7 +1850,7 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
         return {}, [{"kind": "model_failed", "path": where, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
-    runners, docs, tools, foreign, actions = _runners(), [], [], [], []
+    runners, docs, tools, actions = _runners(), [], [], []
     if len(lines) % 2:
         gaps.append({"kind": "model_failed", "path": where, "detail": "Incomplete workflow reader output."})
     for rel, text in zip(lines[::2], lines[1::2]):
@@ -1920,7 +1927,6 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
         else:
             actions.extend(_actions(rel, build_units._table(written)))
             tools.extend(_setup_tools(rel, build_units._table(doc), gaps))
-            foreign.extend(_setup_tools(rel, build_units._table(doc), [], foreign=True))
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
@@ -1936,11 +1942,15 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
                             if isinstance(step, dict) and isinstance(step.get("run"), str))
                 _alternatives(summary, commands, job.get("daodanMatrix"))
                 jobs.append(summary)
-    # A runner's system does not change the version a project builds with. What only Windows or macOS jobs set up is
-    # the one statement of it. Where a job Daodan can run sets the tool up too, even at a computed version, that one is.
-    known = {item["tool"] for item in tools}
-    tools = [item for item in [*tools, *(item for item in foreign if item["tool"] not in known)]
-             if item["version"] is not None]
+    # A runner's system does not change the version a project builds with. What only Windows or macOS jobs set up is the
+    # one statement of it, where they agree. A job Daodan can run goes before them, also where it computes the version or
+    # takes it from a file, and so does what another source states: `elsewhere` tells the join (`premap._ranked`).
+    here = [item for item in tools if "elsewhere" not in item]
+    away = [item for item in tools if "elsewhere" in item and item["version"] is not None]
+    known = {item["tool"] for item in here}
+    versions = Counter(tool for tool, _ in {(item["tool"], item["version"]) for item in away})
+    tools = [*(item for item in here if item["version"] is not None),
+             *(item for item in away if item["tool"] not in known and versions[item["tool"]] == 1)]
     rows, (before, prepares) = before, system_packages.installations(
         [item for item in before if ("cause" not in item or item.get("tests"))
          and "wrapped" not in item and "unread" not in item], [*tests, *declared])

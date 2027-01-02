@@ -280,6 +280,28 @@ def test_another_ubuntu_release_is_linux_and_its_packages_are_checked_on_noble(e
 
 # -------------------------------------------------------------------------------- what the reader keeps
 
+@pytest.mark.parametrize("runner", ["windows-latest", "ubuntu-latest"])
+@pytest.mark.parametrize("guarded", ["job", "step"])
+@pytest.mark.parametrize("condition, versions", [(False, []), (UNRESOLVED, ["16"])], ids=["off", "unresolved"])
+def test_a_version_of_a_job_or_step_that_github_never_runs_is_not_the_projects(evaluate, runner, guarded, condition, versions):
+    """A job or step that `if: false` keeps in the file names an old version. A condition Daodan does not resolve can be
+    true: that version counts."""
+    step = {"uses": "actions/setup-node@v4", "with": {"node-version": "16"}}
+    job = {"runs-on": runner, "steps": [step]}
+    (job if guarded == "job" else step)["if"] = condition
+    facts, _ = read(evaluate({"on": "push", "jobs": {"legacy": job}}))
+    assert [item["version"] for item in facts.get("toolchains", ())] == versions
+
+
+def test_the_ubuntu_rows_of_a_matrix_name_the_version_before_its_windows_rows(evaluate):
+    """One job for both systems sets a version up for each. Where only the Windows rows set one up, it is the one there is."""
+    windows, ubuntu = ({"if": f"runner.os {test} 'Windows'", "uses": "actions/setup-python@v5",
+                        "with": {"python-version": version}} for version, test in (("3.11", "=="), ("3.12", "!=")))
+    for steps, version in (([windows, ubuntu], "3.12"), ([windows], "3.11")):
+        facts, _ = read(evaluate({"on": "push", "jobs": {"check": {**OS_MATRIX, "steps": steps}}}))
+        assert [item["version"] for item in facts["toolchains"]] == [version]
+
+
 CONTAINER_JOB = {"runs-on": "ubuntu-latest", "container": "node:22", "services": {"db": {"image": "postgres:16"}},
                  "steps": [{"run": "go test ./..."}]}
 

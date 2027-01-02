@@ -838,7 +838,8 @@ def test_other_ci_detects_hidden_ci_directories(tmp_path):
 def test_setup_tools_skips_foreign_and_rejects_escaped_or_multiline_versions():
     doc = {"jobs": {
         "win": {"runs-on": "windows-latest", "daodanUbuntu": False, "steps": [
-            {"daodanUbuntu": False, "uses": "actions/setup-python@v5", "with": {"python-version": "3.11"}},
+            {"daodanUbuntu": False, "daodanElsewhere": True, "uses": "actions/setup-python@v5",
+             "with": {"python-version": "3.11"}},
         ]},
         "check": ubuntu(
             {"uses": "actions/setup-python@v5", "with": {"python-version": "3.11\n3.12"}},
@@ -867,10 +868,12 @@ def test_a_command_far_down_a_long_script_leaves_the_memory_whole(read, said):
     assert (ended.returncode, ended.stdout.strip()) == (0, said)
 
 
-def setup(tool: str, version: str, *, system: bool | None) -> dict:
-    """A job that sets `tool` up on Daodan's Ubuntu (true), on another system (false) or where its runner says (null)."""
+def setup(tool: str, version: str, *, system: bool | None, elsewhere: bool | None = None) -> dict:
+    """A job that sets `tool` up on Daodan's Ubuntu (true), on another system (false) or where its runner says (null).
+    `elsewhere`, the evaluator's mark of a step that only Windows or macOS runs, follows from `system` unless given."""
+    mark = {"daodanElsewhere": True} if (system is False if elsewhere is None else elsewhere) else {}
     return {"daodanUbuntu": system, "steps": [
-        {"daodanUbuntu": system, "uses": f"actions/setup-{tool}@v5", "with": {f"{tool}-version": version}}]}
+        {"daodanUbuntu": system, **mark, "uses": f"actions/setup-{tool}@v5", "with": {f"{tool}-version": version}}]}
 
 
 def setups(*documents: tuple[str, dict]) -> list[tuple]:
@@ -894,6 +897,23 @@ def test_the_folder_of_a_windows_job_is_one_of_the_checkout():
     assert setups((CI, {"jobs": {"win": job}})) == [("dotnet", "9.0.x", f"{CI}#jobs.win.steps.0", "src/app")]
 
 
+def test_a_job_that_github_never_runs_names_no_version():
+    """`if: false`: the evaluator marks no step of the job as another system's. The old version such a job still names
+    does not compete with the one a Windows job sets up either."""
+    legacy, windows = setup("node", "16", system=False, elsewhere=False), setup("node", "20", system=False)
+    assert setups((CI, {"jobs": {"legacy": legacy}})) == []
+    assert setups((CI, {"jobs": {"legacy": legacy, "win": windows}})) == [("node", "20", f"{CI}#jobs.win.steps.0", ".")]
+
+
+@pytest.mark.parametrize("system", [False, None])
+def test_windows_and_macos_jobs_that_disagree_name_no_version(system):
+    """No rank tells the two apart, and two versions of one tool stop a restore that runs without either. The condition
+    of a job can be unresolved (null): its system is known all the same."""
+    jobs = {"win": setup("python", "3.8", system=system, elsewhere=True),
+            "mac": setup("python", "3.12", system=system, elsewhere=True), "app": setup("node", "24", system=False)}
+    assert setups((CI, {"jobs": jobs})) == [("node", "24", f"{CI}#jobs.app.steps.0", ".")]
+
+
 @pytest.mark.parametrize("system", [True, None])
 def test_the_job_daodan_can_run_names_the_version_before_a_job_of_another_system(system):
     """The Linux job may be in another workflow, read after the Windows one."""
@@ -902,6 +922,38 @@ def test_the_job_daodan_can_run_names_the_version_before_a_job_of_another_system
             (".github/workflows/b.yml", {"jobs": {"test": setup("go", "stable", system=system)}})]
     assert setups(*docs) == [("go", "stable", ".github/workflows/b.yml#jobs.test.steps.0", "."),
                              ("node", "24", ".github/workflows/a.yml#jobs.app.steps.0", ".")]
+
+
+@pytest.mark.parametrize("given", [{"node-version-file": ".nvmrc"}, {"node-version": "${{ env.NODE }}"}, {}],
+                         ids=["from a file", "computed", "the default"])
+@pytest.mark.parametrize("system", [False, None], ids=["a windows job", "a windows job under a condition"])
+def test_a_job_daodan_can_run_goes_first_also_without_a_version_of_its_own(given, system):
+    """Its action takes the version from a file, which has a reader of its own, or from a default, or the CI computes it.
+    What a Windows job sets up is not the version this one runs on, also where the condition of that job is unresolved."""
+    linux = setup("node", "", system=True)
+    linux["steps"][0]["with"] = given
+    windows = setup("node", "20", system=system, elsewhere=True)
+    facts, _ = workflows((CI, {"jobs": {"win": windows, "test": linux}}))
+    assert "toolchains" not in facts
+
+
+@pytest.mark.parametrize("tool, version, files, chosen", [
+    ("node", "20", {".nvmrc": "22\n"}, ({"node": "22"}, {})),
+    ("node", "20", {"web/package.json": '{"name": "shop", "engines": {"node": "^22.3"}}\n'}, ({}, {"node": ["^22.3"]})),
+    ("python", "3.11", {".python-version": "3.12\n"}, ({"python": "3.12"}, {})),
+    ("dotnet", "9.0.304", {"global.json": '{"sdk": {"version": "10.0.100"}}\n'}, ({"dotnet": "10.0.100"}, {})),
+])
+def test_a_file_of_the_project_names_the_version_before_a_windows_job(tmp_path, tool, version, files, chosen):
+    """The file and the Windows job name two versions of the tool. The file's is the one Daodan prepares, and no conflict
+    stops the restore. Without the file, the job's is the one statement there is."""
+    facts, _ = workflows((CI, {"jobs": {"win": setup(tool, version, system=False)}}))
+    ci = {"source": premap.label(mercury_ci), "rank": mercury_ci.RANK, "facts": facts}
+    with context(tmp_path, files) as ctx:
+        read = {"source": premap.label(mercury_manifests), "rank": mercury_manifests.RANK,
+                "facts": mercury_manifests.run(ctx)["facts"]}
+    for parts, expected in (([ci, read], chosen), ([ci], ({tool: version}, {}))):
+        wanted, ranges, gaps, _hosts = preparation._requests(premap.join(parts)["toolchains"])
+        assert (wanted, ranges, gaps) == (*expected, [])
 
 
 def test_steps_resolves_cd_and_reports_dynamic_cd_for_compose():
