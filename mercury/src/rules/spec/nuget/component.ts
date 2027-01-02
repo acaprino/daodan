@@ -269,13 +269,15 @@ function sdkVersions(file: ProviderFile, provider: BaseProvider): Promise<Map<st
       const section =
         root && errors.length === 0 ? findNodeAtLocation(root, [sdkGroup]) : undefined;
       const found = new Map<string, Sdk>();
+      let [line, counted] = [1, 0];
       for (const entry of (section?.type === 'object' && section.children) || []) {
         const [name, version] = (entry.children ?? []).map((node) => node.value as unknown);
         const said = typeof version === 'string' ? version.trim() : '';
-        if (typeof name === 'string' && said) {
-          const line = text.slice(0, entry.offset).split('\n').length;
+        // The entries come in the order of the text.
+        line += text.slice(counted, entry.offset).split('\n').length - 1;
+        counted = entry.offset;
+        if (typeof name === 'string' && said)
           found.set(name.toLowerCase(), { name, version: said, line });
-        }
       }
       return found;
     },

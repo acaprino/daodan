@@ -397,6 +397,12 @@ describe('a large file of an untrusted repository', () => {
       text: `<Project><ItemGroup>${many(40_000, (i) => `<PackageReference Include="Example.Kit" Version="1.0.0" Condition="'$(Kit)' == '${i}'" />`)}${many(40_000, (i) => `<PackageReference Update="Example.Kit" Version="2.0.${i}" />`)}</ItemGroup></Project>`,
       last: { name: 'Example.Kit', version: '2.0.39999', target: "'$(Kit)' == '39999'" },
     },
+    {
+      about: 'the SDKs of a global.json',
+      file: 'global.json',
+      text: `{ "msbuild-sdks": {\n${many(100_000, (i) => `"Example.Kit${i}": "1.0.0",`)}\n} }`,
+      last: { name: 'Example.Kit99999', version: '1.0.0', line: 100_001, ...sdk },
+    },
   ])(
     'should read $about in a time that grows with the file',
     { timeout: 60_000 },
