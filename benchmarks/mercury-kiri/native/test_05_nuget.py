@@ -11,7 +11,7 @@ that evaluation, so only `selected` proves them: the version that step 4 gives a
 in each target framework, and `unstated` names the packages to which step 4 gives none. The log holds names, versions and
 paths of the project. Of a diagnostic it keeps the code: its text can quote a command or the URL of a package source. An item fails
 with the facts that do not agree (`differences`) or with the commands whose answer is missing (`unproved`), but for
-those that `ONLY_ON_WINDOWS` names. A project that Daodan's own list of files leaves out is in `left_out`.
+those that `UNPROVED` names. A project that Daodan's own list of files leaves out is in `left_out`.
 """
 from __future__ import annotations
 
@@ -48,8 +48,15 @@ IMPORTS = ('o=$(mktemp) && dotnet msbuild "$0" -nologo -preprocess:"$o" >&2 && '
 # only asks which packages are selected.
 RESTORE = ('dotnet restore "$0" -nologo -p:EnableWindowsTargeting=true -p:NuGetAudit=false >&2 && python3 -c "$1" '
            '"$(dotnet msbuild "$0" -nologo -p:EnableWindowsTargeting=true -getProperty:ProjectAssetsFile)"')
-# What a Linux container cannot prove of these programs for Windows, with the codes that MSBuild and NuGet stop with.
-ONLY_ON_WINDOWS = {
+# The commands that stop in this container, with the codes of MSBuild and NuGet. The codes are the fact: the log keeps no
+# message, so each cause is a hypothesis, read in the project.
+# - MSB4019 is an import that is not found. `WinUIGallery.csproj` imports `Common.props`, its folder holds `common.props`,
+#   and the container's file system tells the two apart. No other project of the case has that import or that code.
+# - NU1301 is a package source that NuGet cannot read. The project's `nuget.config` leaves two: a folder that exists, and
+#   a feed of pkgs.dev.azure.com.
+# - NETSDK1083 is a runtime identifier that the .NET SDK does not know, and NETSDK1203 one that it cannot compile ahead of
+#   time for. `Files.App.Server.csproj` writes `win-$(Platform)`, and this restore gives no `Platform`.
+UNPROVED = {
     "files-winui": {"the restore of src/Files.App.Server/Files.App.Server.csproj": ["NETSDK1083", "NETSDK1203"]},
     "winui-gallery": {"the SDKs of WinUIGallery/WinUIGallery.csproj": ["MSB4019"],
                       "the restore of WinUIGallery/WinUIGallery.csproj": ["NU1301"]},
@@ -227,7 +234,7 @@ def test_real_case(tmp_path, case):
               "seconds": round(time.monotonic() - began), **reduce(facts, report, evaluations, **found, left_out=left_out)}
     (tmp_path / f"{case}.log").write_text(json.dumps(result, indent=1, sort_keys=True), encoding="utf-8")
     assert any(one["imports"] == "ran" for one in result["evaluated"].values()), "MSBuild evaluated no project"
-    assert not result["differences"] and result["unproved"] == ONLY_ON_WINDOWS.get(case, {}), (
+    assert not result["differences"] and result["unproved"] == UNPROVED.get(case, {}), (
         result["differences"], result["unproved"])
 
 
