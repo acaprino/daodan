@@ -340,7 +340,11 @@ def test_a_gradle_dependency_inside_another_statement_leaves_a_gap_and_its_coord
     ("if (has(\"a:b:1\", \"x\")) println(\"c:d:2\")", set(), {}),
     ("modules { module(\"a.b:c\") { replacedBy(\"d.e:f\", \"why\") } }", set(), {}),
     ("registerTransform(Unzip::class) { from.attribute(type, \"jar\") }", set(), {}),
-], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform"])
+    ("desktopKit {\n    plugin(\"org.invented.scala:2024.3\")\n    if (old) { bundled(\"a.b:1\") }\n"
+     "    pluginModule(implementation(project(\":editor\")))\n  }\n  api(\"org.invented:kit:1\")",
+     {("org.invented:kit", "1", 7)}, {"dependency form not read": [3, 4]}),
+], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform",
+        "the block of a plugin"])
 def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
     got, left = _gradle(tmp_path, {"build.gradle.kts": f"dependencies {{\n  {statement}\n}}\n"})
     assert got == {(name, version, f"build.gradle.kts#L{line}") for name, version, line in rows}
@@ -364,12 +368,31 @@ def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statemen
     ("api 'org.invented:kit:' + line, 'org.invented:clock:2'",
      {("org.invented:kit", None, 2), ("org.invented:clock", "2", 2)}, {}),
     ("modules { module('a.b:c') { replacedBy 'd.e:f', 'why' } }", set(), {}),
+    ("desktopKit {\n    plugin 'org.invented.scala:2024.3'\n    if (old) { bundled 'a.b:1' }\n"
+     "    pluginModule(implementation(project(':editor')))\n  }\n  api 'org.invented:kit:1'",
+     {("org.invented:kit", "1", 7)}, {"dependency form not read": [3, 4]}),
 ], ids=["if", "if on its own line", "parameters", "a value", "switch", "try", "arguments",
-        "arguments in a block", "arguments after a condition", "a sum", "modules"])
+        "arguments in a block", "arguments after a condition", "a sum", "modules", "the block of a plugin"])
 def test_what_a_groovy_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
     got, left = _gradle(tmp_path, {"build.gradle": f"dependencies {{\n  {statement}\n}}\n"})
     assert got == {(name, version, f"build.gradle#L{line}") for name, version, line in rows}
     assert left == {("build.gradle", cause): lines for cause, lines in gaps.items()}
+
+
+@pytest.mark.parametrize("script, old, sure", [
+    ("build.gradle.kts", 'if (old) {\n    api("org.invented:kit:2")\n  }', 'api("org.invented:kit:1")'),
+    ("build.gradle", "if (old) {\n    api 'org.invented:kit:2'\n  }", "api 'org.invented:kit:1'")], ids=["kotlin", "groovy"])
+def test_the_dependency_of_a_script_is_the_one_that_applies_for_certain_wherever_a_condition_writes_another(
+        tmp_path, script, old, sure):
+    """A package has one row in a script. The line of the one in a condition stays in the gap, and is the row where no
+    other names the package."""
+    gap = lambda line: {(script, "conditional dependency"): [line]}  # noqa: E731
+    assert _gradle(tmp_path / "after", {script: f"dependencies {{\n  {old}\n  {sure}\n}}\n"}) == (
+        {("org.invented:kit", "1", f"{script}#L5")}, gap(3))
+    assert _gradle(tmp_path / "before", {script: f"dependencies {{\n  {sure}\n  {old}\n}}\n"}) == (
+        {("org.invented:kit", "1", f"{script}#L2")}, gap(4))
+    assert _gradle(tmp_path / "alone", {script: f"dependencies {{\n  {old}\n}}\n"}) == (
+        {("org.invented:kit", "2", f"{script}#L3")}, gap(3))
 
 
 def test_a_link_of_a_chain_of_calls_is_not_read_with_all_that_comes_before_it(tmp_path, monkeypatch):
@@ -409,6 +432,28 @@ def test_every_gradle_script_of_the_project_is_read_and_one_it_does_not_hold_is_
                     ("com.acme.lint:com.acme.lint.gradle.plugin", "2", "quality.gradle.kts#L1")}
     assert gaps == {("app/build.gradle", "applied script not read"): [3, 4, 7], ("common.gradle", "dependency form not read"): [3],
                     ("web/build.gradle.kts", "applied script not read"): [3]}
+
+
+@pytest.mark.parametrize("script, text, unread", [
+    ("gradle/publish.gradle", "def user = known ? given : 'nobody'\npublish {\n  repo = 'maven'\n}\n", False),
+    ("kit/plugin.gradle", "/// Taken from the dependencies of another kit\napply plugin: Kit\nclass Kit {\n"
+     "  def os = mac ? 'mac' : 'linux'\n  void apply(Project project) { project.plugins.hasPlugin('java') }\n}\n", False),
+    ("gradle/publish.gradle.kts", "// the dependencies\nfun (\n", False),
+    ("gradle/common.gradle", "def user = known ? given : 'nobody'\ndependencies { api 'org.invented:kit:1' }\n", True),
+    ("gradle/quoted.gradle", "def name = text =~ /it's/\ndependencies {\n  api 'org.invented:kit:1'\n}\n", True),
+    ("gradle/more.gradle", "def user = known ? given : 'nobody'\napply from: 'common.gradle'\n", True),
+    ("buildSrc/src/main/groovy/shop.gradle", "plugins { id 'com.acme.lint' }\ndef user = known ? given : 'nobody'\n", True),
+    ("gradle/common.gradle.kts", 'dependencies { api("org.invented:kit:1") }\nfun (\n', True),
+    ("app/build.gradle", "def user = known ? given : 'nobody'\n", True),
+], ids=["nothing", "a comment and a member", "kotlin, nothing", "dependencies", "in an open text", "another script", "plugins",
+        "kotlin, dependencies", "a build"])
+def test_a_script_its_grammar_does_not_read_is_a_gap_where_it_can_declare_something(tmp_path, script, text, unread):
+    """A script that is no build's holds other things too (a task, a publication): where it names no dependency, no plugin
+    and no other script, nothing is missing from the map."""
+    with open_snapshot(manifest := _snapshot(tmp_path, {"settings.gradle": "", script: text})) as store:
+        result = jvm_files.run(premap.Context(manifest, store))
+    assert [g["path"] for g in result["gaps"] if g["kind"] == "manifest_unreadable"] == [script] * unread
+    assert "packages" not in result["facts"]
 
 
 def test_a_script_that_is_no_build_s_asks_for_no_wrapper_nor_java_version(tmp_path):

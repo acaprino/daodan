@@ -11,7 +11,8 @@ build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` 
 closes the build's gap where it configures the build (`premap.gradle`, `covers`). A `libs.*` accessor in a build
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
 it (`used_in`). A plugin is the package of its id's artifact (`_marker`). Every script of the project is read, one that
-another applies and an init script too. What a script leaves to Gradle is a `manifest_partial` gap by its cause, with the
+another applies and an init script too: one of these with an error of syntax is a gap where it names what declares
+something (`gradle_syntax.can_declare`). What a script leaves to Gradle is a `manifest_partial` gap by its cause, with the
 lines (`LEFT`): a dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
 dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`), one in a
 condition, a loop or a function, where a coordinate written in full is a package all the same, and a script it applies
@@ -42,7 +43,7 @@ from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v14", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v15", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -335,27 +336,28 @@ def _pom(project, lines, rel, toolchains, packages, gaps):
                      "remedy": "Run the Maven model in the container or define the property in this POM."})
 
 
-def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[dict], bool]:
-    """The BOMs that the pom `rel` imports as Maven resolved them, and whether each one whose name the pom alone does not
-    give is there. `properties` are what its texts can name in the effective pom, `models` the releases of each model that
-    it shows a managed version of. A release is in force when it is there. A BOM that only imports others, as
-    spring-cloud-dependencies does, is never there: the release that the pom writes is in force unless something can win
-    over it and the effective pom not say so, a value that `.mvn` gives to a property it names (Maven reads a `-D` before
-    the pom's properties, `AbstractStringBasedModelInterpolator.createValueSources`) or another import of the same BOM, as
-    the one of a profile (`DefaultProfileInjector`)."""
+def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[dict], bool, dict[str, str]]:
+    """The BOMs that the pom `rel` imports as Maven resolved them, whether each one whose name the pom alone does not give
+    is there, and the release that the pom writes for each one that is in force only at others. `properties` are what its
+    texts can name in the effective pom, `models` the releases of each model that it shows a managed version of. A release
+    is in force when it is there. A BOM that only imports others, as spring-cloud-dependencies does, is never there: the
+    release that the pom writes is in force unless something can win over it and the effective pom not say so, a value that
+    `.mvn` gives to a property it names (Maven reads a `-D` before the pom's properties,
+    `AbstractStringBasedModelInterpolator.createValueSources`) or another import of the same BOM, as the one of a profile
+    (`DefaultProfileInjector`)."""
     if rel not in context.inventory.headers:
-        return [], False
+        return [], False, {}
     try:
         project, lines = xml(context.inventory.text(rel))
     except expat.ExpatError:  # Maven reads entities that XML does not define: `run` says the file is unread
-        return [], False
+        return [], False, {}
     # The options of Maven and of its JVM, plain text: every form of the one that sets a property holds `name=value`.
     given = "".join("".join(context.inventory.text(file).split()) for file in context.inventory.files
                     if file.endswith((".mvn/maven.config", ".mvn/jvm.config")))
     overridden = [f"${{{name}}}" for name in properties if f"{name}=" in given]
     imports = [(path, node, _written(node)) for path in (MANAGED, PROFILED) for node in filter(_imports, project.findall(path))]
     times = Counter(_identity(written, properties)[0] for _, _, written in imports)
-    found, whole, own = {}, True, _project(project)[1]
+    found, whole, own, replaced = {}, True, _project(project)[1], {}
     for path, node, written in imports:
         coord, version = _identity(written, properties)
         fixed = path == MANAGED and times[coord] == 1 and not times[None] and not any(
@@ -363,9 +365,15 @@ def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[di
         if coord and version and version in models.get(coord, [version] if fixed else ()):
             found.setdefault((coord, version), {"ecosystem": "maven", "name": coord, **_bom(written), "version": version,
                                                 "declared_in": f"{rel}#L{lines[node.find('artifactId')]}"})
-        elif not _identity(written, own)[0]:
+            continue
+        if not _identity(written, own)[0]:
             whole = False
-    return list(found.values()), whole
+        # a mark has the release as its model writes it, and Maven resolves a range to one
+        if path == MANAGED and coord in models and version and version[0] not in "[(" and not any(
+                "$" in release for release in models[coord]):
+            replaced[coord] = version
+    return list(found.values()), whole, {coord: version for coord, version in replaced.items()
+                                         if coord not in {name for name, _ in found}}
 
 
 def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, accessors: dict | None = None,
@@ -385,7 +393,9 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
             raise ValueError(", ".join(errors))
         return _catalog(data, lines, add)
 
-    for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, left):
+    rows = list(gradle_syntax.packages(rel, text, accessors, left))  # all of them, for what it says in `left`
+    # the first row of a name is the package's: what Gradle applies for certain comes before what a condition holds
+    for name, version, line, alias in sorted(rows, key=lambda row: row[2] in left[gradle_syntax.CONDITIONAL]):
         if name := name if ":" in name else _marker(name):  # a plugin's id in a script
             add(name, line, version, alias is not None)
     return {}
@@ -444,7 +454,8 @@ def run(context: FactContext) -> FactResult | None:
             left[gradle_syntax.APPLIED] |= {line for line, path in gradle_syntax.applied(rel, text) if not path or not any(
                 posixpath.normpath(posixpath.join(home, path)) in held for home in (gradle._folder(rel), *homes))}
         except (ValueError, LookupError) as error:
-            gaps.append(_unread(rel, error))
+            if rel in scripts or gradle_syntax.can_declare(rel, text):
+                gaps.append(_unread(rel, error))
         gaps += [{"kind": "manifest_partial", "path": rel, "cause": cause, "remedy": LEFT[cause][1],
                   "detail": LEFT[cause][0].format(", ".join(map(str, sorted(lines))))} for cause, lines in left.items() if lines]
     # Kotlin's plugins (not its libraries) share a compiler version within a catalog.
