@@ -455,8 +455,9 @@ on `python-semver` is excluded. Its subsequent measured pair is included.
    compare build and virtual modules by kind, name, provenance and manifests.
    Verify absent declarations against the pinned source before calling them losses.
 
-This records the input to later security checks. Advisory matching, actual vulnerability
-counts, a fully cold cache and repeated warm runs across all projects remain outside this comparison.
+This records the input to later security checks. These 254 pairs did not keep what step 9 reads, so their
+advisories cannot be compared. The [new driver](#step-9-on-the-same-pairs) keeps it. A fully cold cache and repeated
+warm runs across all projects remain outside this comparison.
 
 ## Cargo minimum and workspace discovery
 
@@ -598,6 +599,7 @@ revision. Before measuring, both checkouts must have the pinned commit, the `VER
    **Example.** On `axum` 285 rows of `premap.packages` are on the old side alone. The candidate has 248 of those names in
    the lockfile that it reads and 33 in Cargo's graph: only four are in no table. The same packages are also in
    `facts.request`, `facts.package_detail` and `facts.site`, so the rows of two kinds never add up.
+5. Compare the advisories of the same records with [step 9](#step-9-on-the-same-pairs).
 
 To measure one case again, start its ID alone. A case with two records needs the one that counts:
 `--main axum=RUN/logs/test_pair_ba_axum_0/axum.log`, the end of its path. Taking the better one would be a selection.
@@ -638,7 +640,7 @@ measured from the start.
 | `earlier` | The records of the attempts before this one, on a machine that keeps its folder |
 
 Beside it, `<case>.rows-a.log` and `<case>.rows-b.log` hold these rows with their sources, and `<case>.step9-a.log` and
-`<case>.step9-b.log` what step 9 reads of each side. A side that did not finish has no rows file, and its step 9 file
+`<case>.step9-b.log` what [step 9](#step-9-on-the-same-pairs) reads of each side. A side that did not finish has no rows file, and its step 9 file
 says `not_run`.
 
 The first pairs of this driver, on 2 January 2027 with the package of `0a8287e4`, check the driver and are not the
@@ -651,3 +653,60 @@ comparison of a release. The rows of `commerce` and `axum` were the same on the 
 | GitHub Actions, Windows | `hoppscotch` | 689.711 | 610.022 |
 | AWS | `commerce` | 167.339 | 119.880 |
 | AWS | `axum` | 147.270 | 86.500 |
+
+## Step 9 on the same pairs
+
+**Example.** A shop pins `affected 2.1.0` in `kiosk/pnpm-lock.yaml`, and an advisory covers every release before
+2.5.0. The old revision does not read that file and says that the request `^2.0.0` may be affected. The candidate
+reads it and shows the advisory. The possible advisory is gone and nothing was lost: the locked release answers it.
+
+[step9_pairs.py](step9_pairs.py) takes what [step 9](../../docs/architecture/services/security.md) reads of each side
+and gives it to the step 9 of both revisions, with one frozen catalogue of advisories. It collects, installs and
+resolves nothing again:
+
+```sh
+python -B benchmarks/mercury-kiri/step9_pairs.py --a CHECKOUT_35 --b CHECKOUT_CANDIDATE \
+  --catalogue advisories.sqlite3 --register result/corpus.csv --out result/step9 logs
+```
+
+| Level | First side | Second side | A difference comes from |
+| --- | --- | --- | --- |
+| `engine` | The record of `.35`, read by its step 9 | The same record, read by the candidate's | Step 9 |
+| `collection` | The record of `.35`, read by the candidate's step 9 | The candidate's record, read by the same | Steps 1 to 4 |
+| `product` | The record of `.35`, read by its step 9 | The candidate's record, read by its own | Both. It is what a person sees |
+
+`pairs.csv` has the counts of each level and the seconds of step 9 alone. `changes.csv` has one row for each change of
+the product, with the package, release or request, files, scope, severity, fixed release and level. `register.csv` is
+the register with the digest of the catalogue and the outcome of each case. The exit code is 0 only when every pair
+was compared and no change is a doubt.
+
+A change is a doubt in these cases:
+
+- an advisory, or a release asked about, is lost;
+- an advisory stays, but one of its files no longer has it;
+- a possible advisory is lost, and no release answers its request in the same file;
+- a release that has ended, or that a newer one replaces, is lost;
+- a package of another source is compared with the public advisories.
+
+A doubt is not yet a defect. The published range and the release that the project selects say which side is right.
+
+[catalogue.json](catalogue.json) identifies the edition: the date, count, licences and digest of the rows of each
+source. The command refuses any other one and answers at its date, so a pair repeated a week later gives the same rows.
+Keep the SQLite file with the logs: the public sources change every day and cannot give it back.
+
+On 2 January 2027 the three pairs of GitHub Actions compared `.35` with
+[0a8287e4](https://github.com/acaprino/daodan/commit/0a8287e48e8c679ad12c4c26e15b9e85ef3a1034) (`.43`). `commerce` and `axum`
+gave the same rows on AWS. The pairs of the delivered candidate are still to run.
+
+| Case | Releases asked about | Advisories | Their records, before aliases are joined | Possible | Undecided | Doubts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `commerce` | 73 → 120 | 21 → 21 | 21 → 21 | 0 → 0 | 2 → 2 | 0 |
+| `axum` | 219 → 234 | 5 → 5 | 5 → 5 | 0 → 0 | 33 → 19 | 0 |
+| `hoppscotch` | 3,955 → 4,227 | 374 → 376 | 457 → 459 | 73 → 39 | 190 → 75 | 0 |
+
+No release asked about and no advisory was lost, and the gain is all at the `collection` level. The two advisories
+gained are on `picomatch 4.0.3`, pinned by the `pnpm-lock.yaml` of `tauri-plugin-appload`, which `.35` did not read.
+Both cover 4.0.0 up to 4.0.4, excluded.
+
+Go, Maven, NuGet and container images have no source of advisories, so their packages stay undecided on both sides. No
+advisory there means no check, not no risk.
