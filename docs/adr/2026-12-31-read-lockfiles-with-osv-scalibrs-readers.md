@@ -117,10 +117,12 @@ packages keep their own evidence.
 
 - The archive grows by about 4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
   usual file.
-- A lockfile over 4 MiB is a gap. All the lockfiles of a project, whoever reads them, share 200,000 rows and 12 MiB of the
-  answer. A row is a package, a link between two packages, a root or another element of their lists. One that does not fit
-  is left out whole, and the next ones are read. The rules of `overrides`, `pnpm.overrides` and `resolutions` take their
-  rows there too: a manifest whose rules do not fit gives none.
+- A lockfile over 4 MiB that SCALIBR reads is a gap. Mercury reads those of npm 7 and later, pnpm 9, Yarn and Bun up to the
+  20 MB of any file. All the lockfiles of a project, whoever reads them, share 200,000 rows and 12 MiB of the answer. A row
+  is a package, a link between two packages, a root or another element of their lists. One that does not fit is left out
+  whole, and the next ones are read. The rules of
+  [`overrides`, `pnpm.overrides` and `resolutions`](2027-01-02-relate-overrides-with-the-package-managers-own-readers.md)
+  take their rows there too: a manifest whose rules do not fit gives none.
 - An ordinary file of 4 MiB takes from half a second to about 45 seconds. The slowest are those where SCALIBR looks for the
   line of each package from the top: npm 6 and a `bun.lock` of an unknown version, then `pubspec.lock`. `Pipfile.lock` would
   take two minutes, so its limit is 1 MiB.

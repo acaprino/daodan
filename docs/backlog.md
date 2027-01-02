@@ -123,15 +123,16 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   ([ADR](adr/2027-01-01-give-each-analyzer-one-time-limit-shared-by-its-units.md)), e cursore in byte sul giornale
   (ex ondata 4, voci 5 e 6).
 - Corsa settimanale di confronto con Linguist (ex ondata 1, voce 5).
-- **Dipendenze dirette di `package.json` nelle unità di altri ecosistemi.** Se il negozio ha `pyproject.toml` e
-  `package.json` nella stessa cartella, anche l'unità Python elenca React. Lo stesso vale per Ruby, Maven e Cargo: 316
-  dipendenze nei cinque progetti della [prova sugli override](../benchmarks/mercury-kiri/README.md#node-overrides). Gli
-  override sono già riservati all'unità npm. Serve una decisione del proprietario: la stessa regola per le dirette cambia
-  ogni ecosistema.
+- **Pacchetti npm nelle unità di altri ecosistemi.** Se il negozio ha `pyproject.toml` e `package.json` nella stessa
+  cartella, anche l'unità Python elenca React e i pacchetti del lockfile npm. Lo stesso vale per Ruby, Maven e Cargo: 316
+  dipendenze dirette nei cinque progetti della [prova sugli override](../benchmarks/mercury-kiri/README.md#node-overrides),
+  e 3.041 righe di lockfile in [29 progetti](plans/unificazione-stack-analyzer.md#esito-della-migrazione). La copia che una
+  regola di `overrides` ha scelto arriva già solo alle unità nate da quel `package.json`. Serve una decisione del
+  proprietario: la stessa regola per questi pacchetti cambia ogni ecosistema.
 - **Arco da Maven a npm.** In `spring-boot-admin` frontend-maven-plugin lancia `npm ci` e mette il frontend nel jar. Daodan
   non scrive l'arco, quindi un avviso su una libreria del frontend non si collega al jar. Il modello Maven legge già i plugin.
-- **`resolutions` di Yarn con un padre o un glob.** Caso: `anything-llm/server`, `**/graphql-request/form-data`. Serve la
-  semantica di Yarn 1.
+  Ne dipende la riga `esbuild` 0.28.2, su cui [due conti delle 82](../benchmarks/mercury-kiri/README.md#node-overrides) non
+  sono d'accordo.
 - **BuildKit con un `.env` segnalato.** Se il controllo dei segreti trova qualcosa in un `.env` tracciato, Daodan nasconde
   ogni suo valore nella risposta di `daodan-dockerfile`, anche `0`. La cartella `results/0` diventa un percorso non sicuro
   e il progetto perde [tutti i Dockerfile](../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end).
@@ -164,7 +165,7 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   pacchetti installati nei quattro progetti.
 - **La CI prima del file del progetto.** Un file del progetto e un lavoro della CI possono chiedere, per la stessa cartella,
   due versioni diverse di uno strumento. Oggi vince la CI, perché il suo lettore ha un rango più alto: era così già prima
-  della `.44`. Nel corpus, il 2 gennaio 2027, cambia la scelta in due progetti: `heroui` prende Node 24 e non il 22.22.2 di
+  della `.45`. Nel corpus, il 2 gennaio 2027, cambia la scelta in due progetti: `heroui` prende Node 24 e non il 22.22.2 di
   `.nvmrc`, `primer-react` prende 24 da tre workflow generati e non 26.4.0. In entrambi 24 rispetta `engines`. Non si
   corregge ora perché cambia la versione con cui si prepara un progetto. Pulito quando `preparation._requests` e
   `module_derive.attach_toolchains` mettono le righe della CI dopo i file della stessa cartella, e una prova in Kiri prepara
@@ -172,6 +173,13 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
 
   **Esempio.** Il negozio ha 22 in `.nvmrc` e un lavoro su Ubuntu con Node 20. Daodan mostra e installa 20, e una lacuna
   nomina il 22.
+- **Il contenitore di sviluppo nel suo posto normale.** Con il file in `.devcontainer/devcontainer.json` il modulo mostra la
+  versione del contenitore, ma quasi tutte le installazioni usano quella che Daodan sceglie da solo
+  ([quali, con un esempio](reference/tool-playbook.md#ci-evaluation--apt-prerequisites)). Era così già prima della `.45`. Non
+  si corregge ora perché da sola la correzione peggiora due progetti del corpus: in `hoppscotch` il contenitore dice Node
+  18 e due pacchetti chiedono `>=22`, in `streamlit-llm-examples` dice Python 3.11, con cui Daodan non può registrare i
+  test. Pulito quando `stated_for` parla della cartella che contiene `.devcontainer`, la scelta di Node rispetta anche gli
+  `engines` dei pacchetti sotto, e una prova in Kiri prepara `hoppscotch`.
 - **Due perimetri per la documentazione.** Il passo 1 etichetta come documentazione `docs/`, `examples/` e `samples/` in
   cima al progetto. Mercury e il controllo delle dipendenze saltano quei file, i lettori del passo 4 li leggono. Per
   `wallabag`, che è PHP, la preparazione chiede così Go 1.22.5 (`doc/go.mod`), per `gh-dash` Node 20 e pnpm 10.14.0
