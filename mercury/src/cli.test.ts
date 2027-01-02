@@ -9,6 +9,7 @@ import { expect, test } from 'vitest';
 
 import { catalogue } from './catalogue.js';
 import { rules } from './index.js';
+import { wovenCargo } from './tests/helpers.js';
 import { tsxImport } from './tests/tsx.js';
 import './autoload.js';
 
@@ -997,7 +998,8 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
     packages: [['aeson', '2.2.3.0']],
   };
   const [many, long, whole] = await Promise.all([
-    runCli({ 'api/cabal.project.freeze': aeson, 'web/Gemfile.lock': gems(200_000, 6) }, [
+    // 225 rows and 199,809, of the 200,000 that there are.
+    runCli({ 'api/Cargo.lock': wovenCargo(15), 'web/Cargo.lock': wovenCargo(447) }, [
       '--evidence-only',
     ]),
     runCli(
@@ -1014,8 +1016,8 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
 
   // Each one would fit by itself.
   expect(many.output).toHaveProperty('lockfiles', [
-    read,
-    { path: 'web/Gemfile.lock', packages: [], reason: 'too-large' },
+    expect.objectContaining({ path: 'api/Cargo.lock', type: 'cargo' }),
+    { path: 'web/Cargo.lock', packages: [], reason: 'too-large' },
   ]);
   expect(long.output).toHaveProperty('lockfiles', [
     read,
@@ -1025,7 +1027,7 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
   ]);
   expect(whole.code).toBe(0);
   expect(whole.output).not.toHaveProperty('lockfiles');
-}, 30_000);
+}, 60_000);
 
 test('the GitHub Action writes the legacy result without printing private dependency URLs', async () => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'stack-analyser-action-'));

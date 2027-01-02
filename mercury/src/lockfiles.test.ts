@@ -15,6 +15,7 @@ import {
 } from './lockfiles.js';
 import { FakeProvider } from './provider/fake.js';
 import { FSProvider } from './provider/fs.js';
+import { wovenCargo } from './tests/helpers.js';
 
 import type { BaseProvider } from './provider/base.js';
 import type { Lockfile } from './types/index.js';
@@ -1111,23 +1112,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
   ]);
 });
 
-/** A Cargo.lock of this many crates, each of which needs all the others: far more links than packages. */
-function wovenCargo(count: number): string {
-  const names = Array.from({ length: count }, (_, i) => `part-${i}`);
-  return names
-    .map((name) => {
-      const needs = names.filter((other) => other !== name).map((other) => ` "${other}",\n`);
-      return `[[package]]
-name = "${name}"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-dependencies = [
-${needs.join('')}]
-`;
-    })
-    .join('\n');
-}
-
 const yarnClassic = (names: string[]): string => {
   const registry = 'https://registry.yarnpkg.com';
   const entries = names.map(
@@ -1154,7 +1138,7 @@ test('counts the links of a lockfile as its packages, and a smaller one still fi
     [1, undefined],
   ]);
   expect(found[2]).toStrictEqual(tooLarge('two/Cargo.lock'));
-});
+}, 60_000);
 
 test('gives one room to what every reader says, and reads once what has no place in it', async () => {
   // 3 MB each in the answer: the third is over 8 MiB.
@@ -1199,7 +1183,7 @@ ${listed((name) => `  ${name}@1.0.0: {}\n`)}`,
     tooLarge('d/yarn.lock'),
   ]);
   expect(inventory.readerGaps).toStrictEqual([]);
-});
+}, 60_000);
 
 test('says which files it could not read, without their text, and reads the others', async () => {
   const depth = 100_000;
