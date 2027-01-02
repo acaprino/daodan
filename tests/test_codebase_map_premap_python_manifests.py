@@ -356,6 +356,41 @@ def test_no_gap_repeats_a_token_or_a_path_that_a_compile_command_wrote(tmp_path,
     assert not [word for word in ("a-token", "someone") if word in str(record)]
 
 
+@pytest.mark.parametrize("line", [
+    "index-url = https://ann:a-token@pypi.example/simple", "widget = https://ann:a-token@files.example/widget.zip",
+    "widget: https://ann:a-token@files.example/widget.zip", "widget https://ann:a-token@files.example/widget.zip",
+    "./https://ann:a-token@files.example/widget.zip", "-e widget=https://ann:a-token@git.example/widget.git",
+    "git://ann:a-token@git.example/widget.git#egg=widget", "s3://ann:a-token@files.example/widget.zip#egg=widget",
+], ids=["pip.conf", "equals", "colon", "space", "a path and an address", "editable", "Git without -e", "scheme"])
+def test_a_line_with_an_address_that_pip_refuses_is_a_gap_with_its_number_alone(tmp_path, line):
+    """pip's parser does not look at the disk, so it takes each of these for a path: pip stops at it."""
+    record = _scan(tmp_path, {"requirements.txt": f"attrs==26.1.0\n{line}\n"})
+    assert [(gap["kind"], gap["path"], gap["detail"]) for gap in record["gaps"]] == [
+        ("manifest_unreadable", "requirements.txt", "pip rejected line 2.")]
+    assert [package["name"] for package in record["packages"]] == ["attrs"] and "a-token" not in str(record)
+
+
+@pytest.mark.parametrize("line,kind", [
+    ("api_key = a-token/b1c2", "dependency_unresolved"), ("./a-token", "dependency_unresolved"),
+    ("//ann:a-token@files.example/widget", "local_dependency_refused"),
+    ("../a-token", "local_dependency_refused"), ("-r widget=https://ann:a-token@files.example/base.txt", "manifest_partial"),
+], ids=["no address", "missing", "no scheme", "outside", "include"])
+def test_no_gap_repeats_a_line_that_names_nothing_of_the_project(tmp_path, line, kind):
+    """Nothing says whether such a line is a path, so the gap gives the file and the line."""
+    record = _scan(tmp_path, {"requirements.txt": f"attrs==26.1.0\n{line}\n"})
+    [gap] = record["gaps"]
+    assert gap["kind"] == kind and "a-token" not in str(record)
+    assert kind == "manifest_partial" or "requirements.txt" in (gap["path"], gap.get("file")) and "line 2" in gap["detail"].lower()
+
+
+def test_an_address_pip_fetches_is_no_gap_and_gives_no_token(tmp_path):
+    """Beside the refused ones: pip reads `-e git://` as `git+git://`."""
+    record = _scan(tmp_path, {"requirements.txt": "one @ https://ann:a-token@files.example/one.zip\n"
+                              "-e git+https://a-token@git.example/two.git#egg=two\n-e git://git.example/three.git#egg=three\n"})
+    assert not record["gaps"] and "a-token" not in str(record)
+    assert [package["name"] for package in record["packages"]] == ["one"]
+
+
 def test_a_source_that_only_a_header_names_gives_its_gaps_and_the_projects_that_are_there(tmp_path):
     record = _scan(tmp_path, {
         "requirements.txt": "#    pip-compile deps/app.in requirements/api.in\n-e file:///home/someone/app/lib\nattrs==26.1.0\n",
