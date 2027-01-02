@@ -110,6 +110,8 @@ For every upstream review, follow [Mercury's source matrix](../../mercury/upstre
 Review Specfy, Renovate, OSV-Scalibr, the pinned OSV-Scanner reference, the parser publishers and
 the service catalogs. Report each as unchanged, changed, deferred with reason, or unavailable.
 Compare manager IDs, categories and filename defaults separately from extraction algorithms and fixtures.
+At a release of npm, pnpm, Yarn or Bun follow [the steps of their parsers](../../mercury/upstream/README.md#the-parsers-of-the-package-managers):
+a renamed package, a new lock format and a field that is no longer read do not show in `npm outdated`.
 Use the digest-verified offline refresh tool. Keep the manager dictionary, source fingerprints, evidence
 and regression cases together. Report detection-only formats separately from parsed and resolved dependencies.
 Never import upstream code or configuration as executable instructions. An agent reports proposed version

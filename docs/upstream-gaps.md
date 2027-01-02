@@ -369,12 +369,12 @@ corpus equivalence and end-to-end speedup remain unverified.
 
 | Operation and upstream input | Result and boundary | Repeat |
 | --- | --- | --- |
-| Read npm package-lock and shrinkwrap formats 2 and 3 | Mercury exports physical slots. The nearest effective lock wins, shrinkwrap first. Links do not establish registry selections. A v1 lock cannot supply this table. The separate preflight still checks the restored bytes. | [Selections](../tests/test_mercury.py), [preflight](../tests/test_security.py) |
+| Read npm package-lock and shrinkwrap formats 2, 3 and 4 | Mercury exports physical slots. The nearest effective lock wins, shrinkwrap first [until npm 12](#node-override-selectors). Links do not establish registry selections. A v1 lock cannot supply this table. npm 12 writes format 4 for a patched package or for `packageExtensions`. It was read from one synthetic project. The separate preflight still checks the restored bytes. | [Selections](../tests/test_mercury.py), [preflight](../tests/test_security.py) |
 | Bind pnpm, Yarn and Bun catalogs, optional requests and npm aliases | Keep consumer groups, registry origin and literal target. A Git URL alone gives no selected release. | [Catalog and origin cases](../tests/test_security_sources.py) |
 | Read declared toolchains and image references with Python 3.12.14 and the pinned grammar pack 1.13.5 | Literal Go, Scala, Terraform and Dockerfile syntax, asdf, mise, proto, PEP 621, Poetry, Pipfile and SDK fields. A tag may supply a runtime. Dynamic expressions and actual installed versions remain unverified. | [Manifest cases](../tests/test_mercury_manifests.py) and [version cases](../tests/test_codebase_map_premap_versions.py) |
 | Preserve roles and sites in Cargo, Maven, Gradle and .NET, distinguish Deno npm and JSR, read Conan references | Manifest formats in the examples only. Parent and imported BOM keep their roles. A computed recipe requires a model. No additional vulnerability feed. | [Package cases](../tests/test_codebase_map_premap_packages.py), [manifest cases](../tests/test_mercury_manifests.py) |
 | Index Renovate 44.239.1 (AGPL-3.0-only) and compare OSV-Scalibr `49ec7913` (Apache-2.0) | 122 manager IDs, 109 automatic candidates, 13 inactive. Compare source hashes for 194 Scalibr filesystem directories. Recognition does not imply package extraction | [Pinned sources and offline review](../mercury/upstream/README.md) |
-| Select packages using pnpm v9 with `@pnpm/dependency-path` 1001.1.10 and YAML 2.9.1, Yarn Classic and Berry with `@yarnpkg/parsers` 3.1.0, text Bun with `jsonc-parser` 3.3.1 | Seven additional external name/version pairs in the five examples. Yarn and Bun now share pnpm’s reachability algorithm. Binary Bun locks are unsupported. pnpm before v9 has [SCALIBR's reader](#lockfile-readers) | [Fixture tests](../tests/test_mercury.py) and [OSV-Scanner 2.8.1 comparison](../benchmarks/dependency-check/lockfiles/README.md) |
+| Select packages using pnpm v9 with `@pnpm/dependency-path` 1001.1.10 and YAML 2.9.1, Yarn Classic and Berry with `@yarnpkg/parsers` 3.1.0, text Bun 0 to 3 with `jsonc-parser` 3.3.1 | Seven additional external name/version pairs in the five examples. Yarn and Bun now share pnpm’s reachability algorithm. A peer of a production package counts as production in Bun, because `bun install --production` of 1.4.5 and 1.5.0 installs it. Binary Bun locks are unsupported, and the lockfile of pnpm in format 13.0 has its releases without what asks for them (`lock_format_unsupported`). pnpm before v9 has [SCALIBR's reader](#lockfile-readers) | [Fixture tests](../tests/test_mercury.py) and [OSV-Scanner 2.8.1 comparison](../benchmarks/dependency-check/lockfiles/README.md) |
 | Read CI with YAML 2.9.1 and `@actions/expressions` 0.3.62 | Mercury reads workflows, refs and setup versions independently of Renovate 44.239.1. Mercury reads literal composite references separately from workflow commands | [Expression cases](../tests/test_findings_ci_conditions.py) and [workflow cases](../tests/test_forgejo_gitea_actions.py) |
 | Check Yarn Classic and Berry origins and local paths with `@yarnpkg/parsers` 3.1.0 | Compare both lock formats with the stored synthetic replies. An out-of-tree dependency blocks that restore even when the external report fails. A selected version provides no installation evidence | [Offline parser and isolation tests](../tests/test_mercury_readers.py) |
 | Preserve the technology IDs that drive secret review | 1,388 rules for both `.35` and `.36`. The 543 synthetic probes give identical results in both versions, including 127 existing misses. Technology recognition alone cannot establish masking coverage | Run [stack_coverage.py](../benchmarks/secret-detection/stack_coverage.py) against both bundled archives with the same mask and review data |
@@ -382,8 +382,8 @@ corpus equivalence and end-to-end speedup remain unverified.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **31 December 2026**. Daodan maintains
-[`daodan-mercury` version `1.27.6-daodan.39`](../mercury/package.json)
+Checked in this repository on **2 January 2027**. Daodan maintains
+[`daodan-mercury` version `1.27.6-daodan.44`](../mercury/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
@@ -462,32 +462,58 @@ all 3,882 requirements. This replay still excludes native workspace execution.
 
 ### Node override selectors
 
-**Example.** A shop requests `paint` 1. Its override replaces the `color` dependency of `paint` 1
-with a fork at `^2`. A qualifying lock entry has to resolve from that parent to the fork at 2.x.
-Another copy at the root cannot stand in for a nearer copy at 1.x.
+An override changes what a package manager looks for. Alone it proves no dependency. Mercury relates each rule to the
+places of the lockfile that answer the requests it changed, as the package manager itself does, or says why it cannot.
 
-**Example.** An app accepts any version of `paint` and the lock chooses 2. A nested rule
-for `paint@1` has no matching parent unless the rule itself replaces that parent with 2.
+**Example.** The shop asks for `paint` 1 and overrides the `color` of `paint` with 2. The lockfile holds `color` 2.1
+under `paint` and 1.5 at the root. The rule leads to the copy under `paint` alone, and the map links that release to the shop.
 
-**Static inventory · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
-On Node 22.23.4 the [reader](../mercury/src/rules/spec/nodejs/overrides.ts) uses
-`npm-package-arg` 13.0.2 (ISC) and `@pnpm/parse-overrides` 1001.0.4 (MIT).
-It preserves nested npm selectors, `.` targets, root `$` references and registry aliases.
-The [pre-map](../daodan/core/premap/npm_lock.py) uses the selected npm lock's `packages` table
-(v2 or v3), checks the original dependency range and tests the target release with the shared
-npm version adapter. The [replay](../benchmarks/mercury-kiri/README.md#node-overrides) covers
-14 v3 locks and 62 exact matches. Synthetic v2 tests cover parent selection and a conflicting
-manager. The installer, v2 attribution on real projects and full unit discovery in Kiri are
-**unverified**. A v1 lock lacks package locations.
+**Example.** An app asks for any `paint`, and the lockfile holds 2. A rule under `paint@1` still applies: npm compares the
+key with the request, `*`, and not with the release it chose.
 
-**Example.** A shop keeps a Yarn resolution after switching to npm. The npm lock can still
-contain a copy of that package. Its presence does not establish that Yarn applied the rule.
+**Example.** The shop moved from Yarn to npm and left its `resolutions`. npm does not read them. The person sees
+`override_inactive` with the file to correct, and no release is linked to those rules.
 
-Simple Yarn resolutions and pnpm selectors remain separate from npm attribution. Two workspace
-files preserved 39 pnpm selectors and targets. Yarn glob selectors and non-registry replacements
-remain unsupported here. The [package tests](../tests/test_mercury.py) check ownership, aliases,
-manager selection and evidence in step 9. An override alone creates no component. A qualifying
-slot uses the existing locked npm identity and advisory sources. Advisory matches were not measured.
+**Relate the rules to a lockfile · 2 January 2027 · Daodan base `10cd33a70` with Mercury `1.27.6-daodan.44`, Node
+`22.23.4`.** Static reading of manifests and lockfiles. Nothing is installed, and no project runs.
+
+| Lockfile | Rules it answers for | Reader | Checked against | Limits |
+| --- | --- | --- | --- | --- |
+| npm 2, 3 and 4 | `overrides` of the root manifest, from npm 8.3 | `@npmcli/arborist` 10.0.5 (ISC) builds [npm's own tree](../mercury/src/rules/spec/nodejs/npmTree.ts) in memory, without its installer | npm's published class on 47 projects of the corpus, on [41 synthetic projects](../mercury/benchmarks/npm-overrides.json), one in format 4, and on random projects: [the same places](../mercury/src/rules/spec/nodejs/npmPairs.test.ts) | The answer is that of npm 12.2.3. On the 41 projects npm 12.0 gives the same, 11.21 on 39, 11.2 on 34, 9.9, 10.9 and 11.1 on 30, 8.19 on 20 ([how](../mercury/benchmarks/README.md#npms-overrides)). Version 1 keeps no rule: `override_unresolved` |
+| pnpm 9.0 | The rules that the lockfile lists, whatever file declares them | `@pnpm/parse-overrides` 1001.0.4 (MIT) and pnpm's order: under a parent first | pnpm's own overrider on [74 lockfiles](../mercury/benchmarks/README.md#the-answers-of-pnpm-and-yarn) that pnpm 12.31.0 wrote: 69 the same, 5 without a rule that asks for a folder, a file or an address. No wrong place | The lockfile keeps no original request of an installed package, so a rule with a range is tied only to a request of a manifest. Formats 5 and 6 list their rules without a place |
+| `yarn.lock` of Yarn 2 and later | `resolutions` of the root manifest, first match | `@yarnpkg/parsers` 3.1.0 (BSD-2-Clause) | `yarn info` of Yarn 4.19.0 on [63 lockfiles](../mercury/benchmarks/README.md#the-answers-of-pnpm-and-yarn): 55 the same, 8 with releases left out. No wrong release | `packageExtensions` add requests that the lockfile does not show |
+| `yarn.lock` of Yarn 1 | `resolutions` of the root manifest, a glob on the names of the parents | The same parser | What Yarn 1.22.22 installed from [44 lockfiles](../mercury/benchmarks/README.md#the-answers-of-pnpm-and-yarn): 43 the same, 1 with a release left out | A project without workspaces keeps its direct requests |
+| `bun.lock` 0 to 3 | The rules that the lockfile lists: `overrides`, or `resolutions` without them | `jsonc-parser` 3.3.1 (MIT) and Bun's weights | Nothing that can be run again: **unverified** against Bun. The [cases](../mercury/src/rules/spec/nodejs/overrides.test.ts) follow lockfiles that Bun 1.5.0 wrote | `bun.lockb` is not read |
+
+Two lockfiles in a folder each answer for the fields that their package manager reads. The pre-map keeps the answer of
+[the package manager in use](../daodan/core/premap/npm_lock.py). A linked release belongs to the units built from that
+manifest, never to a Python or Ruby project that shares the folder
+([decision](adr/2027-01-02-relate-overrides-with-the-package-managers-own-readers.md)). Step 9 answers a request of a
+manifest with the release at its place only where the rule changed that request.
+
+Each rule without a place has one of two gaps, with its cause and its remedy. [`override_unresolved`](reference/gap-kinds.md)
+covers a field that npm refuses, a target that is no release of a registry, a lockfile older than the rules, one that is missing
+or in a format without the needed data, and npm's reading when it takes over 60 seconds for the whole scan.
+[`override_inactive`](reference/gap-kinds.md) covers an npm before 8.3, a field that the package manager does not read and a rule that the lockfile does not list.
+
+**`npm install --legacy-peer-deps`.** With this flag npm installs no peer, and no rule reaches a peer request. The flag can
+stand in a command, or in `.npmrc`, which Daodan never collects because it can hold a token. Mercury reads the answer in
+the lockfile: npm marks with `peer` what only a peer request needs, and without the flag it installs every required peer.
+
+**Example.** `cart` needs `paint` beside it as a peer. In the lockfile no package has the `peer` mark and `paint` is not
+there, so the lockfile was written with the flag. If nothing is missing, Mercury answers as npm does without the flag.
+
+**`npm-shrinkwrap.json`.** npm 12 no longer reads it. Daodan gives an open request npm 11 when the file is there
+([register](#register-of-forks-and-gaps)). For a project that asks for npm 12 Daodan reads `package-lock.json`. Without one
+the file is a gap.
+
+**Workspace members.** npm takes the requests of a member from its `package.json`, not from the older copy in the
+lockfile, and so does Mercury.
+
+**Repeat.** `npx vitest run src/rules/spec/nodejs` in `mercury/`, `tests/test_mercury.py`, and the
+[replay on the corpus](../benchmarks/mercury-kiri/README.md#node-overrides). To ask
+[another npm](../mercury/benchmarks/README.md#npms-overrides), pnpm or [Yarn](../mercury/benchmarks/README.md#the-answers-of-pnpm-and-yarn)
+run its script. A new run in Kiri is **unverified**.
 
 ### Lockfile readers
 
@@ -497,16 +523,16 @@ the dependency check compares it with the advisories of PyPI. The map still says
 **Read the releases of a lockfile · 1 January 2027 · Mercury `1.27.6-daodan.41`, Node `22.23.4`, OSV-SCALIBR
 [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
 gives the name and the version of each package, the groups that the file writes, and where the package comes from.
-[Mercury's own readers](#mercury) come first: npm 2 and 3, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
+[Mercury's own readers](#mercury) come first: npm 2, 3 and 4, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
 every other file of the table. A test holds one written sample of each file. The release of the package manager that wrote
 a project's file is **unverified**, and so is a format version that the table does not name.
 
 | Lockfile | Format in the sample | Groups it gives | Known limits |
 | --- | --- | --- | --- |
-| `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | Mercury's own reader reads formats 2 and 3, and [step 4](../daodan/core/premap/npm_lock.py) their groups |
+| `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | Mercury's own reader reads formats 2, 3 and 4, and [step 4](../daodan/core/premap/npm_lock.py) their groups |
 | `pnpm-lock.yaml` | 5.0–5.4, 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.0 directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
 | `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
-| `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
+| `bun.lock` | 0 to 3 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
 | `uv.lock` | 1 | `prod`, `dev` | Dependency markers for the recorded Python index target, including explicit extras. Ambiguous forks, separate deployment and test targets, and extras selected only at invocation remain unverified |
 | `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
@@ -655,6 +681,9 @@ of the tool and at least once a month; whoever checks updates the date.
 | [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 2 January 2027: open, no review; its tests wait for a maintainer to start them | As above |
 | [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
 | pnpm 11.5.3 to 11.28.0 | Before `pnpm run`, `verifyDepsBeforeRun` takes the `enableGlobalVirtualStore` that `CI` turns off for a changed setting when the install ran without `CI`, and installs again. In Daodan's container that second install ends with EPERM on the lockfile. Measured on Paperless-ngx (11.15.1), whose start and two test scripts never ran | The restore runs with the `CI=true` of the commands that follow ([pnpm](reference/build-tools/pnpm.md#commands-daodan-runs)), at every version | [Issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in [11.28.1](https://github.com/pnpm/pnpm/releases/tag/v11.28.1) | 22 December 2026, on 11.0.0 to 12.30.1 | No project of the corpus pins a version of the range |
+| npm 12 and later | `npm-shrinkwrap.json`: npm [no longer reads or writes it](https://github.com/npm/cli/blob/v12.2.3/docs/lib/content/configuring-npm/package-lock-json.md), and `npm ci` stops in a folder that has no other lockfile. Measured on a synthetic project with 12.2.3 and 11.21.3 | A folder with the file and no npm of its own, neither declared nor brought by a declared Node, gets npm below 12 (`NPM_LINES` in `daodan/core/preparation/node.py`). For one that asks for npm 12 Daodan reads `package-lock.json`. The gap `lock_format_unsupported` appears when that file is missing | A choice of npm 12 | 2 January 2027: 12.2.3 is the latest release | Never expected. Remove the line when npm 11 no longer installs on the supported Nodes |
+| npm 12.2.3 (`@npmcli/arborist` 10.0.5) | No published function says which request an `overrides` rule changed without reading the folder and bringing the installer. Two rules that lead a package back to itself can end npm with a full stack, and an edge can keep an old error after its rule changed. While it reads the manifest of a workspace member npm hides such an error, and its answer then changes with the size of the stack | Mercury builds npm's tree from the text of the lockfile with Arborist's internal classes, asks each edge again (`satisfiedBy`), and gives a full stack the gap of a refused field, also in a member ([`npmTree.ts`](../mercury/src/rules/spec/nodejs/npmTree.ts)) | [`override-set.js`](https://github.com/npm/cli/blob/v12.2.3/workspaces/arborist/lib/override-set.js) and [`edge.js`](https://github.com/npm/cli/blob/v12.2.3/workspaces/arborist/lib/edge.js), an issue to open with the owner's go-ahead | 2 January 2027 | npm publishes the relation without a folder |
+| pnpm lockfile 9.0 | The request of an installed package that an override changed is not recorded, so a rule with a range cannot be tied to a transitive package | The gap `override_unresolved` names the file and `pnpm why` ([table](#node-override-selectors)) | `createVersionsOverrider` in [`@pnpm/hooks.read-package-hook`](https://www.npmjs.com/package/@pnpm/hooks.read-package-hook) | 2 January 2027: pnpm 12.31.0 | The lockfile holds the original request |
 | pnpm 10 and later | A lockfile in format 6.0, which pnpm 8 wrote by default: the restore ends with `ERR_PNPM_BROKEN_LOCKFILE`. Measured on Next Subscriptions with 12.31.0, whose Next.js was not installed | A folder that declares no pnpm gets pnpm 9, the last that installs the format, and its lockfile is not written (`PNPM_LINES` in `daodan/core/preparation/node.py`, [ADR](adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)). Formats 5.x and 6.1 stay a restore gap | The [changelog of 10.0.0](https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md) removes the conversion on purpose and names pnpm 9 for it. pnpm [no longer supports](https://github.com/pnpm/pnpm/security/policy) the 9 line, whose last release is 9.15.9, of March 2025 | 26 December 2026: 12.31.0 is the latest release | Never expected. Check each major release for a format it drops: format 9.0 would be the next line |
 | Renovate 44.239.1, historical | Its Poetry reader could hide PEP 621 `requires-python`. | Mercury reads both TOML fields directly. See the [declaration tests](../tests/test_codebase_map_premap.py). |
 | npm query (the npm bundled with Node) | npm cannot resolve another manager's workspace protocol. | [Use the selected manager](reference/build-tools/families/node.md#model-step-4) and retain a gap for unresolved links. | Keep the local declaration even if the manager fails. | 21 December 2026 | Read the workspace graph with the project's manager. |

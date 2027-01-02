@@ -6,17 +6,52 @@ import re
 from daodan.core import graph_algorithms, versions
 
 LOCKS = {"pnpm-lock.yaml": "pnpm", "bun.lock": "bun", "yarn.lock": "yarn"}
-GROUPS = {"dependencies", "devDependencies", "optionalDependencies"}
+LOCK_OF = {manager: name for name, manager in LOCKS.items()}
+GROUPS = {"dependencies", "devDependencies", "optionalDependencies", "peerDependencies"}
 # These are identifiers already extracted by the native parsers, never lines from a manifest.
 NAME = re.compile(r"(?:@[\w.-]+/)?[\w.-]+", re.ASCII)
 TOKEN = re.compile(r"[\w@./()=+-]{1,2048}", re.ASCII)
 TOOL = re.compile(r"[\w.-]+", re.ASCII)
 VERSION = re.compile(r"[\w .+*|<>=^~,!()-]{1,256}", re.ASCII)
 HOST = re.compile(r"[a-z0-9.-]+(?::[0-9]{1,5})?", re.ASCII)
+# What Mercury's `OverrideGap` says of the overrides of a project: the gap, its cause and its remedy. None of them hides a
+# package of the lockfile, so none is a `model_partial`.
+OVERRIDE_GAPS = {
+    "refused": ("override_unresolved", "npm refuses the overrides of this file and installs nothing.",
+                "Run `npm install` and correct the override it names."),
+    "unresolved": ("override_unresolved", "An override asks for no release of a registry: it names a Git repository, a "
+                   "file, a pattern, or a reference that no dependency declares.", "Check that override by hand."),
+    "lock": ("override_unresolved", "npm's reader could not relate the overrides to the releases of this lockfile.",
+             "Run `npm install` with npm 9 or later, then scan again."),
+    "too-large": ("override_unresolved", "The overrides or the lockfile are too large to be related.",
+                  "Run `npm explain <package>` in this folder to see where an override applies."),
+    "stale": ("override_unresolved", "The package manager does not accept this lockfile with the overrides of the project: "
+              "it was written before them, or the next installation would change it.",
+              "Install again and commit the lockfile."),
+    "unproven": ("override_unresolved", "What Daodan reads of this lockfile does not prove which requests some overrides "
+                 "matched, so no release is related to them.", "Run the `why` command of the package manager in this folder, such as "
+                 "`pnpm why <package>`, to see where an override applies."),
+    "alone": ("override_unresolved", "No lockfile of the package manager in use stands beside these overrides, so no release "
+              "is related to them. A package manager reads them only at the root of a project.",
+              "Move them to the root of the workspace, or install and commit the lockfile."),
+    "old-npm": ("override_inactive", "The npm that this project asks for is older than 8.3, the first that reads overrides.",
+                "Ask for npm 8.3 or later, or delete the overrides."),
+    "unread": ("override_inactive", "The package manager of this folder does not read these overrides.",
+               "Move them to the field that the package manager reads, or delete them."),
+    "unlisted": ("override_inactive", "The lockfile does not list some of these overrides: the package manager did not "
+                 "apply them.", "Install again. If they stay out, move them where the package manager reads them."),
+}
 
 
 def _token(pattern, value):
     return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _folder(value):
+    """A folder of the project as a lockfile writes it, whatever characters its name has."""
+    return (isinstance(value, str) and value != "" and "\\" not in value and ":" not in value
+            and not PurePosixPath(value).is_absolute() and ".." not in PurePosixPath(value).parts
+            and PurePosixPath(value).as_posix() == value)
 
 
 def _lock(row, files):
@@ -46,13 +81,7 @@ def _lock(row, files):
             if (not isinstance(edge, dict) or set(edge) != {"from", "to", "name", "group"} or
                     edge["group"] not in GROUPS or not _token(NAME, edge["name"]) or edge["to"] not in keys):
                 raise ValueError
-            source = edge["from"]
-            if collection is edges:
-                if source not in keys:
-                    raise ValueError
-            elif (not isinstance(source, str) or not source or "\\" in source or ":" in source or
-                  PurePosixPath(source).is_absolute() or ".." in PurePosixPath(source).parts or
-                  PurePosixPath(source).as_posix() != source):
+            if edge["from"] not in keys if collection is edges else not _folder(edge["from"]):
                 raise ValueError
     if type(row["skipped"]) is not int or row["skipped"] < 0:
         raise ValueError
@@ -78,16 +107,18 @@ def _npm_lock(row, files):
         if not isinstance(node, dict) or node.keys() - {"location", "name", "version", "workspace"}:
             raise ValueError
         location = node["location"]
-        if (not _token(TOKEN, location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
-                or location in seen or any(part in ("", ".", "..") for part in location.split("/"))):
+        if (not _folder(location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
+                or location in seen):
             raise ValueError
         seen.add(location)
-        folder, separator, local = ("/" + location).rpartition("/node_modules/")
-        if not separator or not _token(NAME, local):
+        # The folder of a workspace can have any name. What follows is made of package names.
+        place, separator, slot = ("/" + location).partition("/node_modules/")
+        folder, _, local = ("/" + location).rpartition("/node_modules/")
+        if not separator or not _token(TOKEN, slot) or not _token(NAME, local):
             raise ValueError
         entry = {"path": row["path"], "name": node["name"], "version": node["version"], "location": location}
         if "workspace" in node:
-            if not folder or node["workspace"] != folder[1:] or "node_modules" in folder.split("/"):
+            if not folder or node["workspace"] != folder[1:] or folder != place:
                 raise ValueError
             owner = (path.parent / node["workspace"] / "package.json").as_posix()
             if owner in files:
@@ -98,32 +129,76 @@ def _npm_lock(row, files):
                if skipped else {})}
 
 
-def _override(row):
-    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites."""
-    selector = row["selector"]
-    group = row["group"]
-    file = PurePosixPath(row["path"]).name
-    if (row.keys() - {"path", "group", "selector", "name", "version", "reference"}
+def _places(result):
+    """The name of the package at each place of the lockfiles accepted so far."""
+    return {**{(lock["path"], node["key"]): node["name"] for lock in result.get("node_lockfiles", ()) for node in lock["nodes"]},
+            **{(lock["path"], row["location"]): row["name"] for lock in result.get("npm_selections", ())
+               for row in lock.get("locked", ())}}
+
+
+RELATED = ("lock", "locations", "requests")  # what a lockfile says of an override
+
+
+def _override(row, files, places):
+    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites. The package manager's
+    own reader relates a rule to its places in the lockfile inside Mercury. No rule is matched again here."""
+    group, steps = row["group"], row["selector"]
+    path, lock = PurePosixPath(row["path"]), PurePosixPath(row.get("lock", row["path"]))
+    # pnpm and Bun also list in the lockfile the rules that come from no file read here.
+    listed = path == lock and path.name in ("pnpm-lock.yaml", "bun.lock")
+    if (row.keys() - {"path", "group", "selector", "name", "version", "reference", *RELATED}
             or group not in ("overrides", "pnpm.overrides", "resolutions")
-            or not (file == "package.json" or file == "pnpm-workspace.yaml" and group == "pnpm.overrides")
+            or not (path.name == "package.json" or (path.name == "pnpm-workspace.yaml" or listed) and group == "pnpm.overrides")
             or not _token(NAME, row["name"]) or not _token(VERSION, row["version"])
             or "reference" in row and not _token(NAME, row["reference"])
-            or not isinstance(selector, list) or not 1 <= len(selector) <= 32):
+            or not isinstance(steps, list) or not 1 <= len(steps) <= 32):
         raise ValueError
-    for step in selector:
+    for step in steps:
         if (not isinstance(step, dict) or step.keys() - {"name", "range"} or not _token(NAME, step["name"])
                 or "range" in step and not _token(VERSION, step["range"])):
             raise ValueError
-    return row
+    if not row.keys() & set(RELATED):
+        return row
+    at, requests = row["locations"], row.get("requests", [])
+    if (row["lock"] not in files or lock.parent != path.parent or not isinstance(at, list) or not isinstance(requests, list)
+            or any(places.get((row["lock"], place)) != row["name"] for place in at)
+            or any(request.keys() != {"from", "to"} or not _folder(request["from"]) or request["to"] not in at
+                   for request in requests)):
+        raise ValueError
+    asked = [{"declared_in": site, "to": request["to"]} for request in requests
+             if (site := (path.parent / request["from"] / "package.json").as_posix()) in files]
+    return {**{key: value for key, value in row.items() if key != "requests"}, **({"requests": asked} if asked else {})}
+
+
+def override_gap(reason, path):
+    kind, detail, remedy = OVERRIDE_GAPS[reason]
+    return {"kind": kind, "path": path, "detail": detail, "remedy": remedy}
+
+
+def _reader_gap(reason, path, payload):
+    if reason.startswith("override-"):
+        return override_gap(reason.removeprefix("override-"), path)
+    if reason == "newer-format" and any(lock.get("path") == path and lock.get("packages")
+                                        for lock in payload.get("lockfiles", ())):
+        return {"kind": "lock_format_unsupported",
+                "detail": "This lockfile has a newer format than Mercury reads. Its releases are listed without what asks for them.",
+                "remedy": "Run the `why` command of the package manager, such as `pnpm why <package>`, to see who asks for one."}
+    if reason not in {"unreadable", "invalid-or-unsupported", "newer-format", "binary-lock", "partial-lock", "git-source"}:
+        raise ValueError
+    return {"kind": "model_partial", "detail": "Git dependencies preserve graph edges but have no npm coordinates."
+            if reason == "git-source" else f"Mercury could not read all facts ({reason})."}
 
 
 def facts(payload, files, gaps, source):
     """Accept only the supported collections and sites in this scan. Reject malformed files individually."""
     result = {}
+    places = {}
     for field, facet in (("managerFiles", "manager_files"), ("toolchains", "toolchains"),
                          ("nodeLocks", "node_lockfiles"), ("npmLocks", "npm_selections"),
                          ("nodeOverrides", "node_overrides"), ("readerGaps", "reader_gaps")):
         rows = payload.get(field, [])
+        if field == "nodeOverrides" and rows:
+            places = _places(result)
         for row in rows if isinstance(rows, list) else [None]:
             try:
                 if not isinstance(row, dict) or row.get("path") not in files:
@@ -141,18 +216,14 @@ def facts(payload, files, gaps, source):
                 elif field == "npmLocks":
                     value = _npm_lock(row, files)
                 elif field == "nodeOverrides":
-                    value = _override(row)
+                    value = _override(row, files, places)
                 elif field == "nodeLocks":
                     value = _lock(row, files)
                 else:
-                    if row["reason"] not in {"unreadable", "invalid-or-unsupported", "binary-lock", "partial-lock", "git-source"}:
-                        raise ValueError
-                    detail = ("Git dependencies preserve graph edges but have no npm coordinates."
-                              if row["reason"] == "git-source" else f"Mercury could not read all facts ({row['reason']}).")
-                    gaps.append({"kind": "model_partial", "source": source, "path": path, "detail": detail})
+                    gaps.append({"path": path, **_reader_gap(row["reason"], path, payload), "source": source})
                     continue
                 result.setdefault(facet, []).append(value)
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, AttributeError):
                 gaps.append({"kind": "evidence_malformed", "source": source, "field": field})
     return result
 
@@ -281,7 +352,8 @@ def _groups(uses, key, partial):
 def selection_graph(lock):
     """Keep Node slots and peer keys distinct until reachability is known."""
     pnpm = lock["manager"] == "pnpm"
-    groups = {"dependencies": "prod", "devDependencies": "dev", "optionalDependencies": "prod" if pnpm else "optional"}
+    groups = {"dependencies": "prod", "devDependencies": "dev", "optionalDependencies": "prod" if pnpm else "optional",
+              "peerDependencies": "prod"}
     uses = _uses(((edge["from"], edge["to"]) for edge in lock["edges"]),
                  ((edge["to"], groups[edge["group"]]) for edge in lock["roots"]))
     if not pnpm:
@@ -353,6 +425,20 @@ def grouped_locks(locks, declarations):
                                for index, pkg in enumerate(lock["packages"])]
         result.append(row)
     return result
+
+
+def overridden(facts):
+    """Each release that an override asked for: the manifest of its project, the rule, and the row of the lockfile."""
+    rows = {(lock["path"], node["key"]): {**node, "path": lock["path"], "location": node["key"]}
+            for lock in facts.get("node_lockfiles", ()) for node in lock["nodes"]}
+    declarations = facts.get("node_declarations", ())
+    for declaration in declarations:
+        rows.update({(row["path"], row["location"]): row for row in declaration.get("locked", ())})
+    for declaration in declarations:
+        for rule in declaration.get("overrides", ()):
+            for place in rule.get("locations", ()):
+                if row := rows.get((rule["lock"], place)):
+                    yield (PurePosixPath(declaration["root"]) / "package.json").as_posix(), rule, row
 
 
 def releases(facts):

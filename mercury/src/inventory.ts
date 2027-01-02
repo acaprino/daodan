@@ -1,14 +1,17 @@
+import nodePath from 'node:path';
+
+import { parseSyml } from '@yarnpkg/parsers';
 import { parse as toml } from 'smol-toml';
 import { parse as yaml } from 'yaml';
 
 import { managersFor } from './managerFiles.js';
 import { nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
-import { overrides } from './rules/spec/nodejs/overrides.js';
-import { isRecord, nodeManifest, projectPath } from './rules/spec/packageManifest.js';
+import { projectOverrides } from './rules/spec/nodejs/overrides.js';
+import { isRecord, nodeManifest, projectPath, readText } from './rules/spec/packageManifest.js';
 
 import type { BaseProvider, ProviderFile } from './provider/base.js';
-import type { Lock } from './rules/spec/nodejs/lockfiles.js';
-import type { Override } from './rules/spec/nodejs/overrides.js';
+import type { Lock, NpmLock, Reading } from './rules/spec/nodejs/lockfiles.js';
+import type { Beside, Override, Rulings } from './rules/spec/nodejs/overrides.js';
 
 const versions = new Map([
   ['.python-version', 'python'],
@@ -30,6 +33,23 @@ const tomlFiles = new Set([
   '.prototools',
 ]);
 const table = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {});
+/** The milliseconds that npm's code may take in one analysis. A lock of 20,000 packages needs half of them. */
+const NPM_TIME = 60_000;
+/** The text of all the overrides of an analysis. Each rule repeats the keys that contain it. */
+const OVERRIDE_TEXT = 2 ** 20;
+/** The lockfiles whose package manager has overrides. The graph of `bun.lockb` is not read. */
+const managerOf = new Map<string, Beside['manager']>([
+  ['package-lock.json', 'npm'],
+  ['npm-shrinkwrap.json', 'npm'],
+  ['pnpm-lock.yaml', 'pnpm'],
+  ['yarn.lock', 'yarn'],
+  ['bun.lock', 'bun'],
+  ['bun.lockb', 'bun'],
+]);
+// Every value stays the text that the file holds, `1.10` too.
+const settings = (text: string): unknown =>
+  yaml(text, { schema: 'failsafe', logLevel: 'error', maxAliasCount: 100 });
+const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/') + 1);
 const aliases: Record<string, string> = {
   nodejs: 'node',
   golang: 'go',
@@ -41,27 +61,50 @@ const aliases: Record<string, string> = {
 export class Inventory {
   managerFiles: { path: string; managers: string[] }[] = [];
   nodeLocks: Lock[] = [];
-  npmLocks: ReturnType<typeof npmSelections>[] = [];
+  npmLocks: NpmLock[] = [];
   nodeOverrides: Override[] = [];
   toolchains: { path: string; tool: string; version: string }[] = [];
   readerGaps: { path: string; reason: string }[] = [];
 
-  // A Yarn workspace can appear after its lock in the inventory. Neither raw input is exported.
-  #manifests = new Map<string, unknown>();
-  #yarn = new Map<string, string>();
+  // A manifest can appear after the lock that needs it. No raw input is exported.
+  #files = new Map<string, unknown>();
+  #readings = new Map<string, Reading>();
+  // The locks that are read at the end: Yarn's needs the manifests, and npm's only the ones with overrides.
+  #later = new Map<string, (name: string) => Promise<null | string>>();
 
-  finish(): void {
-    for (const [path, text] of this.#yarn) {
-      try {
-        const lock = readLock(path, { text, manifests: this.#manifests });
-        this.nodeLocks.push(lock);
-        if (lock.skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
-      } catch {
-        this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
-      }
+  async finish(): Promise<void> {
+    const budget = { left: NPM_TIME };
+    const locks = new Map<string, Beside[]>();
+    for (const { path } of this.managerFiles) {
+      const folder = folderOf(path);
+      const manager = managerOf.get(path.slice(folder.length));
+      if (!manager) continue;
+      const open = this.#later.get(path);
+      if (manager === 'yarn' && open) await this.#yarn(path, open);
+      const rulings =
+        manager === 'npm' && open
+          ? await this.#npm(path, { open, budget })
+          : this.#readings.get(path)?.rulings(this.#files);
+      locks.set(folder, [...(locks.get(folder) ?? []), { path, manager, rulings }]);
     }
-    this.#yarn.clear();
-    this.#manifests.clear();
+    let text = 0;
+    for (const folder of new Set(
+      [...this.#files.keys(), ...locks.keys()].map((path) => folderOf(path))
+    )) {
+      const found = projectOverrides(folder, {
+        files: this.#files,
+        locks: locks.get(folder) ?? [],
+      });
+      const size = found.rows.length > 0 ? JSON.stringify(found.rows).length : 0;
+      if (text + size > OVERRIDE_TEXT) {
+        this.readerGaps.push({ path: found.rows[0].path, reason: 'override-too-large' });
+        continue;
+      }
+      text += size;
+      this.nodeOverrides.push(...found.rows);
+      this.readerGaps.push(...found.gaps);
+    }
+    for (const cache of [this.#files, this.#readings, this.#later]) cache.clear();
   }
 
   async read(file: ProviderFile, provider: BaseProvider): Promise<void> {
@@ -113,23 +156,22 @@ export class Inventory {
           ? manifest === undefined
             ? null
             : ''
-          : await provider.open(file.fp);
+          : await readText(provider, file.fp);
       if (text === null) {
         this.readerGaps.push({ path, reason: 'unreadable' });
         return;
       }
-      if (npm) {
-        this.npmLocks.push(npmSelections(path, text));
+      if (npm || name === 'yarn.lock') {
+        this.#later.set(path, async (one) => {
+          const fp = nodePath.join(nodePath.dirname(file.fp), one);
+          return (await provider.stat(fp)) ? readText(provider, fp) : null;
+        });
+        if (npm) this.npmLocks.push(npmSelections(path, text));
         return;
       }
-      if (workspace || name === 'package.json') {
-        const doc: unknown = workspace
-          ? yaml(text, { schema: 'failsafe', logLevel: 'error', maxAliasCount: 100 })
-          : manifest;
-        const { rules, partial } = overrides(path, table(doc));
-        this.nodeOverrides.push(...rules);
-        if (partial) this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
-        if (workspace) return;
+      if (workspace) {
+        this.#files.set(path, settings(text));
+        return;
       }
       if (name === '.tool-versions') {
         // asdf reads whitespace-separated fields, in fallback order. Ignore comments and path: plugins.
@@ -139,15 +181,8 @@ export class Inventory {
         }
         return;
       }
-      if (name === 'yarn.lock') {
-        this.#yarn.set(path, text);
-        return;
-      }
       if (nodeLocks.includes(name)) {
-        const lock = readLock(path, text);
-        this.nodeLocks.push(lock);
-        if (lock.skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
-        if (lock.nonRegistry) this.readerGaps.push({ path, reason: 'git-source' });
+        this.#add(readLock(path, { text }));
         return;
       }
       if (runtime && !text.trimStart().startsWith('[')) {
@@ -165,7 +200,7 @@ export class Inventory {
       );
       switch (name) {
         case 'package.json': {
-          this.#manifests.set(path, doc);
+          this.#files.set(path, doc);
           for (const section of ['engines', 'volta']) {
             for (const [id, value] of Object.entries(table(doc[section]))) tool(id, value);
           }
@@ -181,8 +216,9 @@ export class Inventory {
           }
           if (typeof doc.packageManager === 'string') {
             const index = doc.packageManager.lastIndexOf('@');
-            if (index > 0)
-              tool(doc.packageManager.slice(0, index), doc.packageManager.slice(index + 1));
+            // Corepack adds the digest of the program, which is no part of the version.
+            const version = doc.packageManager.slice(index + 1).split('+sha')[0];
+            if (index > 0) tool(doc.packageManager.slice(0, index), version);
           }
 
           break;
@@ -237,8 +273,70 @@ export class Inventory {
             }
         }
       }
+    } catch (err) {
+      const reason = err instanceof RangeError ? 'newer-format' : 'invalid-or-unsupported';
+      this.readerGaps.push({ path, reason });
+    }
+  }
+
+  #add(reading: Reading): void {
+    const { path, skipped, nonRegistry } = reading.lock;
+    this.#readings.set(path, reading);
+    this.nodeLocks.push(reading.lock);
+    if (skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
+    if (nonRegistry) this.readerGaps.push({ path, reason: 'git-source' });
+  }
+
+  /** Yarn resolves the rules and the catalogs of the project again each time it reads its lock. */
+  async #yarn(path: string, open: (name: string) => Promise<null | string>): Promise<void> {
+    try {
+      const text = await open('yarn.lock');
+      if (text === null) throw new Error('unreadable lock');
+      const config = folderOf(path) + '.yarnrc.yml';
+      let unread = false;
+      try {
+        // This file can hold a token. Only its catalogs are looked up.
+        const own = await open('.yarnrc.yml');
+        if (own !== null) this.#files.set(config, parseSyml(own));
+      } catch {
+        unread = true;
+        this.readerGaps.push({ path: config, reason: 'invalid-or-unsupported' });
+      }
+      const reading = readLock(path, { text, files: this.#files });
+      if (unread) reading.lock.skipped++; // The file can give a package more requests than its entry shows.
+      this.#add(reading);
     } catch {
       this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
+    }
+  }
+
+  async #npm(
+    path: string,
+    { open, budget }: { open: (name: string) => Promise<null | string>; budget: { left: number } }
+  ): Promise<Rulings | undefined> {
+    const folder = folderOf(path);
+    const manifest = table(this.#files.get(folder + 'package.json'));
+    if (!isRecord(manifest.overrides)) return { rules: [], gaps: [] };
+    const { npmRulings, timedOut } = await import('./rules/spec/nodejs/npmTree.js');
+    try {
+      const lock = this.npmLocks.find((row) => row.path === path);
+      const text = await open(path.slice(folder.length));
+      if (!lock || text === null) throw new Error('unreadable lock');
+      const files = this.#files;
+      const found = await npmRulings(manifest, { folder, text, files, budget });
+      // A slot that was skipped has no identity that can leave the file.
+      const slots = new Set(lock.nodes.map(({ location }) => location));
+      for (const { locations, requests } of found.rules) {
+        for (const location of locations) if (!slots.has(location)) locations.delete(location);
+        for (const [from, to] of requests) if (!slots.has(to)) requests.delete(from);
+      }
+      return found;
+    } catch (err) {
+      if (isRecord(err) && err.code === 'EOVERRIDE')
+        return { rules: [], gaps: ['override-refused'] };
+      const reason = timedOut(err) ? 'override-too-large' : 'override-lock';
+      this.readerGaps.push({ path, reason });
+      return undefined;
     }
   }
 }

@@ -1340,9 +1340,10 @@ def test_python_installations_come_from_the_bound_index_without_route_cache(monk
     assert engine_pass.indexed_dependencies(manifest) == (None, [], True)
 
 
-@pytest.mark.parametrize("lock", ["package-lock.json", "npm-shrinkwrap.json"])
+@pytest.mark.parametrize("lock, mark", [("package-lock.json", ""), ("npm-shrinkwrap.json", ""),
+                                        ("package-lock.json", "\ufeff")])  # npm skips a byte order mark
 @pytest.mark.security_integration
-def test_npm_refusal_excludes_only_affected_public_roots_before_install_and_rebuild(local, lock):
+def test_npm_refusal_excludes_only_affected_public_roots_before_install_and_rebuild(local, lock, mark):
     from daodan.core import preparation
     files = {}
     for folder, version, host in [("affected", "2.1.0", "registry.npmjs.org"), ("other", "2.1.1", "registry.npmjs.org"),
@@ -1350,7 +1351,7 @@ def test_npm_refusal_excludes_only_affected_public_roots_before_install_and_rebu
         files[f"{folder}/package.json"] = '{"dependencies":{"alias":"latest"}}'
         packages = {"node_modules/alias": {"name": "@scope/example", "version": version,
                                            **({"resolved": f"https://{host}/example.tgz"} if host else {})}}
-        files[f"{folder}/{lock}"] = json.dumps({"lockfileVersion": 3, "packages": packages})
+        files[f"{folder}/{lock}"] = mark + json.dumps({"lockfileVersion": 3, "packages": packages})
     restore = preparation.node_prepare(files, files.get)
     assert set(restore["restores"]["npm"]) == {"other", "private", "unknown"}
     assert all("affected" not in command for command in [*restore["lines"], *restore["generate"]])
@@ -1371,6 +1372,9 @@ def test_npm_refusal_uses_the_effective_lock_and_keeps_unverifiable_roots(local,
     blocked = preparation.node_prepare(files, files.get)
     assert not blocked["lines"] and not blocked["generate"] and not blocked["restores"]
     assert blocked["gaps"][0]["file"] == "npm-shrinkwrap.json"
+    newer = {**files, "package.json": '\ufeff{"engines": {"npm": ">=12"}}'}  # reads package-lock.json alone
+    plan = preparation.node_prepare(newer, newer.get)
+    assert plan["restores"]["npm"] == ["."] and plan["gaps"] == []
     for unreadable in ("{", "[" * 10000 + "]" * 10000):
         files["npm-shrinkwrap.json"] = unreadable
         plan = preparation.node_prepare(files, files.get)

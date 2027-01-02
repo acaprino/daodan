@@ -239,6 +239,7 @@ jobs:
           cmp shipped/package/workflow_linux.mjs built/package/workflow_linux.mjs
           diff -qr shipped/package/node_modules built/package/node_modules
           diff -qr shipped/package/scalibr built/package/scalibr
+          diff -qr shipped/package/licenses built/package/licenses
           test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"
       # A rule fires only on a file step 1 collects, and step 1 reads the register alone.
       - name: Check that the register holds every file this CLI asks for

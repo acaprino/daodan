@@ -114,7 +114,7 @@ and its patch origin. The public catalog comparison excludes that release.
 [The new comparison](mercury_compare.py) passes the original files through the verified Mercury package,
 the npm file reader, the pre-map and the security report. It uses no Renovate report. It compares sets of
 name/version pairs with OSV-Scanner 2.8.1 using synthetic offline advisories. The [results](mercury-results.json)
-include both directions of the difference. Counts do not measure vulnerabilities in these projects.
+include both directions of the difference and were written again on 2 January 2027 with Mercury `.44`. Counts do not measure vulnerabilities in these projects.
 
 | Input | Daodan locked npm pairs | OSV npm pairs | Checked locally | Difference |
 | --- | ---: | ---: | ---: | --- |
@@ -126,7 +126,9 @@ include both directions of the difference. Counts do not measure vulnerabilities
 Direct edges count importer links, including links through Git vertices. A link can have a manifest site
 only if the sample includes the corresponding manifest. Peer variants stay separate for reachability.
 For Yarn and Bun the comparison counts locked pairs whose only reported scope is development.
-In Full Stack FastAPI the 54 Bun roots lead to 238 development-only pairs. In the Bun fixture
+In Full Stack FastAPI the 54 Bun roots lead to 168 development-only pairs. They were 238 until Mercury `.43`, which left out
+the peers of a production package. `bun install --production` of 1.4.5 and 1.5.0 installs such a package, even when the
+root asks for it only for development. In the Bun fixture
 TypeScript is a development dependency. OSV-Scanner labels neither sample for development,
 so this comparison measures additional classifications. It cannot verify them independently.
 The [scope tests](../../../tests/test_mercury.py) check known paths, shared releases and cycles.
