@@ -30,7 +30,7 @@ async function read(name: string, text: string): Promise<Said> {
   const declared = (result.toJson('', true).declarations ?? [])
     .filter((item) => item.type === 'docker')
     .map((item) => (item.version === undefined ? item.name : `${item.name}:${item.version}`));
-  return { images: declared.sort(), techs: [...result.techs], gaps: inventory.readerGaps };
+  return { images: declared.sort(), techs: [...result.techs].sort(), gaps: inventory.readerGaps };
 }
 
 /** The images that a Dockerfile declares. */
@@ -173,32 +173,43 @@ test('resolves a base image with the default of its build argument, as a plain b
   }
 }, 20_000);
 
-test('takes a Dockerfile whose name goes on without an extension, never a file about one', async () => {
-  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
-  try {
-    await fs.writeFile(path.join(cwd, 'Dockerfile-prod'), 'FROM node:22\n');
-    await fs.writeFile(path.join(cwd, 'dockerfile_agent'), 'FROM golang:1.27\n');
-    await fs.writeFile(path.join(cwd, 'dockerfile-copy.test.js'), 'FROM mysql:8\n');
-    await fs.writeFile(path.join(cwd, 'Dockerfile-notes.md'), 'FROM redis:7\n');
-    const cli = path.join(import.meta.dirname, '../../../cli.ts');
-    await promisify(execFile)(process.execPath, ['--import', tsxImport, cli, '.', '--flat'], {
-      cwd,
-    });
-    const result = JSON.parse(
-      await fs.readFile(path.join(cwd, 'output.json'), 'utf8')
-    ) as AnalyserJson;
+// The names of Renovate's `dockerfile` manager. What a file holds decides, whatever its extension is.
+test.each([
+  'Dockerfile-prod',
+  'dockerfile_agent',
+  'Dockerfile-py3.12',
+  'Dockerfile-dev.amd64',
+  'dockerfile-node-18.x',
+  'Containerfile-f41.1',
+  'Dockerfile for web',
+  'Dockerfile.go',
+  'web.Containerfile',
+])('takes the image of a Dockerfile named %s', async (name) => {
+  await expect(read(name, 'FROM node:22.1.0\n')).resolves.toMatchObject({
+    images: ['node:22.1.0'],
+    gaps: [],
+  });
+});
 
-    expect(result.dependencies).toHaveLength(2);
-    expect(result.dependencies).toStrictEqual(
-      expect.arrayContaining([
-        ['docker', 'node', '22'],
-        ['docker', 'golang', '1.27'],
-      ])
-    );
-  } finally {
-    await fs.rm(cwd, { recursive: true, force: true });
-  }
-}, 20_000);
+test.each(
+  Object.entries({
+    'a guide': [
+      'Dockerfile.md',
+      '# The image\n\nFrom the shop, run this.\n\n    FROM node:22.1.0\n',
+    ],
+    'a module': [
+      'dockerfile.py',
+      'from fastapi import APIRouter\nfrom shop.orders import models\n',
+    ],
+    'a test': [
+      'dockerfile-copy.test.js',
+      "import { test } from 'vitest';\n\ntest('copies', () => build('FROM mysql:8'));\n",
+    ],
+    'the ignore file of one': ['Dockerfile-py3.12.dockerignore', 'FROM node:22.1.0\n'],
+  })
+)('has nothing to say of %s whose name starts as a Dockerfile', async (_, [name, text]) => {
+  await expect(read(name, text)).resolves.toMatchObject({ images: [], gaps: [] });
+});
 
 test('keeps an image whose tag has a variable with no value, also where the form of the variable holds a slash', async () => {
   // BuildKit fills TARGETPLATFORM at build time and replaces its slash. Only the version of the image is unknown here.
@@ -223,20 +234,12 @@ test('keeps an image whose tag has a variable with no value, also where the form
   ).resolves.toStrictEqual(['registry.internal:5000/acme/web']);
 });
 
-// BuildKit v0.35.1 answers «FROM requires either one or three arguments», and «unknown instruction: import».
+// BuildKit v0.35.1 answers «FROM requires either one or three arguments», or that no FROM comes first.
 test.each(
   Object.entries({
-    'a guide': [
-      'Dockerfile.md',
-      '# The image\n\nFrom the shop, run this.\n\n    FROM node:22.1.0\n',
-    ],
-    'a module': [
-      'dockerfile.py',
-      'from fastapi import APIRouter\nfrom shop.orders import models\n',
-    ],
-    'a module with another first line': ['dockerfile.py', 'import fastapi\nfrom node\n'],
-    'a stage without AS': ['Dockerfile', 'FROM node:22.1.0 build\nRUN npm ci\n'],
-    'another word for AS': ['Dockerfile', 'FROM node:22.1.0 IS build\n'],
+    'another first line': ['Dockerfile', 'RUN npm ci\nFROM node:22.1.0\n'],
+    'a stage without AS': ['Dockerfile-py3.12', 'FROM node:22.1.0 build\nRUN npm ci\n'],
+    'another word for AS': ['web.dockerfile', 'FROM node:22.1.0 IS build\n'],
     'a comment after the image': ['Dockerfile', 'FROM node:22.1.0 # the base\n'],
     'a FROM without an image': ['Dockerfile', 'FROM node:22.1.0\nFROM\n'],
     'a template': ['Dockerfile.j2', 'FROM node:{{ version }} AS web\nFROM nginx:1\nRUN npm ci\n'],
@@ -343,4 +346,75 @@ test('stops at the length of a reference in a chain of arguments that doubles at
   ).resolves.toStrictEqual(['node', 'redis']);
 
   expect(performance.now() - started).toBeLessThan(5000);
+});
+
+// BuildKit v0.35.1's extractBuilderFlags (parser/split_command.go).
+test.each([
+  ['COPY --from="caddy:2.8" /a /b'],
+  ["COPY --chown='1000:1000' --from='caddy:2.8' /a /b"],
+  ['COPY --"from"=caddy:2.8 ["a b", "/c"]'],
+  ['RUN --mount=type=bind,"from=caddy:2.8",target=/a true'],
+  ['RUN --mount=type=bind,from="caddy:2.8",target=/a true'],
+  ['RUN --mount="type=bind,from=caddy:2.8,target=/a" true'],
+  ['RUN --mount=type=bind,target="/my dir",from=caddy:2.8 true'],
+  [
+    'RUN --mount=type=cache,target=/c \\\n  # the program\n  --mount=type=bind,"from=caddy:2.8" \\\n  true',
+  ],
+])('reads an image through the quotes of a flag, as BuildKit does: %s', async (line) => {
+  await expect(images('FROM alpine:3.20', line)).resolves.toStrictEqual([
+    'alpine:3.20',
+    'caddy:2.8',
+  ]);
+});
+
+test.each([
+  ['RUN "--mount=from=mysql:8" true'],
+  ['RUN build--all --mount=from=mysql:8 true'],
+  ['RUN echo "--mount=from=mysql:8"'],
+  ['COPY --from="build" /a /b'],
+  ['COPY --from="0" /a /b'],
+])('takes no image from what is no flag, or names a stage: %s', async (line) => {
+  await expect(images('FROM alpine:3.20 AS build', line)).resolves.toStrictEqual(['alpine:3.20']);
+});
+
+test('takes a tool, never a service, from an image that a build only copies from or mounts', async () => {
+  const said = await read(
+    'Dockerfile',
+    [
+      'FROM alpine:3.20',
+      'COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/',
+      'RUN --mount=type=bind,from=postgres:16,target=/pg /pg/usr/local/bin/pg_dump --version',
+      'COPY --from=golang:1.27 /usr/local/go /usr/local/go',
+    ].join('\n')
+  );
+
+  expect(said.images).toStrictEqual(['alpine:3.20', 'golang:1.27', 'postgres:16', 'redis:7']);
+  expect(said.techs).toStrictEqual(['docker', 'golang']);
+
+  // What a stage runs on is a service of the project, also where another stage copies from it.
+  await expect(
+    read('Dockerfile', 'FROM redis:7\nCOPY --from=redis:7 /a /b\nCOPY --from=nginx:1.27 /c /d\n')
+  ).resolves.toMatchObject({ images: ['nginx:1.27', 'redis:7'], techs: ['docker', 'redis'] });
+});
+
+test('says which instruction names an image that no FROM does', async () => {
+  const provider = new FakeProvider({
+    paths: { '/': ['Dockerfile'] },
+    files: {
+      '/Dockerfile': [
+        'FROM node:22.1.0',
+        'COPY --from=node:16 /usr/local/bin/node /opt/node16',
+        'RUN --mount=from=golang:1.27,target=/go true',
+        'COPY --from=docker.io/library/node:22.1.0 /a /b',
+      ].join('\n'),
+    },
+  });
+  const result = flatten(await analyser({ provider, inventory: new Inventory() }), { merge: true });
+  const declared = result.toJson('', true).declarations ?? [];
+
+  expect(declared.map(({ name, version, group }) => [name, version, group])).toStrictEqual([
+    ['node', '22.1.0', undefined],
+    ['node', '16', 'COPY'],
+    ['golang', '1.27', 'RUN'],
+  ]);
 });

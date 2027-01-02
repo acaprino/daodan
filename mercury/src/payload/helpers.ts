@@ -24,6 +24,11 @@ const notAComponent = new Set<TechType>([
   'iac',
 ]);
 
+/** Whether the tech is a part of the project that runs by itself, as a database, and not a tool or a language. */
+export function isComponent(tech: AllowedKeys): boolean {
+  return !notAComponent.has(listIndexed[tech].type);
+}
+
 /**
  * When receive a tech in a component, we can deduct a new Component that was missing
  * For example we receive:
@@ -45,7 +50,7 @@ export function findImplicitComponent({
   evidence?: EvidenceItem[];
 }): void {
   const ref = listIndexed[tech];
-  if (notAComponent.has(ref.type)) {
+  if (!isComponent(tech)) {
     return;
   }
 

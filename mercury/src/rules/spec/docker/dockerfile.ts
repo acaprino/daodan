@@ -1,16 +1,14 @@
 import { Arg, Copy, DockerfileParser, From, Run } from 'dockerfile-ast';
 
+import { detectLang } from '../../../common/languages.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
+import { dockerfileNames } from '../../../managerFiles.js';
 import { Payload } from '../../../payload/index.js';
 import { projectPath } from '../packageManifest.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Dockerfile, Instruction, Variable } from 'dockerfile-ast';
-
-/** A name can go on without an extension (`Dockerfile-prod`). `dockerfile-copy.test.js` is only a file about one. */
-export const dockerfile =
-  /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:[\w-]*|\.[\w.-]+)|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
 
 /**
  * Whether BuildKit takes the file (instructions' Parse and parseFrom): an ARG or a FROM comes first, and each FROM has an
@@ -26,6 +24,15 @@ function isDockerfile(parsed: Dockerfile): boolean {
       return words.length === 1 || (words.length === 3 && words[1] === 'AS');
     })
   );
+}
+
+/**
+ * Whether the extension is that of a program, a text or data, as in `Dockerfile.md` and `dockerfile-copy.test.js`: what
+ * BuildKit refuses there is a file about a Dockerfile. What Linguist calls markup can be the template of one.
+ */
+function isAboutOne(name: string): boolean {
+  const language = detectLang(name);
+  return language !== null && language.name !== 'Dockerfile' && language.type !== 'markup';
 }
 
 /** No reference of an image is longer (distribution/reference): a chain of arguments can double at every line. */
@@ -91,45 +98,55 @@ function defaults(parsed: Dockerfile): Map<string, string> {
   return values;
 }
 
-/** What a COPY and each mount of a RUN read from. The parser's getFromFlag ignores a COPY with another flag. */
+/**
+ * What a COPY and each mount of a RUN read from. BuildKit takes a flag up to a space outside its quotes, then drops the
+ * quotes (parser's extractBuilderFlags). The parser does so for the words of an ARG alone: its flags end at any space, and
+ * an option keeps the quote in its name. No image and no stage has a quote in its own.
+ */
 function origins(step: Instruction): string[] {
-  if (!(step instanceof Copy || step instanceof Run)) return [];
-  return step.getFlags().flatMap((flag) => {
-    const from = flag.getName() === 'mount' ? flag.getOption('from') : flag;
-    return from?.getName() === 'from' ? (from.getValue() ?? []) : [];
+  if (!(step instanceof Copy || step instanceof Run) || step.getFlags().length === 0) return [];
+  const words = argument(step.toString().slice(step.getKeyword().length)).getPropertyArguments();
+  const end = words.findIndex((word) => !word.getValue().startsWith('--'));
+  return words.slice(0, end === -1 ? words.length : end).flatMap((word) => {
+    const flag = word.getValue().replaceAll(/["']/g, '');
+    const fields = flag.replace(/^--(?:mount=)?/, '').split(',');
+    return fields.flatMap((field) => /^from=(.*)$/i.exec(field)?.[1] ?? []);
   });
 }
 
 export const detectDockerfile: ComponentMatcher = async (files, provider) => {
   const group = new Payload({ name: null, folderPath: new Set<string>() });
   for (const file of files) {
-    if (file.type !== 'file' || !dockerfile.test(file.name)) continue;
+    if (file.type !== 'file' || !dockerfileNames.some((name) => name.test(file.name))) continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
     const parsed = DockerfileParser.parse(content);
     const instructions = parsed.getInstructions();
     if (instructions.length === 0) continue;
     if (!isDockerfile(parsed)) {
-      group.refuse(projectPath(provider.basePath, file.fp));
+      if (!isAboutOne(file.name)) group.refuse(projectPath(provider.basePath, file.fp));
       continue;
     }
-    const bases = parsed.getFROMs();
-    if (bases.length === 0) continue;
+    const froms = parsed.getFROMs();
+    if (froms.length === 0) continue;
 
     const stages = new Set<string>();
-    const images = new Set<string>();
+    // Each image with the instruction that names it, where no FROM does: the build only takes files from that one.
+    const images = new Map<string, string | undefined>();
     const values = defaults(parsed);
-    for (const from of bases) {
+    for (const from of froms) {
       const reference = expand(from.getImage() ?? '', values);
-      if (reference && !stages.has(reference.toLowerCase())) images.add(reference);
+      if (reference && !stages.has(reference.toLowerCase())) images.set(reference, undefined);
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
     }
     // BuildKit takes `from` for a stage, also one further down, and then for an image (dockerfile2llb's toCommand and
     // detectRunMount). A number is a stage's position, and a variable there stops the build.
-    for (const reference of instructions.flatMap((step) => origins(step))) {
-      if (!stages.has(reference.toLowerCase()) && !/^\d*$|\$/.test(reference))
-        images.add(reference);
+    for (const step of instructions) {
+      for (const reference of origins(step)) {
+        if (stages.has(reference.toLowerCase()) || /^\d*$|\$/.test(reference)) continue;
+        if (!images.has(reference)) images.set(reference, step.getKeyword());
+      }
     }
 
     const component = new Payload({ name: file.name, folderPath: file.fp });
@@ -146,21 +163,27 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
         await shellInstalls(component, { script, file: file.fp, line: range.start.line + 1 });
     }
     // The evidence names an image as the file writes it; the dependency, as the rules compare it.
-    const declared: string[] = [];
-    for (const reference of images) {
+    const bases: string[] = [];
+    const sources: string[] = [];
+    for (const [reference, section] of images) {
       const { name, version } = imageReference(reference);
       // No image has a variable or the placeholder of a template in its name.
       if (!name || name === 'scratch' || /[^\w.:/[\]-]/.test(name)) continue;
+      (section ? sources : bases).push(imageRepository(reference));
+      // `docker.io/library/node` is the `node` of an earlier line.
+      if (component.dependencies.some((known) => known[1] === name && known[2] === version))
+        continue;
       component.dependencies.push(['docker', name, version]);
       component.declare({
         type: 'docker',
         name,
         path: file.fp,
         version: version === 'latest' ? undefined : version,
+        group: section,
       });
-      declared.push(imageRepository(reference));
     }
-    component.addDependencyTechs(declared, { type: 'docker', file: file.fp });
+    component.addDependencyTechs(bases, { type: 'docker', file: file.fp });
+    component.addDependencyTechs(sources, { type: 'docker', file: file.fp, runs: false });
     group.addChild(component);
     group.path.add(file.fp);
   }
