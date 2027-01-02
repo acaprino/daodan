@@ -415,6 +415,8 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
 - the packages of an npm project without a lockfile, or of a pnpm project, below a folder whose `.npmrc` sets a registry:
   nothing says that it is no member of that folder's workspace;
 - the packages of a project on pnpm 10 whose `pnpm-workspace.yaml` sets `registry`, which that pnpm ignores;
+- the packages of a pnpm project whose `pnpm-workspace.yaml` sets a public `registry` and a private `default` under
+  `registries`: pnpm asks the first;
 - a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
   name from another source and uv did not resolve the file.
 
@@ -520,15 +522,20 @@ share one finding. Two SemVer builds can have equal precedence and distinct iden
 compares precedence, including the upper bound only for an inclusive interval. The security adapter
 translates OSV events into these bounds. `tool_request` classifies mise inputs for Kiri and the indexers.
 
-The events follow [the evaluation of the OSV schema](https://ossf.github.io/osv-schema/#evaluation). An event said twice
-counts once, and a range that one release opens and closes is empty. Events that contradict each other, or a bound that
-is no version of its ecosystem (`13.0` for npm), leave that range unread. Unless the rest of the advisory covers the
-release, that release has the state `uncomparable_advisories` and is never called clean.
+The events follow [the evaluation of the OSV schema](https://ossf.github.io/osv-schema/#evaluation), with one exception.
+An event said twice counts once, and a range that one release opens and closes is empty. Events that contradict each
+other leave the rest of that range unread, also where the schema still has an answer. A bound that is no version of its
+ecosystem (`13.0` for npm) leaves all of it unread. Unless the rest of the advisory covers the release, that release has
+the state `uncomparable_advisories` and is never called clean.
 
 **Example.** The shop's server uses `rustls` 0.23.14. RUSTSEC-2024-0399 says `introduced 0.23.0`, `fixed 0.23.0`,
 `introduced 0.23.13`, `fixed 0.23.18`. The first range is empty and the second covers 0.23.14, so Daodan shows the alert.
 Release 0.23.34 has none. An advisory that says only `fixed 1.0.0` cannot be compared with any release, and the report
 says so.
+
+**Example.** The shop's reports run on `apache-airflow` 3.1.0. PYSEC-2024-265 opens one range and ends it twice, at
+1.2.0 and at 1.2.1. The schema calls 3.1.0 clean. Daodan says that an advisory on that package could not be compared,
+without its name.
 
 ### Installed versions and moving tags
 
