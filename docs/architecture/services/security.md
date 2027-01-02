@@ -408,7 +408,9 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
   that includes a compiled file, or takes it as a constraint, has the indexes of the `.in` files it was compiled from;
 - an installed Python package that no file declares, when a file of its environment sets another index and no lockfile
   answers for it;
-- every release of a package name that one lockfile takes from two origins;
+- every release of a package name that one lockfile takes from two origins, such as a Git repository and crates.io. A
+  crate of the project's own workspace is no origin, and a
+  [published crate of the same name](../../reference/build-tools/cargo.md#in-the-pipeline) is checked;
 - a public package installed under another name, when the same `package.json` takes the package's own name from another
   source;
 - the packages of an npm project without a lockfile, or of a pnpm project, below a folder whose `.npmrc` sets a registry:

@@ -23,6 +23,11 @@ tree and directories from the export of that lock. An export alone supplies
 no edges. When a name denotes multiple directories within one export, retain
 the units and report the ambiguity. The tree cannot disambiguate their edges.
 
+The [Go reader](../../daodan/core/premap/go.py) takes the directory from the
+member of the same `go.work` or from the replacement that Go applies. The
+[Cargo reader](../../daodan/core/premap/cargo.py) takes it from the `path` that
+`cargo metadata` gives for the dependency.
+
 ## Alternatives considered
 
 - Prefer the nearest package. Folder proximity cannot recover a resolver's choice.
@@ -42,6 +47,9 @@ or an execution belongs to the corresponding observation.
 - [Pinned Kiri comparison](../../tests/test_uv_local_paths.py)
 - [Ambiguous exports and missing tree](../../tests/test_module_discovery_readers.py)
 - [Mismatched package name and folder](../../tests/test_w2_modules.py)
+- Modules of one name in [two Go workspaces](../../tests/test_go_workspaces.py) and crates of one name in
+  [two Cargo workspaces](../../tests/test_cargo_resolution.py), then
+  [with the real tools in Kiri](../../benchmarks/mercury-kiri/native/test_go_cargo.py)
 
 ## Related
 

@@ -272,6 +272,8 @@ and comments. Each requirement is validated separately, preserving URL fragments
 Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge
 and an external package. Frozen uv projects take their local edges from uv.
 Cargo's model links only path dependencies.
+Go and Cargo also give the folder of each local dependency, so two workspaces of one repository can hold modules or
+crates of the same name ([decision](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md)).
 Zig has no package ecosystem, so its URL dependencies are no package.
 Where a unit's packages come from is its `registries`. The facet `package_origins` says which package each source gives:
 a row for a folder, or for a requirements file, with the origin of each package that a lockfile, the manager's own model
@@ -282,7 +284,9 @@ only the settings can say its registry, and `==` does not speak of it
 ([origins.py](../../../daodan/core/premap/origins.py)).
 The origins of `yarn.lock`, `Cargo.lock`, `Pipfile.lock`, `pdm.lock`, `pylock.toml` and `pylock.*.toml` are the ones that
 [Step 3 read](03-recognize-stack.md#lockfiles).
-Of two origins of one name, the one that is not public stays.
+Of two origins of one name, the one that is not public stays. In `Cargo.lock` a crate of the workspace has no source, so
+it does not take the place of a published crate of the same name
+([example](../../reference/build-tools/cargo.md#in-the-pipeline)).
 A lockfile is read also where its `package.json` or `pyproject.toml` is missing or no parser can read it.
 
 **Example.** The shop moved from npm to Yarn and left its `package-lock.json`, which takes every package from npm (`==`).
