@@ -110,8 +110,9 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
   restore, each required tool installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or
   `lts/<name>` matched against `process.release.lts`. A second version or name of one tool for one folder fails the
   check. A failed check is `restore_failed` in a restore and `module_environment_failed` in a module.
-  **Example.** The shop's workflows ask for Node 20 and its `.nvmrc` for `lts/hydrogen`, which is Node 18. Daodan
-  installs Node 20, the check refuses it and no package is restored.
+  **Open:** a number wins over a name, and the check still asks for the name. **Example.** The shop's workflows ask for
+  Node 20 and its `.nvmrc` for `lts/hydrogen`, which is Node 18. Daodan installs Node 20, the check refuses it and no
+  package is restored.
 - A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
 **Example.** Cedar prepares stock data with Bun before the shop starts. A second folder

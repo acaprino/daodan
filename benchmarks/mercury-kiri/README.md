@@ -125,14 +125,16 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   [the test](native/test_04_maven.py) does not compare them. Of the 13 imports of that project and of
   `spring-boot-admin`, the marks confirm four.
 - **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
-  previous restore failed. Mercury dropped the `.nvmrc` constraint `lts/hydrogen`, and the 1,377 additional npm entries
-  come from a restore on another Node: they are no gain. Now that the line is read, the restore is refused again
-  ([run](https://github.com/acaprino/daodan/actions/runs/53309781475)): the workflows ask for Node 20 and `.nvmrc` for
-  18 ([check](../../docs/reference/build-tools/families/node.md#node-choice-and-pin)). On `anything-llm` one installed
-  package has another version or folder, and the two records keep only counts. Both sides are partial in the same three
-  roots. One item of the [coverage proof](native/test_06_copertura.py) exports each row, and it has not run yet.
-  The three Windows and macOS workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost.
-  `pyfa`, `sharex` and six more projects state a version only in such a job, and it is read again.
+  workflows ask for Node 20 and `.nvmrc` for `lts/hydrogen`, which is Node 18. Every revision installs Node 20, because
+  a number wins over a name. The old one then asked for the line too, and the restore did not start. `.37` dropped the
+  line, and npm installed the 1,377 additional entries. The line is read again, so the restore is
+  [refused again](https://github.com/acaprino/daodan/actions/runs/53309781475): a defect of
+  [the check](../../docs/reference/build-tools/families/node.md#node-choice-and-pin), open. On `anything-llm` one
+  installed package has another version or folder, and the two records keep only counts. Both sides are partial in the
+  same three roots. One item of the [coverage proof](native/test_06_copertura.py) exports each row, and it has not run
+  yet. The three Windows and macOS workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is
+  lost. In eight projects, `pyfa` and `sharex` among them, no Linux job gives the version of a tool and a Windows or
+  macOS job does. It is read again. In `pyfa`, `pot-desktop` and `flow-launcher` a file of the project states it too.
 - **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
   `localsend` and `WORKSPACE.bzlmod` in `re2`. None of them adds or removes a name: no reader opens the first three
   kinds, and the last holds only comments. Common files have matching hashes. The other 250 pairs have identical
@@ -151,12 +153,13 @@ name has a cause. A name counts once per project.
 | Names only before | Count | What they are |
 | --- | ---: | --- |
 | `docker` | 927 | Debian and Alpine packages that a `RUN` installs |
-| `docker` | 12 | The program that reads the file (`# syntax=docker/dockerfile`) |
+| `docker` | 12 | The image of the program that reads the file (`# syntax=docker/dockerfile`). BuildKit downloads it, and the map leaves it out |
 | `docker` | 15 | **Lost images, read again**: twelve that a Dockerfile only copies from or mounts, one named by the default of an `ARG`, two in files such as `dockerfile_agent` |
 | `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
 | `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
 | `github-actions` | 286 | Labels of `runs-on` |
-| `github-actions` | 379 | Tools of a `with` input, whose version is a toolchain |
+| `github-actions` | 257 | Tools of a `with` input that are toolchains of the map |
+| `github-actions` | 122 | Tools of a `with` input that the map does not have, such as `golangci-lint`, `uv` and `goreleaser`. In 39 the file writes the version. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
 | `github-actions` | 104 | The repository of an action in a folder (`github/codeql-action` for `github/codeql-action/analyze`) |
 | `github-actions` | 69 | 67 images of `container`, `services` or `docker://`, now under `docker`, and two workflows GitHub does not run |
 | `swiftpm` | 15 | The same packages, named by owner and repository in place of SwiftPM's identity |

@@ -182,7 +182,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
 1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`.
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Of two incompatible pins or names in one run, the first is installed and the other fails with `toolchain_unavailable` (*one version per tool per run*). A container image's version comes after every version the project states itself, whichever reader found it first: with Node 18 in `.devcontainer/devcontainer.json` and Node 20 in a workflow, the run gets Node 20.
-   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too. A long-term support line keeps its slash from the file to mise. Until 2 January 2027 a version with a slash was refused, so the `.nvmrc` of `caprine` (`lts/hydrogen`) and of `elk` (`lts/*`) said nothing and the run took its Node as if the project named none. **Example.** The shop's `.nvmrc` says `lts/jod`. Kiri installs the newest Node 22, also when a newer Node exists.
+   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too. A long-term support line keeps its slash from the file to mise. Mercury first refused a version with a slash, so until 2 January 2027 the `.nvmrc` of `caprine` (`lts/hydrogen`) and of `elk` (`lts/*`) said nothing. Beside a number the name loses, yet [the check before a restore](build-tools/families/node.md#node-choice-and-pin) still asks for it (open). **Example.** The shop's `.nvmrc` says `lts/jod`. Kiri installs the newest Node 22, also when a newer Node exists.
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
@@ -1087,9 +1087,19 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 - **A version that only an excluded job sets up is kept (2 January 2027).** A runner's system does not change the version a
   project builds with. The jobs that Daodan can run come first: one of them that sets the same tool up, also at a version
   the CI computes, is enough to leave the others out. A job that its own condition turns off counts as excluded.
+  **Open:** that version has the rank of the project's own files, and the one of a job that never runs has it too.
 
   **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and no other file
   names a .NET version. Daodan takes 10.0.x. When a job on Ubuntu sets up 9.0.x, that one alone counts.
+
+  **Example.** The shop's `.nvmrc` says 22, its Ubuntu job reads that file and its Windows job sets up Node 16. Daodan
+  sees two versions of Node for one folder, and `npm ci` does not start.
+- **Only the setup actions of a runtime give a version (open).** `_setup_tools` reads `actions/setup-*`,
+  `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows only. The version of any
+  other tool in a `with` input is read by nothing, and no gap says so.
+
+  **Example.** The shop's workflow runs `golangci/golangci-lint-action` with `version: v2.11`. The map lists the action
+  and not the tool.
 - **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
   and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
   Gitea Runner 6.2.1:
