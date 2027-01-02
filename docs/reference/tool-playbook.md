@@ -1028,27 +1028,68 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   segments (`paths.is_template_path`, e.g. `fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile` and
   `docker-compose.yaml`) are skipped by `premap/dockerfile.py`, `premap/compose.py` and `premap/module_graph.py` so
   template repositories do not emit failing image builds or Compose parse errors.
-- **One Dockerfile, two readers on the host (2 January 2027).** Mercury read the images with `dockerfile-ast`, step 4 read
-  the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on one
-  line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial tree is
-  not a fix: the stages after the error disappear. Take the images from Mercury's facts. Check with
-  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name,
-  gives no image and no tool. A `manifest_unreadable` gap names it, and the full analysis, which asks BuildKit, adds a
-  `model_failed`.
+- **One Dockerfile, one reader on the host (2 January 2027).** Mercury read the images with `dockerfile-ast`, step 4 read
+  the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on
+  one line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial
+  tree is not a fix: the stages after the error disappear. The images of a Dockerfile are now Mercury's rows alone, and
+  step 4 follows the scan on what is a Dockerfile and which runtimes its images name. The grammar reads a file only
+  without a scan, or where the scan leaves it out (`docs/Dockerfile`). Check with `tests/test_mercury_manifests.py`.
+- **The content says what is a Dockerfile (2 January 2027).** Docker takes any file name. Mercury opens each one that
+  begins with `Dockerfile` or `Containerfile` or has one of them as its extension (`dockerfileNames`, the names of
+  Renovate's `dockerfile` manager). BuildKit's rule decides (`instructions.Parse`, `parseFrom`): an `ARG` or a `FROM`
+  comes first, and each `FROM` has an image alone, or an image, `AS` and a name. A file that breaks it gives no image and
+  no tool, and a `manifest_unreadable` gap names it. A page, a program or data, such as `Dockerfile.md` or
+  `dockerfile.py`, is a file about a Dockerfile: it leaves no gap, and it counts as one only if each of its instructions
+  is BuildKit's. In a Dockerfile an instruction BuildKit does not know is accepted, because a frontend named by
+  `# syntax=` can have its own.
+
+  **Example.** The shop has `Dockerfile-py3.12`, and its guide `Dockerfile.md` holds the line `FROM node:22.1.0`. Daodan
+  shows the image and the Python of the first. Node 22.1.0 is nowhere in the map, and the guide leaves no gap.
 - **An image that a build only copies from or mounts (2 January 2027).** `COPY --from` and `RUN --mount=from=` name a
   stage, also one further down the file, and otherwise an image that BuildKit downloads. Reading the images of `FROM`
   alone had lost twelve of them in ten projects. `dockerfile.external_images` and Mercury's `dockerfile.ts` follow
-  BuildKit's own rule (`toCommand` and `detectRunMount` in `dockerfile2llb`). A number is the position of a stage and a
-  variable there stops the build, so neither is an image.
+  BuildKit's own rule (`toCommand`, `detectRunMount` in `dockerfile2llb`, `extractBuilderFlags` for the quotes of a flag).
+  A number is the position of a stage and a variable there stops the build, so neither is an image. No part of the project
+  runs on such an image. It can show a tool and never a service, and it gives a runtime only where no base of the file
+  gives one of that tool (`image_toolchains`): two versions of Node had stopped the installation of the project.
 
-  **Example.** The shop's Dockerfile ends with `COPY --from=caddy:2.8 /usr/bin/caddy /usr/bin/` and names Caddy nowhere
-  else. Daodan lists `caddy` 2.8 among the images of that file. `COPY --from=build` and `COPY --from=0` take files from
-  a stage and add nothing.
-- **The default of an argument is part of the image (2 January 2027).** A plain build fills `${NAME}` with the default of
-  the `ARG` above the first `FROM`, and the scan does the same.
+  **Example.** The shop's Dockerfile says `FROM node:22.1.0`, `COPY --from=node:16 /usr/local/bin/node /opt/node16` and
+  `COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/`. Daodan lists the three images. The project uses Node
+  22.1.0, and Redis is not among its services.
+- **The arguments of a base image have the values of a plain build (2 January 2027).** An argument above the first `FROM`
+  has its default, which can name the ones above it, and `${NAME:-word}` and `${NAME:+word}` give their word. Four cases
+  keep the image without its version on a fast scan: a form that takes a shell to read (`${GO%.*}`, `${GO#go}`,
+  `${PY/_/.}`, a default inside a default), a form without the colon (`${NAME-word}`), an argument without a value, and a
+  platform argument such as `TARGETARCH`. BuildKit reads the first two in the container.
 
-  **Example.** The shop writes `ARG NODE_VERSION=22.14.0`, then `FROM node:${NODE_VERSION}-slim`. The scan alone says Node
-  22.14.0.
+  **Example.** The shop writes `ARG PYTHON=3.13`, `ARG BASE=python:${PYTHON}-slim`, then `FROM ${BASE}`. The scan alone
+  says Python 3.13. With `FROM golang:${GO%.*}` it lists `golang` without a version, and the full analysis has the version.
+- **An image has its tag and its digest in two fields (2 January 2027).** Mercury wrote `22-alpine@sha256:…` as the version
+  and a second reader wrote the two apart. Each such image had two rows, or one row with a conflict: 95 in the corpus.
+  `stack_packages` now divides them by the one rule of `module_graph.tag_and_digest`, and nobody signs what it copies from
+  Mercury. The security step writes the two together again, as Docker does.
+
+  **Example.** The shop's Dockerfile says `FROM node:22-alpine@sha256:…`. The map has one row for it: version `22-alpine`,
+  with the digest beside it. An image with its digest alone has the digest as its version too.
+- **Only a digest follows the `@` of an image (2 January 2027).** In `user:password@registry.example.com/shop/web` a
+  registry follows it. Docker refuses the reference, and its text took the password into the map. `module_graph.is_image`
+  and Mercury's `imageReference` take a digest, by distribution/reference's own pattern, or a variable for one. Each reader
+  of images asks it: Compose, Kubernetes, Skaffold, the services of a CI job.
+
+  **Example.** The shop's `compose.yaml` says `image: user:password@registry.example.com/shop/web:1`. The service `web` is
+  in the map without an image, and a `model_partial` gap gives the line and never its text. `docker login` is the place of
+  that password.
+- **Compose takes away what follows `!reset` (2 January 2027).** The YAML library gives the text after a tag it does not
+  know, so `image: !reset null` was an image called `null`. Mercury now tells the library that nothing stays of a value
+  with that tag, an option or a whole service. What follows `!override` is the value, which the library gives by itself.
+
+  **Example.** The shop's `compose.override.yaml` says `image: !reset null` for `db`, which the override builds. Daodan
+  lists no image for it there. With `image: !override postgres:17` it lists `postgres` 17.
+- **`latest` names no version (2 January 2027).** The tag moves, so it does not say what the image holds. Mercury gives the
+  image without a version, and a fast scan states no runtime for it.
+
+  **Example.** The shop's Dockerfile says `FROM rust:latest` and its `rust-toolchain.toml` says 1.90. Daodan lists the image
+  `rust` without a version and uses Rust 1.90. Without that file it installs the newest stable Rust, which `latest` asks for.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs), and a tracked `.env`
