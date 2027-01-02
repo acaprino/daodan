@@ -347,6 +347,22 @@ def npm_ranges_overlap(first: str, second: str) -> bool:
         return False
 
 
+@lru_cache(maxsize=1024)
+def npm_override_covers(selector: str, request: str) -> bool:
+    """Whether the range of an npm override key applies to a request (OverrideSet.getEdgeRule of @npmcli/arborist 9.9.4).
+    An alias counts with the range of its target and a repository with its `#semver:`. npm also accepts a request that has
+    no version to compare, such as a tag or a folder."""
+    if request.lstrip().lower().startswith("npm:"):
+        name, _, wanted = request.partition(":")[2].rpartition("@")
+        request = wanted if name else "*"
+    request = request.partition("#semver:")[2] or request
+    try:
+        requirement("npm", request)
+    except (ValueError, TypeError, OverflowError):
+        return True
+    return npm_ranges_overlap(selector, request)
+
+
 def npm_lock_slot(row: dict) -> tuple[str, str] | None:
     """The exact consumer and local import name recorded by the producer. Keep transitive slots separate."""
     location = row["location"]

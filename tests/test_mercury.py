@@ -1,5 +1,7 @@
 """Static inventory acceptance. No install or project command, and no Renovate report."""
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -398,6 +400,54 @@ def test_override_parent_with_a_broad_request_needs_the_selected_version(real_st
     [unit] = facts["node_declarations"]
     leaf = next(r for r in unit["overrides"] if r["name"] == "leaf")
     assert leaf.get("locations", []) == (["node_modules/leaf"] if applies else [])
+
+
+OVERRIDES = Path(__file__).parent / "fixtures/npm-overrides.json"
+
+
+def test_npm_itself_selects_the_expected_override_locations():
+    """The expected values of the next test come from npm's own library, which every Node release carries."""
+    node, npm = shutil.which("node"), shutil.which("npm")
+    library = Path(npm).resolve().parents[1] / "node_modules/@npmcli/arborist" if npm else None
+    if not (node and library and library.is_dir()):
+        pytest.skip("npm's own library comes with Node")
+    oracle = Path(__file__).parents[1] / "benchmarks/mercury-kiri/npm_oracle.mjs"
+    answer = subprocess.run([node, str(oracle), str(library), str(OVERRIDES)], capture_output=True, text=True, timeout=60)
+    assert answer.returncode == 0, answer.stdout + answer.stderr
+
+
+def test_override_locations_follow_the_rule_npm_chooses(real_stack, tmp_path):
+    cases = json.loads(OVERRIDES.read_text(encoding="utf-8"))
+    files = {}
+    for name, case in cases.items():
+        root = {"name": name, **case["root"]}
+        files[f"{name}/package.json"] = root
+        files[f"{name}/package-lock.json"] = {"name": name, "lockfileVersion": 3, "packages": {"": root, **case["packages"]}}
+        files.update({f"{name}/{member}/package.json": {"name": member, **case["packages"][member]}
+                      for member in root.get("workspaces", ())})
+    _, facts = recognize(tmp_path, files)
+    found = {unit["root"]: {">".join("@".join(step.values()) for step in rule["selector"]): rule["locations"]
+                            for rule in unit["overrides"] if "locations" in rule}
+             for unit in facts["node_declarations"] if "overrides" in unit}
+    assert found == {name: case["locations"] for name, case in cases.items()}
+
+
+def test_override_relates_to_the_lock_npm_reads(real_stack, tmp_path):
+    doc = {"dependencies": {"parent": "1"}, "overrides": {"leaf": "^1"}}
+
+    def lock(version):
+        return {"lockfileVersion": 2, "packages": {
+            "": doc, "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+            **({"node_modules/leaf": {"version": version}} if version == "1.5.0" else
+               {"node_modules/parent/node_modules/leaf": {"version": version}})}}
+    _, facts = recognize(tmp_path, {
+        "wrapped/package.json": doc, "wrapped/npm-shrinkwrap.json": lock("1.5.0"), "wrapped/package-lock.json": lock("1.9.0"),
+        # Format 1 writes no packages table, so a slot has no place to relate.
+        "old/package.json": doc, "old/package-lock.json": {"lockfileVersion": 1, "dependencies": {
+            "parent": {"version": "1.0.0", "requires": {"leaf": "^1"}}, "leaf": {"version": "1.5.0"}}}})
+    rules = {unit["root"]: unit["overrides"] for unit in facts["node_declarations"]}
+    assert [rule.get("locations") for rule in rules["wrapped"]] == [["node_modules/leaf"]]
+    assert [(rule["name"], rule["version"], "locations" in rule) for rule in rules["old"]] == [("leaf", "^1", False)]
 
 
 def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tmp_path):
