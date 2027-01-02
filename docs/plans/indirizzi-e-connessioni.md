@@ -1,5 +1,7 @@
 # Piano di implementazione di indirizzi e connessioni
 
+Per riprendere il lavoro in una nuova sessione, consulta il [piano operativo e i prompt per Cloud](daodan-cloud-piano-e-prompt.md).
+
 **Stato al 1° gennaio 2027** · I1 ha trovato tutte le 20 righe etichettate. Il grafo statico recupera
 16 insiemi di host esatti senza indice. Applicando SCIP ai quattro casi rimasti si arriva a 17
 ([caso 13](https://github.com/acaprino/daodan/actions/runs/52856615070), `8b89afacc`).
