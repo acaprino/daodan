@@ -69,8 +69,11 @@ start that program. With Daodan's options it starts nothing.
 - A project with a `.git` needs a Git that answers for it: otherwise the copy is a gap (`container.work_tree_git`),
   since without Git it would carry what Git ignores.
 - A program reachable only through a relative `PATH` entry is not found.
-- In a partial clone, a question that needs an object that is not there can go without an answer on an older Git. It is a
-  gap, never a fetch.
+- In a partial clone, a question that needs an object that is not there goes without an answer, on every Git. Daodan
+  never fetches it. Up to 0.2.1 Git did, by itself. The object can be the `.gitignore` of a folder outside a sparse
+  checkout: then Git cannot say what it ignores, the manifest says so (`git_ignore` is `unavailable`) and the copy is a
+  gap (`Perimeter.unanswered`). The person who trusts the folder runs `git status` in it once, and Git downloads the file.
+  Git before 2.39 passes over that file instead: its rules do not count, and nothing says so.
 
 ## Evidence
 
