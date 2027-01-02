@@ -141,6 +141,37 @@ def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monk
 
 # ------------------------------------------------------------------------------------------------ runners
 
+UNRESOLVED = "github.ref == 'refs/heads/main'"
+ROWS = "${{ fromJSON(inputs.rows) }}"  # a matrix that only the run knows
+GUARDS = [None, False, UNRESOLVED, "runner.os == 'Windows'", "runner.os == 'Linux'"]
+
+
+@pytest.mark.parametrize("job, mark, steps, elsewhere", [
+    ({"runs-on": "windows-latest"}, False, [False] * 5, [0, 2, 3]),
+    ({"runs-on": "macos-15"}, False, [False] * 5, [0, 2]),
+    ({"runs-on": "windows-latest", "if": False}, False, [False] * 5, []),
+    ({"runs-on": "windows-latest", "if": UNRESOLVED}, None, [None, False, None, None, False], [0, 2, 3]),
+    ({"runs-on": "ubuntu-latest"}, True, [True, False, None, False, True], []),
+    ({"runs-on": "ubuntu-latest", "if": False}, False, [False] * 5, []),
+    ({"runs-on": "ubuntu-latest", "if": UNRESOLVED}, None, [None, False, None, False, None], []),
+    (OS_MATRIX, True, [True, False, None, False, True], [3]),
+    ({**OS_MATRIX, "if": UNRESOLVED}, None, [None, False, None, None, None], [3]),
+    ({"runs-on": "self-hosted"}, None, [None, False, None, None, None], []),
+    ({"runs-on": "${{ matrix.os }}", "strategy": {"matrix": ROWS}}, None, [None, False, None, None, None], []),
+    ({"runs-on": "ubuntu-latest", "strategy": {"matrix": ROWS}}, None, [None, False, None, None, None], []),
+    ({"runs-on": "windows-latest", "strategy": {"matrix": ROWS}}, False, [False] * 5, [0, 2, 3]),
+], ids=["windows", "macos", "windows off", "windows unresolved", "ubuntu", "ubuntu off", "ubuntu unresolved", "both systems",
+        "both systems unresolved", "own runner", "computed rows", "ubuntu with computed rows", "windows with computed rows"])
+def test_a_step_that_only_another_system_runs_is_told_from_one_that_nothing_runs(evaluate, job, mark, steps, elsewhere):
+    """`daodanElsewhere` is on a step that only Windows or macOS runs, or may run: a condition that is not resolved is not a
+    false one. On a step whose condition is false on every runner of the job it is not, whatever the system, and the
+    verdict of that step is false. Where the system is not known, the mark is not there."""
+    given = {**job, "steps": [{**APT, **({} if guard is None else {"if": guard})} for guard in GUARDS]}
+    assert marks(evaluate, given) == (mark, steps)
+    annotated = evaluate({"on": "push", "jobs": {"j": given}})["jobs"]["j"]["steps"]
+    assert [index for index, step in enumerate(annotated) if step.get("daodanElsewhere")] == elsewhere
+
+
 def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):
     """An `ubuntu-latest` or `windows-latest` label, a matrix keyed `os`, and conditions on `runner.os` and on that
     matrix: each job and step is true or false."""
