@@ -178,4 +178,21 @@ services:
       ['docker', 'redis', '7'],
     ]);
   });
+
+  it('should take no image, and no password, from a registry that has its user in front', async () => {
+    const provider = new FakeProvider({
+      paths: { '/': ['compose.yaml'] },
+      files: {
+        '/compose.yaml':
+          'services:\n  cache:\n    image: redis:weak-word@registry.example.test/shop/cache:7\n  db:\n    image: postgres:18\n',
+      },
+    });
+    const result = flatten(await analyser({ provider }), { merge: true }).toJson('', true);
+
+    expect(result.declarations?.map((item) => [item.name, item.version])).toStrictEqual([
+      ['postgres', '18'],
+    ]);
+    expect(result.techs).not.toContain('redis');
+    expect(JSON.stringify(result)).not.toContain('weak-word');
+  });
 });

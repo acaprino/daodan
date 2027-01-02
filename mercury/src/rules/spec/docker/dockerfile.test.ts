@@ -40,6 +40,7 @@ async function images(...lines: string[]): Promise<string[]> {
 }
 
 test('reads literal FROM repositories through the CLI and skips stages, comments and heredoc bodies', async () => {
+  const pinned = `2@sha256:${'a'.repeat(64)}`;
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
   try {
     await fs.writeFile(
@@ -51,7 +52,8 @@ test('reads literal FROM repositories through the CLI and skips stages, comments
         'FROM CACHE AS reuse',
         'FROM scratch AS empty',
         'FROM ${BASE} AS dynamic',
-        'FROM registry.internal:5000/acme/mongo:2@sha256:abc AS private',
+        `FROM registry.internal:5000/acme/mongo:${pinned} AS private`,
+        'FROM mysql:weak-word@registry.internal/acme/mysql:8 AS refused',
         'RUN <<EOF',
         'FROM mysql:8',
         'EOF',
@@ -71,7 +73,7 @@ test('reads literal FROM repositories through the CLI and skips stages, comments
     expect(result.dependencies).toStrictEqual(
       expect.arrayContaining([
         ['docker', 'redis', '7'],
-        ['docker', 'registry.internal:5000/acme/mongo', '2@sha256:abc'],
+        ['docker', 'registry.internal:5000/acme/mongo', pinned],
         ['docker', 'nginx', '${TAG}'],
       ])
     );
