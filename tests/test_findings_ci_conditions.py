@@ -464,9 +464,11 @@ def test_an_input_of_a_composite_action_is_what_the_caller_writes_or_its_default
 
 
 def test_a_composite_action_says_nothing_of_the_steps_its_inputs_switch_off(composite):
+    """An input is a text, and GitHub takes the empty one for false, any other for true."""
     action = dedent("""
         inputs:
           java: {default: "false"}
+          legacy: {required: false}
         runs:
           using: composite
           steps:
@@ -476,12 +478,15 @@ def test_a_composite_action_says_nothing_of_the_steps_its_inputs_switch_off(comp
             - uses: actions/setup-go@v6
               if: runner.os == 'Linux' && inputs.java != 'true'
               with: {go-version: "1.26"}
+            - uses: actions/setup-node@v6
+              if: inputs.legacy
+              with: {node-version: "18"}
         """)
     call = {"uses": "./.github/actions/prepare"}
     assert composite({PREPARE: action}, {"lint": {**UBUNTU, "steps": [call]}})[0] == [
         ("go", "1.26", f"{PREPARE}#runs.steps.1", ".")]
-    assert composite({}, {"build": {**UBUNTU, "steps": [{**call, "with": {"java": True}}]}})[0] == [
-        ("java", "21", f"{PREPARE}#runs.steps.0", ".")]
+    assert composite({}, {"build": {**UBUNTU, "steps": [{**call, "with": {"java": True, "legacy": "no"}}]}})[0] == [
+        ("java", "21", f"{PREPARE}#runs.steps.0", "."), ("node", "18", f"{PREPARE}#runs.steps.2", ".")]
 
 
 def test_a_composite_action_can_call_another_of_the_project(composite):
