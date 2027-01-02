@@ -476,25 +476,47 @@ Another copy at the root cannot stand in for a nearer copy at 1.x.
 **Example.** An app accepts any version of `paint` and the lock chooses 2. A nested rule
 for `paint@1` has no matching parent unless the rule itself replaces that parent with 2.
 
+**Example.** A shop keeps `"paint": "*"` among its overrides. npm leaves every request for `paint` as its
+package wrote it, so Daodan relates no copy to that rule.
+
 **Static inventory · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
 On Node 22.23.4 the [reader](../mercury/src/rules/spec/nodejs/overrides.ts) uses
 `npm-package-arg` 13.0.2 (ISC) and `@pnpm/parse-overrides` 1001.0.4 (MIT).
 It preserves nested npm selectors, `.` targets, root `$` references and registry aliases.
-The [pre-map](../daodan/core/premap/npm_lock.py) uses the selected npm lock's `packages` table
-(v2 or v3), checks the original dependency range and tests the target release with the shared
-npm version adapter. The [replay](../benchmarks/mercury-kiri/README.md#node-overrides) covers
+The [replay](../benchmarks/mercury-kiri/README.md#node-overrides) covers
 14 v3 locks and 62 exact matches. Synthetic v2 tests cover parent selection and a conflicting
-manager. The installer, v2 attribution on real projects and full unit discovery in Kiri are
-**unverified**. A v1 lock lacks package locations.
+manager. A v1 lock lacks package locations.
+
+**npm's own choice · 2 January 2027 · Daodan `92affcc7`.** The [pre-map](../daodan/core/premap/npm_lock.py)
+follows npm's order in the selected lock's `packages` table (v2 or v3). For each request it takes the first key
+that matches, from the innermost object outwards, and the package it leads to continues from that key. A copy
+counts only if its name and release answer the rule. A key with a range reads the request: an alias counts with the
+range of its target, a tag or a folder always passes and a repository needs `#semver:`. A bundled copy and a package
+with its own shrinkwrap keep their releases. The comparison of ranges is `npm_override_covers` in the shared
+[version adapter](../daodan/core/versions.py). npm 11.21.3 and 10.9.9 select the same 106 pairs of rule and slot in
+the 14 projects, and agree on [15 invented cases](../tests/fixtures/npm-overrides.json). **Real container**, for the
+installer and the units that Daodan finds: @@NPM_RUN@@. A v2 lock of a real project is **unverified**.
+
+**Known limits.** A key that holds only other keys, such as `minimatch@10`, also narrows its own package in npm, and
+Daodan writes no rule for it. `legacy-peer-deps` is not read. A prerelease in a key can give a different answer.
+`paint` and `paint@*` in one object count as one key. npm keeps one set of rules for a package with two consumers,
+while Daodan keeps every rule that reaches it.
+
+**pnpm references · from Mercury `1.27.6-daodan.44`.** In `pnpm-workspace.yaml` a `$name` refers to the
+`package.json` beside it. As in the source of pnpm 10.28.0 and 11.29.2, the reader looks in `optionalDependencies`,
+`dependencies` and `devDependencies`, in this order, and never among the peers
+([test](../mercury/src/inventory.test.ts)). No project of the corpus uses one.
 
 **Example.** A shop keeps a Yarn resolution after switching to npm. The npm lock can still
 contain a copy of that package. Its presence does not establish that Yarn applied the rule.
 
 Simple Yarn resolutions and pnpm selectors remain separate from npm attribution. Two workspace
-files preserved 39 pnpm selectors and targets. Yarn glob selectors and non-registry replacements
-remain unsupported here. The [package tests](../tests/test_mercury.py) check ownership, aliases,
-manager selection and evidence in step 9. An override alone creates no component. A qualifying
-slot uses the existing locked npm identity and advisory sources. Advisory matches were not measured.
+files preserved 39 pnpm selectors and targets. A Yarn selector with a parent or a glob, such as
+`**/graphql-request/form-data`, is a gap of its file: Yarn 1 accepts it, and the official parser of later releases
+rejects globs. So is a target outside the registry. The [package tests](../tests/test_mercury.py) check ownership,
+aliases, manager selection and evidence in step 9. An override alone creates no component. A qualifying
+slot uses the existing locked npm identity and advisory sources. In the 14 projects npm's order changed no component
+and no advisory of step 9.
 
 ### Lockfile readers
 
@@ -660,6 +682,7 @@ of the tool and at least once a month; whoever checks updates the date.
 | [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `6dda376aa17f` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with two comments of ours | 2 January 2027: not merged, no review. A second user [confirms it on .NET 10](https://github.com/sourcegraph/scip-dotnet/pull/138#issuecomment-8304422767) | A release contains #138 and #140 |
 | [scip-dotnet 0.2.16](#scip-dotnet) | The overload of a reduced extension call or of a constructed generic call: always the first | The same commit of the fork. The reader no longer marks those calls `uncertain` | The same PR #138 | 2 January 2027: as above | As above |
 | [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 2 January 2027: open, no review; its tests wait for a maintainer to start them | As above |
+| MSBuild `vs18.0` | `-getItem` and `-getProperty` do not name the SDKs that a project imports. Only `-preprocess` and a binary log do | Step 4 takes them from the project files ([project SDKs](reference/build-tools/dotnet.md#project-sdks)). One that an imported file names is missing | MSBuild | 2 January 2027 | MSBuild names the resolved SDKs in an item or a property |
 | [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
 | pnpm 11.5.3 to 11.28.0 | Before `pnpm run`, `verifyDepsBeforeRun` takes the `enableGlobalVirtualStore` that `CI` turns off for a changed setting when the install ran without `CI`, and installs again. In Daodan's container that second install ends with EPERM on the lockfile. Measured on Paperless-ngx (11.15.1), whose start and two test scripts never ran | The restore runs with the `CI=true` of the commands that follow ([pnpm](reference/build-tools/pnpm.md#commands-daodan-runs)), at every version | [Issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in [11.28.1](https://github.com/pnpm/pnpm/releases/tag/v11.28.1) | 22 December 2026, on 11.0.0 to 12.30.1 | No project of the corpus pins a version of the range |
 | pnpm 10 and later | A lockfile in format 6.0, which pnpm 8 wrote by default: the restore ends with `ERR_PNPM_BROKEN_LOCKFILE`. Measured on Next Subscriptions with 12.31.0, whose Next.js was not installed | A folder that declares no pnpm gets pnpm 9, the last that installs the format, and its lockfile is not written (`PNPM_LINES` in `daodan/core/preparation/node.py`, [ADR](adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)). Formats 5.x and 6.1 stay a restore gap | The [changelog of 10.0.0](https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md) removes the conversion on purpose and names pnpm 9 for it. pnpm [no longer supports](https://github.com/pnpm/pnpm/security/policy) the 9 line, whose last release is 9.15.9, of March 2025 | 26 December 2026: 12.31.0 is the latest release | Never expected. Check each major release for a format it drops: format 9.0 would be the next line |
@@ -802,6 +825,10 @@ the recognizer on first use. For a fresh installation, use a Daodan build that i
 [v0.5.4](https://github.com/google/osv-scalibr/releases/tag/v0.5.4) (`249c1139e7460666f74ef942ced01eb9d522f382`). Daodan
 is on `main` at `51620443f66a4a5d7fba18d97c7e513e10586fec`, for the pnpm reader. It moves to the first release that has
 `collectDevOnlyPackages`, and from then on follows releases only.
+
+**Check of 2 January 2027.** v0.5.4 is still the latest release. The compiled revision and the compared one
+(`49ec7913b240`) have the same 194 reader folders, and building `scalibr/` again with Go 1.27.5 gives the shipped
+bytes. Nothing was taken.
 
 1. **Compare the releases and `main`** at each [new release](https://github.com/google/osv-scalibr/releases) and at least
    monthly, from the last reviewed commit. In `extractor/filesystem/language/` look for new lockfile readers, new groups

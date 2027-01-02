@@ -469,6 +469,13 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   evidence at a shared slot. Attribute only to the physical npm unit owning that manifest. Repeat
   [the package tests](../../tests/test_mercury.py), [range tests](../../tests/test_versions.py)
   and [the Node replay](../../benchmarks/mercury-kiri/README.md#node-overrides) when changing the join.
+- **A general override on a copy that another rule governs (`5aa59f3a8`, 2 January 2027).** Each rule searched the lock
+  by itself. In `bruno`, `brace-expansion@5` also took the nine copies of `minimatch@10>brace-expansion`. In `tududi` two
+  rules for `js-yaml` took the copies of their own nested rules. Every version was right, so the recorded rows did not show
+  it. npm takes the first key that matches, from the innermost object outwards, and the package it leads to continues from
+  that key: never match a rule by itself, and check a slot against npm's own choice. After a new npm run
+  [npm's comparison](../../benchmarks/mercury-kiri/README.md#node-overrides) with its Arborist, and
+  `tests/test_mercury.py -k override`.
 - **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
 - **Electron as `root` (`601849ce`).** `npm exec electron .` / `pnpm exec electron .` crashed with `SIGTRAP`
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
@@ -500,7 +507,8 @@ test runner, run it with the new Node first on the `PATH`.
 `test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own` in
 `tests/test_codebase_map_dynamic_app.py`, `tests/test_real_package_build_tools.py`,
 `tests/test_real_monorepo_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_tool_progress.py` (with `DAODAN_TRY_NODE`,
-and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README.md).
+and gate `CONTAINER`), `benchmarks/mercury-kiri/native/test_01_npm.py` (gate `NPM_OVERRIDES`), and
+[`pnpm-version`](../../benchmarks/pnpm-version/README.md).
 
 ### Next.js, web frameworks and stylesheets
 
@@ -1284,14 +1292,18 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0; the graph of a bundle (one line of 100 KB and more) never ended after the indexers had (`evidence30` case 22) | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row; a line is read once for all its columns (`code_graph._wide`) | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`), `tests/test_codebase_map_code_graph.py`, [`scip-indexing`](../../benchmarks/scip-indexing/README.md) |
-| Mercury (`1.27.6-daodan.38`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds; a rule's folder (`.terraform/`) hid the file beside it (`main.tf`), and Terraform became a mention; OSV-SCALIBR loses who needs a package of `pdm.lock` and the registry of `Cargo.lock`, and a file nested 100,000 deep ends its WebAssembly module; Node `22.23.4` crashed in its own WASI functions when a module called them | Internal MIT package (`daodan/data/mercury.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; sees only inventoried files, and the register of step 1 takes the files of its rules and readers from `--inventory` (`daodan formats criteria`, rule 16); reads lockfiles with [OSV-SCALIBR](../upstream-gaps.md#lockfile-readers) built for WASI where it has no reader of its own, `scalibr/main.go` and `src/lockfiles.ts` correct the readings that the register lists, and a module that ended is started again for the next file; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py`, `tests/test_stack_package_declarations.py`, `mercury/src/lockfiles.test.ts` (on Actions) |
+| Mercury (`1.27.6-daodan.44`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds; a rule's folder (`.terraform/`) hid the file beside it (`main.tf`), and Terraform became a mention; OSV-SCALIBR loses who needs a package of `pdm.lock` and the registry of `Cargo.lock`, and a file nested 100,000 deep ends its WebAssembly module; Node `22.23.4` crashed in its own WASI functions when a module called them | Internal MIT package (`daodan/data/mercury.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; sees only inventoried files, and the register of step 1 takes the files of its rules and readers from `--inventory` (`daodan formats criteria`, rule 16); reads lockfiles with [OSV-SCALIBR](../upstream-gaps.md#lockfile-readers) built for WASI where it has no reader of its own, `scalibr/main.go` and `src/lockfiles.ts` correct the readings that the register lists, and a module that ended is started again for the next file; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py`, `tests/test_stack_package_declarations.py`, `mercury/src/lockfiles.test.ts` (on Actions) |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |
+| WSL 2, for a long run started by hand | An idle distribution is shut down [after 15 seconds](https://learn.microsoft.com/windows/wsl/wsl-config#general-wsl-settings) (`instanceIdleTimeout`), and [a service does not keep it alive](https://devblogs.microsoft.com/commandline/systemd-support-is-now-available-in-wsl/) | The run keeps a hidden `wsl.exe` of its own: `Start-Process -WindowStyle Hidden wsl.exe '-u root -e bash SCRIPT'` | [`wsl.sh`](../../benchmarks/mercury-kiri/README.md#on-the-aws-machine) |
 | The Janura model | Runs outside business hours looked like network failures | Active Mon–Fri 08:30–19:00 Italian time; never name the served model in docs; date every run | `tests/test_llm_gateway.py` with `DAODAN_LIVE_LLM=1` |
 
 **Example.** A live test on the shop fails at 20:10 with a connection refusal. Check the clock before debugging: the
 Janura gateway closes at 19:00 Italian time, and the same test passes at 08:30 the next morning.
+
+**Example.** You start forty pairs in WSL from a terminal and close it. No `wsl.exe` is left, so the distribution stops
+15 seconds later and the pairs with it. Started with a hidden `wsl.exe`, they go on.
 
 ---
 
