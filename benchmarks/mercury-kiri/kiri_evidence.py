@@ -1,8 +1,13 @@
 """Compare two Kiri snapshots. Publish counts and package evidence without commands, code or project settings."""
 
+import ast
 import collections
+import errno
 import hashlib
+import itertools
 import json
+import os
+import string
 
 # The dependency readers: Renovate on the reference side, those that replaced it on the other.
 READERS = ("renovate", "mercury-ci", "mercury-yarn", "mercury-manifests", "mercury-ci-files")
@@ -33,6 +38,36 @@ def clean(x):
     ):
         return "hash:" + digest(x)
     return x
+
+
+def sentences(checkout):
+    """What the code of a Daodan checkout can say, read as syntax: its literals of two words or more, beside the
+    messages of the system."""
+    found = {os.strerror(code) for code in errno.errorcode}
+    for path in (checkout / "daodan").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_bytes())):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                found.add(node.value.strip())
+    return {one for one in found if sum(word.strip(string.punctuation).isalpha() for word in one.split()) > 1}
+
+
+def told(text, sentences):
+    """The `sentences` that `text` holds, and an ellipsis for anything else. An error quotes what a program printed or a
+    file holds, and no form tells a credential, an address or a folder of a person from any other word."""
+    own = bytearray(len(text))
+    for one in sentences:
+        at = text.find(one)
+        while at >= 0:
+            end = at + len(one)
+            cut = text[at - 1 : at + 1] if at else "", text[end - 1 : end + 1] if end < len(text) else ""
+            if not any(two and two.isalnum() for two in cut):  # not in the middle of a word
+                own[at:end] = b"\1" * len(one)
+            at = text.find(one, at + 1)
+    runs = [(kept, "".join(text[n] for n in run)) for kept, run in itertools.groupby(range(len(text)), own.__getitem__)]
+    if not any(kept for kept, _ in runs):
+        return ""
+    words = "".join(run if kept or not any(map(str.isalnum, run)) else " … " for kept, run in runs)
+    return " ".join(words.split())[:300]
 
 
 def val(d, *names):
@@ -206,6 +241,11 @@ def outcome(before, after):
     if before["partial_installs"] != after["partial_installs"]:
         different.append(f"partial installs: {len(before['partial_installs'])} / {len(after['partial_installs'])}")
     return ("different_outcomes" if different else "comparable"), different
+
+
+def measured(record):
+    """Whether a record holds a measure of its two revisions: both sides ended, and read one input."""
+    return record.get("state", "complete") == "complete" and record.get("class") != "invalid"
 
 
 def _failures(side):

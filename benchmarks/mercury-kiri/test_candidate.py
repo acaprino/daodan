@@ -9,6 +9,7 @@ fast scan of the shop and then changes what the test says. The real pair waits f
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candidate  # noqa: E402
+import kiri_evidence  # noqa: E402
 import revisions  # noqa: E402
 import side  # noqa: E402
 
@@ -61,6 +63,17 @@ def measure(project, out, *, fast_scan):
 {body}
     return result
 """
+# What the code of a stand-in revision can say of an error: the rest of an error's text belongs to the project.
+WORDS = """
+def _(tool): return f"the {tool} setup failed: ", "no engine answers", "cgroup v2 is missing"
+"""
+# Invented values in the forms an error has them: no form tells them from the other words.
+CANARIES = (
+    "fatal: https://marta:Pippo123@git.bottega.invalid/x.git; git@git.bottega.lan:negozio/segreto.git denied; "
+    "pull 10.20.30.40:5000/negozio/cassa failed; Authorization: Bearer Pippo123; mysql --password Pippo123 -h db.lan; "
+    "proxy marta:Pippo123@proxy.lan:3128; NPM_TOKEN: npm_Pippo123; no such file /home/marta/rossi-srl/app"
+)
+LEAKS = ("Pippo123", "marta", "bottega", "10.20.30.40", "negozio", "segreto", "rossi", "db.lan", "proxy")
 READERS = {
     "a": 'sources["renovate@1"] = {"state": "ran", "seconds": 1.5}\n',
     "b": 'sources["mercury-manifests@1"] = {"state": "ran", "seconds": 0.2}\n',
@@ -135,6 +148,7 @@ def measured(scanned, tmp_path, monkeypatch):
             files = {
                 "benchmarks/step4-baseline/baseline.py": BASELINE.format(repo=str(REPO)),
                 "benchmarks/module-discovery/discovery.py": discovery,
+                "daodan/core/words.py": WORDS,
                 "examples/shop/source.json": source,
                 "examples/market/source.json": source,
             }
@@ -302,6 +316,73 @@ def test_a_gap_that_another_reader_states_is_the_same_gap(measured):
     assert gaps["lost"] == gaps["added"] == [] and gaps["moved"] == {"renovate > mercury-ci": 1}
 
 
+def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
+    """Same module, same packages: the files, the languages, the tools and the technologies it lost each have a row."""
+    tools = 'edit("modules.json", lambda d: [m.update(toolchains=[dict(tool="node", version={})]) for m in d["modules"]])\n'
+    lose = (
+        'edit("modules.json", lambda d: [m.update(files=m["files"][1:], languages={}, status="proposed") '
+        'for m in d["modules"]])\n'
+        'edit("technologies.json", lambda d: [m.update(frameworks=[], services=[], tools=[]) for m in d["modules"]])'
+    )
+    record = measured(a=tools.format("'>=20'"), b=tools.format("None") + lose)
+    assert record["totals"]["modules"][2:] == record["totals"]["identity"][2:] == [0, 0]
+
+    def api(kind):
+        change = record["traced"][kind]
+        return [[row[1:-1] for row in change[side] if row[0] == "api"] for side in ("lost", "added")]
+
+    files = [["api/main.py", "api/pyproject.toml"], ["api/pyproject.toml"]]
+    assert api("modules.files") == [[[len(one), kiri_evidence.digest(one)]] for one in files]
+    assert api("modules.languages") == [[["python"]], []]
+    assert api("modules.toolchains") == [[["node", ">=20"]], [["node", ""]]]
+    assert [rows[0][-1] for rows in api("modules.roles")] == ["confirmed", "proposed"]
+    assert api("technologies.technologies") == [
+        [["fastapi", "frameworks"], ["python", "tools"]],
+        [["fastapi", ""], ["python", ""]],
+    ]
+
+
+def test_a_gap_of_the_recogniser_and_the_reason_of_an_exclusion_are_compared(measured):
+    """The candidate says it read a lockfile in part, and that a file it leaves out is vendored and not documentation."""
+    gap = 'dict(kind="model_partial", path="pnpm-lock.yaml", source="stack-analyser@44")'
+    out = 'edit("premap.json", lambda d: d.update(excluded=[dict(path="docs/", why={!r}, sources=["list_files"])]))\n'
+    declare = "".join(f'edit("{name}.json", lambda d: d["gaps"].append({gap}))\n' for name in ("stack", "technologies"))
+    traced = measured(a=out.format("documentation"), b=out.format("vendored") + declare)["traced"]
+    for name in ("stack", "technologies"):
+        assert traced[f"{name}.gaps"]["added"] == [["model_partial", "", "pnpm-lock.yaml", ["stack-analyser"]]]
+    assert [traced["premap.excluded"][side][0][:2] for side in ("lost", "added")] == [
+        ["docs/", "documentation"],
+        ["docs/", "vendored"],
+    ]
+
+
+def test_a_source_that_failed_says_why_in_the_words_of_daodan_alone(measured):
+    """The reference alone could not run `lerna`, and one restore failed: what the programs printed stays out."""
+    failed = f"RuntimeError: the lerna setup failed: {CANARIES}"
+    change = (
+        'sources["lerna@1"] = {"state": "failed", "seconds": 304.5}\n'
+        'sources["tsc@1"] = {"state": "not_run", "seconds": 0.1}\n'
+        f'edit("premap.json", lambda d: d["gaps"].extend([dict(kind="source_failed", source="lerna@1", detail={failed!r}), '
+        f'dict(kind="model_not_run", source="tsc@1", detail="2 model commands not run: no engine answers"), '
+        f'dict(kind="restore_failed", source="npm-installed@1", path=".", detail="the npm setup failed: " + {CANARIES!r}), '
+        f'dict(kind="restore_failed", source="npm-installed@1", path="api", detail={CANARIES!r})]))'
+    )
+    record = measured(a=change)
+    assert record["reasons"] == ["a: lerna failed", "a: tsc not_run"]
+    sources = record["arms"]["a"]["sources"]
+    assert sources["renovate"] == ["ran", 1.5]
+    assert sources["lerna"] == [
+        "failed",
+        304.5,
+        f"RuntimeError hash:{kiri_evidence.digest(failed)}: … setup failed: …",
+    ]
+    assert sources["tsc"][2].endswith(": … no engine answers")
+    causes = {name: count for name, count in record["arms"]["a"]["causes"].items() if "restore_failed" in name}
+    assert causes == {"restore_failed npm-installed: … setup failed: …": 1, "restore_failed npm-installed": 1}
+    published = "".join(log.read_text() for log in measured.logs.glob("*.log"))
+    assert not [leak for leak in LEAKS if leak in published]
+
+
 def test_a_new_kind_of_file_is_allowed_and_another_content_is_not(measured):
     record = measured(canned={"b": "more"})
     assert record["class"] == "comparable"
@@ -347,11 +428,11 @@ def test_a_reader_that_was_not_needed_does_not_make_the_pair_incomparable(measur
     [
         (
             "ab",
-            'return {"state": "failed", "failed": {"find_modules": {"failed": "no engine"}}, "network": []}',
+            'return {"state": "failed", "failed": {"find_modules": {"failed": "no engine answers marta"}}, "network": []}',
             "failed",
-            "find_modules: no engine",
+            "a failed: find_modules: error hash:00e7a8e3b659f107: no engine answers …",
         ),
-        ("ba", 'raise ValueError("token=hunter2 at https://user:hunter2@shop.example/api")', "failed", "ValueError"),
+        ("ba", f"raise ValueError({CANARIES!r})", "failed", "a failed: ValueError hash:"),
         ("ab", 'raise type("Blocked", (RuntimeError,), {})("cgroup v2 is missing")', "blocked", "cgroup v2 is missing"),
         ("ba", "os._exit(3)", "crashed", "code 3"),
     ],
@@ -362,7 +443,8 @@ def test_a_side_that_fails_leaves_the_pair_in_the_count_with_its_cause(measured,
     assert record["arms"]["a"]["state"] == state and cause in record["cause"]
     # the evidence of the other side is not thrown away
     assert record["arms"]["b"]["state"] == "ran" and record["after"]["ran"] == ["mercury-manifests"]
-    assert "hunter2" not in "".join(log.read_text() for log in measured.logs.glob("*.log"))
+    published = "".join(log.read_text() for log in measured.logs.glob("*.log"))
+    assert not [leak for leak in LEAKS if leak in published]
 
 
 def test_a_side_out_of_time_is_ended_with_what_it_started(measured, monkeypatch, tmp_path):
@@ -379,11 +461,13 @@ def test_a_side_out_of_time_is_ended_with_what_it_started(measured, monkeypatch,
     assert alive.read_text() == last  # the program the side had started is gone too
 
 
-def test_a_runner_without_time_left_records_both_sides(measured):
+def test_a_runner_without_time_left_records_both_sides_and_fetches_no_project(measured, monkeypatch):
     measured.session.deadline = time.monotonic()
+    monkeypatch.setattr(candidate, "checkout_source", lambda *_: pytest.fail("a project was fetched"))
     record = measured()
     assert {arm["state"] for arm in record["arms"].values()} == {"not_run"}
     assert record["cause"] == "a not_run: the runner's time ended before this side"
+    assert record["state"] == "incomplete" and "project" not in record
 
 
 def test_a_stopped_list_ends_the_side_at_work(measured, monkeypatch, tmp_path):
@@ -437,7 +521,8 @@ def inputs(manifest):
     [
         (STEP9, "ran", None),
         (None, "missing", "FileNotFoundError"),
-        ("def inputs(manifest): return {1, 2}", "failed", "TypeError"),
+        ("def inputs(manifest): return {1, 2}", "failed", "TypeError hash:"),
+        (f"def inputs(manifest): raise LookupError({CANARIES!r})", "failed", "LookupError hash:"),
     ],
 )
 def test_the_input_of_step_9_is_kept_for_each_side_and_never_costs_the_pair(measured, monkeypatch, text, state, cause):
@@ -455,7 +540,7 @@ def test_the_input_of_step_9_is_kept_for_each_side_and_never_costs_the_pair(meas
         assert (kept["arm"], kept["state"], kept["pin"]) == (key, state, PINS[key])
         assert record["arms"][key]["step9"]["state"] == state
         if cause:
-            assert cause in kept["cause"]
+            assert cause in kept["cause"] and not [leak for leak in LEAKS if leak in json.dumps([kept, record])]
         else:
             assert kept["inputs"]["stack"]["analyser"] == PINS[key]["version"]
 
@@ -467,6 +552,167 @@ def test_every_row_is_kept_for_a_comparison_made_later(measured):
     assert ["api", "pypi", "fastapi", "api/pyproject.toml"] in [
         row[:4] for row in kept["rows"]["technologies.libraries"]
     ]
+
+
+# The guarantees of the measure -----------------------------------------------------------------------------------------
+
+
+def test_the_clock_holds_the_analysis_alone_and_no_model_answers(tmp_path):
+    """The model is off, Kiri is checked before the clock starts, and the stubs of the model after it stops."""
+    written = {
+        "benchmarks/step4-baseline/baseline.py": """
+import time
+from contextlib import contextmanager
+calls = []
+@contextmanager
+def no_model():
+    calls.append("model off")
+    yield
+    calls.append("model as before")
+def require_kiri():
+    time.sleep(1.5)
+    calls.append("Kiri checked")
+def verify_stubs(snap): calls.append("stubs checked")
+""",
+        "benchmarks/module-discovery/discovery.py": """
+import baseline
+def measure(project, out, *, fast_scan): baseline.calls.append("measured"); return {}
+""",
+    }
+    for name, text in written.items():
+        (tmp_path / "a" / name).parent.mkdir(parents=True)
+        (tmp_path / "a" / name).write_text(text)
+    run = (
+        f"import json, sys; from pathlib import Path; sys.path[:0] = [{str(candidate.HERE)!r}, {str(REPO)!r}]; import side; "
+        f"_, seconds = side.analyse(Path({str(tmp_path / 'a')!r}), Path('shop'), Path({str(tmp_path / 'out')!r})); "
+        "import baseline; print(json.dumps([baseline.calls, seconds]))"
+    )
+    answer = subprocess.run([sys.executable, "-B", "-c", run], check=True, capture_output=True, text=True, cwd=tmp_path)
+    calls, seconds = json.loads(answer.stdout)
+    assert calls == ["model off", "Kiri checked", "measured", "stubs checked", "model as before"]
+    assert seconds < 1
+
+
+def test_a_side_sees_nothing_of_who_started_it(measured, monkeypatch):
+    """Neither a setting of Daodan nor a module on the path of the driver reaches the two sides."""
+    monkeypatch.setenv("DAODAN_STACK_ANALYSER", "/somewhere/else")
+    monkeypatch.setenv("PYTHONPATH", "/somewhere/else")
+    body = (
+        'assert [name for name in os.environ if name.startswith("DAODAN_")] == ["DAODAN_SHARED_DIR"], "a setting"\n'
+        'assert sys.flags.isolated and "/somewhere/else" not in sys.path, "a path"'
+    )
+    record = measured(a=body, b=body)
+    assert (record["state"], record["class"]) == ("complete", "comparable"), record["cause"]
+
+
+@pytest.mark.parametrize(
+    "body, reason",
+    [
+        ('stack_analyser.VERSION = "1-daodan.99"', "b: 1-daodan.99 ran"),
+        ('from daodan.core import container; container.KIRI_VERSION = "9.9.9"', "Kiri "),
+    ],
+)
+def test_a_side_that_ran_other_programs_is_no_measure(measured, body, reason):
+    record = measured(b=body)
+    assert (record["state"], record["class"]) == ("complete", "invalid")
+    assert record["reasons"][0].startswith(reason) and not kiri_evidence.measured(record)
+
+
+def test_the_two_revisions_read_the_project_their_register_names(measured, monkeypatch):
+    """Another source in one revision, or another commit in the checkout: no side starts."""
+    measured.revisions()
+    source = measured.session.root / "b/examples/shop/source.json"
+    there = source.read_text()
+    source.write_text(json.dumps({**json.loads(there), "commit": "c" * 40}))
+    record = measured.session.pair("shop", "ab", measured.logs)
+    cause = "Refused: the two revisions name another source for this case"
+    assert (record["state"], record["cause"], record["arms"]) == ("not_started", cause, {})
+    for key in "ab":
+        (measured.session.root / key / "examples/shop/source.json").write_text(source.read_text())
+    record = measured.session.pair("shop", "ab", measured.logs)
+    assert record["state"] == "not_started" and record["cause"].startswith("Refused: the project is at ")
+    assert not (measured.session.root / "shop").exists()  # nothing of a pair waits for the next one
+
+    def unreachable(target, _):
+        raise OSError(CANARIES)
+
+    monkeypatch.setattr(candidate, "checkout_source", unreachable)
+    record = measured.session.pair("market", "ab", measured.logs)
+    assert record["state"] == "not_started" and record["cause"] == f"OSError hash:{kiri_evidence.digest(CANARIES)}"
+
+
+def test_nothing_of_an_earlier_attempt_lies_beside_the_record_of_this_one(measured):
+    """The first attempt loses `b` and the second loses `a`: the rows of `a` were the first attempt's."""
+    first = measured(b='raise OSError("the disk is full")')
+    assert (measured.logs / "shop.rows-a.log").is_file()
+    measured.revisions(a='raise OSError("the disk is full")')
+    second = measured.session.pair("shop", "ab", measured.logs, [first])
+    assert [arm["state"] for arm in second["arms"].values()] == ["failed", "ran"]
+    assert sorted(log.name for log in measured.logs.glob("shop.rows-*")) == ["shop.rows-b.log"]
+    assert not (measured.session.root / "shop").exists()
+
+
+def test_an_engine_that_stays_at_work_ends_the_session(measured, monkeypatch):
+    """The stand-in revision has no engine to stop, so the reset after the timeout fails: nothing is measured after it."""
+    monkeypatch.setattr(candidate, "SIDE", 10)
+    measured.revisions(a='if "market" in str(project): time.sleep(60)')
+    first = measured.session.pair("market", "ab", measured.logs)
+    second = measured.session.pair("shop", "ab", measured.logs)
+    cause = "the engine at work when side a of market ended could not be stopped"
+    assert first["arms"]["a"]["engine_reset"] is False
+    assert first["arms"]["b"]["state"] == "not_run" and first["arms"]["b"]["cause"] == cause
+    assert (second["state"], second["cause"], second["arms"]) == ("not_started", cause, {})
+
+
+@pytest.mark.parametrize(
+    "answers, asked, measures",
+    [
+        ({}, ["python-semver", "warm-up"], True),
+        ({"python-semver": [("incomplete", "incomplete")]}, ["python-semver", "python-semver", "warm-up"], True),
+        ({"python-semver": [("incomplete", "incomplete")] * 2}, ["python-semver", "python-semver"], False),
+        ({"python-semver": [("complete", "source_missing")] * 2}, ["python-semver", "python-semver"], False),
+        ({"python-semver": [("complete", "invalid")] * 2}, ["python-semver", "python-semver"], False),
+        ({"warm-up": [("incomplete", "incomplete")]}, ["python-semver", "warm-up"], True),
+    ],
+)
+def test_nothing_is_measured_after_a_warm_up_that_did_not_complete(tmp_path, monkeypatch, answers, asked, measures):
+    """The driver's own project only saves downloads: the pairs run without it, and the record says how it went."""
+    session, seen = candidate.Session(tmp_path, {"name": "invented", "slot": None}), []
+
+    def pair(case, order, folder=None, earlier=()):
+        seen.append(case)
+        state, kind = answers.get(case, []).pop(0) if answers.get(case) else ("complete", "comparable")
+        cause = None if state == "complete" else "a crashed"
+        return {"case": case, "state": state, "class": kind, "cause": cause, "reasons": ["why"], "arms": {"a": {"seconds": 1}}}
+
+    monkeypatch.setattr(session, "pair", pair)
+    session.warm()
+    assert seen == asked and (session.problem is None) == measures
+    assert [one["case"] for one in session.base["warm_up"]] == list(dict.fromkeys(asked))
+    assert session.base["warm_up"][-1]["seconds"] == {"a": 1}
+
+
+def test_the_project_of_the_driver_asks_for_the_programs_a_first_pair_would_pay(measured, tmp_path):
+    """Each tool that fetches a program into the shared folder has a file to read in it: a fast scan names them."""
+    measured.revisions()
+    work = measured.session.root / candidate.MADE
+    source = measured.session._fetch(candidate.MADE, work)
+    assert {path.as_posix() for path in map(Path, candidate.MADE_FILES)} == set(
+        revisions.git(work / "project", "ls-files").splitlines()
+    )
+    for key in "ab":
+        assert side.read(measured.session.root / key / "examples" / candidate.MADE / "source.json") == source
+    script = (
+        f"import json, sys; from pathlib import Path; sys.path[:0] = [{str(REPO)!r}, "
+        f"{str(REPO / 'benchmarks/module-discovery')!r}]; import discovery; "
+        "answer = discovery.measure(Path(sys.argv[1]), Path(sys.argv[2]), fast_scan=True); "
+        "print(json.dumps([n.partition('@')[0] for n, s in answer['premap']['sources'].items() if s['state'] == 'not_run']))"
+    )
+    command = [sys.executable, "-B", "-c", script, str(work / "project"), str(tmp_path / "scan")]
+    answer = subprocess.run(command, check=True, capture_output=True, text=True)
+    assert {"buildkit", "compose", "profiles", "npm-installed"} <= set(json.loads(answer.stdout.splitlines()[-1]))
+    record = measured.session.pair(candidate.MADE, "ab")
+    assert record["state"] == "complete" and record["commit"] == record["project"]["commit"]
 
 
 # One case again -------------------------------------------------------------------------------------------------------
@@ -500,15 +746,14 @@ def test_a_list_started_again_measures_only_what_has_no_complete_record(measured
     measured.revisions(b='if "market" in str(project): raise OSError("the disk is full")')
     assert start() == (1, ["ab-shop", "ba-market"])
     first = (out / "shop.log").read_bytes()
-    assert json.loads((out / "market.log").read_bytes())["cause"] == "b failed: OSError: the disk is full"
+    full = "b failed: OSError hash:" + kiri_evidence.digest("OSError: the disk is full")
+    assert json.loads((out / "market.log").read_bytes())["cause"] == full
     measured.revisions()
     assert start() == (0, ["ba-market"])
     assert (out / "shop.log").read_bytes() == first
     again = json.loads((out / "market.log").read_bytes())
     assert (again["state"], again["cause"]) == ("complete", None)
-    assert [(one["state"], one["cause"]) for one in again["earlier"]] == [
-        ("incomplete", "b failed: OSError: the disk is full")
-    ]
+    assert [(one["state"], one["cause"]) for one in again["earlier"]] == [("incomplete", full)]
     assert start() == (0, [])
     chosen["b"] = {**PINS["b"], "commit": "c" * 40}
     assert start() == (0, ["ab-shop", "ba-market"])
