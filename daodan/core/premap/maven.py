@@ -15,8 +15,11 @@ The dependencies it lists that the reactor does not build are its packages, with
 the effective pom's is the one after inheritance and interpolation (a parent's or a BOM's `dependencyManagement`, a
 property), not the text the pom writes, which `jvm_files` states. A dependency whose version another pom of the
 reactor writes (a parent's `dependencyManagement`), as the help plugin's `verbose` comments locate it, is one package
-at that pom and the line of its version, `used_in` each module's pom and the line of its dependency's artifactId. A pom.xml no reactor holds states
-nothing: Maven does not build it.
+at that pom and the line of its version, `used_in` each module's pom and the line of its dependency's artifactId. The
+effective pom leaves out a BOM that `dependencyManagement` imports and holds what it manages, each entry with the model
+that wrote it: the import is a package with `role` `bom` and the release Maven imported, at its line in the pom
+(`jvm_files.imported`), and what the BOM manages is none. A pom.xml no reactor holds states nothing: Maven does not
+build it.
 
 A module whose effective pom's `build/plugins` holds a plugin of `STARTS` (the first one; a goal that needs a parameter,
 `exec:java` and `javafx:run` their `mainClass`, only with it in the plugin's configuration, or in that of its execution
@@ -47,6 +50,7 @@ CACHE_KEYS = (
     "maven-managed-versions-v1",
     "maven-starts-v2",
     "maven-direct-modules-v1",
+    "maven-imported-boms-v1",
 )
 MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
@@ -117,7 +121,7 @@ def _location(node, tag: str) -> tuple[str | None, int | None]:
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap import jvm_files
 
-    units, workspaces, packages, gaps, seen_pkgs, central, starts = [], [], [], [], set(), {}, []
+    units, workspaces, packages, gaps, seen_pkgs, central, starts, answered = [], [], [], [], set(), {}, [], []
     seen_roots: set[str] = set()
     pom_folders = {_folder(p) for p in getattr(getattr(context, "inventory", None), "files", ())
                    if PurePosixPath(p).name == FILE}
@@ -226,6 +230,20 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 elif (coord.casefold(), manifest) not in seen_pkgs:
                     seen_pkgs.add((coord.casefold(), manifest))
                     packages.append({"ecosystem": "maven", "name": coord, "declared_in": manifest})
+            models: dict[str, set[str]] = {}
+            for dep in project.iterfind(f"{NS}dependencyManagement/{NS}dependencies/{NS}dependency"):
+                coordinate, _, release = (_location(dep, "version")[0] or "").rpartition(":")
+                models.setdefault(coordinate, set()).add(release)
+            if models:  # an import leaves at least a managed version
+                properties = {node.tag.removeprefix(NS): (node.text or "").strip()
+                              for node in project.iterfind(f"{NS}properties/*") if isinstance(node.tag, str)}
+                properties |= jvm_files.coordinates(model_id(project).split(":"))
+                if (parent := project.find(f"{NS}parent")) is not None:
+                    properties |= jvm_files.coordinates(model_id(parent).split(":"), "parent.")
+                boms, whole = jvm_files.imported(context, manifest, properties, models)
+                packages += [bom for bom in boms if bom["name"] not in found]
+                if boms and whole:
+                    answered.append(manifest)
             for artifact, goals, needs in STARTS:
                 plugin = plugins.get(artifact)
                 if plugin is None or (needs and not _parameter(plugin, needs)):
@@ -254,4 +272,4 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     packages += [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
     facts = {key: value for key, value in (("units", units), ("workspace", workspaces),
                                            ("packages", packages), ("starts", starts)) if value}
-    return {"facts": facts, "gaps": gaps}
+    return {"facts": facts, "gaps": gaps, **({"covers": {"manifest_partial": answered}} if answered else {})}

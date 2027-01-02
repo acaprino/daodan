@@ -122,6 +122,24 @@ def test_cargo_tables_target_alias_and_inheritance_come_from_the_fork_with_their
     }
 
 
+def test_an_imported_bom_keeps_its_role_in_step_3_and_leaves_when_it_is_a_unit_of_the_project():
+    """What a BOM is, a list of versions and no dependency, comes from Mercury with the import. One that a module of the
+    same reactor is, the project's own list, is no external package where the model names that module."""
+    rows = _fork_packages({"type": "maven", "name": "org.invented:platform-bom", "path": "app/pom.xml", "version": "7",
+                           "role": "bom"},
+                          {"type": "maven", "name": "com.acme:shop-bom", "path": "app/pom.xml", "version": "1", "role": "bom"},
+                          {"type": "maven", "name": "org.invented:core", "path": "app/pom.xml"},
+                          {"type": "maven", "name": "bad", "path": "app/pom.xml", "role": ["bom"]})
+    assert [(p["name"], p.get("role")) for p in rows] == [
+        ("org.invented:platform-bom", "bom"), ("com.acme:shop-bom", "bom"), ("org.invented:core", None)]
+    units = [{"name": f"com.acme:{name}", "kind": "maven-module", "root": name, "manifest": f"{name}/pom.xml",
+              "depends_on": []} for name in ("app", "shop-bom")]
+    graph = {"modules": [], "edges": []}
+    assert [p["name"] for p in premap.module_graph.external_packages(graph, rows, units)] == [
+        "org.invented:platform-bom", "org.invented:core"]
+    assert premap.module_graph.external_packages(graph, rows) == rows
+
+
 def test_condition_errors_leave_sibling_constraints_and_no_credentials(tmp_path):
     manifest = project(tmp_path, {"pyproject.toml": """[tool.poetry]
 name = "app"

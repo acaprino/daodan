@@ -167,7 +167,8 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
     """Discard the signs of the project's own units: a PyPI sign at the pyproject that explicitly resolves it to a local
     workspace member or directory (`graph`), and a sign of any ecosystem at a unit's manifest whose name that unit's
     `depends_on` holds as a unit of the project (`units`: the edges the model sources state, Go's `replace`, Cargo's
-    path dependencies, npm's links, the Maven and Gradle reactors; no file is read again). An image is never a unit."""
+    path dependencies, npm's links, the Maven and Gradle reactors; no file is read again), and a BOM that is a unit of the
+    project: it has no edge, as Maven's effective pom leaves the import out. An image is never a unit."""
     def namespace(unit):
         family = _family(PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""))
         return PACKAGE_ECOSYSTEM.get(family, family)
@@ -195,7 +196,8 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
                     local.add(("pypi", rel, name))
     return [p for p in packages if not isinstance(p.get("name"), str) or
             (p["ecosystem"] == "npm" and p.get("package_name")) or
-            (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local]
+            (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local
+            and not (p.get("role") == "bom" and (p["ecosystem"], _own(p["name"], p["ecosystem"])) in names)]
 
 
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:

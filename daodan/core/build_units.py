@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import configparser
 import json
+import re
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
@@ -75,13 +76,24 @@ def _versions(values) -> dict[str, str]:
     return found
 
 
-def pom_version(value: str | None, properties: dict) -> str | None:
-    """A pom's `<version>`: the literal, or the value of the property of the same pom it names (`${jackson.version}`);
-    None for one the pom does not define (a parent's, the build's)."""
+# An expression inside a value: plain text, once the XML is read. Maven's interpolator (plexus-interpolation) is a Java library.
+_POM_EXPRESSION = re.compile(r"\$\{([^{}]+)\}")
+
+
+def pom_value(value: str | None, properties: dict) -> str | None:
+    """A text of a pom with the value of each property it names in its place, which can name others, as Maven
+    interpolates it; None for one that names a property the pom does not define (a parent's, the build's). The bounds
+    are those of Mercury's reader (`maven.ts`): properties that name each other end there."""
+    def held(name) -> str:
+        found = properties.get(name[1], name[0])
+        return found if len(found) <= 1024 else name[0]
+
     text = value or ""
-    if text.startswith("${") and text.endswith("}") and "}" not in text[2:-1] and len(text) > 3:
-        value = properties.get(text[2:-1])
-    return value if value and "$" not in value else None
+    for _ in range(16):
+        if "$" not in text or len(text) > 1024:
+            break
+        text = _POM_EXPRESSION.sub(held, text)
+    return text if text and "$" not in text and len(text) <= 1024 else None
 
 
 def msbuild_version(node) -> str | None:

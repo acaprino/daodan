@@ -40,8 +40,9 @@ plugin's own configuration, or that of its execution `default-cli`. The entry ha
 
 ## Fast scan
 
-The XML parser reads the POM's direct toolchain declarations, package versions, parent and plugin coordinates
-and their source lines. A dependency or plugin without a version takes the one the same POM's
+The XML parser reads the POM's direct toolchain declarations, package versions, parent, plugin and build extension
+coordinates and their source lines. A coordinate can name a property of the same POM, the POM's own coordinates or those
+of its parent. A dependency or plugin without a version takes the one the same POM's
 `dependencyManagement` or `pluginManagement` section writes. Invalid XML leaves a `manifest_unreadable` gap for that
 POM. Correct the XML and repeat the scan. Values that depend on an undeclared compiler property leave a
 `toolchain_undeclared` gap.
@@ -51,6 +52,27 @@ artifact name, description, source folders, workspace membership and edges to th
 Each aggregator owns only the reactor projects listed in its effective `<modules>`. Nested aggregators
 keep their own members regardless of the order Maven prints. A module path without a matching reactor
 project leaves a `model_partial` gap on the declaring POM.
+
+## Imported BOMs
+
+A BOM is a POM that lists versions. A module imports it in `dependencyManagement` with type `pom` and scope `import`,
+and the libraries it then asks for need no version of their own. Daodan keeps three facts apart:
+
+- The import is a package with the role `bom`, at its line in the POM. `expression` holds what the POM writes where
+  that names a property.
+- A library that a module asks for is a package at that module's POM. A BOM adds none by itself.
+- A BOM that is a module of the same project is a unit, no external package.
+
+Maven's effective POM leaves the import out and marks each managed version with the model that wrote it. The background
+run resolves the import with the properties of the effective POM, those of the parents included, and states it unless
+the marks show another release of that BOM alone. It states the import of a profile only when the marks show its
+release. The fast scan lists that one too, without a line, because another build can activate the profile.
+
+**Example.** The shop's `orders` imports `${platform.group}:platform-bom:${platform.version}` and asks for `core`
+without a version. Daodan shows `org.invented:platform-bom` 7.2.1 with the role `bom` at the line of the import, and
+`core` at its own line. The other libraries that the BOM lists do not appear. If that POM did not define
+`platform.group`, the fast scan would show a gap that quotes the import, never a guessed name, until Maven's model
+answers it.
 
 ## Commands Daodan runs
 
@@ -150,6 +172,11 @@ Surefire, it would say «14 test finora».
   package at the line of that version, `used_in` each module's pom. The version is the text a pom writes, read by
   `jvm-files` at the dependency or in the same pom's `dependencyManagement` or `pluginManagement`; one an imported
   BOM or a parent outside the reactor manages stays unknown.
+- Where the effective POM shows only another release of an imported BOM, as with a `-D` in `.mvn/maven.config` or with the
+  same BOM imported first by another one, the model does not say which release that import took. The package keeps the
+  version the POM writes.
+- Coordinates inside a plugin's `configuration`, such as `artifactItem` of the dependency plugin, are that plugin's own
+  text and are not read. The extensions of `.mvn/extensions.xml` are not read either.
 - `starts` carry no port.
 - A build that clears its test JVMs' environment (Surefire's `excludedEnvironmentVariables`) is `not_observed`.
 
@@ -159,5 +186,7 @@ Surefire, it would say «14 test finora».
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`
+- `benchmarks/mercury-kiri/native/test_04_maven.py`: imported BOMs, active profiles and who uses a managed library, from
+  the effective POM of two real reactors and of a small one that holds each rule once
 - `tests/test_tool_progress.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

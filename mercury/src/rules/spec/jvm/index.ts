@@ -39,12 +39,19 @@ function bootJupiterStarter(deps: Dependency[]): string | undefined {
 
 function component(
   tool: 'gradle' | 'maven' | 'sbt',
-  { name, file, deps }: { name: string; file: string; deps: Dependency[] }
+  {
+    name,
+    file,
+    deps,
+    boms = [],
+  }: { name: string; file: string; deps: Dependency[]; boms?: Dependency[] }
 ): Payload {
   const dependencies = [...new Map(deps.map((d) => [JSON.stringify(d), d])).values()];
   const pl = new Payload({ name, folderPath: file, dependencies });
   for (const [, key, version] of dependencies)
     pl.declare({ type: 'maven', name: key, path: file, version });
+  for (const [, key, version] of boms)
+    pl.declare({ type: 'maven', name: key, path: file, version, role: 'bom' });
   pl.addTech(tool, {
     reason: [`build manifest: ${path.basename(file)}`],
     evidence: [{ kind: 'file', value: path.basename(file), path: file }],
@@ -53,7 +60,7 @@ function component(
     dependencies.map(([, key]) => key),
     { type: 'maven', file }
   );
-  const starter = bootJupiterStarter(dependencies);
+  const starter = bootJupiterStarter([...dependencies, ...boms]);
   if (starter) {
     pl.addTech('junit-jupiter', {
       reason: [`${starter} brings JUnit Jupiter from Spring Boot 2.2`],
@@ -69,7 +76,12 @@ export const detectMaven: ComponentMatcher = async (files, provider) => {
   const source = await provider.open(pom.fp);
   const project = source === null ? null : mavenProject(source);
   return project
-    ? component('maven', { name: project.name, file: pom.fp, deps: project.dependencies })
+    ? component('maven', {
+        name: project.name,
+        file: pom.fp,
+        deps: project.dependencies,
+        boms: project.boms,
+      })
     : false;
 };
 

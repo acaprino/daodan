@@ -272,3 +272,160 @@ def test_pom_locations_come_from_elements_and_plugin_paths_keep_their_versions(t
     assert (unit["name"], unit["display_name"], unit["description"]) == ("com.acme:lib", "lib", "Module lib")
     [missing] = [g for g in complete["gaps"] if g["kind"] == "model_unit_missing"]  # Maven ran: its answer decides
     assert (missing["path"], missing["remedy"]) == ("broken/pom.xml", premap.module_graph.REMEDIES["ran"])
+
+
+def read(tmp_path, files, answer=None):
+    """The record of a project made of `files`, by the static readers and, with `answer` (Maven's effective poms in one
+    string, the project at /work), the Maven model."""
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    return premap.write(manifest, sources=(premap.jvm_files, maven), runner=answer and (lambda commands: [
+        {"returncode": 0, "stdout": answer, "stderr": "", "root": "/work"}]))
+
+
+def pom(artifact, body, parent=""):
+    return (f'<project xmlns="http://maven.apache.org/POM/4.0.0">{parent}\n<groupId>com.acme</groupId>'
+            f"<artifactId>{artifact}</artifactId><version>1</version>\n{body}</project>\n")
+
+
+def managed(*entries):
+    return f"<dependencyManagement><dependencies>\n{''.join(entries)}</dependencies></dependencyManagement>\n"
+
+
+def entry(group, artifact, version, kind="<type>pom</type><scope>import</scope>"):
+    return f"<dependency><groupId>{group}</groupId><artifactId>{artifact}</artifactId>{version and f'<version>{version}</version>'}{kind}</dependency>\n"
+
+
+def effective(artifact, folder, body, parent=""):
+    """A project of `help:effective-pom -Dverbose`: Maven takes the imports out of `dependencyManagement` and puts what
+    each BOM manages in, every value with the model and line it comes from."""
+    return (f'<project xmlns="http://maven.apache.org/POM/4.0.0">{parent}<groupId>com.acme</groupId>'
+            f"<artifactId>{artifact}</artifactId><version>1</version>{body}"
+            f"<build><directory>{folder}/target</directory></build></project>")
+
+
+def library(name, version, model, line, used=""):
+    group, artifact = name.split(":")
+    return (f"<dependency><groupId>{group}</groupId><!-- {used or model}, line {line} --><artifactId>{artifact}</artifactId>"
+            f"<!-- {used or model}, line {line} --><version>{version}</version><!-- {model}, line {line} --></dependency>")
+
+
+def rows(record):
+    return {(p["name"], p["declared_in"]): (p.get("role"), p.get("version")) for p in record["packages"]}
+
+
+def test_a_bom_whose_coordinates_are_properties_of_its_pom_keeps_site_role_and_version(tmp_path):
+    """Maven interpolates a dependency before it imports it (`DefaultModelBuilder`): a property names the group, the
+    artifact or the version as well as a literal does, and a property's value can name another."""
+    record = read(tmp_path, {"pom.xml": pom("orders", "<properties>\n<platform.group>org.invented</platform.group>"
+                                            "<platform.artifact>platform-bom</platform.artifact>\n<line>7.2</line>"
+                                            "<platform.version>${line}.1</platform.version></properties>\n"
+                                            + managed(entry("${platform.group}", "${platform.artifact}", "${platform.version}")))})
+    assert rows(record) == {("org.invented:platform-bom", "pom.xml#L7"): ("bom", "7.2.1")}
+    assert record["packages"][0]["expression"] == "${platform.group}:${platform.artifact}:${platform.version}"
+    assert not [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+
+
+def test_a_bom_this_pom_does_not_resolve_keeps_its_expression_and_invents_nothing(tmp_path):
+    """A version that the pom does not define stays the expression. A group it does not define leaves no name: the import
+    is a gap that quotes it, as the effective pom never shows one. An entry of type pom that is not imported, and a
+    managed library, are no BOM."""
+    files = {"pom.xml": pom("orders", managed(
+        entry("${platform.group}", "platform-bom", "${platform.version}"), entry("org.invented", "known-bom", "${known}"),
+        entry("org.invented", "parts", "3", "<type>pom</type>"), entry("org.invented", "core", "4", "")))}
+    record = read(tmp_path / "files", files)
+    others = {("org.invented:parts", "pom.xml#L6"): (None, "3"), ("org.invented:core", "pom.xml#L7"): (None, "4")}
+    assert rows(record) == {("org.invented:known-bom", "pom.xml#L5"): ("bom", None), **others}
+    assert [p["expression"] for p in record["packages"] if "expression" in p] == ["org.invented:known-bom:${known}"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert (gap["path"], gap["cause"]) == ("pom.xml", "unresolved POM value")
+    assert gap["detail"].endswith("does not define: line 4: ${platform.group}:platform-bom:${platform.version}.")
+    # Maven gives the properties of the parents too: it names both BOMs, and the gap is answered.
+    record = read(tmp_path / "model", files, effective(
+        "orders", "/work", "<properties><platform.group>org.invented</platform.group><platform.version>7</platform.version>"
+        "<known>2</known></properties><dependencyManagement><dependencies>"
+        + library("org.invented:core", "4", "org.invented:platform-bom:7", 20) + "</dependencies></dependencyManagement>"))
+    assert rows(record) == {("org.invented:platform-bom", "pom.xml#L4"): ("bom", "7"),
+                            ("org.invented:known-bom", "pom.xml#L5"): ("bom", "2"), **others}
+    assert not [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+
+
+def test_a_bom_can_take_its_group_and_version_from_the_parent_of_the_pom(tmp_path):
+    """`${project.parent.version}` is a value of Maven's model, for the pom and for the effective one, which keeps the parent."""
+    parent = "<parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId><version>{}</version></parent>"
+    files = {"pom.xml": pom("orders", managed(entry("${project.parent.groupId}", "platform-bom", "${project.parent.version}")),
+                            parent.format("3"))}
+    body = "<dependencyManagement><dependencies>" + library(
+        "org.invented:core", "5", "org.invented:platform-bom:3", 20) + "</dependencies></dependencyManagement>"
+    for answer, sources in ((None, 1), (effective("orders", "/work", body, parent.format("3")), 2)):
+        [bom] = [p for p in read(tmp_path / str(sources), files, answer)["packages"] if p["role"] == "bom"]
+        assert (bom["name"], bom["version"], bom["declared_in"], len(bom["sources"])) == (
+            "org.invented:platform-bom", "3", "pom.xml#L4", sources)
+
+
+def test_a_bom_manages_versions_and_only_the_modules_that_ask_for_a_library_use_it(tmp_path):
+    """One BOM that the parent imports with a version its own parent states, and one no module uses. Maven's effective
+    pom says which release of each is in force, in the place each managed version comes from: it is the import's version.
+    What a BOM manages is no package, and a library is one of each module that asks for it, at that module's pom."""
+    shared = "org.invented:platform-bom:7.2.1"
+    parts = (library("org.invented:core", "4.5", shared, 20) + library("org.invented:unused", "4.5", shared, 24)
+             + library("org.other:alone", "9", "org.other:alone-bom:2", 12))
+    body = ("<properties><platform.version>7.2.1</platform.version></properties>"
+            f"<dependencyManagement><dependencies>{parts}</dependencies></dependencyManagement>")
+    uses = lambda module: body + "<dependencies>" + library(  # noqa: E731
+        "org.invented:core", "4.5", shared, 20, f"com.acme:{module}:1") + "</dependencies>"
+    files = {"pom.xml": pom("shop", "<packaging>pom</packaging><modules><module>api</module><module>web</module></modules>\n"
+                            + managed(entry("org.invented", "platform-bom", "${platform.version}"),
+                                      entry("org.other", "alone-bom", "2"))),
+             **{f"{module}/pom.xml": pom(module, "<dependencies>\n" + entry("org.invented", "core", "", "") + "</dependencies>")
+                for module in ("api", "web")}}
+    record = read(tmp_path, files, "<projects>" + effective(
+        "shop", "/work", "<modules><module>api</module><module>web</module></modules>" + body)
+        + effective("api", "/work/api", uses("api")) + effective("web", "/work/web", uses("web")) + "</projects>")
+    assert rows(record) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "7.2.1"),
+                            ("org.other:alone-bom", "pom.xml#L6"): ("bom", "2"),
+                            ("org.invented:core", "api/pom.xml#L4"): (None, None),
+                            ("org.invented:core", "web/pom.xml#L4"): (None, None)}
+    assert not [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+
+
+def test_the_model_states_the_release_in_force_over_the_one_the_pom_writes(tmp_path):
+    """An active profile gives the property another value, in the effective pom too: the release Maven imported stays and
+    the one this pom writes is the conflict. Where the model shows only another release of the BOM (a `-D` of
+    `.mvn/maven.config`, a BOM that another one imports), it does not say which the import took: the pom's stays."""
+    files = {"pom.xml": pom("orders", "<properties><platform.version>7.2.1</platform.version></properties>\n"
+                            + managed(entry("org.invented", "platform-bom", "${platform.version}")))}
+    body = "<dependencyManagement><dependencies>" + library(
+        "org.invented:core", "5", "org.invented:platform-bom:8.0", 20) + "</dependencies></dependencyManagement>"
+    for value, version, conflicts, sources in (("8.0", "8.0", ["7.2.1"], 2), ("7.2.1", "7.2.1", [], 1)):
+        [bom] = read(tmp_path / value, files, effective(
+            "orders", "/work", f"<properties><platform.version>{value}</platform.version></properties>{body}"))["packages"]
+        assert (bom["role"], bom["version"], bom["declared_in"]) == ("bom", version, "pom.xml#L5")
+        assert [c["value"] for c in bom.get("conflicts", ())] == conflicts and len(bom["sources"]) == sources
+
+
+def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path):
+    files = {"pom.xml": pom("orders", "<profiles><profile><id>next</id>\n" + managed(
+        entry("org.invented", "platform-bom", "8.0")) + "</profile></profiles>")}
+    off = read(tmp_path / "off", files, effective("orders", "/work", ""))
+    assert "packages" not in off
+    on = read(tmp_path / "on", files, effective("orders", "/work", "<dependencyManagement><dependencies>" + library(
+        "org.invented:core", "5", "org.invented:platform-bom:8.0", 20) + "</dependencies></dependencyManagement>"))
+    assert rows(on) == {("org.invented:platform-bom", "pom.xml#L5"): ("bom", "8.0")}
+
+
+def test_an_extension_of_the_build_is_a_package_as_a_plugin_is(tmp_path):
+    """Maven resolves the artifacts of `build/extensions` and loads them in the build (`Build.getExtensions`). The
+    `extensions` of a plugin is a flag, no artifact."""
+    record = read(tmp_path, {"pom.xml": pom("orders", "<properties><os.extension>1.7</os.extension></properties>\n"
+                                            "<build><extensions><extension><groupId>org.invented</groupId>\n"
+                                            "<artifactId>os-extension</artifactId><version>${os.extension}</version></extension></extensions>\n"
+                                            "<plugins><plugin><groupId>org.invented</groupId><artifactId>flagged-plugin</artifactId>"
+                                            "<version>2</version><extensions>true</extensions></plugin></plugins></build>")})
+    assert rows(record) == {("org.invented:os-extension", "pom.xml#L5"): (None, "1.7"),
+                            ("org.invented:flagged-plugin", "pom.xml#L6"): (None, "2")}
