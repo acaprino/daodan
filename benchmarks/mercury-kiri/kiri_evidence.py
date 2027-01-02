@@ -173,26 +173,53 @@ def outline(d):
     }
 
 
+def changed_input(a, b):
+    """Why the two sides did not read the same project, or None. New file types are allowed, changed content is not."""
+    if a["stack"]["digest"] == b["stack"]["digest"]:
+        return None
+    if a["inventory"]["header"] != b["inventory"]["header"]:
+        return "different scope"
+    left, right = a["inventory"]["files"], b["inventory"]["files"]
+    return "changed contents" if any(left[k][0] != right[k][0] for k in left.keys() & right.keys()) else None
+
+
 def compare(case, a, b):
-    """Allow new file types but never changed project content or scope."""
+    """The historical pair, `.35` against `.37`: anything else than that pair on one input is refused."""
     assert a["meta"]["commit"] == b["meta"]["commit"]
     assert a["stack"]["digest"] and b["stack"]["digest"]
+    problem = changed_input(a, b)
+    assert problem is None, problem
+    assert a["meta"]["kiri"] == b["meta"]["kiri"] == "0.3.2"
+    assert a["meta"]["analyzer"].endswith(".35") and b["meta"]["analyzer"].endswith(".37")
+    fields = (
+        "identity",
+        "request",
+        "libraries_id",
+        "resolved_libraries_id",
+        "toolchains",
+        "technology",
+        "modules",
+        "tests",
+        "starts",
+        "services",
+        "builds",
+    )
+    record = comparison(case, a, b)
+    return {**record, "changes": {k: v for k, v in record["changes"].items() if k in fields}}
+
+
+def comparison(case, a, b):
+    """Every kind of evidence of two sides that read the same project: counts, and what only one of them states."""
     coverage = {}
     if a["stack"]["digest"] != b["stack"]["digest"]:
-        checks = [a["inventory"], b["inventory"]]
-        assert checks[0]["header"] == checks[1]["header"], "different scope"
-        left, right = [q["files"] for q in checks]
-        both = left.keys() & right.keys()
-        assert all(left[k][0] == right[k][0] for k in both), "changed contents"
+        left, right = a["inventory"]["files"], b["inventory"]["files"]
         coverage = {
             "before": len(left),
             "after": len(right),
             "lost": sorted(map(clean, left.keys() - right.keys())),
             "added": sorted(map(clean, right.keys() - left.keys())),
-            "language": sorted(clean(k) for k in both if left[k][1] != right[k][1]),
+            "language": sorted(clean(k) for k in left.keys() & right.keys() if left[k][1] != right[k][1]),
         }
-    assert a["meta"]["kiri"] == b["meta"]["kiri"] == "0.3.2"
-    assert a["meta"]["analyzer"].endswith(".35") and b["meta"]["analyzer"].endswith(".37")
     old, new = facts(a), facts(b)
     totals = {}
     delta = {}
@@ -235,19 +262,6 @@ def compare(case, a, b):
         [*row, row[-4] == "npm" and tuple(row[-3:]) in locked]
         for row in delta.get("resolved_libraries", {}).get("lost", [])
     ]
-    fields = (
-        "identity",
-        "request",
-        "libraries_id",
-        "resolved_libraries_id",
-        "toolchains",
-        "technology",
-        "modules",
-        "tests",
-        "starts",
-        "services",
-        "builds",
-    )
     return {
         "case": case,
         "evidence": trace,
@@ -259,5 +273,5 @@ def compare(case, a, b):
         "before": outline(a),
         "after": outline(b),
         "totals": totals,
-        "changes": {k: v for k, v in delta.items() if k in fields},
+        "changes": delta,
     }
