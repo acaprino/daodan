@@ -20,6 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candidate  # noqa: E402
+import revisions  # noqa: E402
 import side  # noqa: E402
 
 REPO = candidate.REPO
@@ -77,7 +78,7 @@ def repository(folder, files):
     git(folder, "init", "-q")
     git(folder, "add", "-A")
     git(folder, "commit", "-q", "-m", "shop")
-    return candidate.git(folder, "rev-parse", "HEAD")
+    return revisions.git(folder, "rev-parse", "HEAD")
 
 
 @pytest.fixture(scope="session")
@@ -160,10 +161,10 @@ def revision(tmp_path):
     origin = tmp_path / "origin"
     origin.mkdir()
     archive = "a shipped recogniser"
-    digest = candidate.hashlib.sha256(archive.encode()).hexdigest()
+    digest = revisions.hashlib.sha256(archive.encode()).hexdigest()
     files = {
-        "daodan/core/stack_analyser.py": f'import nowhere\nVERSION = "1-daodan.44"\nSHA256 = "{digest}"  # its archive\n',
-        candidate.ARCHIVE: archive,
+        "daodan/core/stack_analyser.py": f'import nowhere\nVERSION = "1-daodan.44"\nSHA256 = "{digest}"\n',
+        revisions.ARCHIVE: archive,
         "viewer/src/page.ts": "the sparse checkout leaves this out",
     }
     commit = repository(origin, files)
@@ -171,8 +172,8 @@ def revision(tmp_path):
 
 
 def test_the_committed_candidate_is_a_full_pin():
-    chosen = candidate.pins()
-    assert chosen["a"] == candidate.REFERENCE and len(chosen["b"]["commit"]) == 40
+    chosen = revisions.pins()
+    assert chosen["a"] == revisions.REFERENCE and len(chosen["b"]["commit"]) == 40
 
 
 @pytest.mark.parametrize(
@@ -183,42 +184,42 @@ def test_the_committed_candidate_is_a_full_pin():
         ({"commit": "develop"}, "commit is not 40"),
         ({"sha256": "3f4d"}, "sha256 is not 64"),
         ({"ref": "develop"}, "must hold commit, version and sha256"),
-        ({"commit": candidate.REFERENCE["commit"]}, "names the reference itself"),
+        ({"commit": revisions.REFERENCE["commit"]}, "names the reference itself"),
     ],
 )
 def test_an_incomplete_pin_is_refused_before_anything_is_fetched(tmp_path, change, cause):
     chosen = tmp_path / "candidate.json"
     chosen.write_text(json.dumps({"commit": "b" * 40, "version": "1-daodan.43", "sha256": "1" * 64, **change}))
-    with pytest.raises(candidate.Refused, match=cause):
-        candidate.pins(chosen)
+    with pytest.raises(revisions.Refused, match=cause):
+        revisions.pins(chosen)
 
 
 def test_a_checkout_is_verified_against_its_commit_its_declaration_and_its_archive(tmp_path, revision):
     origin, pin = revision
     folder = tmp_path / "b"
     side.checkout(folder, pin["commit"], origin.as_uri())
-    pin = {**pin, "archive": candidate.ARCHIVE}
-    assert candidate.verify(folder, pin) == {
+    pin = {**pin, "archive": revisions.ARCHIVE}
+    assert revisions.verify(folder, pin) == {
         **{k: pin[k] for k in ("commit", "version", "sha256")},
         "archive_sha256": pin["sha256"],
     }
     assert not (folder / "viewer").exists()
     for name, value in (("commit", "c" * 40), ("version", "1-daodan.45"), ("sha256", "2" * 64)):
-        with pytest.raises(candidate.Refused, match=f"{name} "):
-            candidate.verify(folder, {**pin, name: value})
-    (folder / candidate.ARCHIVE).write_text("another recogniser")
-    with pytest.raises(candidate.Refused, match="archive_sha256 "):
-        candidate.verify(folder, pin)
+        with pytest.raises(revisions.Refused, match=f"{name} "):
+            revisions.verify(folder, {**pin, name: value})
+    (folder / revisions.ARCHIVE).write_text("another recogniser")
+    with pytest.raises(revisions.Refused, match="archive_sha256 "):
+        revisions.verify(folder, pin)
 
 
 def test_a_wrong_pin_leaves_a_record_for_every_pair_asked_for(tmp_path, revision, monkeypatch):
     """A later commit than the reviewed one, with the reviewed digest: nothing is measured and nothing disappears."""
     origin, pin = revision
-    monkeypatch.setattr(candidate, "REFERENCE", {**pin, "archive": candidate.ARCHIVE})
+    monkeypatch.setattr(revisions, "REFERENCE", {**pin, "archive": revisions.ARCHIVE})
     monkeypatch.setattr(candidate, "checkout", lambda folder, commit: side.checkout(folder, commit, origin.as_uri()))
-    (origin / candidate.ARCHIVE).write_text("a recogniser nobody reviewed")
+    (origin / revisions.ARCHIVE).write_text("a recogniser nobody reviewed")
     git(origin, "commit", "-q", "-am", "later")
-    later = candidate.git(origin, "rev-parse", "HEAD")
+    later = revisions.git(origin, "rev-parse", "HEAD")
     (tmp_path / "candidate.json").write_text(json.dumps({**pin, "commit": later}))
     work, logs = tmp_path / "work", tmp_path / "logs"
     work.mkdir(), logs.mkdir()
@@ -465,7 +466,8 @@ def test_every_row_is_kept_for_a_comparison_made_later(measured):
 
 
 def test_a_list_started_again_measures_only_what_has_no_complete_record(measured, monkeypatch, tmp_path):
-    """The first start loses `market`. The second measures it alone, and its record keeps the first attempt."""
+    """The first start of the list, from a file, loses `market`. The second measures it alone, and its record keeps the
+    first attempt."""
     asked, real = [], candidate.Session.pair
 
     def opened(self):
@@ -479,11 +481,12 @@ def test_a_list_started_again_measures_only_what_has_no_complete_record(measured
     monkeypatch.setattr(candidate, "CASES", ["market", "shop"])
     monkeypatch.setattr(candidate.Session, "open", opened)
     monkeypatch.setattr(candidate.Session, "pair", pair)
-    out = tmp_path / "out"
+    out, names = tmp_path / "out", tmp_path / "pairs.txt"
+    names.write_text("ab-shop ba-market\n\n")
 
     def start():
         asked.clear()
-        code = candidate.main(["--work", str(measured.session.root), "--out", str(out), "ab-shop", "ba-market"])
+        code = candidate.main(["--work", str(measured.session.root), "--out", str(out), f"@{names}"])
         return code, [*asked]
 
     measured.revisions(b='if "market" in str(project): raise OSError("the disk is full")')
@@ -520,3 +523,41 @@ def test_a_record_interrupted_in_the_middle_says_where(measured, monkeypatch):
         measured()
     left = json.loads((measured.logs / "shop.log").read_bytes())
     assert (left["state"], left["phase"], left["class"]) == ("running", "side a", "incomplete")
+
+
+@pytest.mark.skipif(shutil.which("flock") is None, reason="Linux only")
+def test_the_list_in_wsl_is_one_at_a_time_and_stops_when_asked(tmp_path):
+    """`wsl.sh` with a program in the place of the driver. The side of a driver that was killed is ended first."""
+    home, names = tmp_path / "home", tmp_path / "pairs.txt"
+    python, here = home / "venv/bin/python", home / "driver/benchmarks/mercury-kiri"
+    python.parent.mkdir(parents=True)
+    python.write_text('#!/bin/bash\necho "asked: $*"\nexec sleep 60\n')
+    python.chmod(0o755)
+    names.write_text("ab-shop\n")
+
+    def command(*words):
+        return ["bash", str(candidate.HERE / "wsl.sh"), *map(str, words)]
+
+    def say(*words):
+        answer = subprocess.run(
+            command(*words), env={"MERCURY_KIRI_HOME": str(home)}, capture_output=True, text=True, timeout=30
+        )
+        return answer.returncode, answer.stdout + answer.stderr
+
+    assert say("run", tmp_path / "nothing")[0] == say("prepare", "a" * 39)[0] == say("other")[0] == 2
+    left = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", str(here / "side.py")])
+    at_work = subprocess.Popen(command("run", names), env={"MERCURY_KIRI_HOME": str(home)})
+    try:
+        assert left.wait(30) < 0
+        until = time.monotonic() + 30
+        while "asked" not in say("status")[1] and time.monotonic() < until:
+            time.sleep(0.05)
+        code, said = say("status")
+        assert code == 0 and f"at work, process {at_work.pid}" in said
+        assert f"asked: -B {here}/candidate.py --work {home}/work --out {home}/out --runner aws-serial @{names}" in said
+        assert say("run", names) == (3, "a list is already at work\n")
+        assert say("stop")[0] == 0 and at_work.wait(30) < 0
+        assert "no list at work" in say("status")[1] and say("stop")[0] == 0
+    finally:
+        for one in (left, at_work):
+            one.kill()

@@ -17,9 +17,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+from revisions import HISTORICAL as PINS  # noqa: E402
 from side import analyse, checkout, describe, read, read_arm  # noqa: E402
-
-PINS = {"a": "22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb", "b": "c13de38e55565b183f27598d615e9c4711e316aa"}
 
 
 def measure(root, case, arm):
