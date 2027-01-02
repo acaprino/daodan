@@ -27,9 +27,11 @@ reach of `core.hooksPath`.
   core.hooksPath=/dev/null`) win over every configuration file, and Git passes them on to the commands it starts, a
   submodule's included.
 - What no option closes is in the environment of that command: `GIT_NO_LAZY_FETCH=1`, `GIT_OPTIONAL_LOCKS=0`, so that no
-  question writes the index, and `GIT_ALLOW_PROTOCOL`, empty but for the clones of the app. The last is the one that holds
-  on a Git that does not know the first, and `-c protocol.allow=never` does not replace it: a project's own
-  `protocol.ssh.allow` goes before it.
+  question writes the index, and `GIT_ALLOW_PROTOCOL`, which names the transports of the app's own clones or else a random
+  word. The last is the one that holds on a Git that does not know the first.
+  - It is never empty. An empty value allows the transport without a name (`::x`): Git runs `git remote-` for it, and an
+    alias of the project's configuration can answer with a program. A fixed word would only move the hole to that word.
+  - `-c protocol.allow=never` does not replace it: a project's own `protocol.ssh.allow` goes before it.
 - Daodan runs no Git command that reads a file's content through a filter. Before `git status`,
   `source_files.git_info` asks `git check-attr filter`, which reads attributes and runs nothing; where a tracked file
   declares a filter, or Git does not answer, `status` does not run and `dirty` is `None` with `dirty_unknown` saying
