@@ -104,8 +104,10 @@ does a parent from a repository, with the role `parent`: what it manages reaches
 `spring-boot-starter-parent` 3.4.1, is one with the role `parent`. If `till` asked for `catalogue` 0.9, that would be a
 published release, and the fast scan would show it.
 
-Maven's effective model still links a module by its group and artifact alone. After the background run a module of the
-project asked for in another version than its source is shown as the module. No project of the corpus does this.
+The background run draws an edge to another module at the release of its sources, or for a range, as Maven joins the
+projects of a reactor. Another release of it is an external package. **Example.** `compat` asks for the published
+`shop-core` 0.9 to test the shop against it, beside the module `shop-core` 2.0. The map shows the package 0.9 at its line
+and no edge to the module.
 
 ## Commands Daodan runs
 

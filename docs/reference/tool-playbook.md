@@ -769,6 +769,10 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
 - **A mark has the version as the POM writes it (2 January 2027).** `ModelProblemUtils.toId` reads it before a property has
   its value: in a project at `${revision}` the marks say `com.acme:shop:${revision}`. Compare the release only where it
   is a literal.
+- **A name in the reactor is not enough (2 January 2027).** Maven joins two projects at the exact release of the
+  dependency, or for a range (`ProjectSorter.addEdge`), and imports a BOM the same way. A module that asks for the published
+  0.9 of a project at 1.0 gets it from a registry. Daodan compared `groupId:artifactId` alone: it drew an edge to the module
+  and lost the package.
 - **A changed command leaves the recorded answers behind (2 January 2027).** A replay finds an answer by its whole
   command. One option more made five recordings of the corpus `model_not_run`, and only the whole suite saw it.
   `test_every_recorded_answer_of_maven_is_to_the_command_the_source_asks_today` reads them all. Change the key alone only
