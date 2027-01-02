@@ -119,5 +119,5 @@ def place(lost, premap, same):
                     held[ecosystem][same(ecosystem, one["name"])].add(clean(one.get("path") or table["path"]))
     for row in lost:
         ecosystem, name, declared = row[:3]
-        if ecosystem in held and (files := held[ecosystem].get(same(ecosystem, name))):
+        if files := held[ecosystem].get(same(ecosystem, name)):
             row.append(declared if declared in files else min(files))
