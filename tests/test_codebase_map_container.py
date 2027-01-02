@@ -3372,6 +3372,36 @@ except OSError:
         self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))  # behind the same proxy
         self.assertEqual(user_settings(), before_settings)
 
+    @unittest.skipUnless(os.name == "nt", "the engine ends with its distribution only on Windows")
+    def test_the_store_opens_again_after_the_machine_went_off_while_it_was_written(self):
+        """`stop` terminates the distribution with Kiri's daemon at work. From 0.4.0 its containers and volumes are in
+        one redb file and its images in another: each new start still has the image, without the registry, and the
+        volume with what the earlier starts wrote. The volumes made in the last moment are only counted."""
+        label, told = "daodan.store-smoke", []
+        for turn in range(4):
+            with container.lease() as engine:
+                def run(*args):
+                    return container.checked(container.cli(engine, *args), args[0]).stdout.decode().split()
+                if not turn:
+                    run("pull", ALPINE)
+                    kept = run("volume", "create", "--label", label)[0]
+                held = run("volume", "ls", "--quiet", "--filter", f"label={label}")
+                starts = run("run", "--rm", "--pull", "never", "--network", "none", "-v", f"{kept}:/kept", ALPINE,
+                             "sh", "-c", "echo start >> /kept/starts; grep -c start /kept/starts")
+                print("STORE", turn, "starts", starts, "told", len(told), "lost", len(set(told) - set(held)), flush=True)
+                self.assertIn(kept, held)
+                self.assertEqual(starts, [str(turn + 1)])
+                if turn == 3:
+                    run("volume", "rm", *held)
+                    break
+                writing = subprocess.Popen(
+                    [*container.distro_argv(), "/bin/sh", "-c",
+                     f"while {container.DOCKER} -H {container.SOCKET} volume create --label {label}; do :; done"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True)
+                before = [writing.stdout.readline().strip() for _ in range(20)]
+                self.assertTrue(all(before), before)
+            told += before + writing.communicate(timeout=60)[0].split()
+
     @unittest.skipUnless(os.name == "nt", "Daodan brings its own engine only on Windows")
     def test_own_engine_installs_into_the_shared_directory(self):
         free = shutil.disk_usage(Path(container.engine_home().anchor)).free
