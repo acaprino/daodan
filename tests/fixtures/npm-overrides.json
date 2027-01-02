@@ -47,6 +47,34 @@
       "node_modules/leaf": {"version": "3.0.0"}},
     "locations": {"leaf": ["node_modules/leaf"]}
   },
+  "an-object-answers-for-its-own-name-also-outside-its-range": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf@1": ">=1"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "1.5.0", "dependencies": {"middle": "1"}},
+      "node_modules/middle": {"version": "1.0.0", "dependencies": {"leaf": "^2"}},
+      "node_modules/middle/node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"leaf@1": ["node_modules/leaf", "node_modules/middle/node_modules/leaf"]}
+  },
+  "a-rule-inside-an-object-does-not-answer-for-the-object": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf@1": {".": ">=1", "middle": "1"}}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "1.5.0", "dependencies": {"middle": "1"}},
+      "node_modules/middle": {"version": "1.0.0", "dependencies": {"leaf": "^2"}},
+      "node_modules/middle/node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"leaf@1": ["node_modules/leaf"], "leaf@1>middle": ["node_modules/middle"]}
+  },
+  "a-later-key-answers-first-below-its-own-package": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf@1": "1.5.0", "leaf@2": ">=1"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^2"}},
+      "node_modules/leaf": {"version": "2.0.0", "dependencies": {"middle": "1"}},
+      "node_modules/middle": {"version": "1.0.0", "dependencies": {"leaf": ">=1"}},
+      "node_modules/middle/node_modules/leaf": {"version": "1.5.0"}},
+    "locations": {"leaf@2": ["node_modules/leaf", "node_modules/middle/node_modules/leaf"]},
+    "npm": {"<11": {"leaf@1": ["node_modules/middle/node_modules/leaf"]}}
+  },
   "a-range-key-reads-an-alias-and-accepts-a-tag": {
     "root": {"dependencies": {"parent": "1"},
              "overrides": {"paint@1": "npm:@shop/paint@1.9.0", "leaf@1": "1.9.0", "late@2": "npm:@shop/late@^3"}},

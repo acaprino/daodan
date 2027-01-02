@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -416,6 +417,35 @@ def test_override_locations_follow_the_rule_npm_chooses(real_stack, tmp_path):
                             for rule in unit["overrides"] if "locations" in rule}
              for unit in facts["node_declarations"] if "overrides" in unit}
     assert found == {name: case["locations"] for name, case in cases.items()}
+
+
+def test_plain_override_rules_do_not_multiply_the_walk_of_the_lock():
+    """Counted in lines of code, which no machine changes. Each package of a ring asks for the next five."""
+    def steps(size, count):
+        names = [f"p{i}" for i in range(size)]
+        packages = {"": {"dependencies": {names[0]: "^1"}}, **{f"node_modules/{name}": {
+            "version": "1.0.0", "dependencies": {names[(i + n) % size]: "^1" for n in range(1, 6)}}
+            for i, name in enumerate(names)}}
+        locked = [{"location": f"node_modules/{name}", "name": name, "version": "1.0.0"} for name in names]
+        rules = [{"group": "overrides", "selector": [{"name": name}], "name": name, "version": "1"}
+                 for name in names[::size // count]]
+        lines = 0
+
+        def trace(frame, event, _):
+            nonlocal lines
+            lines += event == "line"
+            return trace if frame.f_code.co_filename == npm_lock.__file__ else None
+        before = sys.gettrace()
+        sys.settrace(trace)
+        try:
+            npm_lock._override_sites(rules, packages, locked, {})
+        finally:
+            sys.settrace(before)
+        assert [rule["locations"] for rule in rules] == [[f"node_modules/{rule['name']}"] for rule in rules]
+        return lines
+
+    few = steps(200, 2)
+    assert steps(200, 20) < 2 * few and steps(400, 2) < 3 * few
 
 
 def test_override_relates_to_the_lock_npm_reads(real_stack, tmp_path):

@@ -435,40 +435,53 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict], compa
         return
     slots = {row["location"]: row for row in locked}
     requests = _npm_requests(packages, slots, compared)
-    by_key, inside = {}, defaultdict(dict)  # a key is the chain of its selectors. `inside` keeps the order of the file
+    asked = defaultdict(set)
+    for rows in requests.values():
+        for name, request, _ in rows:
+            asked[name].add(request)
+    # A key is the chain of its selectors. An object tries its inner keys in the order of the file, then its own.
+    by_key, tried = {}, defaultdict(dict)
     for rule in rules:
         key = tuple((step["name"], step.get("range")) for step in rule["selector"])
         by_key.setdefault(key, rule)
-        for depth in range(len(key)):
-            inside[key[:depth]].setdefault(key[:depth + 1])
+        for depth, (name, _) in enumerate(key):
+            tried[key[:depth], name].setdefault(key[:depth + 1])
+    objects = {scope for scope, _ in tried}
+    for key in {key[:depth] for key in by_key for depth in range(1, len(key) + 1)}:
+        tried[key, key[-1][0]].setdefault(key)
 
     @cache
     def chosen(scope, name, request):
         for depth in range(len(scope), -1, -1):
-            for key in (*inside.get(scope[:depth], ()), scope[:depth]):
-                if key and key[-1][0] == name and (key[-1][1] is None or request is not None
-                                                   and versions.npm_ranges_overlap(key[-1][1], request)):
+            for key in tried.get((scope[:depth], name), ()):
+                if key[-1][1] is None or (request is not None and versions.npm_ranges_overlap(key[-1][1], request)):
                     return key
-        return scope
+        # Where no key covers the request, the value of the object still answers for its own name (Edge.spec).
+        return scope if scope and scope[-1][0] == name else None
 
-    def unchanged(rule):
-        """`"paint": "*"` keeps every request for `paint` as its package wrote it."""
-        return rule["version"] == "*" and rule["name"] == rule["selector"][-1]["name"] and "reference" not in rule
+    @cache
+    def continues(key):
+        """The object that the requests below a key start from. A key without inner keys differs from the object
+        around it only for these two names. Where this lock shows no difference, one walk does for both."""
+        outer = key[:-1]
+        alike = key not in objects and all(chosen(key, name, request) == chosen(outer, name, request)
+                                           for name in {step[0] for step in key[-2:]} for request in asked[name])
+        return outer if alike else key
 
-    def holds(place, name, key):
-        """Whether the lock has the release a key asks for. A key without a value asks for its own range."""
-        rule = by_key.get(key)
-        row = slots.get(place) or {"name": name, "version": _table(packages.get(place)).get("version")}
-        if rule is None:
-            return key[-1][1] is None or versions.admits("npm", key[-1][1], row["version"])
-        # A tag has no range to compare. npm takes whatever registry release the lock holds for it.
-        return unchanged(rule) or (row["name"] == rule["name"]
-                                   and versions.admits("npm", rule["version"], row["version"]) is not False)
+    def answers(state):
+        place, scope = state
+        return [(answer, chosen(scope, name, request)) for name, request, answer in requests.get(place, ())]
 
     def onward(state):
-        place, scope = state
-        for name, request, answer in requests.get(place, ()):
-            yield answer, chosen(scope, name, request)
+        return [(answer, continues(key) if key else state[1]) for answer, key in answers(state)]
+
+    def governed(place, rule):
+        """Whether the slot has the release of the rule. `"paint": "*"` keeps each request as its package wrote it. A tag
+        has no range to compare: npm takes whatever registry release the lock holds for it."""
+        row = slots[place]
+        unchanged = rule["version"] == "*" and rule["name"] == rule["selector"][-1]["name"] and "reference" not in rule
+        return (not unchanged and row["name"] == rule["name"]
+                and versions.admits("npm", rule["version"], row["version"]) is not False)
 
     def published_as_is(place):
         """npm overrides neither a bundled package nor one that a published shrinkwrap pins."""
@@ -476,11 +489,10 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict], compa
         return packages[place].get("inBundle") or any(
             _table(packages.get(above.as_posix())).get("hasShrinkwrap") for above in (folder, *folder.parents))
 
-    for place, key in sorted(graph_algorithms.reachable([("", ())], onward), key=lambda state: state[0]):
-        name, rule = place.rpartition("node_modules/")[2], by_key.get(key)
-        if (rule and place in slots and key[-1][0] == name and not unchanged(rule) and holds(place, name, key)
-                and not published_as_is(place)):
-            rule.setdefault("locations", []).append(place)
+    found = {pair for state in graph_algorithms.reachable([("", ())], onward) for pair in answers(state)}
+    for place, key in sorted(found, key=lambda pair: pair[0]):
+        if key in by_key and place in slots and governed(place, by_key[key]) and not published_as_is(place):
+            by_key[key].setdefault("locations", []).append(place)
 
 
 def run(context: FactContext) -> FactResult | None:
