@@ -902,6 +902,15 @@ def _read(central, project) -> dict:
     (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />'),
      _items("<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\" />"),
      [("Kit", "8.0.1", NET8, 2)], [("Kit", "8.0.1", f"('$(CI)' == '') and ({NET8})", 2)]),
+    # A version of the project's own in one case: the central one holds in the others.
+    (_items('<PackageVersion Include="Kit" Version="1.0.0" />'),
+     _items(f'<PackageReference Include="Kit">{IN9.replace("Version", "VersionOverride")}</PackageReference>'),
+     [("Kit", "1.0.0", None, 2)], [("Kit", "1.0.0", None, 2), ("Kit", "9.0.0", NET9, 2)]),
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />',
+            f'<PackageVersion Include="Kit" Version="9.0.0" Condition="{NET9}" />'),
+     _items("<PackageReference Include=\"Kit\"><VersionOverride Condition=\"'$(CI)' == ''\">7.0.0</VersionOverride></PackageReference>"),
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 3)],
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 2), ("Kit", "7.0.0", "'$(CI)' == ''", 2)]),
     # Two conditions in each file: most pairs exclude each other, and no version is given to either reference.
     (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />',
             f'<PackageVersion Include="Kit" Version="9.0.0" Condition="{NET9}" />'),
@@ -918,8 +927,8 @@ def _read(central, project) -> dict:
     (_items('<PackageVersion Include="Kit" Version="1.2.3" Condition="true" />',
             """<PackageVersion Include="Kit" Version="1.0.0" Condition="'false'" />"""),
      _items('<PackageReference Include="Kit" />'), [("Kit", "1.2.3", None, 2)], [("Kit", "1.2.3", None, 2)]),
-], ids=["central alternatives", "branches", "three branches", "an update", "two conditions", "two conditions in each file",
-        "too many central alternatives", "an expression", "literal conditions"])
+], ids=["central alternatives", "branches", "three branches", "an update", "two conditions", "an override", "an override of two",
+        "two conditions in each file", "too many central alternatives", "an expression", "literal conditions"])
 def test_each_condition_of_an_msbuild_file_has_its_version_and_none_is_chosen(central, project, given, asked):
     assert _read(central, project) == {"Directory.Packages.props": given, "App/App.csproj": asked}
 
@@ -945,10 +954,13 @@ def test_a_condition_longer_than_daodan_reads_leaves_its_package_without_it_and_
     ([f'<PackageReference Include="Kit" Version="1.0.0">{IN9.replace("Version", "VersionOverride")}</PackageReference>'],
      [("Kit", "1.0.0", None, 2), ("Kit", "9.0.0", NET9, 2)]),
     (["<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\">" + f"{IN9}</PackageReference>"],
-     [("Kit", "9.0.0", f"('$(CI)' == '') and ({NET9})", 2)]),
+     [("Kit", None, "'$(CI)' == ''", 2), ("Kit", "9.0.0", f"('$(CI)' == '') and ({NET9})", 2)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', f'<PackageReference Update="Kit">{IN9}</PackageReference>'],
      [("Kit", "1.0.0", None, 2), ("Kit", "9.0.0", NET9, 3)]),
-], ids=["one for each", "a default", "the last", "an override", "two conditions", "an update"])
+    # The package is there whatever the condition of its version, so a later version without one holds everywhere.
+    ([f'<PackageReference Include="Kit">{IN9}</PackageReference>', '<PackageReference Update="Kit" Version="2.0.0" />'],
+     [("Kit", "2.0.0", None, 3), ("Kit", "2.0.0", NET9, 3)]),
+], ids=["one for each", "a default", "the last", "an override", "two conditions", "an update", "an update after it"])
 def test_a_condition_on_the_version_inside_an_item_counts_as_one_on_the_item(rows, asked):
     assert _read("<Project />", _items(*rows)) == {"Directory.Packages.props": [], "App/App.csproj": asked}
 
@@ -1010,13 +1022,23 @@ def test_a_package_keeps_neither_an_address_nor_the_version_that_depends_on_it(f
      [("Kit", "1.5.0", None, 3)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" PrivateAssets="all" />'],
      [("Kit", "1.0.0", None, 2)]),
+    # An `Update` changes the items before it: what it says first is for the item of a file that this one imports.
+    (['<PackageReference Update="Kit" Version="1.5.0" />', '<PackageReference Include="Kit" Version="1.0.0" />'],
+     [("Kit", "1.0.0", None, 3)]),
+    (['<PackageReference Update="Kit" PrivateAssets="all" />', '<PackageReference Include="Kit" Version="1.0.0" />'],
+     [("Kit", "1.0.0", None, 3)]),
+    ([f'<PackageReference Update="Kit" Version="1.5.0" Condition="{NET8}" />', '<PackageReference Include="Kit" Version="1.0.0" />'],
+     [("Kit", "1.0.0", None, 3)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Other.Kit" Version="1.5.0" />'],
+     [("Kit", "1.0.0", None, 2), ("Other.Kit", "1.5.0", None, 3)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Remove="kit" />'], []),
     (['<PackageReference Include="Kit" Version="1.0.0" />', f'<PackageReference Remove="Kit" Condition="{NET8}" />'],
      [("Kit", "1.0.0", None, 2)]),
     (['<PackageReference Include="Kit; Other.Kit" Version="1.0.0" />'], [("Kit", "1.0.0", None, 2), ("Other.Kit", "1.0.0", None, 2)]),
     (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Include="Kit" Version="2.0.0" />'],
      [("Kit", "1.0.0", None, 2)]),
-], ids=["updated", "updated without a version", "removed", "removed in one case", "two names", "twice"])
+], ids=["updated", "updated without a version", "updated before", "updated before without a version", "updated before in one case",
+        "another updated alone", "removed", "removed in one case", "two names", "twice"])
 def test_the_items_of_an_msbuild_file_are_read_in_its_order(rows, asked):
     """The last `Update` and `Remove` win, as MSBuild evaluates them. Of two references to one package NuGet keeps the first."""
     assert _read("<Project />", _items(*rows, '<PackageReference Include="Last" Version="1.0.0" />')) == {

@@ -158,7 +158,8 @@ interface Stated {
  * everywhere: the package has none.
  */
 function itemVersions(item: Record<string, unknown>, around: null | string): Stated[] {
-  const found = new Map<string, string>();
+  // The package is there whatever the conditions of its versions.
+  const found = new Map<string, string | undefined>([['', undefined]]);
   for (const field of ['Version', 'VersionOverride']) {
     for (const value of [item[`@_${field}`], item[field]].flat()) {
       const own = isRecord(value) ? condition(value) : '';
@@ -170,7 +171,7 @@ function itemVersions(item: Record<string, unknown>, around: null | string): Sta
   }
   const stated: Stated[] = [];
   let length = 0;
-  for (const [own, version] of found.size > 0 ? found : [['', undefined] as const]) {
+  for (const [own, version] of found) {
     const target = both(around, own);
     length += target?.length ?? 0;
     // Daodan refuses a declaration with an address, which can hold a credential.

@@ -70,7 +70,7 @@ from daodan.core.test_runners import DOTNET_RUNNER
 from daodan.core.versions import MAX_LENGTH
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v5")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v6")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -156,11 +156,11 @@ def _item_groups(project):
 
 
 def _versions(node) -> dict[str, str | None]:
-    """The versions that an item states, as the file writes them, by the condition of their own element: "" for one without,
-    and None for no version. One naming an MSBuild property (`$(`) has the value that only MSBuild's evaluation states. MSBuild
-    reads the attribute, then the child elements, and the last one whose condition holds wins. NuGet takes a `VersionOverride`
-    before a `Version`."""
-    found = {}
+    """The versions that an item states, as the file writes them, by the condition of their own element: "" for one without, or
+    None there where the item has none, as the package is asked for all the same. One naming an MSBuild property (`$(`) has
+    the value that only MSBuild's evaluation states. MSBuild reads the attribute, then the child elements, and the last one
+    whose condition holds wins. NuGet takes a `VersionOverride` before a `Version`."""
+    found = {"": None}
     for field in ("Version", "VersionOverride"):
         elements = ((_condition(child), child.text) for child in node if child.tag == field)
         for condition, text in (("", node.get(field)), *elements):
@@ -169,7 +169,7 @@ def _versions(node) -> dict[str, str | None]:
             if not condition:
                 found.clear()
             found[condition] = text.strip()
-    return found or {"": None}
+    return found
 
 
 def _unmanaged(project) -> bool:
@@ -183,11 +183,13 @@ def _unmanaged(project) -> bool:
 def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], list[dict]]:
     """The items of `kinds` that a file of MSBuild states, read from its tree (`manifest_syntax.xml`): by kind and name
     (casefolded), one row for each condition, with the `version` and the condition (`target`) as the file writes them, and
-    the `line`. In the order of the file, as MSBuild evaluates it, an `Update` changes the items before it, or gives a row
-    to those of the files that import this one, and a `Remove` takes them away, unless a condition leaves it to MSBuild.
-    Of two items with one name NuGet keeps the first (`CheckForDuplicateNuGetItemsTask`)."""
+    the `line`. In the order of the file, as MSBuild evaluates it, an `Update` changes the items before it, and a `Remove`
+    takes them away, unless a condition leaves it to MSBuild. An `Update` has rows of its own only for a package that the
+    file never includes: another file's. Of two items with one name NuGet keeps the first
+    (`CheckForDuplicateNuGetItemsTask`)."""
     kinds = tuple(kind for kind in kinds if kind != GLOBAL or not _unmanaged(project))
     held: dict[tuple[str, str], dict[str, dict]] = {}  # each item's rows, by their condition
+    others: set[tuple[str, str]] = set()  # the packages that only an `Update` names so far: the items of another file
     updated: dict[tuple[str, str], dict] = {}  # the last `Update` of each without one, for every row before it
     for at, (node, around) in enumerate((node, around) for group, around in _item_groups(project) for node in group):
         if node.tag not in kinds or (own := _condition(node)) is None:
@@ -208,6 +210,11 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
                 continue
             key = (node.tag, name.casefold())
             rows = held.setdefault(key, {})
+            if update and not rows:
+                others.add(key)
+            elif not update and key in others:
+                others.remove(key)
+                rows.clear()
             for target, version in stated:
                 if version is None and (rows if update else "" in rows):
                     continue  # it asks for no more than what is there
