@@ -3,6 +3,7 @@ import { parseSyml } from '@yarnpkg/parsers';
 import { parse as jsonc } from 'jsonc-parser';
 import { parseAllDocuments } from 'yaml';
 
+import { knowsVersion } from '../../../lockfileFormats.js';
 import { isRecord } from '../packageManifest.js';
 
 import type { ParseError } from 'jsonc-parser';
@@ -52,9 +53,6 @@ function source(url: unknown): string | undefined {
 /** A lockfile that its manager no longer writes. OSV-SCALIBR reads it (`../../../lockfiles.ts`). */
 export class OlderFormat extends Error {}
 
-// The formats of pnpm up to 8. OSV-SCALIBR reads any other as if it were 9.0, such as the 13.0 of pnpm 13.
-const olderPnpm = new Set(['5', '5.0', '5.1', '5.2', '5.3', '5.4', '6', '6.0']);
-
 function pnpm(path: string, text: string): Lock {
   const docs = parseAllDocuments(text, { logLevel: 'error' });
   if (docs.some((d) => d.errors.length)) throw new Error('invalid YAML');
@@ -72,10 +70,11 @@ function pnpm(path: string, text: string): Lock {
   const result: Lock = { manager: 'pnpm', path, nodes: [], edges: [], roots: [], skipped: 0 };
   if (locks.length === 0) return result; // pnpm locked itself alone: the project has no dependency.
   const [doc] = locks;
-  const format = String(doc.lockfileVersion);
-  if (locks.length === 1 && olderPnpm.has(format)) throw new OlderFormat('unsupported lock');
-  if (locks.length !== 1 || !['9', '9.0'].includes(format) || !isRecord(doc.importers))
+  const format = doc.lockfileVersion;
+  if (locks.length !== 1 || !knowsVersion('pnpm-lock.yaml', format))
     throw new Error('unsupported lock');
+  if (Number.parseInt(String(format)) < 9) throw new OlderFormat('unsupported lock');
+  if (!isRecord(doc.importers)) throw new Error('unsupported lock');
   const packages = table(doc.packages);
   const snapshots = table(doc.snapshots);
   const choices = new Set(Object.keys(snapshots));
@@ -275,17 +274,13 @@ function yarn(path: string, { text, manifests }: YarnInput): Lock {
   return result;
 }
 
-// `Version` in src/install/lockfile/bun.lock.rs of Bun 1.5.0, which refuses any other. They differ in what is not read
-// here: a workspace's requests written twice (0), the hashes that Bun accepts (2), the overrides of one package (3).
-const bunVersions = new Set<unknown>([0, 1, 2, 3]);
-
 function bun(path: string, text: string): Lock {
   const errors: ParseError[] = [];
   const doc: unknown = jsonc(text, errors, { allowTrailingComma: true });
   if (
     errors.length > 0 ||
     !isRecord(doc) ||
-    !bunVersions.has(doc.lockfileVersion) ||
+    !knowsVersion('bun.lock', doc.lockfileVersion) ||
     !isRecord(doc.packages)
   )
     throw new Error('invalid lock');

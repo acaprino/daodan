@@ -216,7 +216,24 @@ def test_toolchain_survives_without_packages_and_invalid_lock_is_a_gap(real_stac
 }
 """}, {"path": "pnpm-lock.yaml", "ecosystem": "npm", "packages": [["ms", "2.1.3"]]},
      [("model_partial", "pnpm-lock.yaml")]),
-], ids=["npm 6", "pnpm 13"])
+    ({"pyproject.toml": '[project]\nname = "shop"\nversion = "1"\ndependencies = ["cart"]\n', "uv.lock": """version = 2
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "cart" }]
+[[package]]
+name = "cart"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "leaf" }]
+[[package]]
+name = "leaf"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+"""}, {"path": "uv.lock", "ecosystem": "pypi", "packages": [["cart", "1.0.0"], ["leaf", "1.0.0"]]},
+     [("model_partial", "uv.lock")]),
+], ids=["npm 6", "pnpm 13", "uv 2"])
 def test_a_format_older_than_mercury_is_read_and_a_newer_one_is_a_gap_beside_its_releases(
         real_stack, tmp_path, files, lockfile, gaps):
     stack, facts = recognize(tmp_path, files)
@@ -419,6 +436,14 @@ def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tm
     [unit] = facts["node_declarations"]
     [rule] = unit["overrides"]
     assert rule["name"] == "leaf" and "locations" not in rule
+
+
+def test_a_manifest_with_too_many_override_rules_is_a_gap_and_the_rest_of_the_project_stays(real_stack, tmp_path):
+    many = {f"part-{i}": "1.0.0" for i in range(130_000)}
+    stack, _ = recognize(tmp_path, {"package.json": {"overrides": many}, "web/package.json": {"overrides": {"leaf": "2"}}})
+    assert [(rule["path"], rule["name"]) for rule in stack["node_overrides"]] == [("web/package.json", "leaf")]
+    [gap] = [gap for gap in stack["gaps"] if gap["kind"] == "model_partial"]
+    assert gap["path"] == "package.json" and "too-large" in gap["detail"]
 
 
 def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
