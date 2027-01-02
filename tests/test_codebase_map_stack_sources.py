@@ -98,8 +98,8 @@ def test_a_kept_host_retains_provenance_only_for_the_same_scanner_inputs(scan, m
 @pytest.mark.parametrize("tamper", [False, True])
 def test_new_working_run_can_only_inherit_verified_history(tmp_path, scan, tamper):
     from daodan.core import snapshot
-    site = sign("web/package.json", "api.telegram.org", stack_recognition.HOST_SOURCE,
-                kind="host", strength="mentioned")
+    site = sign("web/package.json", "BOT_TOKEN", "stack-analyser",
+                kind="env", strength="mentioned")
     previous = scan(1, answer([entry("telegram", site)], ran=["stack-analyser"]))
     published, working = tmp_path / "published", tmp_path / "working"
     for run in (published, working):
@@ -117,9 +117,9 @@ def test_new_working_run_can_only_inherit_verified_history(tmp_path, scan, tampe
         assert Path(record["manifest"]).parent == working / "snapshot"
 
 
-def test_a_modified_attribution_cannot_inject_or_retain_a_host_on_failure(scan, manifest):
-    site = sign("web/package.json", "api.telegram.org", stack_recognition.HOST_SOURCE,
-                kind="host", strength="mentioned")
+def test_a_modified_attribution_cannot_inject_or_retain_a_sign_on_failure(scan, manifest):
+    site = sign("web/package.json", "BOT_TOKEN", "stack-analyser",
+                kind="env", strength="mentioned")
     previous = scan(1, answer([entry("telegram", site)], ran=["stack-analyser"]))
     unrelated = manifest.parent / "outside.json"
     unrelated.write_text("{}", encoding="utf-8")
@@ -259,7 +259,7 @@ def test_missing_bundled_parser_retries_on_a_new_scan_not_on_every_read(manifest
 
     def scanner(*args, **kwargs):
         calls.append(1)
-        return {"childs": [], "evidence": [], "mentions": [], "hostGaps": [{"path": "web/package.json", "reason": "parser"}]}
+        return {"childs": [], "evidence": [], "lockfiles": [{"path": "web/package.json", "packages": [], "reason": "parser"}]}
 
     monkeypatch.setattr(stack_analyser, "run", scanner)
     first = stack_recognition.ensure(manifest)

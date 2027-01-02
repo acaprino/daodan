@@ -201,12 +201,12 @@ def test_over_budget_is_a_failed_checker_without_partial_package_facts(started, 
 
 
 def test_item_budget_includes_every_nested_component_before_normalization(monkeypatch):
-    answer = {"evidence": [{}], "hostGaps": [{}], "childs": [{"declarations": [{}]},
-              {"childs": [{"mentions": [{}, {}], "declarations": [{}]}]}]}
+    answer = {"evidence": [{}], "readerGaps": [{}], "childs": [{"declarations": [{}]},
+              {"childs": [{"evidence": [{}, {}], "declarations": [{}]}]}]}
     monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 10)
     stack_analyser._check_size(answer)
     with pytest.raises(container.Gap, match="exceeds 10 items"):
-        stack_analyser._check_size({**answer, "hostHints": [{}]})
+        stack_analyser._check_size({**answer, "managerFiles": [{}]})
     monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 9)
     with pytest.raises(container.Gap, match="exceeds 9 items"):
         stack_analyser._check_size(answer)

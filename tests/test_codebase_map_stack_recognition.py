@@ -324,13 +324,11 @@ def test_run_sends_the_perimeter_and_no_declaration_and_answers_in_the_shape_of_
     assert list(answer) == ["found", "checkers", "gaps", "ran"] and answer["gaps"] == [OUTSIDE]
     assert answer["ran"] == ["stack-analyser"]
     assert answer["checkers"] == [{"checker": "stack-analyser", "state": "ran"}]
-    assert [e["id"] for e in answer["found"]] == ["python", "redis", "stripe"]
+    assert [e["id"] for e in answer["found"]] == ["python", "redis"]
     by_id = {e["id"]: e for e in answer["found"]}
     assert by_id["redis"]["signs"] == [{"sign": "package", "value": "redis", "path": "api/requirements.txt", "line": 1,
                                         "strength": "declared", "source": "stack-analyser"}]
-    assert by_id["stripe"]["signs"] == [{"sign": "host", "value": "api.stripe.com", "path": "api/pay.py", "line": 2,
-                                         "strength": "mentioned", "source": f"stack-analyser@{stack_analyser.VERSION}"}]
-    assert by_id["stripe"]["kind"] == "service"
+    assert "stripe" not in by_id
 
 
 def test_a_fork_that_fails_leaves_a_gap_without_rescanning(manifest, monkeypatch):
@@ -353,7 +351,7 @@ def test_an_invalid_root_is_not_a_successful_empty_scan(manifest, monkeypatch, r
     assert record["gaps"][0]["kind"] == "checker_failed" and "canary" not in str(record)
 
 
-def test_lone_surrogates_cannot_prevent_publishing_valid_mentions(tmp_path, monkeypatch):
+def test_lone_surrogates_cannot_prevent_publishing_a_gap(tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, FILES)
     bad = evidence("redis", "package", "\ud800", "/api/requirements.txt")
     response = {**FORK, "evidence": [bad], "declarations": [
@@ -361,7 +359,7 @@ def test_lone_surrogates_cannot_prevent_publishing_valid_mentions(tmp_path, monk
     monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: response)
     record = stack_recognition.ensure(manifest, REGISTRY)
     assert record["gaps"] == [{"kind": "evidence_malformed", "count": 2}]
-    assert [entry["id"] for entry in record["found"]] == ["stripe"]
+    assert [entry["id"] for entry in record["found"]] == []
     assert stack_recognition.recorded(manifest) == record
 
 
@@ -391,59 +389,27 @@ def test_an_error_the_tool_does_not_name_is_a_gap_too(manifest, monkeypatch, err
     assert answer["ran"] == [] and answer["found"] == []
 
 
-def test_dynamic_candidates_only_reach_the_private_review_input(tmp_path, monkeypatch):
+def test_obsolete_host_fields_are_ignored(tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, FILES)
-    hint = {**FORK["mentions"][0], "basis": "domain"}
-    bad = [None, {**hint, "basis": "https://canary"}, {**hint, "line": False},
-           {**hint, "path": "outside.py"}, {**hint, "tech": "redis"},
-           {**hint, "host": "https://api.stripe.com/?canary"}, {**hint, "url": "canary"}]
-    other = {**hint, "basis": "variable"}
-    payload = {**FORK, "mentions": [], "hostHints": [hint, hint, other, *bad]}
-    monkeypatch.setattr(stack_analyser, "run", lambda *_a, **_kw: payload)
-    record = stack_recognition.ensure(manifest, REGISTRY)
-    assert record["host_hints"] == [{**h, "source": stack_recognition.HOST_SOURCE} for h in (hint, other)]
-    assert not any(e["id"] == "stripe" for e in record["found"])
-    assert {"kind": "evidence_malformed", "count": len(bad)} in record["gaps"]
-    assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")
-
-
-def test_partial_results_keep_only_catalogued_mentions_on_verified_files(tmp_path, monkeypatch):
-    manifest = snapshot_of(tmp_path, FILES)
-    site = FORK["mentions"][0]
-    bad = [None, [], {**site, "host": "https://api.stripe.com/?canary"}, {**site, "tech": "redis"},
-           {**site, "path": "../leak"}, {**site, "line": True}, {**site, "line": 0},
-           {**site, "line": None}, {**site, "tech": []}, {**site, "extra": "canary"}]
-    payload = {**FORK, "mentions": [site, *bad],
-               "childs": [{"mentions": [site, {**site, "line": 1}]}, {"mentions": "canary"}],
-               "hostGaps": [{"path": "api/pay.py", "reason": "parser"},
-                            {"path": "api/pay.py", "reason": "canary"}]}
-    monkeypatch.setattr(stack_analyser, "run", lambda *_a, **_kw: payload)
+    payload = {**FORK, "hostHints": [{"host": "canary"}], "hostGaps": [{"path": "api/pay.py", "reason": "parser"}]}
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
     answer = stack_recognition.ensure(manifest, REGISTRY)
-    assert "canary" not in stack_recognition.path(manifest).read_text(encoding="utf-8")
-    signs = next(e["signs"] for e in answer["found"] if e["id"] == "stripe")
-    assert [s["line"] for s in signs] == [1, 2]
-    assert all(s["strength"] == "mentioned" for s in signs)
-    assert stack_recognition.ids(answer) == ["python", "redis"]
-    assert {"kind": "evidence_malformed", "count": len(bad) + 2} in answer["gaps"]
-    assert {"kind": "host_values_unreadable", "path": "api/pay.py", "reason": "parser"} in answer["gaps"]
+    assert "canary" not in json.dumps(answer) and "host_hints" not in answer
+    assert {e["id"] for e in answer["found"]} == {"redis", "python"}
 
 
-@pytest.mark.parametrize("partial", [
-    {"childs": [], "evidence": FORK["evidence"]},
-    {**FORK, "mentions": [], "hostGaps": [{"path": "api/pay.py", "reason": "parser"}]},
-    {**FORK, "mentions": [], "lockfiles": [{"path": "api/requirements.txt", "packages": [], "reason": "parser"}]},
-])
-def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_path, monkeypatch, partial):
+def test_retry_an_incomplete_projection_once_and_reuse_a_verified_result(tmp_path, monkeypatch):
+    partial = {**FORK, "lockfiles": [{"path": "api/requirements.txt", "packages": [], "reason": "parser"}]}
     manifest = snapshot_of(tmp_path, FILES)
     answers = iter([partial, FORK])
     monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: next(answers))
     incomplete = stack_recognition.ensure(manifest, REGISTRY)
     assert {e["id"] for e in incomplete["found"]} == {"redis", "python"}
-    assert any(g["kind"] in {"host_contract_missing", "host_values_unreadable", "lockfile_unreadable"}
+    assert any(g["kind"] == "lockfile_unreadable"
                for g in incomplete["gaps"])
     assert stack_recognition.ensure(manifest, REGISTRY) == incomplete
     complete = stack_recognition.ensure(manifest, REGISTRY, retry_failed=True)
-    assert [s["line"] for e in complete["found"] if e["id"] == "stripe" for s in e["signs"]] == [2]
+    assert not any(g["kind"] == "lockfile_unreadable" for g in complete["gaps"])
     assert stack_recognition.ensure(manifest, REGISTRY, retry_failed=True) == complete
 
 
@@ -574,7 +540,7 @@ def test_the_store_is_closed_while_the_fork_runs(manifest, monkeypatch):
     answer = stack_recognition.run(manifest, REGISTRY)
     assert state["during"] == [0] and state["open"] == 0
     assert state["opened"] == 1
-    assert any(e["id"] == "stripe" for e in answer["found"])
+    assert any(e["id"] == "redis" for e in answer["found"])
 
 
 def test_a_legacy_inventory_requires_refresh_before_stack_reads_source(tmp_path, monkeypatch):
@@ -656,7 +622,7 @@ def test_the_files_come_from_the_inventory_not_from_the_parse_table(tmp_path, st
     assert answer["gaps"] == [OUTSIDE]  # the evidence in an inventoried file is kept, the other is dropped
     by_id = {e["id"]: e for e in answer["found"]}
     assert [s["path"] for s in by_id["redis"]["signs"]] == ["api/requirements.txt"]
-    assert [s["value"] for s in by_id["stripe"]["signs"]] == ["api.stripe.com"]  # the host mention is read
+    assert "stripe" not in by_id
 
 
 def test_extension_evidence_respects_content_and_the_cited_folder(tmp_path, monkeypatch):

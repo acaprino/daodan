@@ -66,7 +66,7 @@ def sites(signs: list[dict]) -> list[dict]:
     for sign in signs:
         where = (sign.get("sign"), sign.get("path"))
         if sign.get("line") or where not in lined:
-            value = sign.get("value") if sign["sign"] == "host" or not sign.get("line") else None
+            value = sign.get("value") if not sign.get("line") else None
             out.setdefault((*where, sign.get("line"), value), dict(sign))
     return sorted(out.values(), key=lambda s: (s["sign"], s["path"] or "", not s["line"], s["line"] or 0, s["value"]))
 
@@ -333,14 +333,7 @@ def merge(found: list[dict], ran: set[str], previous: dict | None, scan: str, ex
     kept, scans, gaps = {}, set(), []
     for old in [*(previous or {}).get("technologies", ()), *(previous or {}).get("mentioned", ())]:
         for sign in old.get("signs") or ():
-            if sign.get("sign") == "host":
-                if (not stack_digest or previous.get("stack_digest") != stack_digest
-                        or sign.keys() != {"sign", "path", "line", "source", "strength", "value", "scan"}
-                        or sign.get("source") != stack_recognition.HOST_SOURCE or sign["strength"] != "mentioned"
-                        or type(sign["line"]) is not int or sign["line"] < 1 or not sign["path"]
-                        or sign["value"] not in known.get(old["id"], {}).get("hosts", ())):
-                    continue
-            elif sign.get("source") != "stack-analyser":
+            if sign.get("source") != "stack-analyser":
                 continue
             if not sign.get("path") or exists(sign["path"]):
                 kept.setdefault(old["id"], []).append(sign)
@@ -548,10 +541,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         all_modules.append(item)
         if unit["provenance"] in modules.PHYSICAL:
             units.append(item)
-    hints = [{**hint, "scan": facts.get("inputs_digest")} for hint in recognized.get("host_hints", ())
-             if not service_registry._is_excluded(hint["path"], left_out)]
     return {"schema": SCHEMA, "manifest": manifest.as_posix(), "root": root, "target": target,
-            **({"host_hints": hints} if hints else {}),
             "inputs_digest": digest, "stack_digest": recognized["inputs_digest"],
             "technologies": entries, "mentioned": mentioned, "units": units,
             "configured_services": configured, "image_registries": service_registry.image_registries(facts, left_out),

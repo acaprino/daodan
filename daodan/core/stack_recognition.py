@@ -1,5 +1,5 @@
 """The `stack` step by stack-analyser on the files `list_files` keeps: the tool's evidence comes out as the registry entries
-(each with its signs), including separate host mentions; it runs before `find_modules` and takes no fact of the pre-map
+(each with its signs), without address claims; it runs before `find_modules` and takes no fact of the pre-map
 (spec `pipeline-contract.md`, «The nine steps»).
 
 `perimeter` names the folders and files the tool must not enter (only folders are listed on the disk, never entered when
@@ -32,12 +32,12 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
 from daodan.formats import register as file_formats
 
-SCHEMA, FILE = "daodan/stack/v3", "stack.json"
-HOST_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
-HOST_REASONS = ("invalid", "parser", "too-large", "unreadable")
+SCHEMA, FILE = "daodan/stack/v4", "stack.json"
+SCANNER_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
+LOCKFILE_REASONS = ("invalid", "parser", "too-large", "unreadable")
 SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}  # the evidence kinds that are a package sign
 MAX_STACK_COPY_BYTES = 512 * 1024 * 1024
-MAX_RECORD_BYTES = 64 * 1024 * 1024  # normalized signs, registry metadata and host mentions
+MAX_RECORD_BYTES = 64 * 1024 * 1024  # normalized signs, registry metadata
 _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by this process: not derived again here
 _temporary: dict[Path, bytes] = {}  # process-only receipts when the user's cache is unavailable
 
@@ -229,17 +229,6 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | object 
             **fields}
 
 
-def _mention(item: object, known: dict, files: set[str]) -> tuple | None:
-    """Trust only a site in the inventory and the exact pair exported by the pinned catalogue."""
-    if not isinstance(item, dict) or item.keys() != {"tech", "host", "path", "line"}:
-        return None
-    tech, host, path, line = item["tech"], item["host"], item["path"], item["line"]
-    if (not all(isinstance(s, str) for s in (tech, host, path)) or path not in files
-            or type(line) is not int or line < 1 or host not in known.get(tech, {}).get("hosts", ())):
-        return None
-    return tech, "host", host, path, line, HOST_SOURCE
-
-
 def _lockfile(item: object, files: set[str]) -> dict | None:
     """A lockfile of the inventory with its releases, each `[name, version, *groups]`, the names that each origin gives,
     and the count of its entries left out. None for a site, a type or an origin that Mercury cannot have read
@@ -249,7 +238,7 @@ def _lockfile(item: object, files: set[str]) -> dict | None:
     path, kind, rows, ignored, said = (item.get(key) for key in ("path", "type", "packages", "ignored", "origins"))
     if (not isinstance(path, str) or path not in files or not isinstance(rows, list)
             or ignored is not None and (type(ignored) is not int or ignored < 1)
-            or item.get("reason") not in (None, *HOST_REASONS)
+            or item.get("reason") not in (None, *LOCKFILE_REASONS)
             or said is not None and not isinstance(said, dict)):
         return None
     packages = [row for row in rows if isinstance(row, list) and len(row) > 1
@@ -283,7 +272,7 @@ def _lockfile(item: object, files: set[str]) -> dict | None:
 
 def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...],
            languages: dict[str, str | None], packages: list[dict] | None = None,
-           hints: list[dict] | None = None, lockfiles: list[dict] | None = None
+           lockfiles: list[dict] | None = None
            ) -> tuple[dict[str, list[dict]], list[dict]]:
     """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
     An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
@@ -298,22 +287,6 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
         malformed += 1
         return []
 
-    # A possible completion of a dynamic authority is never a sign, including when no engine is set.
-    for hint in rows(payload, "hostHints"):
-        site = dict(hint) if isinstance(hint, dict) else {}
-        basis = site.pop("basis", None)
-        if basis not in ("domain", "variable") or not (key := _mention(site, known, files)):
-            malformed += 1
-        elif hints is not None and (key, basis) not in seen and not service_registry._is_excluded(site["path"], excluded):
-            hints.append({**site, "basis": basis, "source": HOST_SOURCE})
-            seen.add((key, basis))
-    for issue in rows(payload, "hostGaps"):
-        if (isinstance(issue, dict) and isinstance(path := issue.get("path"), str) and path in files
-                and issue.get("reason") in HOST_REASONS):
-            if not service_registry._is_excluded(path, excluded):
-                gaps.append({"kind": "host_values_unreadable", "path": path, "reason": issue["reason"]})
-        else:
-            malformed += 1
     for item in rows(payload, "lockfiles"):
         if not (lock := _lockfile(item, files)):
             malformed += 1
@@ -332,13 +305,6 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             malformed += 1
             continue
         pending.extend(rows(component, "childs"))
-        if "hostGaps" in payload and "mentions" not in component and component is not payload:
-            malformed += 1
-        for item in rows(component, "mentions"):
-            if key := _mention(item, known, files):
-                evidence[key] = None
-            else:
-                malformed += 1
         if packages is not None:
             for item in rows(component, "declarations"):
                 package = _package(item, files, excluded)
@@ -393,7 +359,7 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
         key = tech, kind, value, path, line, source
         if key not in placed:
             placed.add(key)
-            strength = "mentioned" if kind in ("env", "host", "folder") else "declared"
+            strength = "mentioned" if kind in ("env", "folder") else "declared"
             signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
                                                "line": line, "strength": strength, "source": source})
     return signs, gaps + ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
@@ -403,11 +369,11 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
           *, languages: dict[str, str | None] | None = None,
-          packages: list[dict] | None = None, hints: list[dict] | None = None,
+          packages: list[dict] | None = None,
           lockfiles: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     """Place the component evidence once and attach the registry's metadata."""
     known = {entry["id"]: entry for entry in registry["entries"]}
-    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, hints, lockfiles)
+    signs, gaps = _signs(payload, known, files, excluded, languages or {}, packages, lockfiles)
     return entries_for(signs, known, gaps), gaps
 
 
@@ -490,20 +456,17 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         payload = answer
         checkers.append({"checker": "stack-analyser", "state": "ran"})
         ran.append("stack-analyser")
-        if "mentions" not in payload or "hostGaps" not in payload:
-            gaps.append({"kind": "host_contract_missing"})
     except container.Gap as gap:
         _failed("stack-analyser", f"{analysis_services.quoted(gap.cause)} ({gap.remedy})", checkers, gaps)
     except Exception as error:  # Unexpected tool diagnostics can contain source text.
         _failed("stack-analyser", type(error).__name__, checkers, gaps)
-    packages, hints, lockfiles = [], [], []
+    packages, lockfiles = [], []
     entries, more = found(payload, registry, set(files), fork_excluded, languages=languages, packages=packages,
-                          hints=hints, lockfiles=lockfiles)
+                          lockfiles=lockfiles)
     verified = {rel for rel in files if not service_registry._is_excluded(rel, fork_excluded)}
-    inventory = mercury.facts(payload, verified, gaps, HOST_SOURCE)
+    inventory = mercury.facts(payload, verified, gaps, SCANNER_SOURCE)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": ran,
             **inventory, **({"package_source": stack_analyser.VERSION} if packages or lockfiles or inventory else {}),
-            **({"host_hints": hints} if hints else {}),
             **({"packages": packages} if packages else {}), **({"lockfiles": lockfiles} if lockfiles else {})}
 
 
@@ -663,8 +626,8 @@ def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | 
     # record itself: a timeout or an exit with an error is not remembered as an install is.
     if ((retry_failed or (str(path(manifest)), digest) not in _derived)
             and any(g.get("kind") == "checker_failed" and not stack_analyser._failed
-                    or g.get("kind") in ("host_contract_missing", "evidence_malformed")
-                    or g.get("kind") in ("host_values_unreadable", "lockfile_unreadable")
+                    or g.get("kind") == "evidence_malformed"
+                    or g.get("kind") == "lockfile_unreadable"
                     and g.get("reason") in ("parser", "unreadable")
                     for g in record.get("gaps", ()))):
         return None
