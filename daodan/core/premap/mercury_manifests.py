@@ -78,6 +78,25 @@ def image_toolchain(reference, path):
     return None
 
 
+# The official Features that install a language, each with the name of its tool. Their `version` option is its release
+# (devcontainers/features, `src/<name>/devcontainer-feature.json`). The options of any other Feature are its author's.
+FEATURES = "ghcr.io/devcontainers/features/"
+FEATURE_RUNTIMES = frozenset({"dotnet", "go", "java", "node", "php", "python", "ruby", "rust"})
+
+
+def feature_toolchain(reference, options, path):
+    """The release an official Feature installs. A string in place of the options is `version` (devcontainers/spec,
+    `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
+    tool = reference.removeprefix(FEATURES).partition("@")[0].partition(":")[0]
+    stated = options.get("version") if isinstance(options, dict) else options
+    if (reference.startswith(FEATURES) and tool in FEATURE_RUNTIMES
+            and isinstance(stated, str) and mercury.VERSION.fullmatch(stated)):
+        version = _image_version(stated)
+        if version[0].isdigit():
+            return {"tool": tool, "declared_in": path, "version": version}
+    return None
+
+
 PROJECT_FILES = {
     None: (".prototools", "conanfile.py", "conanfile.txt"),
     "github.actions": ("action.yml", "action.yaml"),
