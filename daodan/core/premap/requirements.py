@@ -40,7 +40,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v16", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v17", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
@@ -68,9 +68,10 @@ def read(text: str):
 
 
 def _address(text: str) -> bool:
-    """Whether `text` is an address, or holds one: no local path does, and its userinfo can be a credential."""
+    """Whether `text` is an address, or holds one: no local path does, and its userinfo can be a credential. Git's
+    `user@host:path` is one, that pip fetches only as a URL (`git+ssh://user@host/path`)."""
     from pip_requirements_parser import is_url
-    return is_url(text) or "://" in text
+    return is_url(text) or "://" in text or ":" in text and origin(text) is not None
 
 
 def _fetched(req) -> bool:
@@ -89,18 +90,20 @@ def wheel_requirements(parsed) -> list[str]:
 
 
 def local_path(link) -> str | None:
-    """The path pip's `link` names (a folder, an archive): as written, or a `file:` URL's; None for another address."""
+    """The path of this machine that pip's `link` names (a folder, an archive, a repository): as written, or that of a
+    `file:` URL, a VCS's too; None for another address."""
     if link is None:
         return None
     if not _address(link.url):
         return link.url
-    return link.path if link.scheme == "file" else None
+    return link.path if link.scheme.rpartition("+")[2] == "file" else None
 
 
 def _is_package(req) -> bool:
     """Whether pip's requirement names a package: bare, `name @ URL`, a URL by its `egg` fragment, a wheel's URL by its
-    file. What a path or a repository of this machine holds is a local project, whatever its `egg` says."""
-    return bool(req.name) and (req.link is None or bool(req.req.url) or source(req.link.url) != LOCAL)
+    file. What a path or a repository of this machine holds (`local_path`) is a local project, whatever its `egg`
+    says."""
+    return bool(req.name) and (local_path(req.link) is None or bool(req.req.url))
 
 
 def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:

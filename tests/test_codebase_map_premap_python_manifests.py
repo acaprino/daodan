@@ -258,17 +258,19 @@ def test_a_url_that_pip_names_is_a_package_of_its_origin_and_its_ref_is_no_versi
             "https://files.example.com/bolt-1.2.tar.gz#egg=bolt ; sys_platform == 'linux'\n"
             "https://files.example.com/nut-3.4-py3-none-any.whl\n"
             "gear @ git+https://git.example.com/shop/gear.git@main\n"
+            "cog @ file:///srv/cog-1.0-py3-none-any.whl\n"
             # names no package: no egg, a path, a repository of this machine
             "git+https://git.example.com/shop/unnamed.git@main\n"
             "./libs/local#egg=local\n-e ../shared#egg=shared\ngit+file:///srv/repo#egg=repo\n")})
     assert [(p["name"], p["declared_in"], p.get("version"), p.get("marker")) for p in record["packages"]] == [
         ("widget", "requirements-test.txt#L1", None, None), ("gizmo", "requirements-test.txt#L2", None, None),
         ("bolt", "requirements-test.txt#L3", None, 'sys_platform == "linux"'),
-        ("nut", "requirements-test.txt#L4", "==3.4", None), ("gear", "requirements-test.txt#L5", None, None)]
+        ("nut", "requirements-test.txt#L4", "==3.4", None), ("gear", "requirements-test.txt#L5", None, None),
+        ("cog", "requirements-test.txt#L6", None, None)]
     [stated] = [row["origins"] for row in record["package_origins"] if row["path"] == "requirements-test.txt"]
-    assert {name: stated[name] for name in ("widget", "gizmo", "bolt", "nut", "gear")} == {
+    assert {name: stated[name] for name in ("widget", "gizmo", "bolt", "nut", "gear", "cog")} == {
         "widget": "https://git.example.com", "gizmo": "ssh://git.example.com", "bolt": "https://files.example.com",
-        "nut": "https://files.example.com", "gear": "https://git.example.com"}
+        "nut": "https://files.example.com", "gear": "https://git.example.com", "cog": "file:"}
 
 
 def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the_project_that_holds_it(tmp_path):
@@ -540,7 +542,9 @@ def test_no_gap_repeats_a_token_or_a_path_that_a_compile_command_wrote(tmp_path,
     "widget: https://ann:a-token@files.example/widget.zip", "widget https://ann:a-token@files.example/widget.zip",
     "./https://ann:a-token@files.example/widget.zip", "-e widget=https://ann:a-token@git.example/widget.git",
     "git://ann:a-token@git.example/widget.git#egg=widget", "s3://ann:a-token@files.example/widget.zip#egg=widget",
-], ids=["pip.conf", "equals", "colon", "space", "a path and an address", "editable", "Git without -e", "scheme"])
+    "git+git@git.example:a-token/widget.git#egg=widget", "-e git@git.example:a-token/widget.git#egg=widget",
+], ids=["pip.conf", "equals", "colon", "space", "a path and an address", "editable", "Git without -e", "scheme",
+        "Git's own form", "Git's own form with -e"])
 def test_a_line_with_an_address_that_pip_refuses_is_a_gap_with_its_number_alone(tmp_path, line):
     """pip's parser does not look at the disk, so it takes each of these for a path: pip stops at it."""
     record = _scan(tmp_path, {"requirements.txt": f"attrs==26.1.0\n{line}\n"})
@@ -553,7 +557,11 @@ def test_a_line_with_an_address_that_pip_refuses_is_a_gap_with_its_number_alone(
     ("api_key = a-token/b1c2", "dependency_unresolved"), ("./a-token", "dependency_unresolved"),
     ("//ann:a-token@files.example/widget", "local_dependency_refused"),
     ("../a-token", "local_dependency_refused"), ("-r widget=https://ann:a-token@files.example/base.txt", "manifest_partial"),
-], ids=["no address", "missing", "no scheme", "outside", "include"])
+    ("git+file:///srv/a-token/widget.git#egg=widget", "local_dependency_refused"),
+    ("git+file://localhost/srv/a-token/widget.git#egg=widget", "local_dependency_refused"),
+    ("-e a-token@v1", "dependency_unresolved"),
+], ids=["no address", "missing", "no scheme", "outside", "include", "a repository of this machine", "localhost",
+        "a folder with an at sign"])
 def test_no_gap_repeats_a_line_that_names_nothing_of_the_project(tmp_path, line, kind):
     """Nothing says whether such a line is a path, so the gap gives the file and the line."""
     record = _scan(tmp_path, {"requirements.txt": f"attrs==26.1.0\n{line}\n"})
