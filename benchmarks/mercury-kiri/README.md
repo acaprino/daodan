@@ -159,9 +159,6 @@ selector and target, and so do those of 9 other projects. In `beekeeper-studio` 
 value is `-`, which removes the dependency. In `koel` the two `catalog:` values come out as releases, and their keys
 without the `@*` that changes nothing.
 
-**Limits.** The facts of the containers are missing, such as the models of npm and the installed packages. A new run in
-Kiri is unverified.
-
 To repeat, check out each project at the `meta.commit` of its [case](../step4-baseline/cases/) in `CHECKOUTS/<case>`, run
 `npm ci --ignore-scripts` in `mercury/`, and then from the repository root:
 
@@ -172,6 +169,47 @@ PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py CHECKOUTS
 The script reads only the files named above, writes the table again and ends with 1 when a pair or a link differs from
 npm's. It needs the 14 projects of the table and takes as many more as the folder holds. A SHA-256 digest from `.42` checks
 the selections of the 14.
+
+### Node overrides in Kiri
+
+**Example.** The shop's rule puts `color` 2.1 under `paint`. Kiri builds the map of the modules and runs npm. The unit of
+the shop has that release, the Python project beside it has none, and npm has installed 2.1 at that place.
+
+On 2 January 2027 the 14 projects ran again in Kiri 0.3.2 on GitHub's Windows runners, with the revision that had Renovate
+and with [Daodan 318b3337](https://github.com/acaprino/daodan/tree/318b333762e0e28c4c4106e0869eccb12ab57611), which holds
+`.44`. Nothing of the replay above is used except npm's own class. [One row per project](npm-kiri.csv) has the run.
+
+| Measure, on the 14 projects | Result |
+| --- | ---: |
+| Associations of the table that the older revision gives again | 82 of 82 |
+| Associations with the result of the table on the real graph | 82 of 82: 62 `recovered`, 17 `wrong-attribution`, 2 `wrong-version`, 1 `missing` |
+| Pairs or unit links that differ from npm | 0 |
+| Places of a rule, and those where npm installed the release of the lockfile | 109, 74 |
+| Places where npm installed another release | 0 |
+| Places without an installation to compare | 35 |
+| npm releases of a unit that only the older revision had | 20, all in the table |
+| npm releases of a unit that only `.44` has | 9, all from an override |
+| Complete pairs of runs, and those where `.44` was faster | 27, 27 |
+| Elapsed time of steps 1–4, all pairs | 16,610 s before, 14,948 s with `.44` (10.0% less) |
+
+- **No installation at 35 places.** npm installs nothing in `geolibre` (15), `uptime-kuma` (4), `primer-react` (2) and the
+  `web` folder of `owncast` (1). In `navidrome` (1) the reader of the installed packages fails with both revisions.
+- **`bruno`, 30 places.** In the run listed in the file the same reader failed with `.44`, so its row shows none. An earlier
+  run of that day, `53337562763`, has 18 of them, all with the release of the lockfile, such as `minimatch` 10.2.6 and
+  `brace-expansion` 5.0.12. Its driver did not look for the other 12, which count among the 35 and include `minimatch`
+  3.1.5. The reader also failed once with the older revision, in `otel-demo`. The cause is not known.
+- **`primer-react` needed 11 runs.** In ten of them Python ended with an access violation on the Windows runner while it read
+  the snapshot, four times with the older revision and six with `.44` ([seen before](../step4-baseline/README.md#limits)).
+- The runs found four Compose services that the recorded analysis did not have. Both revisions have them.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/mercury-kiri/capture.py::test_pair[ab-tududi]'
+PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py CHECKOUTS RECORDS
+```
+
+`RECORDS` holds the `<case>.log` of each run's `logs` artifact. The script ends with 1 when a run differs from npm, from the
+table or from the older revision. `python -B -m pytest benchmarks/mercury-kiri/test_npm_evidence.py` checks the comparison
+on an invented shop.
 
 ### Dependency check
 
@@ -361,11 +399,12 @@ leaves earlier completed records intact and contributes no time for the unfinish
 gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/mercury-kiri/capture.py::test_pair[ab-koa]'
 ```
 
-[The driver](capture.py) checks out the two pinned Daodan revisions, warms both
+[The driver](capture.py) checks out the two Daodan revisions of its `PINS`, warms both
 on `python-semver`, then times each full discovery with a fresh snapshot. Each
 case uses one source checkout and the packaged Kiri engine under WSL 2. The
 workflow's `logs` artifact contains a JSON record named `<case>.log` for each
-completed pair. [The comparison](kiri_evidence.py) records timings, counts, source
+completed pair, or for the revision that finished when the other broke. [The comparison](kiri_evidence.py) records timings, counts, source
 errors, coverage differences and network decisions with hashed host names.
-Check the case commit, order, both pins and the reader states before adding a
+The newer pin is now the revision of the [Node runs](#node-overrides-in-kiri). For the 254 pairs
+above use the driver at `c0cb83a0`. Check the case commit, order, both pins and the reader states before adding a
 row to the report. Keep machine-specific evidence separate even for identical commits.
