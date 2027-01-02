@@ -852,6 +852,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   takes `tracing` 0.1.44 from crates.io. Origins go by name, the folder's was kept, and step 9 did not compare the
   published release. Only a name that the lock holds from a folder alone keeps the folder
   ([tests](../../tests/test_cargo_resolution.py)).
+- **`[replace]` leaves in the lock a crate that Cargo does not build (2 January 2027).** Once the published namesake of a
+  folder's crate was compared with the advisories, `widget` 1.5.0 of crates.io had a confirmed alert where Cargo builds
+  `vendor/widget`. The row has a `replace` field, and the two rows have the same name and version, so the published one goes
+  out of SCALIBR's list too (`mercury/scalibr/main.go`, [test](../../tests/test_stack_package_declarations.py)). After a
+  change there, build the readers again with `mercury/scalibr/build.sh`.
 - **Go requirements after removing the external reader.** Filtering indirect requirements out of both
   Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
   [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and

@@ -195,6 +195,12 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
 
    **Example.** The shop's `pnpm-workspace.yaml` gives a version to `react` and to `vue`, and only `ui/package.json`
    takes one, React's. React is a library and a technology of `ui`. Vue is of no module, and the root has neither.
+
+   `libraries` starts with what the module asks for. What only its dependencies need, the `// indirect` lines of a
+   `go.mod`, comes after. The commands step gives a model the first 20 (`commands.LIST_ITEMS`) and `daodan/ui` the first 12.
+
+   **Example.** The shop's `go.mod` asks for 2 modules and lists 30 more as `// indirect`. The model sees those 2 first,
+   then 18 of the others and `+12`.
 9. **Questions on the modules** (`FindModules.TASKS`). `runnable` asks what each module is, for the plan of step 7 and
    the views (above). `compose_services` asks which module each Compose service starts, for the map
    ([below](#which-module-each-compose-service-starts-compose_services)). Each has its own record. A failed or partial

@@ -57,18 +57,22 @@ A name that the lockfile holds from a folder alone, as with `[patch]`, is not co
 **Example.** The shop's workspace has an example crate called `tracing`, and its `Cargo.lock` also holds `tracing` 0.1.44
 from crates.io. Daodan compares 0.1.44 with the advisories. The example crate is the shop's own code and is not compared.
 
-**Open:** three cases still get the wrong source.
+[`[replace]`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-replace-section) builds another
+crate in the place of a published one. `Cargo.lock` keeps the row of the published one, with a `replace` field, and Daodan
+leaves that row out, because Cargo does not build it. Where a Git repository takes the place, the release stays with the
+origin of that repository.
 
-- The release that
-  [`[replace]`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-replace-section) swaps for a
-  folder stays in the lockfile, and a fast scan compares it.
-- A request that `[patch]` sends to a folder is shown as possibly affected when another release of that crate comes from
-  crates.io.
-- Without a `Cargo.lock`, the full analysis does not compare a request to crates.io when another member takes that name
-  from a folder.
+**Example.** The shop replaces `widget` 1.5.0 with its own `vendor/widget`. The advisories of the published 1.5.0 do not
+appear, because the shop does not compile it.
 
-**Example.** The shop replaces `widget` 1.5.0 with its own `vendor/widget`. A fast scan shows an alert on `widget`
-1.5.0, which the shop does not compile. The full analysis says that it was not compared.
+Without a `Cargo.lock` only the members' requests say where a crate comes from. A folder that one member names says nothing
+of what another member asks of crates.io.
+
+**Example.** `tool` takes `widget` from a folder of the workspace, and `app` asks crates.io for `widget = "1.9"`. Daodan
+keeps the request of `app` among those to check.
+
+**Open:** a request that `[patch]` sends to a folder is shown as possibly affected when another release of that crate comes
+from crates.io.
 
 ## Commands Daodan runs
 
