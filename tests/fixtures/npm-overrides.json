@@ -158,6 +158,15 @@
       "node_modules/leaf": {"version": "1.0.0"}},
     "locations": {"leaf@1": ["node_modules/leaf"]}
   },
+  "a-package-that-the-lock-lists-before-its-parent-has-the-nested-rule": {
+    "root": {"dependencies": {"paint": "1"}, "overrides": {"paint": {"leaf": "2"}}},
+    "packages": {
+      "node_modules/kit": {"version": "1.0.0", "dependencies": {"leaf": "^1 || ^2"}},
+      "node_modules/leaf": {"version": "2.0.0"},
+      "node_modules/paint": {"version": "1.0.0", "dependencies": {"kit": "1"}}},
+    "locations": {"paint>leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {}}
+  },
   "a-key-that-leaves-the-registry-stops-the-outer-rule": {
     "root": {"dependencies": {"kit": "1", "paint": "2"}, "overrides": {"kit": {"paint": "github:shop/paint"}, "paint": {"leaf": "1.0.0"}}},
     "packages": {
