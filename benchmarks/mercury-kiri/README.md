@@ -335,12 +335,14 @@ The names of `harlequin` match the record of its run one by one. For the others 
 number. Without a container the old revision has none of the 295 either: its own walk left `.meta/` out too. Only
 its Renovate source, which read the whole checkout in the container, can have given them.
 
-What uv and pip do with the two files of `tqdm`, and with an invented shop that uses constraints, runs by hand.
-The shop passed in Kiri on 2 January 2027
-([run 53307893284](https://github.com/acaprino/daodan/actions/runs/53307893284), on the trial build `d7495be0`, uv 0.11.28
-and pip 26.3.1): both select the releases that the constraints fix, and neither selects `certifi`, which only a
-constraint names. In the same run the test of `tqdm` read the wrong row of step 9. Repeated after its correction:
-@@PYTHON_RUN@@.
+What uv 0.11.28 and pip 26.3.1 do with them ran in Kiri on 2 January 2027:
+
+- **`tqdm`** ([run 53312517325](https://github.com/acaprino/daodan/actions/runs/53312517325), on the trial build
+  `391ba7b9`). pip selects the ten packages of the two files because the files ask for them. Step 9 checks nine at the
+  release that uv selects. The tenth, `nbval`, comes from a Git address and stays `unsupported_source`.
+- **An invented shop with constraints** ([run 53307893284](https://github.com/acaprino/daodan/actions/runs/53307893284), on
+  `d7495be0`). Both select the releases that the constraints fix, and neither selects `certifi`, which only a constraint
+  names. The run is red for `tqdm`: its test then compared a package with the row of another file.
 
 ```sh
 gh workflow run windows-containers.yml --ref develop \
