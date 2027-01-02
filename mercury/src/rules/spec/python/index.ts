@@ -1,4 +1,5 @@
-import { detectPythonLockfile, requirementsName, requirementsText } from './lockfile.js';
+import { detectPythonLockfile, requirementsText } from './lockfile.js';
+import { requirementsName } from '../../../managerFiles.js';
 import { register } from '../../../register.js';
 
 register({

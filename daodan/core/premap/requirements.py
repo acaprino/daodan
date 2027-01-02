@@ -6,7 +6,8 @@ A requirements file is a `.txt` or `.in` whose name holds `requirements`, or one
 by name; a requirements file beside a `pyproject.toml` or below a Python unit adds to that unit and makes no
 other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (a `.in` of any
 name is read from disk, as the snapshot holds only one named as above; one not read, or a URL, is a `manifest_partial`
-gap), `-c` constraints to none; `-e` and bare local paths
+gap), `-c` constraints to none: a file that only limits gives the versions of a catalog (`catalog: constraints`), which
+no one asks for by that line (https://pip.pypa.io/en/stable/user_guide/#constraints-files); `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
@@ -35,7 +36,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v14", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
@@ -70,6 +71,12 @@ def local_path(link) -> str | None:
     if not is_url(link.url):
         return link.url
     return link.path if link.scheme == "file" else None
+
+
+def _is_package(req) -> bool:
+    """Whether pip's requirement names a package: bare, `name @ URL`, a URL by its `egg` fragment, a wheel's URL by its
+    file. What a path or a repository of this machine holds is a local project, whatever its `egg` says."""
+    return bool(req.name) and (req.link is None or bool(req.req.url) or source(req.link.url) != LOCAL)
 
 
 def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
@@ -231,8 +238,8 @@ def _parse(text: str) -> dict:
 
 def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
     """A `.in` file's text, read from disk in a folder the snapshot holds (the snapshot does not hold every
-    `.in` an include or a header names); None when there is no such file, or when it is a link or cannot be read,
-    which is a gap of its own."""
+    `.in` an include or a header names); None when there is no such file or the walk of step 1 leaves it out (one Git
+    ignores, or does not track in a dot folder), or when it is a link or cannot be read, which is a gap of its own."""
     from daodan.core import confinement
     try:
         text = disk_text(context, rel)
@@ -242,7 +249,11 @@ def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
                      "detail": f"{rel} is a link or cannot be read, so the requirements it lists are not in the map",
                      "remedy": "Keep the file itself in the project, not a link, readable, and scan again."})
         return None
-    return None if text is None else text.replace("\r\n", "\n")
+    inventory = context.inventory
+    if text is None or not (rel in inventory.headers or inventory.perimeter is None
+                            or inventory.perimeter.covers(context.root / rel)):
+        return None
+    return text.replace("\r\n", "\n")
 
 
 def _in_files(context, gaps: list[dict]) -> dict[str, str]:
@@ -336,12 +347,14 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append(_uncompiled(rel))
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
-    # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
-    # the first file that includes it. A compiled file is a lock, even when another file takes it as a constraint.
+    # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with the first
+    # file that includes it. A compiled file is a lock and a `requirements.txt` the manifest of its folder, even when
+    # another file takes it as a constraint. Any other constraint has none.
     home = {}
-    for rel, (_, includer) in graph_algorithms.breadth_first_search(
-            [rel for rel in files if rel not in included and (rel in compiled or rel not in constraints)], lambda rel: [
-                target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
+    installed = [rel for rel in files if rel not in included and (
+        rel in compiled or rel not in constraints or PurePosixPath(rel).name in PREFERRED)]
+    for rel, (_, includer) in graph_algorithms.breadth_first_search(installed, lambda rel: [
+            target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
         home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
     for rel in files:
         if rel not in home and rel not in constraints:
@@ -397,11 +410,8 @@ def run(context: FactContext) -> FactResult | None:
     packages: list[dict] = []
     seen_pkgs = set()
     for rel in files:
-        if rel in constraints:
-            continue
         for req in parsed[rel]["requirements"]:
-            # a named requirement, bare or `name @ URL`; not an editable, a path, or a URL named by its `#egg=`
-            if not req.name or req.is_editable or (req.link is not None and not req.req.url):
+            if not _is_package(req):
                 continue
             norm = normalize_pypi_name(req.name)
             version = str(req.specifier) if req.specifier else None
@@ -411,6 +421,7 @@ def run(context: FactContext) -> FactResult | None:
                 seen_pkgs.add(key)
                 packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
                                  **({"marker": marker} if marker else {}),
-                                 **({"version": version} if version else {})})
+                                 **({"version": version} if version else {}),
+                                 **({} if rel in home else {"catalog": "constraints"})})
     return {"facts": {"units": units, **({"packages": packages} if packages else {}),
                       **({"package_origins": origins} if origins else {})}, "gaps": gaps}

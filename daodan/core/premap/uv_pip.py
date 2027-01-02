@@ -1,8 +1,8 @@
 """Source: uv's resolution of a unit's requirements files, `uv pip compile`, in Daodan's container.
 
 For each unit the `requirements` source states (its `config.requirements`), `commands` describes, in the unit's
-folder, `uv pip compile --universal --no-header --emit-index-annotation` of each `.txt` file no other of them includes
-or constrains, one at a time (a project's files may pin apart: a `tests-min.txt` beside a `dev.txt`): uv resolves it as pip would install
+folder, `uv pip compile --universal --no-header --emit-index-annotation` of each `.txt` file no other of them includes,
+one at a time (a project's files may pin apart: a `tests-min.txt` beside a `dev.txt`): uv resolves it as pip would install
 it, for every platform, with the registries open, and writes nothing in the project. A local project a file names
 (`-e .`) has its metadata built there, in the container, never on the host. `read` gives one `package_graphs` entry
 per file (`ecosystem` `pypi`, its path): the file's node (it as `manifest`), a node per resolved package, an edge
@@ -34,14 +34,11 @@ ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 
 
 def _roots(members: list[str], text) -> list[str]:
-    """The `.txt` files of a unit that no other of its files includes (`-r`) and no other `.txt` constrains (`-c`):
-    what pip is given. A `.in` is pip-compile's input: the lock compiled from one that includes a file (`-r docs.txt`)
-    holds that file's packages; one it constrains (pip-tools' layered `-c requirements.txt`) is still given to pip."""
-    named = set()
-    for rel in members:
-        found = requirements._parse(text(rel) or "")
-        named |= {posixpath.normpath(posixpath.join(posixpath.dirname(rel), name))
-                  for name in found["includes"] + (found["constraints"] if rel.endswith(".txt") else [])}
+    """The `.txt` files of a unit that no other of its files includes (`-r`): what pip is given. A `.in` is pip-compile's
+    input: the lock compiled from one that includes a file (`-r docs.txt`) holds that file's packages. One that another
+    constrains (pip-tools' layered `-c requirements.txt`) is still given to pip: a file that only limits is in no unit."""
+    named = {posixpath.normpath(posixpath.join(posixpath.dirname(rel), name))
+             for rel in members for name in requirements._parse(text(rel) or "")["includes"]}
     return [rel for rel in members if rel not in named and rel.endswith(".txt")]
 
 

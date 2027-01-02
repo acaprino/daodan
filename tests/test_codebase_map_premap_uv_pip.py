@@ -62,6 +62,20 @@ def test_uv_resolves_the_files_pip_is_given_and_its_via_lines_are_the_edges(tmp_
     assert [(node["name"], node["version"]) for node in nodes[1:3]] == [("certifi", "2026.11.20"), ("flask", "3.1.0")]
 
 
+def test_uv_resolves_the_own_list_of_a_folder_also_when_its_tests_take_it_as_a_limit(tmp_path):
+    """A file that only limits is in no unit, so uv is not asked for it; the folder's `requirements.txt` is."""
+    manifest = project(tmp_path, {"requirements.txt": "flask==3.0.0\n", "requirements/limits.txt": "idna<4\n",
+                                  "requirements-dev.txt": "-c requirements.txt\n-c requirements/limits.txt\npytest\n"})
+    asked = []
+
+    def run(commands, **_):
+        asked.extend(commands)
+        return [{"returncode": 0, "stdout": "", "stderr": "", "root": "/work"} for _ in commands]
+
+    premap.write(manifest, sources=(requirements, uv_pip), runner=run)
+    assert [(c["cwd"], c["argv"][-1]) for c in asked] == [(".", "requirements-dev.txt"), (".", "requirements.txt")]
+
+
 def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path):
     manifest = project(tmp_path, {"requirements.txt": "nosuchpackage==9\n"})
     record = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [

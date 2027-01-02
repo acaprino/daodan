@@ -5,6 +5,7 @@ import { parse as parseToml } from 'smol-toml';
 
 import { portablePath } from '../../../common/helpers.js';
 import { l } from '../../../common/log.js';
+import { requirementsName } from '../../../managerFiles.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
 import { closing, sourceText, tokens } from '../manifestTokens.js';
@@ -16,17 +17,35 @@ import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Token } from '../manifestTokens.js';
 
 const PROJECT = 'pyproject.toml';
-// pip fixes no name for a requirements file. These are the names Renovate's `pip_requirements` manager reads by default
-// (`(^|/)[\w-]*requirements([-.]\w+)?\.(txt|pip)$`), plus every `.txt` of a `requirements` folder, as Dependabot reads
+// Beside the names of its manager (`requirementsName`), every `.txt` of a `requirements` folder, as Dependabot reads
 // them (`requirements/base.txt`): a file name, text without grammar.
-export const requirementsName = /^[\w-]*requirements(?:[-.]\w+)?\.(?:txt|pip)$/;
 export const requirementsText = /(?:^|\/)requirements\/[^/]*\.txt$/;
-// A bare URL, directive or local path cannot establish a distribution name.
+// A directive, a local path or a URL without an `egg` cannot establish a distribution name.
 const requirement =
   /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[\w., -]+\])?\s*(?=$|[<>=!~;@(])/;
 
 /** PEP 503: names that differ only in case and in runs of `-`, `_` and `.` are one distribution. */
 const normalized = (name: string): string => name.toLowerCase().replaceAll(/[-_.]+/g, '-');
+
+/**
+ * A requirement line, in the form PEP 508 gives it when pip's older one names a URL by its `egg` fragment, editable or
+ * not: `-e git+https://…@main#egg=demo ; …` is `demo @ git+https://…@main#egg=demo ; …`. pip ends the URL at a semicolon
+ * followed by a space. Only an address with a host is another distribution: a path or a `file:` URL is a local one.
+ * https://pip.pypa.io/en/stable/topics/vcs-support/#url-fragments
+ */
+function directReference(line: string): string {
+  const address = line.replace(/^(?:-e|--editable)[\s=]*/, '');
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return line;
+  }
+  if (!url.host || url.protocol.endsWith('file:')) return line;
+  const egg = new URLSearchParams(url.hash.slice(1)).get('egg') ?? '';
+  const name = requirement.exec(egg)?.[1];
+  return name ? `${name} @ ${address.replace(/;\s/, ' ; ')}` : line;
+}
 
 /** A PEP 508 direct reference to a `file:` URL (`name @ file:///…`, as PDM writes a path) names a local distribution. */
 function localReference(specifier: string): boolean {
@@ -103,7 +122,7 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
       manifests.push(pl);
     } else if (
       file.type === 'file' &&
-      (requirementsName.test(file.name) || requirementsText.test(portablePath(file.fp)))
+      [requirementsName, requirementsText].some((name) => name.test(portablePath(file.fp)))
     ) {
       const content = await provider.open(file.fp);
       if (!content) {
@@ -164,7 +183,7 @@ function requirements(
   const dependencies: Dependency[] = [];
   for (const [index, raw] of lines.entries()) {
     if (typeof raw !== 'string') continue;
-    const line = before(raw.trim(), /\s#/);
+    const line = directReference(before(raw.trim(), /\s#/));
     const match = requirement.exec(line);
     if (!match) continue;
     const tail = line.slice(match[0].length);
