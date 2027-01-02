@@ -12,28 +12,24 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import container  # noqa: E402
-from daodan.core import registry_build  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import file_inventory  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import technologies  # noqa: E402
+from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from daodan.formats import criteria, register  # noqa: E402
 
 PAYLOAD = ROOT / "tests/fixtures/stack/py-fastapi-compose.payload.json"
-
-def fact(ecosystem, name, declared_in=None, *sources, version=None):
-    return {"ecosystem": ecosystem, "name": name, "declared_in": declared_in, "sources": list(sources),
-            **({"version": version} if version else {})}
 
 
 def evidence(tech, kind, value, path, source="stack-analyser", **more):
@@ -70,9 +66,6 @@ def snapshot_of(work: Path, files: dict[str, str]) -> Path:
     return manifest
 
 
-TYPE_OF = {ecosystem: kind for kind, ecosystem in registry_build.ECOSYSTEMS.items()}  # the pre-map's name -> the tool's
-
-
 def recognized(work: Path, files: dict[str, str] | None = None) -> dict:
     """`stack_recognition.run` with the registry shipped, over a project of `files` (a test that uses it takes
     `real_stack`: what the project shows is what the release recognizes)."""
@@ -86,6 +79,70 @@ def package_signs(answer: dict) -> set[tuple]:
     return {(item["id"], sign["value"], sign["path"], sign["line"]) for item in answer["found"]
             for sign in item["signs"] if sign["sign"] == "package"}
 
+
+# The smallest manifest that declares one package, by ecosystem: its file and its text, with the name at `%s`.
+MANIFESTS = {
+    "composer": ("composer.json", '{"name": "sample/app", "require": {\n  "%s": "*"\n}}\n'),
+    "crates": ("Cargo.toml", '[package]\nname = "sample"\nversion = "1.0.0"\n[dependencies]\n"%s" = "*"\n'),
+    "docker": ("compose.yaml", "services:\n  sample:\n    image: %s\n"),
+    "go": ("go.mod", "module example.test/sample\n\nrequire %s\n"),
+    "hex": ("mix.exs", 'defmodule Sample.MixProject do\n  defp deps do\n    [{:%s, ">= 0.0.0"}]\n  end\nend\n'),
+    "maven": ("pom.xml", '<project xmlns="http://maven.apache.org/POM/4.0.0">\n  <modelVersion>4.0.0</modelVersion>\n'
+                         "  <groupId>example</groupId><artifactId>sample</artifactId><version>1</version>\n"
+                         "  <dependencies>\n    <dependency>%s</dependency>\n  </dependencies>\n</project>\n"),
+    "npm": ("package.json", '{"name": "sample", "dependencies": {\n  "%s": "*"\n}}\n'),
+    "nuget": ("Sample.csproj", '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n'
+                               '    <PackageReference Include="%s" />\n  </ItemGroup>\n</Project>\n'),
+    "pub": ("pubspec.yaml", "name: sample\ndependencies:\n  %s: any\n"),
+    "pypi": ("requirements.txt", "# sample\n%s\n"),
+    "rubygems": ("Gemfile", 'source "https://rubygems.org"\ngem "%s"\n'),
+}
+LINELESS = ("go.mod", "mix.exs")  # cited alone: no reader of theirs gives the line of a package
+
+
+def declaring(ecosystem: str, name: str) -> tuple[str, str]:
+    """`(file, text)` of the smallest manifest of `ecosystem` that declares `name`, without a version where the format
+    allows it. A Maven name can end with its version, and `<id>:<id>.gradle.plugin` is the Gradle plugin of that id, by its
+    marker artifact (https://docs.gradle.org/current/userguide/plugins_intermediate.html#sec:plugin_markers)."""
+    file, text = MANIFESTS[ecosystem]
+    if ecosystem == "go":  # a path that ends in /v2 takes a version v2 (https://go.dev/ref/mod#major-version-suffixes)
+        suffix = name.rpartition("/")[2]
+        name += f" {suffix if suffix[:1] == 'v' and suffix[1:].isdigit() else 'v1'}.0.0"
+    elif ecosystem == "maven":
+        group, artifact, *version = name.split(":")
+        if artifact == f"{group}.gradle.plugin":
+            return "build.gradle.kts", f'plugins {{\n    id("{group}")\n}}\n'
+        fields = zip(("groupId", "artifactId", "version"), (group, artifact, *version))
+        name = "".join(f"<{field}>{value}</{field}>" for field, value in fields)
+    return file, text % name
+
+
+def declared(work: Path, packages) -> dict[tuple[str, str], set[tuple[str, str]]]:
+    """The `(id, value)` that a fast scan records for each `(ecosystem, name)` of `packages`, each declared alone in a
+    manifest and a folder of its own. Every sign names the manifest of its package, at the line that declares it."""
+    shown = {package: set() for package in packages}
+    written = {}
+    for number, package in enumerate(shown):
+        file, text = declaring(*package)
+        written[f"{number}/{file}"] = package, text
+    manifest = snapshot_of(work, {path: text for path, (_, text) in written.items()})
+    context = Context(manifest, events.Bus(), fast_scan=True)
+    RecognizeStack.run(context)  # the stack first, then the pre-map, whose declarations give a sign its line
+    FindModules.run(context)
+    record = json.loads(technologies.path(manifest).read_text(encoding="utf-8"))
+    signs = package_signs({"found": record["technologies"]})
+    read = {item["declared_in"].partition("#")[0]
+            for item in stack_recognition.ensure(manifest, service_registry.load())["packages"]}
+    assert read | {path for _, _, path, _ in signs} == set(written)  # no technology from a manifest nobody read proves nothing
+    for ident, value, path, line in signs:
+        package, text = written[path]
+        stated = value.rpartition(":")[2].removesuffix(".gradle.plugin")  # a script states a plugin's id, not its marker
+        rows = [number for number, row in enumerate(text.splitlines(), 1) if stated in row]
+        # An extension is what the running PHP has: no package of the pre-map, so no line.
+        alone = PurePosixPath(path).name in LINELESS or value.startswith("ext-")
+        assert line in rows or (alone and line is None), (path, value, line)
+        shown[package].add((ident, value))
+    return shown
 
 
 # ---------------------------------------------------------------------------------------------- perimeter

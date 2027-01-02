@@ -158,6 +158,22 @@ def test_the_historical_comparison_refuses_another_pair(change, cause):
         evidence.compare("shop", a, b)
 
 
+@pytest.mark.parametrize(
+    "text, published",
+    [
+        ("setup failed", "setup failed"),
+        ("maven setup failed: hunter2", "… setup failed …"),
+        ("setup failed: setup failed!", "setup failed: setup failed!"),
+        ("presetup failed", ""),
+        ("setup failed2", ""),
+        ("hunter2", ""),
+        ("", ""),
+    ],
+)
+def test_an_error_is_published_in_whole_words_of_daodan_alone(text, published):
+    assert evidence.told(text, {"setup failed"}) == published
+
+
 def outlines(before=None, after=None):
     """The two outlines of a pair, each with the changes given."""
 

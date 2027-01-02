@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { findNodeAtLocation, parseTree } from 'jsonc-parser';
 
+import { append } from '../../../common/helpers.js';
 import { parseProjectXml, xmlChildren } from '../../../common/xml.js';
 import { Payload } from '../../../payload/index.js';
 import {
@@ -16,6 +17,7 @@ import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
 import type { Declaration } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { AllowedKeys } from '../../../types/techs.js';
+import type { ParseError } from 'jsonc-parser';
 
 const msbuildNamespaces = ['http://schemas.microsoft.com/developer/msbuild/2003'];
 
@@ -33,38 +35,52 @@ function unguarded(node: Record<string, unknown>): boolean {
   return guard === undefined || guard === '';
 }
 
-// Keep declarations for possible build targets. Only a literal guard can exclude an entire branch.
-function condition(item: Record<string, unknown>): boolean | undefined {
-  const raw = item['@_Condition'];
-  if (raw === undefined || raw === '') return true;
-  // An attribute is always text; anything else is not a literal guard.
-  if (typeof raw !== 'string') return undefined;
-  const value = raw.trim().toLowerCase();
+/** What a literal `Condition` says, true for none, or the condition as written: only MSBuild evaluates it. */
+function condition(node: Record<string, unknown>): boolean | string {
+  const raw = node['@_Condition'];
+  // An attribute is always text.
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  const value = text.toLowerCase();
   if (value === 'false' || value === "'false'") return false;
-  if (value === 'true' || value === "'true'") return true;
-  return undefined;
+  return value === '' || value === 'true' || value === "'true'" || text;
+}
+
+/** The conditions of nested elements that only MSBuild evaluates, or undefined where a literal excludes them. */
+function conditions(nodes: Record<string, unknown>[]): string[] | undefined {
+  const found = nodes.map((node) => condition(node));
+  return found.includes(false) ? undefined : found.filter((one) => typeof one === 'string');
+}
+
+/** The condition that holds where each of these does, as a declaration's `target`. */
+function every(all: string[]): string | undefined {
+  return all.length > 1 ? `(${all.join(') and (')})` : all[0];
 }
 
 interface ItemGroup {
   node: Record<string, unknown>;
-  unconditional: boolean;
+  /** The conditions of the group that only MSBuild evaluates, the outermost first. */
+  around: string[];
 }
 
-function* itemGroups(project: Record<string, unknown>, certain = true): Generator<ItemGroup> {
+function* itemGroups(
+  project: Record<string, unknown>,
+  outside: string[] = []
+): Generator<ItemGroup> {
   for (const [tag, node] of xmlChildren(project)) {
     if (!isRecord(node)) continue;
     if (tag === 'ItemGroup') {
-      const guard = condition(node);
-      if (guard !== false) yield { node, unconditional: certain && guard === true };
+      const own = conditions([node]);
+      if (own) yield { node, around: [...outside, ...own] };
     } else if (tag === 'Choose') {
-      let certainBranch = certain;
+      // MSBuild takes the first branch whose condition holds.
+      let before = outside;
       for (const [kind, branch] of xmlChildren(node)) {
         if (!isRecord(branch) || (kind !== 'When' && kind !== 'Otherwise')) continue;
-        const guard = kind === 'Otherwise' ? true : condition(branch);
+        const guard = kind === 'Otherwise' || condition(branch);
         if (guard === false) continue;
-        yield* itemGroups(branch, certainBranch && guard === true);
+        yield* itemGroups(branch, guard === true ? before : [...before, guard]);
         if (guard === true) break;
-        certainBranch = false;
+        before = [...before, `!(${guard})`];
       }
     }
   }
@@ -84,9 +100,12 @@ const frameworkAssemblies = new Map<string, AllowedKeys>([
   ['system.windows.forms', 'winforms'],
 ]);
 
-// Only a literal, unconditional project property opts in. A target or a conditional
+// Only a literal, unconditional project property turns something on or off. A target or a conditional
 // branch can conflict with that declaration, but cannot establish it.
-function enables(project: Record<string, unknown>, property: string): boolean {
+function sets(
+  project: Record<string, unknown>,
+  [property, setting]: [property: string, setting: 'false' | 'true']
+): boolean {
   const wanted = property.toLowerCase();
   const pending = [project];
   let declared = false;
@@ -96,15 +115,16 @@ function enables(project: Record<string, unknown>, property: string): boolean {
         if (name.toLowerCase() !== wanted) continue;
         for (const value of Array.isArray(values) ? (values as unknown[]) : [values]) {
           const literal = isRecord(value) ? value['#text'] : value;
-          if (typeof literal !== 'string' || literal.toLowerCase() !== 'true') return false;
+          if (typeof literal !== 'string' || literal.toLowerCase() !== setting) return false;
           if (container === project && unguarded(group) && !(isRecord(value) && !unguarded(value)))
             declared = true;
         }
       }
     }
-    pending.push(...rows(container, 'Target'));
+    append(pending, rows(container, 'Target'));
     for (const choice of rows(container, 'Choose')) {
-      pending.push(...rows(choice, 'When'), ...rows(choice, 'Otherwise'));
+      append(pending, rows(choice, 'When'));
+      append(pending, rows(choice, 'Otherwise'));
     }
   }
   return declared;
@@ -124,28 +144,54 @@ function itemName(tag: string, part: string): string {
   return (tag === 'Reference' ? part.split(',')[0] : part).trim();
 }
 
-function packageVersions(groups: Iterable<ItemGroup>, tag: string): Map<string, string> {
-  const result = new Map<string, [string, string]>();
-  for (const group of groups) {
-    for (const item of rows(group.node, tag)) {
-      const guard = condition(item);
-      if (guard === false) continue;
+type Item = { version: string } & Pick<Declaration, 'name' | 'target'>;
+
+/**
+ * The items of one kind: one for each name and condition, with the version as written. In the order of the file, as
+ * MSBuild evaluates it, an `Update` changes the items before it and a `Remove` takes them away, unless a condition leaves
+ * that to MSBuild. Of two items with one name NuGet keeps the first.
+ */
+function packageItems(groups: Iterable<ItemGroup>, tag: string): Item[] {
+  const held = new Map<string, Item[]>();
+  for (const { node, around } of groups) {
+    for (const item of rows(node, tag)) {
+      const own = conditions([item]);
+      if (!own) continue;
+      const target = every([...around, ...own]);
       const removed = item['@_Remove'];
-      if (typeof removed === 'string' && group.unconditional && guard === true) {
-        for (const name of removed.split(';')) result.delete(itemName(tag, name).toLowerCase());
+      if (typeof removed === 'string' && !target) {
+        for (const name of removed.split(';')) held.delete(itemName(tag, name).toLowerCase());
       }
-      const include = item['@_Include'];
-      if (typeof include !== 'string') continue;
-      const version =
+      const update = item['@_Include'] === undefined;
+      const names = item[update ? '@_Update' : '@_Include'];
+      if (typeof names !== 'string') continue;
+      const written =
         item['@_VersionOverride'] ?? item.VersionOverride ?? item['@_Version'] ?? item.Version;
-      for (const part of include.split(';')) {
-        const id = itemName(tag, part);
-        if (/^[\w.-]+$/.test(id))
-          result.set(id.toLowerCase(), [id, typeof version === 'string' ? version : '']);
+      const version = typeof written === 'string' ? written : '';
+      for (const part of names.split(';')) {
+        const name = itemName(tag, part);
+        if (!/^[\w.-]+$/.test(name)) continue;
+        const found = held.get(name.toLowerCase()) ?? [];
+        // An update of what another file includes declares nothing here, and a request without a version adds none.
+        if (update && found.length === 0) continue;
+        if (!version && (update || found.some((one) => !one.target))) continue;
+        const same = update && !target ? found : found.filter((one) => one.target === target);
+        if (update) for (const one of same) one.version = version;
+        if (same.length === 0)
+          held.set(name.toLowerCase(), [...found, { name, version, ...(target && { target }) }]);
       }
     }
   }
-  return new Map(result.values());
+  // A request without a version says no more than the conditions that give it one.
+  return [...held.values()].flatMap((all) => {
+    const said = all.filter((one) => one.version || one.target);
+    return said.length > 0 ? said : all;
+  });
+}
+
+/** The names of the items of one kind, each with the last version that the file gives it. */
+function packageVersions(groups: Iterable<ItemGroup>, tag: string): Map<string, string> {
+  return new Map(packageItems(groups, tag).map(({ name, version }) => [name, version]));
 }
 
 // The section of global.json that gives project SDKs their versions. It is also the group of their declarations: NuGet
@@ -166,10 +212,8 @@ function projectSdks(project: Record<string, unknown>, lines: WeakMap<object, nu
     { name, version, target }: { name: unknown; version: unknown; target?: string }
   ): void => {
     if (typeof name !== 'string' || !/^[\w.-]+$/.test(name)) return;
-    const sdk = {
-      ...(typeof version === 'string' && version && { version }),
-      ...(target && { target }),
-    };
+    const said = typeof version === 'string' ? version.trim() : '';
+    const sdk = { ...(said && { version: said }), ...(target && { target }) };
     // An explicit SDK is imported twice, for its properties and for its targets.
     const key = JSON.stringify([name.toLowerCase(), sdk]);
     if (!found.has(key)) found.set(key, { name, ...sdk, line: lines.get(node) });
@@ -184,30 +228,35 @@ function projectSdks(project: Record<string, unknown>, lines: WeakMap<object, nu
     add(item, { name: item['@_Name'], version: item['@_Version'] });
   for (const group of [project, ...rows(project, 'ImportGroup')]) {
     for (const item of rows(group, 'Import')) {
-      const nodes = [group, item].filter((node) => condition(node) !== true);
-      if (nodes.some((node) => condition(node) === false)) continue;
-      const guards = nodes.map((node) => String(node['@_Condition']));
-      const target = guards.length > 1 ? `(${guards.join(') and (')})` : guards[0];
-      add(item, { name: item['@_Sdk'], version: item['@_Version'], target });
+      const own = conditions([group, item]);
+      if (!own) continue;
+      add(item, { name: item['@_Sdk'], version: item['@_Version'], target: every(own) });
     }
   }
   return [...found.values()];
 }
 
-/** The versions global.json gives the SDKs, by name without case. NuGet reads it with comments and trailing commas. */
+/**
+ * The versions global.json gives the SDKs, by name without case. NuGet reads it with comments and trailing commas, and
+ * takes none when it meets a syntax error. It stops after the section: here an error below it counts too.
+ */
 function sdkVersions(file: ProviderFile, provider: BaseProvider): Promise<Map<string, Sdk>> {
   return oncePerRun(provider, {
     key: `nuget:${file.fp}`,
     read: async () => {
-      const text = (await provider.open(file.fp)) || '';
-      const root = parseTree(text, undefined, { allowTrailingComma: true });
-      const section = root && findNodeAtLocation(root, [sdkGroup]);
+      // Visual Studio can start the file with a byte order mark, an error for this parser and none for NuGet.
+      const text = ((await provider.open(file.fp)) || '').replace(/^\uFEFF/, '');
+      const errors: ParseError[] = [];
+      const root = parseTree(text, errors, { allowTrailingComma: true });
+      const section =
+        root && errors.length === 0 ? findNodeAtLocation(root, [sdkGroup]) : undefined;
       const found = new Map<string, Sdk>();
       for (const entry of (section?.type === 'object' && section.children) || []) {
         const [name, version] = (entry.children ?? []).map((node) => node.value as unknown);
-        if (typeof name === 'string' && typeof version === 'string' && version) {
+        const said = typeof version === 'string' ? version.trim() : '';
+        if (typeof name === 'string' && said) {
           const line = text.slice(0, entry.offset).split('\n').length;
-          found.set(name.toLowerCase(), { name, version, line });
+          found.set(name.toLowerCase(), { name, version: said, line });
         }
       }
       return found;
@@ -269,16 +318,22 @@ function nearestFile(
   });
 }
 
-/** The packages one kind of item of Directory.Packages.props names. */
+/**
+ * The packages one kind of item of Directory.Packages.props names. NuGet takes a `GlobalPackageReference` only with
+ * central package management.
+ */
 async function centralPackages(
   props: ProviderFile,
   { tag, provider }: { tag: 'GlobalPackageReference' | 'PackageVersion'; provider: BaseProvider }
-): Promise<Map<string, string>> {
+): Promise<Item[]> {
   const root = parseProjectXml((await provider.open(props.fp)) || '', {
     namespaces: msbuildNamespaces,
     preserveOrder: true,
   })?.Project;
-  return isRecord(root) ? packageVersions(itemGroups(root), tag) : new Map<string, string>();
+  if (!isRecord(root)) return [];
+  if (tag === 'GlobalPackageReference' && sets(root, ['ManagePackageVersionsCentrally', 'false']))
+    return [];
+  return packageItems(itemGroups(root), tag);
 }
 
 // A version in the nearest Directory.Packages.props is only evidence for an actual PackageReference in the
@@ -297,7 +352,7 @@ async function centralVersions(
     key: `nuget:${props.fp}`,
     read: async () => {
       const versions = await centralPackages(props, { tag: 'PackageVersion', provider });
-      return new Map([...versions].map(([name, version]) => [name.toLowerCase(), version]));
+      return new Map(versions.map(({ name, version }) => [name.toLowerCase(), version]));
     },
   });
 }
@@ -348,8 +403,8 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     });
     if (!isRecord(project) || !managed.has(file)) continue;
     const groups = [...itemGroups(project)];
-    const requirements = packageVersions(groups, 'PackageReference');
-    const declared = new Map(requirements);
+    const references = packageItems(groups, 'PackageReference');
+    const requirements = new Map(references.map(({ name, version }) => [name, version]));
     if (managed.size === 1) {
       const byId = new Map([...pinned].map(([id, version]) => [id.toLowerCase(), version]));
       for (const [id, version] of requirements) {
@@ -368,16 +423,18 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
       folderPath: file.fp,
       ecosystem: 'nuget',
       requirements,
-      declared,
+      declared: new Map(),
       file: file.fp,
     });
+    for (const reference of references)
+      payload.declare({ type: 'nuget', path: file.fp, ...reference });
     payload.addTech('nuget', {
       reason: [`MSBuild project: ${projectPath(provider.basePath, file.fp)}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
     const where = projectPath(provider.basePath, file.fp);
     for (const [property, tech] of frameworkProperties) {
-      if (!enables(project, property)) continue;
+      if (!sets(project, [property, 'true'])) continue;
       payload.addTech(tech, {
         reason: [`MSBuild ${property}=true in ${where}`],
         evidence: [{ kind: 'file', value: file.name, path: file.fp }],
@@ -453,19 +510,19 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
   }
   if (central) {
     // Central package management gives each of them to every project below.
-    const requirements = await centralPackages(central, {
-      tag: 'GlobalPackageReference',
-      provider,
-    });
-    if (requirements.size > 0)
-      payloads.push(
-        packageComponent(null, {
-          folderPath: central.fp,
-          ecosystem: 'nuget',
-          requirements,
-          file: central.fp,
-        })
-      );
+    const references = await centralPackages(central, { tag: 'GlobalPackageReference', provider });
+    if (references.length > 0) {
+      const everywhere = packageComponent(null, {
+        folderPath: central.fp,
+        ecosystem: 'nuget',
+        requirements: new Map(references.map(({ name, version }) => [name, version])),
+        declared: new Map(),
+        file: central.fp,
+      });
+      for (const reference of references)
+        everywhere.declare({ type: 'nuget', path: central.fp, ...reference });
+      payloads.push(everywhere);
+    }
   }
   const versions = pins ? await sdkVersions(pins, provider) : new Map<string, Sdk>();
   if (pins && versions.size > 0) {

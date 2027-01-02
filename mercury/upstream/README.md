@@ -15,7 +15,7 @@ nearby chart without one before the review credits that feature.
 | OSV-Scalibr | [sources.json](sources.json), GitHub source archive of the revision in [go.mod](../scalibr/go.mod), Apache-2.0 | Filesystem extractors and their tests, the other packages that the WebAssembly links, lock formats, sources, peer groups, optional and development edges |
 | Go module parser | [go.mod](../scalibr/go.mod) and [go.sum](../scalibr/go.sum), `golang.org/x/mod`, BSD-3-Clause | Compare `modfile` with the Go command for `require`, indirect comments, workspace membership and replacements. Check the WebAssembly build and bundled licenses |
 | OSV-Scanner | [Offline comparison](../../benchmarks/dependency-check/lockfiles/README.md) | Release digest and the Scalibr revision selected by that release's go.mod. Record any intentional difference from the pin |
-| Parser publishers | [package.json](../package.json) and [lock](../package-lock.json) | All direct dependencies, resolved transitive changes, licenses, Node requirements and grammar versions. The text that a package does not carry is in [licenses](../licenses), taken at the shipped version. Include pnpm dependency-path, `@pnpm/parse-overrides`, `npm-package-arg`, Yarn parsers, jsonc-parser, YAML and Actions expressions. Compare selector and `$` reference handling with npm Arborist's `OverrideSet` and `Edge` |
+| Parser publishers | [package.json](../package.json) and [lock](../package-lock.json) | All direct dependencies, resolved transitive changes, licenses, Node requirements and grammar versions. The text that a package does not carry is in [licenses](../licenses), taken at the shipped version. A package with WebAssembly needs one there even when it has a license file of its own. Include pnpm dependency-path, `@pnpm/parse-overrides`, `npm-package-arg`, Yarn parsers, jsonc-parser, YAML and Actions expressions. Compare selector and `$` reference handling with npm Arborist's `OverrideSet` and `Edge` |
 | Simple Icons, CNCF Landscape, Rune Brands and additions | [Service registry](../../docs/reference/service-registry.md#refreshing-the-registry) | Names, marks, terms, links, collisions and associations with existing IDs |
 
 ## Review an update
@@ -28,6 +28,13 @@ reader stays available until the candidate accounts for both formats or reports 
 names the two revisions and records nothing. Once they agree, a change to a helper outside the filesystem
 extractors is reported only when the WebAssembly links that helper.
 
+**Example.** `go.mod` keeps the pinned revision, and a `replace` puts a modified copy in its place. The pin no longer
+says what is compiled, so the comparison names the copy and records nothing.
+
+**Example.** `web-tree-sitter` carries the license of Tree-sitter, and headers of ICU and the C library of Emscripten are
+compiled into its WebAssembly. Their texts are in `licenses/web-tree-sitter.txt`. Without that file the [package check](../benchmarks/README.md#packed-package)
+fails and names the package.
+
 1. Compare each pin with its official release and source history. Obtain the three archives from
    the URLs in the pins, verify the release identity and digest against the reviewed source.
    Keep the archives outside the repository. None of them is executed, installed or shipped.
@@ -35,7 +42,7 @@ extractors is reported only when the WebAssembly links that helper.
    Go, which lists the packages that the WebAssembly links. The default is read-only. A digest mismatch
    stops before parsing. Review a new pin in a working copy before comparing the candidate. Exit 0 means
    the baseline matches. A difference exits 1 and names each affected manager or directory, and so does an
-   OSV-Scalibr pin that is not the revision in `go.mod`. `changed defaults` calls for a selector review,
+   OSV-Scalibr pin that is not what `go.mod` compiles. `changed defaults` calls for a selector review,
    `changed implementation` for reader behavior and test cases. Keep the report for the review.
 
    ```sh

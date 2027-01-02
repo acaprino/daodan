@@ -122,7 +122,7 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
 - Limite di tempo per gli stage diversi dal passo 5, che ne ha uno per analizzatore
   ([ADR](adr/2027-01-01-give-each-analyzer-one-time-limit-shared-by-its-units.md)), e cursore in byte sul giornale
   (ex ondata 4, voci 5 e 6).
-- Renovate come terzo lettore pacchetti (ex ondata 2, voce 10); corsa settimanale confronto Linguist (ex ondata 1, voce 5).
+- Corsa settimanale di confronto con Linguist (ex ondata 1, voce 5).
 - **Dipendenze dirette di `package.json` nelle unità di altri ecosistemi.** Se il negozio ha `pyproject.toml` e
   `package.json` nella stessa cartella, anche l'unità Python elenca React. Lo stesso vale per Ruby, Maven e Cargo: 316
   dipendenze nei cinque progetti della [prova sugli override](../benchmarks/mercury-kiri/README.md#node-overrides). Gli
@@ -134,6 +134,15 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   semantica di Yarn 1.
 - **Regola npm con destinazione Git o file.** Mercury la rifiuta con una lacuna. Se una regola più esterna ha lo stesso
   nome, può ricevere la sua copia. Nessun caso nei 14 progetti della prova.
+- **BuildKit con un `.env` segnalato.** Se il controllo dei segreti trova qualcosa in un `.env` tracciato, Daodan nasconde
+  ogni suo valore nella risposta di `daodan-dockerfile`, anche `0`. La cartella `results/0` diventa un percorso non sicuro
+  e il progetto perde [tutti i Dockerfile](../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end).
+  Succede in quattro progetti. Il proprietario deve decidere quali valori nascondere in quella risposta, che cita file già
+  tracciati: la [regola di oggi](architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+  li nasconde tutti.
+- **Alias di TypeScript.** In quattro progetti `typescript` è un alias npm di `@typescript/typescript6`. Il pacchetto è
+  nell'inventario, la versione dello strumento no. Nessuna installazione la usa, solo la scheda del modulo. Da decidere se
+  un alias dichiara la versione di uno strumento.
 
 ### 5b. Ingressi dai manifesti di rilascio (deciso dal proprietario il 28 novembre 2026)
 
@@ -177,6 +186,10 @@ CSS Module, `.fas`, `.algolia-content`, `#js-menu-toggle`, lo `<style>` dentro J
   - verso il modello e un client MCP: `delegated_tasks/module_commands.py`, che maschera dopo il taglio, e `mcp_service.py`;
   - i `tail` e `head` della shell in `preparation/`, `premap/make.py`, `indexers/typescript.py` e `dynamic/`: tolgono righe intere, quindi tagliano solo un segreto di più righe.
 - **Preparatori ancora root** (`T3.A`, decisione 2): passati a `65532` con `--cap-drop ALL` dopo la riga `preparer:` di `benchmarks/egress/modal_hardening.py` il seme Node, la pre-mappa, `indexers/go`, `indexers/rust`, `dynamic/go`, `dynamic/rust`, `dynamic/python` senza requisiti VCS. Restano root: `dynamic/python` con requisiti VCS e la pre-mappa con `git` o con `configure-packages` (apt installa nell'immagine, `IMAGE_NEEDS`), dove girano da root anche i ripristini di vcpkg e Conan del progetto, mentre ogni configurazione è già di `65532`; `dynamic/app` con l'esplorazione e `dynamic/javascript` con Playwright (`playwright install --with-deps` usa apt, `keep_root`); i passi della CI (`steps_script`: un job di CI gira da root, `sudo`/apt); `docker_build` (`keep_root`: lo stadio scrive nelle cartelle dell'immagine); non ancora provati, ognuno chiede una [prova vera](development.md#real-proofs) sua (`modal_hardening.py` è solo nella storia, a `3e5513e9`): `indexers/typescript`, `indexers/css`, `indexers/python`, `indexers/jvm`, `indexers/csharp`, `indexers/clang`, `dynamic/dotnet`, `dynamic/clang`, `dynamic/javascript` e `dynamic/app` senza browser. Pulita = ogni preparatorio come `65532`, con apt fuori dalla preparazione (un'immagine con git e le librerie del browser).
+- **tree-sitter 0.26.0 presta la riga di un nodo** senza una sua copia, e chi la legge con `.row` può chiudere il processo
+  ([regola 17](reference/tool-playbook.md#rules-that-came-from-mistakes)). Il prodotto la legge già per indice. Pulita = il pin
+  a 0.26.1, e per indice anche `benchmarks/box-context/score.py`, `benchmarks/stack-coverage/audit.py` e
+  `benchmarks/start-discovery/trees.py`.
 - **File generati riconosciuti solo da `.gitattributes`** (`T1.B`, senza go-enry): pulita = un rilevatore ufficiale del codice generato utilizzabile senza compilare (oggi nessuno: binding `enry` senza wheel, gem Linguist con estensioni native).
 
 ---
@@ -202,8 +215,8 @@ Prima di riprendere i rilievi seguenti, verificare quali si riproducono sulla re
 I numeri si riferiscono alla review di novembre.
 
 - **Bug minori e concorrenza residui negli analizzatori/recorder:** data race su `outside`/`table` in `daodan/core/dynamic/jvm_record/Recorder.java`; gestione `Failure:` su `step sdk` in `indexers/csharp.py`; offset UTF-16 in `indexers/java.py`; `lineOf` $O(L)$ e `runCatching` silenzioso in `indexers/KotlinAsk.kt`; regex `CGO` multilinea in `indexers/go.py`; `_closes()` su byte grezzi in `code_graph.py`; `go mod download` per singolo `go.mod` in `preparation.py` su workspace Go (`go.work`) con membri locali non pubblicati (`restore_failed`, ex D-273).
-- **Riduzione regex residue sotto il tetto 580 e anti-overfitting:** proseguire la sostituzione delle `re.*` su codice/manifest (`indexers/css.py` 58, `build_units.py` 41, `comment_rewriter.py` 39, `review_roster.py` 31, `indexers/clang.py`+`clang_run.py` 18, `premap/renovate.py` 14, `indexers/python.py` 12, `premap/compose.py` e `python_tests.py` 10); eliminare i riferimenti hardcoded a framework nel core (React/SvelteKit in `indexers/typescript.py` e `languages/javascript.py`, Firebase/Protobuf in `indexers/jvm.py`, 13 librerie CSS-in-JS in `css_typescript.js`, residui Tauri oltre `flows.link_facts`).
-- **Split incrementale dei god-module >1.000 LOC e duplicazioni interne:** spezzare per responsabilità `container.py`, `indexers/css.py`, `semantic_store.py` (+ fusione con `semantic_index.py`), `snapshot.py`, `flows.py`, `premap/renovate.py`, `app.py` e `mcp_service.py` (estrazione `facades/{analysis,project}`); unificare le 5 copie di `_ThreadLocalErrorHolder`, evitare le esecuzioni ridondanti di `build_units._read_units()` e valutare streaming/paginazione in `visual.py`/`app_view.py` su grafi ≥80k nodi.
+- **Riduzione regex residue sotto il tetto 580 e anti-overfitting:** proseguire la sostituzione delle `re.*` su codice/manifest (`indexers/css.py` 58, `build_units.py` 41, `comment_rewriter.py` 39, `review_roster.py` 31, `indexers/clang.py`+`clang_run.py` 18, `premap/mercury_ci.py`, `indexers/python.py` 12, `premap/compose.py` e `python_tests.py` 10); eliminare i riferimenti hardcoded a framework nel core (React/SvelteKit in `indexers/typescript.py` e `languages/javascript.py`, Firebase/Protobuf in `indexers/jvm.py`, 13 librerie CSS-in-JS in `css_typescript.js`, residui Tauri oltre `flows.link_facts`).
+- **Split incrementale dei god-module >1.000 LOC e duplicazioni interne:** spezzare per responsabilità `container.py`, `indexers/css.py`, `semantic_store.py` (+ fusione con `semantic_index.py`), `snapshot.py`, `flows.py`, `premap/mercury_ci.py`, `app.py` e `mcp_service.py` (estrazione `facades/{analysis,project}`); unificare le 5 copie di `_ThreadLocalErrorHolder`, evitare le esecuzioni ridondanti di `build_units._read_units()` e valutare streaming/paginazione in `visual.py`/`app_view.py` su grafi ≥80k nodi.
 
 ### 8. Prove che aspettano la conversione da Modal
 
@@ -234,7 +247,7 @@ distingue le tecnologie già dichiarate da quelle che comparirebbero per il solo
 
 - **Gli host.** Non dipendono dall'inventario: i limiti sono dello scanner. Solo 36 regole su 1.388 hanno un host nel
   catalogo, 41 host in tutto: Stripe e Sentry non ne hanno. E il lettore
-  (`stack-analyzer/src/rules/spec/hosts/index.ts`) cerca indirizzi solo nei sorgenti di 23 estensioni, nei modelli di
+  (`mercury/src/rules/spec/hosts/index.ts`) cerca indirizzi solo nei sorgenti di 23 estensioni, nei modelli di
   `.env`, nei `.json` e negli `.yaml`, e solo se iniziano con `http://` o `https://`: non in `.toml`, `.ini`,
   `.properties`, `.xml`, `nginx.conf`, `.tf` o in uno script di shell. Questi limiti non si correggono nello scanner:
   il [piano degli indirizzi](plans/indirizzi-e-connessioni.md) porta la ricerca in Daodan (I1) e toglie gli host dal

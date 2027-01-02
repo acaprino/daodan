@@ -8,13 +8,14 @@ interface Selector {
   range?: string;
 }
 
-/** A constraint on a dependency tree. An override by itself establishes no dependency. */
+/** A constraint on a dependency tree. An override by itself establishes no dependency. An npm key that gives no release
+ * of the registry has only its selector: the requests that it covers still do not reach the keys outside it. */
 export interface Override {
   path: string;
   group: 'overrides' | 'pnpm.overrides' | 'resolutions';
   selector: Selector[];
-  name: string;
-  version: string;
+  name?: string;
+  version?: string;
   reference?: string;
 }
 
@@ -39,6 +40,22 @@ function npmSelector(key: string): Selector {
   const part = npa(key);
   if (!part.registry || !part.name) throw new Error('invalid selector');
   return select(part.name, part.rawSpec);
+}
+
+/** What npm compares with the range of an override key, when it is not the request as it is written
+ * (OverrideSet.getEdgeRule of Arborist). Every range takes a request without a version, such as a tag or a folder. A
+ * repository has a version only in its `#semver:`: with no range here, only a key without a range applies. */
+export function comparedRange(name: string, request: string): Pick<Selector, 'range'> | undefined {
+  try {
+    const parsed = npa(`${name}@${request}`) as ReturnType<typeof resolve>;
+    const asked = parsed.type === 'alias' ? parsed.subSpec : parsed;
+    const release = asked.type === 'range' || asked.type === 'version' ? asked.fetchSpec : '*';
+    const range = asked.type === 'git' ? asked.gitRange : release;
+    if (range === request) return undefined;
+    return range ? { range: constraint(range) } : {};
+  } catch {
+    return {}; // npm stops at it. Its error can hold the credentials of the request.
+  }
 }
 
 // Where each manager looks a $reference up, in order: Edge.spec of npm's Arborist and
@@ -96,16 +113,22 @@ export function overrides(
       return;
     }
     for (const [key, value] of Object.entries(table)) {
+      const before = rules.length;
+      let chain = parents;
       try {
         if (key === '.') {
           if (parents.length > 0) add({ group: 'overrides', selector: parents }, value);
           continue;
         }
-        const chain = [...parents, npmSelector(key)];
+        chain = [...parents, npmSelector(key)];
         if (isRecord(value)) visit(value, chain);
         else add({ group: 'overrides', selector: chain }, value);
       } catch {
         partial = true;
+      }
+      if (chain !== parents && rules.length === before) {
+        partial = true;
+        rules.push({ path, group: 'overrides', selector: chain });
       }
     }
   }

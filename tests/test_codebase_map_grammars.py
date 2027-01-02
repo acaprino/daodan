@@ -81,10 +81,13 @@ def test_the_mcp_server_installs_the_pinned_versions():
     assert '"tree-sitter==0.26.0"' in header and f'"tree-sitter-language-pack=={_treesitter.PACK_VERSION}"' in header
 
 
-def test_the_mcp_server_installs_every_package_daodan_declares_but_the_apps_keyring():
-    header = json.loads((SCRIPTS / "mcp_server.py").read_text(encoding="utf-8").splitlines()[2].removeprefix("# dependencies = "))
+@pytest.mark.parametrize(("script", "left_out"), [("mcp_server.py", {"keyring>=25"}), ("app.py", set())])
+def test_a_script_started_alone_installs_every_package_daodan_declares(script, left_out):
+    """`uv run --script` installs what the PEP 723 header lists and nothing else. Only the App keeps keys in the keyring."""
+    [header] = [line.removeprefix("# dependencies = ") for line in (SCRIPTS / script).read_text(encoding="utf-8").splitlines()
+                if line.startswith("# dependencies = ")]
     declared = tomllib.loads((SCRIPTS.parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
-    assert set(declared) - set(header) == {"keyring>=25"}
+    assert set(declared) - set(json.loads(header)) == left_out
 
 
 def test_the_table_pins_the_six_platforms_of_the_release():

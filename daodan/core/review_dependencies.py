@@ -51,27 +51,27 @@ def owners(index: dict, path: str) -> list:
 
 
 def _packages(stack, manifests, ranges):
-    """Sets of requests and pins per unit and import name. A moving source line changes neither."""
-    from daodan.core import versions
+    """Sets of requests and pins per unit and import name. A moving source line changes neither. A request that takes its
+    version from another file, a catalog or a constraints file, changes with that file too."""
+    from daodan.core import service_registry, versions
 
     packages, touched = defaultdict(set), set()
     for unit in stack["units"]:
         roots = tuple(sorted(unit["paths"]))
         for field in ("libraries", "resolved_libraries"):
             for lib in unit.get(field, ()):
-                site = lib.get("path")
-                if site not in manifests:
-                    continue
-                eco, key, marker, target = versions.library_key(lib)
-                local, name = key if eco == "npm" else (key, key)
-                identity = (site, roots, eco, name, local)
-                packages[identity].add((field, lib.get("version"), lib.get("group"), target, marker,
-                                        lib.get("optional"), lib.get("direct")))
-                # An archive or path request may carry no version. Its recorded declaration line
-                # is still evidence of contact with the diff, never a guess at a release.
-                line = lib.get("line")
-                if not lib.get("version") and line and any(r["start"] <= line <= r["end"] for r in ranges[site]):
-                    touched.add(identity)
+                given = service_registry._split_declared_in(lib.get("version_from"))[0]
+                for site in {lib.get("path"), given} & manifests:
+                    eco, key, marker, target = versions.library_key(lib)
+                    local, name = key if eco == "npm" else (key, key)
+                    identity = (site, roots, eco, name, local)
+                    packages[identity].add((field, lib.get("version"), lib.get("group"), target, marker,
+                                            lib.get("optional"), lib.get("direct")))
+                    # An archive or path request may carry no version. Its recorded declaration line
+                    # is still evidence of contact with the diff, never a guess at a release.
+                    line = lib.get("line")
+                    if not lib.get("version") and line and any(r["start"] <= line <= r["end"] for r in ranges[site]):
+                        touched.add(identity)
     return packages, touched
 
 

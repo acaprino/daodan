@@ -116,7 +116,7 @@ The model may still see proprietary source. The task sends neither whole files n
   literals and observed connections remain.
 - The environment prerequisite comes first in development. It adds no execution to the fast scan.
 - A failed or absent phase is a gap with its cause. It is never proof that the project contacts nothing.
-- The recognizer (`stack-analyzer/`) loses `src/rules/spec/hosts/`, the host fields of its CLI and the grammars bundled for them. `stack_recognition`
+- The recognizer (`mercury/`) loses `src/rules/spec/hosts/`, the host fields of its CLI and the grammars bundled for them. `stack_recognition`
   stops reading `hostHints`, `hostGaps` and host `mentions`.
 
 ## Alternatives considered

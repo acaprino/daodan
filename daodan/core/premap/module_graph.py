@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections import Counter
 from importlib import metadata
 from pathlib import Path, PurePosixPath
+import re
 
 from daodan.core.analysis_services import FactContext, FactResult
 
@@ -27,7 +28,7 @@ try:
 except metadata.PackageNotFoundError:
     _yaml_version = "unavailable"
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
-DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
+DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.4.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
 CACHE_KEYS = ("package-ecosystems-v2", "python-setup-call-v1", "image-pull-policy-v1", "maven-projects-v1")
 PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
@@ -37,6 +38,23 @@ PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
 
 
 DOCKER_HUB_HOSTS = {"docker.io", "index.docker.io", "registry-1.docker.io"}
+# The digest of an image, an identifier, by distribution/reference's own pattern (`digestPat`, v0.6.0, which BuildKit links).
+IMAGE_DIGEST = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-_+.][A-Za-z][A-Za-z0-9]*)*:[0-9A-Fa-f]{32,}")
+
+
+def is_image(reference: str) -> bool:
+    """Whether Docker can take `reference`, as far as its variables let it be read: a digest follows its `@`. In
+    `user:password@registry/app` a registry does: Docker refuses it, and its text would take the password into the map."""
+    name, at, digest = reference.partition("@")
+    unknown = digest.startswith("$") and "/" not in digest  # a variable holds the digest, which has no `/`
+    literal = digest.rstrip("}")  # the default of a variable can end with it: `${IMAGE:-app@sha256:…}`
+    return bool(name) and (not at or unknown or IMAGE_DIGEST.fullmatch(literal) is not None)
+
+
+def tag_and_digest(version: str) -> tuple[str, str]:
+    """The two parts of what follows an image's name, either of which can be empty: `22-alpine@sha256:…`."""
+    tag, _, digest = version.rpartition("@")
+    return (tag, digest) if IMAGE_DIGEST.fullmatch(digest) else (version, "")
 
 
 def normalize_image(reference: str) -> str:
@@ -55,6 +73,8 @@ def normalize_image(reference: str) -> str:
 
 def declared_image(reference: str) -> str:
     """The image repository when literal; a variable in only its tag/digest leaves the repository known."""
+    if not is_image(reference):
+        return ""
     prefix, variable, remainder = reference.partition("$")
     if not variable:
         return normalize_image(reference)

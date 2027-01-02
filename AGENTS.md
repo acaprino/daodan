@@ -285,6 +285,10 @@ Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, p
   gateway entra in `daodan/`. I test live (`@pytest.mark.live_llm`) restano opt-in (`DAODAN_LIVE_LLM=1`) e
   non entrano in Verify su `develop`.
 
+## AUAT
+
+Per il collaudo leggi [la guida](docs/guides/AUAT.md) e segui [l’agente AUAT](.claude/agents/auat.md) con le skill [AUAT](.claude/skills/auat/SKILL.md) e [Windows VM](.claude/skills/windows-vm/SKILL.md). Scegli i Gherkin pertinenti, comprese le procedure manuali. Usa Daodan sul desktop remoto autorizzato con mouse, tastiera e schermate. Tieni separati gli esiti automatici della CI.
+
 ## Markdown documentation
 
 Do not add, run, or require automated checks of the repository's Markdown documentation, including its formatting, links, contents, and consistency with code. Review documentation changes by reading them. Test executable behavior, including Markdown input or output where the product supports it.

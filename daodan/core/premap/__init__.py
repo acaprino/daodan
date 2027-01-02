@@ -45,7 +45,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
 from daodan.core.router import CatalogRouter  # noqa: E402
-from daodan.core import test_runners  # noqa: E402
+from daodan.core import test_runners, versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
@@ -170,6 +170,8 @@ def _key(facet: str, field: str, value, ecosystem=None) -> tuple[str, str]:
         return "file", str(value).split("#", 1)[0]
     if value and (facet, field) == ("packages", "name"):
         return "name", str(value).casefold()
+    if value and (facet, field) == ("packages", "version"):  # PEP 440's clauses have no order
+        return "version", versions.library_request(ecosystem, value)
     return "value", _canonical(value)
 
 
@@ -197,8 +199,9 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
             "#" in str(value) and "#" not in str(holder[name])):  # the same file, and its line
         holder[name] = value
-    elif (facet, where, entry.get("ecosystem")) == ("packages", "version", "nuget") and "$(" in str(value):
-        pass  # the expression that the file writes: MSBuild's evaluation, which comes before its readers, has its value
+    elif (facet, where, entry.get("ecosystem")) == ("packages", "version", "nuget") and "$(" in str(value) and (
+            entry["_from"][where].startswith(f"{dotnet.NAME}@")):
+        pass  # the expression that the file writes: the value kept is the one MSBuild evaluates
     elif not _same(facet, field, holder[name], value, entry.get("ecosystem")):
         entry.setdefault("conflicts", []).append({"field": where, "value": value, "source": source,
                                                   "kept_from": entry["_from"][where]})
@@ -287,10 +290,11 @@ def _import_line(item: dict) -> str:
 
 
 def package_variant(item: dict):
-    """A workflow can use several refs, and two npm groups can give one alias distinct targets."""
+    """A workflow can use several refs, two npm groups can give one alias distinct targets, and two conditions of an
+    MSBuild file two versions."""
     if item.get("ecosystem") == "npm" and item.get("package_name"):
         return item.get("group"), item["package_name"]
-    return item.get("version") if item.get("ecosystem") == "github-actions" else item.get("marker")
+    return item.get({"github-actions": "version", "nuget": "target"}.get(item.get("ecosystem"), "marker"))
 
 
 def _package_matcher(entries: list[dict], source: str):
@@ -301,10 +305,14 @@ def _package_matcher(entries: list[dict], source: str):
         return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
                 _file(item.get("declared_in")), _request(item))
 
+    def request(item):
+        version = item.get("version")
+        return versions.library_request(item["ecosystem"], version) if version else None
+
     def keys(item):
         base = site(item)
         for variant in (package_variant(item) or None, ...):
-            for version in (item.get("version") or None, ...):
+            for version in (request(item), ...):
                 yield base, variant, version
 
     index: dict[tuple, set[int]] = {}
@@ -316,7 +324,7 @@ def _package_matcher(entries: list[dict], source: str):
     def match(item):
         if not index or item.get("declared_in") is None:
             return None
-        base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
+        base, variant, version = site(item), package_variant(item) or None, request(item)
         found = index.get((base, variant, ...))
         if line := _import_line(item):  # two sources that give one line read one import, whatever release each gives it
             found = {i for i in found or () if _import_line(entries[i]) == line}
@@ -328,9 +336,12 @@ def _package_matcher(entries: list[dict], source: str):
         else:
             # Only an unmarked declaration can corroborate a different condition.
             fallback = None if variant else ...
-            found = index.get((base, fallback, version or ...))
+            # The version that MSBuild evaluated can be that of another condition of the file.
+            found = index.get((base, fallback, version if variant and item["ecosystem"] == "nuget" else version or ...))
             if not found and version:
                 found = index.get((base, fallback, None))
+            if found and not version and not variant and item["ecosystem"] == "nuget":
+                found = {min(found)}  # the reference alone, whose versions another file gives: each of its rows says it
         if not found or len(found) != 1:
             return None
         i = next(iter(found))
@@ -643,7 +654,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
-             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1"]
+             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1", "package-constraints-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 

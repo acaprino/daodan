@@ -261,6 +261,28 @@ describe('native package manifests', () => {
     ]);
   });
 
+  it('should give a Swift package its requirement with its kind, and none for a branch or a commit', async () => {
+    const manifest = [
+      'import PackageDescription',
+      'let package = Package(name: "Shop", dependencies: [',
+      '  .package(url: "https://git.example.test/cart.git", from: "1.2.0"),',
+      '  .package(url: "https://git.example.test/till.git", exact: "3.1.4"),',
+      '  .package(id: "shop.mail", from: "2.0.0"),',
+      '  .package(url: "https://git.example.test/icons.git", branch: "main"),',
+      '  .package(url: "https://git.example.test/stock.git", revision: "5dc7956"),',
+      '  .package(url: "https://git.example.test/label.git", "1.0.0"..<"2.0.0")])',
+    ].join('\n');
+
+    expect(await declared({ 'Package.swift': manifest })).toStrictEqual([
+      'cart from 1.2.0',
+      'till exact 3.1.4',
+      'shop.mail from 2.0.0',
+      'icons',
+      'stock',
+      'label',
+    ]);
+  });
+
   it('should not interpret strings, comments or similarly named modules as SDK use', async () => {
     const result = await scan({
       'App.swift':

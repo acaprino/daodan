@@ -63,8 +63,11 @@ function literalArguments(
 function requirements(
   items: Token[],
   remotes: Map<string, string>
-): { name: null | string; packages: Map<string, string> } {
+): { name: null | string; packages: Map<string, string>; declared: Map<string, string> } {
   const packages = new Map<string, string>();
+  // SwiftPM's requirement is a kind and a version: `from` also takes a later minor, `exact` nothing else. A branch or
+  // a commit is a place of the repository, and no version.
+  const declared = new Map<string, string>();
   let name: null | string = null;
   for (let i = 0; i + 2 < items.length; i++) {
     if (items[i].kind !== 'word' || items[i + 1].value !== '(') continue;
@@ -90,11 +93,13 @@ function requirements(
         const version =
           args.get('from') || args.get('exact') || args.get('branch') || args.get('revision') || '';
         packages.set(identity, version);
+        const kind = ['from', 'exact'].find((label) => args.get(label));
+        declared.set(identity, kind ? `${kind} ${version}` : '');
       }
       i = end;
     }
   }
-  return { name, packages };
+  return { name, packages, declared };
 }
 
 function pins(content: string): Map<string, { version: string; repo?: string }> {
@@ -161,8 +166,7 @@ export const detectSwiftComponent: ComponentMatcher = async (files, provider) =>
   if (manifest || resolved) {
     const remotes = new Map<string, string>();
     const text = manifest ? (await provider.open(manifest.fp)) || '' : '';
-    const { name, packages } = requirements(tokens(text, 'swift'), remotes);
-    const declared = new Map(packages);
+    const { name, packages, declared } = requirements(tokens(text, 'swift'), remotes);
     if (resolved) {
       for (const [id, pin] of pins((await provider.open(resolved.fp)) || '')) {
         if (manifest && !packages.has(id)) continue;

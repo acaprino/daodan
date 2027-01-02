@@ -982,7 +982,9 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
     [window] = [one for one in facts["starts"] if one.get("surface") == "desktop"]
     assert window["declared_in"] == "main.rs" and window["reaches"] == {
         "chain": ["main.rs"], "tech": "winit", "import": "screen::event_loop::EventLoop", "line": 1}
-    assert app.stated(window, {}) is None
+    # An answer of the UI model decides only for the folders it names.
+    assert app.stated(window, {}) == app.stated(window, {"elsewhere": [{"surface": "web"}]}) == "desktop"
+    assert app.stated(window, {".": [{"surface": "web"}]}) is None
     sources["a.service"] = service("/usr/bin/main daemon")  # the window opens without the service's word
     assert launches(dep) == facts
     del sources["a.service"]

@@ -10,12 +10,12 @@ CORE = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import technologies  # noqa: E402
-from test_codebase_map_stack_recognition import package_signs, recognized  # noqa: E402
+from test_codebase_map_stack_recognition import declared  # noqa: E402
 
 BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
 
 
-@pytest.mark.parametrize(("fixture", "ecosystem", "labels"), [
+LABELLED = [
     ("atuin", "crates", {
         "ratatui": "ratatui", "ratatui-core": "ratatui", "sqlx": "sqlx-rust", "rstest": "rstest",
         "proptest": "proptest", "wiremock": "wiremock-rs", "minijinja": "minijinja",
@@ -38,33 +38,26 @@ BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
     ("owncast", "go", {"github.com/oapi-codegen/oapi-codegen/v2": "oapi-codegen", "github.com/sqlc-dev/sqlc": "sqlc"}),
     ("hexpm", "hex", {"ecto": "ecto", "ecto_sql": "ecto", "oban": "oban", "broadway": "broadway",
                                  "esbuild": "esbuild", "tailwind": "tailwind"}),
-])
-def test_packages_have_their_native_identity_and_source_in_the_archive(real_stack, tmp_path, fixture, ecosystem, labels):
+]
+
+
+@pytest.fixture(scope="module")
+def shown(real_stack, tmp_path_factory):
+    return declared(tmp_path_factory.mktemp("system"), [(ecosystem, name) for _, ecosystem, labels in LABELLED for name in labels])
+
+
+@pytest.mark.parametrize(("fixture", "ecosystem", "labels"), LABELLED)
+def test_packages_have_their_native_identity_and_source_in_the_archive(shown, fixture, ecosystem, labels):
     with gzip.open(BENCH / "results/premap-runs" / f"{fixture}.json.gz", "rt", encoding="utf-8") as stream:
         runs = json.load(stream)["runs"]
     # The corpus stores coordinates only. Use them as an independent input to real manifest parsers.
     manager = {"crates": "cargo", "go": "gomod", "hex": "mix", "pub": "pub"}[ecosystem]
-    coordinates = {dep["depName"]: dep for run in runs if run["command"]["argv"][0] == "renovate"
-                   for file in json.loads(run["result"]["stdout"])["repositories"]["local"]["packageFiles"].get(manager, [])
-                   for dep in file.get("deps", ()) if dep.get("depName") in labels}
-    names = set(coordinates)
-    assert names == set(labels)
-    if ecosystem == "crates":
-        files = {"Cargo.toml": '[package]\nname = "sample"\nversion = "1.0.0"\n[dependencies]\n'
-                 + "".join(f'"{name}" = "1"\n' for name in sorted(names))}
-    elif ecosystem == "go":
-        # Reuse the recorded version. A synthetic v1.0.0 makes a module path ending in /v2 invalid.
-        files = {"go.mod": "module example.test/sample\n\nrequire (\n"
-                 + "".join(f"\t{name} {coordinates[name]['currentValue']}\n" for name in sorted(names)) + ")\n"}
-    elif ecosystem == "pub":
-        files = {"pubspec.yaml": "name: example\ndependencies:\n"
-                 + "".join(f"  {name}: ^1.0.0\n" for name in sorted(names))}
-    else:
-        deps = ", ".join(f'{{:{name}, "~> 1.0"}}' for name in sorted(names))
-        files = {"mix.exs": f"defmodule Example do\n defp deps, do: [{deps}]\nend\n"}
-    matches = package_signs(recognized(tmp_path, files))
-    actual = {(name, ident) for ident, name, path, _ in matches if path in files}
-    assert set(labels.items()) <= actual
+    names = {dep["depName"] for run in runs if run["command"]["argv"][0] == "renovate"
+             for file in json.loads(run["result"]["stdout"])["repositories"]["local"]["packageFiles"].get(manager, [])
+             for dep in file.get("deps", ())}
+    assert set(labels) <= names
+    for name, ident in labels.items():
+        assert (ident, name) in shown[ecosystem, name]
 
 
 def test_sdk_dependencies_and_windows_bindings_are_matched_at_their_manifests(real_stack, tmp_path):

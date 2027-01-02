@@ -43,7 +43,7 @@ from daodan.core.build_units import jsonc, parse_error
 from daodan.core.paths import in_dev_container, inside, is_dev_container_config, is_template_path
 from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappers, procfile, shell
 
-NAME, VERSION, RANK = "devcontainer", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "devcontainer", "daodan/premap/v5", "reader"
 FILE, HIDDEN = "devcontainer.json", ".devcontainer.json"
 # The three places of `is_dev_container_config`.
 PROJECT_FILES = {"devcontainers": (HIDDEN, f".devcontainer/{FILE}",
@@ -153,7 +153,8 @@ def _substitutions(text: str) -> tuple[str, list[str]]:
 
 
 def tasks(data: dict, lines: dict) -> tuple[list[Task], list[tuple[int, str]]]:
-    """The lifecycle commands in the order the specification runs them, and `(line, cause)` of each that is none."""
+    """The lifecycle commands in the order the specification runs them, and `(line, cause)` of each that is none. The
+    value of a credential that a command sets is left to the person, as in a Procfile (`procfile._private`)."""
     found, errors = [], []
     for hook in (HOST, *SETUP, *RUNNING):
         value = data.get(hook)
@@ -165,6 +166,9 @@ def tasks(data: dict, lines: dict) -> tuple[list[Task], list[tuple[int, str]]]:
                 continue
             if isinstance(command, str) or (isinstance(command, list) and all(isinstance(word, str) for word in command)
                                             and command[0].strip()):
+                said = command if isinstance(command, str) else shlex.join(command)
+                if (private := procfile._private(said)) != said:
+                    command = private  # a list too is a shell's text then: no program reads `$NAME` in an argument
                 found.append(Task(hook, name, line, command))
             else:
                 errors.append((line, f"`{name}` is neither a string nor a list of strings"))
@@ -528,13 +532,23 @@ def _packages(rel: str, data: dict, lines: dict) -> list[dict]:
     return found
 
 
+def _runtimes(rel: str, data: dict) -> list[dict]:
+    """The languages that the base image and the official Features install."""
+    from daodan.core.premap.mercury_manifests import feature_toolchain, image_toolchain
+
+    features = data.get("features")
+    found = [image_toolchain(data.get("image"), rel), *(
+        feature_toolchain(name, options, rel)
+        for name, options in (features.items() if isinstance(features, dict) else ()))]
+    return [tool for tool in found if tool]
+
+
 def run(context: FactContext) -> FactResult | None:
-    """The `starts` and `packages` of every Dev Container configuration of the snapshot (the module's docstring)."""
+    """The `starts`, `packages` and `toolchains` of every Dev Container configuration of the snapshot."""
     configs = sorted(rel for rel in context.inventory.headers
                      if is_dev_container_config(rel) and not is_template_path(rel) and not procfile._is_vendored(rel, context))
     if not configs:
         return None
-    from daodan.core.premap.mercury_manifests import image_toolchain
     starts, packages, tools, gaps = [], [], [], []
 
     def partial(rel: str, line: int, cause: str, remedy: str = REMEDY) -> None:
@@ -551,8 +565,7 @@ def run(context: FactContext) -> FactResult | None:
                          "remedy": "Correct the syntax of devcontainer.json and scan again."})
             continue
         packages += _packages(rel, data, lines)
-        if runtime := image_toolchain(data.get("image"), rel):
-            tools.append(runtime)
+        tools += _runtimes(rel, data)
         found, errors = tasks(data, lines)
         for line, cause in errors:
             partial(rel, line, cause)

@@ -10,7 +10,7 @@ import tomllib
 
 from packaging.utils import canonicalize_name
 
-from daodan.core import versions
+from daodan.core import tree_scope, versions
 from daodan.core.paths import inside
 from daodan.core.python_manifests import is_requirements, REQUIREMENTS, requirements_home
 from daodan.core.test_runners import PYTHON_RUNNERS
@@ -375,11 +375,18 @@ def python_environments(files) -> dict[str, str]:
     }
 
 
+def marking(files) -> list[str]:
+    """The `files` that can say where the environments are: not those of a dot folder that no criterion names
+    (`tree_scope`), where the perimeter reads pip's requirements files alone. A tool keeps its own there, as
+    repo2docker its notebooks' in `.binder/`, and only the suite that declares one installs it (`deps`)."""
+    return [rel for rel in files if tree_scope._dot_folder(posixpath.dirname(rel)) is None]
+
+
 def requirements_only(files) -> list[str]:
-    """`files`; where no folder of theirs has a mark (`PYTHON`), each that a requirements file of another name speaks
-    for (`requirements-dev.txt`, `requirements/base.txt`: `python_manifests.requirements_home`) has one too.
+    """The `files` of `marking`; where no folder of theirs has a mark (`PYTHON`), each that a requirements file of another
+    name speaks for (`requirements-dev.txt`, `requirements/base.txt`: `python_manifests.requirements_home`) has one too.
     shortcut: a project with one marked folder keeps today's environments; read each folder apart when a case has both."""
-    files = list(files)
+    files = marking(files)
     if any(posixpath.basename(rel) in PYTHON for rel in files):
         return files
     homes = {requirements_home(rel) for rel in files if rel.endswith(".txt") and is_requirements(rel)}
@@ -615,7 +622,7 @@ def plan(
     held = python_environments(files)
     resolved: list[tuple[dict, str, str | None, bool]] = []
     required: set[tuple[str, str]] = set()
-    marked = any(posixpath.basename(rel) in PYTHON for rel in files)
+    marked = any(posixpath.basename(rel) in PYTHON for rel in marking(files))
     for one in py_apps:
         root = posixpath.normpath(one.get("root") or ".")
         direct = _direct(one)

@@ -6,7 +6,7 @@ from pathlib import Path
 CORE = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
-from test_codebase_map_stack_recognition import fact, package_signs, recognized  # noqa: E402
+from test_codebase_map_stack_recognition import declared, recognized  # noqa: E402
 
 
 def test_registry_attributes_the_actual_dependency_to_its_manifest(real_stack, tmp_path):
@@ -56,6 +56,5 @@ def test_webjars_keep_the_maven_group_of_the_frontend_distribution(real_stack, t
              "org.webjars.npm:vue": "vue", "org.webjars.npm:vue-router": "vue-router",
              "org.webjars.npm:font-awesome": "fontawesome", "org.webjars.npm:dompurify": "dompurify",
              "org.webjars.npm:marked": "marked"}
-    packages = [fact("maven", name, "pom.xml#L1", "pre-map@1") for name in (*names, "com.example:bootstrap", "com.example:vue")]
-    found = package_signs(recognized(tmp_path, packages=packages))
-    assert {(name, entry) for entry, name, _, _ in found} == set(names.items())
+    found = declared(tmp_path, [("maven", name) for name in (*names, "com.example:bootstrap", "com.example:vue")])
+    assert {(name, entry) for signs in found.values() for entry, name in signs} == set(names.items())

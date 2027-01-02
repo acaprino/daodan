@@ -90,6 +90,7 @@ const read = [
   'build.gradle',
   'composer.json',
   'docker-compose.prod.yml',
+  'dockerfile-sync.instructions.md', // its content says that it is no Dockerfile
   'gradle/libs.versions.toml',
   'main.tf',
   'plugins.sbt',
@@ -116,7 +117,7 @@ const unread = {
     'test.versions.toml',
     'tools-composer.json',
   ],
-  'the inventory reads it': ['global.json', 'yarn.lock'],
+  'the inventory reads it': ['global.json', 'pubspec.yml', 'yarn.lock'],
   'it is part of a build, and what each project takes from it is asked of the build tool': [
     '.mvn/extensions.xml',
     'Directory.Build.targets',
@@ -128,11 +129,125 @@ const unread = {
     'versions.props',
   ],
   'it names no package': ['gradle.properties', 'mvnw', 'mvnw.cmd', 'repositories'],
-  'the tool looks for another name': ['lib.pom.xml', 'pom.template.xml', 'pubspec.yml'],
-  'it only begins like the name of the format': ['composer.yml', 'dockerfile-sync.instructions.md'],
+  'the tool looks for another name': ['lib.pom.xml', 'pom.template.xml'],
+  'it only begins like the name of the format': ['composer.yml'],
   'GitHub offers it to other repositories and does not run it here': ['workflow-templates/ci.yml'],
   'the inventory reports it as a gap, a binary lockfile': ['bun.lockb'],
-  'no reader yet': ['Shop.sqlproj', 'main.tofu', 'pixi.toml'],
+  'step 4 of Daodan takes only its `required_version`': ['main.tofu'],
+  'no reader yet': ['Shop.sqlproj', 'pixi.toml'],
+};
+
+/** Names for the expressions of the managers below, whose files no reader of the rules opens. */
+const named = [
+  '.buildkite/pipeline.yml',
+  '.circleci/config.yml',
+  '.config/mise/conf.d/shop.toml',
+  '.copier-answers.yml',
+  '.crow/build.yml',
+  '.devcontainer/devcontainer.json',
+  '.woodpecker/build.yml',
+  'Formula/shop.rb',
+  'azure-pipelines.yml',
+  'build.cake',
+  'helmfile.yaml',
+  'index.html',
+  'main.bicep',
+  'mise.toml',
+  'paper.typ',
+  'release.main.kts',
+  'rules.bzl',
+  'shop.MODULE.bazel',
+  'shop.cabal',
+  'shop.container',
+  'src/main/features/shop.json',
+  'tasks/main.yml',
+];
+
+/** The managers of which no reader of the rules opens a file, by the reason. */
+const withoutReader = {
+  'the inventory reads the release that its file states': [
+    'asdf',
+    'bazelisk',
+    'bun-version',
+    'mise',
+    'nodenv',
+    'nvm',
+    'proto',
+    'pyenv',
+    'ruby-version',
+    'rust-toolchain',
+    'terraform-version',
+    'terragrunt-version',
+  ],
+  'the reader of web pages opens it for its scripts, not as a manifest': ['html'],
+  'the name of the file gives the technology, and step 4 of Daodan reads what some of them declare':
+    [
+      'ansible',
+      'ansible-galaxy',
+      'apm',
+      'azure-pipelines',
+      'batect',
+      'batect-wrapper',
+      'bazel',
+      'bazel-module',
+      'bicep',
+      'bitbucket-pipelines',
+      'bitrise',
+      'buildkite',
+      'buildpacks',
+      'cake',
+      'circleci',
+      'cloudbuild',
+      'copier',
+      'cpanfile',
+      'crow',
+      'deps-edn',
+      'devbox',
+      'devcontainer',
+      'droneci',
+      'fleet',
+      'flux',
+      'fvm',
+      'git-submodules',
+      'gitlabci',
+      'gitlabci-include',
+      'gleam',
+      'gradle-wrapper',
+      'haskell-cabal',
+      'helm-requirements',
+      'helm-values',
+      'helmfile',
+      'helmv3',
+      'hermit',
+      'homeassistant-manifest',
+      'homebrew',
+      'jenkins',
+      'jsonnet-bundler',
+      'julia',
+      'kotlin-script',
+      'kustomize',
+      'leiningen',
+      'meteor',
+      'mint',
+      'osgi',
+      'paket',
+      'pre-commit',
+      'puppet',
+      'quadlet',
+      'renovate-config',
+      'runtime-version',
+      'scalafmt',
+      'smithy',
+      'terragrunt',
+      'tflint-plugin',
+      'travis',
+      'typst',
+      'unity3d',
+      'velaci',
+      'vendir',
+      'woodpecker',
+      'xcodegen',
+    ],
 };
 
 test('opens every name a manager accepts, or has the reason it does not', () => {
@@ -142,25 +257,30 @@ test('opens every name a manager accepts, or has the reason it does not', () => 
   ];
   const candidates = Object.values(unread).flat();
   const accepted = (file: FileSelector): string[] =>
-    typeof file === 'string' ? [file] : [...read, ...candidates].filter((name) => file.test(name));
+    typeof file === 'string'
+      ? [file]
+      : [...read, ...candidates, ...named].filter((name) => file.test(name));
 
-  // A manager none of whose files is read is a candidate as a whole.
-  const managers = managerCatalogue.filter(({ files }) =>
-    files.some((file) => accepted(file).some((name) => selects(readers, name)))
-  );
-  const names = new Set<string>();
-  for (const { id, files } of managers) {
-    for (const file of files) {
-      expect(accepted(file), `${id}: a name for ${String(file)}`).not.toStrictEqual([]);
+  const isRead = (name: string): boolean => selects(readers, name);
 
-      for (const name of accepted(file)) {
-        names.add(name);
+  const managers = managerCatalogue
+    .filter(({ files }) => files.length > 0)
+    .map(({ id, files }) => ({ id, names: files.map((file) => accepted(file)) }));
 
-        expect(selects(readers, name), `${id}: ${name}`).toBe(!candidates.includes(name));
-      }
+  expect(managers.filter(({ names }) => names.some((each) => each.length === 0))).toStrictEqual([]);
+
+  const compared = managers.filter(({ names }) => names.flat().some((name) => isRead(name)));
+
+  expect(
+    managers.filter((manager) => !compared.includes(manager)).map(({ id }) => id)
+  ).toStrictEqual(Object.values(withoutReader).flat().sort());
+
+  for (const { id, names } of compared) {
+    for (const name of names.flat()) {
+      expect(isRead(name), `${id}: ${name}`).toBe(!candidates.includes(name));
     }
   }
+  const names = new Set(compared.flatMap((manager) => manager.names.flat()));
 
-  expect(candidates.filter((name) => !names.has(name))).toStrictEqual([]);
-  expect(read.filter((name) => !names.has(name))).toStrictEqual([]);
+  expect([...candidates, ...read].filter((name) => !names.has(name))).toStrictEqual([]);
 });

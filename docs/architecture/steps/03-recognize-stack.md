@@ -113,11 +113,11 @@ identifies the registry package and the request. Daodan records `name=pretty` fo
 requested package and a compatible release. The [manifest reader](../../../daodan/core/premap/npm_lock.py)
 reuses the scan by file, section and import name. It sends remaining aliases together to the same parser
 with `--npm-aliases`, without scanning the project again. The manifest reader also takes the aliases that
-stand in a pnpm, Yarn or Bun catalog, and Renovate those of pnpm and Yarn. Each use retains the member manifest
-and the catalog that supplied the range. An invalid or unreadable alias, such as Yarn's `npm:^2.1.0`
-without a name, produces a `dependency_unresolved` gap. A lock entry remains independent evidence. The dependency check uses
-the registry name for the existing npm PURL and OSV lookup and keeps `pretty` as the alias in the
-evidence. The shared [version engine](../../../daodan/core/versions.py) compares the range.
+stand in a pnpm, Yarn or Bun catalog. Each use retains the member manifest and the catalog that supplied the range. An
+invalid or unreadable alias, such as Yarn's `npm:^2.1.0` without a name, produces a `dependency_unresolved` gap. A lock
+entry remains independent evidence. The dependency check uses the registry name for the existing npm PURL and OSV lookup
+and keeps `pretty` as the alias in the evidence. The shared [version engine](../../../daodan/core/versions.py) compares the
+range.
 
 #### Lockfiles
 
@@ -144,6 +144,13 @@ has the formats, the groups and the limits of each one.
 **Example.** The shop's `poetry.lock` holds `requests 2.32.5` in the groups `main` and `dev`, and `pytest 8.4.2` in `dev`.
 Daodan writes `requests` with `dev` and `prod`, and `pytest` with `dev`. Nothing was installed, and the map does not say
 that it was.
+
+A lockfile is read at the versions of its format that its own tool reads, less four that no reader here knows yet
+([table](../../upstream-gaps.md#versions-of-each-format)). At any other version its releases stay, without groups and
+links, and `model_partial` names the file.
+
+**Example.** The shop's `uv.lock` says `version = 2`, which uv 0.14 refuses. Daodan lists its releases and does not say
+which of them are only for development. The dependency check compares them and says that it is incomplete.
 
 **Example.** The shop's `yarn.lock` takes `@shop/ui 2.1.0` from `https://npm.shop.example/@shop/ui/-/ui-2.1.0.tgz`.
 Daodan writes the release, and `https://npm.shop.example` as its origin. The dependency check then never takes it for a
@@ -193,12 +200,19 @@ package of the same name on npm.
    leaves out on purpose, such as an image in a dot folder nobody names.
 4. **Run.** `package/dist/cli.mjs` runs on the pinned Node in a temporary working folder outside every project, with
    the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s). V8 old space has a 1,024 MiB limit.
-   The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.
+   The reply is bounded at 16 MiB, 100,000 items and 200,000 rows of lockfiles. Each normalized record is bounded at 64 MiB.
 
    The readers of the lockfiles run in the same process. Their module gets the name and the text of one file, and no
    argument, variable, folder or connection. It stops when it takes more than 512 MiB. A lockfile over 4 MiB (1 MiB for
-   `Pipfile.lock`) is not read. One that would bring the project over 100,000 releases, or their list over 8 MiB, is left
-   out whole. The reason of both is `too-large`, and the next lockfiles are read.
+   `Pipfile.lock`) is not read. All of them together have 200,000 rows and 8 MiB, those that Mercury reads by itself
+   included. A row is a package, a link between two packages, a root or another element of their lists. One that does not
+   fit is left out whole. The reason of both is `too-large`, and the next lockfiles are read. The rules of `overrides`,
+   `pnpm.overrides` and `resolutions` are rows too. A manifest whose rules do not fit gives none of them, and
+   `model_partial` names it.
+
+   **Example.** Each of the shop's 60 services has a `Cargo.lock` of 1,200 packages and 3,600 links. The map has the
+   packages of the first 41, and `lockfile_unreadable` names the other 19. The technologies and the rest of the
+   dependencies are all there, and the dependency check says that it is incomplete.
 5. **Signs.** `_signs` keeps each evidence item once and places it on an inventoried file. An `extension` item is
    bound to the first inventoried file with that suffix, in the folder or file the item cites, whose language is the
    suffix's own
@@ -253,6 +267,7 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
 | `lockfile_unreadable` | One lockfile and a reason: `invalid` when its reader refuses it or a merge left its marks there, `parser` when it ends the module, `too-large`, `unreadable`. The releases it gave stay, and the other lockfiles are read |
+| `model_partial` | One manifest or lockfile that Mercury did not read whole, with the reason in `detail`: `invalid-or-unsupported` for a damaged file or a version that no reader knows, `too-large` when its override rules do not fit, `binary-lock` for `bun.lockb`, `partial-lock`, `unreadable`, or packages that come from Git. What was read stays |
 
 [Gap kinds](../../reference/gap-kinds.md#recognize_stack) has the example of a scanner that fails after an earlier
 scan worked.

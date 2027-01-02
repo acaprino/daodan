@@ -269,6 +269,55 @@
     "declares": [],
     "contains": []
   },
+  "_hatch_toml": {
+    "files": {
+      "pyproject.toml": "[project]\nname=\"hub\"\ndependencies=[\"httpx\"]\n",
+      "hatch.toml": "[envs.default]\ndependencies=[\"pytest\"]\n"
+    },
+    "units": [
+      [
+        "hub",
+        "python-package",
+        ".",
+        [
+          "httpx",
+          "pytest"
+        ]
+      ]
+    ],
+    "declares": [],
+    "contains": []
+  },
+  "_pipfile": {
+    "files": {
+      "Pipfile": "[packages]\nhttpx=\"*\"\nleaf={path=\"lib\"}\n[dev-packages]\npytest=\"*\"\n",
+      "lib/pyproject.toml": "[project]\nname=\"leaf\"\n"
+    },
+    "units": [
+      [
+        "proj",
+        "python-package",
+        ".",
+        [
+          "httpx",
+          "pytest"
+        ]
+      ],
+      [
+        "leaf",
+        "python-package",
+        "lib",
+        []
+      ]
+    ],
+    "declares": [
+      [
+        "proj",
+        "leaf"
+      ]
+    ],
+    "contains": []
+  },
   "_cargo": {
     "files": {
       "Cargo.toml": "[workspace]\nmembers=[\"lib\"]\n",

@@ -10,7 +10,7 @@ from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.premap import origins
 
-NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v5", "scanner"
+NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v6", "scanner"
 SILENT = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "pdm.lock")  # their packages can have no address: the settings say it
 
 
@@ -23,15 +23,28 @@ def lockfiles(stack: dict) -> list:
     return mercury.releases(_facts(stack))
 
 
-def _facts(stack: dict) -> dict:
+def scanned(stack: dict) -> bool:
+    """Whether the Mercury of this release read this snapshot. A scan that found no fact records no `package_source`."""
     from daodan.core import stack_analyser
-    if stack.get("package_source") != stack_analyser.VERSION or NAME not in (stack.get("ran") or ()):
+    return NAME in (stack.get("ran") or ()) and stack.get("package_source") in (None, stack_analyser.VERSION)
+
+
+def _facts(stack: dict) -> dict:
+    if not scanned(stack):
         return {}
     return {key: stack[key] for key in ("packages", "toolchains", "node_lockfiles", "lockfiles") if stack.get(key)}
 
 
 def stack_inputs(stack: dict) -> list:
     return [stack.get("package_source"), _facts(stack)]
+
+
+def _image(row):
+    """The declaration with the digest of an image apart from its tag, as the other readers write it. Mercury gives the two
+    as Docker writes them. An image without a tag has its digest as its version too."""
+    from daodan.core.premap.module_graph import tag_and_digest
+    tag, digest = tag_and_digest(row.get("version", "")) if row["ecosystem"] == "docker" else ("", "")
+    return {**row, "version": tag or digest, "digest": digest} if digest else dict(row)
 
 
 def _cargo_sites(rows, inventory):
@@ -114,7 +127,7 @@ def run(context: FactContext) -> FactResult | None:
     from daodan.core import mercury
     if facts := _facts(context.stack):
         if rows := facts.get("packages"):
-            facts["packages"] = _sdk_pins(_cargo_sites([dict(row) for row in rows], context.inventory), context.inventory)
+            facts["packages"] = _sdk_pins(_cargo_sites([_image(row) for row in rows], context.inventory), context.inventory)
         if stated := _origins(mercury.releases(facts)):
             facts["package_origins"] = stated
         if locks := facts.get("lockfiles"):

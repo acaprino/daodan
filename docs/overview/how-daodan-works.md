@@ -227,7 +227,7 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
 - **Input:** the step 1 inventory and its perimeter.
 - **Where:** host only. The bundled recognizer runs on Daodan's pinned Node in its own folder and executes
   nothing of the project.
-- **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`stack-analyzer/`](../../stack-analyzer/README.md),
+- **Code:** `RecognizeStack` (`stack_recognition.py`, `stack_analyser.py`, [`mercury/`](../../mercury/README.md),
   `daodan/data/service-registry.json`).
 - **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), `tools`, the build
   tools, and `lockfiles`, the exact releases that the lockfiles record.

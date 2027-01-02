@@ -29,8 +29,8 @@ Step 3 also reads, on the host, the releases of `pnpm-lock.yaml`, `yarn.lock`, `
 Yarn's and Bun's do not. For npm 7 and later Mercury gives the releases, and `npm-files` who needs them.
 
 A source this file names runs only when the stack found one of its tools. A source it does not name is offered on
-every project: `angular-workspace` (which asks for a command only where a workspace file is), `renovate` and the
-static module graph are such sources (`daodan/core/premap/__init__.py`, `BUILD_TOOLS` and `_chosen`).
+every project: `angular-workspace` (which asks for a command only where a workspace file is), `mercury-manifests`,
+`mercury-yarn` and the static module graph are such sources (`daodan/core/premap/__init__.py`, `BUILD_TOOLS` and `_chosen`).
 
 ## Model (step 4)
 
@@ -41,12 +41,13 @@ source reads files and runs nothing of the project.
 |---|---|---|
 | module graph (`daodan/core/build_units.py`) | host | pnpm workspace declarations and named standalone Nx projects outside an Nx workspace |
 | `npm` (`premap/npm.py`) | container | the selected manager's package units, membership, edges and entry files. npm can also confirm script nodes |
-| `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, descriptions, file links, registry URLs and install script warnings |
+| `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, catalogs, descriptions, file links, registry URLs and install script warnings |
 | `npm-tests` (`premap/npm_tests.py`) | host | the `tests` entries: the `test` script and the runner it names |
 | `npm-start` (`premap/npm_start.py`) | host | the `starts` and `builds` entries of the `dev`, `start` and `build` scripts, Electron and Tauri apps |
 | `tsc` (`premap/tsc.py`) | container | each `tsconfig*.json` as TypeScript resolves it ([tsc](../tsc.md)) |
 | `angular-workspace` (`premap/angular_workspace.py`) | container | the projects and targets of an Angular workspace ([Angular CLI](../angular-cli.md)) |
-| `renovate` (`premap/renovate.py`) | container | the stated toolchains (Node, Bun, `packageManager`), catalogs, and the `yarn.lock` check ([Yarn](../yarn.md)) |
+| `mercury-manifests` (`premap/mercury_manifests.py`) | host | the stated toolchains (Node, Bun, `packageManager`) |
+| `mercury-yarn` (`premap/mercury_yarn.py`) | container | the `yarn.lock` check ([Yarn](../yarn.md)) |
 
 **Fast scan.** The map opens with package declarations and scripts. Package units, npm links, Lerna membership,
 Nx workspace projects and Angular projects wait for their tools in the container. A `model_not_run` gap identifies
@@ -97,7 +98,7 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
   and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`). `current` of `actions/setup-node` is `latest` too.
 - A range (`engines` `>=20`, `^1.1`, `20.x`) becomes the newest release of `mise ls-remote <tool>` that npm's own
   `semver` admits, judged on Daodan's Node in the container (`newest`); mise installs that release. A version or a name
-  of the same tool beside the range is installed instead, and the range is only checked by `verify`.
+  of the same tool beside the range is installed instead, and [must satisfy it](../mise.md#project-toolchains).
 
 - `toolchains_at` takes, for each folder, the nearest declaration of each tool; at the same depth a native file
   wins over a Dockerfile.
@@ -105,10 +106,13 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
   versions, names and ranges it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of them), the
   manager that restores it, the pnpm version, and the declarations to verify. An image tag that names
   no release produces a gap. It never authorizes selecting another release.
-- `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
-  installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
-  `process.release.lts`. A second version or name of one tool for one folder fails the check. A failed check is the
-  `module_environment_failed` gap.
+- `verify` is the check a restore passes before it installs, and a module before its build, tests and start: no failed
+  restore, each required tool installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or
+  `lts/<name>` matched against `process.release.lts`. A second version or name of one tool for one folder fails the
+  check. A failed check is `restore_failed` in a restore and `module_environment_failed` in a module. In a restore it says
+  which request is not met, the files that state it and the folder.
+  A name that the choice passed over for a number is not asked for. **Example.** The shop's workflows ask for Node 20 and
+  its `.nvmrc` for `lts/hydrogen`, which is Node 18. Daodan installs Node 20 and restores the packages.
 - A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
 **Example.** Cedar prepares stock data with Bun before the shop starts. A second folder
@@ -345,7 +349,7 @@ is free, with the remedy to close programs.
 - `daodan/core/preparation/base.py`, `__init__.py`: restore and rebuild lines, `toolchains` (mise), gap parsers.
 - `daodan/core/node_preparation.py`: the shared seed volumes.
 - `daodan/core/premap/npm.py`, `npm_lock.py`, `npm_start.py`, `npm_tests.py`, `tsc.py`, `angular_workspace.py`,
-  `renovate.py`, and `daodan/core/build_units.py`: the model.
+  `mercury_manifests.py`, `mercury_yarn.py`, and `daodan/core/build_units.py`: the model.
 - `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 6 tool.
 - `daodan/core/indexers/typescript.py`, `components.py`: the index.
 - `daodan/core/dynamic/javascript.py`, `runner.py`, `app.py`, `module_runtime.py`: tests, builds and starts.

@@ -109,7 +109,8 @@ def managers(archive, source, pin):
 def compiled():
     """The version of OSV-Scalibr and the folders of it that the WebAssembly links, as Go resolves them for the target
     of `build.sh`. Go downloads the modules it lacks, checks them against `go.sum` and runs none."""
-    shown = '{{with .Module}}{{if eq .Path "' + SCALIBR + '"}}{{.Version}} {{$.ImportPath}}{{end}}{{end}}'
+    version = "{{with .Replace}}{{.Path}}@{{.Version}}{{else}}{{.Version}}{{end}}"
+    shown = '{{with .Module}}{{if eq .Path "' + SCALIBR + '"}}' + version + " {{$.ImportPath}}{{end}}{{end}}"
     listed = subprocess.run(
         ["go", "list", "-deps", "-f", shown, "."], cwd=HERE.parent / "scalibr", check=True, stdout=subprocess.PIPE,
         text=True, env={**os.environ, "GOOS": "wasip1", "GOARCH": "wasm", "CGO_ENABLED": "0"}).stdout.split()

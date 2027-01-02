@@ -298,7 +298,7 @@ usa gli stessi obiettivi e le soglie già fissate in M.
       grande con `janura-bench`; tre ripetizioni; obiettivi fissati prima. Le richieste di rete si approvano una volta
       per analisi.
 - [ ] Se la regola passa: con un motore configurato l'App offre per default il piano del modello; le regole di legame
-      di `premap/renovate.py` si riducono a ciò che serve al piano di base. Se non passa: il compito resta spento e la
+      di `premap/mercury_ci.py` si riducono a ciò che serve al piano di base. Se non passa: il compito resta spento e la
       parte che non paga si toglie.
 - [x] L'ADR diventa `Accepted` (il proprietario, 17 dicembre, prima della misura) e assorbe, cancellandoli, gli ADR
       che il codice in vigore tocca.

@@ -9,7 +9,7 @@
 directory, even if the file is empty. The stack can show a trace of CircleCI, while the
 evidence says nothing about which module runs a pipeline.
 
-The scanner's [file matcher](../../stack-analyzer/src/matchAllFiles.ts) uses `file` for
+The scanner's [file matcher](../../mercury/src/matchAllFiles.ts) uses `file` for
 both files and directories. The inventory records files. Attaching an ordinary file sign
 to a descendant would give that file the technology's icon and could assert a service call.
 

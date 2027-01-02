@@ -1,0 +1,42 @@
+{
+  "protocol": "auat-protocol",
+  "version": "1.5.1",
+  "installedAt": "2027-01-02T14:36:15.481Z",
+  "upgradedAt": "2027-01-02T14:36:15.481Z",
+  "managedFiles": [
+    "qa/auat/engine/auat.mjs",
+    "qa/auat/engine/protocol.json",
+    "qa/auat/engine/package.json",
+    "qa/auat/engine/package-lock.json",
+    "qa/auat/engine/vm/bash.mjs",
+    "qa/auat/engine/.gitignore",
+    "qa/auat/engine/core/cases.mjs",
+    "qa/auat/engine/core/gherkin.mjs",
+    "qa/auat/engine/core/machines.mjs",
+    "qa/auat/engine/core/outcome.mjs",
+    "qa/auat/engine/core/playbook.mjs",
+    "qa/auat/engine/core/profile.mjs",
+    "qa/auat/engine/core/program.mjs",
+    "qa/auat/engine/core/recording.mjs",
+    "qa/auat/engine/core/report.mjs",
+    "qa/auat/engine/core/run.mjs",
+    "qa/auat/engine/core/session.mjs",
+    "qa/auat/engine/core/web.mjs",
+    "qa/auat/engine/core/windows.mjs",
+    "qa/auat/machines.env.example",
+    ".claude/agents/auat.md",
+    ".claude/skills/auat/SKILL.md",
+    ".claude/skills/windows-vm/SKILL.md"
+  ],
+  "templateHashes": {
+    ".github/workflows/auat.yml": "b6c4a1db9f66b9ae35c3b25633c69a5f1af5e3724c7aaebb8f58e5e810d5ba35",
+    "docs/guides/AUAT.md": "fc8007838648576f1f23f9633c9c12c3844954baff448580593b4bc3b2ed83f6",
+    "qa/auat/setup.mjs": "96e73edddb7a46ab9445aeb61b4a450340d8f74dc8c94b0667ff6b71d560f6f1",
+    "qa/auat/ui-map.md": "e2587601debe7f681adda14baef9b6a4f8dd4efdd32601ebc51dc6b852d7e022",
+    "qa/auat/playbook/smoke.feature": "8f5036eb6a728f16d71f7cd2b90fcdbec53c0e0d94759dbae584f1d8afa93a83",
+    "qa/auat/playbook/ui-quality.feature": "07207057a5d1265ac901f901ee2cc8f7d1f56f0abbe6a67ec7ebf2f07617a765",
+    "qa/auat/playbook/navigation-ux.feature": "c5f256cf5929078fb17927e3d8e915f083ad00f6a2741764ff4aef887fa7aa96",
+    "qa/auat/playbook/controls-forms.feature": "442c7b3fa4c9bad6cb5ae71517af4eec7afbd05029a5c9fdb2d04a099b54e4a2",
+    "qa/auat/playbook/journeys.feature": "d29a63834e459833c8f8a7bf47506140af37ac93545986370417ac33ab5dcd34"
+  }
+}

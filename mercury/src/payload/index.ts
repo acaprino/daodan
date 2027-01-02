@@ -12,6 +12,7 @@ import {
   evidenceKey,
   findHosting,
   findImplicitComponent,
+  isComponent,
   mentionKey,
   toEvidence,
 } from './helpers.js';
@@ -64,6 +65,8 @@ export class Payload implements Analyser {
   public evidence: Analyser['evidence'] = [];
   public mentions: HostMention[] = [];
   #virtual: boolean;
+  /** The paths, in the project, of the files that have the name of a rule and a text that its format refuses. */
+  #refused: string[] = [];
   #declarations = new Map<string, Declaration>();
   /** The key of every item in `evidence`: it is kept with the array, so that a merge does not have to build it again. */
   #evidenceKeys = new Set<string>();
@@ -142,6 +145,8 @@ export class Payload implements Analyser {
 
       const resArray = Array.isArray(res) ? res : [res];
       for (const pl of resArray) {
+        for (const path of pl.#refused)
+          options.inventory?.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
         if (pl.#virtual) {
           this.#absorb(pl);
         } else {
@@ -196,6 +201,13 @@ export class Payload implements Analyser {
 
       await ctx.recurse(options, file.fp);
     }
+  }
+
+  /**
+   * Say that the format of a file refuses it, so that the inventory lists it among the files with no facts.
+   */
+  refuse(path: string): void {
+    this.#refused.push(path);
   }
 
   /**
@@ -264,6 +276,8 @@ export class Payload implements Analyser {
    * Register the techs that declared packages, images, actions or Terraform resources point to.
    * Every name that matched is recorded as evidence, with the file that declares it.
    * `line` and `source` are for names another tool already read: they go in the evidence.
+   * With `runs` false the project only takes files from them, which shows a tool and never a component: the client that a
+   * build copies from the image of a database is no database of the project.
    */
   addDependencyTechs(
     names: string[],
@@ -272,11 +286,13 @@ export class Payload implements Analyser {
       file,
       line,
       source,
-    }: { type: SupportedDeps; file: string; line?: number; source?: string }
+      runs = true,
+    }: { type: SupportedDeps; file: string; line?: number; source?: string; runs?: boolean }
   ): void {
     const kind = evidenceKind(type);
     const { reasons, names: matched } = matchDependenciesWithNames(names, type);
     for (const [tech, reason] of reasons) {
+      if (!runs && isComponent(tech)) continue;
       this.addTech(tech, {
         reason: reason,
         evidence: (matched.get(tech) ?? []).map((value) => ({

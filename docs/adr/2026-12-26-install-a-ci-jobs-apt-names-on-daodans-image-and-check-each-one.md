@@ -21,7 +21,7 @@ Keep the fixed preparation image. A job the suite runs in installs its
 APT names on that image, whatever Ubuntu release or APT image the job
 names: the release is no reason to hold a step back, and the check below
 is what tells a name the image lacks. Use the Actions evaluator's chosen
-runner and the GitLab job's effective image in `premap.renovate`
+runner and the GitLab job's effective image in `premap.mercury_ci`
 (`_apt_target`). Where it is not Ubuntu 24.04, say it in the step's name
 (`_install_step`), which the gap of a failed step carries, or in the gap
 of the names Daodan does not move (`_apt_gap`). Treat

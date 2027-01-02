@@ -14,7 +14,7 @@ runs. A folder match alone gives insufficient evidence for a default.
 
 ## Decision
 
-In [`renovate._job_settings`](../../daodan/core/premap/renovate.py), use the existing
+In [`mercury_ci._job_settings`](../../daodan/core/premap/mercury_ci.py), use the existing
 GitHub Actions evaluator and shell working directories. For a job
 with no linked suite, retain literal workflow and job settings with the folders of
 shell steps proven eligible on Linux. Job settings override workflow settings.

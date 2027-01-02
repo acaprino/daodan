@@ -720,6 +720,23 @@ def test_an_image_a_build_only_copies_from_or_mounts_is_declared_with_the_runtim
         ("docker.io", 2), ("ghcr.io", 3), ("docker.io", 4), ("docker.io", 12)}
 
 
+def test_an_image_a_build_only_copies_from_is_no_second_version_of_a_runtime_its_bases_give():
+    """The rule of a fast scan (`test_an_image_that_a_build_only_copies_from_is_no_second_version_of_a_runtime`), also where
+    another build of the same file gives the base, and where the tag of the base has no value."""
+    def stages(base):
+        return [{"line": 2, "base": base, "commands": [{"kind": "COPY", "line": 3, "from": "node:16"},
+                                                       {"kind": "COPY", "line": 4, "from": "golang:1.24"}]},
+                {"line": 6, "base": "python:-slim", "unmatched": ["PY"], "commands": [
+                    {"kind": "RUN", "line": 7, "mounts": [{"type": "bind", "from": "python:3.9"}]}]}]
+    ctx = context("compose.yaml", "Dockerfile")
+    out = dockerfile.read(ctx, dockerfile.commands(ctx)[:1], [
+        {"returncode": 0, "stderr": "", "stdout": json.dumps({"builds": [
+            {"service": name, "dockerfile": "Dockerfile", "context": ".", "args": {}, "target": "", "stages": stages(base)}
+            for name, base in (("tools", "alpine:3.20"), ("web", "node:22.1.0"))]})}])
+    assert {(tool["tool"], tool["version"]) for tool in out["facts"]["toolchains"]} == {("node", "22.1.0"), ("go", "1.24")}
+    assert {image["name"] for image in out["facts"]["packages"]} == {"alpine", "golang", "node", "python"}
+
+
 def test_unrendered_template_dockerfile_and_compose_paths_are_skipped():
     """Unrendered Cookiecutter/Jinja template directories (`{{cookiecutter.project_name}}`) are not runnable
     Dockerfiles or Compose files and must produce no build or compose commands."""

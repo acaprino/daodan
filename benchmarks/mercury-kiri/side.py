@@ -132,10 +132,20 @@ def read_arm(directory):
     return record
 
 
-def measure(src, case, project, out):
-    """A side that may fail: `outcome.json` says how it ended and its first cause, and is there before step 9 is asked.
+def fault(text):
+    """A cause as data: the type of the error and the raw text, which only `candidate.said` may publish. Daodan writes
+    an error that it did not foresee as `Type: text`, and the type is a class this process has loaded."""
+    known, left = set(), [BaseException]
+    while left:
+        known.add((one := left.pop()).__name__)
+        left += one.__subclasses__()
+    kind = text.partition(": ")[0]
+    return {"type": kind if kind in known else None, "text": text}
 
-    The cause is the raw message: whoever publishes it cleans it."""
+
+def measure(src, case, project, out):
+    """A side that may fail: `outcome.json` says how it ended and its first cause (`fault`), and is there before step 9
+    is asked."""
     snap = out / "snapshot"
     outcome = {"state": "failed", "began": datetime.now(timezone.utc).isoformat(), "monotonic": [time.monotonic()]}
     try:
@@ -147,10 +157,10 @@ def measure(src, case, project, out):
             outcome.update(inventory_digest=digest, perimeter=perimeter(snap))
         else:
             step, said = next(iter(result["failed"].items()), ("modules.json", {"failed": "not written"}))
-            outcome["cause"] = f"{step}: {said['failed']}"
+            outcome["cause"] = {"step": step, **fault(said["failed"])}
     except Exception as error:  # a side without a result is a result: the pair keeps it with its cause
         state = "blocked" if type(error).__name__ == "Blocked" else "failed"
-        outcome.update(state=state, cause=f"{type(error).__name__}: {error}")
+        outcome.update(state=state, cause=fault(f"{type(error).__name__}: {error}"))
     outcome["monotonic"].append(time.monotonic())
     with suppress(OSError, ValueError):  # a side that failed early has no journal, or no step in it
         outcome["steps"] = steps(snap)[1]
@@ -186,7 +196,7 @@ def step9(manifest):
         json.dumps(answer)
     except Exception as error:
         missing = isinstance(error, FileNotFoundError) and not STEP9.is_file()
-        answer = {"state": "missing" if missing else "failed", "cause": f"{type(error).__name__}: {error}"}
+        answer = {"state": "missing" if missing else "failed", "cause": fault(f"{type(error).__name__}: {error}")}
     return {**answer, "seconds": round(time.monotonic() - began, 3)}
 
 

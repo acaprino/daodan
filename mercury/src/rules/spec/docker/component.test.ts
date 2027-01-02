@@ -147,4 +147,52 @@ services:
 
     expect([...flatten(res, { merge: true }).dependencies].sort()).toStrictEqual([]);
   });
+
+  it('should take no image that an override file takes away, and the ones it puts in place', async () => {
+    const provider = new FakeProvider({
+      paths: { '/': ['docker-compose.override.yml'] },
+      files: {
+        '/docker-compose.override.yml': `services:
+  api:
+    image: !reset null
+    build: .
+  web: !reset
+    image: node:22
+  jobs: !reset { image: 'golang:1.27' }
+  db:
+    image: !override postgres:18
+    ports: !override
+      - '5432:5432'
+  cache: !override
+    <<: !reset { image: 'mysql:8' }
+    image: redis:7
+`,
+      },
+    });
+    const result = flatten(await analyser({ provider }), { merge: true }).toJson('', true);
+
+    expect(
+      result.declarations?.map((item) => [item.type, item.name, item.version]).sort()
+    ).toStrictEqual([
+      ['docker', 'postgres', '18'],
+      ['docker', 'redis', '7'],
+    ]);
+  });
+
+  it('should take no image, and no password, from a registry that has its user in front', async () => {
+    const provider = new FakeProvider({
+      paths: { '/': ['compose.yaml'] },
+      files: {
+        '/compose.yaml':
+          'services:\n  cache:\n    image: redis:weak-word@registry.example.test/shop/cache:7\n  db:\n    image: postgres:18\n',
+      },
+    });
+    const result = flatten(await analyser({ provider }), { merge: true }).toJson('', true);
+
+    expect(result.declarations?.map((item) => [item.name, item.version])).toStrictEqual([
+      ['postgres', '18'],
+    ]);
+    expect(result.techs).not.toContain('redis');
+    expect(JSON.stringify(result)).not.toContain('weak-word');
+  });
 });

@@ -134,7 +134,9 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
    The `mercury-ci-files` reader reports recognized pipelines outside the supported set from the snapshot.
    In the container, `mercury-ci` reads GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut
-   manifests. It retains each external action ref and associates literal setup versions with their steps.
+   manifests. It retains each external action ref and associates literal setup versions with their steps. The version that
+   a Windows or macOS job sets up counts only where no job that Daodan can run sets that tool up
+   ([example](../../reference/tool-playbook.md#ci-evaluation--apt-prerequisites)).
    A separate `mercury-yarn` command reads registry origins and checks local paths before any restore.
    Both use Mercury's verified archive. Project bot settings cannot disable extraction or request outbound access.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
@@ -239,7 +241,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
-| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json` | Nothing: the official CLI is not run |
+| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json`, and the language release that an official one installs, [used where no other file states one](../../reference/tool-playbook.md) | Nothing: the official CLI is not run |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
 A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit

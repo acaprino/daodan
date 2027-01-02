@@ -56,8 +56,8 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 | --- | --- |
 | A module declares a file and the register was not written again, or the reverse | `tests/test_file_criteria.py` and `daodan formats check` |
 | A module looks for a file name, suffix or folder that no criterion covers | `tests/test_file_criteria.py`, which reads the literals of the code from its syntax tree |
-| A reader of the scanner opens a file its `reads` do not name | The scanner's own suite, which records every file opened in every test (`stack-analyzer/src/tests/openedFiles.ts`) |
-| A rule or reader changes and the register does not | The [Stack Analyzer workflow](../../.github/workflows/stack-analyzer.yml), which compares the register with the CLI it builds |
+| A reader of the scanner opens a file its `reads` do not name | The scanner's own suite, which records every file opened in every test (`mercury/src/tests/openedFiles.ts`) |
+| A rule or reader changes and the register does not | The [Mercury workflow](../../.github/workflows/mercury.yml), which compares the register with the CLI it builds |
 | The archive changes and the register names another release | `tests/test_file_criteria.py` |
 | The scanner says less on Daodan's copy than on the project | The manual comparison of the same workflow, which names everything the copy loses |
 

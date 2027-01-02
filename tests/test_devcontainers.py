@@ -9,9 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import dynamic, ecosystems, engine_pass, languages, modules, premap, snapshot
+from daodan.core import (dynamic, ecosystems, engine_pass, languages, module_derive, modules, premap, preparation,
+                         snapshot)
 from daodan.core.delegated_tasks import commands as commands_task, module_commands
-from daodan.core.dynamic import app, runner as dynamic_runner
+from daodan.core.dynamic import app, python as python_observer, runner as dynamic_runner
 from daodan.core.paths import is_dev_container_config
 from daodan.core.premap import command_nodes, compose, devcontainer, dockerfile
 from daodan.core.snapshot_store import open_snapshot
@@ -294,6 +295,29 @@ def test_a_list_is_the_program_s_arguments_as_they_are():
     assert [text for _, text in nodes[1]["runs"]] == ["npm ci", "npm test"]
 
 
+@pytest.mark.parametrize(("command", "said"), [
+    ("API_KEY=s3cr3t npm run dev", 'API_KEY="$API_KEY" npm run dev'),
+    ("cd web && env API_KEY=s3cr3t npm run dev", 'cd web && env API_KEY="$API_KEY" npm run dev'),
+    (["env", "API_KEY=s3cr3t", "npm", "run", "dev"], 'env API_KEY="$API_KEY" npm run dev'),
+    (["bash", "-c", "API_KEY=s3cr3t npm run dev"], "bash -c 'API_KEY=\"$API_KEY\" npm run dev'"),
+    ({"web": "API_KEY=s3cr3t npm run dev"}, 'API_KEY="$API_KEY" npm run dev'),
+    ("API_KEY=${localEnv:API_KEY:s3cr3t} npm run dev", 'API_KEY="$API_KEY" npm run dev')])  # the default is a value
+def test_the_value_of_a_credential_is_left_to_the_person(tmp_path, command, said):
+    """As in a Procfile (`procfile._private`). A list becomes a shell's text: nothing else gives the variable its value."""
+    config = {"forwardPorts": [3000], "postCreateCommand": command, "postStartCommand": command}
+    assert _starts(tmp_path, config) == [("npm", ["sh", "-c", said], 3000)]
+    nodes, _, gaps = command_nodes.read(CONFIG, json.dumps(config))
+    assert gaps == [] and "s3cr3t" not in json.dumps(nodes)
+    assert [(node["call"], node["open"]) for node in nodes[1:]] == [(["sh", "-c", said], ["API_KEY"])] * 2
+
+
+@pytest.mark.parametrize(("command", "argv"), [
+    ("NODE_ENV=development npm run dev", ["env", "NODE_ENV=development", "npm", "run", "dev"]),
+    (["env", "TOKEN_TTL=3600", "npm", "run", "dev"], ["env", "TOKEN_TTL=3600", "npm", "run", "dev"])])
+def test_a_variable_that_is_no_credential_keeps_its_value(tmp_path, command, argv):
+    assert _starts(tmp_path, {"postStartCommand": command}) == [("npm", argv, None)]
+
+
 def test_parallel_commands_are_apart_and_only_the_server_starts(tmp_path):
     config = {"postStartCommand": {"web": "vite --port 5173", "types": "tsc --watch"}}
     assert _starts(tmp_path, config) == [("vite", ["vite", "--port", "5173"], 5173)]
@@ -528,6 +552,86 @@ def test_a_compose_file_of_the_workspace_is_text_and_never_hides_the_application
     assert [one["argv"][1] for one in commands if one["argv"][0] != "sh"] == ["Dockerfile"]
 
 
+@pytest.mark.parametrize(("feature", "options", "tools"), [
+    ("node:2", {"version": "26.14.0", "pnpmVersion": "12.25.1"}, [("node", "26.14.0")]),
+    ("go", "1.24", [("go", "1.24")]),  # the specification's shorthand for the `version` option
+    ("java:1", {"version": "21-oracle"}, [("java", "21")]),  # a release and its vendor, as SDKMAN writes them
+    ("python@sha256:" + "a" * 64, {"version": "3.13"}, [("python", "3.13")]),
+    ("Node:2", {"version": "v22.1.0 "}, [("node", "22.1.0")]),  # a Feature's name has no case, and nvm takes the `v`
+    ("dotnet:2", {"version": "10.0-preview"}, [("dotnet", "10.0-preview")]),  # a channel: 10.0 is another release
+    ("ruby:1", {"version": "3.5.0-preview1"}, [("ruby", "3.5.0-preview1")]),
+    ("python:1", {"version": "3.12, 3.13"}, []),
+    ("node:2", {}, []),
+    *((name, {"version": word}, []) for name, word in (
+        ("node:2", "lts"), ("go:1", "none"), ("rust:1", "latest"), ("python:1", "os-provided"),
+        ("node:2", "${localEnv:NODE_VERSION}"), ("node:2", 22), ("docker-in-docker:2", "20.10"))),
+])
+def test_an_official_feature_of_a_language_states_its_release(feature, options, tools):
+    """A word names no release, and the `version` of another Feature is no toolchain."""
+    found = devcontainer._runtimes(CONFIG, {"features": {f"ghcr.io/devcontainers/features/{feature}": options}})
+    assert [(one["tool"], one["version"]) for one in found] == tools
+    assert {one["declared_in"] for one in found} <= {CONFIG}
+    other = {"features": {f"ghcr.io/shop/devcontainers-features/{feature}": options}}  # its options are its author's
+    assert devcontainer._runtimes(CONFIG, other) == []
+
+
+def test_the_first_names_of_the_features_still_state_a_release():
+    """The CLI takes `golang` and `node` for the Features that have a registry now, and `php` for none."""
+    found = devcontainer._runtimes(CONFIG, {"features": {"golang": "1.24", "node": {"version": "22"}, "php": "8.4"}})
+    assert [(one["tool"], one["version"]) for one in found] == [("go", "1.24"), ("node", "22")]
+
+
+def _module_shows(stated, root):
+    module = {"provenance": "build", "members": [{"path": root}], "ecosystems": [], "languages": {}, "files": [],
+              "manifests": []}
+    module_derive.attach_toolchains([module], stated)
+    return [tool["version"] for tool in module["toolchains"]]
+
+
+def _nearest(stated, root):
+    return [item["version"] for item in preparation.base.nearest_toolchains(stated, root, {"node", "java", "go"})]
+
+
+def _built_on(stated, root):
+    return [str(preparation.build_jdk_major({"jdk": preparation.jvm.build_jdk({"root": root, "tool": "maven"}, stated)}))]
+
+
+def _installed(stated, root):
+    planned = preparation.toolchains(stated)
+    assert planned["gaps"] == []
+    return [item["version"] for item in stated if f"{item['tool']}@{item['version'].removesuffix('.x')}" in str(planned["lines"])]
+
+
+def _tested_on(stated, root):
+    record = {"tests": [{"root": root, "runner": "pytest", "argv": ["pytest"], "declared_in": "pyproject.toml"}],
+              "toolchains": stated}
+    [run] = python_observer.plan(record, ["pyproject.toml"], lambda rel: PYPROJECT)["runs"]
+    return [item["version"] for item in run["toolchains"]]
+
+
+@pytest.mark.parametrize("choose,root,tool,own,container", [
+    (_module_shows, ".", "java", ("pom.xml#L9", "17"), (CONFIG, "21")),
+    (_module_shows, ".", "node", ("prod.Dockerfile", "22"), (".devcontainer/Dockerfile", "18")),
+    (_module_shows, "web", "node", (".nvmrc", "22"), ("web/.devcontainer.json", "18")),
+    (_nearest, "web", "node", (".nvmrc", "22"), ("web/.devcontainer.json", "18")),
+    (_built_on, ".", "java", ("pom.xml#L9", "17"), (CONFIG, "21")),
+    (_installed, ".", "dotnet", (".github/workflows/ci.yml", "8.0.x"), (CONFIG, "9.0")),
+    (_tested_on, ".", "python", ("pyproject.toml", ">=3.12"), (".devcontainer.json", "3.13")),
+])
+def test_what_the_project_states_comes_before_the_container_its_developers_work_in(choose, root, tool, own, container):
+    """The container is where someone edits the code: a pom of Java 17 is not built on the 21 of the editor, whichever
+    of the two was read first. Where no file of the project states the tool, the container's version is the one known."""
+    container, own = ({"tool": tool, "version": version, "declared_in": path} for path, version in (container, own))
+    assert choose([container, own], root) == choose([own, container], root) == [own["version"]]
+    assert choose([container], root) == [container["version"]]
+
+
+def test_a_version_of_another_folder_leaves_the_containers_one():
+    """`demo/.nvmrc` says nothing of the shop, whose only Node is the one of its container."""
+    assert _nearest([{"tool": "node", "version": "14", "declared_in": "demo/.nvmrc"},
+                     {"tool": "node", "version": "22", "declared_in": ".devcontainer.json"}], ".") == ["22"]
+
+
 def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):
     """Mercury derives one toolchain from the tag alongside the image and Feature packages."""
     name = "mcr.microsoft.com/devcontainers/python"
@@ -539,7 +643,7 @@ def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):
         context = premap.Context(manifest, store)
         own = devcontainer.run(context)
         found = own["facts"]
-    assert [(row["tool"], row["version"]) for row in found["toolchains"]] == [("python", "3.13")]
+    assert [(row["tool"], row["version"]) for row in found["toolchains"]] == [("python", "3.13"), ("node", "22")]
     assert set(own["facts"]) == {"packages", "toolchains"} and [
         (row["ecosystem"], row["name"], row.get("version")) for row in own["facts"]["packages"]] == [
         ("docker", name, None), ("devcontainer-feature", "ghcr.io/devcontainers/features/node", "1.6")]

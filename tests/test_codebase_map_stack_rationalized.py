@@ -328,6 +328,37 @@ def test_a_package_of_the_version_catalog_links_to_each_module_that_uses_it(real
         ":domain": [("domain/build.gradle.kts", 2, "2.18.1")], ":api": [("api/build.gradle.kts", 2, "2.18.1")], ":": []}
 
 
+@pytest.mark.parametrize("installed,used", [
+    (["base.txt"], {"flask"}), (["base.txt", "limits.txt"], {"flask", "celery"})], ids=["a limit", "installed too"])
+def test_a_package_that_pip_only_limits_is_no_technology_of_the_module(real_stack, tmp_path, installed, used):
+    """`limits.txt` gives the versions of what `base.txt` asks for, and of celery, which the shop does not ask for: a
+    limit makes no module use celery. Where a command of the shop installs `limits.txt` too, it does."""
+    lists = " ".join(f"-r requirements/{name}" for name in installed)
+    record = _stack(tmp_path, {
+        "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n", "shop.py": "import flask\n",
+        "requirements/base.txt": "-c limits.txt\nflask\n", "requirements/limits.txt": "flask==3.0.0\ncelery==5.3.0\n",
+        "Makefile": f"install:\n\tpip install {lists}\n"})
+    [unit] = [unit for unit in record["units"] if unit["paths"] == ["."]]
+    assert {"flask", "celery"} & set(unit["technologies"]) == used == {lib["id"] for lib in unit["libraries"]}
+
+
+def test_a_package_of_a_pnpm_catalog_is_of_the_modules_that_take_its_version_not_of_the_catalog_s(real_stack, tmp_path):
+    """The workspace's file gives the versions of react and vue. `ui` takes react's, nobody vue's, and the root, which
+    holds the file, has neither: only its `overrides` ask for a package there, as they do for express."""
+    record = _stack(tmp_path, {
+        "package.json": '{"name": "shop", "private": true}\n',
+        "pnpm-workspace.yaml": ("packages: [ui]\ncatalog:\n  react: ^19.0.0\n  vue: ^3.5.0\n  express: ^5.0.0\n"
+                                "overrides:\n  express: 'catalog:'\n"),
+        "pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}\n",
+        "ui/package.json": '{"name": "ui", "dependencies": {"react": "catalog:"}}\n',
+    }, models=(_npm({".": "shop", "ui": "ui"}),))
+    units = {u["paths"][0]: u for u in record["units"]}
+    assert {path: [(lib["name"], lib["path"], lib.get("version")) for lib in unit["libraries"]]
+            for path, unit in units.items()} == {
+        ".": [("express", "pnpm-workspace.yaml", "^5.0.0")], "ui": [("react", "ui/package.json", "^19.0.0")]}
+    assert "react" in units["ui"]["technologies"] and not {"react", "vue"} & set(units["."]["technologies"])
+
+
 def test_a_library_has_the_version_its_package_fact_states_and_none_where_the_manifest_writes_none(real_stack, tmp_path):
     """The declared requirement, never resolved: a range as package.json writes it, the catalog's version of the
     `libs.*` accessor the build script uses; a Git reference has none, and the key is absent."""

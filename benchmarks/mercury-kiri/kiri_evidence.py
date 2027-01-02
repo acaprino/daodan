@@ -1,8 +1,13 @@
 """Compare two Kiri snapshots. Publish counts and package evidence without commands, code or project settings."""
 
+import ast
 import collections
+import errno
 import hashlib
+import itertools
 import json
+import os
+import string
 
 # The dependency readers: Renovate on the reference side, those that replaced it on the other.
 READERS = ("renovate", "mercury-ci", "mercury-yarn", "mercury-manifests", "mercury-ci-files")
@@ -33,6 +38,36 @@ def clean(x):
     ):
         return "hash:" + digest(x)
     return x
+
+
+def sentences(checkout):
+    """What the code of a Daodan checkout can say, read as syntax: its literals of two words or more, beside the
+    messages of the system."""
+    found = {os.strerror(code) for code in errno.errorcode}
+    for path in (checkout / "daodan").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_bytes())):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                found.add(node.value.strip())
+    return {one for one in found if sum(word.strip(string.punctuation).isalpha() for word in one.split()) > 1}
+
+
+def told(text, sentences):
+    """The `sentences` that `text` holds, and an ellipsis for anything else. An error quotes what a program printed or a
+    file holds, and no form tells a credential, an address or a folder of a person from any other word."""
+    own = bytearray(len(text))
+    for one in sentences:
+        at = text.find(one)
+        while at >= 0:
+            end = at + len(one)
+            cut = text[at - 1 : at + 1] if at else "", text[end - 1 : end + 1] if end < len(text) else ""
+            if not any(two and two.isalnum() for two in cut):  # not in the middle of a word
+                own[at:end] = b"\1" * len(one)
+            at = text.find(one, at + 1)
+    runs = [(kept, "".join(text[n] for n in run)) for kept, run in itertools.groupby(range(len(text)), own.__getitem__)]
+    if not any(kept for kept, _ in runs):
+        return ""
+    words = "".join(run if kept or not any(map(str.isalnum, run)) else " … " for kept, run in runs)
+    return " ".join(words.split())[:300]
 
 
 def val(d, *names):
@@ -186,7 +221,7 @@ def outline(d):
 
 
 def outcome(before, after):
-    """Whether the times of two finished sides belong to the comparable subset, and why not (README, «Comparable»).
+    """Whether the times of two finished sides belong to the comparable subset, and why not (README, «Time»).
 
     `source_missing`: a source failed, was unavailable or did not run, or the old reader has no result.
     `different_outcomes`: the same work ended another way on one side, so its time measures something else."""
@@ -208,14 +243,85 @@ def outcome(before, after):
     return ("different_outcomes" if different else "comparable"), different
 
 
-def _failures(side):
-    """The major failures by kind and source. The readers replaced one another, so they count as one source."""
-    found = collections.Counter()
+def measured(record):
+    """Whether a record holds a measure of its two revisions: both sides ended, and read one input."""
+    return record.get("state", "complete") == "complete" and record.get("class") != "invalid"
+
+
+def _failures(side, readers=sum):
+    """The major failures by kind and source. The readers replaced one another, so they count as one source: `readers`
+    says how their counts do."""
+    found = collections.defaultdict(list)
     for name, count in side["partial"].items():
         kind, _, source = name.partition(" ")
         if kind in MAJOR:
-            found[kind, "reader" if source in READERS else source] += count
-    return found
+            found[kind, "reader" if source in READERS else source].append(count)
+    return collections.Counter({key: readers(counts) for key, counts in found.items()})
+
+
+def said_twice(before, after):
+    """Whether two readers that each state the gaps one reader stated may be all that keeps a pair from `comparable`.
+    The counts cannot say that both speak of one file: the rows of a pair can (`other_work`)."""
+    return (
+        outcome(before, after)[0] == "different_outcomes"
+        and _failures(before, max) == _failures(after, max)
+        and before["partial_installs"] == after["partial_installs"]
+    )
+
+
+def tools(arm):
+    """The seconds of each source of a side that had commands for the engine, the dependency readers apart. A record
+    made before `programs` names every source that ran."""
+    sent = arm["programs"] if "programs" in arm else [name for name, one in arm["sources"].items() if one[0] == "ran"]
+    return {name: arm["sources"][name][1] or 0 for name in sent if name not in READERS}
+
+
+def releases(arm, name):
+    """The release of a source that answered, and those that the setup of its containers installed."""
+    release, used = arm["programs"][name] if "programs" in arm else (None, [name])
+    installed = [one for tool in used for one in arm["containers"].get(tool, {}).get("installed", ())]
+    return {one for one in (release, *installed) if one}
+
+
+def other_work(record, gaps):
+    """What the two sides of a pair did differently, the dependency readers apart: then a part of the time between them
+    is not the readers'. Nothing when they did the same work, None when the record shows no difference and cannot say
+    that there is none.
+
+    `class` counts gaps for the published table. This reads which tools ran, with which releases, and each failure once
+    (`_by_file`): a file that two readers name, or none, was withheld all the same. A toolchain that was not available
+    is no reason here. It is a gap for each declaration that names it, and the releases that ran are compared instead.
+    `gaps` has the `premap.gaps` rows of each side, or nothing when they are lost."""
+    before, after, arms = record["before"], record["after"], record.get("arms")
+    sides = (("a", before), ("b", after))
+    found = [f"{key}: {name} {state}" for key, side in sides for name, state in side["errors"].items()]
+    if not found and record.get("class") == "source_missing":
+        found = list(record["reasons"])
+    if before["partial_installs"] != after["partial_installs"]:
+        found.append("the roots installed in part are not the same")
+    if arms:
+        a, b = (tools(arms[key]) for key in "ab")
+        for name in sorted(a.keys() ^ b.keys()):
+            found.append(f"{name} ran on {'a' if name in a else 'b'} alone, {a.get(name, b.get(name))} s")
+        for name in sorted(a.keys() & b.keys()):
+            old, new = (releases(arms[key], name) for key in "ab")
+            if old != new:
+                found.append(f"{name}: {' '.join(sorted(old - new)) or '-'} / {' '.join(sorted(new - old)) or '-'}")
+    if gaps:
+        old, new = ({*_by_file(rows)} for rows in gaps)
+        found += [f"{' '.join(filter(None, one))}: {'a' if one in old else 'b'} alone" for one in sorted(old ^ new)]
+    return found if found or (arms and gaps) else None
+
+
+def _by_file(rows):
+    """Each failure once. A file that could not be read is one for every source that needed it, and any other failure
+    is of the source that states it."""
+    for kind, _, path, sources in rows:
+        if kind == "manifest_unreadable":
+            yield kind, "", path
+        elif kind in MAJOR and kind != "toolchain_unavailable":
+            for source in sources:
+                yield kind, "reader" if source in READERS else source, path
 
 
 def changed_input(a, b):

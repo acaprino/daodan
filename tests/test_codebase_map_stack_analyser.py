@@ -214,19 +214,24 @@ def test_item_budget_includes_every_nested_component_before_normalization(monkey
         stack_analyser.npm_aliases([(f"alias{i}", "npm:real@^1") for i in range(10)])
 
 
-def test_the_releases_of_the_lockfiles_have_the_same_budget_of_their_own(monkeypatch):
-    lock = {"path": "yarn.lock", "packages": [["one", "1.0.0"], ["two", "1.0.0", "dev"]]}
-    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 5)
-    stack_analyser._check_size({"lockfiles": [lock, lock, None, {"packages": None}]})
-    with pytest.raises(container.Gap, match="exceeds 5 locked packages"):
-        stack_analyser._check_size({"lockfiles": [lock] * 3})
-    with pytest.raises(container.Gap, match="exceeds 5 items"):
-        stack_analyser._check_size({"lockfiles": [{"packages": []}] * 5})
-    with pytest.raises(container.Gap, match="exceeds 5 items"):
-        stack_analyser._check_size({"lockfiles": [{**lock, "roots": [[0, "dev"]], "edges": [[0, 1]] * 3}]})
-    for field, value in (("conditional", [0, 1, 0]), ("extraComplete", True), ("markers", "")):
-        with pytest.raises(container.Gap, match="exceeds 5 items"):
-            stack_analyser._check_size({"lockfiles": [{**lock, field: [value] * 4}]})
+def test_the_lockfiles_have_one_budget_of_their_own_where_every_list_counts(monkeypatch):
+    """Mercury stops at the same count and names the files it left out. An answer over it is one that Mercury did not bound."""
+    cargo = {"path": "Cargo.lock", "packages": [["one", "1.0.0"], ["two", "1.0.0", "dev"]], "edges": [[0, 1]],
+             "roots": [[0, "dev"]]}
+    npm = {"path": "package-lock.json", "nodes": [{}, {}], "skipped": 1}
+    pnpm = {"path": "pnpm-lock.yaml", "nodes": [{}], "edges": [{}], "roots": [{}], "skipped": 0}
+    rules = [{"path": "package.json", "selector": [{}, {}]}] * 3
+    answer = {"lockfiles": [cargo, None, {"packages": None}], "npmLocks": [npm], "nodeLocks": [pnpm], "nodeOverrides": rules}
+    monkeypatch.setattr(stack_analyser, "MAX_LOCK_ROWS", 12)
+    # Five files and the answer itself. Their rows are not among them, and no more are the rules that change them.
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 7)
+    stack_analyser._check_size(answer)
+    for field, lock in (("lockfiles", {"markers": [""]}), ("npmLocks", {"nodes": [{}]}),
+                        ("nodeLocks", {"nonRegistry": [""]}), ("nodeOverrides", {})):
+        with pytest.raises(container.Gap, match="exceeds 12 lockfile rows"):
+            stack_analyser._check_size({**answer, field: [*answer[field], lock]})
+    with pytest.raises(container.Gap, match="exceeds 7 items"):
+        stack_analyser._check_size({"lockfiles": [{"packages": []}] * 7})
 
 
 def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):
