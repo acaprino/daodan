@@ -128,14 +128,15 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
 - **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
   workflows ask for Node 20 and `.nvmrc` for `lts/hydrogen`, which is Node 18. Every revision installs Node 20, because
   a number wins over a name. The old one then asked for the line too, and the restore did not start. `.37` dropped the
-  line, and npm installed the 1,377 additional entries. The line is read again, so the restore is
-  [refused again](https://github.com/acaprino/daodan/actions/runs/53309781475): a defect of
-  [the check](../../docs/reference/build-tools/families/node.md#node-choice-and-pin), open. On `anything-llm` one
-  installed package has another version or folder, and the two records keep only counts. Both sides are partial in the
-  same three roots. One item of the [coverage proof](native/test_06_copertura.py) exports each row, and it has not run
-  yet. The three Windows and macOS workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is
-  lost. In eight projects, `pyfa` and `sharex` among them, no Linux job gives the version of a tool and a Windows or
-  macOS job does. It is read again. In `pyfa`, `pot-desktop` and `flow-launcher` a file of the project states it too.
+  line, and npm installed the 1,377 additional entries. The line is read again, and
+  [the check](../../docs/reference/build-tools/families/node.md#node-choice-and-pin) now asks only for what the choice
+  kept: [in Kiri](https://github.com/acaprino/daodan/actions/runs/53322685866), on the trial build `391d43ea` of
+  2 January 2027, npm installs 1,377 entries. On `anything-llm` one installed package has another version or folder, and
+  the two records keep only counts. Both sides are partial in the same three roots. One item of the
+  [coverage proof](native/test_06_copertura.py) exports each row, and it has not run yet. The three Windows and macOS
+  workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost. In eight projects, `pyfa` and
+  `sharex` among them, no Linux job gives the version of a tool and a Windows or macOS job does. It is read again. In
+  `pyfa`, `pot-desktop` and `flow-launcher` a file of the project states it too.
 - **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
   `localsend` and `WORKSPACE.bzlmod` in `re2`. None of them adds or removes a name: no reader opens the first three
   kinds, and the last holds only comments. Common files have matching hashes. The other 250 pairs have identical
@@ -197,15 +198,19 @@ In the eleventh, `polar`, `tsc` did not start on the old side alone.
 | Gradle | `nowinandroid` | The 1,800 seconds that the commands of one run have together |
 | npm | `eshop` | Two workflows ask for two lines of Node, `20.x` and `lts/*`. The name wins and its release is no 20, so Daodan installs no Node and the restore does not start ([rule](../../docs/reference/build-tools/mise.md#project-toolchains)) |
 | `tsc` and the installed packages of npm | `navidrome`, `bootzooka`, `plausible`, `nx-examples` (Nx too) | **A defect of Daodan, open** ([problem](../../docs/reference/tool-playbook.md#how-node-projects-are-composed-and-prepared)). The restore leaves in its home a folder that only its user opens, and the step that hands the copy to the next container cannot read it |
-| `tsc`, old side only | `polar` | Not recorded, and not run again |
+| `tsc`, old side only | `polar` | Not recorded. In a [new pair](https://github.com/acaprino/daodan/actions/runs/53308560047) of 2 January 2027, with the trial build `345d9b70`, the first restore of its packages stopped at Daodan's limit of 1,800 seconds on both sides. The old side ended after 3,210 seconds, and the other was stopped at 3,900 |
 
 [native/test_06_copertura.py](native/test_06_copertura.py) runs each of them alone in Kiri and writes the first line of its
 error. On 2 January 2027 nine of the eleven ran again on the trial build `757f4d6e`, and the same sources stopped
 ([first run](https://github.com/acaprino/daodan/actions/runs/53309781475),
-[second run](https://github.com/acaprino/daodan/actions/runs/53309793373)). `nowinandroid` and `polar` wait for a run.
+[second run](https://github.com/acaprino/daodan/actions/runs/53309793373)). `nowinandroid` waits for a run, and `polar`
+for a pair with [more time](#compare-a-reviewed-candidate-with-35).
 
 The first run also checked what is read again: the images of `beszel`, `full-stack-fastapi`, `litestar-fullstack` and
 `opengist`, and the runtimes of `caprine`, `elk`, `full-stack-fastapi`, `pyfa` and `sharex`. All of them are in the map.
+It passed on `caprine` although Daodan had refused its restore. The test now asks `caprine` and `elk` for installed packages
+too, and [it passes](https://github.com/acaprino/daodan/actions/runs/53322685866) on `391d43ea`: 1,377 in `caprine`, 1,543
+in the root of `elk` and 1,280 in its `docs` folder.
 
 ## Node overrides
 
@@ -624,6 +629,8 @@ revisions of Daodan: a difference can come from something else than the dependen
 | `differences.csv` | What one side alone has, with who states it |
 | `summary.json` | The totals, each case without a complete pair and its cause, the reasons of the pairs left out, the logs that cannot be read and, under `attempts`, each record that no sum has: failed, repeated or rejected, with its cause and times |
 
+[Step 9 on the same pairs](#step-9-on-the-same-pairs) compares the advisories of these records.
+
 To measure one case again, start its ID alone. A case with two records needs the one that counts:
 `--main axum=RUN/logs/test_pair_ba_axum_0/axum.log`, the end of its path. Taking the better one would be a selection.
 
@@ -682,10 +689,9 @@ After the warm-up that is what a single kind of project needs, such as the JDK f
 ### On the AWS machine
 
 [wsl.sh](wsl.sh) prepares Ubuntu under WSL 2 as root, in `/root/mercury-kiri`, and measures a list of pairs one at a
-time. WSL shuts an idle distribution down
-[after 15 seconds](https://learn.microsoft.com/windows/wsl/wsl-config#general-wsl-settings), and
-[a service does not keep it alive](https://devblogs.microsoft.com/commandline/systemd-support-is-now-available-in-wsl/),
-so the list keeps a hidden `wsl.exe`. From PowerShell, each line in a call of its own:
+time. The list keeps a hidden `wsl.exe`, because
+[an idle distribution stops](../../docs/reference/tool-playbook.md#the-tools-daodan-relies-on). From PowerShell, each line
+in a call of its own:
 
 ```powershell
 wsl -u root -e bash -c 'mkdir -p /root/mercury-kiri; curl -fsSLo /root/mercury-kiri/wsl.sh https://raw.githubusercontent.com/acaprino/daodan/COMMIT/benchmarks/mercury-kiri/wsl.sh'
@@ -724,8 +730,8 @@ full. Names, versions and paths stay as the project writes them, except an addre
 digest. The corpus is public: a private project has no place here.
 
 Beside it, `<case>.rows-a.log` and `<case>.rows-b.log` hold every row of a finished side with its sources.
-`<case>.step9-a.log` and `<case>.step9-b.log` hold what the dependency check reads of each side, or `not_run` for one
-that did not get that far.
+`<case>.step9-a.log` and `<case>.step9-b.log` hold what [the dependency check](#step-9-on-the-same-pairs) reads of each
+side, or `not_run` for one that did not get that far.
 
 The first pairs of this driver, on 2 January 2027 with the package of `0a8287e4`, went from 139.922 to 87.646 s on
 `commerce`, from 98.943 to 58.863 s on `axum` and from 689.711 to 610.022 s on `hoppscotch` on GitHub Windows, and from
