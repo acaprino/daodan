@@ -51,6 +51,26 @@ test('reads toolchains once and keeps candidates separate from extracted facts',
   ]);
 });
 
+test('keeps the long-term support line that an nvmrc names, never a path or an address', async () => {
+  const files = {
+    '/.node-version': 'lts/*\n',
+    '/.nvmrc': 'lts/hydrogen # the line of Electron\n',
+    '/.tool-versions': 'nodejs ../iron lts/a/b https://example.test/node\n',
+  };
+  const provider = new FakeProvider({
+    paths: { '/': Object.keys(files).map((file) => file.slice(1)) },
+    files,
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
+
+  expect(inventory.toolchains).toStrictEqual([
+    { path: '.node-version', tool: 'node', version: 'lts/*' },
+    { path: '.nvmrc', tool: 'node', version: 'lts/hydrogen' },
+  ]);
+});
+
 test('keeps npm and pnpm override selectors separate from dependency requests', async () => {
   const provider = new FakeProvider({
     paths: { '/': ['package.json', 'pnpm-workspace.yaml'] },

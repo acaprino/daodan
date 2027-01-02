@@ -311,7 +311,7 @@ def run(context: FactContext) -> FactResult | None:
 
     def tool(key, value):
         key = _tool(key)
-        if isinstance(value, str) and mercury.TOOL.fullmatch(key) and mercury.VERSION.fullmatch(value.strip()):
+        if isinstance(value, str) and mercury.TOOL.fullmatch(key) and mercury.CONSTRAINT.fullmatch(value.strip()):
             tools[key, value.strip(), path] = {"tool": key, "version": value.strip(), "declared_in": path}
 
     def package(eco, key, version, **fields):

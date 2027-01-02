@@ -25,6 +25,15 @@ def test_only_constraint_fields_count_even_when_another_value_matches(tmp_path):
         ("python", "3.12", ".tool-versions"), ("bun", "1.3.2", ".prototools"), ("go", "1.23.1", "mise.toml")}
 
 
+def test_the_long_term_line_an_nvmrc_names_is_a_constraint(tmp_path):
+    _, facts = record(tmp_path, {
+        ".nvmrc": "lts/hydrogen # the line of Electron\n", "docs/.nvmrc": "lts/*\n", "old/.nvmrc": "lts/-1\n",
+        "a/.nvmrc": "https://example.test/node\n", "b/.nvmrc": "../lts/iron\n", "c/.nvmrc": "lts/../../iron\n",
+    }, (mercury_manifests,))
+    assert {(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]} == {
+        ("node", "lts/hydrogen", ".nvmrc"), ("node", "lts/*", "docs/.nvmrc"), ("node", "lts/-1", "old/.nvmrc")}
+
+
 def test_parse_failures_are_local_and_redacted(tmp_path):
     _, facts = record(tmp_path, {"package.json": "{", "pyproject.toml": "[bad secret", ".nvmrc": "22"},
                       (npm_lock, mercury_manifests))
