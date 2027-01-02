@@ -349,6 +349,34 @@ def test_maven_dependency_uses_declared_project_group(tmp_path):
     assert app["external"] == []
 
 
+MANIFEST_OF = {  # the manifest of a small module of each ecosystem, and the kind of its unit
+    "maven": ("pom.xml", "<project/>\n", "maven-module"), "go": ("go.mod", "module example/app\n", "go-module"),
+    "nuget": ("App.csproj", "<Project/>\n", "dotnet-project"), "npm": ("package.json", '{"name":"app"}\n', "npm-package"),
+    "cargo": ("Cargo.toml", '[package]\nname = "app"\n', "cargo-crate"),
+    "pypi": ("pyproject.toml", '[project]\nname = "app"\n', "python-project")}
+
+
+@pytest.mark.parametrize("ecosystem, said, depends", [
+    pytest.param("maven", {"role": "bom"}, False, id="BOM"),
+    pytest.param("maven", {"role": "parent"}, False, id="parent pom"),
+    pytest.param("nuget", {"group": "msbuild-sdks"}, False, id="MSBuild SDK"),
+    pytest.param("go", {"group": "indirect"}, False, id="go indirect"),
+    # A tool that the manifest asks for among its dependencies stays one of them, also where only the build runs it.
+    pytest.param("npm", {"group": "devDependencies"}, True, id="npm dev"),
+    pytest.param("cargo", {"group": "build-dependencies"}, True, id="cargo build"),
+    pytest.param("pypi", {"group": "build-system.requires"}, True, id="python build"),
+    pytest.param("maven", {}, True, id="maven"), pytest.param("nuget", {}, True, id="nuget"),
+    pytest.param("go", {}, True, id="go")])
+def test_a_module_depends_on_the_packages_that_its_manifest_asks_for(tmp_path, ecosystem, said, depends):
+    name, text, kind = MANIFEST_OF[ecosystem]
+    _, manifest, _ = build(tmp_path, {f"app/{name}": text})
+    graph = modules.sync_with_premap(manifest, {
+        "units": [{"name": "app", "kind": kind, "root": "app", "manifest": f"app/{name}", "depends_on": []}],
+        "packages": [{"ecosystem": ecosystem, "name": "example", "declared_in": f"app/{name}#L1", **said}]})
+    app, = (module for module in graph["modules"] if f"app/{name}" in module["manifests"])
+    assert (app["external"], app["dependencies"]) == ((["example"], ["example"]) if depends else ([], []))
+
+
 def test_maven_profiles_require_the_effective_model(tmp_path):
     _, manifest, graph = build(tmp_path, REGRESSIONS["maven_inactive_profile"]["files"])
     assert not relations(graph, "contains")
