@@ -85,11 +85,16 @@ profile for a cart test. The app start and the other tests receive no such setti
   The selected suite's dependency groups and extras are prepared before it runs.
   A local uv lock freezes the start. Indexing retains its separate wheel-only environment.
 - The script installs Daodan's tools, then the toolchains needed by the commands. A project declaration
-  constrains the release. Tools without a constraint use the latest stable release
+  constrains the release. Where two ask for different releases, the one that the project writes itself goes before
+  the tag of a container image. Tools without a constraint use the latest stable release
   ([ADR](../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)), then restores the dependencies
   ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). It prints
   `DAODAN-PREPARE toolchains`, `DAODAN-PREPARE dependencies` and `DAODAN-PREPARE jvm` as each phase opens. The
   preparation has 3600 s.
+
+  **Example.** The shop's dev container is built on `node:18`, and its workflow asks for Node 20. The preparation
+  installs Node 20. Node 18 is a `toolchain_unavailable` gap at the dev container's file.
+
 - Node: each folder has its own scope (Node or Bun, package manager). A folder takes the nearest runtime declaration at
   or above it. The pnpm version comes from Corepack's `packageManager` declaration, else from an exact `engines.pnpm`,
   else from the lockfile: the newest release that reads its format
