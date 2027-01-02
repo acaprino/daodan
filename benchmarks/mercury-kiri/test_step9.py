@@ -50,7 +50,22 @@ FACTS = {
     "docker_builds": [
         {
             "dockerfile": "Dockerfile",
-            "stages": [{"base": "node:24", "line": 1, "commands": [{"kind": "RUN", "cmd": ["SECRET-run"]}]}],
+            "stages": [
+                {
+                    "name": "build",
+                    "base": "node:24",
+                    "line": 1,
+                    "commands": [
+                        {"kind": "COPY", "line": 2, "from": "registry.example/tool:2", "paths": ["SECRET-path"]},
+                        {
+                            "kind": "RUN",
+                            "line": 3,
+                            "cmd": ["SECRET-run"],
+                            "mounts": [{"from": "busybox:1", "target": "/x"}],
+                        },
+                    ],
+                }
+            ],
         }
     ],
     "toolchains": [{"tool": "python", "version": "3.13.1", "declared_in": ".python-version", "detail": "SECRET-tool"}],

@@ -40,7 +40,12 @@ FACTS = _fields(
     toolchains=_fields("tool", "version", "declared_in", "root", "sources"),
     services=IMAGE,
     configured_services=IMAGE,
-    docker_builds=_fields("dockerfile", stages=_fields("base", "base_stage", "line")),
+    docker_builds=_fields(
+        "dockerfile",
+        stages=_fields(
+            "name", "base", "base_stage", "line", "unmatched", commands=_fields("from", "line", mounts=_fields("from"))
+        ),
+    ),
     units=_fields(
         "name",
         "kind",
