@@ -544,7 +544,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 pins[pin["path"], pin["location"]] = {**pin, "ecosystem": eco, "direct": True,
                                             **({"alias": pkg_name} if pin["name"] != pkg_name else {}),
                                             **({"sources": sources} if sources else {})}
-        libs = sorted(libraries.values(), key=lambda x: (x["ecosystem"], x["name"].casefold()))
+        # What the module asks for, then what its dependencies need: who reads a part of the list reads the first ones.
+        libs = sorted(libraries.values(), key=lambda x: (x.get("group") == "indirect", x["ecosystem"], x["name"].casefold()))
         item = {
             **named, "kind": unit["kind"],
             "nature": unit.get("nature", "concrete"), "provenance": unit["provenance"],

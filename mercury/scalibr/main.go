@@ -159,7 +159,8 @@ type entry struct {
 	Groups         []string
 	Category       string // the group, before Poetry 1.5
 	Optional       bool
-	Source         any // an address in Cargo.lock, a table in poetry.lock and uv.lock
+	Source         any    // an address in Cargo.lock, a table in poetry.lock and uv.lock
+	Replace        string // in Cargo.lock, the package that Cargo builds in the place of this one
 	Git, URL, File string
 	Path, Index    string
 	Directory, VCS place
@@ -206,15 +207,20 @@ func beside(name string, text []byte) (said extra, err error) {
 		}
 	}
 	said = extra{own: map[release]bool{}, needs: map[release][]string{}}
-	said.entries, said.members = slices.Concat(lock.Package, lock.Packages), lock.Manifest.Members
+	// `[replace]` leaves the row of the package it takes out, beside that of the one Cargo builds, of the same name and
+	// version (core/resolver/resolve.rs, Resolve::deps).
+	said.entries = slices.DeleteFunc(slices.Concat(lock.Package, lock.Packages),
+		func(pkg entry) bool { return pkg.Replace != "" })
+	said.members = lock.Manifest.Members
 	for _, pkg := range said.entries {
 		at := release{pkg.Name, pkg.Version}
+		folder := name == "Cargo.lock" && pkg.Source == nil // a crate of the workspace, or of another folder
 		own, met := said.own[at]
-		said.own[at] = pkg.own() && (own || !met) // a registry can give the same release
+		said.own[at] = (folder || pkg.own()) && (own || !met) // a registry can give the same release
 		said.needs[at] = append(said.needs[at], pkg.needs(name)...)
 		switch {
 		case name == "poetry.lock", name == "uv.lock", !named(pkg.Name): // Daodan reads the sources of these two by itself
-		case name == "Cargo.lock" && pkg.Source == nil: // a crate of the workspace, or of another folder
+		case folder:
 			said.sources = append(said.sources, [2]string{pkg.Name, "file:"})
 		default:
 			said.sources = append(said.sources, [2]string{pkg.Name, pkg.address()})

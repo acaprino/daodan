@@ -98,12 +98,14 @@ def pom_value(value: str | None, properties: dict) -> str | None:
 
 
 def msbuild_version(node) -> str | None:
-    """A `PackageReference`'s or `PackageVersion`'s `VersionOverride` or `Version`, attribute or child element, as the
-    file writes it: one naming an MSBuild property (`$(`) has the value that only MSBuild's evaluation states. None for
-    none, or for a child element with a condition of its own."""
+    """A `PackageReference`'s or `PackageVersion`'s `VersionOverride` or `Version` as the file writes it: one naming an
+    MSBuild property (`$(`) has the value that only MSBuild's evaluation states. MSBuild reads the attribute, then the child
+    elements, and the last one holds. None for none, or where an element's own condition chooses it."""
     for field in ("VersionOverride", "Version"):
-        value = node.get(field) or next((c.text for c in node if c.tag.split("}")[-1] == field and c.text
-                                         and not c.get("Condition")), None)
+        children = [child for child in node if child.tag.split("}")[-1] == field]
+        if any(child.get("Condition") for child in children):
+            return None
+        value = children[-1].text if children else node.get(field)
         if value and value.strip():
             return value.strip()
     return None

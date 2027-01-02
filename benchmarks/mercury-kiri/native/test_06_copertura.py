@@ -31,8 +31,11 @@ STATED = {  # case: its images, and its runtimes as (tool, version, file)
     "caprine": (set(), {("node", "lts/hydrogen", ".nvmrc")}),
     "elk": (set(), {("node", "lts/*", "docs/.nvmrc")}),
     "full-stack-fastapi": ({"ghcr.io/astral-sh/uv"}, {("python", "3.14", "backend/Dockerfile")}),
+    "karakeep": (set(), {("node", "24", "tooling/github/setup/action.yml")}),  # a composite action outside `.github`
     "litestar-fullstack": ({"gcr.io/distroless/cc-debian12", "ghcr.io/astral-sh/uv", "oven/bun"}, set()),
+    "normcap": (set(), {("python", "3.13", ".github/actions/setup-python-uv/action.yaml")}),  # `uses: $/…`
     "opengist": ({"golang", "node"}, set()),
+    "owncast": ({"ghcr.io/gabek/go-crosscompile", "rust"}, {("rust", "1.97.1", "Earthfile")}),
     "pyfa": (set(), {("python", "3.14", ".python-version")}),
     "sharex": (set(), {("dotnet", "11.0.x", ".github/workflows/build.yml")}),
 }

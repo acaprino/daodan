@@ -289,8 +289,9 @@ def _images(path, name, text):
             yield service.get("image")
     elif name == EARTHFILE:
         # Earthly takes a word with a `+` for a target and any other for an image (its `Converter.From`). An `ARG` stays, as
-        # in a Dockerfile below: here each target has its own, and its callers give them. Earthly's parser is a Go package
-        # under `internal/` (EarthBuild v0.8.20), which no other program can use.
+        # in a Dockerfile below: here each target has its own, and its callers give them. Earthly's parser does not serve
+        # here (EarthBuild v0.8.20): its Go package is under `internal/`, and the hidden `earth debug ast`, for its
+        # developers only, takes the whole program in a container, which a fast scan has not.
         root, said, picked = tree("earthfile", text + "\n")
         for instruction in picked(root, ("from_command", "pull")):
             for word in instruction.named_children:
