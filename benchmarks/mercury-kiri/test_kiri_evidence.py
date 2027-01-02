@@ -5,6 +5,8 @@ python -B -m pytest benchmarks/mercury-kiri/test_kiri_evidence.py -q
 
 from __future__ import annotations
 
+import collections
+import csv
 import sys
 from pathlib import Path
 
@@ -158,8 +160,11 @@ def test_the_historical_comparison_refuses_another_pair(change, cause):
 
 def outlines(before=None, after=None):
     """The two outlines of a pair, each with the changes given."""
-    both = {"errors": {}, "partial": {}, "partial_installs": []}
-    return {**both, "ran": ["renovate"], **(before or {})}, {**both, "ran": ["mercury-ci"], **(after or {})}
+
+    def one(reader, changes):
+        return {"errors": {}, "partial": {}, "partial_installs": [], "ran": [reader], **(changes or {})}
+
+    return one("renovate", before), one("mercury-ci", after)
 
 
 @pytest.mark.parametrize(
@@ -188,3 +193,25 @@ def outlines(before=None, after=None):
 )
 def test_the_class_of_a_pair_says_why_its_times_cannot_be_compared(before, after, kind, reasons):
     assert evidence.outcome(*outlines(before, after)) == (kind, reasons)
+
+
+def test_the_rule_gives_the_published_subset():
+    """`outcomes.csv` has what the rule reads of each of the 254 pairs, `timing.csv` the subset that was published."""
+
+    def table(name):
+        with Path(evidence.__file__).with_name(name).open(encoding="utf-8", newline="") as handle:
+            return list(csv.DictReader(handle))
+
+    published = {row["case"]: row["comparable"] == "1" for row in table("timing.csv")}
+    pairs = {case: outlines() for case in published}
+    for row in table("outcomes.csv"):
+        for side, count in zip(pairs[row["case"]], (int(row["old"]), int(row["mercury"])), strict=True):
+            if count and row["kind"] == "partial_install":
+                side["partial_installs"].append(row["source"])
+            elif count and row["kind"] in evidence.MAJOR:
+                side["partial"][f"{row['kind']} {row['source']}"] = count
+            elif count:
+                side["errors"][row["source"]] = row["kind"]
+    classes = {case: evidence.outcome(*pair)[0] for case, pair in pairs.items()}
+    assert collections.Counter(classes.values()) == {"comparable": 205, "different_outcomes": 38, "source_missing": 11}
+    assert {case: kind == "comparable" for case, kind in classes.items()} == published
