@@ -466,7 +466,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     scoped_packages_by_unit: dict[str, list[tuple]] = {}
     unscoped_packages_by_path: dict[str | None, list[tuple]] = {}
     for eco, pkg_name, pkg_path, pkg_line, declaration in raw_packages:
-        if _versions_only(pkg_path, declaration):
+        if _versions_only(pkg_path, declaration) or declaration.get("group") == "tools":  # a program of mise's is no library
             continue
         targets = scoped.get((eco, pkg_name, pkg_path))
         if targets is not None:

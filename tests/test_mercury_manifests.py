@@ -27,6 +27,49 @@ def test_only_constraint_fields_count_even_when_another_value_matches(tmp_path):
         ("python", "3.12", ".tool-versions"), ("bun", "1.3.2", ".prototools"), ("go", "1.23.1", "mise.toml")}
 
 
+def test_mise_installs_a_tool_from_the_registry_of_a_package_manager(tmp_path):
+    """`<backend>:<name>` is that package, and `core:` a tool mise has built in. Two numbers are the newest release that
+    starts with them, three that one: each as a manifest of the ecosystem says it."""
+    _, facts = record(tmp_path, {
+        "mise.toml": '''[tools]
+"core:node" = "24"
+go = "1.26"
+"npm:shop-types" = "16.0.0"
+"npm:@shop/cli" = ["3.1", "latest"]
+"pipx:shop-scan" = {version = "1.185.0", uvx_args = "--python 3.12"}
+"pypi:shop-lint[extras=jupyter]" = "24"
+"cargo:shop-sql" = {version = "0.23.5", features = ["postgres"]}
+"gem:shop-cop" = "1.80.0"
+"dotnet:Shop.Tool" = "6.0.5"
+"npm:shop-next" = "prefix:1.20"
+''', "docs/.tool-versions": "npm:shop-docs 2.0.0 # the site\n"}, (mercury_manifests,))
+    assert {(p["ecosystem"], p["name"], p.get("version"), p["declared_in"]) for p in facts["packages"]} == {
+        ("npm", "shop-types", "16.0.0", "mise.toml"), ("npm", "@shop/cli", "3.1.*", "mise.toml"),
+        ("npm", "@shop/cli", "latest", "mise.toml"), ("pypi", "shop-scan", "1.185.0", "mise.toml"),
+        ("pypi", "shop-lint", "24.*", "mise.toml"), ("crates", "shop-sql", "=0.23.5", "mise.toml"),
+        ("rubygems", "shop-cop", "1.80.0", "mise.toml"), ("nuget", "Shop.Tool", "6.0.5", "mise.toml"),
+        ("npm", "shop-next", None, "mise.toml"), ("npm", "shop-docs", "2.0.0", "docs/.tool-versions")}
+    assert {p["group"] for p in facts["packages"]} == {"tools"}
+    assert {(t["tool"], t["version"]) for t in facts["toolchains"]} == {("node", "24"), ("go", "1.26")}
+
+
+@pytest.mark.parametrize("name, options", [
+    # a repository, an archive or a path in the place of a name of the registry
+    ("npm:git+https://example.test/shop.git", ""), ("npm:github:acme/shop", ""), ("npm:https://example.test/shop.tgz", ""),
+    ("pypi:acme/shop", ""), ("pypi:git+https://example.test/shop", ""), ("cargo:acme/shop", ""),
+    ("cargo:https://example.test/shop", ""), ("spm:acme/Shop", ""),
+    ("go:example.test/shop/cmd/shop", ""),  # a program of a module, whose own path only the proxy tells
+    ("aqua:acme/shop", ""), ("github:acme/shop", ""), ("ubi:acme/shop", ""), ("http:shop", ""), ("conda:shop", ""),
+    ("asdf:acme/shop", ""), ("vfox:acme/shop", ""),
+    # the package of another registry, which has the name of a public one and is not it
+    ("pypi:shop", ", registry_url = 'https://pypi.example.test/{}/json'"), ("gem:shop", ", source = 'https://gems.example.test'")])
+def test_a_tool_that_mise_takes_from_elsewhere_names_no_package(tmp_path, name, options):
+    _, facts = record(tmp_path, {"mise.toml": f'[tools]\nnode = "24"\n"{name}" = {{version = "1.2.3"{options}}}\n'},
+                      (mercury_manifests,))
+    assert not facts.get("packages")
+    assert [(t["tool"], t["version"]) for t in facts["toolchains"]] == [("node", "24")]
+
+
 def test_the_long_term_line_an_nvmrc_names_is_a_constraint(tmp_path):
     _, facts = record(tmp_path, {
         ".nvmrc": "lts/hydrogen # the line of Electron\n", "docs/.nvmrc": "lts/*\n", "old/.nvmrc": "lts/-1\n",
