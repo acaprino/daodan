@@ -24,9 +24,14 @@ interface Manifest {
 // provider actually visited, never open a path taken from a use or replace directive.
 const manifests = new WeakMap<BaseProvider, Map<string, Manifest | null>>();
 
-function replacement(file: Manifest, request: Module): Module | undefined {
+/** What the first of `files` to replace the request puts in its place. */
+function replacement(files: Manifest[], request: Module): Module | undefined {
   const key = request.Path + '@';
-  return file.Replace[key + request.Version] ?? file.Replace[key];
+  for (const { Replace } of files) {
+    const target = Replace[key + request.Version] ?? Replace[key];
+    if (target) return target;
+  }
+  return undefined;
 }
 
 export const detectGolangLockfile: ComponentMatcher = async (files, provider) => {
@@ -57,7 +62,7 @@ export const detectGolangLockfile: ComponentMatcher = async (files, provider) =>
   const local = new Set<string>();
   for (const request of mod.Require ?? []) {
     if (request.Indirect) continue;
-    const target = replacement(mod, request);
+    const target = replacement([mod], request);
     if (
       target &&
       !target.Version &&
@@ -77,7 +82,8 @@ export const detectGolangLockfile: ComponentMatcher = async (files, provider) =>
 };
 
 interface Workspace {
-  file: Manifest;
+  /** Where Go looks a replacement up, in its order: the go.work, then its members, the last first. */
+  files: Manifest[];
   members: Set<string>;
   local: Set<string>;
 }
@@ -105,11 +111,14 @@ export function declareGoIndirect(
     // A member can be a sibling of the workspace folder. Only the importing module
     // needs to discover this go.work by walking up from its own directory.
     const local = new Set<string>();
+    const mods: Manifest[] = [];
     for (const member of members) {
-      const name = seen.get(path.join(member, 'go.mod'))?.Module;
-      if (name) local.add(name);
+      const mod = seen.get(path.join(member, 'go.mod'));
+      if (!mod) continue;
+      mods.unshift(mod);
+      if (mod.Module) local.add(mod.Module);
     }
-    workspaces.set(folder, { file: work, members, local });
+    workspaces.set(folder, { files: [work, ...mods], members, local });
   }
 
   const active = (folder: string): undefined | Workspace => {
@@ -125,9 +134,10 @@ export function declareGoIndirect(
     if (!mod?.Require) continue;
     const work = active(path.dirname(file));
     for (const request of mod.Require) {
-      if (!request.Indirect) continue;
-      const target = (work && replacement(work.file, request)) ?? replacement(mod, request);
-      if (target ? !target.Version : work?.local.has(request.Path)) continue;
+      // Go never replaces a member, and builds a path replacement from its folder.
+      if (!request.Indirect || work?.local.has(request.Path)) continue;
+      const target = replacement(work?.files ?? [mod], request);
+      if (target && !target.Version) continue;
       payload.declare({
         type: 'golang',
         name: target?.Path ?? request.Path,

@@ -959,6 +959,49 @@ test('go applies workspace rules only to members and never turns a local replace
   );
 });
 
+test('go shares the replacements of a member with its workspace and never replaces a member', async () => {
+  const result = await scan({
+    'go.work':
+      'go 1.22\nuse (\n ./app\n ./gen\n ./lib\n)\nreplace example.org/lib v1.0.0 => ./old\n',
+    'app/go.mod': [
+      'module example.org/app',
+      'require example.org/codec v1.0.0 // indirect',
+      'require example.org/wire v1.1.0 // indirect',
+      'require example.org/wire/v2 v2.0.0 // indirect',
+      'require example.org/gen v1.0.0 // indirect',
+      'require example.org/lib v1.0.0 // indirect',
+      'replace example.org/gen => example.org/gen-fork v1.0.1',
+    ].join('\n'),
+    'gen/go.mod': [
+      'module example.org/gen',
+      'replace example.org/codec => ../codec',
+      'replace example.org/wire v1.1.0 => example.org/wire-fork v1.1.1',
+      'replace example.org/wire/v2 v2.1.0 => example.org/wire-fork/v2 v2.1.1',
+    ].join('\n'),
+    'lib/go.mod': 'module example.org/lib\n',
+    'apart/go.mod': 'module example.org/apart\nrequire example.org/codec v1.0.0 // indirect\n',
+  });
+  const items = result.toJson('/', true).declarations;
+
+  expect(items).toHaveLength(3);
+  expect(items).toStrictEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        path: 'app/go.mod',
+        name: 'example.org/wire-fork',
+        alias: 'example.org/wire',
+        version: 'v1.1.1',
+      }),
+      expect.objectContaining({
+        path: 'app/go.mod',
+        name: 'example.org/wire/v2',
+        version: 'v2.0.0',
+      }),
+      expect.objectContaining({ path: 'apart/go.mod', name: 'example.org/codec' }),
+    ])
+  );
+});
+
 test('config errors are reported without a URL, but lockfiles never supply endpoint evidence', async () => {
   const files = {
     '/packages.lock.json': '{"url":"https://api.openai.com"}',

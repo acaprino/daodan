@@ -1,4 +1,5 @@
-"""The requirements of a go.mod inside and outside a `go.work`, as the go command resolves them.
+"""The requirements of a go.mod inside and outside a `go.work`, as the go command resolves them, in the two readers:
+`premap/go.py`, over the answers of the go command, and Mercury, over the files alone.
 
 The rules are those of Go's own conformance scripts (`cmd/go/testdata/script/work_replace*.txt`, Go 1.27.5): a go.work
 replaces before a go.mod, the `replace` of each member holds for the whole workspace, a member is never replaced.
@@ -15,8 +16,8 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import modules
-from daodan.core.premap import go
+from daodan.core import modules, stack_recognition
+from daodan.core.premap import go, stack_packages
 
 
 def mod(name, *requires, replace=(), go="1.22"):
@@ -146,6 +147,12 @@ def project(tmp_path, files):
                                   **{f"{posixpath.dirname(rel)}/x.go": "package x\n" for rel in files if rel.endswith("go.mod")}})
 
 
+def indirect(files):
+    """The same files with every requirement marked `// indirect`, the only ones Mercury declares with their role."""
+    return {rel: {**doc, **({"Require": [{**one, "Indirect": True} for one in doc["Require"]]} if "Require" in doc else {})}
+            for rel, doc in files.items()}
+
+
 def left(packages):
     return {" ".join(filter(None, (posixpath.dirname(p["declared_in"]) or ".", p["name"], p["version"], p.get("alias"))))
             for p in packages if p["ecosystem"] == "go"}
@@ -163,6 +170,17 @@ def test_the_go_command_s_answers_give_the_edges_and_the_requirements_left_to_a_
     assert left(facts.get("packages", ())) == {" ".join(line.split()[:3]) for line in registry}
     # Only a module that leaves a requirement to a registry names one.
     assert {unit["root"] for unit in facts["units"] if unit.get("registries")} == {line.split()[0] for line in registry}
+
+
+@pytest.mark.parametrize("files, edges, registry", CASES.values(), ids=CASES)
+def test_mercury_and_the_go_command_leave_the_same_indirect_requirements_to_a_registry(
+        real_stack, tmp_path, files, edges, registry):
+    files = indirect(files)
+    native = read(files)["facts"]
+    assert all(unit["depends_on"] == [] for unit in native["units"])  # an indirect requirement is no edge
+    assert left(native.get("packages", ())) == registry
+    found = stack_packages.declarations(stack_recognition.ensure(project(tmp_path, files)))
+    assert left(found) == registry and all(item["group"] == "indirect" for item in found)
 
 
 def test_a_workspace_the_go_command_refuses_keeps_its_cause_beside_the_modules_it_describes_alone():
