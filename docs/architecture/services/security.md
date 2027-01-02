@@ -460,7 +460,7 @@ release is affected, not that somebody can attack the shop.
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | The releases of a lockfile, with the group that needs each one where the file says it. For npm 7 and later, the packages table in npm-shrinkwrap.json or package-lock.json, in that order. For the [other lockfiles](../steps/03-recognize-stack.md#lockfiles), what Step 3 read. In npm, PyPI and crates.io a release of [another source](#packages-from-another-source) stays in the inventory with its origin. The project's own packages are skipped. `ignored_lock_entries` counts the entries that the reader gives and Daodan does not list, such as one of a Git repository without an exact version. A missing registry URL leaves origin unverified. |
+| `locked` | The releases of a lockfile, with the group that needs each one where the file says it. For npm 7 and later, the packages table in npm-shrinkwrap.json or package-lock.json, in that order until [npm 12](../../reference/build-tools/npm.md). For the [other lockfiles](../steps/03-recognize-stack.md#lockfiles), what Step 3 read. In npm, PyPI and crates.io a release of [another source](#packages-from-another-source) stays in the inventory with its origin. The project's own packages are skipped. `ignored_lock_entries` counts the entries that the reader gives and Daodan does not list, such as one of a Git repository without an exact version. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
 **Example.** The `releases` row. The project asks for Node 18.20.4, whose support has ended. The report lists it among
@@ -478,7 +478,18 @@ Suppose the only affected release is `lib-ciao@20.1.7` on npm.
 | Only `^20.1.0` or `20.1.x` is declared | `unresolved` lists the possible match, including `20.1.7`. |
 | The manifest alone pins `20.1.7` | A possible match until resolution or installation confirms it. |
 | Only `^21` is declared | No overlap, resolution still missing. |
+| A workspace member asks for `^20.1.0`, and an override of the root puts `20.1.8` in the lock at its place | The request is answered by `20.1.8`, also when its own range excludes it. |
 | Only a tag, a URL or no version is available | An explicit gap. No version is guessed. |
+
+**Example.** `web`, a member of the shop's workspace, asks for `color` 1, and the root overrides it with 2. The lockfile
+holds 2.1. An advisory on `color` 1 is not reported, because nothing in the shop has that release. An override that leads
+to no release answers no request: it proves what was wanted, not what was chosen.
+
+**Example.** The root itself asks for `color` 1 and overrides it with 2. npm refuses such a rule and installs nothing. The
+request stays in `unresolved`, with the gap `override_unresolved`. pnpm, Yarn and Bun accept the same rule.
+
+An override answers only the requests that it changed. If `web` now asks for `color` 3 and the lockfile is older, the
+release that the rule chose for another package does not answer it.
 
 `unresolved[].candidates` gives one published matching version per advisory or the affected interval
 that overlaps the request. An overlap alone proves neither that the registry published a matching build nor

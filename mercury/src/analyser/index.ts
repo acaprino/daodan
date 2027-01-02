@@ -116,7 +116,7 @@ export async function analyser(opts: AnalyserOptions): Promise<Payload> {
 
   await pl.recurse({ ...opts, provider }, provider.basePath);
   declareGoIndirect(pl, { provider, inventory: opts.inventory });
-  opts.inventory?.finish();
+  await opts.inventory?.finish();
 
   // They go on the root component: nothing says which module of the project another tool meant.
   for (const { type, name, path: file, line, source } of declarations) {

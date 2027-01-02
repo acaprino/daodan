@@ -47,7 +47,7 @@ def test_lock_selections_reach_report(real_stack, tmp_path, database, project, e
         assert site["dev_only"] is True
 
 
-@pytest.mark.parametrize("fmt", ["5.0", "5.1", "5.2", "5.3", "5.4", "6.0"])
+@pytest.mark.parametrize("fmt", ["5.0", "5.1", "5.2", "5.3", "5.4", "6.0", "6.1"])
 def test_pnpm_importer_selects_one_of_two_compatible_releases(real_stack, tmp_path, database, fmt):
     old = fmt.startswith("5.")
     spec = "specifiers:\n  '@scope/example': ^2\n" if old else ""
@@ -365,14 +365,22 @@ def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp
     assert len(unit["overrides"]) == 7
     assert next(r for r in unit["overrides"] if r["name"] == "parent")["locations"] == ["node_modules/parent"]
     assert {row["name"] for row in facts["packages"]} == {"parent"}
-    assert all("locations" not in row for row in stack["node_overrides"])
+    assert {row["lock"] for row in unit["overrides"]} == {"package-lock.json"}
     graph = {"modules": [
         {"name": kind, "id": kind, "kind": kind, "paths": ["."], "provenance": "build",
          "manifests": [path], "files": ["package.json", "package-lock.json"]}
-        for kind, path in [("npm-package", "package.json"), ("python-project", "pyproject.toml")]]}
-    result = technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
-                                 inputs=("digest", str(tmp_path), {}, graph))
-    app, sibling = result["modules"]
+        for kind, path in [("npm-package", "package.json"), ("python-project", "pyproject.toml"),
+                           ("nx-project", "package.json")]]}
+
+    def derive(facts):
+        return technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
+                                   inputs=("digest", str(tmp_path), {}, graph))
+
+    def ruled(unit):
+        return {row["name"] for row in unit.get("resolved_libraries", ()) if row.get("role") == "override"}
+
+    result = derive(facts)
+    app, sibling, built = result["modules"]
     pins = {row["name"]: row for row in app["resolved_libraries"]}
     assert set(pins) == {"parent", "@shop/fork", "unchanged"}
     assert len(app["resolved_libraries"]) == len(pins)
@@ -380,24 +388,284 @@ def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp
     assert not pins["@shop/fork"]["direct"] and pins["@shop/fork"]["alias"] == "leaf"
     assert pins["@shop/fork"]["location"] == "node_modules/leaf"
     assert pins["unchanged"]["role"] == "override"
-    assert not any(row.get("role") == "override" for row in sibling.get("resolved_libraries", ()))
+    # The folder is the same. Only the units built from the manifest have a part in its rules, whatever their kind.
+    assert not ruled(sibling) and {row["name"] for row in built["resolved_libraries"]} == set(pins)
+    assert not any(map(ruled, derive({**facts, "excluded": [{"path": "package.json", "why": "generated"}]})["modules"]))
     report = scan.report(None, result, facts)
     evidence = [e for row in report["components"] if row["name"] == "@shop/fork" for e in row["evidence"]]
     assert {e["kind"] for e in evidence} == {"locked"}
+    del graph["modules"][2], graph["modules"][0]["manifests"]  # no model says who builds from the manifest
+    assert all(map(ruled, derive(facts)["modules"]))
 
 
-@pytest.mark.parametrize("parent_rule, applies", [({}, False), ({".": "2"}, True)])
-def test_override_parent_with_a_broad_request_needs_the_selected_version(real_stack, tmp_path, parent_rule, applies):
+@pytest.mark.parametrize("request_text, parent_rule, applies", [("*", {}, True), ("*", {".": "2"}, True), ("2", {}, False)])
+def test_override_key_is_matched_against_the_request_not_the_selected_release(real_stack, tmp_path, request_text,
+                                                                              parent_rule, applies):
+    """npm 11.21.3 and 12.2.3 install `leaf` 3.0.0 in the first two cases and keep 1.x in the last one: the range of a
+    key meets the range that was asked for, and the parent keeps its rules when it is a release outside the key."""
     doc = {"dependencies": {"app": "1"}, "overrides": {"parent@1": {**parent_rule, "leaf": "3"}}}
-    lock = {"lockfileVersion": 2, "packages": {
+    lock = {"lockfileVersion": 3, "packages": {
         "": {"dependencies": doc["dependencies"]},
-        "node_modules/app": {"version": "1.0.0", "dependencies": {"parent": "*"}},
+        "node_modules/app": {"version": "1.0.0", "dependencies": {"parent": request_text}},
         "node_modules/parent": {"version": "2.0.0", "dependencies": {"leaf": "1"}},
-        "node_modules/leaf": {"version": "3.0.0"}}}
+        "node_modules/leaf": {"version": "3.0.0" if applies else "1.0.0"}}}
     _, facts = recognize(tmp_path, {"package.json": doc, "package-lock.json": lock})
     [unit] = facts["node_declarations"]
     leaf = next(r for r in unit["overrides"] if r["name"] == "leaf")
-    assert leaf.get("locations", []) == (["node_modules/leaf"] if applies else [])
+    assert leaf["locations"] == (["node_modules/leaf"] if applies else [])
+
+
+def _npm(packages, requests):
+    return {"lockfileVersion": 3, "packages": {"": {"workspaces": ["web"]}, "web": {"dependencies": requests},
+                                               "node_modules/web": {"resolved": "web", "link": True}, **packages}}
+
+
+REQUEST = {"dependencies": {"paint": "^1"}}
+SPACE = {"web/package.json": REQUEST}
+MOVED = {
+    "npm": {**SPACE, "package.json": {"workspaces": ["web"], "overrides": {"paint": "2"}},
+            "package-lock.json": _npm({"node_modules/paint": {"version": "2.0.0"}}, REQUEST["dependencies"])},
+    "npm-fork": {**SPACE, "package.json": {"workspaces": ["web"], "overrides": {"paint": "npm:@shop/fork@2"}},
+                 "package-lock.json": _npm({"node_modules/paint": {"name": "@shop/fork", "version": "2.0.0"}},
+                                           REQUEST["dependencies"])},
+    "pnpm": {"package.json": {**REQUEST, "pnpm": {"overrides": {"paint": "2"}}}, "pnpm-lock.yaml": """lockfileVersion: '9.0'
+overrides: {paint: '2'}
+importers:
+  .:
+    dependencies:
+      paint: {specifier: '2', version: 2.0.0}
+packages:
+  paint@2.0.0: {resolution: {integrity: sha512-A==}}
+snapshots:
+  paint@2.0.0: {}
+"""},
+    "yarn": {"package.json": {"name": "shop", **REQUEST, "resolutions": {"paint": "2.0.0"}}, "yarn.lock": """__metadata:
+  version: 10
+"paint@npm:2.0.0":
+  version: 2.0.0
+  resolution: "paint@npm:2.0.0"
+  checksum: 10/abc
+  languageName: node
+  linkType: hard
+"shop@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "shop@workspace:."
+  dependencies:
+    paint: "npm:^1"
+  languageName: unknown
+  linkType: soft
+"""},
+    "bun": {"package.json": {**REQUEST, "overrides": {"paint": "2"}}, "bun.lock": """{"lockfileVersion": 1,
+  "workspaces": {"": {"name": "shop", "dependencies": {"paint": "^1"}}}, "overrides": {"paint": "2"},
+  "packages": {"paint": ["paint@2.0.0", "", {}, "sha512-A=="]}}"""},
+}
+
+
+@pytest.mark.parametrize("case", MOVED)
+def test_a_request_that_an_override_moved_has_the_release_at_its_place(real_stack, tmp_path, database, case):
+    _, facts = recognize(tmp_path, MOVED[case])
+    assert not facts["gaps"]
+    if case.startswith("npm"):
+        facts["workspace"] = [{"tool": "npm", "root": ".", "members": ["web"]}]
+    report = scan.report(database, {"modules": []}, facts)
+    [row] = [row for row in report["components"] if row["ecosystem"] == "npm"]
+    [declared] = [site for site in row["evidence"] if site["kind"] == "declared"]
+    assert (row["name"], row["version"]) == ("@shop/fork" if case == "npm-fork" else "paint", "2.0.0")
+    assert declared["requirement"] == "^1" and declared.get("alias") == ("paint" if case == "npm-fork" else None)
+    assert not report["unresolved"]
+
+
+@pytest.mark.parametrize("case", ["npm", "bun"])
+def test_a_lock_older_than_a_request_answers_nothing_without_an_override(real_stack, tmp_path, database, case):
+    files = {path: {k: v for k, v in text.items() if k != "overrides"} if path == "package.json" else text
+             for path, text in MOVED[case].items()}
+    if case == "bun":
+        files["bun.lock"] = files["bun.lock"].replace('"overrides": {"paint": "2"},', "")
+    _, facts = recognize(tmp_path, files)
+    facts["workspace"] = [{"tool": "npm", "root": ".", "members": ["web"]}] if case == "npm" else []
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+
+
+@pytest.mark.parametrize("case", ["npm", "npm-key", "npm-legacy-peer", "pnpm", "bun"])
+def test_a_rule_answers_only_the_requests_that_it_moved(real_stack, tmp_path, database, case):
+    """The release that a rule chose for `cart` stands where the request of `web` is looked up. npm and pnpm refuse this
+    lockfile, older than that request, and npm with `legacy-peer-deps` accepts it."""
+    web = {"peerDependencies" if case == "npm-legacy-peer" else "dependencies": {"paint": "^3"}}
+    root = {"dependencies": {"cart": "1.0.0"}}
+    rules = {"npm": {"cart": {"paint": "2.0.0"}}, "npm-key": {"paint@1": "2.0.0"}, "npm-legacy-peer": {"paint": "2.0.0"},
+             "pnpm": {"cart>paint": "2.0.0"}, "bun": {"cart": {"paint": "2.0.0"}}}[case]
+    lock = {"pnpm": {"pnpm-lock.yaml": {
+        "lockfileVersion": "9.0", "overrides": rules,
+        "importers": {".": {"dependencies": {"cart": {"specifier": "1.0.0", "version": "1.0.0"}}}, "web": {
+            "dependencies": {"paint": {"specifier": "2.0.0", "version": "2.0.0"}}}},
+        "packages": {"cart@1.0.0": {}, "paint@2.0.0": {}},
+        "snapshots": {"cart@1.0.0": {"dependencies": {"paint": "2.0.0"}}, "paint@2.0.0": {}}}},
+        "bun": {"bun.lock": {
+            "lockfileVersion": 1, "overrides": rules,
+            "workspaces": {"": {"name": "shop", **root}, "web": {"name": "web", **web}},
+            "packages": {"cart": ["cart@1.0.0", "", {"dependencies": {"paint": "^1"}}, ""],
+                         "web": ["web@workspace:web"], "paint": ["paint@2.0.0", "", {}, ""]}}},
+    }.get(case) or {"package-lock.json": {"lockfileVersion": 3, "packages": {
+        "": {**root, "workspaces": ["web"]}, "web": web, "node_modules/web": {"resolved": "web", "link": True},
+        "node_modules/cart": {"version": "1.0.0", "dependencies": {"paint": "^1"}, "peerDependencies": {
+            "wax": "1"} if case == "npm-legacy-peer" else {}},
+        "node_modules/paint": {"version": "2.0.0"}}}}
+    _, facts = recognize(tmp_path, {
+        "package.json": {**root, "workspaces": ["web"], **({"pnpm": {"overrides": rules}} if case == "pnpm" else {
+            "overrides": rules})}, "web/package.json": web, **lock})
+    facts["workspace"] = [{"tool": case.partition("-")[0], "root": ".", "members": ["web"]}]
+    unit = next(row for row in facts["node_declarations"] if row["root"] == ".")
+    assert [len(rule["locations"]) for rule in unit["overrides"]] == [1]  # for the paint of cart
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^3"]
+
+
+@pytest.mark.parametrize("case", ["pnpm", "yarn", "bun"])
+def test_an_override_of_a_direct_dependency_keeps_it_direct(real_stack, tmp_path, case):
+    from daodan.core import technologies
+
+    manifest, _ = record(tmp_path, MOVED[case], ())
+    stack = stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, sources=(npm_lock, stack_packages))
+    graph = {"modules": [{"name": "shop", "id": "shop", "kind": "npm-package", "paths": ["."], "provenance": "build",
+                          "manifests": ["package.json"], "files": list(MOVED[case])}]}
+    result = technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
+                                 inputs=("digest", str(tmp_path), {}, graph))
+    [pin] = result["modules"][0]["resolved_libraries"]
+    assert (pin["name"], pin["version"], pin["direct"], pin["role"]) == ("paint", "2.0.0", True, "override")
+
+
+def test_two_lockfiles_that_move_a_request_to_different_releases_leave_it_open(real_stack, tmp_path, database):
+    own = MOVED["pnpm"]
+    files = {"package.json": {"workspaces": ["web"], "overrides": {"paint": "3"}},
+             "package-lock.json": _npm({"web/node_modules/paint": {"version": "3.0.0"}}, REQUEST["dependencies"]),
+             "web/package.json": own["package.json"], "web/pnpm-lock.yaml": own["pnpm-lock.yaml"]}
+    _, facts = recognize(tmp_path, files)
+    assert [rule["locations"] for unit in facts["node_declarations"] for rule in unit["overrides"]] == [
+        ["web/node_modules/paint"], ["paint@2.0.0"]]
+    report = scan.report(database, {"modules": []}, facts)
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+
+
+def test_each_request_that_one_rule_moved_has_the_release_at_its_own_place(real_stack, tmp_path, database):
+    lock = _npm({"": {"workspaces": ["api", "web"]}, "api": REQUEST, "node_modules/api": {"resolved": "api", "link": True},
+                 "node_modules/paint": {"version": "2.0.0"}, "web/node_modules/paint": {"version": "3.0.0"}},
+                REQUEST["dependencies"])
+    _, facts = recognize(tmp_path, {
+        "package.json": {"workspaces": ["api", "web"], "overrides": {"paint": ">=2"}}, "package-lock.json": lock,
+        "api/package.json": REQUEST, "web/package.json": REQUEST})
+    facts["workspace"] = [{"tool": "npm", "root": ".", "members": ["api", "web"]}]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {site["path"]: row["version"] for row in report["components"] for site in row["evidence"]
+            if site["kind"] == "declared"} == {"api/package.json": "2.0.0", "web/package.json": "3.0.0"}
+    assert not report["unresolved"]
+
+
+def test_an_override_of_one_parent_moves_no_direct_request(real_stack, tmp_path, database):
+    files = {"package.json": {"dependencies": {"cart": "1", "paint": "^1"}, "overrides": {"cart": {"paint": "2"}}},
+             "package-lock.json": {"lockfileVersion": 3, "packages": {
+                 "": {"dependencies": {"cart": "1", "paint": "^1"}},
+                 "node_modules/cart": {"version": "1.0.0", "dependencies": {"paint": "1"}},
+                 "node_modules/cart/node_modules/paint": {"version": "2.0.0"},
+                 "node_modules/paint": {"version": "1.5.0"}}}}
+    _, facts = recognize(tmp_path, files)
+    [unit] = facts["node_declarations"]
+    assert [rule["locations"] for rule in unit["overrides"]] == [["node_modules/cart/node_modules/paint"]]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {(row["version"], site["kind"]) for row in report["components"] if row["name"] == "paint"
+            for site in row["evidence"]} == {("2.0.0", "locked"), ("1.5.0", "locked"), ("1.5.0", "declared")}
+
+
+@pytest.mark.parametrize("manifest, locks, rules, reasons", [
+    ({"packageManager": "yarn@1.22.22", "overrides": {"paint": "2"}, "resolutions": {"paint": "3.0.0"}},
+     ("package-lock.json", "yarn.lock"), {"overrides": None, "resolutions": "yarn.lock"}, ["unread"]),
+    ({"engines": {"npm": "^7"}, "overrides": {"paint": "2"}}, ("package-lock.json",), {"overrides": None}, ["old-npm"]),
+    ({"engines": {"npm": "8.2.0"}, "overrides": {"paint": "2"}}, ("package-lock.json",), {"overrides": None}, ["old-npm"]),
+    ({"engines": {"npm": "8.3.0"}, "overrides": {"paint": "2"}}, ("package-lock.json",), {"overrides": "package-lock.json"}, []),
+    ({"engines": {"npm": "^8"}, "overrides": {"paint": "2"}}, ("package-lock.json",), {"overrides": "package-lock.json"}, []),
+    ({"engines": {"npm": "please use yarn"}, "overrides": {"paint": "2"}}, ("package-lock.json",),
+     {"overrides": "package-lock.json"}, []),
+    ({"overrides": {"paint": "2"}}, (), {"overrides": None}, ["alone"]),
+    # The manager in use reads the field, and its lockfile is not here.
+    ({"engines": {"npm": ">=12"}, "overrides": {"paint": "2"}}, ("npm-shrinkwrap.json",), {"overrides": None}, ["alone"]),
+    ({"packageManager": "npm@11.6.0", "overrides": {"paint": "2"}}, ("bun.lock",), {"overrides": None}, ["alone"]),
+    ({"packageManager": "pnpm@9.0.0", "resolutions": {"paint": "3.0.0"}}, ("yarn.lock",), {"resolutions": None}, ["alone"]),
+    ({"packageManager": "yarn@4.5.0", "resolutions": {"paint": "2"}}, ("package-lock.json",), {"resolutions": None}, ["alone"]),
+    ({"resolutions": {"paint": "2"}}, ("package-lock.json",), {"resolutions": None}, ["unread"]),
+    ({"overrides": {"paint": "2", "@": "1"}}, ("package-lock.json",), {}, ["refused"]),
+])
+def test_only_the_package_manager_in_use_says_where_an_override_applies(real_stack, tmp_path, manifest, locks, rules, reasons):
+    files = {"package.json": {"dependencies": {"cart": "1"}, **manifest},
+             "package-lock.json": {"lockfileVersion": 3, "packages": {
+                 "": {"dependencies": {"cart": "1"}},
+                 "node_modules/cart": {"version": "1.0.0", "dependencies": {"paint": "1"}},
+                 "node_modules/paint": {"version": "2.0.0"}}},
+             "yarn.lock": """# yarn lockfile v1
+cart@1:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/cart/-/cart-1.0.0.tgz#a"
+  dependencies:
+    paint "1"
+paint@3.0.0:
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/paint/-/paint-3.0.0.tgz#b"
+""",
+             "bun.lock": {"lockfileVersion": 1, "workspaces": {"": {"dependencies": {"cart": "1"}}},
+                          "overrides": {"paint": "2"}, "packages": {
+                              "cart": ["cart@1.0.0", "", {"dependencies": {"paint": "1"}}, ""],
+                              "paint": ["paint@2.0.0", "", {}, ""]}}}
+    files["npm-shrinkwrap.json"] = files["package-lock.json"]
+    stack, facts = recognize(tmp_path, {path: files[path] for path in ("package.json", *locks)})
+    [unit] = facts["node_declarations"]
+    assert {rule["group"]: rule.get("lock") for rule in unit.get("overrides", ())} == rules
+    said = {detail: reason for reason, (_, detail, _) in mercury.OVERRIDE_GAPS.items()}
+    gaps = [gap for gap in [*stack["gaps"], *facts["gaps"]] if gap["kind"].startswith("override_")]
+    assert [said[gap["detail"]] for gap in gaps] == reasons
+    assert all(gap["path"] == "package.json" and gap["remedy"] for gap in gaps)
+
+
+def test_a_rule_without_a_place_never_enters_the_inventory(real_stack, tmp_path, database):
+    from daodan.security.coverage import coverage_gaps
+
+    stack, facts = recognize(tmp_path, {"package.json": {"overrides": {"paint": "2"}, "resolutions": {"paint": "2"}},
+                                        "package-lock.json": {"lockfileVersion": 3, "packages": {"": {}}}})
+    assert len(facts["node_declarations"][0]["overrides"]) == 2
+    assert not scan.report(database, {"modules": []}, facts)["components"]
+    # An idle rule hides no package, so it leaves the coverage whole.
+    assert [gap["kind"] for gap in stack["gaps"]] == ["override_inactive"] and not list(coverage_gaps(stack, facts))
+
+
+def test_a_newer_lock_keeps_its_releases_and_ties_no_request(real_stack, tmp_path, database):
+    stack, facts = recognize(tmp_path, {
+        "package.json": {"dependencies": {"paint": "^1"}}, "pnpm-lock.yaml": """{
+	"lockfileVersion": "13.0",
+	"projects": {".": {"dependencies": {"cart": "1.0.0", "paint": {"specifier": "2", "version": "2.0.0"}}}},
+	"packages": {
+		"cart@1.0.0": {"integrity": "sha512-A==", "dependencies": {"paint": "1.5.0"}},
+		"paint@1.5.0": {"integrity": "sha512-B=="},
+		"paint@2.0.0": {"integrity": "sha512-C=="},
+	},
+}
+"""})
+    assert [(gap["kind"], gap["path"]) for gap in stack["gaps"]] == [("lock_format_unsupported", "pnpm-lock.yaml")]
+    report = scan.report(database, {"modules": []}, facts)
+    assert {row["version"] for row in report["components"] if row.get("version")} == {"1.0.0", "1.5.0", "2.0.0"}
+    assert [row["requirement"] for row in report["unresolved"]] == ["^1"]
+
+
+def test_a_folder_name_and_a_byte_order_mark_lose_no_lock(real_stack, tmp_path):
+    lock = {"lockfileVersion": 3, "packages": {
+        "": {"workspaces": ["app/*"]}, "app/il conto è qui": {"dependencies": {"paint": "1"}},
+        "node_modules/conto": {"resolved": "app/il conto è qui", "link": True},
+        "app/il conto è qui/node_modules/paint": {"version": "1.5.0"}}}
+    _, facts = recognize(tmp_path, {
+        "package.json": "\ufeff" + json.dumps({"workspaces": ["app/*"]}),
+        "app/il conto è qui/package.json": {"name": "conto", "dependencies": {"paint": "1"}},
+        "package-lock.json": "\ufeff" + json.dumps(lock)})
+    assert not facts["gaps"]
+    root = next(row for row in facts["node_declarations"] if row["root"] == ".")
+    assert [(row["version"], row["declared_in"]) for row in root["locked"]] == [("1.5.0", "app/il conto è qui/package.json")]
 
 
 def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tmp_path):
@@ -412,6 +680,17 @@ def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tm
     assert rule["name"] == "leaf" and "locations" not in rule
 
 
+@pytest.mark.parametrize("fmt, key", [("6.0", "/paint@2.0.0"), ("5.4", "/paint/2.0.0")])
+def test_a_rule_beside_a_lockfile_that_mercury_does_not_relate_has_a_gap(real_stack, tmp_path, fmt, key):
+    stack, facts = recognize(tmp_path, {
+        "package.json": {"dependencies": {"paint": "^1"}, "pnpm": {"overrides": {"paint": "2"}}},
+        "pnpm-lock.yaml": f"lockfileVersion: '{fmt}'\noverrides: {{paint: '2'}}\nspecifiers: {{paint: '2'}}\n"
+                          f"dependencies: {{paint: 2.0.0}}\npackages:\n  {key}: {{dev: false}}\n"})
+    [rule] = facts["node_declarations"][0]["overrides"]
+    assert "lock" not in rule
+    assert ("override_unresolved", "pnpm-lock.yaml") in {(gap["kind"], gap["path"]) for gap in stack["gaps"]}
+
+
 def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
     from daodan.core import stack_analyser
 
@@ -419,9 +698,29 @@ def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
             "group": "pnpm.overrides", "name": "paint", "version": "^2"}
     gaps = []
     inventory = mercury.facts({"nodeOverrides": [rule, {**rule, "path": "../pnpm-workspace.yaml"},
-                                                {**rule, "selector": [{"name": "https://private"}]}]},
+                                                {**rule, "selector": [{"name": "https://private"}]},
+                                                {**rule, "selector": []}, {**rule, "selector": rule["selector"] * 33}]},
                               {rule["path"]}, gaps, "stack-analyser")
-    assert len(gaps) == 2 and inventory == {"node_overrides": [rule]}
+    assert len(gaps) == 4 and inventory == {"node_overrides": [rule]}
+    lock = {"path": "pnpm-lock.yaml", "manager": "pnpm", "skipped": 0, "edges": [], "roots": [],
+            "nodes": [{"key": "paint@2.0.0", "name": "paint", "version": "2.0.0"},
+                      {"key": "oil@2.0.0", "name": "oil", "version": "2.0.0"}]}
+    placed = {**rule, "lock": "pnpm-lock.yaml", "locations": ["paint@2.0.0"]}
+    asked = {"from": "web", "to": "paint@2.0.0"}
+    gaps = []
+    inventory = mercury.facts({"nodeLocks": [lock], "nodeOverrides": [
+        {**placed, "requests": [asked, {**asked, "from": "gone"}]}, {**placed, "requests": [{**asked, "to": "oil@2.0.0"}]},
+        {**placed, "requests": [{**asked, "from": "../web"}]}, {**rule, "requests": [asked]}]},
+        {rule["path"], lock["path"], "web/package.json"}, gaps, "stack-analyser")
+    assert len(gaps) == 3 and inventory["node_overrides"] == [
+        {**placed, "requests": [{"declared_in": "web/package.json", "to": "paint@2.0.0"}]}]
+    gaps = []
+    inventory = mercury.facts({"nodeLocks": [lock], "nodeOverrides": [
+        placed, {**placed, "path": "pnpm-lock.yaml"}, {**placed, "locations": ["oil@2.0.0"]},  # another package
+        {**placed, "locations": ["paint@3.0.0"]}, {**placed, "lock": "app/pnpm-lock.yaml", "locations": []},
+        {**rule, "locations": []}]},
+        {rule["path"], lock["path"], "app/pnpm-lock.yaml"}, gaps, "stack-analyser")
+    assert len(gaps) == 4 and inventory["node_overrides"] == [placed, {**placed, "path": "pnpm-lock.yaml"}]
     stack = {**inventory, "ran": ["stack-analyser"], "package_source": stack_analyser.VERSION}
     assert npm_lock.stack_inputs(stack) != npm_lock.stack_inputs({**stack, "node_overrides": []})
     assert npm_lock._overrides({**stack, "package_source": "old"}) == []
@@ -454,6 +753,42 @@ def test_npm_snapshot_reuses_the_winning_lock_and_preserves_workspace_aliases(re
         ("real", "1.0.0", "web/package.json"), ("transitive", "2.0.0", None)]
     assert {r["path"] for r in root["locked"]} == {"npm-shrinkwrap.json"}
     assert "canary" not in json.dumps(facts)
+
+
+@pytest.mark.parametrize("npm, lock, version", [
+    (None, "npm-shrinkwrap.json", "1.0.0"), (">=9", "npm-shrinkwrap.json", "1.0.0"), (">=12", "package-lock.json", "2.0.0")])
+def test_npm_12_reads_package_lock_alone(real_stack, tmp_path, npm, lock, version):
+    def locked(release):
+        return {"lockfileVersion": 3, "packages": {"": {"dependencies": {"paint": "*"}}, "node_modules/paint": {"version": release}}}
+
+    files = {"package.json": {"dependencies": {"paint": "*"}, **({"engines": {"npm": npm}} if npm else {})},
+             "npm-shrinkwrap.json": locked("1.0.0")}
+    _, facts = recognize(tmp_path / "both", {**files, "package-lock.json": locked("2.0.0")})
+    [unit] = facts["node_declarations"]
+    assert [(row["path"], row["version"]) for row in unit["locked"]] == [(lock, version)]
+    assert facts["gaps"] == []
+    _, facts = recognize(tmp_path / "alone", files)
+    [unit] = facts["node_declarations"]
+    assert bool(unit.get("locked")) is (lock == "npm-shrinkwrap.json")
+    assert [(gap["kind"], gap["path"]) for gap in facts["gaps"]] == (
+        [] if unit.get("locked") else [("lock_format_unsupported", "npm-shrinkwrap.json")])
+
+
+@pytest.mark.parametrize("shrinkwrap, lock, npm, known", [
+    (1, None, ">=12", set()), (1, 1, ">=12", {"2.0.0"}), (1, 3, ">=12", {"2.0.0"}), (3, 1, ">=12", {"2.0.0"}),
+    (1, 1, ">=9", {"1.0.0"}), (1, 3, ">=9", {"1.0.0"}), (3, 1, ">=9", {"1.0.0"})])
+def test_one_lockfile_of_npm_speaks_for_a_folder_whatever_its_format(real_stack, tmp_path, database, shrinkwrap, lock, npm,
+                                                                    known):
+    def written(form, release):
+        return {"lockfileVersion": form, **({"dependencies": {"paint": {"version": release}}} if form == 1 else {
+            "packages": {"": {"dependencies": {"paint": "*"}}, "node_modules/paint": {"version": release}}})}
+
+    _, facts = recognize(tmp_path, {
+        "package.json": {"dependencies": {"paint": "*"}, "engines": {"npm": npm}},
+        "npm-shrinkwrap.json": written(shrinkwrap, "1.0.0"), **({"package-lock.json": written(lock, "2.0.0")} if lock else {})})
+    report = scan.report(database, {"modules": []}, facts)
+    assert {row["version"] for row in report["components"] if row.get("version")} == known
+    assert len(report["unresolved"]) == (not known)
 
 
 def test_archive_has_no_external_manager_runtime_or_transitive_install(mercury_package):

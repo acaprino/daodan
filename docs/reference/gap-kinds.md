@@ -51,11 +51,18 @@ file if you need it there.
 | `host_values_unreadable` | `daodan/core/registry_hosts.py` | a file is too large to parse, or does not parse, when looking for host values | |
 | `source_grammar_unavailable` | `daodan/core/registry_hosts.py` | the grammar of a file's language did not load | |
 | `host_contract_missing` | `daodan/core/stack_recognition.py` | the checker's answer lacks the lists of the service addresses it read | |
+| `override_unresolved` | `daodan/core/mercury.py` | a rule of `overrides` or `resolutions` is read and no release is linked to it. npm refuses the field, the rule asks for no release of a registry, the lockfile is missing, older than the rules or without what ties them, or npm's reading took too long | by cause, in `OVERRIDE_GAPS` |
+| `override_inactive` | `daodan/core/mercury.py` | rules that change nothing: no package manager with a lockfile in the folder reads that field, or its lockfile does not list them | move them to the field that the package manager reads, or install again |
+| `lock_format_unsupported` | `daodan/core/mercury.py` | a lockfile in a newer format, such as pnpm's 13.0: its releases are listed without what asks for them | `pnpm why <package>`, or the same command of the package manager |
+| `model_partial` | `daodan/core/mercury.py` | a manifest or a lockfile was read in part: an entry that the format does not allow, a binary lockfile or a dependency of a Git repository | |
 | `lockfile_unreadable` | `daodan/core/stack_recognition.py` | a lockfile was not read whole (`path`, and `reason`: `invalid`, `parser`, `too-large` or `unreadable`). The releases it gave stay, and the dependency check is incomplete. In a plain text lockfile, such as `Gemfile.lock`, only the marks of a merge are noticed | |
 
 **Example.** Last week the checker, the tool that recognises technologies, found PostgreSQL in `docker-compose.yml`.
 Today it stops with an error, which is `checker_failed`. The map still shows PostgreSQL, taken from last week's scan,
 and `signs_kept` says so. A technology added since then is missing until the checker works again.
+
+**Example.** The shop's `package.json` overrides `color` with 2 and its lockfile was written before. `override_unresolved`
+says so and asks to install again. The `color` of the lockfile stays in the map, without a link to the rule.
 
 **Example.** A merge left its `<<<<<<<` marks in the shop's `poetry.lock`. `lockfile_unreadable` names the file with the
 reason `invalid`. The packages that `pyproject.toml` asks for stay in the inventory, without the exact versions.
@@ -110,6 +117,8 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | declare the package that holds it: a `package.json`, `deno.json` or `project.json` in its folder or above |
 | `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py`, `renovate.py` | a toolchain version is a property or value the manifest does not define, a Gradle build's Java version with no `gradle/gradle-daemon-jvm.properties` until Gradle's model configures the build, a directive or constraint Daodan cannot read, or an Android SDK version Gradle's model does not give | the source's own: declare the version as a literal, or the property it references, in a field the tool reads (for Swift, the first-line `// swift-tools-version:` directive); declare the daemon JVM version or run the Gradle model in the container; set an Android value to a level or version the SDK manager installs |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
+| `override_inactive` | `npm_lock.py` | rules of `overrides` or `resolutions` that change nothing: the package manager of the folder does not read that field, or the project asks for an npm older than 8.3 | move them to the field that the package manager reads, ask for npm 8.3 or later, or delete them |
+| `lock_format_unsupported` | `npm_lock.py` | an npm lockfile of version 1 has no table of places, or a project that asks for npm 12 has an `npm-shrinkwrap.json`, which npm 12 does not read, and no `package-lock.json` | write the lockfile again with npm 7 or later; rename the file to `package-lock.json`, or ask for npm 11 |
 | `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
 | `manifest_unreadable` | `cmake.py`, `jvm_files.py`, `nextest.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `CMakePresets.json`, a pom, a lockfile, a script), or, for `requirements.py`, a `.in` file is a link or cannot be read | check the file's syntax; keep the file itself in the project, not a link |
 | `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |

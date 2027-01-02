@@ -194,6 +194,8 @@ The tools ran and one fact could not be tied to another.
 - A link with no single other end: the link gaps of `flow-links.json`, summed by step 8 as `routes-not-joined`.
 - Two languages indexed apart whose calls are not joined: `not-joined`.
 - A dependency or reference that names nothing known: `dependency_unresolved`, `reference_not_found`.
+- A rule on the releases of npm, pnpm, Yarn or Bun that could not be tied to a place of the lockfile: `override_unresolved`. A rule
+  that the package manager in use does not read is `override_inactive` ([kinds](../reference/gap-kinds.md)).
 - A call site no engine answers: a *hole*, below.
 
 **Example.** One part of the server is written in Java and another in Kotlin. Daodan reads each language apart, so a

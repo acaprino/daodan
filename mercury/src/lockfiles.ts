@@ -209,10 +209,8 @@ export async function readLockfiles(
   { inventory, provider, onLockfile }: AnalyserOptions
 ): Promise<void> {
   if (!onLockfile) return;
-  const shrinkwrap = files.some(({ name }) => name === 'npm-shrinkwrap.json');
   for (const { type, name, fp } of files) {
     if (type !== 'file' || !(names.has(name) || pylock.test(name))) continue;
-    if (shrinkwrap && name === 'package-lock.json') continue; // npm ignores it.
     const file = portablePath(path.relative(provider.basePath, fp));
     if (inventory?.nodeLocks.some((lock) => lock.path === file)) continue;
     const stat = await provider.stat(fp);
@@ -230,7 +228,11 @@ export async function readLockfiles(
     // A file that Mercury refused has its gap already. It stays, alone, unless the releases are here.
     const gap = inventory?.readerGaps.find((one) => one.path === file);
     if (gap && found.packages.length === 0) continue;
-    if (inventory && gap) inventory.readerGaps = inventory.readerGaps.filter((one) => one !== gap);
+    if (gap?.reason === 'newer-format') {
+      // SCALIBR lists the releases of a newer format, and no longer finds what needs them.
+      found.packages = found.packages.map(([release, version]) => [release, version]);
+    } else if (inventory && gap)
+      inventory.readerGaps = inventory.readerGaps.filter((one) => one !== gap);
     onLockfile({ path: file, ...found });
   }
 }

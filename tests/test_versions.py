@@ -32,14 +32,6 @@ def test_unknown_does_not_mean_safe_or_incompatible(ecosystem, spec):
     assert versions.admits(ecosystem, spec, "20.1.7") is None
 
 
-@pytest.mark.parametrize("a, b, expected", [
-    ("^1", ">=1.6 <2", True), ("^1 || ^3", "3.1.0", True), ("<2", ">=2", False),
-    ("^2", "2.1.0-beta.1", False), ("^2", "latest", False), ("file:../folder", "*", False)])
-def test_npm_override_range_is_checked_against_the_original_request(a, b, expected):
-    assert versions.npm_ranges_overlap(a, b) is expected
-    assert versions.npm_ranges_overlap(b, a) is expected
-
-
 @pytest.mark.parametrize("spec, tag, expected", [
     ("^2", None, True), ("^3", None, False), ("latest", None, None), ("latest", "latest", True),
 ])

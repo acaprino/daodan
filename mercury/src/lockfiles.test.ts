@@ -727,15 +727,22 @@ test('has a sample for each file it selects', () => {
   expect(unread).toStrictEqual([]);
 });
 
-test('leaves the lockfiles of npm 7 and later to Daodan, and the one that npm ignores', async () => {
+test('leaves the lockfiles of npm 7 and later to Daodan, and the choice between two files of npm', async () => {
   const [{ text }] = samples;
   const later = '{"lockfileVersion":2,"packages":{},"dependencies":{"a":{"version":"1.0.0"}}}';
 
   expect(await read(fixture({ 'package-lock.json': later }))).toStrictEqual([]);
   expect(await read(fixture({ 'package-lock.json': '{' }))).toStrictEqual([]);
-  expect(
-    await read(fixture({ 'package-lock.json': text, 'npm-shrinkwrap.json': later }))
-  ).toStrictEqual([]);
+
+  const both = async (shrinkwrap: string): Promise<string[]> => {
+    const found = await read(
+      fixture({ 'package-lock.json': text, 'npm-shrinkwrap.json': shrinkwrap })
+    );
+    return found.map((lockfile) => lockfile.path).sort();
+  };
+
+  expect(await both(later)).toStrictEqual(['package-lock.json']);
+  expect(await both(text)).toStrictEqual(['npm-shrinkwrap.json', 'package-lock.json']);
 });
 
 test("takes what Mercury's own readers refuse, and nothing that they read", async () => {
