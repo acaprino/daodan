@@ -449,6 +449,16 @@ def test_a6_java_vendor_pin_narrowing_and_node_version_rules():
     assert runtime["scopes"]["a"]["bin"] == runtime["scopes"]["b"]["bin"]
 
 
+def test_the_projects_own_version_goes_before_an_images_whoever_read_it_first():
+    image = {"tool": "node", "version": "18", "declared_in": ".devcontainer/devcontainer.json"}
+    native = {"tool": "node", "version": "20", "declared_in": ".github/workflows/ci.yml"}
+    for stated in ([image, native], [native, image]):
+        wanted, _ranges, gaps, _hosts = preparation._requests(stated)
+        assert wanted == {"node": "20"}
+        assert [(gap["kind"], gap["path"]) for gap in gaps] == [("toolchain_unavailable", image["declared_in"])]
+    assert preparation._requests([image])[0] == {"node": "18"}  # alone, the image says it
+
+
 # -------------------------------------------------------------------------------- A7: pkg-config missing-file path
 
 def test_a7_pkgconfig_wrapper_honors_env_override_and_rust_exports_it():
