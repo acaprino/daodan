@@ -35,8 +35,9 @@ from xml.parsers import expat
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import TEXT_LIMIT, parse_error, pom_value
-from daodan.core import confinement
+from daodan.core import confinement, graph_algorithms
 from daodan.core.manifest_syntax import xml
+from daodan.core.module_inventory import _dirname, _join
 from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
@@ -223,20 +224,46 @@ def _project(project) -> tuple[list[str], dict]:
     return written, values(properties, written, _written(parent) if parent is not None else ())
 
 
-def projects(inventory) -> dict[str, set[str | None]]:
-    """The `groupId:artifactId`, without case, of each pom.xml of the project, with the versions its sources have; None
-    for one that a property of another pom gives."""
-    found = {}
+def projects(inventory) -> dict[str, dict[str, set[str | None]]]:
+    """For each pom.xml, the `groupId:artifactId`, without case, of the poms of its reactor, with the versions their
+    sources have; None for one that a property of another pom gives. What ties two poms is a `<module>`, of a profile
+    too, or a parent that is where `relativePath` says. A pom that nothing ties, as the one a test reads, can have the
+    name of a published library."""
+    found, parents, tied = {}, {}, defaultdict(set)
     for rel in inventory.files:
         if PurePosixPath(rel).name != POM:
             continue
         try:
-            coord, version = _identity(*_project(xml(inventory.text(rel))[0]))
+            project = xml(inventory.text(rel))[0]
+            found[rel] = _identity(*_project(project))
         except (expat.ExpatError, ValueError):  # `run` says the file is unread
             continue
-        if coord:
-            found.setdefault(coord.casefold(), set()).add(version)
-    return found
+        for module in (*project.findall("modules/module"), *project.findall("profiles/profile/modules/module")):
+            tied[rel].add(_pom_at(rel, module.text))
+        if (parent := project.find("parent")) is not None:
+            parents[rel] = _pom_at(rel, parent.findtext("relativePath", "../pom.xml")), _written(parent)[:2]
+    for rel, (place, written) in parents.items():
+        if place in found and found[place][0] == ":".join(written):  # Maven takes another one from a registry
+            tied[rel].add(place)
+    for rel, places in list(tied.items()):
+        for place in places:
+            tied[place].add(rel)
+    reactors = {}
+    for poms in graph_algorithms.strongly_connected_components(found, lambda rel: tied.get(rel, ())):
+        own: dict[str, set[str | None]] = {}
+        for coord, version in map(found.get, poms):
+            if coord:
+                own.setdefault(coord.casefold(), set()).add(version)
+        reactors.update(dict.fromkeys(poms, own))
+    return reactors
+
+
+def _pom_at(rel: str, text: str | None) -> str | None:
+    """The pom that `text` of the pom `rel` leads to, a folder or a file; None for an empty text."""
+    place = (text or "").strip()
+    if not place:
+        return None
+    return _join(_dirname(rel), place if place.endswith(".xml") else f"{place}/{POM}")
 
 
 def _pom(project, lines, rel, toolchains, packages, gaps):

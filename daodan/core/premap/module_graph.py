@@ -30,7 +30,7 @@ except metadata.PackageNotFoundError:
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.4.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
-CACHE_KEYS = ("package-ecosystems-v2", "python-setup-call-v1", "image-pull-policy-v1", "maven-projects-v1")
+CACHE_KEYS = ("package-ecosystems-v2", "python-setup-call-v1", "image-pull-policy-v1", "maven-projects-v2")
 PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
     "npm", "maven", "gradle", "sbt", "python", "cargo", "go", "dotnet", "composer", "bundler", "rubygems",
     "pub", "melos", "swiftpm", "mix", "terraform", "julia",
@@ -189,7 +189,7 @@ def external_packages(graph: dict, packages: list[dict], units=(), poms=None) ->
     `depends_on` holds as a unit of the project (`units`: the edges the model sources state, Go's `replace`, Cargo's
     path dependencies, npm's links, the Maven and Gradle reactors; no file is read again), and a BOM that is a unit of the
     project: it has no edge, as Maven's effective pom leaves the import out. A sign of a pom that asks for another pom of
-    the project (`poms`, `jvm_files.projects`), as its parent too, leaves with or without Maven's model, at the version the
+    its reactor (`poms`, `jvm_files.projects`), as its parent too, leaves with or without Maven's model, at the version the
     sources have: Maven takes another one from a registry. An image is never a unit."""
     def namespace(unit):
         family = _family(PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""))
@@ -224,7 +224,7 @@ def external_packages(graph: dict, packages: list[dict], units=(), poms=None) ->
         eco, name = package["ecosystem"], _own(package["name"], package["ecosystem"])
         if (eco, file, name) in local:
             return False
-        if eco == "maven" and PurePosixPath(file).name == "pom.xml" and (built := (poms or {}).get(name)):
+        if eco == "maven" and PurePosixPath(file).name == "pom.xml" and (built := (poms or {}).get(file, {}).get(name)):
             return bool(package.get("version")) and None not in built and package["version"] not in built
         return package.get("role") != "bom" or (eco, name) not in names
 

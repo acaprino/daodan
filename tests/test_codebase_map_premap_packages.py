@@ -1177,6 +1177,36 @@ def test_the_maven_modules_of_the_project_and_their_parents_are_no_external_pack
                 ("org.springframework.boot:spring-boot-starter-parent", "3.4.0", "parent", "pom.xml")]
 
 
+@pytest.mark.parametrize("version", ["33.0.0-jre", "${guava.version}"])
+def test_a_pom_that_neither_a_module_nor_a_parent_ties_to_the_project_hides_no_library(tmp_path, version):
+    """A test's own pom can have the name of a published library, and the program asks for that one. A module is the
+    project's whichever way its pom is tied: `<module>` alone, in a profile too, or the parent's `relativePath`."""
+    def pom(artifact, body="", group="com.acme", version="1.0"):
+        return (f"<project><groupId>{group}</groupId><artifactId>{artifact}</artifactId><version>{version}</version>"
+                f"{body}</project>")
+
+    def asks(*names):
+        return "<dependencies>" + "".join(
+            f"<dependency><groupId>{group}</groupId><artifactId>{name}</artifactId><version>{its}</version></dependency>"
+            for group, name, its in names) + "</dependencies>"
+
+    guava = ("com.google.guava", "guava", "33.0.0-jre")
+    base = ("<parent><groupId>com.acme</groupId><artifactId>base</artifactId><version>1.0</version>"
+            "<relativePath>../base</relativePath></parent>")
+    manifest = _snapshot(tmp_path, {
+        "pom.xml": pom("shop", "<modules><module>app</module><module>base</module></modules><profiles><profile><id>all</id>"
+                               "<modules><module>till</module></modules></profile></profiles>"),
+        "app/pom.xml": pom("app", base + asks(guava, ("com.acme", "till", "1.0"), ("com.acme", "stock", "1.0"))),
+        "base/pom.xml": pom("base"),
+        "till/pom.xml": pom("till"),
+        "stock/pom.xml": pom("stock", base),
+        "app/src/test/resources/fixture/pom.xml": pom(guava[1], group=guava[0], version=version),
+    })
+    with open_snapshot(manifest) as store:
+        record = premap.derive(manifest, store, sources=(jvm_files,))
+    assert [(p["name"], p["version"]) for p in record["packages"]] == [(":".join(guava[:2]), guava[2])]
+
+
 def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_names_it(real_stack, tmp_path):
     """Jackson, a library of the registry whose version the Gradle catalog writes, is used by each build script at its
     `libs.*` line: one entry, two modules, two uses with the entry's id."""
