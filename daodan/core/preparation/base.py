@@ -27,8 +27,9 @@ import shlex
 import sys
 from typing import Protocol, TypedDict, runtime_checkable
 
-from daodan.core.paths import inside, outermost, project_first
+from daodan.core.paths import in_dev_container, inside, is_dev_container_config, outermost
 from daodan.core.tree_scope import Perimeter
+from daodan.core.versions import tool_request
 from daodan.formats import detection
 
 STATE = "/daodan/state"
@@ -97,9 +98,26 @@ def imaged(item: dict) -> bool:
     )
 
 
+def project_first(stated) -> list[dict]:
+    """The declared tools a version is chosen from, without what only the developer's container has of a tool whose
+    release another of these files names: it is where someone edits the code, not what the code is built and run on. Its
+    version stays the one to take where the others say none, as the tag of an image can (`alpine`)."""
+    def developer(item) -> bool:
+        file = str(item.get("declared_in") or "").partition("#")[0]
+        return in_dev_container(file) or is_dev_container_config(file)
+
+    def released(item) -> bool:
+        version = str(item.get("version") or "")
+        return bool(version) and not (imaged(item) and tool_request(version) == "name")
+
+    stated = list(stated or ())
+    own = {item.get("tool") for item in stated if not developer(item) and released(item)}
+    return [item for item in stated if item.get("tool") not in own or not developer(item)]
+
+
 def nearest_toolchains(stated, root: str, tools) -> list[dict]:
     """Prefer the nearest native runtime declaration; a container file describes its image at that root, and the
-    developer's container only says what no other file does (`paths.project_first`)."""
+    developer's container only says what no other file does (`project_first`)."""
     from daodan.core.premap import mercury_ci_files
 
     def directory(item) -> str:

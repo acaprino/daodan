@@ -603,6 +603,29 @@ def test_what_the_project_states_comes_before_the_container_its_developers_work_
     assert choose([container], root) == [container["version"]]
 
 
+@pytest.mark.parametrize("tool,first,after", [
+    ("node", (".nvmrc", "v24"), ("Dockerfile", "lts-alpine")),
+    ("node", ("package.json", "^22.18.0"), ("other/Dockerfile", "22")),
+    ("go", ("go.mod", "1.27.0"), ("api/v2/go.mod", "1.26.0")),
+    ("gradle", ("gradle/wrapper/gradle-wrapper.properties", "8.10"), ("Dockerfile", "8.5")),
+    ("node", (".github/workflows/ci.yml", "24"), ("Dockerfile", "22")),
+    ("go", ("Dockerfile", "1.27.4"), ("api/v2/go.mod", "1.26.0")),  # no file of its own folder states it: the image does
+])
+def test_a_module_shows_the_version_of_its_own_folder_and_a_project_file_before_an_image(tool, first, after):
+    first, after = ({"tool": tool, "version": version, "declared_in": path} for path, version in (first, after))
+    assert _module_shows([first, after], ".") == _module_shows([after, first], ".") == [first["version"]]
+    assert _module_shows([after], ".") == [after["version"]]
+
+
+def test_an_image_whose_tag_names_no_release_leaves_the_containers_version():
+    """`FROM node:alpine` says that the shop runs on Node, and not on which."""
+    image, container = ({"tool": "node", "version": version, "declared_in": path}
+                        for path, version in (("Dockerfile", "alpine"), (".devcontainer.json", "22")))
+    planned = preparation.toolchains([image, container])
+    assert "node@22" in str(planned["lines"]) and [gap["version"] for gap in planned["gaps"]] == ["alpine"]
+    assert "node@22" not in str(preparation.toolchains([{**image, "version": "24-alpine"}, container])["lines"])
+
+
 def test_a_version_of_another_folder_leaves_the_containers_one():
     """`demo/.nvmrc` says nothing of the shop, whose only Node is the one of its container."""
     assert _nearest([{"tool": "node", "version": "14", "declared_in": "demo/.nvmrc"},

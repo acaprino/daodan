@@ -14,7 +14,6 @@ import shlex
 
 from daodan.core import versions
 from daodan.core.analysis_services import quoted
-from daodan.core.paths import project_first
 from daodan.core.versions import narrow_prefix as _fuzzy, release_order as _release
 
 from . import (
@@ -381,12 +380,12 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
     """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
     into one; the declarations nothing installs; the JDK vendors' hosts. A pin and range must agree. Of two pins that
     disagree the first is installed: an image's comes after the project's own (`nearest_toolchains`), whoever read it first,
-    and the developer's container only says what no other file does (`paths.project_first`).
+    and the developer's container only says what no other file does (`base.project_first`).
     Names are resolved by mise and checked against the selected runtime in Kiri."""
     wanted, names, ranges, least, second, clashes, gaps, hosts_of = {}, {}, {}, {}, [], [], [], []
     unversioned = set(required)
     constrained = set()
-    for item in sorted(project_first(stated), key=_imaged):
+    for item in sorted(base.project_first(stated), key=_imaged):
         tool, version = item.get("tool"), str(item.get("version") or "").strip()
         if (not version or _minimum_only(item)) and tool in PROJECT_HOSTS:  # the newest release is one the project takes
             unversioned.add(tool)

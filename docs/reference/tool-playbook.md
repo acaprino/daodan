@@ -190,7 +190,7 @@ nothing about `npm`, it keeps the `npm` shipped with Node `22.14.0` instead of i
 Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
 (`preparation/__init__.py:_requests`, `versions.tool_request`):
 
-1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`. A Dev Container's version counts only where nothing else states the tool (`paths.project_first`).
+1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`. A Dev Container's version counts only where nothing else states the tool (`base.project_first`). The version a module shows follows the same order (`module_derive.attach_toolchains`), and of the files one module answers for, its own folder's come before those below it. **Example.** The shop has `v24` in `.nvmrc` and `FROM node:lts-alpine` in its `Dockerfile`: the module shows Node v24. On 2 January 2027, once Daodan read more Dockerfiles, four projects of the corpus showed the image's version instead (navidrome, epic-stack, dex, litestar-fullstack).
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Of two incompatible pins or names in one run, the first is installed and the other fails with `toolchain_unavailable` (*one version per tool per run*). A container image's version comes after every version the project states itself, whichever reader found it first: with Node 18 in `.devcontainer/devcontainer.json` and Node 20 in a workflow, the run gets Node 20.
    - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too. A long-term support line keeps its slash from the file to mise. Mercury first refused a version with a slash, so until 2 January 2027 the `.nvmrc` of `caprine` (`lts/hydrogen`) and of `elk` (`lts/*`) said nothing. Beside a number the name loses, and since the same day [the check before a restore](build-tools/families/node.md#node-choice-and-pin) no longer asks for it: it had refused the Node that Daodan chose, and `caprine` got no package. **Example.** The shop's `.nvmrc` says `lts/jod`. Kiri installs the newest Node 22, also when a newer Node exists.
@@ -1182,11 +1182,11 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 
   - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
     downloads the Features and gives no lines.
-  - A version is chosen through `paths.project_first`, whatever chooses it (the module, the JDK of a build, the Python
+  - A version is chosen through `preparation.base.project_first`, whatever chooses it (the module, the JDK of a build, the Python
     of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only where no
-    other file of that folder, or of one that holds it, states the same tool. On 2 January 2027 the module of five
-    projects of the corpus showed the container's version in place of the project's (spring-petclinic 21 for 17,
-    hoppscotch 18 for 22).
+    other file of that folder, or of one that holds it, states the same tool. An image's tag that names no release
+    (`FROM node:alpine`) states none. On 2 January 2027 the module of five projects of the corpus showed the
+    container's version in place of the project's (spring-petclinic 21 for 17, hoppscotch 18 for 22).
   - The `version` option is read as written. Only Java's loses what follows the first `-`, which is the vendor
     (`21-oracle`): `10.0-preview` of .NET is a channel, and `10.0` is another release.
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows

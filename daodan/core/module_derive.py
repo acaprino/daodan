@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 from daodan.core import ecosystems, snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
 from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _join, slug
-from daodan.core.paths import holders, inside, project_first
+from daodan.core.paths import holders, inside
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
 from daodan.formats import register
@@ -115,6 +115,9 @@ def _baseline_tools(module: dict) -> list[tuple[str, str | None]]:
 
 def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
     """Resolve and attach `toolchains` to each module, inheriting from enclosing build/workspace roots."""
+    from daodan.core.premap import mercury_ci_files
+    from daodan.core.preparation.base import imaged, project_first
+
     physical_roots = sorted({m["members"][0]["path"] for m in modules if m["provenance"] in PHYSICAL and m["members"]},
                             key=lambda d: (-1 if d == "." else len(d)), reverse=True)
 
@@ -124,9 +127,16 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
             return prefix.rstrip("/") or "."
         return next((root for root in physical_roots if inside(rel_file, root)), _dirname(rel_file))
 
+    def nearness(item: dict) -> tuple[int, bool]:
+        """The order of `preparation.base.nearest_toolchains`, among the files one module answers for: what its own folder
+        states before the folders below it, and in one folder a file of the project before the image of a container."""
+        file = PurePosixPath(str(item.get("declared_in") or "").partition("#")[0])
+        above = 3 if file.parent.name == "wrapper" else 1  # a build tool's wrapper speaks for the root above its folders
+        return 0 if mercury_ci_files.in_workflows(file.as_posix()) else len(file.parts) - above, imaged(item)
+
     by_dir: dict[str, list[dict]] = {}
     by_file: dict[str, list[dict]] = {}
-    for item in stated:
+    for item in sorted(stated, key=nearness):
         tool = item.get("tool")
         declared_in = item.get("declared_in")
         if not tool:
