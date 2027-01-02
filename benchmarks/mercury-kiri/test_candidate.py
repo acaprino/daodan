@@ -9,7 +9,6 @@ fast scan of the shop and then changes what the test says. The real pair waits f
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -22,6 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candidate  # noqa: E402
 import revisions  # noqa: E402
 import side  # noqa: E402
+
+from daodan.core.engine_pass import _process_alive  # noqa: E402
 
 REPO = candidate.REPO
 SHOP = {
@@ -401,8 +402,7 @@ def test_a_stopped_list_ends_the_side_at_work(measured, monkeypatch, tmp_path):
     monkeypatch.setattr(subprocess, "Popen", Stopped)
     with pytest.raises(SystemExit):
         measured.session.pair("shop", "ab", measured.logs)
-    with pytest.raises(ProcessLookupError):
-        os.kill(int(seen.read_text()), 0)
+    assert not _process_alive(int(seen.read_text()))
     assert json.loads((measured.logs / "shop.log").read_bytes())["phase"] == "side a"
 
 
@@ -532,7 +532,7 @@ def test_a_record_interrupted_in_the_middle_says_where(measured, monkeypatch):
     assert (left["state"], left["phase"], left["class"]) == ("running", "side a", "incomplete")
 
 
-@pytest.mark.skipif(shutil.which("flock") is None, reason="Linux only")
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux only")
 def test_the_list_in_wsl_is_one_at_a_time_and_stops_when_asked(tmp_path):
     """`wsl.sh` with a program in the place of the driver. The side of a driver that was killed is ended first."""
     home, names = tmp_path / "home", tmp_path / "pairs.txt"
