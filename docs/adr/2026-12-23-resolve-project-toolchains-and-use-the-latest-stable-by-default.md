@@ -70,8 +70,8 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     more precise (`preparation._fuzzy`: `.nvmrc` `24` beside `engines` `24.21.0` installs `24.21.0`). Two versions, or
     two names, that ask for different releases are one version per tool per run: the second is a
     `toolchain_unavailable` gap. The tag of a container image is always the second, whichever reader found it first
-    (`preparation._imaged`, since 2 January 2027). Several ranges of a tool with nothing beside them install the newest release that
-    satisfies them all.
+    (`preparation._imaged`). Several ranges of a tool with nothing beside them install the newest release that satisfies
+    them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
     meets it; beside a range such as `1.24.x` (and with no exact pin), the minimum enters the range set as `>=<min>`.
     When a minimum raises the chosen version to a release that already satisfies an earlier pin (`1.25.0` for `1.25`,
