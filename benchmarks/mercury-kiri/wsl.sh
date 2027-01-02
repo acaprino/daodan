@@ -6,8 +6,10 @@
 #   bash wsl.sh status           whether a list is at work, and the end of its output
 #   bash wsl.sh stop             end the list and the side at work, whose pair is measured again by the next run
 #
-# WSL shuts a distribution down 15 seconds after its last wsl.exe ends, whatever still runs in it: `instanceIdleTimeout`
-# in https://learn.microsoft.com/windows/wsl/wsl-config. A list that outlives the terminal has a wsl.exe of its own:
+# WSL shuts an idle distribution down, after 15 seconds unless told otherwise, and a service does not keep it alive:
+# `instanceIdleTimeout` in https://learn.microsoft.com/windows/wsl/wsl-config and
+# https://devblogs.microsoft.com/commandline/systemd-support-is-now-available-in-wsl.
+# A list that outlives the terminal therefore keeps a wsl.exe of its own:
 #
 #   Start-Process -WindowStyle Hidden wsl.exe '-u root -e bash /root/mercury-kiri/wsl.sh run /root/mercury-kiri/pairs.txt'
 set -euo pipefail
