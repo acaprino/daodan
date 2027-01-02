@@ -3,6 +3,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 import { portablePath } from './common/helpers.js';
+import { knowsFormat } from './lockfileFormats.js';
 import { gemGraph } from './rules/spec/ruby/lockfile.js';
 
 import type { AnalyserOptions } from './analyser/index.js';
@@ -190,6 +191,19 @@ async function extract(file: string, text: string): Promise<Found> {
   }
 }
 
+/**
+ * What is sure of a file whose format no reader knows. SCALIBR says `prod` of whatever it finds no mark on, and the links
+ * can be written in another way.
+ */
+function releasesOf({ type, packages, origins, ignored }: Found): Found {
+  return {
+    ...(type && { type }),
+    packages: packages.map(([name, version]) => [name, version]),
+    ...(origins && { origins }),
+    ...(ignored !== undefined && { ignored }),
+  };
+}
+
 /** npm 7 and later also write where each package is installed. Daodan reads those lockfiles by themselves. */
 function hasPlaces(text: string): boolean {
   try {
@@ -230,8 +244,8 @@ export async function readLockfiles(
     // A file that Mercury refused has its gap already, and keeps it: no reader knows its format.
     const refused = inventory?.readerGaps.some((gap) => gap.path === file);
     if (refused && found.reason) continue;
-    // Of such a file only the releases: SCALIBR says `prod` of whatever it finds no mark on.
-    if (refused) found.packages = found.packages.map(([release, version]) => [release, version]);
-    onLockfile({ path: file, ...found });
+    const unknown = !found.reason && text !== undefined && !knowsFormat(name, text);
+    if (unknown) inventory?.readerGaps.push({ path: file, reason: 'invalid-or-unsupported' });
+    onLockfile({ path: file, ...(refused || unknown ? releasesOf(found) : found) });
   }
 }

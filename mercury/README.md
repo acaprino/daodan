@@ -183,6 +183,15 @@ each one that those readers refuse and for each one that does not fit:
   for `Pipfile.lock`), or one that does not fit. `unreadable` is one that cannot be opened. A file that no reader can
   read and that Mercury's own refused has no row: its gap is in `readerGaps`.
 
+A lockfile is read at the versions of its format that its own tool reads. They are in one table,
+[`src/lockfileFormats.ts`](./src/lockfileFormats.ts), each with its source, less the three that no reader here knows:
+`Package.resolved` 1, `packages.lock.json` 3 and `Manifest.toml` 1. A file of any other version, or without one where its
+tool asks for it, is in `readerGaps` as `invalid-or-unsupported`. Its releases stay, without their groups and the links
+between them. `yarn.lock` and `Pipfile.lock` are not in the table: Yarn 2 and later and Pipenv refuse no version.
+
+**Example.** The shop's `uv.lock` says `version = 2`, which uv 0.14 refuses. Its releases are in `lockfiles`, without what
+tells those of development, and `readerGaps` names the file. At `version = 1` nothing is missing, and there is no gap.
+
 All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
 element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
 and a smaller one after it still can. Daodan counts the rows again in the same way.

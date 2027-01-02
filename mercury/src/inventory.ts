@@ -1,6 +1,7 @@
 import { parse as toml } from 'smol-toml';
 import { parse as yaml } from 'yaml';
 
+import { knowsVersion } from './lockfileFormats.js';
 import { managersFor } from './managerFiles.js';
 import { OlderFormat, nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { overrides } from './rules/spec/nodejs/overrides.js';
@@ -148,7 +149,12 @@ export class Inventory {
         return;
       }
       if (npm) {
-        this.#keep(npmSelections(path, text), this.npmLocks);
+        const doc = table(JSON.parse(text));
+        if (
+          this.#keep(npmSelections(path, doc), this.npmLocks) &&
+          !knowsVersion(name, doc.lockfileVersion)
+        )
+          this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
         return;
       }
       if (workspace) {

@@ -216,7 +216,24 @@ def test_toolchain_survives_without_packages_and_invalid_lock_is_a_gap(real_stac
 }
 """}, {"path": "pnpm-lock.yaml", "ecosystem": "npm", "packages": [["ms", "2.1.3"]]},
      [("model_partial", "pnpm-lock.yaml")]),
-], ids=["npm 6", "pnpm 13"])
+    ({"pyproject.toml": '[project]\nname = "shop"\nversion = "1"\ndependencies = ["cart"]\n', "uv.lock": """version = 2
+[[package]]
+name = "shop"
+version = "1"
+source = { virtual = "." }
+dependencies = [{ name = "cart" }]
+[[package]]
+name = "cart"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "leaf" }]
+[[package]]
+name = "leaf"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+"""}, {"path": "uv.lock", "ecosystem": "pypi", "packages": [["cart", "1.0.0"], ["leaf", "1.0.0"]]},
+     [("model_partial", "uv.lock")]),
+], ids=["npm 6", "pnpm 13", "uv 2"])
 def test_a_format_older_than_mercury_is_read_and_a_newer_one_is_a_gap_beside_its_releases(
         real_stack, tmp_path, files, lockfile, gaps):
     stack, facts = recognize(tmp_path, files)

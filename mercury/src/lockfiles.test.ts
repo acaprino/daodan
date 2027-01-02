@@ -287,6 +287,8 @@ name = "requests"
 version = "2.32.5"
 optional = false
 groups = ["main", "dev"]
+[metadata]
+lock-version = "2.1"
 `,
     type: 'pypi',
     packages: [
@@ -313,6 +315,8 @@ version = "1.2.0"
 optional = false
 groups = ["main"]
 markers = "sys_platform != 'linux'"
+[metadata]
+lock-version = "2.1"
 `,
     type: 'pypi',
     packages: [['shared', '1.2.0', 'prod']],
@@ -334,6 +338,8 @@ name = "rich"
 version = "13.4.2"
 category = "main"
 optional = true
+[metadata]
+lock-version = "2.0"
 `,
     type: 'pypi',
     packages: [
@@ -345,7 +351,9 @@ optional = true
   {
     name: 'pdm.lock',
     // `lint` can be an extra or a group for development: only pyproject.toml says which.
-    text: `[[package]]
+    text: `[metadata]
+lock_version = "4.5.0"
+[[package]]
 name = "forked"
 version = "1.0.0"
 git = "${repository}"
@@ -845,7 +853,6 @@ snapshots:
 
 // OSV-SCALIBR reads a format after 9.0 as if it were that one, and would say `prod` of what pnpm 13 writes for development.
 test.each([
-  { about: 'pnpm 9.1', name: 'pnpm-lock.yaml', text: `lockfileVersion: '9.1'\n${nine}` },
   { about: 'pnpm 10.0', name: 'pnpm-lock.yaml', text: `lockfileVersion: '10.0'\n${nine}` },
   {
     about: 'pnpm 13.0',
@@ -865,6 +872,241 @@ test.each([
 ])('gives the releases of an unknown format ($about) beside its gap', async ({ name, text }) => {
   expect(await analysed(name, text)).toStrictEqual([
     [{ type: 'npm', packages: [['ms', '2.1.3']] }],
+    ['invalid-or-unsupported'],
+  ]);
+});
+
+// Each format that says its version, in a file with one release. `none` is a file without a version. The tool of the format
+// refuses the unknown ones, or warns that it does not know them.
+const formats: {
+  name: string;
+  release?: string;
+  groups?: string[];
+  line: (version: string) => string;
+  text: (line: string) => string;
+  known: string[];
+  unknown: string[];
+}[] = [
+  {
+    name: 'Cargo.lock',
+    line: (version) => `version = ${version}\n`,
+    text: (line) => `${line}[[package]]
+name = "part"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`,
+    known: ['none', '3', '4'],
+    unknown: ['1', '5', '99'],
+  },
+  {
+    name: 'Manifest.toml',
+    line: (version) => `manifest_format = "${version}"\n`,
+    text: (line) => `${line}[[deps.part]]
+uuid = "add582a8-e3ab-11e8-2d5e-e98b27df1bc7"
+version = "1.0.0"
+`,
+    known: ['2.0', '2.1'],
+    unknown: ['1.0', '3.0'],
+  },
+  {
+    name: 'Package.resolved',
+    release: 'github.com/shop/part',
+    line: (version) => `"version": ${version}, `,
+    text: (line) => `{${line}"pins": [{"identity": "part",
+"location": "https://github.com/shop/part.git", "state": {"version": "1.0.0"}}]}`,
+    known: ['2', '3'],
+    unknown: ['none', '4'],
+  },
+  {
+    name: 'conan.lock',
+    groups: ['requires'],
+    line: (version) => `"version": "${version}", `,
+    text: (line) => `{${line}"requires": ["part/1.0.0#aa%1"]}`,
+    known: ['none', '0.4', '0.5'],
+    unknown: ['0.3', '0.6'],
+  },
+  {
+    name: 'packages.lock.json',
+    line: (version) => `"version": ${version}, `,
+    text: (line) =>
+      `{${line}"dependencies": {"net8.0": {"part": {"type": "Direct", "resolved": "1.0.0"}}}}`,
+    known: ['1', '2'],
+    unknown: ['none', '99'],
+  },
+  {
+    name: 'pdm.lock',
+    groups: ['prod'],
+    line: (version) => `lock_version = "${version}"\n`,
+    text: (line) => `[metadata]
+${line}[[package]]
+name = "part"
+version = "1.0.0"
+groups = ["default"]
+`,
+    known: ['4.0', '4.4.2', '4.6.1'],
+    unknown: ['none', '3.1', '4.7.0', '40.0'],
+  },
+  {
+    name: 'poetry.lock',
+    groups: ['prod'],
+    line: (version) => `lock-version = "${version}"\n`,
+    text: (line) => `[[package]]
+name = "part"
+version = "1.0.0"
+groups = ["main"]
+
+[metadata]
+${line}`,
+    known: ['1.1', '2.1', '2.9'],
+    unknown: ['none', '3.0', '10.0'],
+  },
+  ...['pylock.toml', 'pylock.dev.toml'].map((name) => ({
+    name,
+    line: (version: string) => `lock-version = "${version}"\n`,
+    text: (line: string) => `${line}[[packages]]
+name = "part"
+version = "1.0.0"
+`,
+    known: ['1.0', '1.1'],
+    unknown: ['none', '2.0'],
+  })),
+  {
+    name: 'rebar.lock',
+    line: (version) => `{"${version}",\n`,
+    text: (line) => `${line}[{<<"part">>,{pkg,<<"part">>,<<"1.0.0">>},0}]${line && '}'}.\n`,
+    known: ['none', '1.1.0', '1.2.0'],
+    unknown: ['1.3.0'],
+  },
+  {
+    name: 'uv.lock',
+    line: (version) => `version = ${version}\n`,
+    text: (line) => `${line}revision = 9
+
+[[package]]
+name = "part"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+`,
+    known: ['1'],
+    unknown: ['none', '2'],
+  },
+];
+
+test.each(formats)(
+  'reads the versions of $name that its tool reads, and names any other',
+  async ({ name, release = 'part', groups = [], line, text, known, unknown }) => {
+    const { lockfiles: found, readerGaps } = await analyse(
+      Object.fromEntries(
+        [...known, ...unknown].map((version) => [
+          `${version}/${name}`,
+          text(version === 'none' ? '' : line(version)),
+        ])
+      )
+    );
+
+    expect(Object.fromEntries(readerGaps.map((gap) => [gap.path, gap.reason]))).toStrictEqual(
+      Object.fromEntries(unknown.map((version) => [`${version}/${name}`, 'invalid-or-unsupported']))
+    );
+    // The groups are those of a format that is known.
+    expect(Object.fromEntries(found.map((lock) => [lock.path, lock.packages]))).toStrictEqual(
+      Object.fromEntries([
+        ...known.map((version) => [`${version}/${name}`, [[release, '1.0.0', ...groups]]]),
+        ...unknown.map((version) => [`${version}/${name}`, [[release, '1.0.0']]]),
+      ])
+    );
+  }
+);
+
+test('reads the versions of npm 7 and later that npm accepts, and names any other', async () => {
+  const packages = { 'node_modules/ms': { version: '2.1.3' } };
+  const { npmLocks, readerGaps } = await analyse({
+    'a/package-lock.json': JSON.stringify({ packages }),
+    'b/package-lock.json': JSON.stringify({ lockfileVersion: 2, packages }),
+    'c/npm-shrinkwrap.json': JSON.stringify({ lockfileVersion: 4, packages }),
+    'd/npm-shrinkwrap.json': JSON.stringify({ lockfileVersion: 5, packages }),
+    'e/package-lock.json': JSON.stringify({ lockfileVersion: 30, packages }),
+  });
+
+  expect(npmLocks.map(({ nodes }) => nodes)).toStrictEqual(
+    Array.from({ length: 5 }, () => [{ name: 'ms', version: '2.1.3', location: 'node_modules/ms' }])
+  );
+  expect(readerGaps).toStrictEqual([
+    { path: 'd/npm-shrinkwrap.json', reason: 'invalid-or-unsupported' },
+    { path: 'e/package-lock.json', reason: 'invalid-or-unsupported' },
+  ]);
+});
+
+// Their tools read these. OSV-SCALIBR looks for the packages where another version writes them, and finds none.
+test.each([
+  {
+    name: 'Manifest.toml',
+    text: '[[part]]\nuuid = "add582a8-e3ab-11e8-2d5e-e98b27df1bc7"\nversion = "1.0.0"\n',
+  },
+  {
+    name: 'Package.resolved',
+    text: '{"object": {"pins": [{"package": "part", "state": {"version": "1.0.0"}}]}, "version": 1}',
+  },
+  {
+    name: 'packages.lock.json',
+    text: '{"version": 3, "net8.0": {"dependencies": {"part": {"resolved": "1.0.0"}}}}',
+  },
+])('names the version of a $name whose packages it does not find', async ({ name, text }) => {
+  expect(await analysed(name, text)).toStrictEqual([
+    [{ packages: [] }],
+    ['invalid-or-unsupported'],
+  ]);
+});
+
+test("asks no version of a Manifest.toml that is not one of Julia's", async () => {
+  const text = '[package]\nname = "shop"\n\n[[bin]]\nname = "till"\n';
+
+  expect(await analysed('Manifest.toml', text)).toStrictEqual([[{ packages: [] }], []]);
+});
+
+test('keeps of an unknown format where its packages come from, and no link between them', async () => {
+  const text = `
+[[package]]
+name = "shop"
+version = "0.1.0"
+dependencies = ["part"]
+
+[[package]]
+name = "part"
+version = "1.0.0"
+source = "registry+https://user:canary@crates.example.org/index"
+dependencies = ["leaf"]
+
+[[package]]
+name = "leaf"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`;
+  const releases = {
+    type: 'cargo',
+    packages: [
+      ['leaf', '1.0.0'],
+      ['part', '1.0.0'],
+    ],
+    origins: {
+      'https://crates.example.org': ['part'],
+      'https://index.crates.io': ['leaf'],
+      'file:': ['shop'],
+    },
+  };
+
+  expect(await analysed('Cargo.lock', `version = 4\n${text}`)).toStrictEqual([
+    [{ ...releases, edges: [[1, 0]], roots: [[1, 'cargo:shop']] }],
+    [],
+  ]);
+  expect(await analysed('Cargo.lock', `version = 5\n${text}`)).toStrictEqual([
+    [releases],
+    ['invalid-or-unsupported'],
+  ]);
+
+  const branch = '{"version": 4, "pins": [{"identity": "part", "state": {"branch": "main"}}]}';
+
+  expect(await analysed('Package.resolved', branch)).toStrictEqual([
+    [{ packages: [], ignored: 1 }],
     ['invalid-or-unsupported'],
   ]);
 });
