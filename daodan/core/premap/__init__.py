@@ -281,6 +281,11 @@ def _request(item: dict) -> str | None:
     return item.get("role") if PurePosixPath(_file(item.get("declared_in"))).name == jvm_files.POM else None
 
 
+def _import_line(item: dict) -> str:
+    """The line of a BOM that a pom imports, where a source gives it: a profile can import another release of the same one."""
+    return str(item["declared_in"]).partition("#")[2] if _request(item) == "bom" else ""
+
+
 def package_variant(item: dict):
     """A workflow can use several refs, and two npm groups can give one alias distinct targets."""
     if item.get("ecosystem") == "npm" and item.get("package_name"):
@@ -313,7 +318,9 @@ def _package_matcher(entries: list[dict], source: str):
             return None
         base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
         found = index.get((base, variant, ...))
-        if found:
+        if line := _import_line(item):  # two sources that give one line read one import, whatever release each gives it
+            found = {i for i in found or () if _import_line(entries[i]) == line}
+        elif found:
             if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
                 # Two groups can take the package from a catalog, whose version only one of the two sources reads.
                 found = index.get((base, variant, version)) or {

@@ -444,6 +444,29 @@ def test_the_role_a_pom_gives_an_artifact_keeps_its_requests_apart():
         "pom.xml#L4": ("parent", "6", 2, False), "pom.xml#L9": ("bom", "7", 3, False), "pom.xml#L15": (None, None, 3, False)}
 
 
+@pytest.mark.parametrize("model, expected", [
+    ([], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 2)}),
+    ([("pom.xml#L10", "2")], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 3)}),
+    ([("pom.xml#L5", "1"), ("pom.xml#L10", "2")], {("pom.xml#L5", "1", 3), ("pom.xml#L10", "2", 3)}),
+], ids=["not run", "the second in force", "both in force"])
+def test_two_imports_of_one_bom_are_two_requests_each_at_its_line(model, expected):
+    """A profile can import the release that replaces the one of the pom, and the model then states that one alone."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom"}
+    rows = [[{**bom, "declared_in": place, "version": version} for place, version in said]
+            for said in (model, [("pom.xml#L5", "1"), ("pom.xml#L10", "2")])]
+    joined = premap.join(_pom_sources(*rows))["packages"]
+    assert {(p["declared_in"], p["version"], len(p["sources"])) for p in joined} == expected
+    assert len(joined) == 2 and not [p for p in joined if "conflicts" in p]
+
+
+def test_another_release_at_the_line_of_an_import_is_a_conflict_of_that_import():
+    """An active profile can give the property of the version another value: one import, and what the pom writes for it."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom", "declared_in": "pom.xml#L5"}
+    [joined] = premap.join(_pom_sources([{**bom, "version": "8"}], [{**bom, "version": "7"}]))["packages"]
+    assert (joined["version"], [(c["value"], c["source"]) for c in joined["conflicts"]]) == (
+        "8", [("7", "jvm-files@1"), ("7", "stack-analyser@1")])
+
+
 def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
     model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",
