@@ -91,7 +91,7 @@ opaque, walk both paths and report the unsupported Git identity separately.
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
   `runs-on` and 379 tools of a `with` input. Seventeen images were really lost, and all of them are read again, the
   last two from an `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a
-  loss, and look for it in the map before you call it kept: of 128 of those 379 tools the map does not have the version
+  loss, and look for it in the map before you call it kept: of 123 of those 379 tools the map does not have the version
   that the CI asks for ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
 
   **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The

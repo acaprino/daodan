@@ -161,8 +161,8 @@ name has a cause. A name counts once per project.
 | `docker` | 4 | Targets of that `Earthfile`, which are no image |
 | `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
 | `github-actions` | 286 | Labels of `runs-on` |
-| `github-actions` | 246 | Tools of a `with` input that are toolchains of the map |
-| `github-actions` | 128 | Tools of a `with` input whose version the map does not have: 119 are not in it, such as `golangci-lint`, `uv` and `goreleaser`, and 9 have the version of another file, such as Rust in `axum`. In 52 the file writes a number. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
+| `github-actions` | 251 | Tools of a `with` input that are toolchains of the map |
+| `github-actions` | 123 | Tools of a `with` input whose version the map does not have: 116 are not in it, such as `golangci-lint`, `uv` and `goreleaser`, and 7 have the version of another file, such as Rust in `axum`. In 48 the file writes a number. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
 | `github-actions` | 4 | Tools that a Windows or macOS job sets up and a file of the project states too. The file's version is the one in the map: `flow-launcher`, `gaphor`, `ink-lib` and `otel-demo` |
 | `github-actions` | 104 | The repository of an action in a folder (`github/codeql-action` for `github/codeql-action/analyze`) |
 | `github-actions` | 70 | 67 images of `container`, `services` or `docker://`, now under `docker`, and three workflows GitHub does not run |
