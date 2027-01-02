@@ -589,9 +589,14 @@ def test_a_pair_has_its_counts_at_each_level_and_each_change_the_level_it_comes_
 
 
 def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(run, shop, capsys):
+    assert run.command()[0] == 1  # no pair is no proof
     less = _without(shop.record, "lockfiles", "node_lockfiles")
     run.log("one", "shop", "a", state="ran", inputs=shop.record)
     run.log("one", "shop", "b", state="ran", inputs=less)
+    code, _, changes = run.command()
+    assert code == 1 and "1 pairs compared, 4 doubts, 0 incomplete" in capsys.readouterr().out
+    lost = [row for row in changes if row["kind"] == "advisories" and row["change"] == "lost"]
+    assert len(lost) == 2 and {row["doubt"] for row in lost} == {"advisory lost"}
     for case, side in {
         "fell": {"state": "failed", "cause": "ValueError: no module evidence"},
         "moved": {"state": "ran", "inputs": less, "pin": {"commit": "2" * 40}},
@@ -601,7 +606,7 @@ def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(
         run.log("one", case, "a", state="ran", inputs=less)
         run.log("one", case, "b", **side)
     run.log("one", "alone", "a", state="ran", inputs=less)
-    code, pairs, changes = run.command()
+    code, pairs, _ = run.command()
     assert code == 1 and "1 pairs compared, 4 doubts, 5 incomplete" in capsys.readouterr().out
     causes = {row["case"]: row["cause"] for row in pairs if row["state"] == "incomplete"}
     assert causes.pop("broken")
@@ -611,8 +616,6 @@ def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(
         "moved": f"b: measured at {'2' * 40}",
         "other": "two commits of the project",
     }
-    lost = [row for row in changes if row["kind"] == "advisories" and row["change"] == "lost"]
-    assert len(lost) == 2 and {row["doubt"] for row in lost} == {"advisory lost"}
 
 
 def test_a_case_measured_again_counts_once_and_never_by_choice(run, shop):
