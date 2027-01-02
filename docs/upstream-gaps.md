@@ -475,6 +475,9 @@ IDs, credential types, advisory sources, licences or coverage mappings changed.
 the request, its file and the indirect role. This entry alone identifies neither a technology used
 directly by the shop nor the version selected for its build.
 
+**Example.** The shop also has `tool example.org/gen/cmd/gen` and requires `example.org/gen v1.0.0 // indirect`.
+Go counts the program among the shop's dependencies, so this request is the shop's own, without the indirect role.
+
 **Example.** The workspace replaces a required module with a local folder. The indirect request
 supplies no external package. A replacement with a published fork instead records the fork's name
 and requested version and keeps the original module name as an alias.

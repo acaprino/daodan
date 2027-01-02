@@ -1,6 +1,8 @@
 package main
 
 import (
+	"strings"
+
 	"golang.org/x/mod/modfile"
 	"golang.org/x/mod/module"
 )
@@ -9,7 +11,7 @@ import (
 // requirement is a minimum, so it must never enter SCALIBR's list of locked releases.
 type requirement struct {
 	module.Version
-	Indirect bool
+	Indirect bool // nothing in the module asks for it, neither an import nor a `tool` line
 }
 
 type manifest struct {
@@ -40,8 +42,20 @@ func goManifest(name string, data []byte) *manifest {
 		if f.Module != nil {
 			out.Module = f.Module.Mod.Path
 		}
+		// A `tool` line makes a program a dependency of the module, whose requirement is `// indirect` as a rule
+		// (https://go.dev/ref/mod#go-mod-file-tool). The longest path that holds the program's is its module.
+		tools := make(map[string]bool, len(f.Tool))
+		for _, t := range f.Tool {
+			owner := ""
+			for _, r := range f.Require {
+				if len(r.Mod.Path) > len(owner) && strings.HasPrefix(t.Path+"/", r.Mod.Path+"/") {
+					owner = r.Mod.Path
+				}
+			}
+			tools[owner] = true
+		}
 		for _, r := range f.Require {
-			out.Require = append(out.Require, requirement{r.Mod, r.Indirect})
+			out.Require = append(out.Require, requirement{r.Mod, r.Indirect && !tools[r.Mod.Path]})
 		}
 		replacements = f.Replace
 	}

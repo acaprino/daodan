@@ -72,10 +72,10 @@ lists `example.org/openai-go`, and OpenAI is still a technology of `api`.
 analysis has Go's answer for every `go.mod` that Go read. **Example.** `api` requires `example.org/wire`, and the
 member `examples/demo` replaces it with a fork. The fast scan lists the original, the full analysis lists the fork.
 
-**Open:** a [`tool` line](https://go.dev/ref/mod#go-mod-file-tool) makes a program a dependency of the module. Go writes
-`// indirect` beside its requirement when no package imports it, so Daodan does not count it among what the module asks
-for. **Example.** `api` has `tool example.org/gen/cmd/gen` and requires `example.org/gen` v1.0.0 `// indirect`. The
-inventory lists `gen` as indirect, and the dependencies of `api` leave it out.
+A [`tool` line](https://go.dev/ref/mod#go-mod-file-tool) makes a program a dependency of the module. Go writes
+`// indirect` beside its requirement when no package imports it, and the module asks for it all the same. Its module is
+the one with the longest path that holds the program's. **Example.** `api` has `tool example.org/gen/cmd/gen` and requires
+`example.org/gen` v1.0.0 `// indirect`. `gen` is among the dependencies of `api`. Its other `// indirect` lines are not.
 
 **Open:** a fast scan says nothing of a requirement that a `replace` sends to a folder outside the copy. The full analysis
 has a gap there. **Example.** `api` replaces `example.org/codec` with `../../codec`, a folder of another repository. The
