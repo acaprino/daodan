@@ -38,15 +38,15 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | Module | Role |
 |---|---|
 | [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | The single walk (`write`), the reasons a file is not the project's own code (`excluded`, `grouped`), the header |
-| [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `run_git`, `program()` |
+| [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), Git on the host (`run_git`, `GIT_OPTIONS`), `program()` |
 | [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | The walk iterator (`iter_walked`), the kinds of file recorded (`is_inventory_path`), `MAX_FILE_BYTES`, the Git queries (`git_attributes`, `git_binary`, `git_info`), `scope_record` |
 | [`daodan/formats/`](../../../daodan/formats/README.md) | The one register of what is collected (`file-criteria.json`), what a format is (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
 | [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`is_env_file`); it forbids none |
 
 1. **Host programs.** `tree_scope.program()` resolves `git`, `docker` and `uv` only from absolute `PATH` entries, never
-   from a bare name or the working directory. Every Git command starts in `tree_scope.run_git`, which turns off the
-   programs, the hooks and the fetches that the project's configuration can name
-   ([ADR](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)).
+   from a bare name or the working directory. Every Git command starts in `tree_scope.run_git`, whose options and
+   environment leave Git no program that the project's configuration names ([ADR and
+   example](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)).
 
    **Example.** The shop's `.git/config` says that its clone is partial, and names `./fetch.sh` as the program that
    connects. Daodan asks Git which files are ignored. Git does not fetch, and `fetch.sh` does not run.

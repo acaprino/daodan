@@ -3,6 +3,15 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.2.2
+
+- A folder that you analyze can no longer make Git start a program on your computer. Versions up to 0.2.1 read the folder's own Git configuration, which can name one. A repository that you clone does not carry that configuration, unless the project keeps a whole Git repository among its files and you analyze that inner folder.
+- A password in an address (`https://user:password@…`, `ssh://`, `git+ssh://`) no longer reaches the map when a project writes it on a line of `requirements.txt` that pip refuses, or gives the address as a workspace member, as the path of a dependency or as the version of a package. Neither does a password that a command in a `Procfile` or in `devcontainer.json` sets before a program, or with `env`, `export` or `sh -c`, under a name that ends with a word such as `PASSWORD`, `TOKEN` or `KEY`.
+- The map can still show a password written after the name or the version of a package in `requirements.txt`, `setup.py` or `pyproject.toml` (`acme==1.0 password=…`), given to a command as an option or an argument, set under another name (`SECRET_KEY_BASE`), written as the default of `${localEnv:NAME:…}` in an option, in an address without a scheme (`user:password@host/…`), in the name of a Compose or Kubernetes image or of a Dev Container feature, or alone in the place of a version.
+- Maps made with 0.2.1 or earlier can hold such a password. Choose the branch again: Daodan reads the project again and writes the map without it. The journals of the analysis and the earlier revisions of the project file (`project.daodan`) keep it. If you shared them, change the password. To remove them, close Daodan, delete the project's folder in `~/.daodan/app/repositories` and analyze it again. This also deletes the names and descriptions that you wrote.
+- The version overrides of npm, pnpm, Yarn and Bun projects follow each package manager's own rules, and the map links each one to the locked releases it chose. An override that has no effect, or that the lockfile does not prove, is named in the gaps with what to do.
+- A project with an `npm-shrinkwrap.json` is installed with an npm that reads it. npm 12 no longer does: where a project asks for that npm, the gaps propose to rename the file.
+
 ## 0.2.1
 
 - C# calls to overloaded extension and generic methods point to the overload the compiler picks. The map no longer marks them as uncertain.

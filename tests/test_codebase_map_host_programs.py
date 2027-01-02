@@ -184,7 +184,7 @@ def test_clone_saved_runs_and_review_use_only_the_trusted_git(searched, tmp_path
     assert "--git-path index" in saved
     assert "--git-common-dir" in review
     for line in (clone, saved, review):
-        assert "core.fsmonitor=false" in line and "core.hooksPath=/dev/null" in line
+        assert "core.fsmonitor=" in line and "core.hooksPath=/dev/null" in line
     assert not ran.exists()
 
 

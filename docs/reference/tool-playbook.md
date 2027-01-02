@@ -1357,9 +1357,11 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
-    A command never carries the value of a credential it sets. `secret_mask.credential` judges each assignment, those after
-    `env`, `export` or `cross-env` and in the script of `sh -c` included, and the variable itself takes the place of the
-    value. A line whose process type is not valid is a gap that does not repeat it.
+    A command does not carry the value of a credential that it sets before a program, after `env`, `export` or `cross-env`,
+    or in the script of `sh -c`: `secret_mask.credential` judges each assignment, and the variable itself takes the place
+    of the value. The name decides by its last word, so `SORT_KEY=name` is left to the person too. An option, an argument,
+    a name such as `SECRET_KEY_BASE`, `eval` and `bash -c --` are not read and keep what they hold. A line whose process
+    type is not valid is a gap that does not repeat it.
 
     **Example.** The shop's `Procfile` says `web: API_KEY=s3cr3t gunicorn shop:app`. The start is
     `API_KEY="$API_KEY" gunicorn shop:app`, and `API_KEY` is among the variables that the command leaves to the person. A
@@ -1417,8 +1419,9 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     in `[8000, 5432]` nothing says which one is the server's.
   - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
     listed in the node's `open`, and a server whose command holds one is a gap, not a start.
-  - A command never carries the value of a credential it sets, as in a `Procfile`. A value taken from a variable stays as
-    written, and the default written after its name is a value.
+  - A command does not carry the value of a credential that it sets, in the forms read in a `Procfile`. A value taken from
+    a variable stays as written. The default written after its name is a value, and it is left out only in an assignment:
+    `--token ${localEnv:API_KEY:<default>}` keeps it.
 
     **Example.** The shop's `postStartCommand` is `API_KEY=s3cr3t npm run dev`. The start is `API_KEY="$API_KEY" npm run dev`,
     and the person gives the value. With `API_KEY=${localEnv:SHOP_KEY}` the command is unchanged and

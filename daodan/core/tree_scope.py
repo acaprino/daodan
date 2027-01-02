@@ -62,10 +62,17 @@ __all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES"
 # name programs Git runs, and the analyzed project's code runs only in Daodan's container: core.fsmonitor wherever Git
 # reads the index (check-ignore, ls-files, status), and the hooks of core.hooksPath (post-index-change where a
 # command writes the index). A setting given here wins over every configuration file, and Git passes it on to the
-# commands it starts, a submodule's among them. A filter is a program the checkout names too: `source_files.git_info`
-# asks Git which ones it declares before any command that reads a file's content. `git fetch` asks for the bundle of
+# commands it starts, a submodule's among them. Before Git 2.36 core.fsmonitor is the name of a program and nothing else,
+# `false` too: an empty one is none in every release. A filter is a program the checkout names too: `source_files.git_info`
+# asks Git which ones it declares before any command that reads a file's content, and Git answers `unspecified` and `unset`
+# both where there is none and for one of that name, which has no program here. `git fetch` asks for the bundle of
 # fetch.bundleURI, with the configuration's credential helper, before it checks a transport: an empty address is none.
-GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "fetch.bundleURI=")
+# A repository that a project keeps among its files, configuration included, arrives with a clone: from Git 2.38 on none
+# is taken for the project's (safe.bareRepository).
+GIT_OPTIONS = ("-c", "core.fsmonitor=", "-c", "core.hooksPath=/dev/null", "-c", "fetch.bundleURI=",
+               "-c", "safe.bareRepository=explicit",
+               "-c", "filter.unspecified.clean=", "-c", "filter.unspecified.process=",
+               "-c", "filter.unset.clean=", "-c", "filter.unset.process=")
 # The `git fetch` that Git starts by itself for a missing object reads its settings before anything else, and ends there
 # at a number it refuses (`git_fetch_config` of builtin/fetch.c, from 2.29 on, where that fetch became a process).
 NO_FETCH = ("-c", "fetch.parallel=-1")

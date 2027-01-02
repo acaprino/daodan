@@ -19,13 +19,22 @@ boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-hos
 Since 2 January 2027 two more ways are known. A partial clone fetches an object that its store lacks for any command that
 needs it, and its configuration names what the transport starts (`core.sshCommand`, an upload-pack, an `ext::` address, a
 proxy, a credential helper). Since Git 2.54 a hook can be in the configuration itself (`hook.<name>.command`), out of
-reach of `core.hooksPath`.
+reach of `core.hooksPath`. Two ways went past the question about filters. `git check-attr` answers `unspecified` and
+`unset` for a file without a filter, and also for one whose filter has that name. A `core.worktree` can send the question
+to one repository and `git status` to another. The first needs no folder prepared by somebody else. A project can keep a
+whole Git repository among its files, configuration included, and a plain clone brings it.
+
+**Example.** The shop keeps a sample repository in `fixtures/sample.git`, whose `config` names a program for the filter
+`unspecified`. A person clones the shop and analyzes that folder. Git would take it for the project's own repository and
+start that program. With Daodan's options it starts nothing.
 
 ## Decision
 
-- Every Git command on the host starts in `tree_scope.run_git`. Its options (`-c core.fsmonitor=false -c
-  core.hooksPath=/dev/null -c fetch.bundleURI=`) win over every configuration file, and Git passes them on to the
-  commands it starts, a submodule's included.
+- Every Git command on the host starts in `tree_scope.run_git`. Its options (`tree_scope.GIT_OPTIONS`) win over every
+  configuration file, and Git passes them on to the commands it starts, a submodule's included. They leave no monitor of
+  the files (`core.fsmonitor=`, empty because `false` is the name of a program before Git 2.36), no folder of hooks, no
+  bundle to fetch, no program for a filter called `unspecified` or `unset`, and since Git 2.38 no repository that the
+  project keeps among its files (`safe.bareRepository=explicit`).
 - The fetch that Git starts by itself for a missing object ends at its first step. A question of Daodan names no
   transport, and it carries `-c fetch.parallel=-1`, a number which that fetch refuses when it reads its settings (since
   Git 2.29). Before, with a client certificate and `fetch.bundleURI`, it ran the configuration's credential helper before
@@ -39,8 +48,12 @@ reach of `core.hooksPath`.
 - Daodan runs no Git command that reads a file's content through a filter. Before `git status`,
   `source_files.git_info` asks `git check-attr filter`, which reads attributes and runs nothing; where a tracked file
   declares a filter, or Git does not answer, `status` does not run and `dirty` is `None` with `dirty_unknown` saying
-  why (`FILTERED`, `UNASKED`). `status` asks no submodule and writes no index. The container copy reads Git's index
+  why (`FILTERED`, `UNASKED`). The question and `status` are both asked at the top of the work tree, and only where Git
+  finds there the repository of the analyzed folder (`rev-parse --show-toplevel --absolute-git-dir`): elsewhere `dirty` is
+  `UNASKED`. `status` asks no submodule and writes no index. The container copy reads Git's index
   (`ls-files --stage`) and packs the files itself (`container.tracked`, `copy_perimeter`), never through a checkout.
+- The app lists and downloads a repository from its own work folder, never from the folder it was started in, whose
+  configuration could name a credential helper (`repository._git`).
 - Host programs resolve only from absolute `PATH` entries (`tree_scope.program`, and `engines._program` for the model
   engines), never from a bare name or the working directory. Engine CLIs start by default in an empty temporary folder.
 - Each of these paths has a test on a project whose configuration, if run, leaves a mark.
