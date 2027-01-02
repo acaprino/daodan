@@ -23,7 +23,11 @@ const npm: Format = {
   unsaid: true,
 };
 
-/** By the name of the file, with the rule that its own tool follows. The tool of a file that is not here has no rule. */
+/**
+ * By the name of the file, with the rule that its own tool follows. The tool of a file that is not here has no rule. Yarn
+ * is one: it writes an older `yarn.lock` again and reads any later one (`setupResolutions` of Project.ts, @yarnpkg/core,
+ * in Yarn 4.17.1).
+ */
 const formats: Record<string, Format | undefined> = {
   'Cargo.lock': {
     // `into_resolve` of src/resolver/encode.rs, Cargo 0.102.0. 1 and 2 are the files without a version.
