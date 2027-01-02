@@ -156,11 +156,11 @@ def _item_groups(project):
 
 
 def _versions(node) -> dict[str, str | None]:
-    """The versions that an item states, as the file writes them, by the condition of their own element: "" for one without,
-    and None for no version. One naming an MSBuild property (`$(`) has the value that only MSBuild's evaluation states. MSBuild
-    reads the attribute, then the child elements, and the last one whose condition holds wins. NuGet takes a `VersionOverride`
-    before a `Version`."""
-    found = {}
+    """The versions that an item states, as the file writes them, by the condition of their own element: "" for one without, or
+    None there where the item has none, as the package is asked for all the same. One naming an MSBuild property (`$(`) has
+    the value that only MSBuild's evaluation states. MSBuild reads the attribute, then the child elements, and the last one
+    whose condition holds wins. NuGet takes a `VersionOverride` before a `Version`."""
+    found = {"": None}
     for field in ("Version", "VersionOverride"):
         elements = ((_condition(child), child.text) for child in node if child.tag == field)
         for condition, text in (("", node.get(field)), *elements):
@@ -169,7 +169,7 @@ def _versions(node) -> dict[str, str | None]:
             if not condition:
                 found.clear()
             found[condition] = text.strip()
-    return found or {"": None}
+    return found
 
 
 def _unmanaged(project) -> bool:

@@ -37,8 +37,9 @@ def _central(text: str) -> dict[str, list[dict]]:
 
 def _supplied(rows: list[dict], central: list[dict]) -> list[dict]:
     """A project's references to a package: one without a version of its own has each that the central file gives it, where
-    both conditions hold. Of several conditions on each side most exclude each other, and only MSBuild knows which."""
-    if len(rows) > 1 and len(central) > 1:
+    both conditions hold. Of several such references and several versions most conditions exclude each other, and only
+    MSBuild knows which."""
+    if len(central) > 1 and sum("version" not in row for row in rows) > 1:
         return rows
     given = []
     for row in rows:

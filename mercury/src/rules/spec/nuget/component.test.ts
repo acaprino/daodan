@@ -306,6 +306,9 @@ describe('package references of a project', () => {
         `  <PackageReference Include="Example.Default" Version="1.0.0">${inside}</PackageReference>`,
         // MSBuild reads the attribute, then the elements, and the last one whose condition holds wins.
         `  <PackageReference Include="Example.Last" Version="1.0.0">${inside}<Version>2.0.0</Version></PackageReference>`,
+        // The package is there whatever the condition of its version: a later version without one holds everywhere.
+        `  <PackageReference Include="Example.Later">${inside}</PackageReference>`,
+        '  <PackageReference Update="Example.Later" Version="2.0.0" />',
         `  <PackageReference Include="Example.Nested" Condition="'$(CI)' == ''">${inside}</PackageReference>`,
         `  <PackageReference Include="Example.Override" Version="1.0.0"><VersionOverride Condition="${net9}">9.0.0</VersionOverride></PackageReference>`,
         '  <PackageReference Include="Example.Updated" Version="1.0.0" />',
@@ -318,6 +321,9 @@ describe('package references of a project', () => {
       { name: 'Example.Default', version: '1.0.0' },
       { name: 'Example.Default', version: '9.0.0', target: net9 },
       { name: 'Example.Last', version: '2.0.0' },
+      { name: 'Example.Later', version: '2.0.0' },
+      { name: 'Example.Later', version: '2.0.0', target: net9 },
+      { name: 'Example.Nested', target: "'$(CI)' == ''" },
       { name: 'Example.Nested', version: '9.0.0', target: `('$(CI)' == '') and (${net9})` },
       { name: 'Example.Override', version: '1.0.0' },
       { name: 'Example.Override', version: '9.0.0', target: net9 },
