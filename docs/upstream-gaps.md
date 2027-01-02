@@ -388,7 +388,8 @@ corpus equivalence and end-to-end speedup remain unverified.
 
 **Example.** The shop's Dockerfile says `FROM node:22.1.0`, then `ARG TARGETOS TARGETARCH`. Docker builds it, and Daodan
 shows the image and Node 22.1.0. On 2 January 2027 the previous reader refused 31 of the 316 Dockerfiles of the corpus and
-lost 18 runtime versions. With this one 193 of 194 are on the map. The last is in a template folder, left out on purpose.
+lost 18 runtime versions. BuildKit's own parser finds 204 runtimes in these files, and the map now has @@RUNTIME@@. A
+version is missing where the scan leaves the folder out, the tag is `latest` or whoever builds the image chooses it.
 
 **Requirements files · 2 January 2027 · Daodan `1b4cda5f` · Mercury `1.27.6-daodan.44`.** The Python reader opens every
 name of the `pip_requirements` manager, those with `_` included (`requirements_testing.txt`, in `netbox` and `pdm`), and
@@ -572,7 +573,7 @@ a project's file is **unverified**, and so is a format version that the table do
 | `cabal.project.freeze`, `stack.yaml.lock` | Text, YAML | None | |
 | `renv.lock` | `Packages` | None | Only the packages of CRAN |
 | `Manifest.toml` | 2.0 | None | Format 1 gives nothing |
-| `conan.lock` | 0.5 | `requires`, `build-requires`, `python-requires` | |
+| `conan.lock` | 0.5 | `requires`, `build-requires`, `python-requires` | Formats up to 0.4 (`graph_lock`) give the releases without groups |
 
 **Example.** A Yarn application and its test runner both require the same locked version of a library. The advisory
 shows both uses. A release present only in the lock has no group.
@@ -846,8 +847,9 @@ is on `main` at `51620443f66a4a5d7fba18d97c7e513e10586fec`, for the pnpm reader.
 `collectDevOnlyPackages`, and from then on follows releases only.
 
 **Check of 2 January 2027.** v0.5.4 is still the latest release. The compiled revision and the compared one
-(`49ec7913b240`) have the same 194 reader folders, and building `scalibr/` again with Go 1.27.5 gives the shipped
-bytes. Nothing was taken.
+(`49ec7913b240`) have the same 194 reader folders. Two of the 22 other packages that Mercury links already differ,
+`binary/proto/scan_result_go_proto` and `extractor/standalone/windows/common/metadata`, and the comparison does not read
+them. Neither opens a lockfile. Building `scalibr/` again with Go 1.27.5 gives the shipped bytes. Nothing was taken.
 
 1. **Compare the releases and `main`** at each [new release](https://github.com/google/osv-scalibr/releases) and at least
    monthly, from the last reviewed commit. In `extractor/filesystem/language/` look for new lockfile readers, new groups

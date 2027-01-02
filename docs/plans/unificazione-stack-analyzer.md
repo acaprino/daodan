@@ -66,7 +66,10 @@ pacchetti nell’analisi rapida, 12 solo la versione di uno strumento, 23 solo u
 Gli avvisi esistono per npm, PyPI e crates.io. Le versioni nei Dockerfile vengono ora dalle sole immagini lette da
 Mercury ([esempio](../upstream-gaps.md#mercury)). «Un solo produttore per fatto statico» resta aperto per i manifesti:
 su 51 nomi di file letti, 26 hanno una risposta sia da Mercury sia da un lettore del passo 4. Le righe si uniscono e
-tengono entrambe le fonti, senza conflitti trovati.
+tengono entrambe le fonti. La revisione ha trovato righe con due valori: lo stesso digest di un’immagine scritto in due
+modi, una versione di `Package.swift` a cui Mercury toglie l’operatore, lo stesso vincolo di `pyproject.toml` in un altro
+ordine. Nel corpus ne restano @@CONFLITTI@@. Nessuno dei due produttori contiene tutte le righe dell’altro: toglierne uno
+prima di colmare le differenze farebbe perdere fatti.
 
 **Archivio distribuito.** Il 2 gennaio 2027 il confronto in CI ha trovato 22 mappe `.js.map` in più nell'archivio
 di `.43` e due changelog che il confronto escludeva. Il programma, i lettori WASM e le licenze erano identici.
