@@ -368,10 +368,10 @@ tenth is a `GlobalPackageReference`.
 | `devtoys` | MSBuild.Sdk.Extras | 3.0.44 | `global.json`, no project |
 | `ilspy` | TomsToolbox.Composition.Analyzer | `$(TomsToolboxVersion)` | `GlobalPackageReference` |
 
-`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Two versions of `winui-gallery`
-are still missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
-`Microsoft.Windows.SDK.BuildTools.MSIX`: the project gives them with `PackageReference Update`, in a group with a
-condition.
+`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Since `a82a61949` it also lists two
+versions of `winui-gallery` that were missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
+`Microsoft.Windows.SDK.BuildTools.MSIX`. The project gives them with `PackageReference Update`, in a group whose
+condition is now with them: `'$(IsInWinUIRepo)' != 'true'`.
 
 What MSBuild and NuGet do with the ten names ran in Kiri on 2 January 2027 with the .NET SDK 10.0.404, one case per
 item, on the trial builds `61c6e5a4` and `d7495be0`:
@@ -390,10 +390,11 @@ it imports `Common.props` and the file is `common.props`, which Linux tells apar
 the twelve uses are under `sample/`, which the scan leaves out. In `ilspy` the restore of one project selects the
 global package, which the map gives to 16 projects at 2.26.1.
 
-These runs prove the rule for the SDKs, not the versions of the packages. The test compares those with the evaluation
-that step 4 takes them from, not with the releases that NuGet selects. Four forms have never met a real MSBuild: a version
-that changes with the target framework, central versions with conditions, a `GlobalPackageReference` in an imported file,
-and a version written for an SDK that the .NET SDK carries. The eight projects have none of them.
+These runs prove the rule for the SDKs, not the versions of the packages. The test now compares those with what NuGet
+is asked for, in `project.frameworks.<framework>.dependencies` of the `project.assets.json`, and restores one project
+with several target frameworks where Linux has them all. No run has done it yet. Four forms have never met a real
+MSBuild: a version that changes with the target framework, central versions with conditions, a `GlobalPackageReference`
+in an imported file, and a version written for an SDK that the .NET SDK carries. The eight projects have none of them.
 
 Four cases failed in the first two runs and passed once the test was corrected. It counted the projects under `sample/`,
 required two restores that do not end on Linux, and let
@@ -404,11 +405,12 @@ gh workflow run windows-containers.yml --ref develop \
   -f 'tests=benchmarks/mercury-kiri/native/test_05_nuget.py::test_real_case[files-winui]'
 ```
 
-`<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that
-it adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for
-Windows, and [the test](native/test_05_nuget.py) names what the Linux container did not prove of them: both restores,
-and the evaluation of the second. The log keeps only the codes of the errors (NETSDK1083 and NETSDK1203 for the first,
-NU1301 and MSB4019 for the second), so it does not show that Linux is the cause.
+`<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that it
+adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for Windows, and
+`UNPROVED` in [the test](native/test_05_nuget.py) names what the Linux container did not prove of them: both restores,
+and the evaluation of the second. Each has the likely cause beside it, as a hypothesis. The log keeps only the codes of
+the errors (NETSDK1083 and NETSDK1203 for the first, NU1301 and MSB4019 for the second), so it does not show that Linux
+is the cause.
 
 ## Python requirements
 

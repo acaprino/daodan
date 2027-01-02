@@ -895,6 +895,16 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   before to [an analysis](../../benchmarks/app-on-windows/README.md). A proof that only asks which packages are selected
   passes `-p:NuGetAudit=false`. Daodan's own restore does not yet
   ([PRB-98](../plans/analisi-motore-sca/05-lacune-e-problemi.md)).
+- **A condition of MSBuild goes with every package below it (2 January 2027).** One `<Choose>` with 150,000 empty branches took
+  Mercury 216 seconds, because each branch carried the conditions before it. With a package in each, 10,000 branches filled the
+  memory of both readers. A row now has the condition that its element writes, no longer than 512 characters. After a change to a
+  reader, measure 10,000, 20,000 and 40,000 elements: the time doubles each time, and no more. The tests are «a large file of an
+  untrusted repository» in `component.test.ts` and its twins in `tests/test_codebase_map_premap_packages.py`.
+- **MSBuild's outer build has no version of a project with several target frameworks (2 January 2027).** It evaluates
+  `'$(TargetFramework)' == ''`, a condition that no restored build has. The answer looks like any other: read
+  `IsCrossTargetingBuild` before a version.
+- **Compare a version with the item that states it, never with the text of the file (2 January 2027).** `1.0` is also in the XML
+  declaration, and `3.1.0` in the project's own `<Version>`.
 - **A command with recorded answers is a contract.** `tests/fixtures/premap/dotnet/` finds an answer by the whole command.
   An item is added to `ITEMS` together with new recordings, or asked only where a file needs it.
 - **Still open** for these tools: the
