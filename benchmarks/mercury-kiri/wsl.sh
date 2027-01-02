@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Pairs of candidate.py in Ubuntu under WSL 2, as root, one list at a time. Everything stays in /root/mercury-kiri.
+# No list starts during a `prepare`, and no `prepare` during a list: each side reads the driver's files again.
 #
 #   bash wsl.sh prepare COMMIT   the driver at a full commit of Daodan, Python 3.13, the workflow's requirements
 #   bash wsl.sh run LIST         the pairs a file names, ab-CASE or ba-CASE; started again, only those still missing
-#   bash wsl.sh status           whether a list is at work, and the end of its output
+#   bash wsl.sh status           whether a list or a prepare is at work, and the end of the list's output
 #   bash wsl.sh stop             end the list and the side at work, whose pair is measured again by the next run
 #
 # WSL shuts an idle distribution down, after 15 seconds unless told otherwise, and a service does not keep it alive:
@@ -20,9 +21,17 @@ here=$home/driver/benchmarks/mercury-kiri
 # WSL appends the PATH of Windows: a pair finds the programs of Linux alone.
 export PATH=$home/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
+# The system frees the lock when this process ends, however it ends.
+alone() {
+    exec 9>"$home/lock"
+    flock -n 9 || { echo "a list or a prepare is already at work" >&2 && exit 3; }
+    echo $$ >"$home/pid"
+}
+
 prepare() {
     [[ ${1-} =~ ^[0-9a-f]{40}$ ]] || { echo "prepare needs the full commit of the driver" >&2 && exit 2; }
     mkdir -p "$home/bin"
+    alone
     [ -d "$home/driver" ] || git init -q "$home/driver"
     git -C "$home/driver" fetch -q --depth=1 https://github.com/acaprino/daodan.git "$1"
     git -C "$home/driver" checkout -q --detach --force "$1"
@@ -38,9 +47,7 @@ prepare() {
 
 run() {
     [ -s "${1-}" ] || { echo "run needs a file with the pairs" >&2 && exit 2; }
-    exec 9>"$home/lock"
-    flock -n 9 || { echo "a list is already at work" >&2 && exit 3; }
-    echo $$ >"$home/pid"
+    alone
     pkill -f "$here/side.py" || true # what a driver that was killed left at work would share the clock with this list
     exec "$home/venv/bin/python" -B "$here/candidate.py" --work "$home/work" --out "$home/out" \
         --runner "${MERCURY_KIRI_RUNNER:-aws-serial}" "@$1" >>"$home/run.log" 2>&1
@@ -58,5 +65,5 @@ stop() {
 
 case ${1-} in
 prepare | run | status | stop) "$@" ;;
-*) sed -n '2,8p' "$0" && exit 2 ;;
+*) sed -n '2,9p' "$0" && exit 2 ;;
 esac

@@ -16,6 +16,7 @@ its first cause. `collect.py` reads the records.
 from __future__ import annotations
 
 import argparse
+import collections
 import importlib.metadata
 import json
 import os
@@ -41,15 +42,46 @@ from side import checkout, containers, read, read_arm  # noqa: E402
 
 CASES = sorted(path.parent.name for path in (REPO / "examples").glob("*/source.json"))
 WARM_UP = "python-semver"  # the case the historical comparison warmed both revisions on
+# A project that asks for what `python-semver` does not: each of these files makes Daodan fetch a program of its own
+# into the folder both sides share (Go and the modules of its Dockerfile reader, Compose for Linux and for this
+# computer, Kustomize with Helm and Skaffold), which the first side of the first pair paid for the other.
+MADE = "warm-up"
+MADE_FILES = {
+    "package.json": json.dumps(
+        {"name": "warm-up", "version": "1.0.0", "private": True, "dependencies": {"is-number": "7.0.0"}}
+    ),
+    "index.js": "require('is-number')\n",
+    "Dockerfile": 'FROM node:22-alpine\nCOPY . .\nCMD ["node", "index.js"]\n',
+    "compose.yaml": "services:\n  web:\n    build: .\n    env_file: .env.example\n",
+    ".env.example": "PORT=3000\n",
+    "deploy/kustomization.yaml": "resources:\n  - settings.yaml\n",
+    "deploy/settings.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: web\ndata:\n  PORT: '3000'\n",
+}
 SIDE, SESSION = 65 * 60, 135 * 60  # seconds: a side's limit, and what a 150-minute job leaves to its pairs
+LIMITS = {  # the cases whose sides have a limit of their own
+    MADE: 15 * 60,  # the driver's own project never takes the time of the pairs
+    # On both sides its first restore (`tsc`) reaches Daodan's own 1800 s. In run 53308560047 the second took 111 s on
+    # `a`, which ended after 3210 s. On `b` it was still at work after 24 minutes, when the 65 were over.
+    "polar": 120 * 60,
+}
 RESET = 5 * 60  # seconds to start and stop the engine of a side that was ended
 OUTLINES = {"a": "before", "b": "after"}  # the names the historical records gave to the two sides
+BESIDE = [f"{kind}-{arm}" for kind in ("rows", "step9") for arm in "ab"]  # the files a pair leaves beside its record
+SILENT = ("source_failed", "source_unavailable", "model_not_run")  # the gaps that say why a source has no result
 
 
-def said(error):
-    """A cause fit for a public log: each word as the evidence publishes it, so a URL or a credential is a hash."""
-    text = f"{type(error).__name__}: {error}" if isinstance(error, BaseException) else str(error)
-    return " ".join(evidence.clean(word) for word in text.split())[:400]
+def said(fault, sentences=()):
+    """A cause fit for a public log: the type of an error, the digest of its text and the words of it that are Daodan's
+    own (`evidence.told`). `fault` is an exception, the text of one, or what `side.fault` wrote of one.
+
+    What this driver refuses it says in full: commits, versions and digests."""
+    if isinstance(fault, Refused):
+        return f"Refused: {fault}"
+    if not isinstance(fault, dict):
+        fault = {"type": type(fault).__name__ if isinstance(fault, BaseException) else None, "text": str(fault)}
+    own = evidence.told(fault["text"], sentences)
+    step = f"{fault['step']}: " if fault.get("step") else ""
+    return f"{step}{fault['type'] or 'error'} hash:{evidence.digest(fault['text'])}" + (f": {own}" if own else "")
 
 
 def now():
@@ -89,7 +121,7 @@ class Session:
     What keeps every pair from being measured is a `problem` and not an exception: each pair asked for records it."""
 
     def __init__(self, root, runner, seconds=None):
-        self.root, self.runner, self.problem = root, runner, None
+        self.root, self.runner, self.problem, self.spoken = root, runner, None, {}
         self.deadline = None if seconds is None else time.monotonic() + seconds
         self.base = {"schema": SCHEMA, "pins": {}, "verified": {}, "warm_up": None, "runner": runner}
 
@@ -110,17 +142,28 @@ class Session:
         return self
 
     def warm(self):
-        """One pair that is not measured, so that neither side pays for the first downloads of the other."""
-        for _ in range(2):  # a first download can fail once
-            record = self.pair(WARM_UP, "ab")
-            if record["state"] == "complete" and record["class"] != "source_missing":
+        """Two pairs that are not measured, so that neither side pays for the first downloads of the other.
+
+        Nothing is measured after a `WARM_UP` that did not complete. `MADE` only saves a first pair some downloads:
+        without it the pairs still run, and the `engines_before` of their sides say who paid."""
+        self.base["warm_up"] = []
+        for case, tries in ((WARM_UP, 2), (MADE, 1)):  # a first download can fail once
+            for _ in range(tries):
+                record = self.pair(case, "ab")
+                done = evidence.measured(record) and record["class"] != "source_missing"
+                if done or self.problem:
+                    break
+            self.base["warm_up"].append(
+                {
+                    **{k: record[k] for k in ("case", "state", "class", "cause", "reasons")},
+                    "seconds": {key: arm.get("seconds") for key, arm in record["arms"].items()},
+                }
+            )
+            if not done and case == WARM_UP:
+                why = record["cause"] or "; ".join(record["reasons"])
+                self.problem = self.problem or f"the warm-up did not complete: {why}"
+            if self.problem:
                 break
-        else:
-            self.problem = f"the warm-up did not complete: {record['cause'] or '; '.join(record['reasons'])}"
-        self.base["warm_up"] = {
-            **{k: record[k] for k in ("case", "state", "class", "cause")},
-            "seconds": {key: arm.get("seconds") for key, arm in record["arms"].items()},
-        }
 
     def pair(self, case, order, folder=None, earlier=()):
         """Measure both sides of one case. `folder` has its record at every step of the way; the warm-up has none."""
@@ -143,10 +186,12 @@ class Session:
             if folder:
                 _write(folder / f"{case}.log", record)
 
+        for name in BESIDE if folder else ():  # what an earlier attempt left would pass for this one's
+            (folder / f"{case}.{name}.log").unlink(missing_ok=True)
         save()
         work = self.root / case
         try:
-            if self.problem is None:
+            if self.problem is None and self._left(case) > 0:  # no project is fetched for sides that will not start
                 try:
                     record["project"] = self._fetch(case, work)
                 except Exception as error:
@@ -160,7 +205,7 @@ class Session:
                 try:
                     record["arms"][arm] = self._side(case, arm, work)
                     if record["arms"][arm]["state"] == "ran":
-                        record[OUTLINES[arm]] = self._diagnosis(record["arms"][arm], work / arm)
+                        record[OUTLINES[arm]] = self._diagnosis(arm, record["arms"][arm], work / arm)
                     if folder:
                         self._publish(record, arm, work / arm, folder)
                 except Exception as error:  # the other side is still measured
@@ -184,12 +229,40 @@ class Session:
         finally:
             _remove(work)
 
+    def _left(self, case):
+        """The seconds a side has: its own limit, or what the runner has left."""
+        limit = LIMITS.get(case, SIDE)
+        return limit if self.deadline is None else min(limit, self.deadline - time.monotonic())
+
+    def _sentences(self, arm):
+        """What the revision of a side can say of itself: read once, and only when there is something to say."""
+        if arm not in self.spoken:
+            self.spoken[arm] = evidence.sentences(self.root / arm)
+        return self.spoken[arm]
+
+    def _make(self, work):
+        """The project of `MADE`, committed here. Each revision reads the commit of a case in its source record."""
+        for name, text in MADE_FILES.items():
+            (work / "project" / name).parent.mkdir(parents=True, exist_ok=True)
+            (work / "project" / name).write_text(text, encoding="utf-8", newline="\n")
+        whose = ("-c", "user.name=warm-up", "-c", "user.email=warm-up@localhost", "-c", "commit.gpgsign=false")
+        commit = ("-c", "core.hooksPath=/dev/null", *whose, "commit", "-q", "-m", MADE)
+        for words in (("init", "-q"), ("add", "-A"), commit):
+            git(work / "project", *words)
+        source = {"repo": "written by the driver", "commit": git(work / "project", "rev-parse", "HEAD")}
+        for key in self.base["pins"]:
+            (self.root / key / "examples" / MADE).mkdir(parents=True, exist_ok=True)
+            (self.root / key / "examples" / MADE / "source.json").write_text(json.dumps(source), encoding="utf-8")
+        return source
+
     def _fetch(self, case, work):
+        _remove(work)
+        work.mkdir()
+        if case == MADE:
+            return self._make(work)
         sources = [read(self.root / key / "examples" / case / "source.json") for key in self.base["pins"]]
         if sources[0] != sources[1]:
             raise Refused("the two revisions name another source for this case")
-        _remove(work)
-        work.mkdir()
         checkout_source(work / "project", sources[0])
         commit = git(work / "project", "rev-parse", "HEAD")
         if commit != sources[0]["commit"]:
@@ -199,10 +272,11 @@ class Session:
     def _side(self, case, arm, work):
         """One side in a fresh interpreter. It writes its outcome: a process that leaves none timed out or crashed."""
         out, src = work / arm, self.root / arm
-        left = SIDE if self.deadline is None else min(SIDE, self.deadline - time.monotonic())
+        left = self._left(case)
         engines = sorted(f"{one.parent.name}/{one.name}" for one in (self.root / "shared/engines").glob("*/*"))
-        outcome = {"state": "not_run", "cause": "the runner's time ended before this side", "engines_before": engines}
-        if left <= 0:
+        late = "the runner's time ended before this side"
+        outcome = {"state": "not_run", "cause": self.problem or late, "engines_before": engines}
+        if self.problem or left <= 0:
             return outcome
         # Nothing of this process selects another recogniser, model or folder: only the shared caches are named.
         env = {k: v for k, v in os.environ.items() if not k.startswith("DAODAN_")}
@@ -214,7 +288,8 @@ class Session:
         try:
             ended = {"state": "crashed", "cause": f"the process ended with code {process.wait(left)} and no outcome"}
         except subprocess.TimeoutExpired:
-            limit = f"{left:.0f} s" if left == SIDE else f"the {left:.0f} s the runner had left"
+            whole = left == LIMITS.get(case, SIDE)
+            limit = f"{left:.0f} s" if whole else f"the {left:.0f} s the runner had left"
             ended = {"state": "timeout", "cause": f"not ended within {limit}"}
             _end(process)
         except BaseException:  # the driver itself is being stopped: nothing it started stays behind
@@ -223,7 +298,7 @@ class Session:
         if (out / "outcome.json").is_file():
             ended = {"cause": None, **read(out / "outcome.json")}
             if ended["cause"]:
-                ended["cause"] = said(ended["cause"])
+                ended["cause"] = said(ended["cause"], self._sentences(arm))
         elif (out / "snapshot").is_dir():
             # A killed side can leave its engine at work beside the next one.
             reset = subprocess.Popen([*command, "reset", str(src)], cwd=self.root, env=env, start_new_session=True)
@@ -232,6 +307,8 @@ class Session:
             except subprocess.TimeoutExpired:
                 ended["engine_reset"] = False
                 _end(reset)
+            if not ended["engine_reset"]:  # every later measure would share the computer with that engine
+                self.problem = f"the engine at work when side {arm} of {case} ended could not be stopped"
         network = ended.pop("network", [])
         return {
             **outcome,
@@ -245,13 +322,13 @@ class Session:
 
     def _publish(self, record, arm, out, folder):
         """What the reduced pair leaves out, one file per side: the input of step 9, and every row with its sources."""
-        about = {**{k: record[k] for k in ("case", "order", "project")}, "arm": arm, "pin": record["pins"][arm]}
+        about = {**{k: record.get(k) for k in ("case", "order", "project")}, "arm": arm, "pin": record["pins"][arm]}
         ran = record["arms"][arm]["state"] == "ran"
         nine = read(out / "step9.json") if (out / "step9.json").is_file() else {"state": "not_run"}
-        if ran and nine["state"] == "not_run":
-            nine["cause"] = "the side's process ended before its answer"
         if nine.get("cause"):
-            nine["cause"] = said(nine["cause"])
+            nine["cause"] = said(nine["cause"], self._sentences(arm))
+        elif ran and nine["state"] == "not_run":
+            nine["cause"] = "the side's process ended before its answer"
         record["arms"][arm]["step9"] = {k: v for k, v in nine.items() if k != "inputs"}
         _write(folder / f"{record['case']}.step9-{arm}.log", {"schema": "daodan/mercury-step9/v1", **about, **nine})
         if ran:
@@ -271,16 +348,44 @@ class Session:
         one["meta"].update(mode=self.runner["name"], slot=self.runner["slot"])
         return one
 
-    def _diagnosis(self, arm, out):
+    def _diagnosis(self, key, arm, out):
         """What a finished side says of its sources, also when the other side never finishes."""
         one = self._read(out)
         arm["recogniser"] = read(out / "snapshot/stack.json")["checkers"]
         arm["sources"] = {name: [source["state"], source["seconds"]] for name, source in one["meta"]["sources"].items()}
+        arm["causes"] = self._causes(key, arm["sources"], one["premap"].get("gaps", ()))
+        # The sources that had commands for the engine, with the release that answered and their tools. The others read
+        # files.
+        arm["programs"] = {
+            name: [evidence.clean(release), row["tools"]]
+            for row in one["premap"]["sources"]
+            if row.get("tools")
+            for name, _, release in [row["source"].partition("@")]
+        }
         arm.update({name: one["meta"][name] for name in ("kiri", "analyzer")})
         return evidence.outline(one)
 
+    def _causes(self, key, sources, gaps):
+        """Why a source has no result, as the third item of that source, and what Daodan says of each major error, by
+        kind and source, with how many say the same."""
+        causes = collections.Counter()
+        for gap in gaps:
+            kind, source = gap.get("kind"), str(gap.get("source") or "").partition("@")[0]
+            text = str(gap.get("detail") or gap.get("cause") or "")
+            if kind in SILENT and len(sources.get(source, ())) == 2:
+                # Daodan writes `Type: text` of a source that raised, and its own words of one it did not run.
+                raised = text.partition(": ")[0] if kind == "source_failed" else ""
+                fault = {"type": raised if raised.isidentifier() else kind, "text": text}
+                sources[source].append(said(fault, self._sentences(key)))
+            elif kind in evidence.MAJOR:
+                own = evidence.told(text, self._sentences(key))
+                causes[f"{kind} {source}" + (f": {own}" if own else "")] += 1
+        return dict(causes)
+
     def _compare(self, record, work):
         """The evidence of two finished sides, and the class their times belong to."""
+        from daodan.core.service_registry import package_key
+
         a, b = (self._read(work / key) for key in "ab")
         found = evidence.comparison(record["case"], a, b)
         kind, reasons = evidence.outcome(found["before"], found["after"])
@@ -288,6 +393,7 @@ class Session:
         if broken:
             kind, reasons = broken[0][0], [text for _, text in broken] + reasons
         traced = records.traced(*(self._rows(work / key) for key in "ab"))
+        records.place(traced.get("premap.packages", {}).get("lost", ()), b["premap"], package_key)
         return {**found, "class": kind, "reasons": reasons, "traced": traced}
 
     @staticmethod
@@ -341,7 +447,10 @@ def _write(path, data):
 
 
 def main(argv=None):
-    """A list of pairs in sequence. Started again with the same list it measures only what has no complete record."""
+    """A list of pairs in sequence. Started again with the same list it measures only what has no complete record. Two
+    lists in one folder would share the clock, and the second would remove what the first is measuring."""
+    from daodan.core.run_store import _try_lock
+
     parser = argparse.ArgumentParser(description=main.__doc__, fromfile_prefix_chars="@")
     parser.convert_arg_line_to_args = str.split
     parser.add_argument("--work", type=Path, required=True, help="the revisions, their caches, one project at a time")
@@ -358,11 +467,19 @@ def main(argv=None):
         parser.error(f"no such pair: {' '.join(unknown)}")
     if len({case for _, case in asked}) != len(asked):
         parser.error("a case is named twice")
+    given.work.mkdir(parents=True, exist_ok=True)
+    with (given.work / "lock").open("a+b") as lock:  # the system frees it when this process ends, however it ends
+        if not _try_lock(lock.fileno()):
+            print(f"another list is at work in {given.work}", file=sys.stderr)
+            return 3
+        return _measure(asked, given)
+
+
+def _measure(asked, given):
     out = given.out / pins()["b"]["commit"][:12]  # a pair of another candidate is not a pair already measured
     out.mkdir(parents=True, exist_ok=True)
-    given.work.mkdir(parents=True, exist_ok=True)
     before = {case: read(log) for _, case in asked if (log := out / f"{case}.log").is_file()}
-    left = [(order, case) for order, case in asked if before.get(case, {}).get("state") != "complete"]
+    left = [(order, case) for order, case in asked if case not in before or not evidence.measured(before[case])]
     print(f"{len(asked) - len(left)} of {len(asked)} pairs already have a complete record", flush=True)
     if not left:
         return 0
@@ -373,7 +490,7 @@ def main(argv=None):
         last = before.get(case)
         earlier = [*last.pop("earlier"), last] if last else []  # what an attempt that did not end well said stays
         record = session.pair(case, order, out, earlier)
-        lost += record["state"] != "complete"
+        lost += not evidence.measured(record)
         print(case, order, record["state"], record["class"], record["cause"] or "", flush=True)
     return int(bool(lost))
 
@@ -408,4 +525,4 @@ else:
         if f"::test_pair[{order}-{case}]" not in os.environ.get("PYTEST_ADDOPTS", ""):
             pytest.skip("select the pair explicitly")
         record = session.pair(case, order, tmp_path)
-        assert record["state"] == "complete", record["cause"]  # after the record is written
+        assert evidence.measured(record), record["cause"] or record["reasons"]  # after the record is written
