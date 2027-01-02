@@ -31,30 +31,40 @@ def commit(case):
 def record(case, order="ab", a=100.0, b=70.0, **changes):
     """A complete pair of `candidate.py`, reduced to what the collector reads."""
 
-    def outline(seconds):
-        return {"mode": "invented", "slot": "1", "s": seconds, "stack": 1.0, "modules": seconds - 1}
-
-    def arm(clock, node):
+    def outline(seconds, reader):
         return {
-            **{"state": "ran", "monotonic": clock, "step9": {"state": "ran"}},
+            **{"mode": "invented", "slot": "1", "s": seconds, "stack": 1.0, "modules": seconds - 1},
+            **{"errors": {}, "partial": {}, "partial_installs": [], "ran": [reader]},
+        }
+
+    def arm(clock, node, reader, took):
+        return {
+            **{"state": "ran", "monotonic": clock, "seconds": took + 50, "step9": {"state": "ran", "seconds": 0.5}},
+            "engines_before": ["kiri/1"],
+            "sources": {
+                **{reader: ["ran", took], "npm-files": ["ran", 0.25]},
+                **{"tsc": ["ran", 40.0], "compose": ["ran", 5.0]},
+            },
             "containers": {"tsc": {"installed": [node, "pnpm@11.9.0"]}, "compose": {"installed": []}},
         }
 
     clocks = dict(zip(order, ([0, 9], [10, 19]), strict=True))
+    sides = {"a": ("node@20.19.5", "renovate", 50.0), "b": ("node@18.20.8", "mercury-ci", 20.0)}
     return {
         "schema": revisions.SCHEMA,
         "case": case,
         "order": order,
         "state": "complete",
         "class": "comparable",
+        "reasons": [],
         "cause": None,
         "phase": None,
         "pins": revisions.pins(),
         "project": {"commit": commit(case)},
         "runner": {"name": "invented", "slot": "1"},
-        "arms": {key: arm(clock, {"a": "node@20.19.5", "b": "node@18.20.8"}[key]) for key, clock in clocks.items()},
-        "before": outline(a),
-        "after": outline(b),
+        "arms": {key: arm(clock, *sides[key]) for key, clock in clocks.items()},
+        "before": outline(a, "renovate"),
+        "after": outline(b, "mercury-ci"),
         "totals": {"identity": [4, 4, 1, 1]},
         "changes": {"identity": {"lost": [["npm", "zod"]], "added": [["npm", "yup"]]}},
         "traced": {
@@ -89,11 +99,13 @@ def campaign(tmp_path):
         code = collect.main(["--register", str(register), "--out", str(out), *options, str(logs)])
         if code == 2:
             return code, None, None
-        with (out / "corpus.csv").open(encoding="utf-8-sig", newline="") as handle:
-            rows = {row["caso"]: row for row in csv.DictReader(handle)}
-        return code, json.loads((out / "summary.json").read_bytes()), rows
+        return code, json.loads((out / "summary.json").read_bytes()), {row["caso"]: row for row in table("corpus")}
 
-    run.register, run.out = register, out
+    def table(name):
+        with (out / f"{name}.csv").open(encoding="utf-8-sig", newline="") as handle:
+            return list(csv.DictReader(handle))
+
+    run.register, run.out, run.table = register, out, table
     return run
 
 
@@ -121,7 +133,7 @@ def test_missing_failed_and_never_started_cases_stay_in_the_count(campaign):
         pairs["run-1/b-shop-0.log"].update(state="running", phase="side b", cause=None)
         pairs["run-1/b-shop-0.log"]["class"] = "incomplete"
         pairs["run-1/c-shop-0.log"] = {
-            **{k: record("c-shop-0")[k] for k in ("schema", "case", "order", "pins", "runner")},
+            **{k: record("c-shop-0")[k] for k in ("schema", "case", "order", "pins", "runner", "reasons")},
             "state": "not_started",
             "class": "incomplete",
             "cause": "the disk is full",
@@ -153,9 +165,26 @@ def test_without_records_the_register_comes_back_as_it_was(campaign):
 
 
 def test_a_pair_that_is_not_comparable_is_measured_but_left_out_of_the_comparable_subset(campaign):
-    _, summary, _ = campaign(lambda pairs: pairs["run-1/a-shop-0.log"].update({"class": "source_missing"}))
+    """Its reasons are in the summary, and what it failed on in a table like the historical one."""
+    reasons = ["restore_failed npm-installed: 2 / 0", "b: lerna failed", "partial installs: 1 / 0"]
+
+    def edit(pairs):
+        one = pairs["run-1/a-shop-0.log"]
+        one.update({"class": "source_missing", "reasons": reasons})
+        one["before"]["partial"] = {"restore_failed npm-installed": 2, "model_partial npm": 9}
+        one["before"]["partial_installs"] = ["web"]
+        one["after"]["errors"] = {"lerna": "failed"}
+
+    _, summary, _ = campaign(edit)
     assert (summary["all_pairs"]["pairs"], summary["comparable_pairs"]["pairs"]) == (254, 253)
     assert summary["classes"] == {"source_missing": 1, "comparable": 253}
+    assert summary["not_comparable"] == [{"case": "a-shop-0", "class": "source_missing", "reasons": reasons}]
+    assert {name: one["pairs"] for name, one in summary["by_class"].items()} == summary["classes"]
+    assert campaign.table("outcomes") == [
+        {"case": "a-shop-0", "kind": "failed", "source": "lerna", "old": "0", "mercury": "1"},
+        {"case": "a-shop-0", "kind": "restore_failed", "source": "npm-installed", "old": "2", "mercury": "0"},
+        {"case": "a-shop-0", "kind": "partial_install", "source": "web", "old": "1", "mercury": "0"},
+    ]
 
 
 @pytest.mark.parametrize(
@@ -165,6 +194,8 @@ def test_a_pair_that_is_not_comparable_is_measured_but_left_out_of_the_comparabl
         (lambda one: one["project"].update(commit="e" * 40), "project at " + "e" * 40),
         (lambda one: one["arms"]["b"].update(monotonic=[5, 19]), "the two sides overlap"),
         (lambda one: one.update(order="ba"), "the sides did not follow the order"),
+        (lambda one: one.update({"class": "invalid", "reasons": ["changed contents"]}), "invalid; changed contents"),
+        (lambda one: one["after"].update(s=0.0), "a side without a time"),
     ],
 )
 def test_a_record_of_another_comparison_is_rejected_and_says_why(campaign, change, cause):
@@ -178,6 +209,16 @@ def test_a_record_of_another_comparison_is_rejected_and_says_why(campaign, chang
     assert (rows["a-shop-1"]["stato"], rows["a-shop-1"]["esito_passi_1_4"]) == ("rifiutato", cause)
 
 
+def test_a_phase_without_a_measure_has_no_figures(campaign):
+    def edit(pairs):
+        for name, one in pairs.items():
+            if name.startswith("run-1/a-"):
+                one["before"]["s"] = one["after"]["s"] = 0.0
+
+    code, summary, _ = campaign(edit)
+    assert code == 1 and summary["by_phase"]["A"] == {"pairs": 0} and summary["all_pairs"]["pairs"] == 236
+
+
 def test_two_records_of_one_case_need_an_explicit_choice(campaign, capsys):
     def edit(pairs):
         pairs["run-2/a-shop-1.log"] = record("a-shop-1", a=100.0, b=10.0)
@@ -187,10 +228,66 @@ def test_two_records_of_one_case_need_an_explicit_choice(campaign, capsys):
     said = capsys.readouterr().err
     assert "a-shop-1: " in said and "run-2/a-shop-1.log" in said and "a-shop-2" not in said
     code, summary, rows = campaign(edit, "--main", "a-shop-1=run-2/a-shop-1.log")
-    assert code == 0 and rows["a-shop-1"]["evidenza"].endswith("run-2/a-shop-1.log")
+    assert code == 0 and rows["a-shop-1"]["evidenza"] == "run-2/a-shop-1.log"
     assert summary["main_records"] == {"a-shop-1": "run-2/a-shop-1.log"}
+    assert [(one["log"], one["state"], one["seconds"]) for one in summary["attempts"]] == [
+        ("run-1/a-shop-1.log", "complete", {"a": 100.0, "b": 70.0})
+    ]
     assert campaign(edit, "--main", "a-shop-1=run-9/a-shop-1.log")[0] == 2
     assert campaign(edit, "--main", "a-shop-1=run-2/a-shop-1.log", "--main", "nowhere=x")[0] == 2
+
+
+def test_an_attempt_that_failed_keeps_its_cause_beside_the_one_that_counts(campaign):
+    """One lies in a folder of its own. The other is in the record of a list that was started again."""
+    lost = {"state": "incomplete", "class": "incomplete", "cause": "b timeout: not ended within 3900 s"}
+
+    def edit(pairs):
+        pairs["run-0/a-shop-1.log"] = record("a-shop-1", **lost)
+        pairs["run-1/a-shop-0.log"]["earlier"] = [{"state": "incomplete", "cause": "a crashed: no outcome"}]
+
+    code, summary, _ = campaign(edit, "--main", "a-shop-1=run-1/a-shop-1.log")
+    assert code == 0 and [(one["case"], one["log"], one["cause"]) for one in summary["attempts"]] == [
+        ("a-shop-0", "run-1/a-shop-0.log earlier 1", "a crashed: no outcome"),
+        ("a-shop-1", "run-0/a-shop-1.log", lost["cause"]),
+    ]
+
+
+def test_a_log_that_is_no_whole_record_is_named(campaign):
+    """One is cut, one is empty and one has no case. A case with nothing else says which file to look for."""
+
+    def edit(pairs):
+        pairs["run-1/a-shop-0.log"] = json.dumps(pairs["run-1/a-shop-0.log"])[:200]
+        pairs["run-2/a-shop-1.log"], pairs["run-2/odd.log"] = "", {"schema": revisions.SCHEMA}
+
+    code, summary, rows = campaign(edit)
+    assert code == 1 and summary["complete"] == 253 and summary["other_logs"] == 0
+    assert [one["log"] for one in summary["unreadable_logs"]] == [
+        "run-1/a-shop-0.log",
+        "run-2/a-shop-1.log",
+        "run-2/odd.log",
+    ]
+    assert rows["a-shop-0"]["stato"] == "illeggibile"
+    assert rows["a-shop-0"]["esito_passi_1_4"] == "run-1/a-shop-0.log: cut before its end"
+
+
+def test_a_register_that_was_filled_in_says_only_what_the_logs_say_now(campaign):
+    campaign()
+    empty = campaign.register.read_bytes()
+    campaign.register.write_bytes((campaign.out / "corpus.csv").read_bytes())
+    for log in campaign.register.parent.glob("logs/run-1/*.log"):
+        log.unlink()
+    assert campaign(dict.clear)[0] == 1 and (campaign.out / "corpus.csv").read_bytes() == empty
+
+
+def test_no_file_names_a_folder_of_this_computer(campaign):
+    def edit(pairs):
+        pairs["run-1/a-shop-1.log"]["class"] = "invalid"
+        pairs["run-1/a-shop-1.log"]["reasons"] = ["changed contents"]
+        pairs["run-2/cut.log"] = "{"
+
+    campaign(edit)
+    for path in campaign.out.iterdir():
+        assert str(campaign.out.parent) not in path.read_text(encoding="utf-8-sig"), path.name
 
 
 def test_other_logs_are_counted_and_never_read_as_pairs(campaign):
@@ -205,10 +302,16 @@ def test_other_logs_are_counted_and_never_read_as_pairs(campaign):
 def test_every_difference_has_its_key_and_who_states_it(campaign):
     """A program that the two sides ran at another release is one too: their facts and times are of another work. A
     lost package says which file still holds it for the candidate."""
-    campaign()
+
+    def edit(pairs):
+        one = pairs["run-1/a-shop-0.log"]
+        one["inventory_changes"] = {"before": 5, "after": 4, "lost": ["api/main.py"], "added": []}
+
+    campaign(edit)
     with (campaign.out / "differences.csv").open(encoding="utf-8", newline="") as handle:
         rows = [tuple(row.values())[1:] for row in csv.DictReader(handle) if row["case"] == "a-shop-0"]
     assert rows == [
+        ("inventory", "lost", '["api/main.py"]', "", "1", ""),
         ("facts.identity", "lost", '["npm", "zod"]', "", "1", ""),
         ("facts.identity", "added", '["npm", "yup"]', "", "1", ""),
         ("premap.packages", "lost", '["npm", "zod", "package.json"]', "renovate", "1", "package-lock.json"),
@@ -264,6 +367,7 @@ def test_the_figures_are_those_published_for_the_historical_pairs():
 def test_the_records_of_the_historical_driver_are_read_against_their_own_pins(campaign):
     """They have no state or class: the class comes from the published rule, here with a source that failed."""
     side = {"mode": "github", "slot": "7", "stack": 1.0, "errors": {}, "partial": {}, "partial_installs": [], "ran": []}
+    side["reader"] = 2.0
     old = {**side, "s": 9.0, "modules": 8.0, "ran": ["renovate"]}
     new = {**side, "s": 6.0, "modules": 5.0}
 

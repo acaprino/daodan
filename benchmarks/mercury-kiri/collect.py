@@ -5,11 +5,11 @@
 LOGS are folders, at any depth, with the `logs` artifacts of the workflow or the `--out` of `candidate.py`. The register
 is the CSV with the columns `fase`, `caso` and `commit_progetto`. `--historical` reads the records of `capture.py`.
 
-It writes the register filled in, `timing.csv` and `coverage.csv` with the columns of the historical tables,
-`differences.csv` with one row per key, or per release of a program, that one side alone has, and `summary.json`. A case
-without a valid pair keeps its row and its cause, and every sum says over how many pairs it goes. Exit code 0: every
-case has a complete pair. 1: some has not. 2: nothing is written, because the register is another one or a case has two
-records and nobody chose.
+It writes the register filled in, `timing.csv`, `coverage.csv` and `outcomes.csv` with the columns of the historical
+tables, `differences.csv` with what one side alone has, and `summary.json`. A case without a valid pair keeps its row
+and its cause, every other attempt is named with its own, and every sum says over how many pairs it goes. A path is
+written below the folder it was found in. Exit code 0: every case has a complete pair. 1: some has not. 2: nothing is
+written, because the register is another one or a case has two records and nobody chose.
 """
 
 from __future__ import annotations
@@ -22,10 +22,11 @@ import math
 import statistics
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from kiri_evidence import outcome  # noqa: E402
+from kiri_evidence import MAJOR, outcome  # noqa: E402
 from revisions import HISTORICAL, SCHEMA, pins  # noqa: E402
 
 PHASES = {"A": 18, "B": 96, "C": 140}
@@ -49,6 +50,7 @@ TIMING = (
 # The register is in Italian, and compares with its own historical columns.
 WORDS = {
     "missing": "da_eseguire",
+    "unreadable": "illeggibile",
     "rejected": "rifiutato",
     "not_started": "non_avviato",
     "running": "interrotto",
@@ -57,12 +59,17 @@ WORDS = {
     "comparable": "Confrontabile",
     "different_outcomes": "Esiti diversi",
     "source_missing": "Fonte mancante",
-    "invalid": "Non valido",
 }
 
 
 class Untrusted(RuntimeError):
     """The register or the records leave a choice that only a person can make."""
+
+
+class Log(NamedTuple):
+    path: Path
+    name: str  # below the folder it was found in: the only path that is written
+    record: dict
 
 
 def register(path, phases=PHASES):
@@ -77,22 +84,29 @@ def register(path, phases=PHASES):
 
 
 def found(folders):
-    """The pair records below `folders` by case, one per content, and how many other logs lie beside them."""
-    pairs, others = collections.defaultdict(dict), 0
-    for path in sorted({path for folder in folders for path in folder.rglob("*.log")}):
+    """The pair records below `folders` by case, one per content, the logs that should hold a record and do not, and
+    how many other logs lie beside them."""
+    pairs, unreadable, others = collections.defaultdict(dict), [], 0
+    names = {path: path.relative_to(folder).as_posix() for folder in folders for path in folder.rglob("*.log")}
+    for path, name in sorted(names.items()):
         data = path.read_bytes()
         try:
             record = json.loads(data)
         except ValueError:
-            record = None
-        schema = record.get("schema") if isinstance(record, dict) else None
-        if schema == SCHEMA or (
-            isinstance(record, dict) and not schema and {"case", "pins", "before"} <= record.keys()
-        ):
-            pairs[record["case"]].setdefault(data, (path, record))
+            if data.lstrip()[:1] in (b"{", b""):  # the log of another program is text
+                unreadable.append({"log": name, "cause": "cut before its end"})
+            else:
+                others += 1
+            continue
+        if not isinstance(record, dict) or record.get("schema") not in (SCHEMA, None):
+            others += 1
+        elif {"case", "order", "pins"} <= record.keys():
+            pairs[record["case"]].setdefault(data, Log(path, name, record))
+        elif "schema" in record:
+            unreadable.append({"log": name, "cause": "without its case, its order or its revisions"})
         else:
             others += 1
-    return {case: list(one.values()) for case, one in pairs.items()}, others
+    return {case: list(one.values()) for case, one in pairs.items()}, unreadable, others
 
 
 def refusal(record, commit, expected):
@@ -107,6 +121,10 @@ def refusal(record, commit, expected):
         return "the two sides overlap"
     if record.get("arms") and "".join(record["arms"]) != record["order"][: len(record["arms"])]:
         return "the sides did not follow the order"
+    if record.get("class") == "invalid":
+        return "; ".join(["invalid", *record["reasons"]])
+    if state(record) == "complete" and not all((record[side]["s"] or 0) > 0 for side in ("before", "after")):
+        return "a side without a time"
     return None
 
 
@@ -114,18 +132,18 @@ def choose(rows, pairs, expected, main):
     """One record per case at most. Two valid ones need an explicit choice: taking the better would be a selection."""
     commits = {row["caso"]: row["commit_progetto"] for row in rows}
     chosen, rejected, open_choices = {}, [], []
-    for case, attempts in sorted(pairs.items()):
+    for case, logs in sorted(pairs.items()):
         valid = []
-        for path, record in attempts:
-            why = refusal(record, commits[case], expected) if case in commits else "not in the register"
+        for log in logs:
+            why = refusal(log.record, commits[case], expected) if case in commits else "not in the register"
             if why:
-                rejected.append({"case": case, "log": path.as_posix(), "cause": why})
+                rejected.append({"case": case, "log": log.name, "cause": why})
             else:
-                valid.append((path, record))
+                valid.append(log)
         if case in main:
-            valid = [one for one in valid if one[0].as_posix().endswith(Path(main[case]).as_posix())]
+            valid = [log for log in valid if log.path.as_posix().endswith(Path(main[case]).as_posix())]
         if len(valid) > 1 or (case in main and not valid):
-            open_choices.append(f"{case}: {' '.join(path.as_posix() for path, _ in attempts)}")
+            open_choices.append(f"{case}: {' '.join(log.path.as_posix() for log in logs)}")
         elif valid:
             chosen[case] = valid[0]
     if unknown := sorted(main.keys() - pairs.keys()):
@@ -135,52 +153,79 @@ def choose(rows, pairs, expected, main):
     return chosen, rejected
 
 
+def attempts(pairs, chosen):
+    """Every record that no sum has, with its times: a pair that failed, one measured twice, one that was rejected and
+    what a list started again keeps of its first start."""
+    for case, logs in sorted(pairs.items()):
+        for log in logs:
+            left = [(f"{log.name} earlier {n}", one) for n, one in enumerate(log.record.get("earlier", ()), 1)]
+            if log is not chosen.get(case):
+                left.append((log.name, log.record))
+            for name, one in left:
+                yield {
+                    **{"case": case, "log": name, "state": state(one)},
+                    **{key: one.get(key) for key in ("class", "cause", "order", "started")},
+                    "seconds": {key: arm.get("seconds") for key, arm in one.get("arms", {}).items()},
+                }
+
+
 def state(record):
     return record.get("state", "complete")  # the historical driver only wrote complete pairs
 
 
-def kind(record):
-    return record["class"] if "class" in record else outcome(record["before"], record["after"])[0]
+def verdict(record):
+    """The class of a complete pair, and why it is no other."""
+    return (record["class"], record["reasons"]) if "class" in record else outcome(record["before"], record["after"])
 
 
-def states(rows, chosen, rejected):
+def states(rows, chosen, rejected, unreadable):
     """How each case of the register stands, and the first cause that kept it from a complete pair."""
     refused = {one["case"]: one["cause"] for one in reversed(rejected)}
+    cut = {Path(one["log"]).stem: f"{one['log']}: {one['cause']}" for one in unreadable}
     result = {}
     for case in (row["caso"] for row in rows):
         if case in chosen:
-            record = chosen[case][1]
+            record = chosen[case].record
             stopped = f"stopped during {record['phase']}" if record.get("phase") else None
             result[case] = state(record), record.get("cause") or stopped
+        elif case in refused:
+            result[case] = "rejected", refused[case]
         else:
-            result[case] = ("rejected", refused[case]) if case in refused else ("missing", "no record")
+            result[case] = ("unreadable", cut[case]) if case in cut else ("missing", "no record")
     return result
+
+
+def complete(rows, chosen):
+    """The register's number, row and log of each case with a complete pair."""
+    for number, row in enumerate(rows, 1):
+        log = chosen.get(row["caso"])
+        if log and state(log.record) == "complete":
+            yield number, row, log
 
 
 def timing(rows, chosen):
     """A row per complete pair, as in the historical `timing.csv`. `order` is the case's index in the register."""
-    for number, row in enumerate(rows, 1):
-        _, record = chosen.get(row["caso"], (None, None))
-        if record is None or state(record) != "complete":
-            continue
-        a, b = record["before"], record["after"]
-        first = "old-first" if record["order"] == "ab" else "mercury-first"
+    for number, row, log in complete(rows, chosen):
+        a, b = log.record["before"], log.record["after"]
+        first = "old-first" if log.record["order"] == "ab" else "mercury-first"
         seconds = [one[name] for name in ("s", "stack", "modules") for one in (a, b)]
         values = [number, row["caso"], row["commit_progetto"], first, *seconds]
-        yield dict(zip(TIMING, [*values, int(kind(record) == "comparable"), a["mode"], a["slot"]], strict=True))
+        comparable = int(verdict(log.record)[0] == "comparable")
+        yield dict(zip(TIMING, [*values, comparable, a["mode"], a["slot"]], strict=True))
 
 
 def figures(measured):
     """Sums, medians and nearest-rank 95th percentiles of some rows of a timing table, and over how many pairs."""
     if not measured:
         return {"pairs": 0}
-    old, new = ([float(row[name]) for row in measured] for name in ("old_s", "mercury_s"))
+    pairs = [(float(row["old_s"]), float(row["mercury_s"])) for row in measured]
+    old, new = zip(*pairs, strict=True)
 
     def p95(values):
         return sorted(values)[math.ceil(0.95 * len(values)) - 1]
 
     return {
-        "pairs": len(measured),
+        "pairs": len(pairs),
         "reference_s": round(sum(old), 3),
         "candidate_s": round(sum(new), 3),
         "saving_percent": round(100 * (1 - sum(new) / sum(old)), 1),
@@ -188,21 +233,23 @@ def figures(measured):
         "candidate_median": round(statistics.median(new), 3),
         "reference_p95": p95(old),
         "candidate_p95": p95(new),
-        "faster": sum(b < a for a, b in zip(old, new, strict=True)),
+        "faster": sum(b < a for a, b in pairs),
     }
 
 
-def summary(rows, chosen, rejected, others, expected, main):
-    measured = list(timing(rows, chosen))
+def summary(rows, chosen, how, measured):
+    """`measured` has the row of `timing` of each complete pair."""
     phases = {row["caso"]: row["fase"] for row in rows}
-    how = states(rows, chosen, rejected)
+    verdicts = {row["case"]: verdict(chosen[row["case"]].record) for row in measured}
+    left_out = [case for case, (one, _) in verdicts.items() if one != "comparable"]
+    drivers = [log.record.get("driver") or {"commit": "capture.py"} for log in chosen.values()]
 
-    def split(name):
+    def split(name, values=()):
         return {
-            value: figures([row for row in measured if name(row) == value]) for value in sorted({*map(name, measured)})
+            value: figures([row for row in measured if name(row) == value])
+            for value in sorted({*values, *map(name, measured)})
         }
 
-    drivers = [record.get("driver") or {"commit": "capture.py"} for _, record in chosen.values()]
     return {
         "cases": len(rows),
         "complete": len(measured),
@@ -211,29 +258,37 @@ def summary(rows, chosen, rejected, others, expected, main):
             for case, (one, cause) in how.items()
             if one != "complete"
         ],
-        "rejected": rejected,
-        "main_records": main,
-        "other_logs": others,
-        "pins": expected,
         "drivers": dict(collections.Counter(one["commit"] + " changed" * bool(one.get("changed")) for one in drivers)),
-        "classes": dict(collections.Counter(kind(record) for _, record in chosen.values())),
+        "classes": dict(collections.Counter(verdict(log.record)[0] for log in chosen.values())),
+        "not_comparable": [
+            {"case": case, "class": verdicts[case][0], "reasons": verdicts[case][1]} for case in left_out
+        ],
         "all_pairs": figures(measured),
         "comparable_pairs": figures([row for row in measured if row["comparable"]]),
         "by_runner": split(lambda row: row["runner"]),
-        "by_phase": split(lambda row: phases[row["case"]]),
+        "by_phase": split(lambda row: phases[row["case"]], phases.values()),
         "by_order": split(lambda row: row["order_in_pair"]),
+        "by_class": split(lambda row: verdicts[row["case"]][0]),
     }
 
 
-def filled(rows, chosen, rejected):
-    """The register with its own columns, those of the candidate filled in from the chosen records."""
-    how = states(rows, chosen, rejected)
+FILLED = (
+    *("stato", "sha_candidata", "runner_effettivo", "id_prova"),
+    *("esito_passi_1_4", "esito_passo_9", "evidenza"),
+)
+
+
+def filled(rows, chosen, how):
+    """The register with its own columns, those of the candidate filled in from the chosen records. They start empty:
+    a register that an earlier collection filled in has what those records said."""
     for row in rows:
         case = row["caso"]
         one, cause = how[case]
-        values = {"stato": WORDS[one], "esito_passi_1_4": "" if one == "missing" else cause}
+        values = {**dict.fromkeys(FILLED, ""), "stato": WORDS[one]}
+        if one != "missing":
+            values["esito_passi_1_4"] = cause
         if case in chosen:
-            path, record = chosen[case]
+            path, name, record = chosen[case]
             runner = record.get("runner") or {"name": record["before"]["mode"], "slot": record["before"]["slot"]}
             pin = record["pins"].get("b") or {}
             arms = record.get("arms", {})
@@ -246,9 +301,9 @@ def filled(rows, chosen, rejected):
                 sha_candidata=pin if isinstance(pin, str) else pin.get("commit", ""),
                 runner_effettivo=runner["name"],
                 id_prova=runner["slot"],
-                esito_passi_1_4=WORDS[kind(record)] if one == "complete" else cause,
+                esito_passi_1_4=WORDS[verdict(record)[0]] if one == "complete" else cause,
                 esito_passo_9=" ".join(["dati", *collected]) if collected else "",
-                evidenza=path.as_posix(),
+                evidenza=name,
             )
         yield {**row, **values}
 
@@ -259,11 +314,16 @@ def installed(arm):
 
 
 def differences(rows, chosen):
-    """One row per key or installed release that one side alone has, or key that changed its sources, over the finished
-    pairs. The last column is the file that still holds a lost package for the candidate (`records.place`)."""
+    """One row per key, listed file or installed release that one side alone has, or key that changed its sources, over
+    the finished pairs. The last column is the file that still holds a lost package for the candidate
+    (`records.place`)."""
     for row in rows:
         case = row["caso"]
-        record = chosen[case][1] if case in chosen else {}
+        record = chosen[case].record if case in chosen else {}
+        for side, paths in record.get("inventory_changes", {}).items():
+            if side not in ("before", "after"):  # the number of files of each side
+                for path in paths:
+                    yield case, "inventory", side, json.dumps([path], ensure_ascii=False), "", 1, ""
         for name, change in record.get("changes", {}).items():
             for side in ("lost", "added"):
                 for key in change[side]:
@@ -278,15 +338,31 @@ def differences(rows, chosen):
             for move, count in change["moved"].items():
                 yield case, name, "moved", "", move, count, ""
         if record.get("state") == "complete":
-            a, b = (installed(record["arms"][key]) for key in "ab")
-            for side, only in (("lost", a - b), ("added", b - a)):
+            old, new = (record["arms"][key] for key in "ab")
+            for side, only in (("lost", installed(old) - installed(new)), ("added", installed(new) - installed(old))):
                 for one in sorted(only):
                     yield case, "installed", side, json.dumps(one), "", 1, ""
 
 
+def outcomes(rows, chosen):
+    """What each complete pair failed on, as in the historical `outcomes.csv`: a source without a result, a major gap
+    and a partial installation, with the count on both sides."""
+    for _, row, log in complete(rows, chosen):
+        a, b = log.record["before"], log.record["after"]
+        for source in sorted({*a["errors"], *b["errors"]}):
+            for one in sorted({x["errors"][source] for x in (a, b) if source in x["errors"]}):
+                yield row["caso"], one, source, *(int(x["errors"].get(source) == one) for x in (a, b))
+        for name in sorted({*a["partial"], *b["partial"]}):
+            what, _, source = name.partition(" ")
+            if what in MAJOR:
+                yield row["caso"], what, source, *(x["partial"].get(name, 0) for x in (a, b))
+        for root in sorted({*a["partial_installs"], *b["partial_installs"]}):
+            yield row["caso"], "partial_install", root, *(x["partial_installs"].count(root) for x in (a, b))
+
+
 def coverage(rows, chosen):
     for row in rows:
-        for metric, counts in (chosen[row["caso"]][1].get("totals", {}) if row["caso"] in chosen else {}).items():
+        for metric, counts in (chosen[row["caso"]].record.get("totals", {}) if row["caso"] in chosen else {}).items():
             yield row["caso"], metric, *counts
 
 
@@ -315,22 +391,33 @@ def main(argv=None):
     main_records = dict(one.partition("=")[::2] for one in given.main)
     try:
         rows = register(given.register)
-        pairs, others = found(given.logs)
+        pairs, unreadable, others = found(given.logs)
         chosen, rejected = choose(rows, pairs, expected, main_records)
     except Untrusted as error:
         print(error, file=sys.stderr)
         return 2
     given.out.mkdir(parents=True, exist_ok=True)
-    result = summary(rows, chosen, rejected, others, expected, main_records)
+    how = states(rows, chosen, rejected, unreadable)
+    measured = list(timing(rows, chosen))
+    result = {
+        **summary(rows, chosen, how, measured),
+        "pins": expected,
+        "main_records": main_records,
+        "rejected": rejected,
+        "attempts": list(attempts(pairs, chosen)),
+        "unreadable_logs": unreadable,
+        "other_logs": others,
+    }
+    (given.out / "summary.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     # Written as the register is, byte order mark and line ends included: a diff shows the cells filled in and no more.
-    corpus = (row.values() for row in filled(rows, chosen, rejected))
+    corpus = (row.values() for row in filled(rows, chosen, how))
     table(given.out / "corpus.csv", list(rows[0]), corpus, "utf-8-sig", "\r\n")
-    table(given.out / "timing.csv", TIMING, (row.values() for row in timing(rows, chosen)))
+    table(given.out / "timing.csv", TIMING, (row.values() for row in measured))
     header = ("case", "metric", "old", "mercury", "only_old", "only_mercury")
     table(given.out / "coverage.csv", header, coverage(rows, chosen))
+    table(given.out / "outcomes.csv", ("case", "kind", "source", "old", "mercury"), outcomes(rows, chosen))
     header = ("case", "kind", "change", "key", "sources", "count", "elsewhere")
     table(given.out / "differences.csv", header, differences(rows, chosen))
-    (given.out / "summary.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{result['complete']} of {result['cases']} cases have a complete pair, {len(rejected)} records rejected")
     for name in ("all_pairs", "comparable_pairs"):
         print(name, json.dumps(result[name]))
