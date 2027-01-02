@@ -1628,12 +1628,14 @@ def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tm
 
 def test_a_requirement_path_outside_the_copy_is_refused_and_one_inside_is_unresolved(tmp_path):
     """The preparation's rule (`preparation.refusal`): a path outside the copy or absolute is
-    `local_dependency_refused`; one inside the copy with no build unit there stays `dependency_unresolved`."""
+    `local_dependency_refused`; one inside the copy with no build unit there stays `dependency_unresolved`. Each names
+    its line, never the line's words."""
     extra = {"requirements-local.txt": "../outside/pkg\n/srv/abs/pkg\n./missing\n"}
     _, _, record = build(tmp_path, "req_includes", extra=extra)
     assert {(g["entry"], g["file"], g["path"]) for g in gaps(record, "local_dependency_refused")} == {
-        ("../outside/pkg", "requirements-local.txt", "."), ("/srv/abs/pkg", "requirements-local.txt", ".")}
-    assert [g["detail"] for g in gaps(record, "dependency_unresolved")] == ["./missing: no build unit at missing"]
+        ("line 1", "requirements-local.txt", "."), ("line 2", "requirements-local.txt", ".")}
+    assert [g["detail"] for g in gaps(record, "dependency_unresolved")] == [
+        "Line 3 names a local path with no build unit."]
 
 
 def test_a_pip_compile_output_is_the_lock_of_its_in_file(tmp_path):

@@ -21,6 +21,13 @@ async function scan(files: Record<string, string>): Promise<Payload> {
   return flatten(result, { merge: true });
 }
 
+/** What each manifest asks for: `name constraint`, without the constraint that a declaration leaves out. */
+async function declared(files: Record<string, string>): Promise<string[]> {
+  const found = await scan(files);
+  const { declarations = [] } = found.toJson('/', true);
+  return declarations.map((item) => [item.name, item.version].filter(Boolean).join(' '));
+}
+
 describe('native package manifests', () => {
   it('should read SDK and hosted Pub dependencies and their direct locked versions', async () => {
     const result = await scan({
@@ -181,6 +188,41 @@ describe('native package manifests', () => {
       'ExUnit.start at test_helper.exs:3',
     ]);
     expect(result.techs).toContain('ecto');
+  });
+
+  it('should not take the tag, branch or commit of a Git dependency for a version', async () => {
+    const mix = [
+      'defmodule Shop.MixProject do',
+      '  def project, do: [app: :shop, deps: deps()]',
+      '  defp deps do',
+      '    [{:icons, github: "acme/icons", tag: "v2.2.0"}, {:mail, git: "https://git.example.test/mail", branch: "main"},',
+      '     {:till, "~> 1.0", github: "acme/till", ref: "5dc7956"}, {:plain, ">= 0.0.0"}]',
+      '  end',
+      'end',
+    ].join('\n');
+    const pubspec = [
+      'name: shop',
+      'dependencies:',
+      '  icons: {git: {url: "https://git.example.test/icons", ref: main}}',
+      '  mail: {git: "https://git.example.test/mail"}',
+      '  till: {git: {url: "https://git.example.test/till", ref: v2.2.0}, version: ^1.0.0}',
+      '  plain:',
+      '  hosted: {hosted: "https://pub.example.test"}',
+    ].join('\n');
+
+    expect(await declared({ 'mix.exs': mix })).toStrictEqual([
+      'icons',
+      'mail',
+      'till ~> 1.0',
+      'plain >= 0.0.0',
+    ]);
+    expect(await declared({ 'pubspec.yaml': pubspec })).toStrictEqual([
+      'icons',
+      'mail',
+      'till ^1.0.0',
+      'plain any',
+      'hosted any',
+    ]);
   });
 
   it('should read SwiftPM remote identities and source SDK imports, leaving package and module names distinct', async () => {
