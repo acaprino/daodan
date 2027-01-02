@@ -625,8 +625,10 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 - **A password in the words of a gap (2 January 2027).** pip's parser does not look at the disk, so every line with a `/`
   that it cannot read passed for a local path, `pip.conf` lines with an address included, and the gap repeated it. Gaps of
   a requirements file now give the number of the line. Mercury took any sign after a name for a constraint and gave
-  `password = ...` as a package. Run `tests/test_codebase_map_premap_python_manifests.py` and Mercury's
-  `src/rules/spec/python/lockfile.test.ts`.
+  `password = ...` as a package, and took the rest of `acme==1.0 password=...` for a version. An address written in the
+  place of a version, in the manifest of any language, gives none: one rule holds where the rows of every source are
+  joined (`_is_address`). Run `tests/test_codebase_map_premap_python_manifests.py`,
+  `tests/test_codebase_map_premap_packages.py -k address` and Mercury's `src/rules/spec/python/lockfile.test.ts`.
 - **One constraint, two spellings (2 January 2027).** `>=4,<8`, `<8,>=4` and PEP 508's `(>=4,<8)` are one constraint. The
   join compared the text and kept a conflict, or a second row where two groups ask for the package. Compare with
   `versions.library_request`, and add no spelling rule elsewhere. Run `tests/test_versions.py` and
@@ -784,9 +786,14 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   the line below is two commands. The reader joins them where the first one ends with a comma.
 - **The project's own POMs among the external packages (2 January 2027).** Mercury gives every `dependency` and `parent` of
   a POM. A module that asks for a sibling, or names the parent beside it, became an external package: 156 rows in four
-  projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of the project
+  projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of its reactor
   builds, in that version or without a version that can be read. A parent that someone else publishes stays, with the
   role `parent`. Run `tests/test_codebase_map_premap_packages.py -k maven_modules`.
+- **A POM that nothing ties to the one that asks is another project (2 January 2027).** The rule above compared the
+  requests with every `pom.xml` of the snapshot. With a POM that a test reads, `src/test/resources/fixture/pom.xml`, named
+  `com.google.guava:guava`, the `guava` that the program asks for was not on the map and the dependency check did not see
+  it. `jvm_files.projects` now groups the POMs by `<module>` and by the parent's `relativePath`. On the 11 Maven projects
+  of the corpus the same 168 requests leave. Run `tests/test_codebase_map_premap_packages.py -k neither_a_module`.
 - **One Gradle plugin, two names (2 January 2027).** The step 4 reader named a plugin by its id and Mercury by the artifact
   that Gradle publishes for it, `<id>:<id>.gradle.plugin`
   ([Plugin Marker Artifacts](https://docs.gradle.org/current/userguide/plugins.html#sec:plugin_markers)), so each plugin was
@@ -1132,10 +1139,10 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   `COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/`. Daodan lists the three images. The project uses Node
   22.1.0, and Redis is not among its services.
 - **The arguments of a base image have the values of a plain build (2 January 2027).** An argument above the first `FROM`
-  has its default, which can name the ones above it, and `${NAME:-word}` and `${NAME:+word}` give their word. Four cases
-  keep the image without its version on a fast scan: a form that takes a shell to read (`${GO%.*}`, `${GO#go}`,
-  `${PY/_/.}`, a default inside a default), a form without the colon (`${NAME-word}`), an argument without a value, and a
-  platform argument such as `TARGETARCH`. BuildKit reads the first two in the container.
+  has its default, which can name the ones above it, and `${NAME:-word}` and `${NAME:+word}` give their word, which can
+  hold another argument (`${IMAGE:-${BASE}}`). Four cases keep the image without its version on a fast scan: a form that
+  takes a shell to read (`${GO%.*}`, `${GO#go}`, `${PY/_/.}`), a form without the colon (`${NAME-word}`), an argument
+  without a value, and a platform argument such as `TARGETARCH`. BuildKit reads the first two in the container.
 
   **Example.** The shop writes `ARG PYTHON=3.13`, `ARG BASE=python:${PYTHON}-slim`, then `FROM ${BASE}`. The scan alone
   says Python 3.13. With `FROM golang:${GO%.*}` it lists `golang` without a version, and the full analysis has the version.
@@ -1263,12 +1270,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   **Example.** A Windows job of the shop works in `D:\a\shop` and sets .NET up. Daodan takes no version from it. With
   `src\app` it takes the version for the folder `src/app`.
 - **A composite action of the project runs in the job that calls it (2 January 2027).** GitHub runs its steps there
-  ([metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)), so the version one
-  of them sets up is a version of the job. `workflow_linux.mjs` opens `./folder` and `$/folder`, the two names of an action of
-  this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the rules of the job: its
-  system, its folder, its conditions. An input has the value the caller writes, else its default. The version is stated by
-  the file that writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An
-  action that no job calls states no version.
+  ([metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)), so the
+  version one of them sets up is a version of the job. `workflow_linux.mjs` opens `./folder` and `$/folder`, the two
+  names of an action of this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the
+  rules of the job: its system, its folder, its conditions. An input has the value the caller writes, else its default.
+  It is a text, so `if: inputs.legacy` is false only where that text is empty. The version is stated by the file that
+  writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An action that
+  no job calls states no version.
 
   **Example.** The shop's `.github/actions/prepare/action.yml` sets up Python 3.13, and the test job on Ubuntu says
   `uses: ./.github/actions/prepare`. The map has Python 3.13, stated by the action. When the action takes the version from

@@ -77,6 +77,10 @@ A [`tool` line](https://go.dev/ref/mod#go-mod-file-tool) makes a program a depen
 the one with the longest path that holds the program's. **Example.** `api` has `tool example.org/gen/cmd/gen` and requires
 `example.org/gen` v1.0.0 `// indirect`. `gen` is among the dependencies of `api`. Its other `// indirect` lines are not.
 
+**Open:** a fast scan says nothing of a requirement that a `replace` sends to a folder outside the copy. The full analysis
+has a gap there. **Example.** `api` replaces `example.org/codec` with `../../codec`, a folder of another repository. The
+fast scan lists no `codec` and gives no reason.
+
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The execution runs with `GOPROXY=off`.

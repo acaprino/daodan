@@ -54,13 +54,16 @@ the Kotlin and Groovy syntax trees, in any configuration a call names ([family](
 applies, and an init script. What a script leaves to Gradle is a `manifest_partial` gap with its lines, in both
 scans, because the background run's model states only the platforms:
 
-- a dependency in another form, as a map, a computed name or a function of the build;
+- a dependency in another form, as a map, a computed name, a function of the build or a method in the block of a plugin
+  (`intellijPlatform { plugin("id:version") }`, which is no Maven package);
 - a dependency inside a condition, a loop or a function. A coordinate written in full there is a package too, and the gap
   says that Gradle alone knows whether it applies;
 - a script that `apply from` takes from elsewhere, as a URL or a file that a tool generates.
 
 The TOML catalog supplies versions and declaration lines. A missing grammar or syntax error leaves a
-`manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan.
+`manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan. A script that is no
+build's has that gap only where it names a dependency, a plugin or another script: one that only publishes an artifact
+hides nothing. A package written both inside a condition and outside it has the line outside.
 
 **Example.** The shop's `till/build.gradle.kts` has `if (release) { implementation("org.invented:signer:2") }` and
 `apply(from = "https://shop.example/publish.gradle.kts")`. The map shows `org.invented:signer` 2 at its line, with a gap

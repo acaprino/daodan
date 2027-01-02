@@ -64,13 +64,21 @@ reports the number of the line, and no package.
 `master` as a release.
 
 A line that pip refuses is no package. A word and a sign that [PEP 508](https://peps.python.org/pep-0508/) has no
-operator for (`password = ...`) is one, and so is a line with `://` that pip does not fetch: no local path holds an
-address. The gap names the file and the number of the line and never repeats its words, because such a line can hold a
-password or a token.
+operator for (`password = ...`) is one, and so are a line with more text after its versions (`acme==1.0#note`) and a
+line with `://` that pip does not fetch: no local path holds an address. The gap names the file and the number of the
+line and never repeats its words, because such a line can hold a password or a token.
 
 **Example.** The shop's `requirements.txt` holds `index-url = https://till:secret@pypi.example.test/simple`, copied from
 `pip.conf`. Daodan says "pip rejected line 4." beside the file's name. The address and the password are in no file of the
 map.
+
+**Example.** A lost line break leaves `acme==1.0 other==2.0` on line 2 of the same file. pip refuses the line, so the map
+shows neither package and says "pip rejected line 2." Put each one on a line of its own.
+
+A requirements file is read by its byte order mark, as pip reads it, and as UTF-8 without one.
+
+**Example.** The shop's developer runs `pip freeze > requirements.txt` in Windows PowerShell 5, which writes UTF-16. The
+map shows the same packages as for a file in UTF-8.
 
 The options of a requirement start at the first word of its line with a dash, as in pip (`break_args_options`). They are
 no part of the version.
@@ -148,7 +156,11 @@ does not name it: no total of the installation.
 - A `-e` or bare local path, or the repository of a `file:` URL, that is absolute or leaves the copy:
   `local_dependency_refused`. A local path with no build unit at it: `dependency_unresolved`.
 - A file that is installed only by a command outside the repository, and that no file of the project names, can be taken
-  for a list of limits. The requirements files of an unusual name (`deps.txt`) that a command installs are not on the map.
+  for a list of limits. So can one that only a dot folder out of the perimeter installs (`.ebextensions/`), that
+  `setup.py` opens under a computed name, or that `pip-sync` takes with a wildcard (`requirements/*.txt`).
+  **Example.** `requirements/test.txt` has `-c prod.txt` and the Makefile installs `test.txt`. Only
+  `.ebextensions/01_python.config` installs `requirements/prod.txt`, which asks for `gunicorn`. Gunicorn is in no list.
+- The requirements files of an unusual name (`deps.txt`) that a command installs are not on the map.
 - A file that only a command gives as a limit (`pip install --constraint=limits.txt …`) stays a list of requests, and its
   versions do not reach the other requests.
 - A package that one list asks for on two lines (`django` and `django[argon2]`) has the version of its constraint on the
