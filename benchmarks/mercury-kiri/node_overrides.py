@@ -1,8 +1,8 @@
 """Replay the missing npm rows against inert copies of the input files. See README for the layout.
 
 `node_overrides.py INPUTS [ORACLE]`. ORACLE is the output of `npm_oracle.mjs ARBORIST INPUTS/npm` with npm 11 or later: npm 10
-gives no rule to what a workspace asks for. Add the package.json of every workspace to INPUTS for it: npm finds the members
-on disk.
+gives a request its rule only while it loads the package, so a workspace, and a package that the lock lists before its
+parent, miss theirs. Add the package.json of every workspace to INPUTS for it: npm finds the members on disk.
 """
 import csv
 from collections import Counter

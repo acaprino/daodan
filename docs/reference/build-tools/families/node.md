@@ -109,10 +109,10 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
 - `verify` is the check a restore passes before it installs, and a module before its build, tests and start: no failed
   restore, each required tool installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or
   `lts/<name>` matched against `process.release.lts`. A second version or name of one tool for one folder fails the
-  check. A failed check is `restore_failed` in a restore and `module_environment_failed` in a module.
-  **Open:** a number wins over a name, and the check still asks for the name. **Example.** The shop's workflows ask for
-  Node 20 and its `.nvmrc` for `lts/hydrogen`, which is Node 18. Daodan installs Node 20, the check refuses it and no
-  package is restored.
+  check. A failed check is `restore_failed` in a restore and `module_environment_failed` in a module. In a restore it says
+  which request is not met, the files that state it and the folder.
+  A name that the choice passed over for a number is not asked for. **Example.** The shop's workflows ask for Node 20 and
+  its `.nvmrc` for `lts/hydrogen`, which is Node 18. Daodan installs Node 20 and restores the packages.
 - A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
 **Example.** Cedar prepares stock data with Bun before the shop starts. A second folder

@@ -68,9 +68,10 @@ from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import xml
 from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
+from daodan.core.versions import MAX_LENGTH
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v2")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v3")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -110,42 +111,57 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _condition(node) -> str | bool:
-    """What a literal `Condition` says, True for none, else the condition as written: only MSBuild evaluates it."""
+def _condition(node) -> str | None:
+    """What a `Condition` says: None for never, "" for always, or the text that only MSBuild evaluates."""
     said = (node.get("Condition") or "").strip()
-    return {"": True, "true": True, "'true'": True, "false": False, "'false'": False}.get(said.casefold(), said)
+    return {"true": "", "'true'": "", "false": None, "'false'": None}.get(said.casefold(), said)
 
 
-def _conditions(node, parents: dict) -> list[str] | None:
-    """The conditions of an item and of the elements that hold it, the outermost first. None for an item that no
-    evaluation has: a literal excludes it, or a target makes it when it runs."""
-    found: list[str] = []
-    while node is not None:
-        parent, said = parents.get(node), []
-        if parent is not None and parent.tag == "Choose":  # MSBuild takes the first branch whose condition holds
-            for branch in parent:
-                if branch is node:
+def both(outer: str | None, inner: str) -> str | None:
+    """One condition for two, "" where there is none, or None for one longer than any version that Daodan reads
+    (`MAX_LENGTH`): a group's goes with each package in it, and the facts would grow with the square of the file."""
+    if outer is None:
+        return None
+    whole = f"({outer}) and ({inner})" if outer and inner else outer or inner
+    return whole if len(whole) <= MAX_LENGTH else None
+
+
+def shared_versions(rows: list[dict]) -> list[dict]:
+    """The rows of a central file for one package, which each project that references it repeats: none where their conditions
+    are together longer than one can be (`both`), or the facts would grow with the projects times the versions."""
+    return rows if sum(len(row.get("target", "")) for row in rows) <= MAX_LENGTH else []
+
+
+def _item_groups(project):
+    """Each `ItemGroup` that an evaluation reads, in the order of the file, with the condition of the group and of the
+    branches that hold it (`both`). A target makes its items when it runs."""
+    pending = [(node, "") for node in reversed(project)]
+    while pending:
+        node, around = pending.pop()
+        if node.tag == "ItemGroup" and (own := _condition(node)) is not None:
+            yield node, both(around, own)
+        elif node.tag == "Choose":
+            # MSBuild takes the first branch whose condition holds. Each has the condition that it writes here, and the
+            # last one, which writes none, the negation of the others.
+            held, others = [], []
+            for branch in node:
+                own = {"When": _condition(branch), "Otherwise": ""}.get(branch.tag)
+                if own is None:
+                    continue
+                inside = both(around, own or " and ".join(others))
+                held += [(child, inside) for child in branch]
+                if not own:
                     break
-                if (before := _condition(branch)) is True:
-                    return None
-                said += [f"!({before})"] if before else []
-        if node.tag == "Target" or (own := _condition(node)) is False:
-            return None
-        found[:0] = [*said, *([] if own is True else [own])]
-        node = parent
-    return found
+                others.append(f"!({own})")
+            pending += reversed(held)
 
 
-def every(conditions: list[str]) -> str:
-    """The condition of MSBuild that holds where each of these does."""
-    return f"({') and ('.join(conditions)})" if len(conditions) > 1 else "".join(conditions)
-
-
-def _unmanaged(project, parents: dict) -> bool:
+def _unmanaged(project) -> bool:
     """Whether the file always turns central package management off: NuGet then takes no `GlobalPackageReference`."""
-    said = [((node.text or "").strip().casefold(), _conditions(node, parents))
-            for node in project.iter("ManagePackageVersionsCentrally")]
-    return ("false", []) in said and all(value == "false" for value, _ in said)
+    setting = "ManagePackageVersionsCentrally"
+    return {(node.text or "").strip().casefold() for node in project.iter(setting)} == {"false"} and any(
+        _condition(group) == _condition(node) == ""
+        for group in project.iterfind("PropertyGroup") for node in group.iterfind(setting))
 
 
 def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], list[dict]]:
@@ -154,31 +170,36 @@ def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], li
     the `line`. In the order of the file, as MSBuild evaluates it, an `Update` changes the items before it, or gives a row
     to those of the files that import this one, and a `Remove` takes them away, unless a condition leaves it to MSBuild.
     Of two items with one name NuGet keeps the first (`CheckForDuplicateNuGetItemsTask`)."""
-    parents = {child: parent for parent in project.iter() for child in parent}
-    kinds = tuple(kind for kind in kinds if kind != GLOBAL or not _unmanaged(project, parents))
-    held: dict[tuple[str, str], list[dict]] = {}
-    for node in project.iter():
-        if node.tag not in kinds or (conditions := _conditions(node, parents)) is None:
+    kinds = tuple(kind for kind in kinds if kind != GLOBAL or not _unmanaged(project))
+    held: dict[tuple[str, str], dict[str, dict]] = {}  # each item's rows, by their condition
+    updated: dict[tuple[str, str], dict] = {}  # the last `Update` of each without one, for every row before it
+    for at, (node, around) in enumerate((node, around) for group, around in _item_groups(project) for node in group):
+        if node.tag not in kinds or (own := _condition(node)) is None:
             continue
-        target, version, update = every(conditions), msbuild_version(node), not node.get("Include")
-        if not target:
+        target, version, update = both(around, own), msbuild_version(node), not node.get("Include")
+        if target == "":
             for name in (node.get("Remove") or "").split(";"):
                 held.pop((node.tag, name.strip().casefold()), None)
-        if "://" in f"{target} {version}":  # an address can hold a credential, as `stack_recognition` says of a declaration's
+        # An address can hold a credential, as `stack_recognition` says of a declaration's.
+        if target is None or "://" in f"{target} {version}":
             target, version = "", None  # a version without its condition would seem to hold everywhere
         for name in map(str.strip, (node.get("Include") or node.get("Update") or "").split(";")):
             if not PACKAGE_ID.fullmatch(name):
                 continue
-            rows = held.setdefault((node.tag, name.casefold()), [])
-            if not version and (rows if update else any("target" not in row for row in rows)):
+            key, said = (node.tag, name.casefold()), {"at": at, "version": version, "line": lines[node]}
+            rows = held.setdefault(key, {})
+            if not version and (rows if update else "" in rows):
                 continue  # it asks for no more than what is there
-            same = rows if update and not target else [row for row in rows if row.get("target", "") == target]
-            for row in same if update else ():
-                row.update(version=version, line=lines[node])
-            if not same:
-                rows.append({"name": name, "line": lines[node], **({"version": version} if version else {}),
-                             **({"target": target} if target else {})})
-    return held
+            if update and rows and not target:
+                updated[key] = said
+            elif target not in rows:
+                rows[target] = {"name": name, **said}
+            elif update:
+                rows[target].update(said)
+    return {key: [{"name": row["name"], "line": said["line"], **({"version": said["version"]} if said["version"] else {}),
+                   **({"target": target} if target else {})}
+                  for target, row in rows.items() for said in [max(row, updated.get(key, row), key=lambda one: one["at"])]]
+            for key, rows in held.items()}
 
 
 def _taken(rows: list[dict], version: str | None) -> dict:
@@ -341,7 +362,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 kind, held = versions[name]
                 rows = written(where).get((kind, name), ())
                 user = rel(item["DefiningProjectFullPath"]) or manifest  # an SDK's file made it for the project
-                for row in (rows or [{}]) if outer_build else [_taken(rows, held.get("Version"))]:
+                for row in shared_versions(rows or [{}]) if outer_build else [_taken(rows, held.get("Version"))]:
                     said = {key: row[key] for key in ("version", "target") if key in row}
                     fact = central.setdefault((name, where, *said.items()), {
                         "ecosystem": "nuget", "name": held["Identity"], "declared_in": where, **said, "used_in": []})

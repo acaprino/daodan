@@ -17,7 +17,6 @@ import posixpath
 import shlex
 
 from daodan.core import build_units
-from daodan.core.manifest_syntax import tree
 from daodan.core.module_inventory import StaleSource
 from daodan.core.premap import command_nodes, mercury_ci, mercury_ci_files, mercury_manifests, requirements, shell
 
@@ -44,9 +43,9 @@ def _steps(item, folder: str = ".", command: bool = False):
 def _texts(rel: str, text: str):
     """The shell texts that the command file `rel` holds, each with the folder its relative paths start from."""
     name, folder = posixpath.basename(rel), command_nodes.folder(rel)
-    if mercury_manifests.DOCKERFILE.fullmatch(name):
-        root, said, picked = tree("dockerfile", text + "\n")
-        for run in picked(root, ("run_instruction",)):
+    if mercury_manifests._names_dockerfile(name):
+        said, runs = mercury_manifests._dockerfile(name, text, "run_instruction")
+        for run in runs:
             for part in run.named_children:
                 if part.type == "json_string_array":
                     yield folder, shlex.join(json.loads(said(part)))
@@ -86,7 +85,7 @@ def installed(context, lists) -> tuple[set[str], bool]:
     found, whole = set(), True
     for rel in context.inventory.files:
         name = posixpath.basename(rel)
-        image = mercury_manifests.DOCKERFILE.fullmatch(name)
+        image = mercury_manifests._names_dockerfile(name)
         if not image and not mercury_ci_files.ci_file(rel) and (
                 command_nodes.reader(rel) is None or command_nodes.is_python(name)):
             continue

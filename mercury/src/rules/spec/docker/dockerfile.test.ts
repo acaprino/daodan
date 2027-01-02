@@ -197,6 +197,14 @@ test.each(
       'Dockerfile.md',
       '# The image\n\nFrom the shop, run this.\n\n    FROM node:22.1.0\n',
     ],
+    'a guide that opens with the line of one': [
+      'Dockerfile.md',
+      '# The image\n\nFROM node:22.1.0\n\nThe shop runs on it.\n',
+    ],
+    'the instructions of an assistant': [
+      'dockerfile-sync.instructions.md',
+      '---\napplyTo: "**/Dockerfile*"\n---\n\n```dockerfile\nFROM node:22.1.0\n```\n',
+    ],
     'a module': [
       'dockerfile.py',
       'from fastapi import APIRouter\nfrom shop.orders import models\n',

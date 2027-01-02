@@ -53,7 +53,7 @@ def rows(stack, premap, modules, technologies, identity):
         for origin in set(origins.values() if isinstance(origins, dict) else origins):
             key = (*val(row, "ecosystem", "path"), digest(origin))
             add("premap.package_origins", key, map(_source, row.get("sources") or ()))
-    for name, record in (("stack", stack), ("premap", premap), ("technologies", technologies)):
+    for name, record in (("stack", stack), ("premap", premap), ("modules", modules), ("technologies", technologies)):
         for gap in record.get("gaps", ()):
             key = [_part(one) for one in (gap.get("kind"), gap.get("language"), gap.get("path") or gap.get("unit"))]
             add(f"{name}.gaps", key, [_source(gap.get("source") or "")])
@@ -70,6 +70,10 @@ def rows(stack, premap, modules, technologies, identity):
             add("modules.toolchains", (unit, *val(tool, "tool", "version")))
         for manifest in module.get("manifests") or ():
             add("modules.manifests", (unit, clean(manifest)))
+        for name in module.get("external") or ():  # the packages it asks for, which the inventory alone does not say
+            add("modules.external", (unit, clean(name)))
+        for gap in module.get("gaps") or ():
+            add("modules.gaps", (_part(gap.get("kind")), "", unit))
     for edge in modules.get("edges", ()):
         add("modules.edges", val(edge, "kind", "source", "target"))
     for module in technologies.get("modules", ()):

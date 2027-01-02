@@ -155,6 +155,37 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
 - **Alias di TypeScript.** In quattro progetti `typescript` è un alias npm di `@typescript/typescript6`. Il pacchetto è
   nell'inventario, la versione dello strumento no. Nessuna installazione la usa, solo la scheda del modulo. Da decidere se
   un alias dichiara la versione di uno strumento.
+- **Cartella privata dopo il ripristino di Node** (fuori da Mercury, uguale con il lettore di prima). In `navidrome` il
+  ripristino lascia nella sua home `.config`, che apre solo l'utente 65532. Il passo `own` esegue poi `chown -R` da root con
+  la sola capacità `CHOWN`, non può leggerla e l'esecuzione finisce. Succede anche in `bootzooka` e `plausible`
+  (`.cache/swc-native-65532`) e in `nx-examples` (`.nx`). I quattro restano senza `tsc` e senza i pacchetti npm installati:
+  sono quattro delle [undici coppie con una fonte mancante](../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end).
+  Non si corregge ora perché cambia i permessi di un container. Il proprietario sceglie se dare un'altra capacità a quel
+  passo o se non eseguirlo dopo `clone-node` (`container.own`, `node_preparation.clone`). Anche `tool_phase` chiude con lo
+  stesso `chown`. Pulito quando la [prova in Kiri](../benchmarks/mercury-kiri/native/test_06_copertura.py) trova `tsc` e i
+  pacchetti installati nei quattro progetti.
+- **Due perimetri per la documentazione.** Il passo 1 etichetta come documentazione `docs/`, `examples/` e `samples/` in
+  cima al progetto. Mercury e il controllo delle dipendenze saltano quei file, i lettori del passo 4 li leggono. Per
+  `wallabag`, che è PHP, la preparazione chiede così Go 1.22.5 (`doc/go.mod`), per `gh-dash` Node 20 e pnpm 10.14.0
+  (`docs/`). La differenza è più vecchia di Mercury. Nel corpus, il 2 gennaio 2027, 538 pacchetti di 61 file li dava solo
+  il passo 4: prima di toglierli si decide se un esempio che si può avviare fa parte del progetto. Pulito quando i passi 3,
+  4 e 9 applicano la stessa regola, anche alle versioni degli strumenti, e il confronto sul corpus spiega ogni riga
+  cambiata. Le cartelle nascoste non c'entrano: quelle che nessun criterio nomina
+  [restano fuori per tutti](architecture/steps/01-list-files.md), tranne le liste di pip tracciate da Git.
+- **Due produttori per le dichiarazioni.** Un `package.json` lo leggono sia Mercury sia il passo 4. Le righe uguali si
+  uniscono e tengono entrambe le fonti, ma due parser possono dire cose diverse dello stesso file. Oggi nessuno dei due
+  [contiene tutte le righe dell'altro](plans/unificazione-stack-analyzer.md#esito-della-migrazione): le versioni `catalog:`
+  di pnpm, per esempio, le risolve solo il passo 4. Toglierne uno farebbe perdere fatti. Pulito quando ogni formato ha un
+  lettore solo, con il parser ufficiale, e il corpus non perde righe. Si procede un formato alla volta, da
+  `requirements.txt`, che il passo 4 legge già con il parser di pip.
+- **Lockfile aperti due volte.** Di un `Gemfile.lock` Mercury legge una volta le versioni delle gemme dirette e una volta
+  l'elenco dei rilasci. Lo stesso vale per `Cargo.lock`, `mix.lock`, `Package.resolved`, `packages.lock.json` e `uv.lock`.
+  È lavoro ripetuto, senza conflitti trovati e senza una misura del tempo, e unirlo tocca sei regole e l'archivio
+  distribuito. Pulito quando una scansione apre ogni lockfile una volta e il corpus dà gli stessi fatti.
+- **`manager_files` senza un consumatore.** Per un `Chart.yaml` Mercury registra che il gestore `helmv3` lo riconosce, e
+  nessun passo legge quella riga. Non cambia nessun risultato. Usarla per dire «file riconosciuto e non letto» aggiunge una
+  lacuna a molti progetti e va prima misurata. Pulito quando un passo la legge, con un test su un file riconosciuto e non
+  letto, oppure quando il campo sparisce da Mercury, da `stack.json` e dal [passo 3](architecture/steps/03-recognize-stack.md#mercury-inventory).
 
 ### 5b. Ingressi dai manifesti di rilascio (deciso dal proprietario il 28 novembre 2026)
 

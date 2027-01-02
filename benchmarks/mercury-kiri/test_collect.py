@@ -385,6 +385,11 @@ def gap(kind, path, *sources):
             "tsc: node@20.19.5 pnpm@11.9.0 / node@24.1.0",
         ),
         (lambda one: one["arms"]["b"]["programs"].update(tsc=["7.0.0", ["tsc"]]), "tsc: 6.0.3 / 7.0.0"),
+        # Daodan's own number for how it reads an answer is no release of a tool.
+        (
+            lambda one: [one["arms"][key]["programs"].update(tsc=[f"daodan/premap/v{key}", ["tsc"]]) for key in "ab"],
+            "",
+        ),
         (lambda one: one["after"].update(partial_installs=["web"]), "the roots installed in part are not the same"),
         (lambda one: one["after"].update(errors={"tsc": "failed"}), "b: tsc failed"),
         (

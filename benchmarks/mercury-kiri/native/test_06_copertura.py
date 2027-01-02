@@ -33,7 +33,7 @@ STATED = {  # case: its images, and its runtimes as (tool, version, file)
     "full-stack-fastapi": ({"ghcr.io/astral-sh/uv"}, {("python", "3.14", "backend/Dockerfile")}),
     "litestar-fullstack": ({"gcr.io/distroless/cc-debian12", "ghcr.io/astral-sh/uv", "oven/bun"}, set()),
     "opengist": ({"golang", "node"}, set()),
-    "pyfa": (set(), {("python", "3.14", ".github/workflows/build.yml")}),
+    "pyfa": (set(), {("python", "3.14", ".python-version")}),
     "sharex": (set(), {("dotnet", "11.0.x", ".github/workflows/build.yml")}),
 }
 INCOMPLETE = {

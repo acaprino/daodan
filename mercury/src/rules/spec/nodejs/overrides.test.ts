@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { npmSelections } from './lockfiles.js';
 import { Inventory } from '../../../inventory.js';
 import { FakeProvider } from '../../../provider/fake.js';
 
@@ -59,6 +60,16 @@ test('an npm lock holds the range of every request that npm does not compare as 
   expect(JSON.stringify(inventory)).not.toMatch(/token|example\.org/);
 });
 
+test('an npm lock gives the requests of a package that has more than one call can take', () => {
+  const names = Array.from({ length: 130_000 }, (_, i) => `part-${i}`);
+  const packages = {
+    '': { dependencies: Object.fromEntries(names.map((name) => [name, 'latest'])) },
+  };
+  const lock = npmSelections('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages }));
+
+  expect(lock.requests).toHaveLength(names.length);
+}, 60_000);
+
 test('an npm key that gives no release of the registry keeps its place, and its file has a gap', async () => {
   const inventory = await read({
     'package.json': {
@@ -109,4 +120,43 @@ test('an empty npm object is a gap by itself', async () => {
   expect(inventory.readerGaps).toStrictEqual([
     { path: 'package.json', reason: 'invalid-or-unsupported' },
   ]);
+});
+
+test('a $name takes the first section that its manager reads', async () => {
+  // Every name is in two sections, and its version says which one was read.
+  const manifest = {
+    devDependencies: { 'dev-optional': 'dev', 'dev-prod': 'dev', 'dev-peer': 'dev' },
+    optionalDependencies: {
+      'dev-optional': 'optional',
+      'optional-prod': 'optional',
+      'optional-peer': 'optional',
+    },
+    dependencies: { 'dev-prod': 'prod', 'optional-prod': 'prod', 'prod-peer': 'prod' },
+    peerDependencies: {
+      'dev-peer': 'peer',
+      'optional-peer': 'peer',
+      'prod-peer': 'peer',
+      'only-peer': 'peer',
+    },
+  };
+  const names = new Set(Object.values(manifest).flatMap((section) => Object.keys(section)));
+  const rules = Object.fromEntries([...names].map((name) => [name, `$${name}`]));
+  const inventory = await read({
+    'package.json': {
+      ...manifest,
+      overrides: rules,
+      pnpm: { overrides: rules },
+      resolutions: rules,
+    },
+  });
+  const sections = (group: string): string =>
+    inventory.nodeOverrides
+      .filter((rule) => rule.group === group)
+      .map((rule) => rule.version)
+      .join(' ');
+
+  expect(sections('overrides')).toBe('dev dev dev optional optional prod peer');
+  // pnpm never looks among the peers, and only pnpm gives `resolutions` a $name.
+  expect(sections('pnpm.overrides')).toBe('optional prod dev optional optional prod');
+  expect(sections('resolutions')).toBe('optional prod dev optional optional prod');
 });

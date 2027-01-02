@@ -51,6 +51,12 @@ def is_image(reference: str) -> bool:
     return bool(name) and (not at or unknown or IMAGE_DIGEST.fullmatch(literal) is not None)
 
 
+def tag_and_digest(version: str) -> tuple[str, str]:
+    """The two parts of what follows an image's name, either of which can be empty: `22-alpine@sha256:…`."""
+    tag, _, digest = version.rpartition("@")
+    return (tag, digest) if IMAGE_DIGEST.fullmatch(digest) else (version, "")
+
+
 def normalize_image(reference: str) -> str:
     """Repository identity, dropping the tag, digest and optional Docker Hub spelling."""
     # Docker's rule is distribution/reference (`FamiliarName`), Go, which only the container's helper links; the host
