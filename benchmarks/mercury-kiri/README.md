@@ -59,8 +59,8 @@ The rule compares how the sources ended, not the work that they did. Of the 38 p
 sides count unreadable manifests or missing toolchains differently: a file that two readers refuse counts twice, and a
 toolchain counts once for each declaration. With those 36 the reduction is 26.6% (68,583.7 to 50,363.9 s).
 
-Eleven pairs have a failed, unavailable or unrun source. For example, Gradle
-failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the
+Eleven pairs have a failed, unavailable or unrun source ([why](#the-eleven-pairs-with-a-source-that-did-not-end)).
+For example, Gradle failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the
 environment files and prevented multiple readers from running in both revisions.
 The old reader ran on 253 projects. Mercury CI ran on 225 and Mercury Yarn on 19.
 A reader can be unnecessary on a project. On `polar` only the older revision
@@ -94,7 +94,8 @@ the link to that version even though installation succeeds.
 [Coverage by project](coverage.csv) reports set differences within each case.
 [Identities by ecosystem](identities.csv) lists the nonzero identity differences.
 The same fact can contribute to several views. A missing key requires review because the
-old reader also produced runner labels, duplicate aliases and OS packages labelled as images.
+old reader also produced runner labels, duplicate aliases and OS packages labelled as images
+([counts by rule](#names-and-toolchains-by-rule)).
 
 ### Findings to reproduce
 
@@ -119,17 +120,76 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line and with the role `bom`.
   [In Kiri](native/test_04_maven.py) Maven 3.10.1 gives its release in the same eight modules, 3.40.1 in six and
   3.40.1.2 in two ([2 January 2027](https://github.com/acaprino/daodan/actions/runs/53305849228), on the trial build `61c6e5a4`).
-- **Toolchains.** The previous restore failed on `caprine`. Mercury drops the
-  `.nvmrc` constraint `lts/hydrogen` and the restore succeeds. This single case explains
-  all 1,377 additional installed npm entries. Treat the gain as unconfirmed.
-  One installed row also changes on `anything-llm`, where both revisions report
-  partial installations in the same three roots. The aggregate record does not
-  identify which installed row changed.
-  Three non-Linux workflows in `fluent-m3u8` lose the declaration of Python 3.11.
-- **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in
-  `bootzooka`, `.fvmrc` in `localsend` and `WORKSPACE.bzlmod` in `re2`. Common files
-  have matching hashes. The other 250 pairs have identical inventory digests.
-  File discovery alone does not establish package extraction.
+- **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
+  previous restore failed. Mercury dropped the `.nvmrc` constraint `lts/hydrogen`, and the 1,377 additional npm entries
+  come from a restore on another Node: they are no gain. Measure them again now that the line is read.
+  On `anything-llm` one installed package has another version or folder, and the two records keep only counts. Both
+  sides are partial in the same three roots. One item of the [coverage proof](native/test_06_copertura.py) exports each row.
+  The three Windows and macOS workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost.
+  `pyfa`, `sharex` and six more projects state a version only in such a job, and it is read again.
+- **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
+  `localsend` and `WORKSPACE.bzlmod` in `re2`. None of them adds or removes a name: no reader opens the first three
+  kinds, and the last holds only comments. Common files have matching hashes. The other 250 pairs have identical
+  inventory digests.
+
+## Names and toolchains by rule
+
+**Example.** The old reader listed `ubuntu` among the shop's GitHub Actions, because a job runs on `ubuntu-latest`, and
+`curl` among its images, because the Dockerfile installs it. Mercury lists neither. The two differences say nothing about
+the packages of the shop.
+
+On 2 January 2027 the old reader (Renovate 44.239.1) and the packaged `.37` read the 254 pinned sources again on files
+alone. The differences match [identities.csv](identities.csv) and [coverage.csv](coverage.csv) project by project, so each
+name has a cause. A name counts once per project.
+
+| Names only before | Count | What they are |
+| --- | ---: | --- |
+| `docker` | 927 | Debian and Alpine packages that a `RUN` installs |
+| `docker` | 12 | The program that reads the file (`# syntax=docker/dockerfile`) |
+| `docker` | 15 | **Lost images, read again**: twelve that a Dockerfile only copies from or mounts, one named by the default of an `ARG`, two in files such as `dockerfile_agent` |
+| `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
+| `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
+| `github-actions` | 286 | Labels of `runs-on` |
+| `github-actions` | 379 | Tools of a `with` input, whose version is a toolchain |
+| `github-actions` | 104 | The repository of an action in a folder (`github/codeql-action` for `github/codeql-action/analyze`) |
+| `github-actions` | 69 | 67 images of `container`, `services` or `docker://`, now under `docker`, and two workflows GitHub does not run |
+| `swiftpm` | 15 | The same packages, named by owner and repository in place of SwiftPM's identity |
+| `rubygems` | 2 | The `ruby` line of a `Gemfile`, which is the language |
+
+The 23 names only after are 13 `jsr` packages that the old reader called npm, and ten actions in a folder. The names of the
+other ecosystems belong to the rules of their own sections.
+
+| Tool, version and file only before | Count | What they are |
+| --- | ---: | --- |
+| Runtimes that the tag of an image names, in files the host's grammar refused or in the forms above | 30 | Read again |
+| `typescript` under an npm alias (`npm:@typescript/typescript6@…`) | 24 | Still a package. Whether an alias states the version of a tool is [open](../../docs/backlog.md#5-scelte-aperte-non-bloccanti) |
+| `.nvmrc` with a long-term support line, and a version only a Windows or macOS job sets up | 3 | Read again |
+| Windows and macOS jobs of `fluent-m3u8` | 3 | The Linux jobs state the same 3.11 |
+| Five images without a version, a list over several lines that the old reader took for one value, an empty version that is now 10 | 7 | Nothing lost |
+| Templates, `.oss-scanner`, a link to a Dockerfile that is read | 5 | Outside the map, or stated at the target |
+| Feature versions of dev containers, tools that mise installs as packages, a composite action, an `Earthfile` | 9 | Open |
+| Kotlin and Scala in build scripts | 3 | Open |
+| The edition of a crate of `hoppscotch` | 1 | Recovered by the [Cargo minimum](#cargo-minimum-and-workspace-discovery) |
+
+The lost module, test, start and build command are all that crate.
+
+### The eleven pairs with a source that did not end
+
+The record of the run keeps the state of each source, never its first error. In December the same sources had already
+failed in ten of the eleven, with the old reader and close to the same seconds: none of them is a regression of Mercury.
+In the eleventh, `polar`, `tsc` did not start on the old side alone.
+
+| Source that did not end | Projects | Why |
+| --- | --- | --- |
+| BuildKit | `wallabag`, `litestar-fullstack`, `microbin`, `plausible` | **A defect of Daodan, open** ([limit](../../docs/reference/build-tools/buildkit.md#limits-and-known-gaps)), reproduced on the host's side of the run. The secret check flags a tracked `.env`, so each of its values is hidden in the answer of the Dockerfile helper, a `0` too, and the whole answer is withheld. Of the 27 projects with a private `.env` where the helper started, these four are the only ones with a flagged file, and the only ones that fail |
+| Every source of the container | `gin-vue-admin` | A stop on purpose. Compose refuses `web/.env.development`, whose lines 9 to 11 are comments written with `//`, and no copy enters the container with private values that Daodan could not read |
+| Gradle | `nowinandroid` | The 1,800 seconds that the commands of one run have together |
+| npm | `eshop` | Not recorded. Its lock takes all seven packages from `*.pkgs.visualstudio.com` |
+| `tsc` and the installed packages of npm | `navidrome`, `bootzooka`, `plausible`, `nx-examples` (Nx too) | Not recorded |
+| `tsc`, old side only | `polar` | Not recorded |
+
+[native/test_06_copertura.py](native/test_06_copertura.py) runs each of them alone in Kiri and writes the first line of its
+error. It also checks the images and the runtimes that are read again: @@COVERAGE_RUN@@.
 
 ## Node overrides
 
@@ -186,8 +246,14 @@ paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF
 of Python's `json.dumps(rows, separators=(",", ":"))`.
 
 [native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in
-Kiri, then runs `npm ci --ignore-scripts` and compares the name and version of every governed slot:
-@@NPM_RUN@@.
+Kiri, then runs `npm ci --ignore-scripts` and compares the name and version of every governed slot. On
+2 January 2027 the 82 rows agreed, and 13 projects installed what their lock says in all 99 slots. npm
+refuses the lock of `owncast` beside its own `package.json` (`EUSAGE`), so no install speaks of its one
+row. Runs [53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
+[53307957340](https://github.com/acaprino/daodan/actions/runs/53307957340) and
+[53307976254](https://github.com/acaprino/daodan/actions/runs/53307976254) on the trial build `d7495be0`, and
+[53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for
+`primer-react`: its first run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
 
 ## Go indirect requirements
 
