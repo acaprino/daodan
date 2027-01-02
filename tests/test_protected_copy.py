@@ -68,9 +68,10 @@ def test_a_protected_file_is_changed_and_saved_again_without_a_copy_in_the_clear
     with closing(app.App(work, {})) as one:
         one.project_open({"path": str(sent)})
         one.project_unlock({"password": PASSWORD})
-        one.project_edit({"ref": "module:api", "field": "name", "value": "Cassa"})
+        one.project_edit({"ref": "module:api", "field": "name", "value": "Cassa nuova"})
         assert len(_files(work / "opened")) == 1
-        assert not [item for item in _files(work) if any(word in item.read_bytes() for word in (b"module:api", b"Cassa"))]
+        # each word has a character the sealed text (base64url) never holds: five letters turn up in it by chance
+        assert not {(item.name, word) for item in _files(work) for word in (b"module:api", b"Cassa nuova") if word in item.read_bytes()}
         again, other, clear = (tmp_path / f"{name}.daodan" for name in ("again", "other", "clear"))
         one.project_save({"path": str(again)})  # as it came: the same password
         one.project_save({"path": str(other), "protect": True, "password": "battery staple"})
@@ -79,7 +80,7 @@ def test_a_protected_file_is_changed_and_saved_again_without_a_copy_in_the_clear
     for path, key in ((again, project_file.unlock(again, PASSWORD)), (other, project_file.unlock(other, "battery staple")), (clear, None)):
         assert project_file.protected(path) is (key is not None)
         with closing(project_file.open_project(path, key=key)) as db:
-            assert project_file.read(db, project_file.find(db, "module:api"))["name"] == "Cassa"
+            assert project_file.read(db, project_file.find(db, "module:api"))["name"] == "Cassa nuova"
 
 
 def test_an_edit_of_a_protected_file_waits_for_the_reading_that_holds_it_open(work, sent, monkeypatch):
