@@ -17,7 +17,7 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import modules, premap, stack_recognition
+from daodan.core import modules, premap, stack_recognition, technologies
 from daodan.core.premap import go, stack_packages
 
 
@@ -249,6 +249,16 @@ def test_the_go_command_s_answer_for_a_go_mod_takes_the_place_of_what_mercury_re
     assert joined(lambda commands, **_: answers(files, commands)) == {f"app {FIRST} {WIRE}", f"app {SECOND} {LIB}"}
     assert joined(lambda commands, **_: [{"returncode": 1, "stdout": "", "stderr": "go: no answer", "root": "/work"}
                                          for _ in commands]) == alone
+
+
+def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_stack, tmp_path):
+    """The code imports the path that go.mod requires, and the index names the calls into the fork by the path of the fork."""
+    client, fork = "github.com/openai/openai-go", "example.org/openai-go v1.2.1"
+    files = {"app/go.mod": mod("example.org/app", f"{client} v1.2.0", f"{WIRE} v1.1.0", replace=(f"{client} => {fork}",))}
+    manifest = project(tmp_path, files)
+    record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
+    [module] = technologies.ensure(manifest, facts=record)["modules"]
+    assert {" ".join((lib["name"], lib["version"])): lib.get("id") for lib in module["libraries"]} == {fork: "openai", f"{WIRE} v1.1.0": None}
 
 
 @pytest.mark.parametrize("files", [files for files, _, _ in CASES.values() if refused(files)],
