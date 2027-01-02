@@ -218,8 +218,10 @@ def test_a_version_that_only_another_system_sets_up_counts_where_no_other_source
     another tool does not count, and the record never shows the mark."""
     windows = {"tool": "node", "version": "20", "declared_in": ".github/workflows/win.yml#jobs.app.steps.1", "root": ".",
                "elsewhere": True}
-    joined = premap.join([part("mercury-ci", "reader", toolchains=[windows]), part("mercury-manifests", "reader", toolchains=[
-        {"tool": "node", **stated}, {"tool": "go", "version": "1.24", "declared_in": "go.mod"}])])["toolchains"]
+    parts = [part("mercury-ci", "reader", toolchains=[windows]), part("mercury-manifests", "reader", toolchains=[
+        {"tool": "node", **stated}, {"tool": "go", "version": "1.24", "declared_in": "go.mod"}])]
+    joined = premap.join(parts)["toolchains"]
+    assert premap.join(parts)["toolchains"] == joined  # the same parts are joined before each model and at the end
     assert [item.get("version") for item in joined if item["tool"] == "node"] == versions
     assert [item["version"] for item in joined if item["tool"] == "go"] == ["1.24"]
     assert not [item for item in joined if "elsewhere" in item]
