@@ -38,10 +38,8 @@ def rows(stack, premap, modules, technologies, identity):
         for row in premap.get(kind, ()):
             add(f"premap.{kind}", [_part(row.get(name)) for name in fields[0]], map(_source, row.get("sources") or ()))
     for gap in premap.get("gaps", ()):
-        add(
-            "premap.gaps",
-            (clean(gap.get("kind")), _source(gap.get("source") or ""), _part(gap.get("path") or gap.get("unit"))),
-        )
+        key = [_part(gap.get(name)) for name in ("kind", "language")] + [_part(gap.get("path") or gap.get("unit"))]
+        add("premap.gaps", key, [_source(gap.get("source") or "")])
     for module in modules.get("modules", ()):
         add("modules.modules", val(module, "id", "provenance", "kind", "name"))
         for manifest in module.get("manifests") or ():

@@ -9,7 +9,6 @@ fast scan of the shop and then changes what the test says. The real pair waits f
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -22,6 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candidate  # noqa: E402
 import revisions  # noqa: E402
 import side  # noqa: E402
+
+from daodan.core.engine_pass import _process_alive  # noqa: E402
 
 REPO = candidate.REPO
 SHOP = {
@@ -294,6 +295,13 @@ def test_a_fact_without_its_source_and_a_fact_from_another_source_are_told_apart
     assert packages["unattributed"] == [["npm", "zod", "package.json"]]
 
 
+def test_a_gap_that_another_reader_states_is_the_same_gap(measured):
+    """The reader that replaces another one says in its place what neither could read."""
+    gap = 'edit("premap.json", lambda d: d["gaps"].append(dict(kind="model_partial", source="{}", path="ci.yml#L3")))'
+    gaps = measured(a=gap.format("renovate"), b=gap.format("mercury-ci"))["traced"]["premap.gaps"]
+    assert gaps["lost"] == gaps["added"] == [] and gaps["moved"] == {"renovate > mercury-ci": 1}
+
+
 def test_a_new_kind_of_file_is_allowed_and_another_content_is_not(measured):
     record = measured(canned={"b": "more"})
     assert record["class"] == "comparable"
@@ -358,13 +366,13 @@ def test_a_side_that_fails_leaves_the_pair_in_the_count_with_its_cause(measured,
 
 
 def test_a_side_out_of_time_is_ended_with_what_it_started(measured, monkeypatch, tmp_path):
-    monkeypatch.setattr(candidate, "SIDE", 4)
+    monkeypatch.setattr(candidate, "SIDE", 10)  # the other side ends within it on a slow runner too
     alive = tmp_path / "alive"
     child = (
         f"import time, pathlib; [(pathlib.Path({str(alive)!r}).write_text(str(n)), time.sleep(.2)) for n in range(999)]"
     )
     record = measured(b=f"import subprocess; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(60)")
-    assert record["arms"]["b"]["state"] == "timeout" and record["cause"] == "b timeout: not ended within 4 s"
+    assert record["arms"]["b"]["state"] == "timeout" and record["cause"] == "b timeout: not ended within 10 s"
     assert record["arms"]["a"]["state"] == "ran" and record["state"] == "incomplete"
     last = alive.read_text()
     time.sleep(1)
@@ -394,8 +402,7 @@ def test_a_stopped_list_ends_the_side_at_work(measured, monkeypatch, tmp_path):
     monkeypatch.setattr(subprocess, "Popen", Stopped)
     with pytest.raises(SystemExit):
         measured.session.pair("shop", "ab", measured.logs)
-    with pytest.raises(ProcessLookupError):
-        os.kill(int(seen.read_text()), 0)
+    assert not _process_alive(int(seen.read_text()))
     assert json.loads((measured.logs / "shop.log").read_bytes())["phase"] == "side a"
 
 
@@ -525,7 +532,7 @@ def test_a_record_interrupted_in_the_middle_says_where(measured, monkeypatch):
     assert (left["state"], left["phase"], left["class"]) == ("running", "side a", "incomplete")
 
 
-@pytest.mark.skipif(shutil.which("flock") is None, reason="Linux only")
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux only")
 def test_the_list_in_wsl_is_one_at_a_time_and_stops_when_asked(tmp_path):
     """`wsl.sh` with a program in the place of the driver. The side of a driver that was killed is ended first."""
     home, names = tmp_path / "home", tmp_path / "pairs.txt"
