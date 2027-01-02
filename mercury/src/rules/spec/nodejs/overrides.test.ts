@@ -121,3 +121,42 @@ test('an empty npm object is a gap by itself', async () => {
     { path: 'package.json', reason: 'invalid-or-unsupported' },
   ]);
 });
+
+test('a $name takes the first section that its manager reads', async () => {
+  // Every name is in two sections, and its version says which one was read.
+  const manifest = {
+    devDependencies: { 'dev-optional': 'dev', 'dev-prod': 'dev', 'dev-peer': 'dev' },
+    optionalDependencies: {
+      'dev-optional': 'optional',
+      'optional-prod': 'optional',
+      'optional-peer': 'optional',
+    },
+    dependencies: { 'dev-prod': 'prod', 'optional-prod': 'prod', 'prod-peer': 'prod' },
+    peerDependencies: {
+      'dev-peer': 'peer',
+      'optional-peer': 'peer',
+      'prod-peer': 'peer',
+      'only-peer': 'peer',
+    },
+  };
+  const names = new Set(Object.values(manifest).flatMap((section) => Object.keys(section)));
+  const rules = Object.fromEntries([...names].map((name) => [name, `$${name}`]));
+  const inventory = await read({
+    'package.json': {
+      ...manifest,
+      overrides: rules,
+      pnpm: { overrides: rules },
+      resolutions: rules,
+    },
+  });
+  const sections = (group: string): string =>
+    inventory.nodeOverrides
+      .filter((rule) => rule.group === group)
+      .map((rule) => rule.version)
+      .join(' ');
+
+  expect(sections('overrides')).toBe('dev dev dev optional optional prod peer');
+  // pnpm never looks among the peers, and only pnpm gives `resolutions` a $name.
+  expect(sections('pnpm.overrides')).toBe('optional prod dev optional optional prod');
+  expect(sections('resolutions')).toBe('optional prod dev optional optional prod');
+});

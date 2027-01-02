@@ -135,6 +135,29 @@
       "node_modules/leaf": {"version": "1.9.0"}},
     "locations": {"leaf": ["node_modules/leaf"]}
   },
+  "a-rule-for-another-package-takes-only-its-copies": {
+    "root": {"dependencies": {"parent": "1", "kit": "1"}, "overrides": {"leaf": "npm:@shop/leaf@*"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"name": "@shop/leaf", "version": "3.0.0"},
+      "node_modules/kit": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/kit/node_modules/leaf": {"version": "1.0.0"}},
+    "locations": {"leaf": ["node_modules/leaf"]}
+  },
+  "a-reference-to-any-release-is-a-rule": {
+    "root": {"dependencies": {"parent": "1", "leaf": "*"}, "overrides": {"leaf": "$leaf"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"leaf": ["node_modules/leaf"]}
+  },
+  "a-dependency-replaces-the-peer-of-its-name": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"leaf@1": ">=1"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"leaf": "^1"}, "peerDependencies": {"leaf": "^2"}},
+      "node_modules/leaf": {"version": "1.0.0"}},
+    "locations": {"leaf@1": ["node_modules/leaf"]}
+  },
   "a-key-that-leaves-the-registry-stops-the-outer-rule": {
     "root": {"dependencies": {"kit": "1", "paint": "2"}, "overrides": {"kit": {"paint": "github:shop/paint"}, "paint": {"leaf": "1.0.0"}}},
     "packages": {
@@ -168,6 +191,17 @@
       "node_modules/leaf": {"version": "2.0.0"}},
     "locations": {"web>tools>leaf": ["tools/node_modules/leaf"], "leaf": ["node_modules/leaf"]},
     "npm": {"<11": {"leaf": ["node_modules/leaf"]}}
+  },
+  "members-that-ask-for-each-other-by-path-are-requests-of-the-root": {
+    "root": {"workspaces": ["web", "api"], "overrides": {"web": {"leaf": "2"}}},
+    "packages": {
+      "web": {"version": "1.0.0", "dependencies": {"api": "file:../api", "leaf": "^1 || ^2"}},
+      "api": {"version": "1.0.0", "dependencies": {"web": "file:../web"}},
+      "node_modules/web": {"resolved": "web", "link": true},
+      "node_modules/api": {"resolved": "api", "link": true},
+      "node_modules/leaf": {"version": "2.0.0"}},
+    "locations": {"web>leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {}}
   },
   "a-copy-that-the-project-bundles-keeps-its-release": {
     "root": {"bundleDependencies": ["leaf"], "dependencies": {"leaf": "^1", "box": "1"}, "overrides": {"box": {"leaf": "1.0.0"}}},
