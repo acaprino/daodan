@@ -21,6 +21,8 @@ version the files hold is the release's notes on GitHub; the pull request into m
 - Node versions written as a long-term support line in `.nvmrc`, and versions that only a Windows or macOS job sets up, are respected.
 - Where the project and a container image ask for different versions of a tool, the run uses the project's own.
 - Reading a very long CI script no longer closes Daodan.
+- Daodan also recognizes Renovate from `renovate.jsonc`, `.renovaterc.jsonc` and `.renovaterc.json5`.
+- The technology recognizer comes with the licence text of every package inside it.
 - With a model configured, Daodan can ask it about addresses it found but could not assign, and checks the lines each answer cites.
 - The desktop app and bundled pages now use Sigrid 0.0.86.
 
