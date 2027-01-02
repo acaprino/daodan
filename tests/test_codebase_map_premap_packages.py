@@ -457,6 +457,32 @@ def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(mode
     assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
 
 
+@pytest.mark.parametrize("read,scanned,conflicts", [
+    (">=4,<8", "<8,>=4", None), ("<8,>=4", "(>=4,<8)", None), ("^8.1", "^8.1", None),
+    (">=4,<8", "<9,>=4", ["<9,>=4"]), ("^8.1", "^8.2", ["^8.2"])],
+    ids=["another order", "in parentheses", "Poetry's own", "another constraint", "another one of Poetry"])
+def test_two_spellings_of_a_python_constraint_are_one_request(read, scanned, conflicts):
+    package = {"ecosystem": "pypi", "name": "till", "declared_in": "pyproject.toml"}
+    [joined] = premap.join([
+        {"source": "modules.py@1", "rank": "reader", "facts": {"packages": [{**package, "version": read}]}},
+        {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [{**package, "version": scanned}]}},
+    ])["packages"]
+    assert joined["version"] == read
+    assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
+def test_a_python_package_that_two_groups_ask_for_stays_two_rows_however_each_source_spells_it():
+    package = {"ecosystem": "pypi", "name": "till", "declared_in": "pyproject.toml"}
+    joined = premap.join([
+        {"source": "modules.py@1", "rank": "reader", "facts": {"packages": [
+            {**package, "group": "main", "version": ">=4,<8"}, {**package, "group": "dev", "version": ">=5,<9"}]}},
+        {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [
+            {**package, "version": version} for version in ("<9,>=5", "<8,>=4", "<10,>=6")]}},
+    ])["packages"]
+    assert [(p.get("group"), p["version"], len(p["sources"])) for p in joined] == [
+        ("main", ">=4,<8", 2), ("dev", ">=5,<9", 2), (None, "<10,>=6", 1)]
+
+
 def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path, real_stack):
     from test_mercury import recognize
     _, facts = recognize(tmp_path, {

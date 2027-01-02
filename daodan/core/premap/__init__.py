@@ -45,7 +45,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
 from daodan.core.router import CatalogRouter  # noqa: E402
-from daodan.core import test_runners  # noqa: E402
+from daodan.core import test_runners, versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
@@ -170,6 +170,8 @@ def _key(facet: str, field: str, value, ecosystem=None) -> tuple[str, str]:
         return "file", str(value).split("#", 1)[0]
     if value and (facet, field) == ("packages", "name"):
         return "name", str(value).casefold()
+    if value and (facet, field) == ("packages", "version"):  # PEP 440's clauses have no order
+        return "version", versions.library_request(ecosystem, value)
     return "value", _canonical(value)
 
 
@@ -292,10 +294,14 @@ def _package_matcher(entries: list[dict], source: str):
         return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
                 _file(item.get("declared_in")), _sdk(item))
 
+    def request(item):
+        version = item.get("version")
+        return versions.library_request(item["ecosystem"], version) if version else None
+
     def keys(item):
         base = site(item)
         for variant in (package_variant(item) or None, ...):
-            for version in (item.get("version") or None, ...):
+            for version in (request(item), ...):
                 yield base, variant, version
 
     index: dict[tuple, set[int]] = {}
@@ -307,7 +313,7 @@ def _package_matcher(entries: list[dict], source: str):
     def match(item):
         if not index or item.get("declared_in") is None:
             return None
-        base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
+        base, variant, version = site(item), package_variant(item) or None, request(item)
         found = index.get((base, variant, ...))
         if found:
             if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
@@ -632,7 +638,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
-             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1"]
+             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1", "package-constraints-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
