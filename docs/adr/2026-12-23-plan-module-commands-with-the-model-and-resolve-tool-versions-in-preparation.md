@@ -81,9 +81,10 @@ Three invariants hold over every part below (the owner, 13 December 2026):
      Actions, GitLab CI and SourceHut Builds: the steps a job runs before a suite, with their working
      directory, variables, services and setup, each with its source (`ci_steps`, `services`), and Daodan's verdict on each job (`ci_jobs`): for a workflow, that of GitHub's
      evaluator in Kiri on the job and each step (`daodanUbuntu`); for GitLab, whether no condition or tag keeps the
-     job from Daodan's runner (`mercury_ci._gitlab_runs`). Only a job or step proved to run elsewhere is left out
-     (`mercury_ci._foreign`). The version of a tool that it sets up is still the project's own statement: it holds where
-     no job that Daodan can run sets that tool up (`mercury_ci._workflows`). A job whose condition does not resolve stays
+     job from Daodan's runner (`mercury_ci._gitlab_runs`). Only a job or step proved to run elsewhere, or never, is left out
+     (`mercury_ci._foreign`). The version of a tool that a Windows or macOS job sets up has the lowest rank: it holds where
+     no job that Daodan can run sets that tool up (`mercury_ci._workflows`) and no other source gives its version
+     (`premap._ranked`). One that GitHub never runs states none. A job whose condition does not resolve stays
      with its cause, its literal installations offered and never selected (`mercury_ci._unlinked`). A suite is bound to
      the first job step that runs it on Daodan's Ubuntu, one that writes the command out before one with a matrix
      expression (`mercury_ci._ci_steps`, `mercury_ci._literal_suites`). `dynamic.variables_of` offers each slot the CI variables and steps of its

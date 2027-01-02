@@ -91,7 +91,7 @@ opaque, walk both paths and report the unsupported Git identity separately.
   alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
   `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
   `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss, and look for
-  it in the map before you call it kept: 122 of those 379 tools are not there
+  it in the map before you call it kept: of 128 of those 379 tools the map does not have the version that the CI asks for
   ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
 
   **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
@@ -1190,28 +1190,45 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   The `mercury-ci-files` reader uses the snapshot for unsupported pipeline names and collects Compose calls
   from npm test scripts. Rebuild the file criteria when changing those paths.
 
-- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`mercury_ci_files.WORKFLOW_FOLDERS`), GitLab CI files
-  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/mercury_ci.py`
-  (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
-  images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
-  `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
-  Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
-- **A version that only an excluded job sets up is kept (2 January 2027).** A runner's system does not change the version a
-  project builds with. The jobs that Daodan can run come first: one of them that sets the same tool up, also at a version
-  the CI computes, is enough to leave the others out. A job that its own condition turns off counts as excluded.
-  **Open:** that version has the rank of the project's own files, and the one of a job that never runs has it too.
+- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`mercury_ci_files.WORKFLOW_FOLDERS`), GitLab
+  CI files and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/mercury_ci.py`
+  (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only
+  matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*` images) and jobs that GitHub never runs (`if: false`) are
+  excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`, `alpine/*`) and
+  matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so Daodan maps
+  leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **The version that only a Windows or macOS job sets up counts last (2 January 2027).** A runner's system does not change
+  the version a project builds with, so that version stays where it is the one statement there is. A job that Daodan can run
+  goes before it, also when it takes the version from a file, computes it or leaves the default (`mercury_ci._workflows`).
+  So does a version that a file or an image of the project states, in any folder (`premap._ranked`). Windows and macOS jobs
+  that name different versions name none, and no gap says so.
 
-  **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and no other file
-  names a .NET version. Daodan takes 10.0.x. When a job on Ubuntu sets up 9.0.x, that one alone counts.
+  **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and nothing else
+  names a .NET version. Daodan takes 10.0.x. With a `global.json` at 9.0.304, or a job on Ubuntu that sets up 9.0.x, that
+  one alone counts.
 
-  **Example.** The shop's `.nvmrc` says 22, its Ubuntu job reads that file and its Windows job sets up Node 16. Daodan
-  sees two versions of Node for one folder, and `npm ci` does not start.
+  **Example.** The shop's iOS job builds `mobile/` with Node 24, and the one other version of Node is the 26.12.1 of
+  `site/Dockerfile`. The map keeps 26.12.1 alone, and `mobile/` gets the newest Node.
+- **A job or a step that GitHub never runs states no version (2 January 2027).** `if: false`, or a condition that is false on
+  every runner of the job, leaves it out, whatever its system. A condition that Daodan cannot resolve is not a false one.
+  The evaluator tells the two apart: `daodanElsewhere` marks a step that only Windows or macOS runs (`workflow_linux.mjs`).
+
+  **Example.** The shop keeps an old job with `if: false` that sets Node 16 up. Daodan does not see that version. With
+  `if: github.ref == 'refs/heads/main'` it counts.
+- **An absolute folder is none of the checkout, on Windows too.** A drive, a share and a path from the root give no version.
+
+  **Example.** A Windows job of the shop works in `D:\a\shop` and sets .NET up. Daodan takes no version from it. With
+  `src\app` it takes the version for the folder `src/app`.
 - **Only the setup actions of a runtime give a version (open).** `_setup_tools` reads `actions/setup-*`,
   `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows only. The version of any
-  other tool in a `with` input is read by nothing, and no gap says so.
+  other tool in a `with` input is read by nothing, and no gap says so. A runtime that another action sets up is not read
+  either, and the map then shows the version of another file.
 
   **Example.** The shop's workflow runs `golangci/golangci-lint-action` with `version: v2.11`. The map lists the action
   and not the tool.
+
+  **Example.** The shop's workflow sets Rust up with `dtolnay/rust-toolchain@stable`, and its `Cargo.toml` says
+  `rust-version = "1.90"`. The map shows 1.90 alone.
 - **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
   and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
   Gitea Runner 6.2.1:

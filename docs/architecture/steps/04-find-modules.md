@@ -135,8 +135,8 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    The `mercury-ci-files` reader reports recognized pipelines outside the supported set from the snapshot.
    In the container, `mercury-ci` reads GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut
    manifests. It retains each external action ref and associates literal setup versions with their steps. The version that
-   a Windows or macOS job sets up counts only where no job that Daodan can run sets that tool up
-   ([example](../../reference/tool-playbook.md#ci-evaluation--apt-prerequisites)).
+   a Windows or macOS job sets up counts only where no job that Daodan can run sets that tool up and no other source gives
+   its version ([example](../../reference/tool-playbook.md#ci-evaluation--apt-prerequisites)).
    A separate `mercury-yarn` command reads registry origins and checks local paths before any restore.
    Both use Mercury's verified archive. Project bot settings cannot disable extraction or request outbound access.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an

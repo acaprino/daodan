@@ -133,9 +133,10 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   2 January 2027, npm installs 1,377 entries. On `anything-llm` one installed package has another version or folder, and
   the two records keep only counts. Both sides are partial in the same three roots. One item of the
   [coverage proof](native/test_06_copertura.py) exports each row, and it has not run yet. The three Windows and macOS
-  workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost. In eight projects, `pyfa` and
-  `sharex` among them, no Linux job gives the version of a tool and a Windows or macOS job does. It is read again. In
-  `pyfa`, `pot-desktop` and `flow-launcher` a file of the project states it too.
+  workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost. In eight projects no
+  Linux job gives the version of a tool and a Windows or macOS job does. It is read again where nothing else states one: in
+  `beekeeper-studio`, `jellyfin-ios`, `peopleinspace` and `sharex`. In `pyfa`, `pot-desktop`, `flow-launcher` and
+  `otel-demo` a file of the project states it too, and the map has that one.
 - **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
   `localsend` and `WORKSPACE.bzlmod` in `re2`. None of them adds or removes a name: no reader opens the first three
   kinds, and the last holds only comments. Common files have matching hashes. The other 250 pairs have identical
@@ -159,10 +160,11 @@ name has a cause. A name counts once per project.
 | `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
 | `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
 | `github-actions` | 286 | Labels of `runs-on` |
-| `github-actions` | 257 | Tools of a `with` input that are toolchains of the map |
-| `github-actions` | 122 | Tools of a `with` input that the map does not have, such as `golangci-lint`, `uv` and `goreleaser`. In 39 the file writes the version. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
+| `github-actions` | 246 | Tools of a `with` input that are toolchains of the map |
+| `github-actions` | 128 | Tools of a `with` input whose version the map does not have: 119 are not in it, such as `golangci-lint`, `uv` and `goreleaser`, and 9 have the version of another file, such as Rust in `axum`. In 52 the file writes a number. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
+| `github-actions` | 4 | Tools that a Windows or macOS job sets up and a file of the project states too. The file's version is the one in the map: `flow-launcher`, `gaphor`, `ink-lib` and `otel-demo` |
 | `github-actions` | 104 | The repository of an action in a folder (`github/codeql-action` for `github/codeql-action/analyze`) |
-| `github-actions` | 69 | 67 images of `container`, `services` or `docker://`, now under `docker`, and two workflows GitHub does not run |
+| `github-actions` | 70 | 67 images of `container`, `services` or `docker://`, now under `docker`, and three workflows GitHub does not run |
 | `swiftpm` | 15 | The same packages, named by owner and repository in place of SwiftPM's identity |
 | `rubygems` | 2 | The `ruby` line of a `Gemfile`, which is the language |
 
@@ -173,8 +175,8 @@ other ecosystems belong to the rules of their own sections.
 | --- | ---: | --- |
 | Runtimes that the tag of an image names, in files the host's grammar refused or in the forms above | 30 | Read again |
 | `typescript` under an npm alias (`npm:@typescript/typescript6@…`) | 24 | Still a package. Whether an alias states the version of a tool is [open](../../docs/backlog.md#5-scelte-aperte-non-bloccanti) |
-| `.nvmrc` with a long-term support line, and a version only a Windows or macOS job sets up | 3 | Read again |
-| Windows and macOS jobs of `fluent-m3u8` | 3 | The Linux jobs state the same 3.11 |
+| `.nvmrc` with a long-term support line | 2 | Read again |
+| Windows and macOS jobs of `fluent-m3u8` and `pyfa` | 4 | Nothing lost: the Linux jobs of the first state the same 3.11, and `.python-version` of the second the same 3.14 |
 | Five images without a version, a list over several lines that the old reader took for one value, an empty version that is now 10 | 7 | Nothing lost |
 | Templates, `.oss-scanner`, a link to a Dockerfile that is read | 5 | Outside the map, or stated at the target |
 | The Node that a Feature of a dev container installs | 4 | Two read again from `53b6792e`. The other two write no version |
