@@ -92,6 +92,13 @@ def whole(ecosystem: str, pairs: list, registry: str | None = None) -> list:
             (LOCKED, registry or min(given, default=None))]
 
 
+def published(pairs: list, locked: list) -> list:
+    """`pairs` without the folder of a crate whose name `locked`, what a Cargo.lock resolves, also takes from elsewhere.
+    Cargo tells packages of one name apart by their source, and only one that has a source is in the inventory."""
+    elsewhere = {name for name, url in locked if url != LOCAL}
+    return [(name, url) for name, url in pairs if url != LOCAL or name not in elsewhere]
+
+
 def requirement(text) -> tuple[str, str | None] | None:
     """The package and the origin of the URL a requirement names, None for a requirement an index answers."""
     req = python_manifests.requirement(text)

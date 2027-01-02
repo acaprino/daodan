@@ -10,7 +10,7 @@ from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.premap import origins
 
-NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v4", "scanner"
+NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v5", "scanner"
 SILENT = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "pdm.lock")  # their packages can have no address: the settings say it
 
 
@@ -84,7 +84,7 @@ def _origins(locks: list) -> list:
         named = [(ecosystems.key(eco, name), url) for url, names in given.items() if url or not silent for name in names]
         held = {ecosystems.key(eco, name) for name, *_ in lock.get("packages", ())}
         without = held - {name for name, _ in named} if silent else set()
-        pairs[place] += origins.whole(eco, named)
+        pairs[place] += origins.whole(eco, origins.published(named, named) if eco == "crates" else named)
         unsaid[place] |= without
         said[place] |= held - without
     for place, names in unsaid.items():  # another lockfile of the folder does not say it for them, unless it holds them too

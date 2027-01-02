@@ -608,3 +608,22 @@ def test_a_crate_of_a_virtual_workspace_is_the_one_the_lock_names_not_its_key(
     rows = [row for row in report["components"] if row["ecosystem"] == "crates" and "widget" in row["name"] or row["name"] == crate]
     assert {(row["name"], row.get("origin")) for row in rows} == {(crate, origin)}
     assert bool(report["findings"]) == (crate == "widget" and origin is None)
+
+
+@pytest.mark.parametrize("held,origin", [
+    (f'[[package]]\nname = "widget"\nversion = "1.9.9"\nsource = "{CRATES}"\n', None),
+    ("", "file:")])  # `[patch]` takes it from the folder alone
+def test_a_crate_of_the_workspace_hides_no_advisory_of_the_published_one_with_its_name(
+        database, tmp_path, held, origin, cargo_scanner, monkeypatch):
+    from daodan.core import stack_recognition
+    manifest, _ = record(tmp_path, {
+        "Cargo.toml": '[workspace]\nmembers = ["app", "examples/widget"]\n',
+        "app/Cargo.toml": '[package]\nname = "app"\nversion = "0.1.0"\n[dependencies]\nwidget = "1.9"\n', "app/src/lib.rs": "",
+        "examples/widget/Cargo.toml": '[package]\nname = "widget"\nversion = "1.9.0"\n', "examples/widget/src/lib.rs": "",
+        "Cargo.lock": f'version = 4\n[[package]]\nname = "widget"\nversion = "1.9.0"\n{held}'}, ())
+    cli, node = cargo_scanner
+    monkeypatch.setattr(stack_analyser, "cli", lambda: cli)
+    monkeypatch.setattr(stack_analyser, "node", lambda project: node)
+    assert stack_packages.NAME in stack_recognition.ensure(manifest)["ran"]
+    facts = premap.write(manifest, sources=(stack_packages,))
+    assert origins_of(database, "widget", facts) == {origin}
