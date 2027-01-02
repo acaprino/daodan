@@ -164,7 +164,7 @@ registration get full support for detection alone. This reproduces the meaning o
 [`support`](../../daodan/core/registry_build.py#L101-L109) and the [support guide](../../docs/technology-support.md).
 The pages were read manually. No documentation file is input to the generator.
 
-1. **Catalog discrepancy.** [The rule completeness contract](../../stack-analyzer/src/rules/quality.test.ts)
+1. **Catalog discrepancy.** [The rule completeness contract](../../mercury/src/rules/quality.test.ts)
    explicitly sets aside `fabric`, `meilisearchcloud`, `railway.mongodb`, `railway.mysql`, `railway.postgres`,
    `railway.redis`, `replit.postgres`, `typesensecloud`, `apple.maps` and `vialink`. Reconcile the public
    description with these exceptions before claiming detection. PeopleInSpace shows MapKit, which has its own ID.
@@ -230,11 +230,11 @@ Examples in the matrix describe proposed controls. They have not been executed.
 
 | Rank | Projects | Score | First experiment | Nearby negative and effect |
 |---:|---:|---:|---|---|
-| 1 | 52 | 210 | [Compose](https://docs.docker.com/compose/intro/compose-application-model/) with a service build or [include](https://docs.docker.com/reference/compose-file/include/). See BookStack `docker-compose.yml:7` and Healthchecks `docker/docker-compose.yml:6`. | Dockerfile alone. [The parser](../../stack-analyzer/src/rules/spec/docker/component.ts#L11-L51) already identifies Docker. Preserve that result and measure the separate Compose ID. Its step 4 source runs independently. |
-| 2 | 35 | 195 | [uv](https://docs.astral.sh/uv/concepts/projects/layout/#the-lockfile) with `uv.lock` beside `pyproject.toml`. NormCap label 15 and Paperless have the lock. | A generic `pylock.toml`. The [rule](../../stack-analyzer/src/rules/tool/uv.ts) requires the Python distribution. NormCap lacks the assignment but its step 4 uv source ran through Python. |
+| 1 | 52 | 210 | [Compose](https://docs.docker.com/compose/intro/compose-application-model/) with a service build or [include](https://docs.docker.com/reference/compose-file/include/). See BookStack `docker-compose.yml:7` and Healthchecks `docker/docker-compose.yml:6`. | Dockerfile alone. [The parser](../../mercury/src/rules/spec/docker/component.ts) already identifies Docker. Preserve that result and measure the separate Compose ID. Its step 4 source runs independently. |
+| 2 | 35 | 195 | [uv](https://docs.astral.sh/uv/concepts/projects/layout/#the-lockfile) with `uv.lock` beside `pyproject.toml`. NormCap label 15 and Paperless have the lock. | A generic `pylock.toml`. The [rule](../../mercury/src/rules/tool/uv.ts) requires the Python distribution. NormCap lacks the assignment but its step 4 uv source ran through Python. |
 | 3 | 68 | 140 | [Docker Hub](https://docs.docker.com/reference/cli/docker/image/tag/) with an explicit `docker.io/library/redis:7`. Review Healthchecks label 14 and Actual's publish workflow. | A private mirror. Keep an unqualified image's default separate from proof of contact. |
 | 4 | 41 | 122 | [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) with `ghcr.io/owner/image:tag`. Compare Opengist release workflow lines 56 and 57. | GitHub checkout alone. Preserve the step 4 image identity without claiming step 7 pulled it. |
-| 5 | 27 | 114 | [pip](https://pip.pypa.io/en/stable/reference/requirements-file-format/) invocation linked to the file it consumes. Recheck Bakerydemo and Healthchecks. | A requirements file alone can be read by uv. The [pip rule](../../stack-analyzer/src/rules/tool/pip.ts) matches the distribution itself. Python can select the same sources. |
+| 5 | 27 | 114 | [pip](https://pip.pypa.io/en/stable/reference/requirements-file-format/) invocation linked to the file it consumes. Recheck Bakerydemo and Healthchecks. | A requirements file alone can be read by uv. The [pip rule](../../mercury/src/rules/tool/pip.ts) matches the distribution itself. Python can select the same sources. |
 
 **Counts are exposure, not failures.** The Compose row has 52 named projects. Separately, 40 projects
 cite a service in a default Compose file, including ten outside those 52. 27 of the 35 uv projects have a
@@ -245,21 +245,21 @@ facets. Confirm the command before changing the rule. Docker Hub and GHCR can co
 
 1. **Clojure and file admission.** [Three archived real cases](../tool-coverage/results/clojure-stack.json)
    report a missing Clojure ID. They are outside the 238 and are not added to Biff's count. The
-   [rule](../../stack-analyzer/src/rules/language/clojure.ts) has only `.clj`, which step 1 did not collect at the
+   [rule](../../mercury/src/rules/language/clojure.ts) has only `.clj`, which step 1 did not collect at the
    audited revision. It does [since 30 December 2026](../../daodan/formats/data/file-criteria.json). Biff has `dev/tasks.clj` and
    [`deps.edn`](https://clojure.org/reference/deps_edn). A generic EDN file is the negative. Check
    step 1 before changing step 3. Scala, Lua, Ada, CoffeeScript, GLSL, Haskell and Perl have comparable
    static gaps. The Clojure and sbt models at step 4 can still run.
 2. **MkDocs and Zensical.** NormCap's negative label 26 conflicts with a root MkDocs assignment.
-   [The filename rule](../../stack-analyzer/src/rules/ssg/mkdocs.ts#L7) also matches a configuration
+   [The filename rule](../../mercury/src/rules/ssg/mkdocs.ts) also matches a configuration
    [Zensical can use](https://zensical.org/docs/setup/basics/). Compare NormCap label 12 and Paperless
    label 11 with Atuin label 56 for Material. Preserve both IDs if both are declared. The raw sign was
    not retained, so the cause remains a hypothesis.
 3. **React Router and Remix.** A declaration of [`@react-router/dev`](https://reactrouter.com/api/other-api/dev)
    or [`@remix-run/dev`](https://v2.remix.run/docs/other-api/dev/) can satisfy the
    [reader](../../daodan/core/entry_points/react_router.py#L35) without selecting it at step 3.
-   Compare the [React Router](../../stack-analyzer/src/rules/ui/reactRouterDom.ts) and
-   [Remix](../../stack-analyzer/src/rules/framework/remixrun.ts) dependency lists. A local alias of an
+   Compare the [React Router](../../mercury/src/rules/ui/reactRouterDom.ts) and
+   [Remix](../../mercury/src/rules/framework/remixrun.ts) dependency lists. A local alias of an
    unrelated npm package is a negative. No CLI-only failure rate is available.
 4. **Playwright belongs to the project.** Paperless label 47 places it in `src-ui`. Label 37
    contradicts assignment at the root. The CI image in `.github/workflows/ci-frontend.yml` is a

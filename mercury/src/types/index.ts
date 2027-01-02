@@ -103,8 +103,9 @@ export interface Declaration {
   alias?: string;
   /** The requirement is taken from the workspace's shared table (Cargo's `workspace = true`, global.json's SDKs). */
   inherited?: boolean;
-  /** What a declaration that is no dependency is: a BOM that the build imports for the versions it manages. */
-  role?: 'bom';
+  /** What a declaration that is no dependency is: a BOM that the build imports for the versions it manages, or the parent
+   * of a pom. */
+  role?: 'bom' | 'parent';
   /** Who read it: reported as is in the evidence. */
   source: string;
 }

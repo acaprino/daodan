@@ -43,7 +43,7 @@ from daodan.core.build_units import jsonc, parse_error
 from daodan.core.paths import in_dev_container, inside, is_dev_container_config, is_template_path
 from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappers, procfile, shell
 
-NAME, VERSION, RANK = "devcontainer", "daodan/premap/v3", "reader"
+NAME, VERSION, RANK = "devcontainer", "daodan/premap/v4", "reader"
 FILE, HIDDEN = "devcontainer.json", ".devcontainer.json"
 # The three places of `is_dev_container_config`.
 PROJECT_FILES = {"devcontainers": (HIDDEN, f".devcontainer/{FILE}",
@@ -528,13 +528,23 @@ def _packages(rel: str, data: dict, lines: dict) -> list[dict]:
     return found
 
 
+def _runtimes(rel: str, data: dict) -> list[dict]:
+    """The languages that the base image and the official Features install."""
+    from daodan.core.premap.mercury_manifests import feature_toolchain, image_toolchain
+
+    features = data.get("features")
+    found = [image_toolchain(data.get("image"), rel), *(
+        feature_toolchain(name, options, rel)
+        for name, options in (features.items() if isinstance(features, dict) else ()))]
+    return [tool for tool in found if tool]
+
+
 def run(context: FactContext) -> FactResult | None:
-    """The `starts` and `packages` of every Dev Container configuration of the snapshot (the module's docstring)."""
+    """The `starts`, `packages` and `toolchains` of every Dev Container configuration of the snapshot."""
     configs = sorted(rel for rel in context.inventory.headers
                      if is_dev_container_config(rel) and not is_template_path(rel) and not procfile._is_vendored(rel, context))
     if not configs:
         return None
-    from daodan.core.premap.mercury_manifests import image_toolchain
     starts, packages, tools, gaps = [], [], [], []
 
     def partial(rel: str, line: int, cause: str, remedy: str = REMEDY) -> None:
@@ -551,8 +561,7 @@ def run(context: FactContext) -> FactResult | None:
                          "remedy": "Correct the syntax of devcontainer.json and scan again."})
             continue
         packages += _packages(rel, data, lines)
-        if runtime := image_toolchain(data.get("image"), rel):
-            tools.append(runtime)
+        tools += _runtimes(rel, data)
         found, errors = tasks(data, lines)
         for line, cause in errors:
             partial(rel, line, cause)

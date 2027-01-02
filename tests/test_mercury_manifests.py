@@ -103,11 +103,11 @@ def test_the_scan_gives_the_images_of_a_dockerfile_the_host_grammar_refuses(tmp_
 def test_a_dockerfile_follows_the_scan_that_read_it(tmp_path, monkeypatch, images):
     """The scan says which file is a Dockerfile, as BuildKit does, and which images it names. The grammar says it only for
     a file the scan leaves out, as the folder of the documentation."""
-    refused = {"Dockerfile": "FROM node:22.1.0 build\nRUN npm ci\n", "api/dockerfile.py": "from fastapi import APIRouter\n",
-               "shop/Dockerfile.md": "From the shop folder, run the build.\n\n    FROM node:22.1.0\n"}
+    refused = {"Dockerfile": "FROM node:22.1.0 build\nRUN npm ci\n", "api/Dockerfile-py3.12": "FROM python:3.12 build\n"}
     manifest, _ = record(tmp_path, {
         **refused, "web/Dockerfile": "FROM golang:1.27\n", "jobs/Dockerfile": "FROM ruby:3.4\n",
-        "docs/Dockerfile": "FROM python:3.13\n", "docs/Dockerfile.md": "From the docs folder, run it.\n"}, (mercury_manifests,))
+        "api/dockerfile.py": "from fastapi import APIRouter\n", "shop/Dockerfile.md": "From the shop, run it.\n",
+        "docs/Dockerfile": "FROM python:3.13\n", "docs/Dockerfile.j2": "FROM node:{{ node }} AS web\n"}, (mercury_manifests,))
     monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {
         "childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": [
             {"type": "docker", "name": name, "path": path, "version": version, "source": "stack-analyser"}
@@ -116,10 +116,25 @@ def test_a_dockerfile_follows_the_scan_that_read_it(tmp_path, monkeypatch, image
     stack_recognition.ensure(manifest)
     assert premap.state(manifest, (mercury_manifests,))["state"] == "stale"
     facts = premap.write(manifest, sources=(mercury_manifests,))
-    assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == {*refused, "docs/Dockerfile.md"}
+    assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == {*refused, "docs/Dockerfile.j2"}
     declared = sorted([("python", "docs/Dockerfile", "3.13"), *images])
     assert sorted((p["name"], p["declared_in"], p["version"]) for p in facts["packages"]) == declared
     assert sorted(t["declared_in"] for t in facts["toolchains"]) == sorted(path for _, path, _ in declared)
+
+
+def test_the_name_of_a_dockerfile_goes_on_in_any_way_and_its_content_decides(tmp_path):
+    """Without a scan. A name as `Dockerfile-py3.12` has nothing of a file's extension, and a file about a Dockerfile, which
+    has the extension of another language, is no Dockerfile that nothing can read."""
+    named = ("Dockerfile-py3.12", "docker/Dockerfile-ubuntu22.04", "Dockerfile-dev.amd64", "dockerfile-node-18.x",
+             "Containerfile-f41.1", "Dockerfile.go", "web.Containerfile")
+    about = {"Dockerfile.md": "# The image\n\nFrom the shop, run this.\n", "dockerfile.py": "from shop import orders\n",
+             "test/dockerfile-copy.test.js": "const text = `\nFROM ruby:3.4\n`\n",
+             "Dockerfile-py3.12.dockerignore": "FROM ruby:3.4\n"}
+    refused = {"Dockerfile-alpine3.19": "FROM node:22.1.0 build\n", "Dockerfile.j2": "FROM node:{{ node }} AS web\n"}
+    _, facts = record(tmp_path, {**dict.fromkeys(named, "FROM python:3.12-slim\n"), **about, **refused}, (mercury_manifests,))
+    assert {(p["declared_in"], p["name"], p["version"]) for p in facts["packages"]} == {(path, "python", "3.12-slim") for path in named}
+    assert {(t["declared_in"], t["tool"], t["version"]) for t in facts["toolchains"]} == {(path, "python", "3.12") for path in named}
+    assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == set(refused)
 
 
 def test_unsafe_locations_are_not_trusted_even_with_a_valid_lock_path():
@@ -129,3 +144,18 @@ def test_unsafe_locations_are_not_trusted_even_with_a_valid_lock_path():
         row = {"path": path, "nodes": [{"location": location, "name": "pkg", "version": "1"}], "skipped": 0}
         assert not mercury.facts({"npmLocks": [row]}, {path}, gaps, premap.stack_packages.NAME)
         assert [g["kind"] for g in gaps] == ["evidence_malformed"]
+
+
+def test_a_request_of_an_npm_lock_enters_with_its_place_and_range_only():
+    path = "package-lock.json"
+    request = {"location": "", "group": "peerDependencies", "name": "pkg", "range": "^1 || ^2"}
+
+    def read(changes):
+        gaps = []
+        row = {"path": path, "nodes": [], "skipped": 0, "requests": [{**request, **changes}]}
+        return mercury.facts({"npmLocks": [row]}, {path}, gaps, premap.stack_packages.NAME), [g["kind"] for g in gaps]
+
+    assert read({}) == ({"npm_selections": [{"path": path, "requests": [request]}]}, [])
+    for changes in ({"location": "../web"}, {"group": "engines"}, {"name": "https://host"}, {"text": "^1"},
+                    {"range": "https://user:secret@host/pkg.tgz"}):
+        assert read(changes) == ({}, ["evidence_malformed"])

@@ -4,11 +4,12 @@ pytest, where the project declares or configures it: a pytest configuration (`py
 `pytest.toml`, `.pytest.toml`, the `[tool.pytest]` table of `pyproject.toml`, `[pytest]` in `tox.ini`,
 `[tool:pytest]` in `setup.cfg`), pytest or one of its plugins (`pytest-*`) among the dependencies a manifest
 declares (`pyproject.toml`: the project's, its extras and groups, Poetry's, PDM's, uv's, Hatch's environments; a
-requirements file), or a `conftest.py`. A configuration or a manifest gives the folder pytest runs in, and a
-requirements file in a dot folder the folder above it: pytest enters none (`norecursedirs`). A
+requirements file), or a `conftest.py`. A configuration or a manifest gives the folder pytest runs in. A
 `conftest.py` under no such folder gives the folder pytest is given (`args`), run from the nearest folder above
 it with a Python manifest, else from the project's root: the outermost `conftest.py` only, one entry per folder
-it runs from.
+it runs from. A requirements file in a dot folder declares no suite, also when it names pytest: it holds what a tool
+of the project needs, which can be a project in another language. It gives its packages to the pytest that something
+else declares for the folder above the outermost dot folder, as pytest enters none (`norecursedirs`).
 
 unittest, only where a file of the project writes the command: a `python -m unittest ...` line in `tox.ini` or in
 a makefile, run in that file's folder with the arguments written (`{posargs}` dropped). A line with a variable or
@@ -32,8 +33,8 @@ from daodan.core.build_units import normalize_pypi_name, parse_error
 from daodan.core.premap import command_nodes, make, poe, python_scripts, requirements, shell
 from daodan.core.paths import inside, outermost
 
-# v10: a requirements file in a dot folder is for the tests of the folder above
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v10", "reader"
+# v11: a requirements file in a dot folder declares no suite, and gives its packages to that of the folder above
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v11", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.cfg", "Pipfile", *python_scripts.HATCHFILES)
 PROJECT_FILES = {"python": "pyproject.toml", "pytest": (*CONFIGS, "conftest.py"), "tox": "tox.ini",
@@ -47,12 +48,14 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _home(rel: str) -> str:
-    """The folder whose tests a manifest speaks for."""
+def _home(rel: str) -> tuple[str, bool]:
+    """The folder whose tests a manifest speaks for, and whether the file is a requirements file that a dot folder keeps
+    below it: then it is the folder above the outermost one."""
     if not requirements.is_requirements(rel):
-        return _folder(rel)
-    home = PurePosixPath(python_manifests.requirements_home(rel))
-    return str(home.parent if home.name.startswith(".") else home)
+        return _folder(rel), False
+    folders = rel.split("/")[:-1]
+    dot = next((depth for depth, name in enumerate(folders) if name.startswith(".")), None)
+    return (python_manifests.requirements_home(rel), False) if dot is None else ("/".join(folders[:dot]) or ".", True)
 
 
 def _is_pytest(name: str | None) -> bool:
@@ -393,8 +396,9 @@ def run(context: FactContext) -> FactResult | None:
     # a list beside the tests before one a dot folder keeps for them, a compiled list before its source
     for rel in sorted(inventory.files, key=lambda rel: ("/." in f"/{rel.rpartition('/')[0]}", rel.endswith(".in"))):
         name = PurePosixPath(rel).name
-        if name in MANIFESTS or requirements.is_requirements(rel):
-            manifests.add(_home(rel))
+        root, kept = _home(rel)
+        if (name in MANIFESTS or requirements.is_requirements(rel)) and not kept:
+            manifests.add(root)
         if name == "conftest.py":
             conftests.append(_folder(rel))
             continue
@@ -431,10 +435,9 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
                              "detail": parse_error(error),
                              "remedy": "Check the command syntax and use literal arguments."})
-        root = _home(rel)
         if named:
             listed.setdefault(root, named)
-        if declared:
+        if declared and not kept:
             entry = found.setdefault((root, "pytest"), {"root": root, "runner": "pytest", "declared_in": declared,
                                                          "args": []})
             if "#tool.pytest" in declared or PurePosixPath(declared).name in CONFIGS:

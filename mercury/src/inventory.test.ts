@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { Inventory } from './inventory.js';
 import { managerCatalogue, managersFor } from './managerFiles.js';
 import { FakeProvider } from './provider/fake.js';
-import { readLock } from './rules/spec/nodejs/lockfiles.js';
+import { OlderFormat, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { nodeManifest } from './rules/spec/packageManifest.js';
 
 test('indexes every manager and leaves custom and opt-in managers inactive', () => {
@@ -99,6 +99,7 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
     { ...npm, selector: [parent], name: 'parent', version: '2.1.0' },
     { ...npm, selector: [parent, { name: 'leaf' }], name: '@shop/fork', version: '^1' },
     { ...npm, selector: [{ name: 'paint' }], name: 'paint', version: '^3', reference: 'paint' },
+    { ...npm, selector: [{ name: 'unsafe' }] },
     {
       ...pnpm,
       path: 'package.json',
@@ -155,6 +156,31 @@ test.each([
   }
 );
 
+test('names a manifest with too many override rules, and keeps those of the others', async () => {
+  const rules = Array.from({ length: 130_000 }, (_, i) => [`part-${i}`, '1.0.0']);
+  const provider = new FakeProvider({
+    paths: { '/': ['package.json', 'pnpm-workspace.yaml'] },
+    files: {
+      '/package.json': JSON.stringify({ overrides: Object.fromEntries(rules) }),
+      '/pnpm-workspace.yaml': 'overrides:\n  leaf: ^3\n',
+    },
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
+
+  expect(inventory.nodeOverrides).toStrictEqual([
+    {
+      path: 'pnpm-workspace.yaml',
+      group: 'pnpm.overrides',
+      selector: [{ name: 'leaf' }],
+      name: 'leaf',
+      version: '^3',
+    },
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([{ path: 'package.json', reason: 'too-large' }]);
+}, 60_000);
+
 test('pnpm resolves aliases, peer variants and workspace roots without disclosing a source URL', () => {
   const lock = readLock(
     'web/pnpm-lock.yaml',
@@ -196,6 +222,36 @@ snapshots:
   expect(() =>
     readLock('pnpm-lock.yaml', "lockfileVersion: '9.0'\nimporters: {}\n---\nx: bad")
   ).toThrow('unsupported lock');
+});
+
+const pnpmLock = (version: string): string => `lockfileVersion: ${version}
+importers:
+  .:
+    dependencies:
+      ms: { specifier: ^2.1.3, version: 2.1.3 }
+packages:
+  ms@2.1.3: { resolution: { integrity: sha512-AAAA } }
+snapshots:
+  ms@2.1.3: {}
+`;
+
+test('pnpm reads any minor version of its format, and leaves those of pnpm 8 to another reader', () => {
+  const lock = readLock('pnpm-lock.yaml', pnpmLock("'9.0'"));
+
+  expect(lock.roots).toStrictEqual([
+    { from: '.', group: 'dependencies', name: 'ms', to: 'ms@2.1.3' },
+  ]);
+
+  for (const version of ['9', "'9.1'"]) {
+    expect(readLock('pnpm-lock.yaml', pnpmLock(version))).toStrictEqual(lock);
+  }
+  for (const version of ['5.4', "'6.0'", "'6.1'"]) {
+    expect(() => readLock('pnpm-lock.yaml', pnpmLock(version))).toThrow(OlderFormat);
+  }
+  for (const version of ["'10.0'", "'90.0'", "'4.0'", 'null', '']) {
+    expect(() => readLock('pnpm-lock.yaml', pnpmLock(version))).not.toThrow(OlderFormat);
+    expect(() => readLock('pnpm-lock.yaml', pnpmLock(version))).toThrow('unsupported lock');
+  }
 });
 
 test('a pnpm lockfile that holds only what pnpm installs for itself is the one of no dependency', () => {
@@ -356,6 +412,7 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
         { name: 'actual', version: '1.0.0', location: 'web/node_modules/alias', workspace: 'web' },
         { name: 'sub', version: '2.0.0', location: 'web/node_modules/alias/node_modules/sub' },
       ],
+      requests: [{ location: 'web', group: 'dependencies', name: 'alias', range: '1' }],
     },
   ]);
   expect(inventory.toolchains.map(({ tool, version }) => [tool, version])).toStrictEqual([

@@ -19,6 +19,7 @@ from daodan.core.paths import is_template_path
 from daodan.core.premap import compose, npm_lock, shell, stack_packages
 from daodan.core.premap.mercury_readers import _tool
 from daodan.core.premap.module_graph import declared_image
+from daodan.formats import detection
 
 NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v3", "reader"
 
@@ -75,6 +76,25 @@ def image_toolchain(reference, path):
     runtime = DOCKER_RUNTIMES.get(key, DEV_CONTAINERS.get(key))
     if runtime and tag and mercury.VERSION.fullmatch(tag):
         return {"tool": runtime, "declared_in": path, "version": _image_version(tag, key)}
+    return None
+
+
+# The official Features that install a language, each with the name of its tool. Their `version` option is its release
+# (devcontainers/features, `src/<name>/devcontainer-feature.json`). The options of any other Feature are its author's.
+FEATURES = "ghcr.io/devcontainers/features/"
+FEATURE_RUNTIMES = frozenset({"dotnet", "go", "java", "node", "php", "python", "ruby", "rust"})
+
+
+def feature_toolchain(reference, options, path):
+    """The release an official Feature installs. A string in place of the options is `version` (devcontainers/spec,
+    `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
+    tool = reference.removeprefix(FEATURES).partition("@")[0].partition(":")[0]
+    stated = options.get("version") if isinstance(options, dict) else options
+    if (reference.startswith(FEATURES) and tool in FEATURE_RUNTIMES
+            and isinstance(stated, str) and mercury.VERSION.fullmatch(stated)):
+        version = _image_version(stated)
+        if version[0].isdigit():
+            return {"tool": tool, "declared_in": path, "version": version}
     return None
 
 
@@ -177,10 +197,20 @@ def _conan(name, text):
                         yield call.args[0].value
 
 
-# The names Mercury's own rule takes (mercury/src/rules/spec/docker/dockerfile.ts). `dockerfile-copy.test.js` is a file
-# about one: read as a Dockerfile, it is a manifest nothing can parse.
-DOCKERFILE = re.compile(r"(?!.*\.dockerignore$)(?:(?:docker|container)file(?:[\w-]*|\.[\w.-]+)"
-                        r"|[\w.-]+\.(?:docker|container)file)", re.IGNORECASE | re.ASCII)
+def _names_dockerfile(name):
+    """Whether the name is one of a Dockerfile, which can go on in any way: Mercury's own rule (`dockerfileNames` in
+    mercury/src/managerFiles.ts)."""
+    name = name.lower()
+    return name.endswith((".dockerfile", ".containerfile")) or (
+        name.startswith(("dockerfile", "containerfile")) and not name.endswith(".dockerignore"))
+
+
+def _about_dockerfile(name):
+    """Whether the extension is that of a program, a text or data, as in `Dockerfile.md`: what no parser takes there is a
+    file about a Dockerfile, as for Mercury (`isAboutOne`). What Linguist calls markup can be the template of one."""
+    languages = detection.linguist_name(PurePosixPath(name))
+    return bool(languages) and not any(
+        language == "Dockerfile" or detection.linguist_type(language) == "markup" for language in languages)
 
 
 def _scanned(stack):
@@ -197,7 +227,7 @@ def _scanned(stack):
             found.setdefault(row["declared_in"], []).append(row["name"] + separator + version)
     for gap in stack.get("gaps", ()):
         if (gap["kind"] == "model_partial" and gap.get("source") == stack_recognition.HOST_SOURCE
-                and DOCKERFILE.fullmatch(PurePosixPath(gap["path"]).name)):
+                and _names_dockerfile(PurePosixPath(gap["path"]).name)):
             found[gap["path"]] = None
     return found
 
@@ -215,7 +245,12 @@ def _images(path, name, text, scanned):
         yield from images
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
-        root, said, picked = tree("dockerfile", text + "\n")
+        try:
+            root, said, picked = tree("dockerfile", text + "\n")
+        except ValueError:
+            if _about_dockerfile(name):
+                return
+            raise
         stages = {"scratch"}
         for instruction in picked(root, ("from_instruction",)):
             for child in instruction.named_children:
@@ -364,7 +399,7 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(ref, str) and "/" in ref:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
-            elif not is_template_path(path) and (compose.is_compose_file(name) or DOCKERFILE.fullmatch(name)):
+            elif not is_template_path(path) and (compose.is_compose_file(name) or _names_dockerfile(name)):
                 seen = None if service_registry._is_excluded(path, unscanned) else scanned
                 for ref in _images(path, name, inventory.text(path), seen):
                     if not isinstance(ref, str) or "://" in ref:

@@ -8,7 +8,11 @@ import '../../../autoload.js';
 import { gradleDependencies, gradleTestFrameworks } from './gradle.js';
 import { mavenProject } from './maven.js';
 import { analyser } from '../../../analyser/index.js';
+import { flatten } from '../../../payload/helpers.js';
+import { FakeProvider } from '../../../provider/fake.js';
 import { FSProvider } from '../../../provider/fs.js';
+
+import type { Dependency } from '../../../types/index.js';
 
 test('recognizes Spring Boot in the Maven and Gradle modules that declare it', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'specfy-jvm-'));
@@ -105,20 +109,67 @@ test('keeps the BOMs a pom imports apart from its dependencies, and nothing of w
   expect(project?.boms).toStrictEqual([
     ['maven', 'org.invented:platform-bom', '7.2.1'],
     ['maven', 'org.invented:inherited-bom', ''],
-    ['maven', 'org.invented:next-bom', '8'],
   ]);
+  expect(project?.conditionalBoms).toStrictEqual([['maven', 'org.invented:next-bom', '8']]);
   expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
 });
 
-test('gives a pom the coordinates of its parent where an expression names them', () => {
-  const project =
-    mavenProject(`<project><parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId>
-    <version>3</version></parent><artifactId>app</artifactId><dependencyManagement><dependencies><dependency>
-    <groupId>\${project.parent.groupId}</groupId><artifactId>platform-bom</artifactId>
-    <version>\${project.parent.version}</version><type>pom</type><scope>import</scope></dependency></dependencies>
-    </dependencyManagement></project>`);
+// The order of Maven 3.10.0 (`AbstractStringBasedModelInterpolator.createValueSources`), as it gives it to this pom.
+test.each([
+  { prefix: 'project.', version: '4', shadowed: '4' },
+  { prefix: 'pom.', version: '4', shadowed: '4' },
+  { prefix: '', version: '4', shadowed: 'own' },
+  { prefix: 'project.parent.', version: '3', shadowed: '3' },
+  { prefix: 'pom.parent.', version: '3', shadowed: '3' },
+  { prefix: 'parent.', version: '3', shadowed: 'own' },
+])(
+  'reads "$prefix" version from the coordinates of a pom and its parent, a bare name from a property first',
+  ({ prefix, version, shadowed }) => {
+    const boms = (properties: string): Dependency[] | undefined =>
+      mavenProject(`<project><parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId>
+    <version>3</version></parent><groupId>com.acme</groupId><artifactId>app</artifactId><version>4</version>${properties}
+    <dependencyManagement><dependencies><dependency><groupId>\${${prefix}groupId}</groupId><artifactId>platform-bom</artifactId>
+    <version>\${${prefix}version}</version><type>pom</type><scope>import</scope></dependency></dependencies>
+    </dependencyManagement></project>`)?.boms;
+    const name = `${prefix.endsWith('parent.') ? 'org.invented' : 'com.acme'}:platform-bom`;
 
-  expect(project?.boms).toStrictEqual([['maven', 'org.invented:platform-bom', '3']]);
+    expect(boms('')).toStrictEqual([['maven', name, version]]);
+    expect(boms(`<properties><${prefix}version>own</${prefix}version></properties>`)).toStrictEqual(
+      [['maven', name, shadowed]]
+    );
+  }
+);
+
+test('takes a property that names itself, or a text that is too long, for no value', () => {
+  const long = 'x'.repeat(1025);
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><properties><a>\${b}</a><b>\${a}</b><long>${long}</long>
+    </properties><dependencies>${['${a}', '${long}', long, long.slice(1)]
+      .map(
+        (version) =>
+          `<dependency><groupId>org.invented</groupId><artifactId>core</artifactId><version>${version}</version></dependency>`
+      )
+      .join('')}</dependencies></project>`);
+
+  expect(project?.dependencies.map((dependency) => dependency[2])).toStrictEqual([
+    '',
+    '',
+    '',
+    long.slice(1),
+  ]);
+});
+
+test('imports only an entry of type pom and scope import', () => {
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><dependencyManagement><dependencies>
+    ${['<type>pom</type>', '<scope>import</scope>', '<type>jar</type><scope>import</scope>']
+      .map(
+        (fields) =>
+          `<dependency><groupId>org.invented</groupId><artifactId>parts</artifactId><version>1</version>${fields}</dependency>`
+      )
+      .join('')}</dependencies></dependencyManagement></project>`);
+
+  expect(project?.boms).toStrictEqual([]);
 });
 
 test('takes an extension of the build as it takes a plugin, and not the flag of a plugin', () => {
@@ -146,10 +197,21 @@ test('a BOM is a declaration with its role, no technology, and the Spring Boot v
       </dependency></dependencies></dependencyManagement><dependencies>${dependency}</dependencies></project>`;
     const starter =
       '<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId></dependency>';
+    // The same pom with its import inside a profile, under a parent of Spring Boot that is on JUnit Jupiter.
+    const profile = (text: string): string =>
+      text
+        .replace(
+          '<dependencyManagement>',
+          `<parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId>
+          <version>3.3.0</version></parent><profiles><profile><id>legacy</id><dependencyManagement>`
+        )
+        .replace('</dependencyManagement>', '</dependencyManagement></profile></profiles>');
+    const before = { version: '2.1.9.RELEASE', dependency: starter };
     const files = {
       'unused/pom.xml': pom('unused', { version: '3.4.0', dependency: '' }),
-      'before/pom.xml': pom('before', { version: '2.1.9.RELEASE', dependency: starter }),
+      'before/pom.xml': pom('before', before),
       'after/pom.xml': pom('after', { version: '2.2.0.RELEASE', dependency: starter }),
+      'legacy/pom.xml': profile(pom('legacy', before)),
     };
     for (const [file, content] of Object.entries(files)) {
       const full = path.join(root, file);
@@ -174,9 +236,59 @@ test('a BOM is a declaration with its role, no technology, and the Spring Boot v
     ]);
     expect(named('before')?.techs.has('junit-jupiter')).toBe(false);
     expect(named('after')?.techs.has('junit-jupiter')).toBe(true);
+    // No build has activated the profile: its BOM is a declaration, and the release stays the parent's.
+    expect(named('legacy')?.techs.has('junit-jupiter')).toBe(true);
+    expect(
+      named('legacy')
+        ?.toJson(root, true)
+        .declarations?.map(({ name, version, role }) => [name, version, role])
+    ).toContainEqual(['org.springframework.boot:spring-boot-dependencies', '2.1.9.RELEASE', 'bom']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('the parent of a pom is a declaration with its role that still names the technology of its build', async () => {
+  const provider = new FakeProvider({
+    paths: { '/': ['pom.xml'] },
+    files: {
+      '/pom.xml': `<project><parent><groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId><version>3.4.0</version></parent><artifactId>shop</artifactId>
+        <dependencies><dependency><groupId>org.invented</groupId><artifactId>till</artifactId><version>1</version>
+        </dependency></dependencies></project>`,
+    },
+  });
+  const result = flatten(await analyser({ provider }), { merge: true });
+
+  expect(result.techs).toContain('spring-boot');
+  expect(
+    result.toJson('/', true).declarations?.map(({ name, version, role }) => [name, version, role])
+  ).toStrictEqual([
+    ['org.springframework.boot:spring-boot-starter-parent', '3.4.0', 'parent'],
+    ['org.invented:till', '1', undefined],
+  ]);
+});
+
+test('a dependency or a BOM of the same name as the parent of its pom is a declaration of its own', async () => {
+  const same =
+    '<groupId>org.invented</groupId><artifactId>platform</artifactId><version>1</version>';
+  const provider = new FakeProvider({
+    paths: { '/': ['pom.xml'] },
+    files: {
+      '/pom.xml': `<project><parent>${same}</parent><artifactId>shop</artifactId><dependencyManagement><dependencies>
+        <dependency>${same}<type>pom</type><scope>import</scope></dependency></dependencies></dependencyManagement>
+        <dependencies><dependency>${same}<type>pom</type></dependency></dependencies></project>`,
+    },
+  });
+  const result = flatten(await analyser({ provider }), { merge: true });
+
+  expect(
+    result.toJson('/', true).declarations?.map(({ name, version, role }) => [name, version, role])
+  ).toStrictEqual([
+    ['org.invented:platform', '1', 'parent'],
+    ['org.invented:platform', '1', undefined],
+    ['org.invented:platform', '1', 'bom'],
+  ]);
 });
 
 test('reads literal Gradle dependencies and skips unapplied plugins and non-dependency strings', () => {

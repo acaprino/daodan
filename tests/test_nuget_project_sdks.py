@@ -4,7 +4,7 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import premap, service_registry, stack_analyser, stack_recognition, technologies
+from daodan.core import modules, premap, service_registry, stack_analyser, stack_recognition, technologies
 from daodan.security import scan
 
 GROUP = "msbuild-sdks"
@@ -86,9 +86,9 @@ def test_an_sdk_without_a_version_takes_that_of_the_nearest_global_json(recognis
 def test_the_module_of_a_project_has_its_sdk_apart_from_its_packages_and_no_module_has_an_unused_version(recognised):
     manifest, facts = recognised
     facts["units"] = [_unit(path) for path in FILES if path.endswith(".csproj")]
-    modules = technologies.ensure(manifest, facts=facts)["units"]
+    units = technologies.ensure(manifest, facts=facts)["units"]
     held = {(row["path"], row["name"], row.get("version"), row.get("group"), row.get("version_from"))
-            for module in modules for row in module["libraries"]}
+            for unit in units for row in unit["libraries"]}
     assert held == {
         ("src/App/App.csproj", "Example.Library", "1.2.3", None, None),
         ("src/App/App.csproj", "Example.Publish", "10.0.15-nightly.42.2", GROUP, None),
@@ -96,6 +96,47 @@ def test_the_module_of_a_project_has_its_sdk_apart_from_its_packages_and_no_modu
         ("quality/Load/Load.csproj", "Example.Testing", "4.0.2", GROUP, "global.json#L4"),
         ("tools/One/One.csproj", "Example.Testing", "5.0.0", GROUP, "tools/global.json#L1"),
         ("tools/Two/Two.csproj", "Example.Signing", "$(SigningVersion)", GROUP, None)}
+
+
+def test_a_project_beside_global_json_has_its_own_sdk_and_none_that_the_file_only_lists(tmp_path, monkeypatch):
+    """The module of this project holds `global.json` too: its rows are versions, never libraries of the module."""
+    manifest, facts = _facts(
+        tmp_path, monkeypatch, {"global.json": FILES["global.json"], "App.csproj": '<Project Sdk="Example.Testing" />\n'},
+        [*DECLARED[:2], _sdk("Example.Testing", "App.csproj", 1, inherited=True)])
+    facts["units"] = [{"name": "App", "kind": "dotnet-project", "manifest": "App.csproj", "root": ".", "depends_on": []}]
+    assert [(row["path"], row["name"], row["version"], row.get("version_from"))
+            for unit in technologies.ensure(manifest, facts=facts)["units"] for row in unit["libraries"]] == [
+        ("App.csproj", "Example.Testing", "4.0.2", "global.json#L4")]
+
+
+def _asked(manifest, facts):
+    """What each module of `facts` depends on: `{its project file: its external packages}`."""
+    graph = modules.sync_with_premap(manifest, facts)["modules"]
+    assert all(module["external"] == module["dependencies"] for module in graph)
+    return {path: module["external"] for module in graph for path in module["manifests"]}
+
+
+def test_a_module_depends_on_its_packages_and_never_on_its_sdk(recognised):
+    manifest, facts = recognised
+    facts["units"] = [_unit(path) for path in FILES if path.endswith(".csproj")]
+    assert _asked(manifest, facts) == {
+        "src/App/App.csproj": ["Example.Library"], "quality/Unit/Unit.csproj": [], "quality/Load/Load.csproj": [],
+        "tools/One/One.csproj": [], "tools/Two/Two.csproj": []}
+
+
+def test_an_sdk_still_gives_its_module_the_technology_that_it_names(real_stack, tmp_path):
+    files = {"global.json": '{ "msbuild-sdks": { "Uno.Sdk": "6.0.130" } }\n',
+             "host/Host.csproj": '<Project Sdk="Aspire.AppHost.Sdk/9.5.0"><ItemGroup>'
+                                 '<PackageReference Include="Example.Library" Version="1.2.3" /></ItemGroup></Project>\n',
+             "app/App.csproj": '<Project Sdk="Uno.Sdk" />\n'}
+    manifest = snapshot_of(tmp_path, files)
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, SOURCES)
+    facts["units"] = [_unit("host/Host.csproj"), _unit("app/App.csproj")]
+    assert _asked(manifest, facts) == {"host/Host.csproj": ["Example.Library"], "app/App.csproj": []}
+    units = {unit["id"]: unit for unit in technologies.ensure(manifest, facts=facts)["units"]}
+    assert "dotnet-aspire" in units["host"]["technologies"] and "uno-platform" in units["app"]["technologies"]
+    assert [(row["name"], row["version"]) for row in units["app"]["libraries"]] == [("Uno.Sdk", "6.0.130")]
 
 
 def test_the_security_check_keeps_an_sdk_as_a_build_dependency_and_reports_no_advisory(recognised):

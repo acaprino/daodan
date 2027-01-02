@@ -2008,6 +2008,46 @@ def test_offline_ranges_agree_with_npm_and_guard_the_real_restore_predicate(tmp_
         assert (tmp_path / label).exists() == ok and Path(scope["failure"]).exists() != ok
 
 
+def test_the_check_before_a_restore_lets_a_chosen_version_through_and_says_which_request_is_not_met(tmp_path):
+    """The shell predicate itself, on this machine's Node, with a marker in the place of `npm ci`. `lts/argon` is the
+    line of Node 4, never this one: beside a version it stops nothing, alone it does, and the gap names the file."""
+    import subprocess
+    from daodan.core.preparation import node
+
+    executable, npm = shutil.which("node"), shutil.which("npm")
+    if not executable or not npm or os.name == "nt":
+        pytest.skip("needs Node, npm and a POSIX shell")
+    semver = Path(npm).resolve().parents[1] / "node_modules/semver"
+    if not (semver / "package.json").is_file():
+        pytest.skip("the installed npm does not bundle semver at this location")
+    here = subprocess.check_output([executable, "--version"], text=True).strip()
+    major = here.removeprefix("v").partition(".")[0]
+    other = str(int(major) + 1)
+    line = {"tool": "node", "version": "lts/argon", "declared_in": "web/.nvmrc"}
+
+    def ci(version, step=1):
+        return {"tool": "node", "version": version, "root": "web",
+                "declared_in": f".github/workflows/ci.yml#jobs.test.steps.{step}"}
+
+    engines = {"tool": "node", "version": f">={major}", "declared_in": "web/package.json"}
+    for number, (stated, bins, said) in enumerate((
+        ([line, engines, ci(major), ci(major, 2)], executable, None),
+        ([line, engines], executable, f"node {here} does not meet lts/argon of web/.nvmrc"),
+        ([line, engines, ci(other)], executable, f"node {here} does not meet {other} of .github/workflows/ci.yml"),
+        ([line], "/nowhere/node", "node is not installed: lts/argon of web/.nvmrc"),
+    )):
+        scope = node.plan_runtime(["web"], {"npm": ["web"]}, {}, None, stated)["scopes"]["web"]
+        assert not scope["conflict"]
+        scope = {**scope, "bin": str(Path(bins).parent), "failure": str(tmp_path / f"{number}.failed")}
+        command = node.restore_scoped(scope, f"touch {number}.ran")
+        command = command.replace(node.SEMVER, str(semver)).replace(f"{node.T}/node/bin/node", executable)
+        done = subprocess.run(["sh", "-c", command], check=True, cwd=tmp_path, timeout=20, capture_output=True, text=True)
+        gaps = preparation.log_gaps(done.stderr)
+        assert (tmp_path / f"{number}.ran").exists() == (said is None) != Path(scope["failure"]).exists(), (stated, done)
+        assert [(gap["kind"], gap["manager"], gap["path"], gap["detail"]) for gap in gaps] == (
+            [("restore_failed", "npm", "web", said)] if said else []), (stated, gaps)
+
+
 def test_uv_selects_the_latest_eligible_branch_of_a_python_union(tmp_path):
     """The offline uv catalog in the Modal image exercises the same command that runs in Kiri."""
     import subprocess

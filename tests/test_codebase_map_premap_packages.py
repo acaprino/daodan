@@ -16,6 +16,7 @@ from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  #
 from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, mercury_manifests, requirements  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -61,8 +62,7 @@ def test_fast_scan_preserves_node_declarations_without_resolving_the_workspace(t
     assert libs["remote"] == {"sentry-sdk"}
 
 
-def _versions(tmp_path, files, source) -> dict:
-    """(ecosystem, name, declared file) -> the `version` one source states for that package, None for none."""
+def _snapshot(tmp_path, files) -> Path:
     project = tmp_path / "proj"
     for rel, text in files.items():
         path = project / rel
@@ -70,6 +70,12 @@ def _versions(tmp_path, files, source) -> dict:
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
+    return manifest
+
+
+def _versions(tmp_path, files, source) -> dict:
+    """(ecosystem, name, declared file) -> the `version` one source states for that package, None for none."""
+    manifest = _snapshot(tmp_path, files)
     with open_snapshot(manifest) as store:
         result = source.run(premap.Context(manifest, store)) or {}
     return {(p["ecosystem"], p["name"], p["declared_in"].split("#", 1)[0]): p.get("version")
@@ -329,15 +335,42 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
         ("maven", "org.junit.jupiter:junit-jupiter", toml): "5.11.0",
         ("maven", "org.slf4j:slf4j-api", toml): None,
         ("maven", "a.b:c", toml): None,
-        ("maven", "org.springframework.boot", toml): "3.4.0",
-        ("maven", "org.springframework.boot", kts): "3.4.0",
-        ("maven", "org.jetbrains.kotlin.plugin.serialization", kts): "2.0.0",
-        ("maven", "io.spring.dependency-management", kts): None,
+        ("maven", jvm_files._marker("org.springframework.boot"), toml): "3.4.0",
+        ("maven", jvm_files._marker("org.springframework.boot"), kts): "3.4.0",
+        ("maven", jvm_files._marker("org.jetbrains.kotlin.plugin.serialization"), kts): "2.0.0",
+        ("maven", jvm_files._marker("io.spring.dependency-management"), kts): None,
         ("maven", "org.junit.jupiter:junit-jupiter", kts): "5.11.0",
         ("maven", "com.squareup.okhttp3:okhttp", kts): None,
         ("maven", "io.x:y", kts): None,
-        ("maven", "org.flywaydb.flyway", "h/build.gradle"): "10.0.0",
+        ("maven", jvm_files._marker("org.flywaydb.flyway"), "h/build.gradle"): "10.0.0",
     }
+
+
+def test_a_gradle_plugin_is_one_package_with_the_artifact_gradle_publishes_for_it(tmp_path):
+    """Gradle looks a plugin up by its id as `<id>:<id>.gradle.plugin` (Plugin Marker Artifacts), the name Mercury gives:
+    a script's plugin and a catalog's, with its uses, are one package each. One of Gradle's own distribution is none."""
+    files = {
+        "settings.gradle.kts": 'rootProject.name = "shop"\n',
+        "gradle/libs.versions.toml": '[plugins]\ncodegen = { id = "com.acme.codegen", version = "2.0" }\n'
+                                     'java = { id = "org.gradle.java", version = "1" }\n',
+        "build.gradle.kts": 'plugins {\n  alias(libs.plugins.codegen)\n  id("com.acme.publish") version "1.1"\n'
+                            '  kotlin("jvm") version "2.0.0"\n  id("org.gradle.java")\n'
+                            '  id("org.gradle.toolchains.foojay-resolver") version "0.9"\n}\n'}
+    asked = {"com.acme.codegen": "2.0", "com.acme.publish": "1.1", "org.jetbrains.kotlin.jvm": "2.0.0",
+             "org.gradle.toolchains.foojay-resolver": "0.9"}
+    said = [{"ecosystem": "maven", "name": f"{name}:{name}.gradle.plugin", "version": version,
+             "declared_in": "build.gradle.kts"} for name, version in asked.items()]
+    with open_snapshot(_snapshot(tmp_path, files)) as store:
+        found = premap.derive(tmp_path / "out" / "manifest.sqlite", store, sources=(jvm_files, premap.stack_packages),
+                              stack={"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "packages": said})
+    assert [(p["name"], p["version"], p["declared_in"], p.get("used_in"), len(p["sources"])) for p in found["packages"]] == [
+        ("com.acme.codegen:com.acme.codegen.gradle.plugin", "2.0", "gradle/libs.versions.toml#L2", ["build.gradle.kts#L2"], 2),
+        ("com.acme.publish:com.acme.publish.gradle.plugin", "1.1", "build.gradle.kts#L3", None, 2),
+        ("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin", "2.0.0", "build.gradle.kts#L4", None, 2),
+        ("org.gradle.toolchains.foojay-resolver:org.gradle.toolchains.foojay-resolver.gradle.plugin", "0.9",
+         "build.gradle.kts#L6", None, 2)]
+    assert [(t["tool"], t["version"], t["declared_in"]) for t in found["toolchains"]] == [
+        ("kotlin", "2.0.0", "build.gradle.kts")]
 
 
 def test_a_package_of_the_version_catalog_is_one_entry_used_by_each_build_script(tmp_path):
@@ -393,6 +426,47 @@ def test_a_request_of_its_own_stays_beside_the_one_taken_from_the_shared_file(ec
         (central["declared_in"], "^2.1.0"), (f"{member}#L5", own["version"])]
 
 
+def _pom_sources(model, read):
+    """What Maven's model, the reader of the poms (`read`, with lines) and the scanner (the same, without) state."""
+    return [{"source": source, "rank": rank, "facts": {"packages": rows}} for source, rank, rows in (
+        ("maven@1", "model", model), ("jvm-files@1", "reader", read),
+        ("stack-analyser@1", "scanner", [{**row, "declared_in": row["declared_in"].split("#")[0]} for row in read]))]
+
+
+def test_the_role_a_pom_gives_an_artifact_keeps_its_requests_apart():
+    """A pom can depend on the artifact that is its parent or a BOM it imports: three requests, each with its line, its
+    version and the sources that read it."""
+    kit = {"ecosystem": "maven", "name": "org.invented:platform"}
+    parent, bom, asked = ({**kit, "declared_in": "pom.xml#L4", "version": "6", "role": "parent"},
+                          {**kit, "declared_in": "pom.xml#L9", "version": "7", "role": "bom"}, {**kit, "declared_in": "pom.xml#L15"})
+    joined = premap.join(_pom_sources([{**kit, "declared_in": "pom.xml"}, bom], [parent, bom, asked]))["packages"]
+    assert {p["declared_in"]: (p.get("role"), p.get("version"), len(p["sources"]), "conflicts" in p) for p in joined} == {
+        "pom.xml#L4": ("parent", "6", 2, False), "pom.xml#L9": ("bom", "7", 3, False), "pom.xml#L15": (None, None, 3, False)}
+
+
+@pytest.mark.parametrize("model, expected", [
+    ([], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 2)}),
+    ([("pom.xml#L10", "2")], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 3)}),
+    ([("pom.xml#L5", "1"), ("pom.xml#L10", "2")], {("pom.xml#L5", "1", 3), ("pom.xml#L10", "2", 3)}),
+], ids=["not run", "the second in force", "both in force"])
+def test_two_imports_of_one_bom_are_two_requests_each_at_its_line(model, expected):
+    """A profile can import the release that replaces the one of the pom, and the model then states that one alone."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom"}
+    rows = [[{**bom, "declared_in": place, "version": version} for place, version in said]
+            for said in (model, [("pom.xml#L5", "1"), ("pom.xml#L10", "2")])]
+    joined = premap.join(_pom_sources(*rows))["packages"]
+    assert {(p["declared_in"], p["version"], len(p["sources"])) for p in joined} == expected
+    assert len(joined) == 2 and not [p for p in joined if "conflicts" in p]
+
+
+def test_another_release_at_the_line_of_an_import_is_a_conflict_of_that_import():
+    """An active profile can give the property of the version another value: one import, and what the pom writes for it."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom", "declared_in": "pom.xml#L5"}
+    [joined] = premap.join(_pom_sources([{**bom, "version": "8"}], [{**bom, "version": "7"}]))["packages"]
+    assert (joined["version"], [(c["value"], c["source"]) for c in joined["conflicts"]]) == (
+        "8", [("7", "jvm-files@1"), ("7", "stack-analyser@1")])
+
+
 def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
     model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",
@@ -412,16 +486,84 @@ def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
         ("nuget", "Serilog", "b/B.csproj", None, "4.1.0"), ("nuget", "Serilog", "c/C.csproj", 3, "3.0.0")]
 
 
-@pytest.mark.parametrize("model,written,version,conflicts", [
-    ("1.2.3", "$(KitVersion)", "1.2.3", None), ("1.2.3", "1.2.0", "1.2.3", ["1.2.0"]),
-    (None, "$(KitVersion)", "$(KitVersion)", None)], ids=["evaluated", "another version", "not evaluated"])
-def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(model, written, version, conflicts):
+@pytest.mark.parametrize("first,written,version,conflicts", [
+    (("dotnet@1", "model", "1.2.3"), "$(KitVersion)", "1.2.3", None),
+    (("dotnet@1", "model", "1.2.3"), "1.2.0", "1.2.3", ["1.2.0"]), (None, "$(KitVersion)", "$(KitVersion)", None),
+    # No evaluation answers here: a reader that evaluates nothing holds another version, and the file says both.
+    (("project-files@1", "reader", "1.0.0"), "$(KitVersion)", "1.0.0", ["$(KitVersion)"])],
+    ids=["evaluated", "another version", "not evaluated", "a reader's version"])
+def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(first, written, version, conflicts):
     package = {"ecosystem": "nuget", "name": "Kit", "declared_in": "App.csproj"}
-    parts = [{"source": "dotnet@1", "rank": "model", "facts": {"packages": [{**package, "version": model}]}}] * bool(model)
+    parts = [{"source": source, "rank": rank, "facts": {"packages": [{**package, "version": said}]}}
+             for source, rank, said in filter(None, [first])]
     [joined] = premap.join([*parts, {"source": "stack-analyser@1", "rank": "scanner",
                                      "facts": {"packages": [{**package, "version": written}]}}])["packages"]
     assert joined["version"] == version
     assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
+@pytest.mark.parametrize("read,scanned,conflicts", [
+    (">=4,<8", "<8,>=4", None), ("<8,>=4", "(>=4,<8)", None), ("^8.1", "^8.1", None),
+    (">=4,<8", "<9,>=4", ["<9,>=4"]), ("^8.1", "^8.2", ["^8.2"])],
+    ids=["another order", "in parentheses", "Poetry's own", "another constraint", "another one of Poetry"])
+def test_two_spellings_of_a_python_constraint_are_one_request(read, scanned, conflicts):
+    package = {"ecosystem": "pypi", "name": "till", "declared_in": "pyproject.toml"}
+    [joined] = premap.join([
+        {"source": "modules.py@1", "rank": "reader", "facts": {"packages": [{**package, "version": read}]}},
+        {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [{**package, "version": scanned}]}},
+    ])["packages"]
+    assert joined["version"] == read
+    assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
+def test_a_python_package_that_two_groups_ask_for_stays_two_rows_however_each_source_spells_it():
+    package = {"ecosystem": "pypi", "name": "till", "declared_in": "pyproject.toml"}
+    joined = premap.join([
+        {"source": "modules.py@1", "rank": "reader", "facts": {"packages": [
+            {**package, "group": "main", "version": ">=4,<8"}, {**package, "group": "dev", "version": ">=5,<9"}]}},
+        {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [
+            {**package, "version": version} for version in ("<9,>=5", "<8,>=4", "<10,>=6")]}},
+    ])["packages"]
+    assert [(p.get("group"), p["version"], len(p["sources"])) for p in joined] == [
+        ("main", ">=4,<8", 2), ("dev", ">=5,<9", 2), (None, "<10,>=6", 1)]
+
+
+NET8, NET9 = "'$(TargetFramework)' == 'net8.0'", "'$(TargetFramework)' == 'net9.0'"
+
+
+def _joined(*parts):
+    """The rows of one reference to Kit, as (version, condition, sources, conflicts). Each part: (source, rank, [(version, condition)])."""
+    package = {"ecosystem": "nuget", "name": "Kit", "declared_in": "App.csproj"}
+    joined = premap.join([{"source": source, "rank": rank, "facts": {"packages": [
+        {**package, **{key: value for key, value in (("version", version), ("target", target)) if value}}
+        for version, target in rows]}} for source, rank, rows in parts])["packages"]
+    return [(row.get("version"), row.get("target"), row["sources"], [c["value"] for c in row.get("conflicts", ())]) for row in joined]
+
+
+def test_two_conditions_of_an_msbuild_file_are_two_requests_in_every_source():
+    """The row that MSBuild evaluated joins the one with its condition. The other alternative is no conflict with it."""
+    written = [("8.0.1", NET8), ("9.0.0", NET9)]
+    assert _joined(("dotnet@1", "model", [("9.0.0", NET9)]), ("project-files@1", "reader", written),
+                   ("stack-analyser@1", "scanner", written[::-1])) == [
+        ("9.0.0", NET9, ["dotnet@1", "project-files@1", "stack-analyser@1"], []),
+        ("8.0.1", NET8, ["project-files@1", "stack-analyser@1"], [])]
+
+
+@pytest.mark.parametrize("evaluated,rows", [
+    ("1.8.0", [("1.8.0", None, ["dotnet@1"], []), ("$(Kit8)", NET8, ["project-files@1", "stack-analyser@1"], []),
+               ("9.0.0", NET9, ["project-files@1", "stack-analyser@1"], [])]),
+    ("9.0.0", [("9.0.0", NET9, ["dotnet@1", "project-files@1", "stack-analyser@1"], []),
+               ("$(Kit8)", NET8, ["project-files@1", "stack-analyser@1"], [])])], ids=["of neither row", "of one row"])
+def test_a_version_that_msbuild_evaluated_without_its_condition_is_not_given_one_by_chance(evaluated, rows):
+    assert _joined(("dotnet@1", "model", [(evaluated, None)]), ("project-files@1", "reader", [(None, NET8), ("9.0.0", NET9)]),
+                   ("stack-analyser@1", "scanner", [("$(Kit8)", NET8), ("9.0.0", NET9)])) == rows
+
+
+def test_a_reference_whose_versions_another_file_gives_is_no_request_of_its_own():
+    """The scanner reads the project alone. The reader has one row for each version that the central file gives it."""
+    assert _joined(("project-files@1", "reader", [("8.0.1", NET8), ("9.0.0", NET9)]),
+                   ("stack-analyser@1", "scanner", [(None, None)])) == [
+        ("8.0.1", NET8, ["project-files@1", "stack-analyser@1"], []), ("9.0.0", NET9, ["project-files@1"], [])]
 
 
 def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path, real_stack):
@@ -477,6 +619,114 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
         ("nuget", "xunit", "other/Directory.Packages.props"): "2.8.0",
         ("nuget", "xunit", "other/Other.csproj"): "2.8.0",  # the nearest Directory.Packages.props above the project
     }
+
+
+def test_an_item_that_has_a_version_for_each_condition_has_none_that_the_reader_chooses(tmp_path):
+    """MSBuild takes a condition on the version inside an item too: it alone knows which of the two holds."""
+    both = "".join(f"<Version Condition=\"'$(TargetFramework)' == 'net{major}.0'\">{major}.0.1</Version>" for major in (8, 9))
+    assert _versions(tmp_path, {"App/App.csproj": "<Project><ItemGroup>"
+                                f'<PackageReference Include="Kit">{both}</PackageReference>'
+                                '<PackageReference Include="Plain"><Version>1.2.3</Version></PackageReference>'
+                                "</ItemGroup></Project>"}, project_files) == {
+        ("nuget", "Kit", "App/App.csproj"): None, ("nuget", "Plain", "App/App.csproj"): "1.2.3"}
+
+
+def _items(*rows):
+    """An MSBuild file whose items are `rows`, one on each line from the second."""
+    return "<Project><ItemGroup>\n" + "\n".join(rows) + "\n</ItemGroup></Project>\n"
+
+
+def _read(central, project) -> dict:
+    """What the reader states of a central file and of the project below it: {file: [(name, version, condition, line)]}."""
+    from types import SimpleNamespace
+
+    texts = {"Directory.Packages.props": central, "App/App.csproj": project}
+    result = project_files.run(SimpleNamespace(inventory=SimpleNamespace(files=list(texts), text=texts.__getitem__)))
+    out = {"Directory.Packages.props": [], "App/App.csproj": []}
+    for row in result["facts"]["packages"] if result else ():
+        path, _, line = row["declared_in"].partition("#L")
+        out[path].append((row["name"], row.get("version"), row.get("target"), int(line)))
+    return out
+
+
+@pytest.mark.parametrize("central,project,given,asked", [
+    # The form that NuGet's documentation gives for a project with several target frameworks.
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />',
+            f'<PackageVersion Include="Kit" Version="9.0.0" Condition="{NET9}" />'),
+     _items('<PackageReference Include="Kit" />'),
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 3)], [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 2)]),
+    (f'<Project><Choose><When Condition="{NET8}"><ItemGroup><PackageVersion Include="Kit" Version="8.0.1" /></ItemGroup>'
+     '</When>\n<Otherwise><ItemGroup><PackageVersion Include="Kit" Version="9.0.0" /></ItemGroup></Otherwise></Choose></Project>',
+     _items('<PackageReference Include="Kit" />'),
+     [("Kit", "8.0.1", NET8, 1), ("Kit", "9.0.0", f"!({NET8})", 2)],
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", f"!({NET8})", 2)]),
+    # A project that gives its own version to a reference, in a group with a condition.
+    ("<Project />", '<Project><ItemGroup><PackageReference Include="Kit" /></ItemGroup>\n'
+                    f'<ItemGroup Condition="{NET8}">\n<PackageReference Update="Kit" Version="8.0.1" /></ItemGroup></Project>',
+     [], [("Kit", "8.0.1", NET8, 3)]),
+    # The reference and the version have a condition each: both must hold.
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />'),
+     _items("<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\" />"),
+     [("Kit", "8.0.1", NET8, 2)], [("Kit", "8.0.1", f"('$(CI)' == '') and ({NET8})", 2)]),
+    # MSBuild alone knows the value: the request stays, with its condition and no version.
+    ("<Project />", _items(f'<PackageReference Include="Kit" Version="$(KitVersion)" Condition="{NET8}" />'),
+     [], [("Kit", None, NET8, 2)]),
+    # A literal condition needs no evaluation, and a version without a condition has none to keep.
+    (_items('<PackageVersion Include="Kit" Version="1.2.3" Condition="true" />',
+            """<PackageVersion Include="Kit" Version="1.0.0" Condition="'false'" />"""),
+     _items('<PackageReference Include="Kit" />'), [("Kit", "1.2.3", None, 2)], [("Kit", "1.2.3", None, 2)]),
+], ids=["central alternatives", "branches", "an update", "two conditions", "an expression", "literal conditions"])
+def test_each_condition_of_an_msbuild_file_has_its_version_and_none_is_chosen(central, project, given, asked):
+    assert _read(central, project) == {"Directory.Packages.props": given, "App/App.csproj": asked}
+
+
+@pytest.mark.parametrize("fields", ["Version=\"1.0.0\" Condition=\"'$(Feed)' == 'https://user:invented@packages.example.org/'\"",
+                                    'Version="https://user:invented@packages.example.org/"'], ids=["condition", "version"])
+def test_a_package_keeps_neither_an_address_nor_the_version_that_depends_on_it(fields):
+    assert _read("<Project />", _items(f'<PackageReference Include="Kit" {fields} />')) == {
+        "Directory.Packages.props": [], "App/App.csproj": [("Kit", None, None, 2)]}
+
+
+@pytest.mark.parametrize("rows,asked", [
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" Version="1.5.0" />'],
+     [("Kit", "1.5.0", None, 3)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Update="Kit" PrivateAssets="all" />'],
+     [("Kit", "1.0.0", None, 2)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Remove="kit" />'], []),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', f'<PackageReference Remove="Kit" Condition="{NET8}" />'],
+     [("Kit", "1.0.0", None, 2)]),
+    (['<PackageReference Include="Kit; Other.Kit" Version="1.0.0" />'], [("Kit", "1.0.0", None, 2), ("Other.Kit", "1.0.0", None, 2)]),
+    (['<PackageReference Include="Kit" Version="1.0.0" />', '<PackageReference Include="Kit" Version="2.0.0" />'],
+     [("Kit", "1.0.0", None, 2)]),
+], ids=["updated", "updated without a version", "removed", "removed in one case", "two names", "twice"])
+def test_the_items_of_an_msbuild_file_are_read_in_its_order(rows, asked):
+    """The last `Update` and `Remove` win, as MSBuild evaluates them. Of two references to one package NuGet keeps the first."""
+    assert _read("<Project />", _items(*rows, '<PackageReference Include="Last" Version="1.0.0" />')) == {
+        "Directory.Packages.props": [], "App/App.csproj": [*asked, ("Last", "1.0.0", None, len(rows) + 2)]}
+
+
+@pytest.mark.parametrize("rows,names", [
+    (['<GlobalPackageReference Include="Kit" Version="1.0.0" />'], ["Kit"]),
+    (['<GlobalPackageReference Include="Kit" Version="1.0.0" Condition="false" />'], []),
+    (['<GlobalPackageReference Include="Kit" Version="1.0.0" />', '<GlobalPackageReference Remove="Kit" />'], []),
+    (['<GlobalPackageReference Include="Kit;Other" Version="1.0.0" />'], ["Kit", "Other"]),
+], ids=["given", "excluded", "removed", "two names"])
+def test_a_global_package_reference_that_msbuild_drops_is_no_package(rows, names):
+    assert [name for name, *_ in _read(_items(*rows), "<Project />")["Directory.Packages.props"]] == names
+
+
+@pytest.mark.parametrize("settings,names", [
+    ([("", "false")], ["Pinned"]),
+    # Another value, or a condition, leaves it to MSBuild.
+    ([("", "true")], ["Kit", "Pinned"]), ([("", "false"), (NET8, "true")], ["Kit", "Pinned"]), ([(NET8, "false")], ["Kit", "Pinned"]),
+], ids=["off", "on", "on in one case", "off in one case"])
+def test_a_file_that_turns_central_management_off_gives_no_global_package(settings, names):
+    """A project below can turn it on again for itself, so the versions that the file pins stay."""
+    field = "ManagePackageVersionsCentrally"
+    written = "".join(f'<{field} Condition="{condition}">{value}</{field}>' for condition, value in settings)
+    central = _items('<GlobalPackageReference Include="Kit" Version="1.0.0" />', '<PackageVersion Include="Pinned" Version="1.0.0" />')
+    read = _read(central.replace("<Project>", f"<Project><PropertyGroup>{written}</PropertyGroup>"), "<Project />")
+    assert [name for name, *_ in read["Directory.Packages.props"]] == names
 
 
 def test_the_reader_states_the_references_a_project_file_writes_and_none_its_sdk_implies():
@@ -541,7 +791,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("maven", "org.springframework.boot:spring-boot-starter-parent", "pom.xml") in got
     assert ("maven", "com.fasterxml.jackson.core:jackson-databind", "pom.xml") in got
     assert ("maven", "io.ktor:ktor-server-core", "gradle-app/gradle/libs.versions.toml") in got
-    assert ("maven", "org.springframework.boot", "gradle-app/build.gradle.kts") in got
+    assert ("maven", jvm_files._marker("org.springframework.boot"), "gradle-app/build.gradle.kts") in got
     assert ("maven", "org.junit.jupiter:junit-jupiter", "gradle-app/build.gradle.kts") in got
     assert ("nuget", "Microsoft.AspNetCore.App", "dotnet-app/App.csproj") not in got  # the Web SDK's: MSBuild's
     assert ("nuget", "Microsoft.EntityFrameworkCore", "dotnet-app/App.csproj") in got
@@ -646,6 +896,43 @@ def test_a_package_a_unit_depends_on_as_a_unit_of_the_project_is_not_external():
         ("example.com/lib", "tools/go.mod#L3"), ("github.com/x/y", "api/go.mod#L6"), ("react", "web/package.json#L5"),
         ("example.com/lib", "api/go.mod")]
     assert module_graph.external_packages({"modules": [], "edges": []}, packages) == packages  # no unit, nothing leaves
+
+
+def test_the_maven_modules_of_the_project_and_their_parents_are_no_external_packages(tmp_path):
+    """The poms say which coordinates are the project's own, whether Maven ran or not: what asks for one leaves, whoever
+    read it and wherever in the pom (a profile, which Mercury alone reads). A published parent stays, and so does a
+    release of a module that is not the one of the sources: Maven takes that from a registry."""
+    def pom(artifact, body="", parent="<groupId>com.acme</groupId><artifactId>shop</artifactId><version>2.0</version>"):
+        return f"<project><parent>{parent}</parent><artifactId>{artifact}</artifactId>{body}</project>"
+
+    def asks(name, version):
+        return (f"<dependencies><dependency><groupId>com.acme</groupId><artifactId>{name}</artifactId>"
+                f"<version>{version}</version></dependency></dependencies>")
+
+    files = {
+        "pom.xml": pom("shop", "<groupId>com.acme</groupId><version>2.0</version>", "<groupId>org.springframework.boot"
+                       "</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.4.0</version>"),
+        "catalog/pom.xml": pom("catalog"),
+        "checkout/pom.xml": pom("checkout", asks("catalog", "${project.version}")),
+        "stock/pom.xml": pom("stock", f"<profiles><profile><id>all</id>{asks('catalog', '${revision}')}</profile></profiles>"),
+        "compat/pom.xml": pom("compat", asks("catalog", "1.4")),
+    }
+    row = {"ecosystem": "maven"}
+    shop = {**row, "name": "com.acme:shop", "version": "2.0", "role": "parent"}
+    catalog = {**row, "name": "com.acme:catalog"}
+    boot = {**row, "name": "org.springframework.boot:spring-boot-starter-parent", "version": "3.4.0", "role": "parent"}
+    said = [{**boot, "declared_in": "pom.xml"}, {**catalog, "version": "2.0", "declared_in": "checkout/pom.xml"},
+            {**catalog, "declared_in": "stock/pom.xml"}, {**catalog, "version": "1.4", "declared_in": "compat/pom.xml"},
+            *({**shop, "declared_in": f"{name}/pom.xml"} for name in ("catalog", "checkout", "stock", "compat"))]
+    manifest = _snapshot(tmp_path, files)
+    with open_snapshot(manifest) as store:
+        for sources in ((jvm_files,), (premap.stack_packages,), (jvm_files, premap.stack_packages)):
+            found = premap.derive(manifest, store, sources=sources, stack={
+                "package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "packages": said})
+            assert sorted((p["name"], p["version"], p.get("role"), p["declared_in"].split("#")[0])
+                          for p in found["packages"]) == [
+                ("com.acme:catalog", "1.4", None, "compat/pom.xml"),
+                ("org.springframework.boot:spring-boot-starter-parent", "3.4.0", "parent", "pom.xml")]
 
 
 def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_names_it(real_stack, tmp_path):

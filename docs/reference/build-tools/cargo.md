@@ -25,7 +25,7 @@ Every command of Cargo runs in Daodan's container
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | [3 `recognize_stack`](../../architecture/steps/03-recognize-stack.md) | Host | Reads the releases of `Cargo.lock` and the registry, the repository or the folder of each one. The file does not say who needs them | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target, a second one with the subcommand its systemd service gives, and one `builds` entry for each member that has a `bin`; one `tests` entry per workspace. The CI's `cargo nextest run` suites and the profiles of `.config/nextest.toml` come from the readers `renovate` and `nextest` |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target, a second one with the subcommand its systemd service gives, and one `builds` entry for each member that has a `bin`; one `tests` entry per workspace. The CI's `cargo nextest run` suites and the profiles of `.config/nextest.toml` come from the readers `mercury-ci` and `nextest` |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind, also for a [suite of cargo-nextest](#a-suite-of-cargo-nextest); `cargo build` and `cargo run --bin <name> [-- <word>]` for a start | Observed call sites; the start of a binary |
 
@@ -50,12 +50,25 @@ Cargo gives the folder of each path dependency, and the link between the two cra
 can hold crates of the same name.
 
 A crate of the workspace can share its name with a published crate of the same `Cargo.lock`. Cargo tells the two apart by
-their source, and only the published one is in the inventory. The
+their source, and the published one is in the inventory. The
 [dependency check](../../architecture/services/security.md#packages-from-another-source) compares it with the advisories.
 A name that the lockfile holds from a folder alone, as with `[patch]`, is not compared.
 
 **Example.** The shop's workspace has an example crate called `tracing`, and its `Cargo.lock` also holds `tracing` 0.1.44
 from crates.io. Daodan compares 0.1.44 with the advisories. The example crate is the shop's own code and is not compared.
+
+**Open:** three cases still get the wrong source.
+
+- The release that
+  [`[replace]`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-replace-section) swaps for a
+  folder stays in the lockfile, and a fast scan compares it.
+- A request that `[patch]` sends to a folder is shown as possibly affected when another release of that crate comes from
+  crates.io.
+- Without a `Cargo.lock`, the full analysis does not compare a request to crates.io when another member takes that name
+  from a folder.
+
+**Example.** The shop replaces `widget` 1.5.0 with its own `vendor/widget`. A fast scan shows an alert on `widget`
+1.5.0, which the shop does not compile. The full analysis says that it was not compared.
 
 ## Commands Daodan runs
 

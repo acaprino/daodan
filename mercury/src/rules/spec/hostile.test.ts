@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { analyser } from '../../analyser/index.js';
 import { writeAtomically } from '../../common/write.js';
+import { flatten } from '../../payload/helpers.js';
 import { FakeProvider } from '../../provider/fake.js';
 import '../../autoload.js';
 
@@ -175,6 +176,11 @@ describe('writing the output', () => {
   });
 });
 
+/** A project of WPF with this in it. */
+function wpf(content: string): string {
+  return `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup>${content}</Project>`;
+}
+
 describe('long inputs', () => {
   it('should read a requirements file with one very long run of spaces in linear time', async () => {
     const start = performance.now();
@@ -192,4 +198,68 @@ describe('long inputs', () => {
 
     expect(performance.now() - start).toBeLessThan(5000);
   });
+
+  // More items than one call can take as its arguments, which is about 120,000.
+  const names = Array.from({ length: 150_000 }, (_, i) => `part-${i}`);
+  const last = 'part-149999';
+  const quoted = names.map((name) => `'${name}'`).join(', ');
+
+  it.each<{ about: string; files: Record<string, string>; found: string | string[] }>([
+    {
+      about: 'the requirements of a setup.py',
+      files: { 'setup.py': `setup(install_requires=[${quoted}])` },
+      found: ['python', last, 'latest'],
+    },
+    {
+      about: 'an extra of a setup.py',
+      files: { 'setup.py': `setup(extras_require={'all': [${quoted}]})` },
+      found: ['python', last, 'latest'],
+    },
+    {
+      about: 'the groups of a pyproject.toml',
+      files: {
+        'pyproject.toml': `[dependency-groups]\n${names.map((name) => `${name} = ["requests"]`).join('\n')}`,
+      },
+      found: ['python', 'requests', 'latest'],
+    },
+    {
+      about: 'the arguments of a Gradle call',
+      files: {
+        'build.gradle': `dependencies {\n  api ${names.map((name) => `'shop:${name}:1'`).join(', ')}\n}`,
+      },
+      found: ['maven', `shop:${last}`, '1'],
+    },
+    {
+      about: 'a bundle of a Gradle catalog',
+      files: {
+        'build.gradle.kts': 'dependencies {\n  api(libs.bundles.all)\n}',
+        'gradle/libs.versions.toml': `[libraries]\n${names
+          .map((name) => `${name} = "shop:${name}:1"`)
+          .join('\n')}\n[bundles]\nall = [${quoted}]`,
+      },
+      found: ['maven', `shop:${last}`, '1'],
+    },
+    {
+      about: 'the targets of a .NET project',
+      files: { 'Shop.csproj': wpf('<Target Name="a" />'.repeat(names.length)) },
+      found: 'wpf',
+    },
+    {
+      about: 'the branches of a .NET project',
+      files: {
+        'Shop.csproj': wpf(
+          `<Choose>${`<When Condition="'$(A)' == ''" />`.repeat(names.length)}</Choose>`
+        ),
+      },
+      found: 'wpf',
+    },
+  ])(
+    'should read $about when they are very many',
+    { timeout: 60_000 },
+    async ({ files, found }) => {
+      const { techs, dependencies } = flatten(await analyse(files), { merge: true });
+
+      expect([...techs, ...dependencies]).toContainEqual(found);
+    }
+  );
 });

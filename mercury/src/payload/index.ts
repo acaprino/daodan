@@ -12,6 +12,7 @@ import {
   evidenceKey,
   findHosting,
   findImplicitComponent,
+  isComponent,
   mentionKey,
   toEvidence,
 } from './helpers.js';
@@ -275,6 +276,8 @@ export class Payload implements Analyser {
    * Register the techs that declared packages, images, actions or Terraform resources point to.
    * Every name that matched is recorded as evidence, with the file that declares it.
    * `line` and `source` are for names another tool already read: they go in the evidence.
+   * With `runs` false the project only takes files from them, which shows a tool and never a component: the client that a
+   * build copies from the image of a database is no database of the project.
    */
   addDependencyTechs(
     names: string[],
@@ -283,11 +286,13 @@ export class Payload implements Analyser {
       file,
       line,
       source,
-    }: { type: SupportedDeps; file: string; line?: number; source?: string }
+      runs = true,
+    }: { type: SupportedDeps; file: string; line?: number; source?: string; runs?: boolean }
   ): void {
     const kind = evidenceKind(type);
     const { reasons, names: matched } = matchDependenciesWithNames(names, type);
     for (const [tech, reason] of reasons) {
+      if (!runs && isComponent(tech)) continue;
       this.addTech(tech, {
         reason: reason,
         evidence: (matched.get(tech) ?? []).map((value) => ({

@@ -40,21 +40,26 @@ from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 21  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 22  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
-def _versions_only(rel: str | None) -> bool:
-    """A Gradle version catalog, .NET central package versions or the SDK versions of global.json: a package there has
-    its version, and the modules that use it are its `used_in` (`service_registry.step1_packages`), not the one holding
-    the file."""
+def _versions_only(rel: str | None, row: dict) -> bool:
+    """A package that stands in the file `rel` only to have its version, and the modules that use it are its `used_in`
+    (`service_registry.step1_packages`), not the one holding the file. The file says it of a Gradle version catalog, of
+    .NET central package versions and of the SDK versions of global.json, the package's `row` of a pnpm or Yarn catalog
+    and of a file that pip takes only as a constraint: it has a `catalog`, takes its version from nowhere else, as a
+    request does (`version_from`), and its file does not use it."""
     name = Path(rel or "").name
-    return name.endswith(".versions.toml") or name in ("Directory.Packages.props", "global.json")
+    return (name.endswith(".versions.toml") or name in ("Directory.Packages.props", "global.json")
+            or bool(row.get("catalog")) and not row.get("version_from")
+            and rel not in (service_registry._split_declared_in(place)[0] for place in row.get("used_in") or ()))
 
 
 def module_declaration(sign: dict) -> bool:
-    """A sign whose owning module declares the technology."""
+    """A sign whose owning module declares the technology. The sign of a package has the `catalog` of a row that only
+    gives versions (`derive`)."""
     return (sign.get("strength") == "declared" and bool(sign.get("path"))
-            and not (sign.get("sign") == "package" and _versions_only(sign["path"])))
+            and not (sign.get("sign") == "package" and _versions_only(sign["path"], sign)))
 
 
 def sites(signs: list[dict]) -> list[dict]:
@@ -351,14 +356,18 @@ def merge(found: list[dict], ran: set[str], previous: dict | None, scan: str, ex
     return stack_recognition.entries_for(kept, known, gaps), gaps
 
 
-def _placed(sign: dict, declared: dict) -> dict:
+def _placed(sign: dict, declared: dict, central: dict) -> dict:
     """`sign` with the line where the pre-map declares its package in its file (`declared_in`), when the tool read the
-    file without one: the site of the module's technology."""
-    if sign.get("line") or sign.get("sign") != "package":
+    file without one: the site of the module's technology. With the `catalog` too of a package that the file only gives
+    versions of (`_versions_only`)."""
+    if sign.get("sign") != "package":
         return sign
-    line = next((line for eco, key, line in declared.get(sign.get("path"), ())
-                 if service_registry.package_key(eco, sign["value"]) == key), None)
-    return {**sign, "line": line} if line else sign
+
+    def said(rows):
+        return next((what for eco, key, what in rows.get(sign.get("path"), ())
+                     if service_registry.package_key(eco, sign["value"]) == key), None)
+    return {**sign, **({"line": line} if not sign.get("line") and (line := said(declared)) else {}),
+            **({"catalog": catalog} if (catalog := said(central)) else {})}
 
 
 def _live_file(root: Path, rel: str, left_out: tuple[str, ...]) -> bool:
@@ -381,12 +390,22 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     left_out = stack_recognition._left_out(facts)
     packages = service_registry.package_sites(manifest, facts)
     declared: dict[str, list[tuple[str, str, int]]] = {}  # a file -> (ecosystem, package key, line) the pre-map declares
+    given, asked = {}, set()  # the packages a file only gives versions of, with the catalog, and those it asks for
     for eco, pkg_name, pkg_path, pkg_line, declaration in packages:
-        if pkg_path and pkg_line:
-            name = versions.npm_alias_target(declaration) or pkg_name
-            declared.setdefault(pkg_path, []).append((eco, service_registry.package_key(eco, name), pkg_line))
+        if pkg_path:
+            site = pkg_path, eco, service_registry.package_key(eco, versions.npm_alias_target(declaration) or pkg_name)
+            if pkg_line:
+                declared.setdefault(pkg_path, []).append((*site[1:], pkg_line))
+            if declaration.get("catalog") and _versions_only(pkg_path, declaration):
+                given[site] = declaration["catalog"]
+            else:
+                asked.add(site)
+    central: dict[str, list[tuple[str, str, str]]] = {}  # a file -> (ecosystem, package key, catalog)
+    for site, catalog in given.items():
+        if site not in asked:
+            central.setdefault(site[0], []).append((*site[1:], catalog))
     # The stack's perimeter is the snapshot's; what the pre-map leaves out besides (a submodule) is no sign of the project.
-    found = [{**entry, "signs": [_placed(s, declared) for s in signs]} for entry in recognized["found"]
+    found = [{**entry, "signs": [_placed(s, declared, central) for s in signs]} for entry in recognized["found"]
              if (signs := [s for s in entry["signs"] if not service_registry._is_excluded(s.get("path"), left_out)])]
     previous = None if recognized.get("ran") else stack_recognition.verified_record(path(manifest), SCHEMA)
     root_path = Path(root)
@@ -447,7 +466,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
     scoped_packages_by_unit: dict[str, list[tuple]] = {}
     unscoped_packages_by_path: dict[str | None, list[tuple]] = {}
     for eco, pkg_name, pkg_path, pkg_line, declaration in raw_packages:
-        if _versions_only(pkg_path):
+        if _versions_only(pkg_path, declaration):
             continue
         targets = scoped.get((eco, pkg_name, pkg_path))
         if targets is not None:

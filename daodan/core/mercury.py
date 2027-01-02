@@ -67,21 +67,31 @@ def _lock(row, files):
             "skipped": row["skipped"], **({"non_registry": vertices} if vertices else {})}
 
 
+def _inside(location):
+    return _token(TOKEN, location) and not any(part in ("", ".", "..") for part in location.split("/"))
+
+
 def _npm_lock(row, files):
-    """Validate physical slots and direct workspace sites before they enter the snapshot."""
+    """Validate physical slots, direct workspace sites and what npm compares in a request before they enter the snapshot."""
     path = PurePosixPath(row["path"])
-    nodes, skipped = row["nodes"], row["skipped"]
+    nodes, skipped, requests = row["nodes"], row["skipped"], row.get("requests", [])
     if (path.name not in ("package-lock.json", "npm-shrinkwrap.json") or not isinstance(nodes, list)
-            or type(skipped) is not int or skipped < 0):
+            or type(skipped) is not int or skipped < 0 or not isinstance(requests, list)):
         raise ValueError
+    for request in requests:
+        if (not isinstance(request, dict) or request.keys() - {"location", "group", "name", "range"}
+                or request["location"] != "" and not _inside(request["location"])
+                or request["group"] not in GROUPS | {"peerDependencies"} or not _token(NAME, request["name"])
+                or "range" in request and not _token(VERSION, request["range"])):
+            raise ValueError
     locked = []
     seen = set()
     for node in nodes:
         if not isinstance(node, dict) or node.keys() - {"location", "name", "version", "workspace"}:
             raise ValueError
         location = node["location"]
-        if (not _token(TOKEN, location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
-                or location in seen or any(part in ("", ".", "..") for part in location.split("/"))):
+        if (not _inside(location) or not _token(NAME, node["name"]) or not _token(VERSION, node["version"])
+                or location in seen):
             raise ValueError
         seen.add(location)
         folder, separator, local = ("/" + location).rpartition("/node_modules/")
@@ -95,20 +105,22 @@ def _npm_lock(row, files):
             if owner in files:
                 entry["declared_in"] = owner
         locked.append(entry)
-    return {"path": row["path"], **({"locked": locked} if locked else {}),
+    return {"path": row["path"], **({"locked": locked} if locked else {}), **({"requests": requests} if requests else {}),
             **({"ignored_lock_entries": skipped, "lock_gaps": {"missing_identity_or_version": skipped}}
                if skipped else {})}
 
 
 def _override(row):
-    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites."""
+    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites. An npm key that gives
+    no release has only its selector."""
     selector = row["selector"]
     group = row["group"]
     file = PurePosixPath(row["path"]).name
+    bare = group == "overrides" and not row.keys() & {"name", "version", "reference"}
     if (row.keys() - {"path", "group", "selector", "name", "version", "reference"}
             or group not in ("overrides", "pnpm.overrides", "resolutions")
             or not (file == "package.json" or file == "pnpm-workspace.yaml" and group == "pnpm.overrides")
-            or not _token(NAME, row["name"]) or not _token(VERSION, row["version"])
+            or not bare and (not _token(NAME, row["name"]) or not _token(VERSION, row["version"]))
             or "reference" in row and not _token(NAME, row["reference"])
             or not isinstance(selector, list) or not 1 <= len(selector) <= 32):
         raise ValueError
@@ -147,7 +159,8 @@ def facts(payload, files, gaps, source):
                 elif field == "nodeLocks":
                     value = _lock(row, files)
                 else:
-                    if row["reason"] not in {"unreadable", "invalid-or-unsupported", "binary-lock", "partial-lock", "git-source"}:
+                    if row["reason"] not in {"unreadable", "invalid-or-unsupported", "too-large", "binary-lock",
+                                             "partial-lock", "git-source"}:
                         raise ValueError
                     detail = ("Git dependencies preserve graph edges but have no npm coordinates."
                               if row["reason"] == "git-source" else f"Mercury could not read all facts ({row['reason']}).")

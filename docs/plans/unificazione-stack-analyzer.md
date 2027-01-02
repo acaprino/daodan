@@ -53,8 +53,8 @@ Nella stessa cartella c’è anche un progetto Python. Solo l’unità npm ricev
 alla copia che il pacchetto può usare secondo il lockfile.
 
 **Node, verifica statica.** Sui 14 progetti della [prova sugli override](../../benchmarks/mercury-kiri/README.md#node-overrides)
-restano identiche le 22.062 selezioni npm. Delle 82 associazioni storiche 62 sono confermate con npm 11 e npm 10,
-18 erano assegnate all’unità o alla regola sbagliata e 2 avevano una versione che nessuna regola governa.
+restano identiche le 22.062 selezioni npm. Delle 82 associazioni storiche 62 sono confermate con npm 11 e npm 12 (61
+con npm 10), 18 erano assegnate all’unità o alla regola sbagliata e 2 avevano una versione che nessuna regola governa.
 Nessuna associazione giusta è andata persa. Il confronto con npm ha tolto 11 collegamenti in più fra regola e copia
 in `bruno` e `tududi`. Su altri due progetti Mercury conserva tutti i 39 selettori pnpm e le loro destinazioni.
 La prova usa le identità storiche delle unità e un grafo ridotto.
@@ -77,10 +77,13 @@ L'archivio non veniva dalla CI. Impacchettando subito dopo `npm ci` si riottengo
 npm prende anche quelli che i pacchetti inclusi escludono. Daodan distribuisce ora l'archivio costruito dalla CI,
 con la stessa versione e un nuovo SHA-256 ([registro](../upstream-gaps.md#register-of-forks-and-gaps)).
 
-**Prossime prove.** Node, Python, Maven e NuGet hanno ciascuno un test in Kiri, un caso per voce
-([`native/`](../../benchmarks/mercury-kiri/native/)). Quello di Node chiede due corse, stimate in 54 e 67 minuti più
-l’avvio a freddo. Confrontare poi l’inventario e gli avvisi del passo 9 con
-un’unica edizione del catalogo. Restano da verificare le varianti non coperte dai campioni.
+**Prove in Kiri, 2 gennaio 2027.** Node, Python, Go, Cargo, Maven, NuGet e la copertura hanno ciascuno un test, un caso
+per voce ([`native/`](../../benchmarks/mercury-kiri/native/)). Gli esiti sono nel
+[benchmark](../../benchmarks/mercury-kiri/README.md). Restano da provare la versione della piattaforma di Quarkus che
+Maven importa in otto POM, le versioni dei pacchetti NuGet e tre casi della copertura (`nowinandroid`, `polar`,
+`anything-llm`). Gli avvisi del passo 9 si confrontano con
+[un’unica edizione del catalogo](../../benchmarks/mercury-kiri/README.md#step-9-on-the-same-pairs): fatto su tre
+coppie di `.43`, da rifare sulla candidata. Restano da verificare le varianti non coperte dai campioni.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
 Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare
@@ -97,7 +100,7 @@ Le due origini Git di Hoppscotch restano una lacuna esplicita.
 | Componente | Disponibile | Resta da fare |
 |---|---|---|
 | [Registro dei gestori](../../mercury/src/managers.json) | Tutti i 122 identificatori di Renovate 44.239.1 e le categorie. [Selettori interni](../../mercury/src/managerFiles.ts) per i 109 gestori con criteri predefiniti. I 13 che richiedono contesto o configurazione restano inattivi | Verificare per ogni famiglia le varianti di percorso e l'estrazione effettiva. Un gestore censito da solo non dà copertura |
-| [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 194 cartelle di codice dei lettori di Scalibr | Ad ogni aggiornamento esaminare anche librerie comuni, test e nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
+| [Agente stack-catalog](../../.claude/agents/stack-catalog.md) | [Matrice delle fonti](../../mercury/upstream/README.md), archivi verificati, confronto offline di registrazioni, criteri e implementazioni. 216 cartelle di Scalibr alla revisione compilata, 22 delle quali fuori dai lettori | Ad ogni aggiornamento esaminare anche i test, il codice che i gestori di Renovate prendono da fuori e i nuovi formati. Rivedere gli algoritmi interessati e rieseguire le prove |
 | [Inventario](../../mercury/src/inventory.ts) | Candidati, vincoli di versione anche senza pacchetti, selezioni npm v2/v3, pnpm v9, Yarn e Bun testuale. [Ponte Python](../../daodan/core/mercury.py) e controllo di sicurezza | Ampliare i casi indipendenti della fase 3 |
 | [CI e Yarn](../../daodan/core/premap/mercury_readers.py) | [Workflow](../../daodan/core/premap/mercury_ci.py) e [origini Yarn](../../daodan/core/premap/mercury_yarn.py) con comandi e risultati indipendenti. I parser arrivano dall’archivio verificato di Mercury | Nel confronto in Kiri il lettore CI ha lavorato su 225 progetti e il lettore Yarn su 19. Verificare le varianti di configurazione non coperte |
 | [Confronto indipendente](../../benchmarks/dependency-check/lockfiles/mercury_compare.py) | Le cinque fixture passano da 5 a 12 coppie esterne esatte, con 3 aggiunte da pnpm, 2 da Yarn e 2 da Bun | Ripetere per le altre famiglie e misurare il prodotto completo sullo stesso runner storico |
@@ -236,7 +239,7 @@ Per ogni estensione provare il lettore da solo e insieme ai modelli. Il processo
 | B · Yarn e Node | Il parser Yarn è già in Mercury. Accorpare in `rules/spec/nodejs` i fatti statici duplicati di `npm_lock`, cataloghi pnpm e Yarn, alias tramite `npm-package-arg`, sezioni di sviluppo, dipendenze locali, origini e lock npm. Includere Bun e distinguere Deno, JSR e `npm:` | Classic e Berry, `__archiveUrl`, registri per scope, `portal:`, `file:`, `link:`, workspace, override, alias omonimi e lock annidati. Provare rifiuto dei percorsi fuori copia prima del ripristino |
 | C · Strumenti e immagini | Trasferire `VERSION_MANAGERS`, `TOOL_DEPTYPES`, `PACKAGE_TOOLS` e vincoli da asdf, mise, proto, nvm, nodenv, pyenv, Rust, wrapper Maven e Gradle, Bazelisk, Ruby, Bun, Terraform, manifesti, CI, Dockerfile, Compose e devcontainer | Distinguere runtime, gestore, wrapper e libreria. `engines`, `packageManager`, Volta, `global.json`, Python, Go, SDK e compilatori devono avere un sito. Separare tag, variante e digest delle immagini |
 | D · Python, Rust e Go | Completare i lettori di PEP 621, Poetry, requirements, Pipenv, `setup.cfg`, parti letterali di `setup.py`, Cargo e Go Modules. Conservare marker, extras, gruppi, rinomina crate, `workspace.dependencies`, `replace` e vincoli di toolchain | Due target incompatibili restano separati. Un file eseguibile o una build dinamica richiede Kiri per ogni valutazione. Una sostituzione locale resta locale |
-| E · JVM e .NET | Coprire Maven, Gradle, Gradle Lite, sbt e NuGet. Conservare ruoli parent e BOM, cataloghi, proprietà, plugin Kotlin, Scala, versioni centrali e framework | Confrontare dichiarazioni con modelli Maven, Gradle e MSBuild per configurazione. Il BOM mantiene il ruolo e una proprietà irrisolta rimane tale: vero per Maven nei lettori statici e in Mercury, il POM effettivo si [prova in Kiri](../../benchmarks/mercury-kiri/native/test_04_maven.py) |
+| E · JVM e .NET | Coprire Maven, Gradle, Gradle Lite, sbt e NuGet. Conservare ruoli parent e BOM, cataloghi, proprietà, plugin Kotlin, Scala, versioni centrali e framework | Confrontare dichiarazioni con modelli Maven, Gradle e MSBuild per configurazione. Il BOM mantiene il ruolo e una proprietà irrisolta rimane tale: vero per Maven nei lettori statici e in Mercury. Nella [prova in Kiri](../../benchmarks/mercury-kiri/native/test_04_maven.py) del 2 gennaio 2027 il POM effettivo conferma la release di 4 importazioni su 13. Resta da provare quella della piattaforma di Quarkus, in otto POM |
 | F · Altri gestori | Coprire Pub e Flutter, Mix e Hex, SwiftPM, Bundler, Composer, Conan e le dichiarazioni di vcpkg. Verificare anche i gestori presenti solo nel report grezzo. Estendere la mappa `ECOSYSTEMS` del ponte dove manca, ad esempio per Conan | Separare SDK e piattaforma PHP dalle librerie scaricate. Ogni ramo di `manager_ecosystems`, `_constraints`, `_central` e `_uses` ha prova positiva e negativa o una motivazione verificata di esclusione |
 
 ### Due passaggi delicati
@@ -309,6 +312,7 @@ Un'altra voce presente solo nel lock resta elencata con uso sconosciuto.
 
 Riferimento fisso [`49ec7913b240`](https://github.com/google/osv-scalibr/tree/49ec7913b240),
 la revisione inclusa in [OSV-Scanner 2.8.1](https://github.com/google/osv-scanner/blob/v2.8.1/go.mod).
+Mercury compila e sorveglia `51620443f66a`. Le 194 cartelle dei lettori sono uguali nelle due.
 Usare il binario ufficiale offline sui campioni per trovare differenze. Risolverle sul formato e con
 lo strumento nativo. Una coincidenza tra due scanner da sola non certifica la copertura.
 

@@ -540,8 +540,10 @@ def _path_dependency_edges(module: dict, inventory: _Inventory, family: str, bui
         elif len(targets) > 1:
             module["gaps"].append({"kind": "dependency_ambiguous", "detail": f"{item['name']}: several build units match"})
         elif build_by_key.get((item["path"], family, item.get("slot"))) != module["id"]:
+            # An address (`_join` leaves `:/` of its `://`) can hold a password, which the mask no longer recognizes.
+            where = "outside the project" if ":/" in (item["path"] or "") else item["path"] or "no path"
             module["gaps"].append({"kind": "dependency_unresolved",
-                                   "detail": f"{item['name']} -> {item['path'] or 'no path'}: no build unit there"})
+                                   "detail": f"{item['name']} -> {where}: no build unit there"})
             outside.add(_dependency_name(item["name"], family))  # no substitute by name at another location
             continue
         path_names.add(_dependency_name(item["name"], family))
@@ -1037,8 +1039,11 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     additions: dict[str, set[str]] = {}
     system_additions: dict[str, set[str]] = {}
     for package in packages:
-        # `// indirect` in a go.mod is what another dependency needs: the inventory lists it, the module never asks for it.
-        if not package.get("name") or package.get("optional") or package.get("group") == "indirect":
+        # The inventory lists these, the module asks for none of them: the parts of a manifest that its tool resolves before
+        # it reads the dependencies (the SDKs of an MSBuild project, the parent of a pom and the BOMs it imports), and what
+        # another dependency needs (`// indirect` in a go.mod).
+        if not package.get("name") or package.get("optional") or package.get("role") in ("bom", "parent") or (
+                package.get("group") in ("msbuild-sdks", "indirect")):
             continue
         is_system = ecosystems.describe(package.get("ecosystem") or "").category == "system"
         bucket = system_additions if is_system else additions

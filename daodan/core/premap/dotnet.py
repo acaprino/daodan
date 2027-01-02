@@ -18,8 +18,11 @@ same name the evaluation holds: one `packages` fact per package and file that de
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. So has
 each `GlobalPackageReference`, of which NuGet's targets make a reference and its version in every project: where a
 Directory.Packages.props writes one, the evaluation is asked for these items too, as they alone say which file defines
-them. A version that the project file writes is for that file to declare. Where it writes an expression, or another file
-gives the version to its reference (`PackageReference Update`), the fact has the one MSBuild evaluates. Each
+them. A version that the project file writes is for its reader to declare (`project_files`, by the same
+`package_items`). Where the file writes an expression or one version for each condition, or another file gives the
+version to its reference (`PackageReference Update`), the fact has the one MSBuild evaluates, with the condition
+(`target`) that gives it. NuGet restores a project with several target frameworks from its inner builds (below), which
+are not asked for their packages: its facts have the versions that the files write, one for each condition. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
 defines it, the project file where that is the SDK's own; where that is a file the project imports (a
@@ -52,17 +55,22 @@ project's folder, declared by its project file.
 """
 from __future__ import annotations
 
+from functools import cache
 import json
 import posixpath
 from pathlib import PurePosixPath
+import re
+from xml.parsers import expat
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
+from daodan.core.build_units import msbuild_version
+from daodan.core.manifest_syntax import xml
 from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v1")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v2")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -82,6 +90,7 @@ PROJECT_FILES = {"dotnet": (*(f"*{suffix}" for suffix in (*PROJECTS, *SOLUTIONS)
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
 CENTRAL, GLOBAL = "Directory.Packages.props", "GlobalPackageReference"  # GLOBAL is asked only where CENTRAL writes one
+PACKAGE_ID = re.compile(r"\w+([.-]\w+)*")  # an identifier, by the rule NuGet itself has for it (`PackageIdValidator`)
 INNER = "\x1d"  # starts the answer of each inner build in `EVALUATE`'s output
 EVALUATE = ('o=$(dotnet msbuild "$0" -nologo "$@"); s=$?; printf "%s\\n" "$o"; [ "$s" = 0 ] || exit "$s"; for f in'
             ' $(printf "%s" "$o" | python3 -c \'import json, sys; p = json.load(sys.stdin)["Properties"];'
@@ -99,6 +108,86 @@ ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FI
 
 def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
+
+
+def _condition(node) -> str | bool:
+    """What a literal `Condition` says, True for none, else the condition as written: only MSBuild evaluates it."""
+    said = (node.get("Condition") or "").strip()
+    return {"": True, "true": True, "'true'": True, "false": False, "'false'": False}.get(said.casefold(), said)
+
+
+def _conditions(node, parents: dict) -> list[str] | None:
+    """The conditions of an item and of the elements that hold it, the outermost first. None for an item that no
+    evaluation has: a literal excludes it, or a target makes it when it runs."""
+    found: list[str] = []
+    while node is not None:
+        parent, said = parents.get(node), []
+        if parent is not None and parent.tag == "Choose":  # MSBuild takes the first branch whose condition holds
+            for branch in parent:
+                if branch is node:
+                    break
+                if (before := _condition(branch)) is True:
+                    return None
+                said += [f"!({before})"] if before else []
+        if node.tag == "Target" or (own := _condition(node)) is False:
+            return None
+        found[:0] = [*said, *([] if own is True else [own])]
+        node = parent
+    return found
+
+
+def every(conditions: list[str]) -> str:
+    """The condition of MSBuild that holds where each of these does."""
+    return f"({') and ('.join(conditions)})" if len(conditions) > 1 else "".join(conditions)
+
+
+def _unmanaged(project, parents: dict) -> bool:
+    """Whether the file always turns central package management off: NuGet then takes no `GlobalPackageReference`."""
+    said = [((node.text or "").strip().casefold(), _conditions(node, parents))
+            for node in project.iter("ManagePackageVersionsCentrally")]
+    return ("false", []) in said and all(value == "false" for value, _ in said)
+
+
+def package_items(project, lines: dict, *kinds: str) -> dict[tuple[str, str], list[dict]]:
+    """The items of `kinds` that a file of MSBuild states, read from its tree (`manifest_syntax.xml`): by kind and name
+    (casefolded), one row for each condition, with the `version` and the condition (`target`) as the file writes them, and
+    the `line`. In the order of the file, as MSBuild evaluates it, an `Update` changes the items before it, or gives a row
+    to those of the files that import this one, and a `Remove` takes them away, unless a condition leaves it to MSBuild.
+    Of two items with one name NuGet keeps the first (`CheckForDuplicateNuGetItemsTask`)."""
+    parents = {child: parent for parent in project.iter() for child in parent}
+    kinds = tuple(kind for kind in kinds if kind != GLOBAL or not _unmanaged(project, parents))
+    held: dict[tuple[str, str], list[dict]] = {}
+    for node in project.iter():
+        if node.tag not in kinds or (conditions := _conditions(node, parents)) is None:
+            continue
+        target, version, update = every(conditions), msbuild_version(node), not node.get("Include")
+        if not target:
+            for name in (node.get("Remove") or "").split(";"):
+                held.pop((node.tag, name.strip().casefold()), None)
+        if "://" in f"{target} {version}":  # an address can hold a credential, as `stack_recognition` says of a declaration's
+            target, version = "", None  # a version without its condition would seem to hold everywhere
+        for name in map(str.strip, (node.get("Include") or node.get("Update") or "").split(";")):
+            if not PACKAGE_ID.fullmatch(name):
+                continue
+            rows = held.setdefault((node.tag, name.casefold()), [])
+            if not version and (rows if update else any("target" not in row for row in rows)):
+                continue  # it asks for no more than what is there
+            same = rows if update and not target else [row for row in rows if row.get("target", "") == target]
+            for row in same if update else ():
+                row.update(version=version, line=lines[node])
+            if not same:
+                rows.append({"name": name, "line": lines[node], **({"version": version} if version else {}),
+                             **({"target": target} if target else {})})
+    return held
+
+
+def _taken(rows: list[dict], version: str | None) -> dict:
+    """The `version` that MSBuild evaluates, with the condition (`target`) of the row that gives it, where only one can: the
+    row that writes that version, else the one whose version the file does not say, an expression or none."""
+    given = [row for row in rows if row.get("version") == version] or [
+        row for row in rows if "$(" in row.get("version", "$(")]
+    target = given[0].get("target") if len(given) == 1 else None
+    return {**({"version": version} if version else {}), **({"target": target} if target else {})}
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
@@ -124,6 +213,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     def rel(path: str) -> str | None:
         value = posixpath.relpath(posixpath.normpath(path.replace("\\", "/")), root)
         return None if value == ".." or value.startswith("../") else value
+
+    @cache
+    def written(path: str) -> dict[tuple[str, str], list[dict]]:
+        """What the file at `path` states of its packages, as `project_files` reads it: nothing where it is no XML."""
+        if path not in context.inventory.headers:
+            return {}
+        text = context.inventory.text(path)
+        try:
+            return package_items(*xml(text), "PackageReference", "PackageVersion", GLOBAL)
+        except (ValueError, expat.ExpatError):
+            return {}
 
     for command, result in zip(commands, results):
         if command["argv"][1] == "nuget":
@@ -223,23 +323,30 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                      {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
             if where != manifest:
                 fact["used_in"] = sorted({*fact.get("used_in", ()), manifest})
+        # A version that the outer build evaluates, without a target framework, can be one that no restored build has.
+        outer_build = properties.get("IsCrossTargetingBuild") == "true"
         versions = {}
         if (properties.get("ManagePackageVersionsCentrally") or "").lower() == "true":
-            versions = {item["Identity"].casefold(): item for kind in ("PackageVersion", GLOBAL) for item in items.get(kind, [])}
+            versions = {item["Identity"].casefold(): (kind, item) for kind in ("PackageVersion", GLOBAL)
+                        for item in reversed(items.get(kind, []))}  # NuGet keeps the first of two
         for item in items.get("PackageReference", []):
             name = item["Identity"].casefold()
             if version := item.get("VersionOverride") or item.get("Version"):
-                text = context.inventory.text(manifest)
-                if ("$(" in text or version not in text) and rel(item["DefiningProjectFullPath"]) == manifest:
+                rows = written(manifest).get(("PackageReference", name), ())
+                if not outer_build and rel(item["DefiningProjectFullPath"]) == manifest and (
+                        [version] != [row.get("version") for row in rows]):
                     own.setdefault((name, manifest), {"ecosystem": "nuget", "name": item["Identity"],
-                                                      "declared_in": manifest, "version": version})
-            elif (written := versions.get(name)) and (where := rel(written["DefiningProjectFullPath"])):
+                                                      "declared_in": manifest, **_taken(rows, version)})
+            elif name in versions and (where := rel(versions[name][1]["DefiningProjectFullPath"])):
+                kind, held = versions[name]
+                rows = written(where).get((kind, name), ())
                 user = rel(item["DefiningProjectFullPath"]) or manifest  # an SDK's file made it for the project
-                fact = central.setdefault((name, where), {
-                    "ecosystem": "nuget", "name": written["Identity"], "declared_in": where,
-                    **({"version": written["Version"]} if written.get("Version") else {}), "used_in": []})
-                if user not in fact["used_in"]:
-                    fact["used_in"].append(user)
+                for row in (rows or [{}]) if outer_build else [_taken(rows, held.get("Version"))]:
+                    said = {key: row[key] for key in ("version", "target") if key in row}
+                    fact = central.setdefault((name, where, *said.items()), {
+                        "ecosystem": "nuget", "name": held["Identity"], "declared_in": where, **said, "used_in": []})
+                    if user not in fact["used_in"]:
+                        fact["used_in"].append(user)
     packages = [*shared.values(), *own.values(),
                 *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),

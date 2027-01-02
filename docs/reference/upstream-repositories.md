@@ -6,7 +6,7 @@
 
 | Area | Repository | Classe | Cosa ne facciamo |
 | --- | --- | --- | --- |
-| Stack | [Specfy / Stack Analyser](https://github.com/specfy/stack-analyser) | `intake` | Da questo progetto deriva [Stack Analyzer](../../stack-analyzer). Abbiamo aggiunto regole e riferimenti ai file che identificano ogni tecnologia. |
+| Stack | [Specfy / Stack Analyser](https://github.com/specfy/stack-analyser) | `intake` | Da questo progetto deriva [Mercury](../../mercury/README.md). Abbiamo aggiunto regole e riferimenti ai file che identificano ogni tecnologia. |
 | Stack | [OSV-SCALIBR](https://github.com/google/osv-scalibr) | `using` | I suoi 25 lettori di lockfile, compilati in WebAssembly dentro Mercury, danno la versione esatta dei pacchetti nei formati che Mercury non legge da sé e dicono, dove il lockfile lo scrive, se serve alla produzione, allo sviluppo o a una parte opzionale. Vedi la [decisione](../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md) e [come si aggiorna](../upstream-gaps.md#updating-the-lockfile-readers-from-osv-scalibr). |
 | Stack | [Yarn](https://github.com/yarnpkg/berry/tree/master/packages/yarnpkg-parsers) | `using` | Il suo lettore ufficiale legge in `yarn.lock` le versioni dei pacchetti e da dove vengono, dentro Mercury. |
 | Stack | [GitHub / Awesome Copilot](https://github.com/github/awesome-copilot/tree/b90a917abab5938d6769ccc57ac4d4ef5dfc1172/skills/acquire-codebase-knowledge) | `intake` | La [revisione dello stack](../../daodan/core/delegated_tasks/README.md#the-stack_review-task) considera separatamente ogni workspace e i manifesti ambigui. Con un motore configurato usa di default questa guida e le due successive. Vedi le [licenze](../../daodan/core/delegated_tasks/NOTICE.txt). |

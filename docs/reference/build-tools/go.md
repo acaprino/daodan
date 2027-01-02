@@ -38,8 +38,9 @@ In a workspace the `replace` lines hold [as Go applies them](https://go.dev/ref/
 - the `go.work` comes first, then the `go.mod` of any member, whose `replace` holds for the whole workspace;
 - a module outside the workspace follows its own `go.mod` alone.
 
-Go refuses a whole workspace when the folder of one member is missing. The gap keeps Go's reason, and Daodan reads each
-module alone, with `GOWORK=off`. Two workspaces can hold modules of the same name, so each link keeps
+Go refuses a whole workspace when the folder of one member is missing. The gap keeps Go's reason, and Daodan asks Go
+about each module alone, with `GOWORK=off`. The links and the `replace` lines of the workspace still hold. Two
+workspaces can hold modules of the same name, so each link keeps
 [its folder](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md).
 
 **Example.** The shop's `go.work` lists `./api` and `./tools/gen`. The `go.mod` of `gen` replaces `example.org/codec`
@@ -48,6 +49,14 @@ from there, and lists no published release.
 
 **Example.** The `go.work` also lists `./legacy`, which the copy lacks. The page shows why Go refused the workspace. `api`
 and `gen` keep their versions, their links and their starts.
+
+**Open:** Go also refuses a workspace whose members replace one module with two different things. Daodan then gives
+every member the `replace` of the last one. **Example.** `api` replaces `example.org/codec` with `fork-a`, and `gen`
+replaces it with `fork-b`. The map says that `api` uses `fork-b`, which it never asked for.
+
+**Open:** in a fast scan only the `// indirect` lines follow this order. A direct request follows nothing but a
+`replace` to a folder in its own `go.mod`. **Example.** `api` requires `example.org/codec` v1.0.0, a member of the
+workspace. The fast scan lists it as a published package. The full analysis links `api` to its folder.
 
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -200,8 +209,8 @@ have a test file. The unit is `packages`.
 
 ## Tests
 
-- [`tests/test_go_workspaces.py`](../../../tests/test_go_workspaces.py): the rules of a workspace, for Go's answers and
-  for Mercury's reading of the same files
+- [`tests/test_go_workspaces.py`](../../../tests/test_go_workspaces.py): the rules of a workspace, for Go's answers and,
+  with every request written as `// indirect`, for Mercury's reading of the same files
 - [`benchmarks/mercury-kiri/native/test_go_cargo.py`](../../../benchmarks/mercury-kiri/native/test_go_cargo.py): the same
   workspaces and 12 public projects with the real `go` command in Kiri, by hand
   ([Real proofs](../../development.md#real-proofs))
