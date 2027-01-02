@@ -1,6 +1,12 @@
 """Registry evidence belongs to preparation. It cannot confirm network or application activity."""
-from daodan.core import app_view, service_registry, technologies
-from daodan.core.premap import compose
+import pytest
+
+from daodan.core import app_view, premap, service_registry, system_brief, technologies
+from daodan.core.premap import compose, module_graph
+from test_security_sources import record
+
+DIGEST = "sha256:" + "a" * 64
+REFUSED = "shop:weak-word@registry.example.test/shop/api:1.0"  # Docker refuses it as a reference, and nobody can pull it
 
 
 def test_registry_service_uses_the_declaring_module_and_the_image_line(tmp_path):
@@ -78,3 +84,26 @@ def test_localhost_case_null_build_port_zero_and_compose_service_dedup():
         ("quay.io", "explicit", "falsebuild", 9),
         ("docker.io", "default", "db", 15),
     ]
+
+
+@pytest.mark.parametrize("reference", [
+    "registry.example.test:5000/shop/api:1.0", "${REGISTRY}/shop/api:1.0", f"shop/api:1.0@{DIGEST}", "shop/api@${DIGEST}",
+    "shop/api:1.0${PINNED:+@$DIGEST}", f"${{IMAGE:-shop/api@{DIGEST}}}"])
+def test_what_follows_the_at_of_an_image_is_a_digest(reference):
+    assert module_graph.is_image(reference)
+
+
+@pytest.mark.parametrize("reference", [
+    REFUSED, "shop:weak-word@registry.example.test:5000", "shop:${WORD}@registry.example.test/shop/api:1.0",
+    "shop:weak-word@${REGISTRY}/shop/api:1.0", "${REGISTRY:-shop:weak-word@registry.example.test}/shop/api:1.0",
+    f"shop:weak-word@registry.example.test/shop/api@{DIGEST}", "shop/api@sha256:abc", "@" + DIGEST, ""])
+def test_a_registry_with_its_user_and_password_is_no_image(reference):
+    assert not module_graph.is_image(reference) and not module_graph.declared_image(reference)
+
+
+def test_the_brief_writes_no_base_image_that_docker_refuses(tmp_path, monkeypatch):
+    manifest, facts = record(tmp_path, {"Dockerfile": "FROM node:22\n"}, (module_graph,))
+    stages = [{"base": REFUSED, "line": 1}, {"base": "node:22", "line": 4}, {"base": "${BASE}", "line": 7}]
+    monkeypatch.setattr(premap, "current", lambda _: {**facts, "docker_builds": [{"dockerfile": "Dockerfile", "stages": stages}]})
+    declared = system_brief.brief(manifest, [])["declared"]
+    assert [(row["name"], row["line"]) for row in declared] == [("node", 4), ("${BASE}", 7)]
