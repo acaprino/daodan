@@ -907,6 +907,19 @@ test('go indirect requirements have their own sites and do not identify technolo
   );
 });
 
+test('go uses a sibling module listed outside the workspace folder only for member requests', async () => {
+  const result = await scan({
+    'team/go.work': 'go 1.22\nuse (\n ./app\n ../lib\n)\n',
+    'team/app/go.mod': 'module example.org/app\nrequire example.org/lib v1.2.0 // indirect\n',
+    'lib/go.mod': 'module example.org/lib\n',
+    'other/go.mod': 'module example.org/other\nrequire example.org/lib v1.1.0 // indirect\n',
+  });
+
+  expect(result.toJson('/', true).declarations).toStrictEqual([
+    expect.objectContaining({ name: 'example.org/lib', path: 'other/go.mod', version: 'v1.1.0' }),
+  ]);
+});
+
 test('go applies workspace rules only to members and never turns a local replacement into a release', async () => {
   const result = await scan({
     'go.work': 'go 1.22\nuse (\n ./a\n ./lib\n)\nreplace example.org/a1 => ./lib\n',

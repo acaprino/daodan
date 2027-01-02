@@ -29,7 +29,7 @@ from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v4", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v5", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -131,19 +131,21 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if nearest and mod in nearest["members"]:
             active[mod] = nearest["root"]
     mode_of = {mod: None if mod in active else "off" for mod in mods}
-    mains = {}  # module path -> folder: from go.mod as written, else from the go command
+    mains = {}  # folder -> module path. Separate workspaces can use the same path.
     list_failed = set()
     for mod in mods:
         edit = answer(mod, "go mod edit -json", "off", report=False)
-        if edit is not None and (json.loads(edit).get("Module") or {}).get("Path"):
-            mains[json.loads(edit)["Module"]["Path"]] = mod
+        if edit is not None and (name := (json.loads(edit).get("Module") or {}).get("Path")):
+            mains[mod] = name
         listed_mod = answer(mod, "go list -m -json", mode_of[mod])
         if listed_mod is None:
             list_failed.add(mod)
         for module in _stream(listed_mod or ""):
             if isinstance(module, dict) and module.get("Dir"):
-                mains.setdefault(module["Path"], rel(module["Dir"]))
-    every_path_known = set(mods) <= set(mains.values())
+                mains.setdefault(rel(module["Dir"]), module["Path"])
+    every_path_known = set(mods) <= mains.keys()
+    # A workspace may use a sibling outside its directory. That member need not discover this go.work itself.
+    members = {w["root"]: {mains[m] for m in w["members"] if m in mains} for w in workspaces}
     for mod in mods:
         mode = mode_of[mod]
         module = next((m for m in _stream(answer(mod, "go list -m -json", mode, report=False) or "")
@@ -192,12 +194,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if local is not None:
                 if local in mods:
                     if not indirect:
-                        depends.add(name if mains.get(name) == local else local)
+                        depends.add(name if mains.get(local) == name else local)
                 else:
                     gaps.append({"kind": "model_partial", "path": manifest,
                                  "detail": f"{name} is replaced by a folder outside the known modules: {local}",
                                  "remedy": "Include the replacement module in the snapshot."})
-            elif remote is None and name in mains and mod in active and active.get(mains[name]) == active[mod]:
+            elif remote is None and workspace is not None and name in members[workspace]:
                 if not indirect:
                     depends.add(name)
             else:

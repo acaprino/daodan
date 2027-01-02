@@ -51,6 +51,55 @@ test('reads toolchains once and keeps candidates separate from extracted facts',
   ]);
 });
 
+test('keeps npm and pnpm override selectors separate from dependency requests', async () => {
+  const provider = new FakeProvider({
+    paths: { '/': ['package.json', 'pnpm-workspace.yaml'] },
+    files: {
+      '/package.json': JSON.stringify({
+        dependencies: { paint: '^3' },
+        overrides: {
+          'parent@2': { '.': '2.1.0', leaf: 'npm:@shop/fork@^1' },
+          paint: '$paint',
+          unsafe: 'https://user:secret@example.org/pkg.tgz',
+        },
+        pnpm: { overrides: { 'lib@<2': '2' } },
+      }),
+      '/pnpm-workspace.yaml': 'overrides:\n  "@shop/core@2>color": 3\n  "leaf@>=1 <3": "^3"\n',
+    },
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
+
+  const npm = { path: 'package.json', group: 'overrides' };
+  const pnpm = { path: 'pnpm-workspace.yaml', group: 'pnpm.overrides' };
+  const parent = { name: 'parent', range: '2' };
+
+  expect(inventory.nodeOverrides).toStrictEqual([
+    { ...npm, selector: [parent], name: 'parent', version: '2.1.0' },
+    { ...npm, selector: [parent, { name: 'leaf' }], name: '@shop/fork', version: '^1' },
+    { ...npm, selector: [{ name: 'paint' }], name: 'paint', version: '^3', reference: 'paint' },
+    {
+      ...pnpm,
+      path: 'package.json',
+      selector: [{ name: 'lib', range: '<2' }],
+      name: 'lib',
+      version: '2',
+    },
+    {
+      ...pnpm,
+      selector: [{ name: '@shop/core', range: '2' }, { name: 'color' }],
+      name: 'color',
+      version: '3',
+    },
+    { ...pnpm, selector: [{ name: 'leaf', range: '>=1 <3' }], name: 'leaf', version: '^3' },
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([
+    { path: 'package.json', reason: 'invalid-or-unsupported' },
+  ]);
+  expect(JSON.stringify(inventory)).not.toContain('secret');
+});
+
 test('pnpm resolves aliases, peer variants and workspace roots without disclosing a source URL', () => {
   const lock = readLock(
     'web/pnpm-lock.yaml',

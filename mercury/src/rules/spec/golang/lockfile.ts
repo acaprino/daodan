@@ -102,7 +102,14 @@ export function declareGoIndirect(
     if (path.basename(file) !== 'go.work') continue;
     const folder = path.dirname(file);
     const members = new Set((work.Use ?? []).map((use) => path.resolve(folder, use)));
-    workspaces.set(folder, { file: work, members, local: new Set() });
+    // A member can be a sibling of the workspace folder. Only the importing module
+    // needs to discover this go.work by walking up from its own directory.
+    const local = new Set<string>();
+    for (const member of members) {
+      const name = seen.get(path.join(member, 'go.mod'))?.Module;
+      if (name) local.add(name);
+    }
+    workspaces.set(folder, { file: work, members, local });
   }
 
   const active = (folder: string): undefined | Workspace => {
@@ -114,10 +121,6 @@ export function declareGoIndirect(
     const work = workspaces.get(dir);
     return work?.members.has(folder) ? work : undefined;
   };
-  for (const [file, mod] of seen) {
-    if (!mod?.Module) continue;
-    active(path.dirname(file))?.local.add(mod.Module);
-  }
   for (const [file, mod] of seen) {
     if (!mod?.Require) continue;
     const work = active(path.dirname(file));

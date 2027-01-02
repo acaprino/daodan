@@ -1,7 +1,7 @@
 {
   "name": "daodan-mercury",
   "private": true,
-  "version": "1.27.6-daodan.42",
+  "version": "1.27.6-daodan.43",
   "description": "Mercury, Daodan’s static technology and dependency recognizer. Derived from Specfy's stack-analyser (MIT).",
   "main": "./dist/index.js",
   "bin": {
@@ -69,6 +69,7 @@
     "@lumis-sh/wasm-typescript": "0.26.5",
     "@lumis-sh/wasm-vue": "0.26.4",
     "@pnpm/dependency-path": "1001.1.10",
+    "@pnpm/parse-overrides": "1001.0.4",
     "@yarnpkg/parsers": "3.1.0",
     "commander": "14.0.0",
     "consola": "3.4.2",
@@ -112,6 +113,7 @@
     "@lumis-sh/wasm-typescript",
     "@lumis-sh/wasm-vue",
     "@pnpm/dependency-path",
+    "@pnpm/parse-overrides",
     "@yarnpkg/parsers",
     "commander",
     "consola",

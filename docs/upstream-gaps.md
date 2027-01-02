@@ -451,6 +451,43 @@ The declared version is a requirement. The selected graph, installed releases an
 these projects are **unverified**. The existing `go` identity has no PURL mapping, Go module version
 adapter or enabled advisory source. Step 9 keeps the request as `unsupported_ecosystem`.
 
+**Example.** A workspace lists both the app and `../lib`. The app imports the library by its
+published name. The library stays local even if its own directory has no ancestor with that workspace.
+
+**Go workspace membership · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
+The [reader](../mercury/src/rules/spec/readerEvidence.test.ts) and the [simulated Go model](../tests/test_stack_package_declarations.py)
+use the members named by the importing module's workspace. The same 79 manifests retained
+all 3,882 requirements. This replay still excludes native workspace execution.
+
+### Node override selectors
+
+**Example.** A shop requests `paint` 1. Its override replaces the `color` dependency of `paint` 1
+with a fork at `^2`. A qualifying lock entry has to resolve from that parent to the fork at 2.x.
+Another copy at the root cannot stand in for a nearer copy at 1.x.
+
+**Example.** An app accepts any version of `paint` and the lock chooses 2. A nested rule
+for `paint@1` has no matching parent unless the rule itself replaces that parent with 2.
+
+**Static inventory · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
+On Node 22.23.4 the [reader](../mercury/src/rules/spec/nodejs/overrides.ts) uses
+`npm-package-arg` 13.0.2 (ISC) and `@pnpm/parse-overrides` 1001.0.4 (MIT).
+It preserves nested npm selectors, `.` targets, root `$` references and registry aliases.
+The [pre-map](../daodan/core/premap/npm_lock.py) uses the selected npm lock's `packages` table
+(v2 or v3), checks the original dependency range and tests the target release with the shared
+npm version adapter. The [replay](../benchmarks/mercury-kiri/README.md#node-overrides) covers
+14 v3 locks and 62 exact matches. Synthetic v2 tests cover parent selection and a conflicting
+manager. The installer, v2 attribution on real projects and full unit discovery in Kiri are
+**unverified**. A v1 lock lacks package locations.
+
+**Example.** A shop keeps a Yarn resolution after switching to npm. The npm lock can still
+contain a copy of that package. Its presence does not establish that Yarn applied the rule.
+
+Simple Yarn resolutions and pnpm selectors remain separate from npm attribution. Two workspace
+files preserved 39 pnpm selectors and targets. Yarn glob selectors and non-registry replacements
+remain unsupported here. The [package tests](../tests/test_mercury.py) check ownership, aliases,
+manager selection and evidence in step 9. An override alone creates no component. A qualifying
+slot uses the existing locked npm identity and advisory sources. Advisory matches were not measured.
+
 ### Lockfile readers
 
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and

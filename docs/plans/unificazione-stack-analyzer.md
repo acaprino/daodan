@@ -1,7 +1,7 @@
 # Unificare in Mercury la lettura delle dipendenze
 
 **Stato al 2 gennaio 2027.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
-`1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è successiva.
+`1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è `1.27.6-daodan.43`.
 L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
 La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
 
@@ -38,6 +38,21 @@ le dichiarazioni. Nel confronto dei nomi per progetto quel modulo conta una volt
 **Go, verifica statica su `.42`.** Rileggendo i [79 manifesti dei 41 progetti](../../benchmarks/mercury-kiri/README.md#go-indirect-requirements)
 Mercury recupera 2.814 richieste indirette e tutte le 2.444 coppie progetto e modulo mancanti.
 Il dato riguarda i file salvati e lascia invariati i totali della prova in Kiri.
+
+**Esempio.** Un’applicazione usa un modulo nella cartella accanto. Se il suo `go.work` include
+`../lib`, i due lettori considerano quel modulo locale. Su `.43` le 2.814 richieste indirette
+dei 79 manifesti restano invariate.
+
+**Esempio.** Il negozio impone una versione di una libreria usata da un pacchetto npm.
+Nella stessa cartella c’è anche un progetto Python. Solo l’unità npm riceve il collegamento
+alla copia che il pacchetto può usare secondo il lockfile.
+
+**Node, verifica statica su `.43`.** Sui 14 progetti della [prova sugli override](../../benchmarks/mercury-kiri/README.md#node-overrides)
+restano identiche le 22.062 selezioni npm. Delle 82 associazioni storiche, 62 coincidono,
+17 riguardavano altre unità nella stessa cartella e 2 puntavano a versioni diverse da quelle
+che rispettano le regole. Per una risoluzione Yarn manca la conferma nel lockfile npm.
+Su altri due progetti Mercury conserva tutti i 39 selettori pnpm e le loro destinazioni.
+La prova usa le identità storiche delle unità e un grafo ridotto.
 
 **Prossime prove.** Ripetere in Kiri i casi Go con i workspace completi e i casi Node, Python, Maven e NuGet
 sulla versione corrente. Confrontare poi l’inventario e gli avvisi del passo 9 con

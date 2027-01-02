@@ -98,12 +98,31 @@ def _npm_lock(row, files):
                if skipped else {})}
 
 
+def _override(row):
+    """Keep the selector chain, including version filters. Reject unparsed specs and foreign sites."""
+    selector = row["selector"]
+    group = row["group"]
+    file = PurePosixPath(row["path"]).name
+    if (row.keys() - {"path", "group", "selector", "name", "version", "reference"}
+            or group not in ("overrides", "pnpm.overrides", "resolutions")
+            or not (file == "package.json" or file == "pnpm-workspace.yaml" and group == "pnpm.overrides")
+            or not _token(NAME, row["name"]) or not _token(VERSION, row["version"])
+            or "reference" in row and not _token(NAME, row["reference"])
+            or not isinstance(selector, list) or not 1 <= len(selector) <= 32):
+        raise ValueError
+    for step in selector:
+        if (not isinstance(step, dict) or step.keys() - {"name", "range"} or not _token(NAME, step["name"])
+                or "range" in step and not _token(VERSION, step["range"])):
+            raise ValueError
+    return row
+
+
 def facts(payload, files, gaps, source):
     """Accept only the supported collections and sites in this scan. Reject malformed files individually."""
     result = {}
     for field, facet in (("managerFiles", "manager_files"), ("toolchains", "toolchains"),
                          ("nodeLocks", "node_lockfiles"), ("npmLocks", "npm_selections"),
-                         ("readerGaps", "reader_gaps")):
+                         ("nodeOverrides", "node_overrides"), ("readerGaps", "reader_gaps")):
         rows = payload.get(field, [])
         for row in rows if isinstance(rows, list) else [None]:
             try:
@@ -121,6 +140,8 @@ def facts(payload, files, gaps, source):
                     value = {"declared_in": path, "tool": row["tool"], "version": row["version"]}
                 elif field == "npmLocks":
                     value = _npm_lock(row, files)
+                elif field == "nodeOverrides":
+                    value = _override(row)
                 elif field == "nodeLocks":
                     value = _lock(row, files)
                 else:

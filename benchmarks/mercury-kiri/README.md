@@ -11,8 +11,9 @@ The run ended on 1 January 2027. It compares
 [Daodan 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb)
 (`1.27.6-daodan.35` with Renovate 44.239.1) with
 [Daodan c13de38e5](https://github.com/acaprino/daodan/tree/c13de38e55565b183f27598d615e9c4711e316aa)
-(`1.27.6-daodan.37` with Mercury). The [Rust checks](#cargo-minimum-and-workspace-discovery)
-and [Go replay](#go-indirect-requirements) use later builds. The corpus totals preserve the original comparison.
+(`1.27.6-daodan.37` with Mercury). The [Rust checks](#cargo-minimum-and-workspace-discovery),
+[Node replay](#node-overrides) and [Go replay](#go-indirect-requirements) use later builds.
+The corpus totals preserve the original comparison.
 
 ## Time
 
@@ -118,6 +119,44 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   have matching hashes. The other 250 pairs have identical inventory digests.
   File discovery alone does not establish package extraction.
 
+## Node overrides
+
+**Example.** A shop tells npm to use `color` 2 under `paint`. The lock contains a nested
+copy at 2.1 and another at 1.5 in the root. Only the copy reached from `paint` qualifies.
+A Python project in the same folder gains no npm dependency from this rule.
+
+On 2 January 2027, Mercury `1.27.6-daodan.43` on Daodan base `38fd3703c` and Node 22.23.4
+read 109 rules from 14 pairs of manifests and npm v3 lockfiles. All 22,062 lock selections
+matched `.42` by location, name and version. The [82 historical associations](npm-overrides.csv)
+use the original unit identifiers with a reduced graph built from the file pairs.
+
+| Result | Rows | Evidence |
+| --- | ---: | --- |
+| Matched | 62 | Same unit, lockfile, package and version |
+| Other unit | 17 | The replay excludes a second attribution to Python (13), Ruby (2), Maven (1) or Cargo (1) based on a shared directory |
+| Different version | 2 | In `bruno`, the qualifying copies were `brace-expansion` 5.0.12 and `minimatch` 3.1.5. The old rows used 2.1.7 and 5.1.9 respectively |
+| Unconfirmed | 1 | In `owncast`, Yarn requests `babel-preset-current-node-syntax` 1.1.1 through `resolutions`. The npm lock contains 1.2.0 |
+
+Two separate pnpm checks preserved all selectors and targets in the workspace files of
+`react-email` (8) and `umami` (31). These checks establish neither actual installation nor
+the graph Kiri would build. No project ran and no timing was repeated.
+
+To repeat the attribution check, take the revisions in [timing.csv](timing.csv). For every
+distinct case and lock path in [npm-overrides.csv](npm-overrides.csv), copy the lock to
+`INPUTS/npm/<case>/<lockfile>` and put its
+sibling `package.json` beside it. For each pnpm case put `package.json`, `pnpm-workspace.yaml`
+and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. Run the [replay](node_overrides.py) from the
+repository root with the packaged reader available.
+
+```sh
+PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py INPUTS
+```
+
+The replay checks a SHA-256 digest from the `.42` inventory. To reproduce it, collect
+`[path, location, name, version]` for every node of `npmLocks` in the 14 pairs, with
+paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF-8 bytes
+of Python's `json.dumps(rows, separators=(",", ":"))`.
+
 ## Go indirect requirements
 
 **Example.** A shop requests a module directly in its API and indirectly in a generator.
@@ -141,6 +180,13 @@ seven project and path pairs and one module named by a replacement without a mat
 The [reader tests](../../mercury/src/rules/spec/readerEvidence.test.ts) exercise membership and
 replacement rules separately. This replay excludes `go.work`, native model execution and installation.
 Step 9 used no advisory database. Go requests remain `unsupported_ecosystem`.
+
+**Example.** The workspace in `team/go.work` includes `./app` and `../lib`. The app sees
+the library as a local member even though the library cannot find this workspace by walking
+up from its own folder. A module left out of the workspace still counts as external.
+
+The `.43` reader and simulated Go model cover this sibling case separately. Repeating the
+79-file check on `.43` preserved all 3,882 requirements, including the 2,814 indirect ones.
 
 As an independent check, copy Daodan's [pre-map manifest](../../daodan/core/premap/go.mod)
 and [Mercury's parser manifest](../../mercury/scalibr/go.mod) from this change into an empty tree.

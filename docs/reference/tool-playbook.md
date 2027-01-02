@@ -453,6 +453,11 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   reads the format (`PNPM_LINES`).
 - **pnpm 12.6+ process group escape (#71).** `astro-paper` and 8 other repos put scripts in a new PGID; fixed via `/proc/<pid>/stat` session ID.
 - **Workspaces, catalogs & provenance (#42, #155, #169, #173, #174, #176).** Owning workspace manager runs its own model; parent `.npmrc` never applies to nested npm/Bun lockfiles; `catalog:` entries and aliases read from `node_modules`/catalog files; YAML alias bomb blocked.
+- **Override ownership.** Preserve [selectors](../upstream-gaps.md#node-override-selectors) separately from requests.
+  Follow the original edge and nearest lock location, check the target name and range, and keep direct
+  evidence at a shared slot. Attribute only to the physical npm unit owning that manifest. Repeat
+  [the package tests](../../tests/test_mercury.py), [range tests](../../tests/test_versions.py)
+  and [the Node replay](../../benchmarks/mercury-kiri/README.md#node-overrides) when changing the join.
 - **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
 - **Electron as `root` (`601849ce`).** `npm exec electron .` / `pnpm exec electron .` crashed with `SIGTRAP`
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
@@ -729,7 +734,8 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
   version replacements, and the join of both readers in [Mercury](../../mercury/src/rules/spec/readerEvidence.test.ts)
   and [the package tests](../../tests/test_stack_package_declarations.py). Check that neither a checksum
-  in `go.sum` nor a replacement on its own produces a release.
+  in `go.sum` nor a replacement on its own produces a release. Include a sibling named by
+  `use ../lib`. Only the importing module needs to discover that `go.work` through its ancestors.
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing

@@ -141,14 +141,18 @@ def test_large_package_join_preserves_sites_conditions_and_source_multiplicity(m
     assert all(p["sources"] == ["a", "b"] and p["declared_in"].endswith("#L2") for p in joined[:-1])
 
 
-def test_go_indirect_requirements_from_the_tool_keep_their_role_and_local_boundary():
+@pytest.mark.parametrize("workspace, app, library", [
+    ("go.work", "./a", "./b"),
+    ("a/go.work", ".", "../b"),
+])
+def test_go_indirect_requirements_from_the_tool_keep_their_role_and_local_boundary(workspace, app, library):
     from daodan.core.premap import go
     from daodan.security import scan
 
-    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["go.work", "a/go.mod", "b/go.mod"]))
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=[workspace, "a/go.mod", "b/go.mod"]))
     commands = go.commands(ctx)
-    work = {"Use": [{"DiskPath": "./a"}, {"DiskPath": "./b"}],
-            "Replace": [{"Old": {"Path": "example.org/override"}, "New": {"Path": "./b"}}]}
+    work = {"Use": [{"DiskPath": app}, {"DiskPath": library}],
+            "Replace": [{"Old": {"Path": "example.org/override"}, "New": {"Path": library}}]}
     requires = [{"Path": "example.org/" + name, "Version": "v1.0.0", "Indirect": True}
                 for name in ("external", "b", "local", "remote", "override")]
     replaces = [{"Old": {"Path": "example.org/local"}, "New": {"Path": "../b"}},
