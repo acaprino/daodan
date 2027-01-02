@@ -28,8 +28,26 @@ Every `go` command runs in Daodan's container
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-go`; `dynamic/runner.py` for starts) | Daodan's recorder `go_record.go` rewrites the copy's sources, then `go test` runs in each module that holds a `_test.go` file; `go run` for a start | `calls.tsv` and the recorder's table, read as observed call sites; the start of a `main` package |
 
-Go reports direct dependency versions through `go mod edit -json`. A local replacement or membership in the same
-active workspace establishes an internal edge. A missing replacement directory leaves a gap.
+Go reports the requirements of each module through `go mod edit -json`. A direct requirement links two modules of the
+project when both are members of one `go.work`, or when a `replace` names a folder. Otherwise it is a package, with the
+name and the version of the fork when a `replace` names one. A missing replacement directory leaves a gap.
+
+In a workspace the `replace` lines hold [as Go applies them](https://go.dev/ref/mod#go-work-file-replace):
+
+- a member is never replaced;
+- the `go.work` comes first, then the `go.mod` of any member, whose `replace` holds for the whole workspace;
+- a module outside the workspace follows its own `go.mod` alone.
+
+Go refuses a whole workspace when the folder of one member is missing. The gap keeps Go's reason, and Daodan reads each
+module alone, with `GOWORK=off`. Two workspaces can hold modules of the same name, so each link keeps
+[its folder](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md).
+
+**Example.** The shop's `go.work` lists `./api` and `./tools/gen`. The `go.mod` of `gen` replaces `example.org/codec`
+with the folder `codec`, and `api` requires `example.org/codec`. Daodan links `api` to that folder, because Go builds it
+from there, and lists no published release.
+
+**Example.** The `go.work` also lists `./legacy`, which the copy lacks. The page shows why Go refused the workspace. `api`
+and `gen` keep their versions, their links and their starts.
 
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -182,6 +200,11 @@ have a test file. The unit is `packages`.
 
 ## Tests
 
+- [`tests/test_go_workspaces.py`](../../../tests/test_go_workspaces.py): the rules of a workspace, for Go's answers and
+  for Mercury's reading of the same files
+- [`benchmarks/mercury-kiri/native/test_go_cargo.py`](../../../benchmarks/mercury-kiri/native/test_go_cargo.py): the same
+  workspaces and 12 public projects with the real `go` command in Kiri, by hand
+  ([Real proofs](../../development.md#real-proofs))
 - [`tests/test_codebase_map_indexers_go.py`](../../../tests/test_codebase_map_indexers_go.py)
 - [`tests/test_codebase_map_dynamic_go.py`](../../../tests/test_codebase_map_dynamic_go.py)
 - [`tests/test_preparation_native_libraries.py`](../../../tests/test_preparation_native_libraries.py): the libraries of a
