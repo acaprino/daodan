@@ -19,7 +19,7 @@ the same day.
 - A `docker` command in a CI step is read by Buildx's own `build` command, with its flags and the aliases it declares
   (`github.com/docker/buildx`, pinned in `premap/dockerfile.py` `BUILDX`, built into Daodan's helper
   `premap/dockerfile_stages.go --cli`). A `docker/build-push-action` step counts as the `docker buildx build` it runs
-  (`premap/renovate.py` `BUILD_ACTION`).
+  (`premap/mercury_ci.py` `BUILD_ACTION`).
 - A stage built with `--target` is a `tests` entry with runner `buildkit`. Step 7 builds it as the CI does
   (`runner.stage_tests`, `container.build_image`, in the rootless BuildKit daemon of [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)) and removes the image:
   `passed` where the build ends, `failed` with a `tests_failed` gap at the failing `RUN`, `not_started` while an

@@ -22,7 +22,7 @@ A review of the 30 readers that state a command found every one on an admitted s
   (`premap/compose.py`).
 - A Python file with a `main` was no command. Packaging metadata declares only the scripts a project installs
   (`premap/python_build.py`).
-- A CI step became a test only where its program was a runner an observer declares (`renovate._declared`,
+- A CI step became a test only where its program was a runner an observer declares (`mercury_ci._declared`,
   `test_runners.ALL_OBSERVED_RUNNERS`). A job that tests with another command (`python manage.py test`,
   `coverage run`, `cargo llvm-cov`) left no trace in the pre-map.
 
@@ -54,7 +54,7 @@ declared in a `.bat`, `.cmd` or `.ps1` file (50 commands).
   those with no room are named in one line, each by the id an item cites (`LAUNCH_ITEMS`). An item that names the node may add words (`args`),
   which the checker accepts for a node with open words (`module_commands._resolved`).
 - **A CI job with no test the pre-map reads is marked, not reported.** A job Daodan runs whose shell steps run no
-  test of the pre-map has `tests` false in the `ci_jobs` facet (`renovate._ci_steps`, `_gitlab_steps`,
+  test of the pre-map has `tests` false in the `ci_jobs` facet (`mercury_ci._ci_steps`, `_gitlab_steps`,
   `_workflows`), and the model reads `untested` beside its verdict (`module_commands._ci`). The reader does not guess
   which step tests.
 - **The tables of `premap/npm_start.py` stay.** `BUILT_FIRST`, `NOT_STARTS` and `NEEDS_SUBCOMMAND` hold the tools'
