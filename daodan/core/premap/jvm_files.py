@@ -10,7 +10,7 @@ build's Java version, which lives in build scripts only Gradle runs, are `toolch
 build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` and `toolchainVendor`; Gradle's model
 closes the build's gap where it configures the build (`premap.gradle`, `covers`). A `libs.*` accessor in a build
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
-it (`used_in`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
+it (`used_in`). A plugin is the package of its id's artifact (`_marker`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
 dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`) is one
 `manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. The group, the
 artifact and the version of a pom's dependency can name a property of the same pom, its coordinates or its parent's. The
@@ -49,9 +49,16 @@ PROJECT_FILES = {"gradle": (*gradle.SETTINGS, *gradle.BUILDS, WRAPPERS["gradle"]
                  "maven": (POM, WRAPPERS["maven"][0])}
 
 
+def _marker(plugin: str) -> str | None:
+    """The coordinate by which Gradle finds a plugin in a repository from its id («Plugin Marker Artifacts»,
+    https://docs.gradle.org/current/userguide/plugins.html), as Mercury names it (`gradle.ts`). None for a plugin of
+    Gradle's own distribution: a simple name, alone or under `org.gradle`."""
+    return f"{plugin}:{plugin}.gradle.plugin" if "." in plugin.removeprefix("org.gradle.") else None
+
+
 def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | None]]]:
-    """A version catalog's accessors (`junit.jupiter`, `plugins.spring.boot`, `bundles.web`) -> the coordinates or
-    plugin ids they stand for, each with its version: Gradle turns `-`, `_` and `.` of an alias into the accessor's
+    """A version catalog's accessors (`junit.jupiter`, `plugins.spring.boot`, `bundles.web`) -> the coordinates they
+    stand for, each with its version: Gradle turns `-`, `_` and `.` of an alias into the accessor's
     dots; an entry's version is its `version` or the `[versions]` entry its `version.ref` names, a string (a rich
     version, `{ strictly = ... }`, is several constraints, not one)."""
     key = lambda alias: alias.replace("-", ".").replace("_", ".")  # noqa: E731
@@ -82,9 +89,9 @@ def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | No
             continue
         plugin, pinned = ((value.split(":", 1) + [None])[:2] if isinstance(value, str)
                           else (value.get("id"), version(value)))
-        if isinstance(plugin, str) and "." in plugin:
-            add(plugin, lines.get(("plugins", alias)), pinned)
-            out[f"plugins.{key(alias)}"] = [(plugin, pinned)]
+        if isinstance(plugin, str) and (name := _marker(plugin)):
+            add(name, lines.get(("plugins", alias)), pinned)
+            out[f"plugins.{key(alias)}"] = [(name, pinned)]
     for alias, members in command_nodes._table(data, "bundles").items():
         if not isinstance(members, list):
             continue
@@ -319,7 +326,8 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
 
     unread = []
     for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, unread):
-        add(name, line, version, alias is not None)
+        if name := name if ":" in name else _marker(name):  # a plugin's id in a script
+            add(name, line, version, alias is not None)
     if unread and gaps is not None:
         gaps.append({"kind": "manifest_partial", "path": rel, "cause": "dependency form not read",
                      "detail": f"Dependencies at lines {', '.join(map(str, sorted(set(unread))))} are not a literal "
@@ -376,9 +384,9 @@ def run(context: FactContext) -> FactResult | None:
             _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
-    # Kotlin plugin IDs (not their Maven artifacts) share a compiler version within a catalog.
+    # Kotlin's plugins (not its libraries) share a compiler version within a catalog.
     kotlin = dict.fromkeys((item["declared_in"].partition("#")[0], item["version"]) for item in packages
-                           if item["name"].startswith("org.jetbrains.kotlin.") and ":" not in item["name"]
+                           if item["name"].startswith("org.jetbrains.kotlin.") and item["name"].endswith(".gradle.plugin")
                            and item.get("version"))
     toolchains.extend({"tool": "kotlin", "declared_in": path, "version": version} for path, version in kotlin)
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {})}

@@ -335,15 +335,42 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
         ("maven", "org.junit.jupiter:junit-jupiter", toml): "5.11.0",
         ("maven", "org.slf4j:slf4j-api", toml): None,
         ("maven", "a.b:c", toml): None,
-        ("maven", "org.springframework.boot", toml): "3.4.0",
-        ("maven", "org.springframework.boot", kts): "3.4.0",
-        ("maven", "org.jetbrains.kotlin.plugin.serialization", kts): "2.0.0",
-        ("maven", "io.spring.dependency-management", kts): None,
+        ("maven", jvm_files._marker("org.springframework.boot"), toml): "3.4.0",
+        ("maven", jvm_files._marker("org.springframework.boot"), kts): "3.4.0",
+        ("maven", jvm_files._marker("org.jetbrains.kotlin.plugin.serialization"), kts): "2.0.0",
+        ("maven", jvm_files._marker("io.spring.dependency-management"), kts): None,
         ("maven", "org.junit.jupiter:junit-jupiter", kts): "5.11.0",
         ("maven", "com.squareup.okhttp3:okhttp", kts): None,
         ("maven", "io.x:y", kts): None,
-        ("maven", "org.flywaydb.flyway", "h/build.gradle"): "10.0.0",
+        ("maven", jvm_files._marker("org.flywaydb.flyway"), "h/build.gradle"): "10.0.0",
     }
+
+
+def test_a_gradle_plugin_is_one_package_with_the_artifact_gradle_publishes_for_it(tmp_path):
+    """Gradle looks a plugin up by its id as `<id>:<id>.gradle.plugin` (Plugin Marker Artifacts), the name Mercury gives:
+    a script's plugin and a catalog's, with its uses, are one package each. One of Gradle's own distribution is none."""
+    files = {
+        "settings.gradle.kts": 'rootProject.name = "shop"\n',
+        "gradle/libs.versions.toml": '[plugins]\ncodegen = { id = "com.acme.codegen", version = "2.0" }\n'
+                                     'java = { id = "org.gradle.java", version = "1" }\n',
+        "build.gradle.kts": 'plugins {\n  alias(libs.plugins.codegen)\n  id("com.acme.publish") version "1.1"\n'
+                            '  kotlin("jvm") version "2.0.0"\n  id("org.gradle.java")\n'
+                            '  id("org.gradle.toolchains.foojay-resolver") version "0.9"\n}\n'}
+    asked = {"com.acme.codegen": "2.0", "com.acme.publish": "1.1", "org.jetbrains.kotlin.jvm": "2.0.0",
+             "org.gradle.toolchains.foojay-resolver": "0.9"}
+    said = [{"ecosystem": "maven", "name": f"{name}:{name}.gradle.plugin", "version": version,
+             "declared_in": "build.gradle.kts"} for name, version in asked.items()]
+    with open_snapshot(_snapshot(tmp_path, files)) as store:
+        found = premap.derive(tmp_path / "out" / "manifest.sqlite", store, sources=(jvm_files, premap.stack_packages),
+                              stack={"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "packages": said})
+    assert [(p["name"], p["version"], p["declared_in"], p.get("used_in"), len(p["sources"])) for p in found["packages"]] == [
+        ("com.acme.codegen:com.acme.codegen.gradle.plugin", "2.0", "gradle/libs.versions.toml#L2", ["build.gradle.kts#L2"], 2),
+        ("com.acme.publish:com.acme.publish.gradle.plugin", "1.1", "build.gradle.kts#L3", None, 2),
+        ("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin", "2.0.0", "build.gradle.kts#L4", None, 2),
+        ("org.gradle.toolchains.foojay-resolver:org.gradle.toolchains.foojay-resolver.gradle.plugin", "0.9",
+         "build.gradle.kts#L6", None, 2)]
+    assert [(t["tool"], t["version"], t["declared_in"]) for t in found["toolchains"]] == [
+        ("kotlin", "2.0.0", "build.gradle.kts")]
 
 
 def test_a_package_of_the_version_catalog_is_one_entry_used_by_each_build_script(tmp_path):
@@ -549,7 +576,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("maven", "org.springframework.boot:spring-boot-starter-parent", "pom.xml") in got
     assert ("maven", "com.fasterxml.jackson.core:jackson-databind", "pom.xml") in got
     assert ("maven", "io.ktor:ktor-server-core", "gradle-app/gradle/libs.versions.toml") in got
-    assert ("maven", "org.springframework.boot", "gradle-app/build.gradle.kts") in got
+    assert ("maven", jvm_files._marker("org.springframework.boot"), "gradle-app/build.gradle.kts") in got
     assert ("maven", "org.junit.jupiter:junit-jupiter", "gradle-app/build.gradle.kts") in got
     assert ("nuget", "Microsoft.AspNetCore.App", "dotnet-app/App.csproj") not in got  # the Web SDK's: MSBuild's
     assert ("nuget", "Microsoft.EntityFrameworkCore", "dotnet-app/App.csproj") in got
