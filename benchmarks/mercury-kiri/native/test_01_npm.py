@@ -38,6 +38,8 @@ SMOKE = "DAODAN_NPM_OVERRIDES_SMOKE"
 with (BENCHMARK / "npm-overrides.csv").open(encoding="utf-8") as _rows:
     ROWS = list(csv.DictReader(_rows))
 CASES = sorted({row["case"] for row in ROWS})
+# npm refuses these locks beside their own package.json (EUSAGE), so an install says nothing about them: the rows alone do.
+REFUSED = {"owncast"}
 # `npm ci` also refuses a lock that does not agree with the rules of package.json.
 INSTALL = 'npm ci --ignore-scripts --no-audit --no-fund >&2 && node -e "$0" "$@"'
 # What each installed folder says of itself, never what the lock expects.
@@ -120,7 +122,10 @@ def test_case(tmp_path, case):
         row["installed"] = install(snap / "manifest.sqlite", project, facts, row)
     log.write_text(json.dumps(row), encoding="utf-8")
     assert all(one["agrees"] for one in row["rows"]), [one for one in row["rows"] if not one["agrees"]]
-    assert row["installed"]["state"] == "ran" and not row["installed"]["different"], row["installed"]
+    if case in REFUSED:
+        assert row["installed"]["state"] == "failed" and "EUSAGE" in row["installed"]["codes"], row["installed"]
+    else:
+        assert row["installed"]["state"] == "ran" and not row["installed"]["different"], row["installed"]
 
 
 def test_the_rows_read_the_units_that_share_a_folder(monkeypatch, tmp_path):
@@ -179,4 +184,4 @@ def test_every_case_has_one_lock_and_a_pinned_commit():
     for case in CASES:
         assert len({row["lockfile"] for row in ROWS if row["case"] == case}) == 1
         assert len(baseline.read(REPO / "examples" / case / "source.json")["commit"]) == 40
-    assert len(CASES) == 14 and len(ROWS) == 82
+    assert len(CASES) == 14 and len(ROWS) == 82 and REFUSED <= {*CASES}

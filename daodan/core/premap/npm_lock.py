@@ -263,6 +263,19 @@ def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[
             if isinstance(table, dict)]
 
 
+def _pnpm_registries(settings: dict):
+    """The registries of `pnpm-workspace.yaml`, as pnpm's own `registrySettings.js` (`@pnpm/config.reader`) reads them:
+    `registry` is the default one, and `registries` gives a URL to each scope or, since pnpm 11.23, scopes to each URL."""
+    yield EVERY, settings.get("registry")
+    for key, said in _table(settings.get("registries")).items():
+        if isinstance(said, dict):
+            scopes = said.get("scopes")
+            for scope in scopes if isinstance(scopes, list) else ():
+                yield EVERY if scope == "@" else f"{scope}/", key
+        else:
+            yield EVERY if key == "default" else f"{key}/", said
+
+
 def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside, pnpm: dict) -> list[tuple[str, str | None]]:
     """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
     give for it. Another lockfile holds the packages of `beside` and can leave out where they come from: npm's says it
@@ -288,11 +301,10 @@ def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside, pnpm: d
             urls.append((name, said if isinstance(said, str) else
                          entry[0].removeprefix(f"{name}@")))
     yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
-    pnpm = _table(_document(inventory, _join(root, "pnpm-workspace.yaml"), gaps, _yaml).get("registries"))
     settings = [(EVERY, yarn.get("npmRegistryServer")),
                 *((f"@{scope}/", _table(entry).get("npmRegistryServer"))
                   for scope, entry in _table(yarn.get("npmScopes")).items()),
-                *((EVERY if scope == "default" else f"{scope}/", url) for scope, url in pnpm.items())]
+                *_pnpm_registries(_document(inventory, _join(root, "pnpm-workspace.yaml"), gaps, _yaml))]
     return [*npm, *((name, _written(url)) for name, url in urls if isinstance(url, str)),
             *((name, origin(_fallback(url)))
               for name, url in settings if isinstance(url, str))]
