@@ -57,6 +57,9 @@ async function main(workdir) {
   await mkdir(unpacked);
   await assertNoNodeModulesAbove(unpacked);
 
+  // npm trusts node_modules/.package-lock.json until a folder is newer, and that file leaves out the `files` list of
+  // each package: packed right after an install, the bundled dependencies carry files they exclude from their own.
+  await rm(join(repo, 'node_modules', '.package-lock.json'), { force: true });
   // `npm pack` runs the prepack and prepare scripts if the package has any, so this is the real package.
   const packCmd = process.platform === 'win32'
     ? 'npm pack --json --pack-destination "%PACK_DEST%"'

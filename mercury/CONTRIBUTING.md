@@ -9,8 +9,8 @@ Retain the [Specfy MIT license](./LICENSE) and the attribution in the [README](.
 The [stack analyzer workflow](../.github/workflows/mercury.yml) runs the build and tests on GitHub Actions.
 Keep dependency installation, compilation, linting and tests off the maintainer's machine. Review the run for
 the exact commit that changed the recognizer. Use its `mercury` artifact for
-`daodan/data/mercury.tgz` as described in the update guide. The module ships with Daodan and has no
-separate npm release.
+`daodan/data/mercury.tgz` as described in the update guide. An archive packed by hand can carry other files.
+The module ships with Daodan and has no separate npm release.
 
 The workflow also compiles [`scalibr/`](./scalibr/main.go), a Go program, into `scalibr/readers.wasm.gz`. Git ignores that
 file. Without it the tests of the lockfiles fail with the reason `parser`: take it from the archive of a run's artifact.
