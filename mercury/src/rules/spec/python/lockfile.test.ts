@@ -166,4 +166,39 @@ describe('python lockfile: requirements files', () => {
     expect(names.every((name) => managersFor(name).includes('pip_requirements'))).toBe(true);
     expect(found.sort()).toStrictEqual(names.map((name) => `pytest ==8.0 ${name}:1`).sort());
   });
+
+  it('should name a URL by its egg fragment as pip does, and never take its ref for a version', async () => {
+    const text = [
+      'git+https://token@git.example.com/shop/widget.git@main#egg=widget',
+      '-e git+ssh://git@git.example.com/shop/gizmo.git@v2#egg=Gizmo[all]&subdirectory=py',
+      '--editable=hg+https://hg.example.com/gear@tip#subdirectory=src&egg=gear ; python_version < "3.13"',
+      'https://files.example.com/bolt-1.2.tar.gz#egg=bolt; sys_platform == "linux"',
+      // The form PEP 508 gives the same request.
+      'nut @ git+https://git.example.com/shop/nut.git@main',
+    ];
+
+    expect(await declared({ 'requirements.txt': text.join('\n') })).toStrictEqual([
+      'widget requirements.txt:1',
+      'Gizmo requirements.txt:2',
+      'gear python_version < "3.13" requirements.txt:3',
+      'bolt sys_platform == "linux" requirements.txt:4',
+      'nut requirements.txt:5',
+    ]);
+  });
+
+  it('should name no distribution from a path, or from a URL that does not say one', async () => {
+    const text = [
+      './libs/local#egg=local',
+      '-e ../shared#egg=shared',
+      'file:///srv/wheels/disk#egg=disk',
+      'git+file:///srv/git/repo#egg=repo',
+      String.raw`C:\libs\drive#egg=drive`,
+      'git+https://git.example.com/shop/unnamed.git@main',
+      'https://files.example.com/page#eggs=none',
+      'https://files.example.com/page#egg=',
+      '# git+https://git.example.com/shop/comment.git#egg=comment',
+    ];
+
+    expect(await declared({ 'requirements.txt': text.join('\n') })).toStrictEqual([]);
+  });
 });
