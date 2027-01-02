@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { npmSelections } from './lockfiles.js';
 import { Inventory } from '../../../inventory.js';
 import { FakeProvider } from '../../../provider/fake.js';
 
@@ -58,6 +59,16 @@ test('an npm lock holds the range of every request that npm does not compare as 
   ]);
   expect(JSON.stringify(inventory)).not.toMatch(/token|example\.org/);
 });
+
+test('an npm lock gives the requests of a package that has more than one call can take', () => {
+  const names = Array.from({ length: 130_000 }, (_, i) => `part-${i}`);
+  const packages = {
+    '': { dependencies: Object.fromEntries(names.map((name) => [name, 'latest'])) },
+  };
+  const lock = npmSelections('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages }));
+
+  expect(lock.requests).toHaveLength(names.length);
+}, 60_000);
 
 test('an npm key that gives no release of the registry keeps its place, and its file has a gap', async () => {
   const inventory = await read({
