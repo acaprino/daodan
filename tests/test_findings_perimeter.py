@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import module_inventory, retrieval, scope_planner, snapshot, usage_finder
+from daodan.core import module_inventory, retrieval, scope_planner, snapshot, tree_scope, usage_finder
 from daodan.core.delegated_tasks import commands
 from daodan.core.snapshot_store import open_snapshot
 from daodan.core.tree_scope import Perimeter
@@ -104,11 +104,35 @@ def test_a_dot_folder_nobody_names_gives_only_the_requirements_files_git_tracks(
     assert {rel.as_posix() for rel in present if rel.parts[0] != ".git" and perimeter.covers(project / rel)} == set(own)
 
 
-def test_without_git_a_dot_folder_nobody_names_stays_out_whole(tmp_path):
-    """Nothing says which files of the folder are the project's."""
-    paths, _ = walked(files(tmp_path / "proj", {"app.py": "x = 1\n", ".ops/requirements.txt": "build\n"}),
-                      tmp_path / "out" / "manifest.sqlite")
+@pytest.mark.parametrize("git_says", ["nothing", "that it ignores the project", "its index alone"])
+def test_without_git_a_dot_folder_nobody_names_stays_out_whole(tmp_path, monkeypatch, git_says):
+    """Nothing says which files of the folder are the project's: no repository holds it, or one that ignores it. Git's
+    index does not say it alone, when Git does not answer in time whether it ignores the project."""
+    project = files(tmp_path / "proj", {"app.py": "x = 1\n", ".ops/requirements.txt": "build\n"})
+    if git_says == "that it ignores the project":
+        git(files(tmp_path, {".gitignore": "proj/\n"}))
+    elif git_says == "its index alone":
+        ask = tree_scope.run_git
+
+        def slow(program, *argv, **options):
+            if "check-ignore" in argv:
+                raise subprocess.TimeoutExpired(argv, 1)
+            return ask(program, *argv, **options)
+
+        git(project)
+        monkeypatch.setattr(tree_scope, "run_git", slow)
+    paths, _ = walked(project, tmp_path / "out" / "manifest.sqlite")
     assert paths == ["app.py"]
+
+
+@pytest.mark.parametrize("target,why", [
+    (".", "ignored by Git, outside the map perimeter"),
+    ("requirements.txt", "present on disk but not in this snapshot; refresh the snapshot")], ids=["a folder", "one file"])
+def test_the_rules_of_the_walk_say_nothing_of_what_stands_beside_the_one_file_a_person_names(tmp_path, target, why):
+    """A scan of one file walks no folder, so no rule of the walk left out the file that Git ignores."""
+    project = git(files(tmp_path / "proj", {"requirements.txt": "-r requirements-mine.in\n", ".gitignore": "*mine.in\n"}))
+    files(project, {"requirements-mine.in": "httpx\n"})
+    assert module_inventory._Inventory(Listed(root=str(project), target=target)).absence("requirements-mine.in") == why
 
 
 def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):
