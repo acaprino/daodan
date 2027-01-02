@@ -17,9 +17,13 @@ reads build stages, and step 7 builds images.
 
 ## In the pipeline
 
-Base images follow BuildKit’s expanded stages. Each external repository is a package at its first stage line.
-An intermediate stage and `scratch` supply no external package. A CI target that inherits the first stage has
-`base_stage` equal to zero. An unresolved base produces a `model_partial` gap. The fast scan defers this listing to the container.
+Images follow BuildKit’s expanded stages: the ones a stage starts from, the ones a `COPY --from` copies from and the ones
+a `RUN --mount` mounts. Each external repository is a package, at the line of the first stage that starts from it, else of
+the first instruction that copies from it or mounts it. A stage, its position and `scratch` supply no package. The tag
+that BuildKit expands also gives a runtime, so `ARG GO=1.27` with `FROM golang:${GO}` states Go 1.27. A CI target that
+inherits the first stage has `base_stage` equal to zero. An unresolved base produces a `model_partial` gap. A fast scan
+takes the images that Mercury read, with the defaults of the arguments above the first `FROM` and without the values a
+build receives ([example](../tool-playbook.md#images-compose-and-kubernetes)).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
@@ -149,6 +153,15 @@ number of steps can grow while the build is solved. Daodan builds with `--progre
   During the build, private files keep placeholders. A declared build argument can receive its own value
   through `prepare_dotenv`. A start's private inputs stay out of the build. A BuildKit test stage rejects
   [private test settings](../configuration.md#project-settings-in-kiri) at selection.
+- **A `.env` with a secret hides the helper's answer (open).** When the secret check finds something in a tracked `.env`,
+  the run hides each of its values in what the helper says, a `0` too ([rule](../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)).
+  The folder `results/0` then counts as an unsafe path (`output_withheld`), nothing of the answer is kept, and the source
+  says that the helper's setup failed: no answer. Four projects of the corpus lose every Dockerfile this way
+  ([measure](../../../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end)). Which values to
+  hide there is [the owner's decision](../../backlog.md#5-scelte-aperte-non-bloccanti).
+
+  **Example.** The shop tracks a `.env` with a token and `BACKUPS=0`. The map has none of its image builds. Without the
+  token it has them: a `0` that other tracked files hold too is no secret.
 - **`not_reproduced`** (step 5). The replay refuses, naming the Dockerfile's line: a build argument without a
   value (in a `FROM`, a base BuildKit left unresolved, which no registry is asked for), a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
   stage or image, of a remote source or an archive, or with `--parents`, `--exclude`, `--checksum`, `--chown` or

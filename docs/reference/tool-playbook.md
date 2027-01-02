@@ -75,6 +75,13 @@ opaque, walk both paths and report the unsupported Git identity separately.
   **Example.** The same commit is packed twice. Right after `npm ci` the archive has 22 source maps more than
   after the tests, which write in `node_modules` and make npm read each `package.json`. The CI comparison names
   the 22 files and the release waits for the archive of the job.
+- Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
+  alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
+  `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
+  `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
+
+  **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
+  new one does not. Nothing is lost: `curl` was never an image.
 
 ## How a tool is composed in Daodan
 
@@ -172,7 +179,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
 1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`.
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Of two incompatible pins or names in one run, the first is installed and the other fails with `toolchain_unavailable` (*one version per tool per run*). A container image's version comes after every version the project states itself, whichever reader found it first: with Node 18 in `.devcontainer/devcontainer.json` and Node 20 in a workflow, the run gets Node 20.
-   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too.
+   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too. A long-term support line keeps its slash from the file to mise. Until 2 January 2027 a version with a slash was refused, so the `.nvmrc` of `caprine` (`lts/hydrogen`) and of `elk` (`lts/*`) said nothing and the run took its Node as if the project named none. **Example.** The shop's `.nvmrc` says `lts/jod`. Kiri installs the newest Node 22, also when a newer Node exists.
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
@@ -209,6 +216,7 @@ Each rule cost at least one wrong run or broken release. They hold for every too
 | 14 | Start a [real proof](../development.md#real-proofs) only when the owner asks, one case before many, and repeat only the lost case | `modal.yml` paid GitHub runners to idle-wait for Modal (#102). Modal is no longer used (26 December 2026): the proofs run on GitHub's own runners, started by hand |
 | 15 | Keep PRs small and scoped per wave; never combine unrelated waves | Mega-commit `e7bbd476e` (169 files across W2–W4) introduced circular imports, exceeded TS regex cap and added 4 untested failing tests |
 | 16 | The files a reader needs are declared beside its code (`PROJECT_FILES`, or `files`, `extensions` and `reads` in the scanner), never in a second list, and a test compares the two | The inventory chose its files from Daodan's format register alone, so 99 of the 321 file names and extensions the rules of Stack Analyzer `1.27.6-daodan.32` give never reached the scanner (`nginx.conf`, `Rakefile`, `.hs`): the technology was missing and no gap said why. The same defect was inside Daodan: the CI reader looked for `gradlew`, which no list collected, so `./gradlew test` was dropped without a gap. Since 30 December 2026 `daodan formats criteria` writes one register from both sources, the scanner's suite records every file a reader opens, and the manual inventory test names what a scan of the copy loses ([ADR](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)) |
+| 17 | Read the position of a syntax node by index (`node.start_point[0]`), never with `.row` or `.column` | In tree-sitter 0.26.0 the two attributes lend the number without a reference. Python shares one copy of the numbers up to 256, so a short file is safe, and a command past line 257 frees memory still in use. The process ends later, at an unrelated line, with a segmentation fault and no Python error: 3 runs out of 8 on one workflow of `primer-react`. Repeat with `PYTHONMALLOC=debug`, which makes it certain (`tests/test_findings_ci.py -k leaves_the_memory_whole`). [Corrected upstream in 0.26.1](../upstream-gaps.md#register-of-forks-and-gaps) |
 
 **Example.** The shop stores an HTTPS URL with a password in JSON. The secret check can hide the
 entire URL. The settings reader removes credentials and paths, then checks the origin again before
@@ -997,16 +1005,33 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   not a fix: the stages after the error disappear. Take the images from Mercury's facts. Check with
   `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name, is
   a `model_failed` gap of the full analysis, which asks BuildKit.
+- **An image that a build only copies from or mounts (2 January 2027).** `COPY --from` and `RUN --mount=from=` name a
+  stage, also one further down the file, and otherwise an image that BuildKit downloads. Reading the images of `FROM`
+  alone had lost twelve of them in ten projects. `dockerfile.external_images` and Mercury's `dockerfile.ts` follow
+  BuildKit's own rule (`toCommand` and `detectRunMount` in `dockerfile2llb`). A number is the position of a stage and a
+  variable there stops the build, so neither is an image.
+
+  **Example.** The shop's Dockerfile ends with `COPY --from=caddy:2.8 /usr/bin/caddy /usr/bin/` and names Caddy nowhere
+  else. Daodan lists `caddy` 2.8 among the images of that file. `COPY --from=build` and `COPY --from=0` take files from
+  a stage and add nothing.
+- **The default of an argument is part of the image (2 January 2027).** A plain build fills `${NAME}` with the default of
+  the `ARG` above the first `FROM`, and the scan does the same.
+
+  **Example.** The shop writes `ARG NODE_VERSION=22.14.0`, then `FROM node:${NODE_VERSION}-slim`. The scan alone says Node
+  22.14.0.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
-  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs), and a tracked `.env`
+  with a secret, which takes [every Dockerfile](build-tools/buildkit.md#limits-and-known-gaps) away. A helper that says
+  `setup failed: no answer` beside an `output_withheld` gap is that case, not a broken helper.
 
 **Example.** The shop has `deploy/Dockerfile` copying `package.json` from the root, with no Compose or CI build naming
 its context: Daodan skips the build with `image_build_unstated`. Separately, its Skaffold-linked frontend mounts
 `/keys/public.pem` from a Secret: the App marks it `to_verify`, stores the user's file in the vault, mounts it only into
 that container, and the frontend answers HTTP 200 on port 8080.
 
-**Reference tests.** `tests/test_codebase_map_premap_dockerfile.py` (gate `PREMAP`),
+**Reference tests.** `mercury/src/rules/spec/docker/dockerfile.test.ts`, `tests/test_codebase_map_premap_dockerfile.py`
+(gate `PREMAP`), `benchmarks/mercury-kiri/native/test_06_copertura.py` (gate `COVERAGE`),
 `tests/test_codebase_map_docker_build.py` (gate `MODULE_RUNTIME`), `tests/test_codebase_map_dynamic_services.py` (gate
 `COMPOSE`), `tests/test_premap_compose_syntax.py`, `tests/test_kubernetes_start.py`, `tests/test_real_native_task_tools.py`,
 `tests/test_real_k8s_profiles.py` (gate `BUILD_TOOLS`), [`kubernetes-starts`](../../benchmarks/kubernetes-starts/README.md)
@@ -1049,6 +1074,12 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
   `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
   Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **A version that only an excluded job sets up is kept (2 January 2027).** A runner's system does not change the version a
+  project builds with. The jobs that Daodan can run come first: one of them that sets the same tool up, also at a version
+  the CI computes, is enough to leave the others out. A job that its own condition turns off counts as excluded.
+
+  **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and no other file
+  names a .NET version. Daodan takes 10.0.x. When a job on Ubuntu sets up 9.0.x, that one alone counts.
 - **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
   and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
   Gitea Runner 6.2.1:

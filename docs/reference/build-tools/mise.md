@@ -63,7 +63,8 @@ program of it in `/daodan/state/tools/bin`
   that every PEP 440 specifier admits (`python.newest`). A range of any other tool is a gap.
 - One request per tool per run. A version comes first, then a name, then the ranges: a range or a name beside a version,
   or a range beside a name, is no second version. Two release versions where one is the start of the other (`24` and
-  `24.21.0`) are one request for the more precise; two other versions, or two names, are a gap for the second.
+  `24.21.0`) are one request for the more precise; two other versions, or two names, are a gap for the second. An image's
+  version always counts as the second: with `node:20` in a Dockerfile and `22` in `.nvmrc`, the run gets Node 22.
 - An image's tag that holds no version (`alpine`, `lts-alpine` in a Dockerfile, a Compose file or a dev container)
   names a variant, not a release: a gap (`_imaged`).
 - A Go version stated as a minimum is satisfied by Daodan's bundled Go when that is recent enough.

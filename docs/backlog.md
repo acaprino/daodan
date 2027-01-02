@@ -134,6 +134,15 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   semantica di Yarn 1.
 - **Regola npm con destinazione Git o file.** Mercury la rifiuta con una lacuna. Se una regola più esterna ha lo stesso
   nome, può ricevere la sua copia. Nessun caso nei 14 progetti della prova.
+- **BuildKit con un `.env` segnalato.** Se il controllo dei segreti trova qualcosa in un `.env` tracciato, Daodan nasconde
+  ogni suo valore nella risposta di `daodan-dockerfile`, anche `0`. La cartella `results/0` diventa un percorso non sicuro
+  e il progetto perde [tutti i Dockerfile](../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end).
+  Succede in quattro progetti. Il proprietario deve decidere quali valori nascondere in quella risposta, che cita file già
+  tracciati: la [regola di oggi](architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+  li nasconde tutti.
+- **Alias di TypeScript.** In quattro progetti `typescript` è un alias npm di `@typescript/typescript6`. Il pacchetto è
+  nell'inventario, la versione dello strumento no. Nessuna installazione la usa, solo la scheda del modulo. Da decidere se
+  un alias dichiara la versione di uno strumento.
 
 ### 5b. Ingressi dai manifesti di rilascio (deciso dal proprietario il 28 novembre 2026)
 
@@ -177,6 +186,10 @@ CSS Module, `.fas`, `.algolia-content`, `#js-menu-toggle`, lo `<style>` dentro J
   - verso il modello e un client MCP: `delegated_tasks/module_commands.py`, che maschera dopo il taglio, e `mcp_service.py`;
   - i `tail` e `head` della shell in `preparation/`, `premap/make.py`, `indexers/typescript.py` e `dynamic/`: tolgono righe intere, quindi tagliano solo un segreto di più righe.
 - **Preparatori ancora root** (`T3.A`, decisione 2): passati a `65532` con `--cap-drop ALL` dopo la riga `preparer:` di `benchmarks/egress/modal_hardening.py` il seme Node, la pre-mappa, `indexers/go`, `indexers/rust`, `dynamic/go`, `dynamic/rust`, `dynamic/python` senza requisiti VCS. Restano root: `dynamic/python` con requisiti VCS e la pre-mappa con `git` o con `configure-packages` (apt installa nell'immagine, `IMAGE_NEEDS`), dove girano da root anche i ripristini di vcpkg e Conan del progetto, mentre ogni configurazione è già di `65532`; `dynamic/app` con l'esplorazione e `dynamic/javascript` con Playwright (`playwright install --with-deps` usa apt, `keep_root`); i passi della CI (`steps_script`: un job di CI gira da root, `sudo`/apt); `docker_build` (`keep_root`: lo stadio scrive nelle cartelle dell'immagine); non ancora provati, ognuno chiede una [prova vera](development.md#real-proofs) sua (`modal_hardening.py` è solo nella storia, a `3e5513e9`): `indexers/typescript`, `indexers/css`, `indexers/python`, `indexers/jvm`, `indexers/csharp`, `indexers/clang`, `dynamic/dotnet`, `dynamic/clang`, `dynamic/javascript` e `dynamic/app` senza browser. Pulita = ogni preparatorio come `65532`, con apt fuori dalla preparazione (un'immagine con git e le librerie del browser).
+- **tree-sitter 0.26.0 presta la riga di un nodo** senza una sua copia, e chi la legge con `.row` può chiudere il processo
+  ([regola 17](reference/tool-playbook.md#rules-that-came-from-mistakes)). Il prodotto la legge già per indice. Pulita = il pin
+  a 0.26.1, e per indice anche `benchmarks/box-context/score.py`, `benchmarks/stack-coverage/audit.py` e
+  `benchmarks/start-discovery/trees.py`.
 - **File generati riconosciuti solo da `.gitattributes`** (`T1.B`, senza go-enry): pulita = un rilevatore ufficiale del codice generato utilizzabile senza compilare (oggi nessuno: binding `enry` senza wheel, gem Linguist con estensioni native).
 
 ---
