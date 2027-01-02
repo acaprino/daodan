@@ -65,7 +65,7 @@ See [Daodan command discovery](../daodan/core/delegated_tasks/README.md#il-compi
 
 ## CLI
 
-The CLI and library require Node.js 20 or later. These are the two forms of the packaged CLI.
+The CLI and library require Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, as the packages of npm that they use. These are the two forms of the packaged CLI.
 
 ```text
 cli.mjs <path> [--output <file>] [--flat] [--evidence-only] [--declarations <file>] [--skip-dirs <names>] [--ignore <paths>] [--perimeter <file>]
@@ -188,6 +188,39 @@ The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (A
 [`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go
 modules in them are in `scalibr/LICENSES.txt` of the package. See the
 [formats and limits](../docs/upstream-gaps.md#lockfile-readers).
+
+### Overrides of npm, pnpm, Yarn and Bun
+
+`nodeOverrides` has one row for each rule of `overrides`, `pnpm.overrides`, `resolutions` and `pnpm-workspace.yaml`. A rule is
+no dependency: it says nothing of what is installed.
+
+```json
+{
+  "path": "package.json",
+  "group": "overrides",
+  "selector": [{ "name": "paint", "range": "^1" }, { "name": "color" }],
+  "name": "color",
+  "version": "2",
+  "lock": "package-lock.json",
+  "locations": ["node_modules/paint/node_modules/color"]
+}
+```
+
+- `path` is the lockfile for a rule that pnpm or Bun lists there and no manifest declares. pnpm's `-`, which removes a
+  dependency, has no row.
+- `selector` has the parents first and the package last. `name` and `version` are what the rule asks for instead: an alias has
+  the name of the other package. `reference` keeps the `$name` that the manifest wrote.
+- `locations` are the places of `lock` that answer a request the rule moved, as the package manager reads it. npm's come from
+  [its own tree](src/rules/spec/nodejs/npmTree.ts). An empty list means that no request of the lockfile meets the rule. A row without `lock`
+  was compared with none.
+- `requests`, where there are some, are the ones of `locations` that a manifest of the project makes: `from` is its folder,
+  relative to the one of `lock` (`.` for that folder), and `to` the place that answers. A request that the rule did not change is not among them.
+- A rule without a place, and a file that no reader takes, is in `readerGaps` with `path` and `reason`: `override-alone`
+  (no lockfile of the manager in use), `-lock` (its lockfile cannot be read), `-refused` (the package manager refuses the field), `-stale` (a lockfile older than the
+  rule), `-too-large` (too much text, or over 60 seconds of npm's code in a scan), `-unlisted` (the lockfile does not list it),
+  `-unproven` (what is read of the lockfile does not prove the request), `-unread` (the manager does not read the field) and `-unresolved` (the target is no release of a registry, or nobody declares its `$name`).
+
+[What each manager does](../docs/upstream-gaps.md#node-override-selectors) has the limits and the evidence.
 
 ### Choosing which folders are skipped
 
