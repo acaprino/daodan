@@ -366,13 +366,13 @@ def test_a_side_that_fails_leaves_the_pair_in_the_count_with_its_cause(measured,
 
 
 def test_a_side_out_of_time_is_ended_with_what_it_started(measured, monkeypatch, tmp_path):
-    monkeypatch.setattr(candidate, "SIDE", 4)
+    monkeypatch.setattr(candidate, "SIDE", 10)  # the other side ends within it on a slow runner too
     alive = tmp_path / "alive"
     child = (
         f"import time, pathlib; [(pathlib.Path({str(alive)!r}).write_text(str(n)), time.sleep(.2)) for n in range(999)]"
     )
     record = measured(b=f"import subprocess; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(60)")
-    assert record["arms"]["b"]["state"] == "timeout" and record["cause"] == "b timeout: not ended within 4 s"
+    assert record["arms"]["b"]["state"] == "timeout" and record["cause"] == "b timeout: not ended within 10 s"
     assert record["arms"]["a"]["state"] == "ran" and record["state"] == "incomplete"
     last = alive.read_text()
     time.sleep(1)

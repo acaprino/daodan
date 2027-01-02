@@ -118,13 +118,13 @@ def choose(rows, pairs, expected, main):
         for path, record in attempts:
             why = refusal(record, commits[case], expected) if case in commits else "not in the register"
             if why:
-                rejected.append({"case": case, "log": str(path), "cause": why})
+                rejected.append({"case": case, "log": path.as_posix(), "cause": why})
             else:
                 valid.append((path, record))
         if case in main:
-            valid = [one for one in valid if one[0].as_posix().endswith(main[case])]
+            valid = [one for one in valid if one[0].as_posix().endswith(Path(main[case]).as_posix())]
         if len(valid) > 1 or (case in main and not valid):
-            open_choices.append(f"{case}: {' '.join(str(path) for path, _ in attempts)}")
+            open_choices.append(f"{case}: {' '.join(path.as_posix() for path, _ in attempts)}")
         elif valid:
             chosen[case] = valid[0]
     if unknown := sorted(main.keys() - pairs.keys()):
