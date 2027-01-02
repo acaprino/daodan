@@ -625,8 +625,10 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 - **A password in the words of a gap (2 January 2027).** pip's parser does not look at the disk, so every line with a `/`
   that it cannot read passed for a local path, `pip.conf` lines with an address included, and the gap repeated it. Gaps of
   a requirements file now give the number of the line. Mercury took any sign after a name for a constraint and gave
-  `password = ...` as a package. Run `tests/test_codebase_map_premap_python_manifests.py` and Mercury's
-  `src/rules/spec/python/lockfile.test.ts`.
+  `password = ...` as a package, and took the rest of `acme==1.0 password=...` for a version. An address written in the
+  place of a version, in the manifest of any language, gives none: one rule holds where the rows of every source are
+  joined (`_is_address`). Run `tests/test_codebase_map_premap_python_manifests.py`,
+  `tests/test_codebase_map_premap_packages.py -k address` and Mercury's `src/rules/spec/python/lockfile.test.ts`.
 - **One constraint, two spellings (2 January 2027).** `>=4,<8`, `<8,>=4` and PEP 508's `(>=4,<8)` are one constraint. The
   join compared the text and kept a conflict, or a second row where two groups ask for the package. Compare with
   `versions.library_request`, and add no spelling rule elsewhere. Run `tests/test_versions.py` and
