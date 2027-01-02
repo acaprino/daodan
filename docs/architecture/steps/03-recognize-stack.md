@@ -122,7 +122,9 @@ range.
 #### Lockfiles
 
 Mercury's own readers give `npm_selections`, from the lockfiles of npm 7 and later, and `node_lockfiles`, from
-`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`.
+`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`. A row of `npm_selections` can also have `requests`, the ranges that npm
+compares with an override key where the lock does not write them
+([rules](../../upstream-gaps.md#node-override-selectors)). Only the override rules of step 4 read them.
 [OSV-SCALIBR's readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly, read
 24 other lockfile names, `pylock.*.toml` and what those refuse, such as a `pnpm-lock.yaml` of pnpm 8. For each file they
 read, `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each `[name, version, group, …]`. `origins` says

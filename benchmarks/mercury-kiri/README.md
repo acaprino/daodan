@@ -237,23 +237,29 @@ the graph Kiri would build. No project ran and no timing was repeated.
 under `paint` follows only the second rule: npm takes the first key that matches, from the
 innermost object outwards.
 
-**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) walks each lock by the rule that Daodan
-follows and asks npm's own `OverrideSet` and `dep-valid` about every request. npm 10.9.9, 11.21.3 and 12.2.3
-(Arborist 8.0.5, 9.9.4 and 10.0.5) give the same 106 pairs of rule and slot as Daodan `92affcc7` in the 14
-projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general rule also took copies that a more
-specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through `minimatch@10`,
-a key that holds only other keys. Daodan writes no rule for them.
+**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) loads each lock with npm's own library and reads
+which rule npm gave to every request. npm 11.21.3 and 12.2.3 (Arborist 9.9.4 and 10.0.5) give the same 106 pairs of
+rule and slot as Daodan `ca5fc4267` in the 14 projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general
+rule also took copies that a more specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through
+`minimatch@10`, a key that holds only other keys. Daodan writes no rule for them.
 
-That script can show a wrong comparison, not a wrong rule. The tree that npm itself loads from the 14 locks
-gives the same 106 pairs with 11.21.3 and 12.2.3. The tree of 10.9.9 leaves six out: four in `tududi`, one in
-`bruno` and one in `geolibre`, so npm 10 does not confirm the row on `undici`.
+npm 10.9.9 (Arborist 8.0.5) leaves six of the pairs out: four in `tududi`, one in `bruno` and one in `geolibre`, so it does
+not confirm the row on `undici`. It gives a request its rule only while it reads the lock. A package that the lock lists
+before its parent, and what a workspace asks for, miss the rules inside that parent.
 
-To repeat both checks, take the revisions in [timing.csv](timing.csv). For every
-distinct case and lock path in [npm-overrides.csv](npm-overrides.csv), copy the lock to
-`INPUTS/npm/<case>/<lockfile>`, with its sibling `package.json` and that of every workspace
-at their own paths. For each pnpm case put `package.json`, `pnpm-workspace.yaml`
-and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. `ARBORIST` is `node_modules/@npmcli/arborist` of
-an npm release. Run from the repository root with the packaged reader available. Nothing is installed.
+**Example.** The shop has a rule for `leaf` inside `paint`. `paint` asks for `kit`, `kit` asks for `leaf`, and the lock lists
+`kit` first. npm 10 leaves that request without a rule. npm 11, npm 12 and Daodan apply it.
+
+**Time.** On an invented lock of 5,000 packages that ask for five others each, 200 plain rules took 0.6 seconds at
+`37b49904c`, 34.6 at `68c3809c3`, which opened a scope for each rule, and 0.5 to 0.6 at `ca5fc4267`. In the 14 projects the
+rules take less than half a second.
+
+To repeat both checks, take the revisions in [timing.csv](timing.csv). For every distinct case and lock path in
+[npm-overrides.csv](npm-overrides.csv), copy the lock to `INPUTS/npm/<case>/<lockfile>`, with its sibling
+`package.json` and that of every workspace at their own paths. For each pnpm case put `package.json`,
+`pnpm-workspace.yaml` and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. `ARBORIST` is `node_modules/@npmcli/arborist` of
+an npm release, 11 or later for the second command. Run from the repository root with the packaged reader available.
+Nothing is installed.
 
 ```sh
 node benchmarks/mercury-kiri/npm_oracle.mjs ARBORIST INPUTS/npm > oracle.jsonl
@@ -269,15 +275,16 @@ The replay checks a SHA-256 digest from the `.42` inventory. To reproduce it, co
 paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF-8 bytes
 of Python's `json.dumps(rows, separators=(",", ":"))`.
 
-[native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in
-Kiri, then runs `npm ci --ignore-scripts` and compares the name and version of every governed slot. On
-2 January 2027 the 82 rows agreed, and 13 projects installed what their lock says in all 99 slots. npm
-refuses the lock of `owncast` beside its own `package.json` (`EUSAGE`), so no install speaks of its one
-row. Runs [53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
+[native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in Kiri, then runs
+`npm ci --ignore-scripts` and compares the name and version of every governed slot. On 2 January 2027 the 82 rows
+agreed, and 13 projects installed what their lock says in all 99 slots. npm refuses the lock of `owncast` beside its
+own `package.json` (`EUSAGE`), so no install speaks of its one row. Each log lists the answers that the hosts of the
+scan got, each host as a digest. Since `cb3b0cc74` it also lists those of `npm ci`, and no run has used that yet. Runs
+[53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
 [53307957340](https://github.com/acaprino/daodan/actions/runs/53307957340) and
 [53307976254](https://github.com/acaprino/daodan/actions/runs/53307976254) on the trial build `d7495be0`, and
-[53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for
-`primer-react`: its first run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
+[53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for `primer-react`: its first
+run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
 
 ## Go indirect requirements
 

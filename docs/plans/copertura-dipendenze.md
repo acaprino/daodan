@@ -144,7 +144,9 @@ un solo componente, con i due siti nelle prove e lo scopo `build`. `Component.sc
 ogni ecosistema: con gli avvisi quel componente dovrà dire anche `unknown`.
 
 Gli [override npm](../upstream-gaps.md#node-override-selectors) non aggiungono dipendenze né campi: la versione resta quella
-del lockfile. In `versions.py` entra solo `npm_override_covers`. Sui 14 progetti della prova componenti e avvisi non cambiano.
+del lockfile. In `versions.py` entra solo `npm_ranges_overlap`. Il campo `requests` dei lock npm e le chiavi senza un rilascio
+servono a scegliere la regola e non arrivano all'inventario. Sui 41 progetti del corpus con regole, componenti (70.786)
+e avvisi (6.733) non cambiano.
 
 ### Identità aggiunte nei [lotti 3–8 di W2](../../benchmarks/stack-coverage/recurring-rest.md)
 

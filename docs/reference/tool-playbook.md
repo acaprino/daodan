@@ -497,7 +497,13 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   it. npm takes the first key that matches, from the innermost object outwards, and the package it leads to continues from
   that key: never match a rule by itself, and check a slot against npm's own choice. After a new npm run
   [npm's comparison](../../benchmarks/mercury-kiri/README.md#node-overrides) with its Arborist, and
-  `tests/test_mercury.py -k override`.
+  `tests/test_mercury.py -k override`. A case whose answer changes gets the new answer under `npm`, with its range of
+  versions, and a limit in the [registry](../upstream-gaps.md#node-override-selectors).
+- **A check that repeats the rule it checks (2 January 2027).** The first `npm_oracle.mjs` walked the lock by Daodan's own
+  rule. Both said that a parent outside its key ends the chain, so 104,660 comparisons were clean and the rule was wrong. The
+  script now reads the rules from the tree that npm builds, and
+  `test_override_oracle_reports_the_rules_of_npms_tree` fails if a rule comes back into it. Ask npm 11 or later for the
+  comparison with real projects: npm 10 gives a request its rule only while it loads the package.
 - **A private folder in the restored home stops the next container (2 January 2027, open).** The restore leaves folders
   that only its user opens: `.config` in `navidrome`, `.cache/swc-native-65532` in `bootzooka` and `plausible`, `.nx` in
   `nx-examples`. `clone-node` copies them as they are. `own` then runs `chown -R` as root with `CHOWN` alone, which

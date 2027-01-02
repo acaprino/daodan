@@ -202,6 +202,14 @@ between them. `yarn.lock` and `Pipfile.lock` are not in the table: Yarn 2 and la
 **Example.** The shop's `uv.lock` says `version = 2`, which uv 0.14 refuses. Its releases are in `lockfiles`, without what
 tells those of development, and `readerGaps` names the file. At `version = 1` nothing is missing, and there is no gap.
 
+An npm lock also has `requests`, for the override rules alone. It lists each request whose text is not what npm compares with
+the range of an override key: its folder, its section, its name and the `range` that npm compares. A repository without
+`#semver:` has no `range`. The text of the request never leaves the file. In `nodeOverrides` an npm key that gives no release
+of the registry has only its `selector`, and its file is in `readerGaps`.
+
+**Example.** `kit` asks for `"leaf": "npm:shop-leaf@^2"`. The row has `leaf` and `^2`. For `"paint": "github:shop/paint"`
+it has `paint` alone.
+
 All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
 element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
 and a smaller one after it still can. The rules of `nodeOverrides` share the same room, each as a row: a manifest whose
