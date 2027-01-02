@@ -57,7 +57,8 @@ function condition(test, inputs) {
   if (typeof test === 'boolean') return test;
   try {
     const answer = expression(test, inputs);
-    if (typeof answer === 'boolean') return answer;
+    // GitHub takes an empty text, 0 and null for false, and any other value for true (docs.github.com, «Expressions»).
+    if (answer === null || ['string', 'number', 'boolean'].includes(typeof answer)) return Boolean(answer);
   } catch { /* a context other than the known runner or matrix */ }
   return null;
 }
