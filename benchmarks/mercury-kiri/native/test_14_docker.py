@@ -31,7 +31,7 @@ WORD = "weak-word"  # made up, where a person would write a password
 FILES = {
     "Dockerfile": """\
 ARG NODE=22.1.0
-ARG BASE=node:${NODE}-alpine
+ARG BASE=${IMAGE:-node:${NODE}-alpine}
 FROM ${BASE} AS build
 COPY --from=node:16 /usr/local/bin/node /old/node
 COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/
