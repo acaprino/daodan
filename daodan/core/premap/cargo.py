@@ -46,7 +46,7 @@ from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v3", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1")
+              "cargo-package-origins-v3", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v1")
 SERVICE = ".service"  # a systemd unit (`_service_words`)
 PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
                  "rust": register.sources("rust"), None: f"*{SERVICE}"}
@@ -311,12 +311,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             aliases = {dep["rename"]: dep["name"] for dep in package["dependencies"] if dep.get("rename")}
             if aliases:
                 config["dependency_names"] = aliases
-            depends = sorted({dep["name"] for dep in package["dependencies"]
-                              if dep.get("path") or dep.get("source") is None})
+            local = {}  # crate -> the folders Cargo takes it from: another workspace can hold a crate of that name
+            for dep in package["dependencies"]:
+                if dep.get("path") or dep.get("source") is None:
+                    local.setdefault(dep["name"], set()).add(rel(dep["path"]) if dep.get("path") else None)
+            roots = {name: folder for name, (folder, *more) in local.items() if folder and not more}
             unit = {"name": package["name"], "kind": "cargo-crate", "root": unit_root, "manifest": manifest,
                     "source_roots": sorted({PurePosixPath(t["path"]).parent.as_posix() for t in targets
                                             if t["kind"] != "custom-build"}),
-                    "depends_on": depends, "config": config}
+                    "depends_on": sorted(local), **({"dependency_roots": roots} if roots else {}), "config": config}
             if package.get("description"):
                 unit["description"] = package["description"][:200]
             if locks:

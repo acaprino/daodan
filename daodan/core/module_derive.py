@@ -1037,7 +1037,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     additions: dict[str, set[str]] = {}
     system_additions: dict[str, set[str]] = {}
     for package in packages:
-        if not package.get("name") or package.get("optional"):
+        # `// indirect` in a go.mod is what another dependency needs: the inventory lists it, the module never asks for it.
+        if not package.get("name") or package.get("optional") or package.get("group") == "indirect":
             continue
         is_system = ecosystems.describe(package.get("ecosystem") or "").category == "system"
         bucket = system_additions if is_system else additions

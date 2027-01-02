@@ -53,6 +53,30 @@ def test_the_members_of_a_workspace_cost_one_cargo_metadata_for_each_mode():
         (".", ["crates/cli", "crates/core", "crates/macros"])]
 
 
+def test_crates_of_the_same_name_in_two_workspaces_keep_their_own_edge(tmp_path):
+    """Two independent workspaces hold the same crates, as two examples of a library do. Cargo gives the folder of each
+    path dependency, so the edge stays inside its workspace."""
+    from test_codebase_map_stack_recognition import snapshot_of
+
+    from daodan.core import modules
+
+    runs = [json.loads(json.dumps(run).replace("/work", f"/work/{side}")) for side in ("east", "west")
+            for run in workspace_answers() if run["command"]["cwd"] != "crates/experimental"]
+    for side, run in zip(("east", "west"), (runs[:len(runs) // 2], runs[len(runs) // 2:])):
+        for one in run:
+            one["command"]["cwd"] = f"{side}/{one['command']['cwd']}".removesuffix("/.")
+            one["result"]["root"] = "/work"
+    facts = read(runs)["facts"]
+    manifest = snapshot_of(tmp_path, {path: text for unit in facts["units"] for path, text in (
+        (unit["manifest"], f'[package]\nname = "{unit["name"]}"\nversion = "0.1.0"\n'), (f"{unit['root']}/src/lib.rs", ""))})
+    graph = modules.sync_with_premap(manifest, facts)
+    folder = {module["id"]: module["members"][0]["path"] for module in graph["modules"] if module["members"]}
+    assert {(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"} == {
+        (f"{side}/crates/{user}", f"{side}/crates/{used}") for side in ("east", "west")
+        for user, used in (("cli", "core"), ("core", "macros"))}
+    assert not [gap for gap in graph["gaps"] if gap["kind"] == "dependency_unresolved"]
+
+
 def test_each_member_has_the_gaps_of_its_root_s_answer():
     """Where Cargo refused `--locked` in the workspace's root, each member's folder has the gap its own `cargo metadata`
     gave before, beside the excluded crate's own (no lockfile of its own)."""

@@ -5,11 +5,12 @@ work edit -json`; in each folder holding a `go.mod`, `go mod edit -json` (requir
 -json` (main modules) and `go list -e -json ./...` (packages), with
 `GOWORK=off` and, for a module under a `go.work`, also in workspace mode. `-mod=readonly` and
 `GOTOOLCHAIN=local`: nothing is written in the project, no project code runs. `read` keeps, for each module,
-the answers of the mode Go applies to it (workspace mode when a `go.work` uses it). A command that fails is a
-`model_failed` gap with its stderr. Each package the go command names `main` (`Name`) with files to build (`GoFiles`)
-is a start of its module, `go run ./<dir>` in the module's folder, its folder `Dir` as `go list` gives it, declared
-by the module's go.mod with the package's import path; no port, no build first (`go run` builds), its `program` the
-file `go install` would write (`Target`). One that depends on a toolkit's application package (`WINDOWS`, among the
+the answers of the mode Go applies to it (workspace mode when a `go.work` uses it, `GOWORK=off` when Go refuses that
+workspace). A command that fails is a `model_failed` gap with its stderr.
+Each package the go command names `main` (`Name`) with files to build (`GoFiles`) is a start of its module, `go run
+./<dir>` in the module's folder, its folder `Dir` as `go list` gives it, declared by the module's go.mod with the
+package's import path; no port, no build first (`go run` builds), its `program` the file `go install` would write
+(`Target`). One that depends on a toolkit's application package (`WINDOWS`, among the
 `Deps` the go command resolves for it) is on the `desktop` surface: the toolkit opens its window there. `Deps` holds
 what the package imports, itself or through another, so a program that imports the package and opens no window reads as
 one too: `reaches` says the surface is inferred (`dynamic.app.stated`). These toolkits compile the C code of their
@@ -29,7 +30,7 @@ from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v5", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v6", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -132,12 +133,19 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             active[mod] = nearest["root"]
     mode_of = {mod: None if mod in active else "off" for mod in mods}
     mains = {}  # folder -> module path. Separate workspaces can use the same path.
+    replaced = {}  # folder -> what its go.mod replaces
     list_failed = set()
     for mod in mods:
         edit = answer(mod, "go mod edit -json", "off", report=False)
-        if edit is not None and (name := (json.loads(edit).get("Module") or {}).get("Path")):
+        written = json.loads(edit) if edit is not None else {}
+        replaced[mod] = _replacements(written)
+        if name := (written.get("Module") or {}).get("Path"):
             mains[mod] = name
         listed_mod = answer(mod, "go list -m -json", mode_of[mod])
+        if listed_mod is None and mode_of[mod] is None:
+            # The go command refuses a whole workspace for one member. Each module still describes itself alone.
+            mode_of[mod] = "off"
+            listed_mod = answer(mod, "go list -m -json", "off")
         if listed_mod is None:
             list_failed.add(mod)
         for module in _stream(listed_mod or ""):
@@ -145,7 +153,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 mains.setdefault(rel(module["Dir"]), module["Path"])
     every_path_known = set(mods) <= mains.keys()
     # A workspace may use a sibling outside its directory. That member need not discover this go.work itself.
-    members = {w["root"]: {mains[m] for m in w["members"] if m in mains} for w in workspaces}
+    members = {w["root"]: {mains[m]: m for m in w["members"] if m in mains} for w in workspaces}
+    # A member's `replace` holds for its whole workspace, after those of the go.work: Go keeps the last member's
+    # (`replacementFrom`, cmd/go/internal/modload/modfile.go). `go list -m all` gives the outcome alone: it downloads the
+    # whole graph and does not say which go.mod writes a requirement.
+    shared = {w["root"]: [(w["root"], work_replacements[w["root"]]),
+                          *((m, replaced[m]) for m in reversed(w["members"]) if m in replaced)] for w in workspaces}
     for mod in mods:
         mode = mode_of[mod]
         module = next((m for m in _stream(answer(mod, "go list -m -json", mode, report=False) or "")
@@ -176,32 +189,30 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         requires = (written or {}).get("Require") or []
         # A module of the checkout is built from its folder only through a `replace` to a path, or when one
         # `go.work` lists both; otherwise Go takes the version it requires as published: no edge.
-        depends = set()
+        depends = {}  # a local dependency's name, or its folder when the module there has another name -> its folder
+        published = len(declarations)
         workspace = active.get(mod)
-        replacements = [(workspace, work_replacements.get(workspace, {})), (mod, _replacements(written))]
         for requirement in requires:
             indirect = requirement.get("Indirect", False)
             name = requirement["Path"]
-            local, remote = None, None
-            for folder, rules in replacements:
-                new = rules.get((name, requirement.get("Version"))) or rules.get((name, ""))
-                if new:
-                    if new.get("Version"):
-                        remote = (new["Path"], new["Version"])
-                    else:
-                        local = posixpath.normpath(posixpath.join(folder, new["Path"]))
-                    break
+            local, remote = members[workspace].get(name) if workspace is not None else None, None
+            if local is None:  # a member is never replaced (Go's own script `work_replace_main_module`)
+                for folder, rules in shared.get(workspace) or [(mod, replaced[mod])]:
+                    new = rules.get((name, requirement.get("Version"))) or rules.get((name, ""))
+                    if new:
+                        if new.get("Version"):
+                            remote = (new["Path"], new["Version"])
+                        else:
+                            local = posixpath.normpath(posixpath.join(folder, new["Path"]))
+                        break
             if local is not None:
                 if local in mods:
                     if not indirect:
-                        depends.add(name if mains.get(local) == name else local)
+                        depends[name if mains.get(local) == name else local] = local
                 else:
                     gaps.append({"kind": "model_partial", "path": manifest,
                                  "detail": f"{name} is replaced by a folder outside the known modules: {local}",
                                  "remedy": "Include the replacement module in the snapshot."})
-            elif remote is None and workspace is not None and name in members[workspace]:
-                if not indirect:
-                    depends.add(name)
             else:
                 # The go command's Indirect flag describes a requirement, never an import or a selected release.
                 package, version = remote or (name, requirement.get("Version"))
@@ -212,9 +223,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         unit = {"name": module["Path"], "kind": "go-module", "root": mod, "manifest": manifest, "source_roots": [mod]}
         if written is not None and every_path_known:  # a module whose path is unknown may be one of its requirements
             unit["depends_on"] = sorted(depends)
+            if roots := {name: folder for name, folder in depends.items() if mains.get(folder) == name}:
+                unit["dependency_roots"] = roots
         if config:
             unit["config"] = config
-        if registries is not None and any(r["Path"] not in mains for r in requires):
+        if registries is not None and len(declarations) > published:
             unit["registries"] = registries
         units.append(unit)
         windows = []  # the packages of the module's programs with windows
