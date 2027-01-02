@@ -20,7 +20,7 @@ from daodan.core.premap import compose, npm_lock, shell, stack_packages
 from daodan.core.premap.mercury_readers import _tool
 from daodan.core.premap.module_graph import declared_image
 
-NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v1", "reader"
+NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v2", "reader"
 
 # Composer's platform packages (php, hhvm, ext-*, lib-*, composer, composer-plugin-api, composer-runtime-api): what the
 # PHP running the project has, never downloaded, so no package; `php` is a toolchain where the file states it. Composer's
@@ -128,7 +128,8 @@ _table = build_units._table
 
 
 def stack_inputs(stack):
-    return [stack.get("package_source"), stack_packages._facts(stack).get("toolchains", [])]
+    facts = stack_packages._facts(stack)
+    return [stack.get("package_source"), facts.get("toolchains", []), _scanned(facts)]
 
 
 def _deno(doc):
@@ -177,14 +178,42 @@ def _conan(name, text):
                         yield call.args[0].value
 
 
-def _images(path, name, text):
+# The names Mercury's own rule takes (mercury/src/rules/spec/docker/dockerfile.ts). `dockerfile-copy.test.js` is a file
+# about one: read as a Dockerfile, it is a manifest nothing can parse.
+DOCKERFILE = re.compile(r"(?!.*\.dockerignore$)(?:(?:docker|container)file(?:[\w-]*|\.[\w.-]+)"
+                        r"|[\w.-]+\.(?:docker|container)file)", re.IGNORECASE | re.ASCII)
+
+
+def _scanned(stack):
+    """The images Mercury's parsers read in each file, as references. None without a scan."""
+    if not stack:
+        return None
+    found = {}
+    for row in stack.get("packages", ()):
+        if row["ecosystem"] == "docker":
+            version = row.get("version", "")
+            separator = "@" if version.startswith("sha256:") else ":" if version else ""
+            found.setdefault(row["declared_in"], []).append(row["name"] + separator + version)
+    return found
+
+
+def _images(path, name, text, scanned=None):
     if compose.is_compose_file(name):
         services, _ = compose.file_services(path, text)
         for service in services:
             yield service.get("image")
+    elif scanned and path in scanned:
+        yield from scanned[path]
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
-        root, said, picked = tree("dockerfile", text + "\n")
+        try:
+            root, said, picked = tree("dockerfile", text + "\n")
+        except ValueError:
+            # This grammar refuses what BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`). After a scan
+            # the file is read, and names no image.
+            if scanned is None:
+                raise
+            return
         stages = {"scratch"}
         for instruction in picked(root, ("from_instruction",)):
             for child in instruction.named_children:
@@ -277,6 +306,7 @@ def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     stack = stack_packages._facts(getattr(context, "stack", {}))
     known = {item["declared_in"] for item in stack.get("toolchains", ())}
+    scanned = _scanned(stack)
     tools, packages, gaps = {}, {}, []
 
     def tool(key, value):
@@ -331,10 +361,8 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(ref, str) and "/" in ref:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
-            elif (not is_template_path(path) and not name.lower().endswith(".dockerignore")
-                  and (compose.is_compose_file(name) or name.lower().startswith(("dockerfile", "containerfile"))
-                       or name.lower().endswith((".dockerfile", ".containerfile")))):
-                for ref in _images(path, name, inventory.text(path)):
+            elif not is_template_path(path) and (compose.is_compose_file(name) or DOCKERFILE.fullmatch(name)):
+                for ref in _images(path, name, inventory.text(path), scanned):
                     if not isinstance(ref, str) or "://" in ref:
                         continue
                     image, _, digest = ref.partition("@")
