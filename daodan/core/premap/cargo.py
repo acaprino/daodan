@@ -39,14 +39,14 @@ from daodan.core.languages import _treesitter
 from daodan.core.languages.semantic import rust_attributes, rust_bindings, rust_path
 from daodan.core.manifest_syntax import tree
 from daodan.core.premap import desktop_entries, shell
-from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
+from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, published, registries, source, stated, whole
 from daodan.core.preparation import pkgconfig, system_packages
 from daodan.core.test_runners import RUST_RUNNER
 from daodan.formats import register
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v3", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v1")
+              "cargo-package-origins-v4", "cargo-system-deps-v2", "cargo-toolchain-msrv-v1", "cargo-dependency-roots-v1")
 SERVICE = ".service"  # a systemd unit (`_service_words`)
 PROJECT_FILES = {"cargo": ("Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"),
                  "rust": register.sources("rust"), None: f"*{SERVICE}"}
@@ -293,9 +293,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         said = [(row["name"], url if public("crates", url) else source(url) or LOCAL)
                 for row in [*outside, *(dep for package in members for dep in package["dependencies"])]
                 for url in [_origin(row.get("source") or "")]]
-        hosts = registries(said[:len(outside)])
+        resolved = said[:len(outside)]
+        hosts = registries(resolved)
         if locks:
-            said = whole("crates", said, CRATES_INDEX)
+            said = whole("crates", published(said, resolved), CRATES_INDEX)
         member_dirs = []
         for package in members:
             manifest = rel(package["manifest_path"])

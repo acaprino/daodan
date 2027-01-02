@@ -113,6 +113,22 @@ def test_a_crate_from_another_registry_or_a_repository_is_named_with_its_origin(
         assert "token" not in json.dumps(facts)
 
 
+def test_a_crate_of_the_workspace_says_nothing_of_the_published_one_with_its_name():
+    """Cargo tells packages of one name apart by their source. Here the lockfile holds `ledger-macros` twice, the member that
+    `ledger-core` takes from its folder and a release of crates.io, and only the release is a package of the inventory."""
+    runs = workspace_answers()
+    for run in runs:
+        if run["command"]["cwd"] == "." and run["result"]["stdout"].startswith("{"):
+            data = json.loads(run["result"]["stdout"])
+            for package in data["packages"]:
+                if package["name"] == "itoa":
+                    package["name"] = "ledger-macros"
+            run["result"]["stdout"] = json.dumps(data)
+    said = {row["path"]: row["origins"] for row in read(runs)["facts"]["package_origins"]}
+    assert said["."] == said["crates/core"] == {
+        "==": "https://github.com/rust-lang/crates.io-index", "ledger-core": "file:"}
+
+
 def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_path, monkeypatch):
     from daodan.core import engine_pass, premap
     from daodan.core.indexers import python, rust
