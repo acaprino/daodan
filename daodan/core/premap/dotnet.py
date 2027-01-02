@@ -18,8 +18,8 @@ same name the evaluation holds: one `packages` fact per package and file that de
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. So has
 each `GlobalPackageReference`, of which NuGet's targets make a reference and its version in every project: where a
 Directory.Packages.props writes one, the evaluation is asked for these items too, as they alone say which file defines
-them. A reference with a version of its own is for the project file to declare. Where that file writes an expression,
-the fact has the version MSBuild gives it. Each
+them. A version that the project file writes is for that file to declare. Where it writes an expression, or another file
+gives the version to its reference (`PackageReference Update`), the fact has the one MSBuild evaluates. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
 defines it, the project file where that is the SDK's own; where that is a file the project imports (a
@@ -229,7 +229,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         for item in items.get("PackageReference", []):
             name = item["Identity"].casefold()
             if version := item.get("VersionOverride") or item.get("Version"):
-                if "$(" in context.inventory.text(manifest) and rel(item["DefiningProjectFullPath"]) == manifest:
+                text = context.inventory.text(manifest)
+                if ("$(" in text or version not in text) and rel(item["DefiningProjectFullPath"]) == manifest:
                     own.setdefault((name, manifest), {"ecosystem": "nuget", "name": item["Identity"],
                                                       "declared_in": manifest, "version": version})
             elif (written := versions.get(name)) and (where := rel(written["DefiningProjectFullPath"])):

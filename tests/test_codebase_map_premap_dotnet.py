@@ -306,6 +306,22 @@ def test_a_reference_has_the_version_that_msbuild_evaluates_from_the_expression_
     assert asked == {"App.csproj": list(dotnet.ITEMS)}
 
 
+def test_a_reference_has_the_version_that_another_file_gives_it(tmp_path):
+    """Without NuGet's own central management a file that every project imports can state the versions, as `Packages.props`
+    does for the SDK Microsoft.Build.CentralPackageVersions. Only the evaluation joins them: the project declares a package
+    with no version. One that the project writes stays with the reader of the file."""
+    path, project = "src/App/App.csproj", "/work/src/App/App.csproj"
+    given = evaluated(PackageReference=[("Example.Library", project, {"Version": "1.2.3"}), ("Example.Own", project, {"Version": "4.0.0"})])
+    given["stdout"] = given["stdout"].replace('"ManagePackageVersionsCentrally": "true"', '"ManagePackageVersionsCentrally": ""')
+    record, _ = evaluate(tmp_path, {
+        "Packages.props": '<Project><ItemGroup><PackageReference Update="Example.Library" Version="1.2.3" /></ItemGroup></Project>\n',
+        path: '<Project Sdk="Microsoft.NET.Sdk">\n<Sdk Name="Example.Versions" Version="2.1.3" />\n<ItemGroup>\n'
+              '<PackageReference Include="Example.Library" />\n<PackageReference Include="Example.Own" Version="4.0.0" />\n'
+              "</ItemGroup></Project>\n"}, {"App.csproj": given})
+    assert sorted((p["name"], p["declared_in"], p.get("version"), len(p["sources"])) for p in record["packages"]) == [
+        ("Example.Library", f"{path}#L4", "1.2.3", 2), ("Example.Own", f"{path}#L5", "4.0.0", 1)]
+
+
 def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
     """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
