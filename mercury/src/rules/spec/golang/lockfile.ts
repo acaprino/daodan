@@ -16,13 +16,19 @@ interface Module {
 interface Manifest {
   Module: string;
   Require: ({ Indirect: boolean } & Module)[] | null;
-  Replace: Record<string, Module | undefined>;
+  /** By `path@version` or `path@`. A target without a version is the folder at `Folder`. */
+  Replace: Record<string, ({ Folder?: string } & Module) | undefined>;
   Use: null | string[];
 }
 
 // A workspace's members can come after the module requiring them. Only use files the
 // provider actually visited, never open a path taken from a use or replace directive.
 const manifests = new WeakMap<BaseProvider, Map<string, Manifest | null>>();
+
+/** The module that a `replace` line is about. */
+function replaced(line: string): string {
+  return line.slice(0, line.lastIndexOf('@'));
+}
 
 /** What the first of `files` to replace the request puts in its place. */
 function replacement(files: Manifest[], request: Module): Module | undefined {
@@ -43,6 +49,10 @@ export const detectGolangLockfile: ComponentMatcher = async (files, provider) =>
     const parsed = text
       ? ((await readWasm(entry.name, text).catch(() => null)) as Manifest | null)
       : null;
+    for (const target of Object.values(parsed?.Replace ?? {})) {
+      if (target && !target.Version)
+        target.Folder = path.resolve(path.dirname(entry.fp), target.Path);
+    }
     let seen = manifests.get(provider);
     if (!seen) {
       seen = new Map();
@@ -86,6 +96,40 @@ interface Workspace {
   files: Manifest[];
   members: Set<string>;
   local: Set<string>;
+  contested: Set<string>;
+}
+
+/**
+ * The modules for which Go refuses a workspace, because its members replace them differently: two members give one line
+ * different targets and the go.work replaces that module at no version (`makeMainModules`,
+ * cmd/go/internal/modload/init.go), or the line for the very release asked differs from that of an earlier member
+ * (`replacementFrom`, modfile.go). Only GOWORK=off builds a member then, each with its own go.mod.
+ */
+function findContested(work: Manifest, members: Manifest[]): Set<string> {
+  const contested = new Set<string>();
+  const decided = new Set(Object.keys(work.Replace).map((line) => replaced(line)));
+  const lines = new Map<string, string>();
+  for (const { Replace } of members) {
+    for (const [line, target] of Object.entries(Replace)) {
+      if (!target) continue;
+      const to = target.Folder ?? `${target.Path}@${target.Version}`;
+      if ((lines.get(line) ?? to) !== to && !decided.has(replaced(line)))
+        contested.add(replaced(line));
+      lines.set(line, to);
+    }
+  }
+  for (const request of members.flatMap(({ Require }) => Require ?? [])) {
+    const line = `${request.Path}@${request.Version}`;
+    if (!lines.has(line) || replacement([work], request)) continue;
+    let earlier: Module | undefined;
+    for (const mod of members) {
+      const exact = mod.Replace[line];
+      if (earlier && exact && (exact.Path !== earlier.Path || exact.Version !== earlier.Version))
+        contested.add(request.Path);
+      earlier = replacement([mod], request) ?? earlier;
+    }
+  }
+  return contested;
 }
 
 /** Keep indirect requirements as sited declarations, separate from direct dependency matches. */
@@ -115,10 +159,15 @@ export function declareGoIndirect(
     for (const member of members) {
       const mod = seen.get(path.join(member, 'go.mod'));
       if (!mod) continue;
-      mods.unshift(mod);
+      mods.push(mod);
       if (mod.Module) local.add(mod.Module);
     }
-    workspaces.set(folder, { files: [work, ...mods], members, local });
+    workspaces.set(folder, {
+      files: [work, ...mods.toReversed()],
+      members,
+      local,
+      contested: findContested(work, mods),
+    });
   }
 
   const active = (folder: string): undefined | Workspace => {
@@ -136,7 +185,8 @@ export function declareGoIndirect(
     for (const request of mod.Require) {
       // Go never replaces a member, and builds a path replacement from its folder.
       if (!request.Indirect || work?.local.has(request.Path)) continue;
-      const target = replacement(work?.files ?? [mod], request);
+      const alone = !work || work.contested.has(request.Path);
+      const target = replacement(alone ? [mod] : work.files, request);
       if (target && !target.Version) continue;
       payload.declare({
         type: 'golang',

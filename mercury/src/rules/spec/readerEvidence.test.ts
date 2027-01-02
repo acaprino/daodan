@@ -1002,6 +1002,65 @@ test('go shares the replacements of a member with its workspace and never replac
   );
 });
 
+test('go leaves a module that two members replace differently to the go.mod of each, and keeps the rest', async () => {
+  const result = await scan({
+    'go.work':
+      'go 1.22\nuse (\n ./app\n ./tools/gen\n ./lib\n)\nreplace example.org/held => ./third\n',
+    'app/go.mod': [
+      'module example.org/app',
+      'require example.org/codec v1.0.0 // indirect; one line, two targets',
+      'require example.org/wire v1.1.0 // indirect; the line of a later member for this very release',
+      'require example.org/core v1.0.0 // indirect; one folder, written from two places',
+      'require example.org/held v1.0.0 // indirect; the go.work decides',
+      'require example.org/lib v0.0.0 // indirect; a member',
+      'replace example.org/codec => example.org/codec-a v1.0.1',
+      'replace example.org/wire => example.org/wire-a v1.1.1',
+      'replace example.org/core => ../core',
+      'replace example.org/held => example.org/held-a v1.0.1',
+    ].join('\n'),
+    'tools/gen/go.mod': [
+      'module example.org/gen',
+      'require example.org/codec v1.0.0 // indirect',
+      'replace example.org/codec => example.org/codec-b v1.0.2',
+      'replace example.org/wire v1.1.0 => example.org/wire-b v1.1.2',
+      'replace example.org/core => ../../core',
+      'replace example.org/held => example.org/held-b v1.0.2',
+    ].join('\n'),
+    'lib/go.mod': 'module example.org/lib\nrequire example.org/core v1.0.0 // indirect\n',
+  });
+  const items = result.toJson('/', true).declarations ?? [];
+
+  expect(items.map((d) => [d.path, d.name, d.version, d.alias]).sort()).toStrictEqual([
+    ['app/go.mod', 'example.org/codec-a', 'v1.0.1', 'example.org/codec'],
+    ['app/go.mod', 'example.org/wire-a', 'v1.1.1', 'example.org/wire'],
+    ['tools/gen/go.mod', 'example.org/codec-b', 'v1.0.2', 'example.org/codec'],
+  ]);
+});
+
+test('go takes the line of the last member, and in one go.mod the line for the release asked', async () => {
+  const result = await scan({
+    'go.work': 'go 1.22\nuse (\n ./app\n ./gen\n)\n',
+    'app/go.mod': [
+      'module example.org/app',
+      'require example.org/wire v1.1.0 // indirect',
+      'replace example.org/wire v1.1.0 => example.org/wire-a v1.1.1',
+    ].join('\n'),
+    'gen/go.mod': 'module example.org/gen\nreplace example.org/wire => example.org/wire-b v1.1.2\n',
+    'apart/go.mod': [
+      'module example.org/apart',
+      'require example.org/wire v1.1.0 // indirect',
+      'replace example.org/wire => example.org/wire-b v1.1.2',
+      'replace example.org/wire v1.1.0 => example.org/wire-a v1.1.1',
+    ].join('\n'),
+  });
+  const items = result.toJson('/', true).declarations ?? [];
+
+  expect(items.map((d) => [d.path, d.name]).sort()).toStrictEqual([
+    ['apart/go.mod', 'example.org/wire-a'],
+    ['app/go.mod', 'example.org/wire-b'],
+  ]);
+});
+
 test('config errors are reported without a URL, but lockfiles never supply endpoint evidence', async () => {
   const files = {
     '/packages.lock.json': '{"url":"https://api.openai.com"}',

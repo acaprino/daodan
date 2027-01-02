@@ -30,7 +30,7 @@ from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v6", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v7", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -59,6 +59,31 @@ def _replacements(data: dict | None) -> dict:
     """Index the directives once, including replacements for a specific version."""
     return {(r["Old"]["Path"], r["Old"].get("Version") or ""): r["New"]
             for r in (data or {}).get("Replace") or []}
+
+
+def _target(rules: dict, asked: tuple) -> dict | None:
+    """What the `replace` lines of one file put in the place of a release: its own line before the general one."""
+    return rules.get(asked) or rules.get((asked[0], ""))
+
+
+def _contested(work: dict, members: dict) -> set[str]:
+    """The modules for which Go refuses a workspace, because its members replace them differently: two members give one line
+    different targets and the go.work replaces that module at no version (`makeMainModules`, cmd/go/internal/modload/init.go),
+    or the line for the very release asked differs from that of an earlier member (`replacementFrom`, modfile.go). `members`:
+    folder -> what its go.mod replaces and the releases it asks for."""
+    decided, lines, out = {path for path, _ in work}, {}, set()
+    for folder, (rules, _) in members.items():
+        for old, new in rules.items():
+            target = new if new.get("Version") else posixpath.normpath(posixpath.join(folder, new["Path"]))
+            if lines.setdefault(old, target) != target and old[0] not in decided:
+                out.add(old[0])
+    for asked in {one for _, requires in members.values() for one in requires if one in lines and not _target(work, one)}:
+        earlier = None
+        for rules, _ in members.values():
+            if earlier and rules.get(asked, earlier) != earlier:
+                out.add(asked[0])
+            earlier = _target(rules, asked) or earlier
+    return out
 
 
 def _command(argv: list[str], cwd: str, env: dict, phase: str) -> dict:
@@ -133,12 +158,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             active[mod] = nearest["root"]
     mode_of = {mod: None if mod in active else "off" for mod in mods}
     mains = {}  # folder -> module path. Separate workspaces can use the same path.
-    replaced = {}  # folder -> what its go.mod replaces
+    replaced, asked = {}, {}  # folder -> what its go.mod replaces, and the releases it asks for
     list_failed = set()
     for mod in mods:
         edit = answer(mod, "go mod edit -json", "off", report=False)
         written = json.loads(edit) if edit is not None else {}
         replaced[mod] = _replacements(written)
+        asked[mod] = [(r["Path"], r.get("Version")) for r in written.get("Require") or []]
         if name := (written.get("Module") or {}).get("Path"):
             mains[mod] = name
         listed_mod = answer(mod, "go list -m -json", mode_of[mod])
@@ -151,12 +177,19 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         for module in _stream(listed_mod or ""):
             if isinstance(module, dict) and module.get("Dir"):
                 mains.setdefault(rel(module["Dir"]), module["Path"])
+    contested = {w["root"]: _contested(work_replacements[w["root"]],
+                                       {m: (replaced[m], asked[m]) for m in w["members"] if m in replaced}) for w in workspaces}
+    for mod, work in active.items():
+        # `go list -m` loads no required module, so it can succeed where Go refuses the packages of the same workspace.
+        if contested[work] and mode_of[mod] is None and answer(mod, "go list -e -json ./...", None) is None:
+            mode_of[mod] = "off"
     every_path_known = set(mods) <= mains.keys()
     # A workspace may use a sibling outside its directory. That member need not discover this go.work itself.
     members = {w["root"]: {mains[m]: m for m in w["members"] if m in mains} for w in workspaces}
     # A member's `replace` holds for its whole workspace, after those of the go.work: Go keeps the last member's
-    # (`replacementFrom`, cmd/go/internal/modload/modfile.go). `go list -m all` gives the outcome alone: it downloads the
-    # whole graph and does not say which go.mod writes a requirement.
+    # (`replacementFrom`, cmd/go/internal/modload/modfile.go). Of a contested module each member has its own, as GOWORK=off
+    # builds it, and the rest of the workspace stays. `go list -m all` gives the outcome alone: it downloads the whole graph
+    # and does not say which go.mod writes a requirement.
     shared = {w["root"]: [(w["root"], work_replacements[w["root"]]),
                           *((m, replaced[m]) for m in reversed(w["members"]) if m in replaced)] for w in workspaces}
     for mod in mods:
@@ -197,9 +230,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             name = requirement["Path"]
             local, remote = members[workspace].get(name) if workspace is not None else None, None
             if local is None:  # a member is never replaced (Go's own script `work_replace_main_module`)
-                for folder, rules in shared.get(workspace) or [(mod, replaced[mod])]:
-                    new = rules.get((name, requirement.get("Version"))) or rules.get((name, ""))
-                    if new:
+                alone = workspace is None or name in contested[workspace]
+                for folder, rules in [(mod, replaced[mod])] if alone else shared[workspace]:
+                    if new := _target(rules, (name, requirement.get("Version"))):
                         if new.get("Version"):
                             remote = (new["Path"], new["Version"])
                         else:
