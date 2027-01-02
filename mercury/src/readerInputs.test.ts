@@ -90,6 +90,7 @@ const read = [
   'build.gradle',
   'composer.json',
   'docker-compose.prod.yml',
+  'dockerfile-sync.instructions.md', // its content says that it is no Dockerfile
   'gradle/libs.versions.toml',
   'main.tf',
   'plugins.sbt',
@@ -129,7 +130,7 @@ const unread = {
   ],
   'it names no package': ['gradle.properties', 'mvnw', 'mvnw.cmd', 'repositories'],
   'the tool looks for another name': ['lib.pom.xml', 'pom.template.xml'],
-  'it only begins like the name of the format': ['composer.yml', 'dockerfile-sync.instructions.md'],
+  'it only begins like the name of the format': ['composer.yml'],
   'GitHub offers it to other repositories and does not run it here': ['workflow-templates/ci.yml'],
   'the inventory reports it as a gap, a binary lockfile': ['bun.lockb'],
   'step 4 of Daodan takes only its `required_version`': ['main.tofu'],
