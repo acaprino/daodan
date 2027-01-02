@@ -147,7 +147,8 @@ def facts(payload, files, gaps, source):
                 elif field == "nodeLocks":
                     value = _lock(row, files)
                 else:
-                    if row["reason"] not in {"unreadable", "invalid-or-unsupported", "binary-lock", "partial-lock", "git-source"}:
+                    if row["reason"] not in {"unreadable", "invalid-or-unsupported", "too-large", "binary-lock",
+                                             "partial-lock", "git-source"}:
                         raise ValueError
                     detail = ("Git dependencies preserve graph edges but have no npm coordinates."
                               if row["reason"] == "git-source" else f"Mercury could not read all facts ({row['reason']}).")

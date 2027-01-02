@@ -220,12 +220,15 @@ def test_the_lockfiles_have_one_budget_of_their_own_where_every_list_counts(monk
              "roots": [[0, "dev"]]}
     npm = {"path": "package-lock.json", "nodes": [{}, {}], "skipped": 1}
     pnpm = {"path": "pnpm-lock.yaml", "nodes": [{}], "edges": [{}], "roots": [{}], "skipped": 0}
-    answer = {"lockfiles": [cargo, None, {"packages": None}], "npmLocks": [npm], "nodeLocks": [pnpm]}
-    monkeypatch.setattr(stack_analyser, "MAX_LOCK_ROWS", 9)
-    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 7)  # five files and the answer itself: their rows are not among them
+    rules = [{"path": "package.json", "selector": [{}, {}]}] * 3
+    answer = {"lockfiles": [cargo, None, {"packages": None}], "npmLocks": [npm], "nodeLocks": [pnpm], "nodeOverrides": rules}
+    monkeypatch.setattr(stack_analyser, "MAX_LOCK_ROWS", 12)
+    # Five files and the answer itself. Their rows are not among them, and no more are the rules that change them.
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 7)
     stack_analyser._check_size(answer)
-    for field, lock in (("lockfiles", {"markers": [""]}), ("npmLocks", {"nodes": [{}]}), ("nodeLocks", {"nonRegistry": [""]})):
-        with pytest.raises(container.Gap, match="exceeds 9 lockfile rows"):
+    for field, lock in (("lockfiles", {"markers": [""]}), ("npmLocks", {"nodes": [{}]}),
+                        ("nodeLocks", {"nonRegistry": [""]}), ("nodeOverrides", {})):
+        with pytest.raises(container.Gap, match="exceeds 12 lockfile rows"):
             stack_analyser._check_size({**answer, field: [*answer[field], lock]})
     with pytest.raises(container.Gap, match="exceeds 7 items"):
         stack_analyser._check_size({"lockfiles": [{"packages": []}] * 7})

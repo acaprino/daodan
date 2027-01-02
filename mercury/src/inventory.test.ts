@@ -155,6 +155,31 @@ test.each([
   }
 );
 
+test('names a manifest with too many override rules, and keeps those of the others', async () => {
+  const rules = Array.from({ length: 130_000 }, (_, i) => [`part-${i}`, '1.0.0']);
+  const provider = new FakeProvider({
+    paths: { '/': ['package.json', 'pnpm-workspace.yaml'] },
+    files: {
+      '/package.json': JSON.stringify({ overrides: Object.fromEntries(rules) }),
+      '/pnpm-workspace.yaml': 'overrides:\n  leaf: ^3\n',
+    },
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+  inventory.finish();
+
+  expect(inventory.nodeOverrides).toStrictEqual([
+    {
+      path: 'pnpm-workspace.yaml',
+      group: 'pnpm.overrides',
+      selector: [{ name: 'leaf' }],
+      name: 'leaf',
+      version: '^3',
+    },
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([{ path: 'package.json', reason: 'too-large' }]);
+}, 60_000);
+
 test('pnpm resolves aliases, peer variants and workspace roots without disclosing a source URL', () => {
   const lock = readLock(
     'web/pnpm-lock.yaml',

@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { findNodeAtLocation, parseTree } from 'jsonc-parser';
 
+import { append } from '../../../common/helpers.js';
 import { parseProjectXml, xmlChildren } from '../../../common/xml.js';
 import { Payload } from '../../../payload/index.js';
 import {
@@ -102,9 +103,10 @@ function enables(project: Record<string, unknown>, property: string): boolean {
         }
       }
     }
-    pending.push(...rows(container, 'Target'));
+    append(pending, rows(container, 'Target'));
     for (const choice of rows(container, 'Choose')) {
-      pending.push(...rows(choice, 'When'), ...rows(choice, 'Otherwise'));
+      append(pending, rows(choice, 'When'));
+      append(pending, rows(choice, 'Otherwise'));
     }
   }
   return declared;

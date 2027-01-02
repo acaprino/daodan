@@ -1,6 +1,7 @@
 import { parse as toml } from 'smol-toml';
 import { parse as yaml } from 'yaml';
 
+import { append } from './common/helpers.js';
 import { knowsVersion } from './lockfileFormats.js';
 import { managersFor } from './managerFiles.js';
 import { OlderFormat, nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
@@ -13,9 +14,9 @@ import type { Override } from './rules/spec/nodejs/overrides.js';
 import type { Lockfile } from './types/index.js';
 
 /**
- * What all the lockfiles of an answer can take together: the elements of their lists, and half of the bytes that Daodan
- * accepts. It counts the rows again in the same way (`_check_size` of `daodan/core/stack_analyser.py`), and refuses the
- * whole answer over them.
+ * What all the lockfiles of an answer and the rules that change them can take together: the elements of their lists, and
+ * half of the bytes that Daodan accepts. It counts the rows again in the same way (`_check_size` of
+ * `daodan/core/stack_analyser.py`), and refuses the whole answer over them.
  */
 const LOCK_ROOM = { rows: 200_000, bytes: 8 * 1024 * 1024 };
 
@@ -78,7 +79,11 @@ export class Inventory {
     for (const [path, doc] of [...this.#manifests, ...this.#workspaces]) {
       const root = this.#manifests.get(path.replace(/pnpm-workspace\.yaml$/, 'package.json'));
       const { rules, partial } = overrides(path, { doc: table(doc), root: table(root) });
-      this.nodeOverrides.push(...rules);
+      if (rules.length > 0 && !this.#fits({ rules })) {
+        this.readerGaps.push({ path, reason: 'too-large' });
+        continue;
+      }
+      append(this.nodeOverrides, rules);
       if (partial) this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
     }
     this.#workspaces.clear();
@@ -271,17 +276,24 @@ export class Inventory {
     }
   }
 
-  /** Keep a lockfile in its list. One that does not fit with those before it is a gap, and a smaller one still can. */
-  #keep<T extends { path: string }>(lock: T, list: T[]): boolean {
-    const lists = Object.values(lock).filter((value) => Array.isArray(value));
+  /** Whether the lists of a file fit with those before it. If they do, they take their room. */
+  #fits<T extends object>(facts: T): boolean {
+    const lists = Object.values(facts).filter((value) => Array.isArray(value));
     const rows = lists.reduce((sum, { length }) => sum + length, 0);
-    const bytes = Buffer.byteLength(JSON.stringify(lock));
+    const bytes = Buffer.byteLength(JSON.stringify(facts));
     const fits = rows <= this.#room.rows && bytes <= this.#room.bytes;
     if (fits) {
       this.#room.rows -= rows;
       this.#room.bytes -= bytes;
-      list.push(lock);
-    } else this.lockfiles.push({ path: lock.path, packages: [], reason: 'too-large' });
+    }
+    return fits;
+  }
+
+  /** Keep a lockfile in its list. One that does not fit is a gap, and a smaller one after it still can. */
+  #keep<T extends { path: string }>(lock: T, list: T[]): boolean {
+    const fits = this.#fits(lock);
+    if (fits) list.push(lock);
+    else this.lockfiles.push({ path: lock.path, packages: [], reason: 'too-large' });
     return fits;
   }
 

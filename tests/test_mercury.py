@@ -499,6 +499,14 @@ def test_override_with_a_foreign_manager_cannot_claim_an_npm_lock(real_stack, tm
     assert rule["name"] == "leaf" and "locations" not in rule
 
 
+def test_a_manifest_with_too_many_override_rules_is_a_gap_and_the_rest_of_the_project_stays(real_stack, tmp_path):
+    many = {f"part-{i}": "1.0.0" for i in range(130_000)}
+    stack, _ = recognize(tmp_path, {"package.json": {"overrides": many}, "web/package.json": {"overrides": {"leaf": "2"}}})
+    assert [(rule["path"], rule["name"]) for rule in stack["node_overrides"]] == [("web/package.json", "leaf")]
+    [gap] = [gap for gap in stack["gaps"] if gap["kind"] == "model_partial"]
+    assert gap["path"] == "package.json" and "too-large" in gap["detail"]
+
+
 def test_override_rules_need_a_current_scanner_and_a_verified_manifest():
     from daodan.core import stack_analyser
 

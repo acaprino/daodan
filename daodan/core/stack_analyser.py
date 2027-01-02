@@ -36,7 +36,8 @@ HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024  # bound the JSON before expanding it into Python objects
 MAX_ITEMS = 100_000  # all lists across the whole component tree, before normalization
 LOCKFILES = ("lockfiles", "nodeLocks", "npmLocks")
-MAX_LOCK_ROWS = 200_000  # all lists of all lockfiles. Mercury stops at the same count (`LOCK_ROOM`) and names the rest
+# All lists of all lockfiles, and the rules that change them. Mercury stops here too (`LOCK_ROOM`) and names the rest.
+MAX_LOCK_ROWS = 200_000
 UNSET = ("NODE_", "NPM_CONFIG_")  # what Node and npm read as options, module paths or config
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
 _failed_lock = threading.Lock()
@@ -218,9 +219,10 @@ def _lists(item: object) -> dict[str, list]:
 def _check_size(answer: dict) -> None:
     fields = _lists(answer)
     locks = [lock for field in LOCKFILES for lock in fields.get(field, ())]
-    if sum(len(rows) for lock in locks for rows in _lists(lock).values()) > MAX_LOCK_ROWS:
+    rules = fields.pop("nodeOverrides", [])
+    if len(rules) + sum(len(rows) for lock in locks for rows in _lists(lock).values()) > MAX_LOCK_ROWS:
         raise Gap(f"Mercury's output exceeds {MAX_LOCK_ROWS} lockfile rows", "analyze a smaller project")
-    pending = [answer]
+    pending = [fields]
     count = 1
     while pending:
         fields = _lists(pending.pop())

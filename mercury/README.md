@@ -194,7 +194,8 @@ tells those of development, and `readerGaps` names the file. At `version = 1` no
 
 All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
 element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
-and a smaller one after it still can. Daodan counts the rows again in the same way.
+and a smaller one after it still can. The rules of `nodeOverrides` share the same room, each as a row: a manifest whose
+rules do not fit gives none, and is in `readerGaps` as `too-large`. Daodan counts the rows again in the same way.
 
 **Example.** Each of the shop's 60 services has a `Cargo.lock` of 1,200 packages and 3,600 links. The first 41 are in the
 answer, and the other 19 are `too-large`. Without the limit, Daodan would refuse the whole answer.
