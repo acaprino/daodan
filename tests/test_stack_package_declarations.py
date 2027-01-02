@@ -339,6 +339,33 @@ def test_lockfiles_that_do_not_fit_together_are_gaps_and_the_scan_stays(real_sta
         stack_analyser._check_size(answers[0])
 
 
+def test_a_published_crate_that_replace_takes_out_of_the_lock_is_no_package(real_stack, tmp_path):
+    """`[replace]` builds the crate of the folder, and Cargo keeps the row of the published one. That row once gave its advisories."""
+    crates = "registry+https://github.com/rust-lang/crates.io-index"
+    manifest = snapshot_of(tmp_path, {
+        "Cargo.toml": '[workspace]\nmembers = ["app"]\n[replace]\n"widget:1.5.0" = { path = "vendor/widget" }\n',
+        "app/Cargo.toml": '[package]\nname = "app"\nversion = "0.1.0"\n[dependencies]\nwidget = "1.5"\n', "app/src/lib.rs": "",
+        "vendor/widget/Cargo.toml": '[package]\nname = "widget"\nversion = "1.5.0"\n', "vendor/widget/src/lib.rs": "",
+        "Cargo.lock": f'''version = 4
+[[package]]
+name = "app"
+version = "0.1.0"
+dependencies = ["widget 1.5.0 ({crates})"]
+[[package]]
+name = "widget"
+version = "1.5.0"
+[[package]]
+name = "widget"
+version = "1.5.0"
+source = "{crates}"
+replace = "widget 1.5.0"
+'''})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, (premap.stack_packages,))
+    assert not [lock for lock in facts.get("lockfiles", ()) if lock.get("packages")]
+    assert [(row["path"], row["origins"]) for row in facts["package_origins"]] == [(".", {"app": "file:", "widget": "file:"})]
+
+
 def test_the_lockfiles_of_a_folder_say_together_where_its_packages_come_from():
     """A package of the public registry needs no name, and what the lockfile does not say is left to the settings."""
     rows = [{"path": "api/Pipfile.lock", "ecosystem": "pypi", "packages": [["requests", "2.32.5"]],

@@ -514,6 +514,69 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
       'https://index.crates.io': ['serde'],
     },
   },
+  {
+    name: 'Cargo.lock', // `[replace]` leaves the row of the crate it takes out beside that of the one Cargo builds.
+    text: `version = 4
+[[package]]
+name = "app"
+version = "0.1.0"
+dependencies = [
+ "forked 1.0.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "widget 1.5.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+[[package]]
+name = "forked"
+version = "1.0.0"
+source = "git+${repository}#${commit}"
+[[package]]
+name = "forked"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+replace = "forked 1.0.0 (git+${repository})"
+[[package]]
+name = "serde"
+version = "1.0.228"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+[[package]]
+name = "widget"
+version = "1.5.0"
+dependencies = ["serde"]
+[[package]]
+name = "widget"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+replace = "widget 1.5.0"
+`,
+    type: 'cargo',
+    packages: [
+      ['forked', '1.0.0'],
+      ['serde', '1.0.228'],
+    ],
+    roots: [
+      [0, 'cargo:app'],
+      [1, 'cargo:widget'],
+    ],
+    origins: {
+      'file:': ['app', 'widget'],
+      'https://example.org': ['forked'],
+      'https://index.crates.io': ['serde'],
+    },
+  },
+  {
+    name: 'Cargo.lock', // Without `replace` both are built: another crate takes the published one.
+    text: `[[package]]
+name = "widget"
+version = "1.5.0"
+[[package]]
+name = "widget"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`,
+    type: 'cargo',
+    partial: true,
+    packages: [['widget', '1.5.0']],
+    origins: { 'file:': ['widget'], 'https://index.crates.io': ['widget'] },
+  },
   ...['Gemfile.lock', 'gems.locked'].map((name) => ({
     name,
     text: `GIT

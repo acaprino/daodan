@@ -1,6 +1,7 @@
 """Resolve Cargo's archived container output, without running the project or fetching crates."""
 import gzip
 import json
+import posixpath
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,6 +19,75 @@ def workspace_answers():
 def read(runs):
     context = SimpleNamespace(inventory=SimpleNamespace(files=(), headers={}))
     return cargo.read(context, [r["command"] for r in runs], [r["result"] for r in runs])
+
+
+CRATES = "registry+https://github.com/rust-lang/crates.io-index"
+
+
+def workspace(crates, members, tables="", lock=True):
+    """The files of a Cargo workspace at the root, and the runner that answers as Cargo 1.100 does for it. `crates`: `name version` -> its
+    folder, None for one of crates.io, and its requests: `name requirement` -> the folder that the request names, or None, and the
+    crate Cargo takes. `tables`: the rest of the root's manifest. Without a `lock` Cargo refuses `--locked` and resolves nothing, as in
+    the folder of a crate that is no member."""
+    files, rows, packages = {}, [], []
+    for crate, (folder, requests) in crates.items():
+        name, version = crate.split()
+        home = posixpath.normpath(f"/work/{folder}") if folder else f"/registry/{name}-{version}"
+        asked = [(*request.split(), path) for request, (path, _) in requests.items()]
+        if folder:
+            files[posixpath.normpath(f"{folder}/src/lib.rs")] = ""
+            files[posixpath.normpath(f"{folder}/Cargo.toml")] = (
+                f'[package]\nname = "{name}"\nversion = "{version}"\n[dependencies]\n' + "".join(
+                    f'{dep} = {{ version = "{need}"' + (f', path = "{posixpath.relpath(path, folder)}"' if path else "") + " }\n"
+                    for dep, need, path in asked))
+        rows.append(f'\n[[package]]\nname = "{name}"\nversion = "{version}"\n' + ("" if folder else f'source = "{CRATES}"\n')
+                    + f"dependencies = {json.dumps([taken for _, taken in requests.values()])}\n")
+        packages.append({
+            "id": crate, "name": name, "version": version, "source": None if folder else CRATES, "manifest_path": f"{home}/Cargo.toml",
+            "targets": [{"kind": ["lib"], "name": name, "src_path": f"{home}/src/lib.rs"}],
+            "dependencies": [{"name": dep, "req": f"^{need}", "rename": None, "optional": False,
+                              **({"source": None, "path": f"/work/{path}"} if path else {"source": CRATES})} for dep, need, path in asked]})
+    files["Cargo.toml"] = files.get("Cargo.toml", "") + "[workspace]\nmembers = {}\n{}".format(
+        json.dumps([folder for crate in members for folder in crates[crate][:1] if folder != "."]), tables)
+    nodes = [{"id": crate, "deps": [{"name": taken.split()[0], "pkg": taken, "dep_kinds": [{"kind": None, "target": None}]}
+                                    for _, taken in requests.values()]} for crate, (_, requests) in crates.items() if lock]
+    if lock:
+        files["Cargo.lock"] = "version = 4\n" + "".join(rows)
+
+    def answer(folder, mode):
+        alone = [one["id"] for one in packages if crates[one["id"]][0] == folder != "."]
+        if alone and alone[0] in members:
+            return "/work\n"
+        resolved = mode == "--locked"
+        if resolved and (alone or not lock):
+            return ""
+        return json.dumps({"workspace_root": posixpath.normpath(f"/work/{folder}"), "workspace_members": alone or members,
+                           "packages": [one for one in packages if resolved or one["id"] in (alone or members)],
+                           "resolve": {"nodes": nodes} if resolved else None})
+
+    def run(commands, **_):
+        said = [answer(one["cwd"], one["argv"][-1]) for one in commands]
+        return [{"returncode": 0 if text else 101, "stdout": text, "stderr": "" if text else "error: because --locked was passed", "root": "/work"}
+                for text in said]
+    return files, run
+
+
+# Without a lock: `app` asks crates.io for the crate that `tool` takes from the workspace.
+UNLOCKED = {"app 0.1.0": ("app", {"widget 1.9": (None, None)}), "tool 0.1.0": ("tool", {"widget 1.5": ("widget", None)}),
+            "widget 1.5.0": ("widget", {})}
+
+
+def at_the_root(crates):
+    """The same crates with `app` in the folder of the workspace."""
+    return {crate: ("." if folder == "app" else folder, requests) for crate, (folder, requests) in crates.items()}
+
+
+def test_without_a_lock_the_folder_one_member_names_says_nothing_of_the_crate_another_asks_of_crates_io():
+    files, run = workspace(UNLOCKED, ["app 0.1.0", "tool 0.1.0", "widget 1.5.0"], lock=False)
+    context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), headers={}))
+    commands = cargo.commands(context)
+    said = cargo.read(context, commands, run(commands))["facts"]["package_origins"]
+    assert {origin for row in said for origin in row["origins"].values()} == {"https://github.com/rust-lang/crates.io-index"}
 
 
 def test_workspace_graph_preserves_which_member_introduces_each_dependency():
