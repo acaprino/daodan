@@ -871,6 +871,81 @@ test('language counts use the same evidence as shared and compound extensions', 
   expect(result.languages).toStrictEqual({ 'Objective-C': 1, MATLAB: 1, Rust: 1 });
 });
 
+test('go indirect requirements have their own sites and do not identify technologies', async () => {
+  const result = await scan({
+    'a/go.mod': [
+      'module example.org/a',
+      'require github.com/gin-gonic/gin v1.9.0 // indirect',
+      'require (',
+      '  "example.org/tool" v1.0.0 // indirect; needed by the generator',
+      '  example.org/app v1.2.0 // indirect usage is possible',
+      ')',
+      'exclude example.org/old v1.0.0',
+    ].join('\n'),
+    'b/go.mod': 'module example.org/b\nrequire github.com/gin-gonic/gin v1.8.1 // indirect\n',
+    'b/go.sum': 'example.org/sum v1.0.0 h1:fake=\n',
+  });
+  const items = result.toJson('/', true).declarations ?? [];
+
+  expect(result.techs).not.toContain('gin');
+  expect(result.dependencies).toStrictEqual([['golang', 'example.org/app', 'v1.2.0']]);
+  expect(items).toHaveLength(4);
+  expect(items.filter((item) => item.group === 'indirect')).toStrictEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        name: 'github.com/gin-gonic/gin',
+        version: 'v1.9.0',
+        path: 'a/go.mod',
+      }),
+      expect.objectContaining({
+        name: 'github.com/gin-gonic/gin',
+        version: 'v1.8.1',
+        path: 'b/go.mod',
+      }),
+      expect.objectContaining({ name: 'example.org/tool', path: 'a/go.mod' }),
+    ])
+  );
+});
+
+test('go applies workspace rules only to members and never turns a local replacement into a release', async () => {
+  const result = await scan({
+    'go.work': 'go 1.22\nuse (\n ./a\n ./lib\n)\nreplace example.org/a1 => ./lib\n',
+    'a/go.mod': [
+      'module example.org/a',
+      'require example.org/lib v1.0.0 // indirect',
+      'require example.org/a1 v1.0.0 // indirect',
+      'require example.org/a2 v1.0.0 // indirect',
+      'require example.org/a3 v1.0.0 // indirect',
+      'replace example.org/a1 => example.org/remote v1.0.0',
+      'replace example.org/a2 => ../elsewhere',
+      'replace example.org/a3 v1.0.0 => example.org/fork v1.1.0',
+      'replace example.org/a3 => ../lib',
+    ].join('\n'),
+    'lib/go.mod': 'module example.org/lib\n',
+    'other/go.mod': 'module example.org/b\nrequire example.org/lib v1.2.0 // indirect\n',
+  });
+  const items = result.toJson('/', true).declarations;
+
+  expect(items).toHaveLength(2);
+  expect(items).toStrictEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        path: 'a/go.mod',
+        name: 'example.org/fork',
+        alias: 'example.org/a3',
+        version: 'v1.1.0',
+        group: 'indirect',
+      }),
+      expect.objectContaining({
+        path: 'other/go.mod',
+        name: 'example.org/lib',
+        version: 'v1.2.0',
+        group: 'indirect',
+      }),
+    ])
+  );
+});
+
 test('config errors are reported without a URL, but lockfiles never supply endpoint evidence', async () => {
   const files = {
     '/packages.lock.json': '{"url":"https://api.openai.com"}',

@@ -9,7 +9,7 @@ register({
   files: ['go.mod', 'main.go'],
   extensions: ['.go'],
   detect: [detectGolangLockfile, detectGolangComponent],
-  reads: ['go.mod', 'main.go'],
+  reads: ['go.mod', 'go.work', 'main.go'],
   dependencies: [
     { type: 'docker', name: 'golang' },
     { type: 'docker', name: 'circleci/golang' },

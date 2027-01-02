@@ -3,6 +3,7 @@ import path from 'node:path';
 import { dependencies } from '../loader.js';
 import { Payload } from '../payload/index.js';
 import { folderFilter } from '../provider/base.js';
+import { declareGoIndirect } from '../rules/spec/golang/lockfile.js';
 
 import type { Inventory } from '../inventory.js';
 import type { BaseProvider } from '../provider/base.js';
@@ -114,6 +115,7 @@ export async function analyser(opts: AnalyserOptions): Promise<Payload> {
   const pl = new Payload({ name: 'main', folderPath: '/' });
 
   await pl.recurse({ ...opts, provider }, provider.basePath);
+  declareGoIndirect(pl, { provider, inventory: opts.inventory });
   opts.inventory?.finish();
 
   // They go on the root component: nothing says which module of the project another tool meant.

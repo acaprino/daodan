@@ -1,6 +1,6 @@
 # Unificare in Mercury la lettura delle dipendenze
 
-**Stato al 1° gennaio 2027.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
+**Stato al 2 gennaio 2027.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
 `1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è successiva.
 L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
 La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
@@ -24,7 +24,7 @@ il tempo cumulato dei passi 1–4 passa da 21 h 26 min a 15 h 42 min (−26,7%).
 28,6% sui 205 casi con i lettori attivi, gli stessi conteggi degli errori principali per fonte e le stesse
 radici con installazione Node parziale. Le prove si fermano prima della ricerca degli avvisi di sicurezza.
 
-**La parità delle dichiarazioni manca.** In 41 progetti il vecchio lettore riportava 2.444 dipendenze
+**Confronto originale in Kiri.** In 41 progetti il vecchio lettore riportava 2.444 dipendenze
 indirette Go assenti dopo la migrazione, contate una volta per nome e progetto. Per npm mancano 82
 associazioni tra libreria risolta e unità, con 65 combinazioni distinte di progetto, nome, versione
 e lockfile ancora leggibili. Coincidono tutte le 50.831 selezioni npm confrontate per posizione.
@@ -32,9 +32,15 @@ La [verifica della correzione Rust](../../benchmarks/mercury-kiri/README.md#carg
 recupera le 3.155 associazioni Cargo perse su `hoppscotch` e `axum`, insieme al modulo e ai tre
 comandi mancanti in `hoppscotch`. I totali del corpus restano quelli della migrazione originale.
 
-**Prossime prove.** Ripetere i casi Go, Node, Python, Maven e NuGet sulla versione corrente prima di
-attribuirle gli stessi esiti. Tenere separati i requisiti indiretti dalle sostituzioni locali e la
-versione richiesta da quella risolta. Confrontare poi l’inventario e gli avvisi del passo 9 con
+**Esempio.** Il negozio cita un modulo come indiretto in due file `go.mod`. Mercury conserva entrambe
+le dichiarazioni. Nel confronto dei nomi per progetto quel modulo conta una volta.
+
+**Go, verifica statica su `.42`.** Rileggendo i [79 manifesti dei 41 progetti](../../benchmarks/mercury-kiri/README.md#go-indirect-requirements)
+Mercury recupera 2.814 richieste indirette e tutte le 2.444 coppie progetto e modulo mancanti.
+Il dato riguarda i file salvati e lascia invariati i totali della prova in Kiri.
+
+**Prossime prove.** Ripetere in Kiri i casi Go con i workspace completi e i casi Node, Python, Maven e NuGet
+sulla versione corrente. Confrontare poi l’inventario e gli avvisi del passo 9 con
 un’unica edizione del catalogo. Restano da verificare le varianti non coperte dai campioni.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.

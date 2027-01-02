@@ -1,6 +1,6 @@
 {
  "schema": "daodan/file-criteria/v1",
- "scanner": "1.27.6-daodan.41",
+ "scanner": "1.27.6-daodan.42",
  "criteria": {
   "*.MODULE.bazel": {"core/premap/bazel.py": ["bazel"]},
   "*._coffee": {"stack-analyzer": ["coffeescript"]},
@@ -677,7 +677,7 @@
   "gnumakefile.*": {"core/engine_pass.py": [], "core/source_files.py": []},
   "go.mod": {"core/build_units.py": ["golang"], "core/dynamic/go.py": ["golang"], "core/engine_pass.py": [], "core/indexers/go.py": ["golang"], "core/premap/go.py": ["golang"], "core/premap/mercury_manifests.py": ["golang"], "core/premap/module_graph.py": ["golang"], "core/preparation/go.py": ["golang"], "core/source_files.py": [], "stack-analyzer": ["golang"], "ui/packet.py": []},
   "go.sum": {"core/indexers/go.py": ["golang"], "core/premap/go.py": ["golang"], "core/review_roster.py": ["golang"]},
-  "go.work": {"core/build_units.py": ["golang"], "core/engine_pass.py": [], "core/module_derive.py": ["golang"], "core/premap/go.py": ["golang"], "core/premap/module_graph.py": ["golang"], "core/preparation/go.py": ["golang"], "core/source_files.py": [], "stack-analyzer": []},
+  "go.work": {"core/build_units.py": ["golang"], "core/engine_pass.py": [], "core/module_derive.py": ["golang"], "core/premap/go.py": ["golang"], "core/premap/module_graph.py": ["golang"], "core/preparation/go.py": ["golang"], "core/source_files.py": [], "stack-analyzer": ["golang"]},
   "go.work.sum": {"core/premap/go.py": ["golang"], "core/review_roster.py": ["golang"]},
   "gotk-components.yaml": {"stack-analyzer": []},
   "gotk-components.yml": {"stack-analyzer": []},

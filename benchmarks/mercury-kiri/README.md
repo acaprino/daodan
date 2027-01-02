@@ -2,7 +2,7 @@
 
 **Steps 1–4 took 26.7% less time. Declaration parity failed.** Of 254 paired
 projects, 251 ran faster with Mercury. On the 205 pairs with comparable
-reader outcomes, elapsed time fell by 28.6%. The clearest remaining gap is
+reader outcomes, elapsed time fell by 28.6%. The original run missed
 2,444 indirect Go requirements across 41 projects, counted once per name
 and project. An absent declaration alone cannot tell us whether an advisory
 would be missed.
@@ -11,8 +11,8 @@ The run ended on 1 January 2027. It compares
 [Daodan 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb)
 (`1.27.6-daodan.35` with Renovate 44.239.1) with
 [Daodan c13de38e5](https://github.com/acaprino/daodan/tree/c13de38e55565b183f27598d615e9c4711e316aa)
-(`1.27.6-daodan.37` with Mercury). The [separate Rust checks](#cargo-minimum-and-workspace-discovery)
-use later builds. The corpus totals preserve the original comparison.
+(`1.27.6-daodan.37` with Mercury). The [Rust checks](#cargo-minimum-and-workspace-discovery)
+and [Go replay](#go-indirect-requirements) use later builds. The corpus totals preserve the original comparison.
 
 ## Time
 
@@ -117,6 +117,51 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   `bootzooka`, `.fvmrc` in `localsend` and `WORKSPACE.bzlmod` in `re2`. Common files
   have matching hashes. The other 250 pairs have identical inventory digests.
   File discovery alone does not establish package extraction.
+
+## Go indirect requirements
+
+**Example.** A shop requests a module directly in its API and indirectly in a generator.
+Recovering the second declaration adds one site. The project already had the module's name.
+
+On 2 January 2027 the packaged Mercury `1.27.6-daodan.42` read [79 saved manifests](go-indirect.csv)
+from 41 projects on Node 22.23.4. The comparison used Daodan `2038f676b` with its original
+`.41` package and with the Go change. Both runs saw just the saved `go.mod` files.
+
+| Static measure | Result |
+| --- | ---: |
+| Original declarations preserved, including file and version | 1,068 of 1,068 |
+| Indirect requests recovered by file, name and version | 2,814 of 2,814 |
+| Indirect requests retained as declared evidence in step 9 | 2,814 |
+| Distinct project and module pairs among those requests | 2,493 |
+| Of those, already declared directly elsewhere in the project | 49 |
+| Previously missing indirect project and module pairs recovered | 2,444 of 2,444 |
+
+Technology evidence was identical across the component trees. The other eight old Go identities were
+seven project and path pairs and one module named by a replacement without a matching requirement.
+The [reader tests](../../mercury/src/rules/spec/readerEvidence.test.ts) exercise membership and
+replacement rules separately. This replay excludes `go.work`, native model execution and installation.
+Step 9 used no advisory database. Go requests remain `unsupported_ecosystem`.
+
+As an independent check, copy Daodan's [pre-map manifest](../../daodan/core/premap/go.mod)
+and [Mercury's parser manifest](../../mercury/scalibr/go.mod) from this change into an empty tree.
+The `gomod` grammar in [manifest_syntax](../../daodan/core/manifest_syntax.py) finds 237
+`require_spec` nodes with a `// indirect` comment. Mercury reported exactly those 237 file, name
+and version combinations. Neither file contributed to the original comparison.
+
+Two wider checks failed on both the base revision and the change in Cloud. The Cargo desktop
+test in `tests/test_codebase_map_premap.py` expected an unset surface and got `desktop`. The
+memory exhaustion test in `mercury/src/lockfiles.test.ts` exceeded 10 seconds on a nested
+`pdm.lock` in isolation on each revision. A separate check of the shipped reader confirmed that
+it reported a parser failure and then read `dplyr` 1.1.4 from the next `renv.lock`.
+
+To repeat, use the commits in [timing.csv](timing.csv) and copy only each listed file to
+`<root>/<case>/<path>`. Check the file bytes against `file_sha256`. Call
+`daodan.core.stack_analyser.run(root)` with empty exclusions on this copy for each release.
+Collect declarations across the component tree. Compare the original rows with the new ones
+outside `group=indirect`. For each file, sort the expected indirect pairs by name and version.
+`requests_sha256` hashes the concatenated UTF-8 lines `name@version`, each ending in LF.
+Check the count and hash both in Mercury and after `stack_recognition.found`, `premap.join`
+and `scan.report`, using each declared evidence path and its component's requirement.
 
 ## Repeat a pair
 

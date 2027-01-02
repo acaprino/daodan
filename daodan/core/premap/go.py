@@ -29,7 +29,7 @@ from daodan.core.premap import origins
 from daodan.formats import register
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
-CACHE_KEYS = ("go-starts-and-requirements-v3", "go-window-builds-v1")
+CACHE_KEYS = ("go-starts-and-requirements-v4", "go-window-builds-v1")
 # `go list` reads the sources: a package's name and its imports.
 PROJECT_FILES = {"golang": ("go.mod", "go.sum", "go.work", "go.work.sum", *register.sources("go"))}
 # The package a program of each toolkit creates its windows from, by its import path. Wails, whose program needs its own
@@ -52,6 +52,12 @@ def _stream(text: str) -> list:
         while at < len(text) and text[at].isspace():
             at += 1
     return out
+
+
+def _replacements(data: dict | None) -> dict:
+    """Index the directives once, including replacements for a specific version."""
+    return {(r["Old"]["Path"], r["Old"].get("Version") or ""): r["New"]
+            for r in (data or {}).get("Replace") or []}
 
 
 def _command(argv: list[str], cwd: str, env: dict, phase: str) -> dict:
@@ -105,7 +111,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if cleaned and cleaned not in registries:
                 registries.append(cleaned)
     declarations = []
-    work_data = {}
+    work_replacements = {}
     for cwd, argv, _mode in [k for k in answers if k[1] == "go work edit -json"]:
         text = answer(cwd, argv, None)
         if text is None:
@@ -113,7 +119,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         data = json.loads(text)
         members = [posixpath.normpath(posixpath.join(cwd, use["DiskPath"])) if cwd != "." else
                    posixpath.normpath(use["DiskPath"]) for use in data.get("Use") or []]
-        work_data[cwd] = data
+        work_replacements[cwd] = _replacements(data)
         workspaces.append({"tool": "go", "root": cwd, "members": members})
         work = "go.work" if cwd == "." else f"{cwd}/go.work"
         toolchains += [{"tool": "go", "version": data[key], "declared_in": work} for key in ("Go", "Toolchain") if data.get(key)]
@@ -169,35 +175,38 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         # A module of the checkout is built from its folder only through a `replace` to a path, or when one
         # `go.work` lists both; otherwise Go takes the version it requires as published: no edge.
         depends = set()
+        workspace = active.get(mod)
+        replacements = [(workspace, work_replacements.get(workspace, {})), (mod, _replacements(written))]
         for requirement in requires:
-            if requirement.get("Indirect"):
-                continue
+            indirect = requirement.get("Indirect", False)
             name = requirement["Path"]
             local, remote = None, None
-            for folder, data in [(mod, written), (active.get(mod), work_data.get(active.get(mod)))]:
-                matches = [r for r in (data or {}).get("Replace") or [] if r["Old"]["Path"] == name
-                           and (not r["Old"].get("Version") or r["Old"]["Version"] == requirement.get("Version"))]
-                if matches:
-                    new = max(matches, key=lambda r: bool(r["Old"].get("Version")))["New"]
+            for folder, rules in replacements:
+                new = rules.get((name, requirement.get("Version"))) or rules.get((name, ""))
+                if new:
                     if new.get("Version"):
-                        local, remote = None, (new["Path"], new["Version"])
+                        remote = (new["Path"], new["Version"])
                     else:
-                        local, remote = posixpath.normpath(posixpath.join(folder, new["Path"])), None
+                        local = posixpath.normpath(posixpath.join(folder, new["Path"]))
+                    break
             if local is not None:
                 if local in mods:
-                    depends.add(name if mains.get(name) == local else local)
+                    if not indirect:
+                        depends.add(name if mains.get(name) == local else local)
                 else:
                     gaps.append({"kind": "model_partial", "path": manifest,
                                  "detail": f"{name} is replaced by a folder outside the known modules: {local}",
                                  "remedy": "Include the replacement module in the snapshot."})
-            elif remote is not None:
-                declarations.append({"ecosystem": "go", "name": remote[0], "declared_in": manifest,
-                                     "version": remote[1]})
-            elif name in mains and mod in active and active.get(mains[name]) == active[mod]:
-                depends.add(name)
+            elif remote is None and name in mains and mod in active and active.get(mains[name]) == active[mod]:
+                if not indirect:
+                    depends.add(name)
             else:
-                declarations.append({"ecosystem": "go", "name": name, "declared_in": manifest,
-                                     **({"version": requirement["Version"]} if requirement.get("Version") else {})})
+                # The go command's Indirect flag describes a requirement, never an import or a selected release.
+                package, version = remote or (name, requirement.get("Version"))
+                declarations.append({"ecosystem": "go", "name": package, "declared_in": manifest,
+                                     **({"version": version} if version else {}),
+                                     **({"group": "indirect"} if indirect else {}),
+                                     **({"alias": name} if indirect and package != name else {})})
         unit = {"name": module["Path"], "kind": "go-module", "root": mod, "manifest": manifest, "source_roots": [mod]}
         if written is not None and every_path_known:  # a module whose path is unknown may be one of its requirements
             unit["depends_on"] = sorted(depends)

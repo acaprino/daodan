@@ -141,6 +141,63 @@ def test_large_package_join_preserves_sites_conditions_and_source_multiplicity(m
     assert all(p["sources"] == ["a", "b"] and p["declared_in"].endswith("#L2") for p in joined[:-1])
 
 
+def test_go_indirect_requirements_from_the_tool_keep_their_role_and_local_boundary():
+    from daodan.core.premap import go
+    from daodan.security import scan
+
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["go.work", "a/go.mod", "b/go.mod"]))
+    commands = go.commands(ctx)
+    work = {"Use": [{"DiskPath": "./a"}, {"DiskPath": "./b"}],
+            "Replace": [{"Old": {"Path": "example.org/override"}, "New": {"Path": "./b"}}]}
+    requires = [{"Path": "example.org/" + name, "Version": "v1.0.0", "Indirect": True}
+                for name in ("external", "b", "local", "remote", "override")]
+    replaces = [{"Old": {"Path": "example.org/local"}, "New": {"Path": "../b"}},
+                {"Old": {"Path": "example.org/remote", "Version": "v1.0.0"},
+                 "New": {"Path": "example.org/fork", "Version": "v1.2.3"}},
+                {"Old": {"Path": "example.org/override"}, "New": {"Path": "example.org/wrong", "Version": "v1.0.0"}}]
+    results = []
+    for command in commands:
+        root = command["cwd"]
+        module = {"Path": "example.org/" + root, "Dir": "/work/" + root}
+        edit = {"Module": module, **({"Require": requires, "Replace": replaces} if root == "a" else {})}
+        output = {"go work edit -json": work, "go mod edit -json": edit, "go list -m -json": module,
+                  "go env -json GOPROXY": {"GOPROXY": "off"}}.get(" ".join(command["argv"]))
+        results.append({"returncode": 0, "root": "/work", "stderr": "",
+                        "stdout": json.dumps(output) if output else ""})
+    result = go.read(ctx, commands, results)
+    assert not result["gaps"]
+    facts = result["facts"]
+    assert all(unit["depends_on"] == [] for unit in facts["units"])
+    declared = {"ecosystem": "go", "declared_in": "a/go.mod", "group": "indirect"}
+    assert facts["packages"] == [
+        {**declared, "name": "example.org/external", "version": "v1.0.0"},
+        {**declared, "name": "example.org/fork", "alias": "example.org/remote", "version": "v1.2.3"}]
+    report = scan.report(None, {"modules": []}, facts)
+    assert len(report["components"]) == 2
+    for row in report["components"]:
+        assert row["state"] == "unsupported_ecosystem"
+        assert "requirement" in row and "version" not in row
+        assert [(s["kind"], s["group"]) for s in row["evidence"]] == [("declared", "indirect")]
+
+
+def test_mercury_go_indirect_joins_the_native_site_without_a_technology_or_lock(real_stack, tmp_path):
+    manifest = snapshot_of(tmp_path, {
+        "go.mod": "module example.org/shop\nrequire github.com/gin-gonic/gin v1.9.0 // indirect\n",
+        "go.sum": "example.org/other v1.2.3 h1:fake=\n",
+    })
+    stack = stack_recognition.ensure(manifest)
+    assert "stack-analyser" in stack["ran"], stack["gaps"]
+    assert "gin" not in {entry["id"] for entry in stack["found"]}
+    assert not stack.get("lockfiles")
+    [item] = premap.stack_packages.declarations(stack)
+    native = {"ecosystem": "go", "name": "github.com/gin-gonic/gin", "version": "v1.9.0",
+              "declared_in": "go.mod", "group": "indirect"}
+    assert item == native
+    [joined] = premap.join([{"rank": "scanner", "source": SOURCE, "facts": {"packages": [item]}},
+                            {"rank": "model", "source": "go", "facts": {"packages": [native]}}])["packages"]
+    assert joined["group"] == "indirect" and set(joined["sources"]) == {SOURCE, "go"}
+
+
 def test_real_stack_contributes_packages_once_at_the_right_site(real_stack, tmp_path, monkeypatch):
     manifest = snapshot_of(tmp_path, {
         "web/package.json": '{"name":"web","dependencies":{"outside-catalogue":"^2","local":"workspace:*"}}',

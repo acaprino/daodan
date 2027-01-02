@@ -428,6 +428,29 @@ The scanner still emits the existing ecosystems, names, versions and declaration
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
 IDs, credential types, advisory sources, licences or coverage mappings changed.
 
+### Go module requirements
+
+**Example.** The shop lists `example.org/tool v1.0.0 // indirect` in `go.mod`. The inventory shows
+the request, its file and the indirect role. This entry alone identifies neither a technology used
+directly by the shop nor the version selected for its build.
+
+**Example.** The workspace replaces a required module with a local folder. The indirect request
+supplies no external package. A replacement with a published fork instead records the fork's name
+and requested version and keeps the original module name as an alias.
+
+**Read indirect requirements · 2 January 2027 · Daodan base `2038f676b` with Mercury `1.27.6-daodan.42`.**
+The [static reader](../mercury/scalibr/gomod.go) uses `golang.org/x/mod/modfile` v0.42.0 in the
+WebAssembly module built with Go 1.27.5 and run under Node 22.23.4. It reads only the supplied
+`go.mod` and `go.work` files. A workspace member must be present in the copy to identify its module.
+The [Go model](../daodan/core/premap/go.py) uses `go mod edit -json` in Kiri. The
+[package tests](../tests/test_stack_package_declarations.py) exercise the static package, the join
+and simulated model responses. A new Kiri run with the pinned Go 1.27.3 is **unverified**.
+
+The [static replay](../benchmarks/mercury-kiri/README.md#go-indirect-requirements) covers 79 manifests.
+The declared version is a requirement. The selected graph, installed releases and execution of
+these projects are **unverified**. The existing `go` identity has no PURL mapping, Go module version
+adapter or enabled advisory source. Step 9 keeps the request as `unsupported_ecosystem`.
+
 ### Lockfile readers
 
 **Example.** The shop pins `requests` `2.32.5` in `uv.lock`, and Kiri is off. Daodan reads the release from the file and

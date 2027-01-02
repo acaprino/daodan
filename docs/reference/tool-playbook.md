@@ -724,6 +724,12 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   format 4 or the crate using edition 2024. The lockfile inventory still contained the releases, but
   five workspace graphs and one module disappeared. Test both input orders and an explicit rustup pin
   in [test_toolchain_defaults.py](../../tests/test_toolchain_defaults.py).
+- **Go requirements after removing the external reader.** Filtering indirect requirements out of both
+  Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
+  [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
+  version replacements, and the join of both readers in [Mercury](../../mercury/src/rules/spec/readerEvidence.test.ts)
+  and [the package tests](../../tests/test_stack_package_declarations.py). Check that neither a checksum
+  in `go.sum` nor a replacement on its own produces a release.
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
