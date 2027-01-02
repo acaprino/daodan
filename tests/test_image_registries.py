@@ -4,7 +4,7 @@ import json
 import pytest
 
 from daodan.core import app_view, premap, service_registry, system_brief, technologies
-from daodan.core.premap import compose, mercury_manifests, module_graph, profiles
+from daodan.core.premap import compose, mercury_ci, mercury_manifests, module_graph, profiles
 from test_security_sources import record
 
 DIGEST = "sha256:" + "a" * 64
@@ -160,3 +160,14 @@ def test_the_password_in_front_of_a_registry_leaves_the_answers_of_the_tools(tmp
     assert [row["container"] for row in facts["workload_containers"]] == ["db"]
     assert facts["starts"][0]["image"]["env"] == {"MODE": "live"}
     assert {gap["path"] for gap in facts["gaps"] if "valid reference" in gap["detail"]} == {"skaffold.yaml"}
+
+
+def test_a_pipeline_starts_no_service_from_an_image_that_docker_refuses():
+    job = {"container": REFUSED, "services": {"api": {"image": REFUSED}, "db": {"image": "postgres:${{ matrix.version }}"}}}
+    assert [row["name"] for row in mercury_ci._services("ci.yml", {"jobs": {"test": job}})] == ["db"]
+    assert mercury_ci._unresolved_job(job) == mercury_ci.UNRESOLVED_JOB
+    services, gaps = mercury_ci._gitlab(".gitlab-ci.yml", {"test": {"script": ["make"], "services": [
+        REFUSED, "shop:weak-word@$REGISTRY/shop/api:1.0", "postgres:16"]}})
+    assert [row["name"] for row in services] == ["postgres"]
+    assert [gap["path"] for gap in gaps] == [f".gitlab-ci.yml#test.services.{index}" for index in (0, 1)]
+    assert "weak-word" not in json.dumps([services, gaps])
