@@ -455,8 +455,8 @@ def _workspaces(manifest: dict, yaml_text: str, manager: str) -> list[str]:
 def _json_object(text: str) -> dict | None:
     """The npm reader records unreadable sites. Preparation can still plan other roots."""
     try:
-        data = json.loads(text)
-    except (ValueError, RecursionError, TypeError):
+        data = json.loads(text.removeprefix("\ufeff"))
+    except (ValueError, RecursionError, TypeError, AttributeError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -933,10 +933,10 @@ def npm_refusal(rel: str, read) -> dict | None:
     from daodan.core.premap import npm_lock
     from daodan.security import preflight
     try:
-        lock = json.loads(read(rel))
+        lock = json.loads(read(rel).removeprefix("\ufeff"))
         if not isinstance(lock, dict):
             raise ValueError("the npm lock is not an object")
-    except (OSError, ValueError, TypeError, RecursionError) as error:
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
         return {"kind": "dependency_check_unavailable", "reason_code": "lock_unreadable",
                 "detail": f"Could not read the releases of {rel} before the npm restore ({type(error).__name__}).",
                 "remedy": "Check the npm lockfile and refresh the snapshot."}
