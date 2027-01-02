@@ -912,6 +912,17 @@ test.each([
   expect(await analysed(name, text)).toStrictEqual([[lockfile], []]);
 });
 
+test('says that npm reads no lockfile of npm 6 beside the overrides of a project', async () => {
+  const { lockfiles: found, readerGaps } = await analyse({
+    'package.json': JSON.stringify({ dependencies: { ms: '^2' }, overrides: { ms: '2.1.3' } }),
+    'package-lock.json': npmSix({ ms: { version: '2.1.3' } }),
+  });
+
+  // OSV-SCALIBR has read it before npm's own code is asked.
+  expect(found.map(({ packages }) => packages)).toStrictEqual([[['ms', '2.1.3', 'prod']]]);
+  expect(readerGaps).toStrictEqual([{ path: 'package-lock.json', reason: 'override-lock' }]);
+});
+
 const nine = `importers:
   .:
     dependencies:

@@ -382,7 +382,10 @@ export class Inventory {
       if (isRecord(err) && err.code === 'EOVERRIDE')
         return { rules: [], gaps: ['override-refused'] };
       // A lockfile that did not fit is no more in the answer than its places.
-      const reason = timedOut(err) || this.has(path) ? 'override-too-large' : 'override-lock';
+      const large = this.lockfiles.some(
+        (lock) => lock.path === path && lock.reason === 'too-large'
+      );
+      const reason = timedOut(err) || large ? 'override-too-large' : 'override-lock';
       this.readerGaps.push({ path, reason });
       return undefined;
     }
