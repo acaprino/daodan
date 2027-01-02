@@ -186,6 +186,34 @@ describe('python lockfile: requirements files', () => {
     ]);
   });
 
+  it('should name no distribution from a line that pip refuses', async () => {
+    const refused = [
+      // What a file of the same name holds for Apple's codesign, and the settings of another tool.
+      'designated => anchor apple generic',
+      'password = Summer2026',
+      'API_KEY=Summer2026',
+      ...['=<', '~', '!', '<<', '<>', '==>'].map((sign) => `widget ${sign} 2`),
+    ];
+    const text = [
+      ...refused,
+      'one==1',
+      'two === 1',
+      'three!=1',
+      'four ~=1.0',
+      'five >=1,<2',
+      'six<=1',
+      'seven < 1',
+      'eight>1',
+      'nine==${NINE_VERSION}',
+    ];
+
+    const found = await declared({ 'requirements.txt': text.join('\n') });
+
+    expect(found.map((item) => item.split(' ')[0])).toStrictEqual(
+      text.slice(refused.length).map((line) => line.split(/[^a-z]/)[0])
+    );
+  });
+
   it('should name no distribution from a path, or from a URL that does not say one', async () => {
     const text = [
       './libs/local#egg=local',
