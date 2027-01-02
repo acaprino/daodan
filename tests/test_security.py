@@ -1760,6 +1760,7 @@ def test_component_buckets_keep_sites_versions_and_distinct_advisory_counts(loca
 
 @pytest.mark.security_integration
 def test_external_inventory_without_a_catalog_uses_only_recorded_facts():
+    digest, longer = "sha256:" + "a" * 64, "sha512:" + "b" * 128
     graph = {"ecosystem": "vcpkg", "path": "native/vcpkg.json", "nodes": [
         {"name": "client", "manifest": "native/vcpkg.json", "dependencies": [{"to": 1}]},
         {"name": "fmt", "version": "10.1.1#2", "dependencies": [{"to": 2}]},
@@ -1768,7 +1769,10 @@ def test_external_inventory_without_a_catalog_uses_only_recorded_facts():
     facts = {"package_graphs": [graph],
              "packages": [{"ecosystem": "apt", "name": "ffmpeg", "declared_in": "ci.yml#L4"},
                           {"ecosystem": "bundler", "name": "rack", "declared_in": "Gemfile", "version": "~> 3.0"},
-                          {"ecosystem": "docker", "name": "redis", "declared_in": "compose.yaml#L9"}],
+                          {"ecosystem": "docker", "name": "redis", "declared_in": "compose.yaml#L9"},
+                          {"ecosystem": "docker", "name": "alpine", "declared_in": "ci.yml", "version": "3.24", "digest": digest},
+                          {"ecosystem": "docker", "name": "tool", "declared_in": "ci.yml", "version": digest, "digest": digest},
+                          {"ecosystem": "docker", "name": "node", "declared_in": "ci.yml", "version": "24", "digest": longer}],
              "configured_services": [{"name": "cache", "declared_in": "compose.yaml#L8",
                                       "image": "redis:7.2", "image_line": 9}],
              "docker_builds": [{"dockerfile": "Dockerfile", "stages": [
@@ -1777,7 +1781,7 @@ def test_external_inventory_without_a_catalog_uses_only_recorded_facts():
     stack = {"modules": [{"id": "api", "resolved_libraries": [{"ecosystem": "npm", "name": "demo", "version": "1.0.0"}]}]}
     data = scan.report(None, stack, facts)
     assert data["state"] == "unavailable" and not data["findings"]
-    assert data["coverage"]["total"] == 8 and data["coverage"]["incomplete"] == 1
+    assert data["coverage"]["total"] == 11 and data["coverage"]["incomplete"] == 1
     rows = {r["name"]: r for r in data["components"]}
     assert rows["demo"]["state"] == "missing_feed"
     assert rows["ffmpeg"]["category"] == "system" and rows["ffmpeg"]["evidence"][0]["line"] == 4
@@ -1786,7 +1790,8 @@ def test_external_inventory_without_a_catalog_uses_only_recorded_facts():
     assert rows["vcpkg-cmake"]["evidence"][0]["direct"] is False
     assert rows["java"]["requirement"] == "21" and rows["java"]["category"] == "tool"
     assert rows["rack"]["ecosystem"] == "rubygems"
-    assert {r["requirement"] for r in rows.values() if r["category"] == "image"} == {"redis:7.2", "debian:12"}
+    assert {r["requirement"] for r in rows.values() if r["category"] == "image"} == {
+        "redis:7.2", "debian:12", f"3.24@{digest}", digest, f"24@{longer}"}
 
 
 def test_unknown_coordinates_and_distribution_versions_cannot_borrow_a_matching_feed(local):

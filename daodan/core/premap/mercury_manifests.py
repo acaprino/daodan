@@ -18,7 +18,7 @@ from daodan.core.manifest_syntax import tree
 from daodan.core.paths import is_template_path
 from daodan.core.premap import compose, npm_lock, shell, stack_packages
 from daodan.core.premap.mercury_readers import _tool
-from daodan.core.premap.module_graph import declared_image
+from daodan.core.premap.module_graph import IMAGE_DIGEST, declared_image, tag_and_digest
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v4", "reader"
@@ -247,9 +247,8 @@ def _scanned(stack):
     found = {}
     for row in stack_packages.declarations(stack):
         if row["ecosystem"] == "docker":
-            version = row.get("version", "")
-            separator = "@" if version.startswith("sha256:") else ":" if version else ""
-            found.setdefault(row["declared_in"], ([], []))["group" in row].append(row["name"] + separator + version)
+            tag, _ = tag_and_digest(row.get("version", ""))
+            found.setdefault(row["declared_in"], ([], []))["group" in row].append(row["name"] + (tag and f":{tag}"))
     for gap in stack.get("gaps", ()):
         if (gap["kind"] == "model_partial" and gap.get("source") == stack_recognition.HOST_SOURCE
                 and _names_dockerfile(PurePosixPath(gap["path"]).name)):
@@ -415,26 +414,21 @@ def run(context: FactContext) -> FactResult | None:
                         package("conan", key, version.partition("@")[0].partition("#")[0])
             elif not is_template_path(path) and (compose.is_compose_file(name) or _names_dockerfile(name)):
                 if scanned is None or compose.is_compose_file(name) or service_registry._is_excluded(path, unscanned):
-                    bases, copied = [ref for ref in _images(path, name, inventory.text(path)) if isinstance(ref, str)], []
-                elif images := scanned.get(path, ([], [])):
-                    # The scan has said whether the file is a Dockerfile and what it names. This grammar refuses what
-                    # BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`).
-                    bases, copied = images
-                else:
+                    images = [ref for ref in _images(path, name, inventory.text(path)) if isinstance(ref, str)], []
+                    for ref in images[0]:
+                        image, _, digest = ref.partition("@")
+                        key = declared_image(ref)
+                        if "://" in ref or not key or "$" in key:
+                            continue
+                        tag = image.rsplit("/", 1)[-1].partition(":")[2]
+                        if not mercury.TOKEN.fullmatch(tag):
+                            tag = ""
+                        package("docker", key, tag, **({"digest": digest} if IMAGE_DIGEST.fullmatch(digest) else {}))
+                # The scan has said whether the file is a Dockerfile, and its own declarations give the images
+                # (`stack_packages`). This grammar refuses what BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`).
+                elif (images := scanned.get(path, ([], []))) is None:
                     raise ValueError("no Dockerfile")
-                for ref in (*bases, *copied):
-                    if "://" in ref:
-                        continue
-                    image, _, digest = ref.partition("@")
-                    key = declared_image(ref)
-                    if not key or "$" in key:
-                        continue
-                    tag = image.rsplit("/", 1)[-1].partition(":")[2]
-                    if not mercury.TOKEN.fullmatch(tag):
-                        tag = ""
-                    fields = {"digest": digest} if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) else {}
-                    package("docker", key, tag, **fields)
-                for runtime in image_toolchains(bases, copied, path):
+                for runtime in image_toolchains(*images, path):
                     tool(runtime["tool"], runtime["version"])
             elif name == "go.mod" or name.endswith((".tf", ".tofu", ".sbt")):
                 lang = "gomod" if name == "go.mod" else "scala" if name.endswith(".sbt") else "terraform"

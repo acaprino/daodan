@@ -4,7 +4,7 @@ import json
 import pytest
 
 from daodan.core import mercury, premap, stack_analyser, stack_recognition
-from daodan.core.premap import mercury_manifests, npm_lock
+from daodan.core.premap import mercury_manifests, npm_lock, stack_packages
 from test_security_sources import record
 
 
@@ -90,13 +90,13 @@ def test_the_scan_gives_the_images_of_a_dockerfile_the_host_grammar_refuses(tmp_
             for name, path, version in rows]})
     stack_recognition.ensure(manifest)
     assert premap.state(manifest, (mercury_manifests,))["state"] == "stale"
-    facts = premap.write(manifest, sources=(mercury_manifests,))
+    facts = premap.write(manifest, sources=(mercury_manifests, stack_packages))
     assert not unreadable(facts)
     assert {(t["tool"], t["version"], t["declared_in"]) for t in facts["toolchains"]} == {
         ("python", "3.14", "Dockerfile"), ("go", "1.27", "api/Dockerfile.gpu")}
     assert {(p["name"], p.get("version"), p.get("digest"), p["declared_in"]) for p in facts["packages"]} == {
         ("python", "3.14-slim", None, "Dockerfile"), ("golang", "1.27", None, "api/Dockerfile.gpu"),
-        ("gcr.io/acme/base", None, digest, "base/Dockerfile")}
+        ("gcr.io/acme/base", digest, digest, "base/Dockerfile")}
 
 
 @pytest.mark.parametrize("images", ([], [("golang", "web/Dockerfile", "1.27")]))  # a scan that names no image is a scan
@@ -115,7 +115,7 @@ def test_a_dockerfile_follows_the_scan_that_read_it(tmp_path, monkeypatch, image
         "readerGaps": [{"path": path, "reason": "invalid-or-unsupported"} for path in refused]})
     stack_recognition.ensure(manifest)
     assert premap.state(manifest, (mercury_manifests,))["state"] == "stale"
-    facts = premap.write(manifest, sources=(mercury_manifests,))
+    facts = premap.write(manifest, sources=(mercury_manifests, stack_packages))
     assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == {*refused, "docs/Dockerfile.j2"}
     declared = sorted([("python", "docs/Dockerfile", "3.13"), *images])
     assert sorted((p["name"], p["declared_in"], p["version"]) for p in facts["packages"]) == declared
@@ -140,18 +140,63 @@ def test_an_image_that_a_build_only_copies_from_is_no_second_version_of_a_runtim
         ("node", "22.1.0", "Dockerfile"), ("go", "1.27", "tools/Dockerfile")}
 
 
+def images_of(tmp_path, monkeypatch, files, declared):
+    """The rows of the images in a fast scan, `declared` the declarations of Mercury: (path, name, version)."""
+    manifest, _ = record(tmp_path, files, (mercury_manifests,))
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: {
+        "childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": [
+            {"type": "docker", "name": name, "path": path, "version": version, "source": "stack-analyser"}
+            for path, name, version in declared]})
+    stack_recognition.ensure(manifest)
+    facts = premap.write(manifest, sources=(mercury_manifests, stack_packages))
+    assert not any(row.get("conflicts") for row in facts["packages"])
+    return facts, sorted((row["declared_in"], row["name"], row["version"], row.get("digest"),
+                          [source.partition("@")[0] for source in row["sources"]]) for row in facts["packages"])
+
+
+def test_two_images_of_one_name_in_a_dockerfile_are_two_rows_each_with_its_digest(tmp_path, monkeypatch):
+    """A build stage and the one that runs take two tags of one image. Mercury alone read them: nobody signs as a second
+    source of what it copies from there."""
+    jdk, jre = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+    facts, rows = images_of(tmp_path, monkeypatch, {
+        "Dockerfile": f"FROM eclipse-temurin:24-jdk@{jdk} AS build\nFROM eclipse-temurin:24-jre@{jre}\n"},
+        [("Dockerfile", "eclipse-temurin", f"24-jdk@{jdk}"), ("Dockerfile", "eclipse-temurin", f"24-jre@{jre}")])
+    assert rows == [("Dockerfile", "eclipse-temurin", "24-jdk", jdk, ["stack-analyser"]),
+                    ("Dockerfile", "eclipse-temurin", "24-jre", jre, ["stack-analyser"])]
+    assert [(tool["tool"], tool["version"]) for tool in facts["toolchains"]] == [("java", "24")]
+
+
+def test_the_digest_of_an_image_is_apart_from_its_tag_wherever_it_stands(tmp_path, monkeypatch):
+    """Also in the `container:` of a workflow, which only Mercury reads, and in a Compose file, which two readers read. An
+    image with its digest alone has it as its version too, and one without a digest has none."""
+    digest = "sha256:" + "c" * 64
+    _, rows = images_of(tmp_path, monkeypatch, {
+        "Dockerfile": f"FROM gcr.io/acme/base@{digest}\n",
+        "compose.yml": f"services:\n  db:\n    image: postgres:17@{digest}\n",
+        ".github/workflows/ci.yml": f"jobs:\n  test:\n    container: alpine:3.24@{digest}\n"},
+        [(".github/workflows/ci.yml", "alpine", f"3.24@{digest}"), (".github/workflows/ci.yml", "ubuntu", "24.04"),
+         ("Dockerfile", "gcr.io/acme/base", digest), ("compose.yml", "postgres", f"17@{digest}")])
+    assert rows == [(".github/workflows/ci.yml", "alpine", "3.24", digest, ["stack-analyser"]),
+                    (".github/workflows/ci.yml", "ubuntu", "24.04", None, ["stack-analyser"]),
+                    ("Dockerfile", "gcr.io/acme/base", digest, digest, ["stack-analyser"]),
+                    ("compose.yml", "postgres", "17", digest, ["mercury-manifests", "stack-analyser"])]
+
+
 def test_the_name_of_a_dockerfile_goes_on_in_any_way_and_its_content_decides(tmp_path):
     """Without a scan. A name as `Dockerfile-py3.12` has nothing of a file's extension, and a file about a Dockerfile, which
     has the extension of another language, is no Dockerfile that nothing can read."""
     named = ("Dockerfile-py3.12", "docker/Dockerfile-ubuntu22.04", "Dockerfile-dev.amd64", "dockerfile-node-18.x",
              "Containerfile-f41.1", "Dockerfile.go", "web.Containerfile")
-    about = {"Dockerfile.md": "# The image\n\nFrom the shop, run this.\n", "dockerfile.py": "from shop import orders\n",
+    about = {"Dockerfile.md": "# The image\n\nFROM node:22.1.0\n\nThe shop runs on it.\n",
+             "dockerfile.py": "from shop import orders\n",
              "test/dockerfile-copy.test.js": "const text = `\nFROM ruby:3.4\n`\n",
              "Dockerfile-py3.12.dockerignore": "FROM ruby:3.4\n"}
     refused = {"Dockerfile-alpine3.19": "FROM node:22.1.0 build\n", "Dockerfile.j2": "FROM node:{{ node }} AS web\n"}
     _, facts = record(tmp_path, {**dict.fromkeys(named, "FROM python:3.12-slim\n"), **about, **refused}, (mercury_manifests,))
-    assert {(p["declared_in"], p["name"], p["version"]) for p in facts["packages"]} == {(path, "python", "3.12-slim") for path in named}
-    assert {(t["declared_in"], t["tool"], t["version"]) for t in facts["toolchains"]} == {(path, "python", "3.12") for path in named}
+    assert {(p["declared_in"], p["name"], p["version"]) for p in facts["packages"]} == {
+        (path, "python", "3.12-slim") for path in named}
+    assert {(t["declared_in"], t["tool"], t["version"]) for t in facts["toolchains"]} == {
+        (path, "python", "3.12") for path in named}
     assert {gap["path"] for gap in facts["gaps"] if gap["kind"] == "manifest_unreadable"} == set(refused)
 
 
