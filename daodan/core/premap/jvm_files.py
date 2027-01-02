@@ -11,7 +11,8 @@ build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` 
 closes the build's gap where it configures the build (`premap.gradle`, `covers`). A `libs.*` accessor in a build
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
 it (`used_in`). A plugin is the package of its id's artifact (`_marker`). Every script of the project is read, one that
-another applies and an init script too. What a script leaves to Gradle is a `manifest_partial` gap by its cause, with the
+another applies and an init script too: one of these with an error of syntax is a gap where it names what declares
+something (`gradle_syntax.can_declare`). What a script leaves to Gradle is a `manifest_partial` gap by its cause, with the
 lines (`LEFT`): a dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
 dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`), one in a
 condition, a loop or a function, where a coordinate written in full is a package all the same, and a script it applies
@@ -419,7 +420,8 @@ def run(context: FactContext) -> FactResult | None:
             left[gradle_syntax.APPLIED] |= {line for line, path in gradle_syntax.applied(rel, text) if not path or not any(
                 posixpath.normpath(posixpath.join(home, path)) in held for home in (gradle._folder(rel), *homes))}
         except (ValueError, LookupError) as error:
-            gaps.append(_unread(rel, error))
+            if rel in scripts or gradle_syntax.can_declare(rel, text):
+                gaps.append(_unread(rel, error))
         gaps += [{"kind": "manifest_partial", "path": rel, "cause": cause, "remedy": LEFT[cause][1],
                   "detail": LEFT[cause][0].format(", ".join(map(str, sorted(lines))))} for cause, lines in left.items() if lines]
     # Kotlin's plugins (not its libraries) share a compiler version within a catalog.

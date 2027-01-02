@@ -313,6 +313,21 @@ def packages(rel, text, accessors, left):
                         left[CONDITIONAL if found or method in CONTROL else UNREAD].add(line)
 
 
+def can_declare(rel, text):
+    """Whether a script with an error of syntax can hold a dependency or a plugin, or apply another script: whether it
+    names what declares one, out of its comments. The error can leave a text open up to a later quote: a name there counts."""
+    kotlin = rel.endswith(".kts")
+    try:
+        root, said, picked = tree("kotlin" if kotlin else "groovy", text + "\n", strict=False)
+    except (ValueError, LookupError):  # no grammar
+        return True
+    named = [(said(node), node.prev_sibling) for node in picked(
+        root, ("simple_identifier", "string_literal") if kotlin else ("identifier", "string"))]
+    words = "\n".join(name for name, _ in named)
+    return "dependencies" in words or "apply" in words and "from" in words or any(
+        "plugins" in name and not (before and before.type == ".") for name, before in named)  # not `project.plugins`
+
+
 def applied(rel, text):
     """The scripts that one applies (`apply from: 'x.gradle'`, `apply(from = "x.gradle.kts")`): the line of each and its path,
     which is the one text of the value after the folder that an expression gives (`"$rootDir/x.gradle"`,

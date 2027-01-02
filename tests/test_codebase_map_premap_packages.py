@@ -434,6 +434,28 @@ def test_every_gradle_script_of_the_project_is_read_and_one_it_does_not_hold_is_
                     ("web/build.gradle.kts", "applied script not read"): [3]}
 
 
+@pytest.mark.parametrize("script, text, unread", [
+    ("gradle/publish.gradle", "def user = known ? given : 'nobody'\npublish {\n  repo = 'maven'\n}\n", False),
+    ("kit/plugin.gradle", "/// Taken from the dependencies of another kit\napply plugin: Kit\nclass Kit {\n"
+     "  def os = mac ? 'mac' : 'linux'\n  void apply(Project project) { project.plugins.hasPlugin('java') }\n}\n", False),
+    ("gradle/publish.gradle.kts", "// the dependencies\nfun (\n", False),
+    ("gradle/common.gradle", "def user = known ? given : 'nobody'\ndependencies { api 'org.invented:kit:1' }\n", True),
+    ("gradle/quoted.gradle", "def name = text =~ /it's/\ndependencies {\n  api 'org.invented:kit:1'\n}\n", True),
+    ("gradle/more.gradle", "def user = known ? given : 'nobody'\napply from: 'common.gradle'\n", True),
+    ("buildSrc/src/main/groovy/shop.gradle", "plugins { id 'com.acme.lint' }\ndef user = known ? given : 'nobody'\n", True),
+    ("gradle/common.gradle.kts", 'dependencies { api("org.invented:kit:1") }\nfun (\n', True),
+    ("app/build.gradle", "def user = known ? given : 'nobody'\n", True),
+], ids=["nothing", "a comment and a member", "kotlin, nothing", "dependencies", "in an open text", "another script", "plugins",
+        "kotlin, dependencies", "a build"])
+def test_a_script_its_grammar_does_not_read_is_a_gap_where_it_can_declare_something(tmp_path, script, text, unread):
+    """A script that is no build's holds other things too (a task, a publication): where it names no dependency, no plugin
+    and no other script, nothing is missing from the map."""
+    with open_snapshot(manifest := _snapshot(tmp_path, {"settings.gradle": "", script: text})) as store:
+        result = jvm_files.run(premap.Context(manifest, store))
+    assert [g["path"] for g in result["gaps"] if g["kind"] == "manifest_unreadable"] == [script] * unread
+    assert "packages" not in result["facts"]
+
+
 def test_a_script_that_is_no_build_s_asks_for_no_wrapper_nor_java_version(tmp_path):
     with open_snapshot(manifest := _snapshot(tmp_path, {"tools/release.gradle": "dependencies { api 'org.invented:kit:1' }\n"})) as store:
         result = jvm_files.run(premap.Context(manifest, store))
