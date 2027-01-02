@@ -541,7 +541,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 2. **Static manifest reading (`python_build.py`, `requirements.py`):** reads `pyproject.toml`, `setup.cfg` (handling
    `ConfigParser`'s `:` delimiter for extras markers, #49) and literal `setup()` calls via AST without ever running
    `setup.py` (files without a `setup()` call emit no unit, #142). Entry-point precedence: `[project.scripts]` /
-   `tool.setuptools.dynamic` > `setup()` > `setup.cfg`. Follows `-r` includes to 2 levels (#111).
+   `tool.setuptools.dynamic` > `setup()` > `setup.cfg`. Follows `-r` includes to the last, as pip reads them.
 3. **Interpreter & environment sharing (#166, #220, [ADR 23/12](../adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md)):** picks `.python-version` if present, else the newest
    release in the intersection of folder ranges (including `uv.lock`'s workspace range); conflicting ranges ->
    `python_unavailable`; suites needing different Python versions run in separate containers. Within one module, checks,
@@ -556,7 +556,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 | --- | --- | --- | --- |
 | [Python](build-tools/families/python.md#which-interpreter) | `.python-version`, `requires-python`, `uv.lock` range, tox `base_python` | an interpreter from `mise` or `uv` | Explicit version file, else intersection of all folder ranges (including `uv.lock`). Suites with distinct versions get separate containers (#166) |
 | [uv](build-tools/uv.md#commands-daodan-runs) | `uv.lock` beside `pyproject.toml` | `uv export` and `uv tree` on the frozen lock; a locked `uv sync` of every workspace package, without installing the project | Must unset `UV_FROZEN` so `--locked` succeeds (W3 C6). Preserves local edges without locked version (#142). VCS retry drops failing Git packages (`vcs_not_installed`) |
-| [pip](build-tools/pip.md#commands-daodan-runs) | `*requirements*.{txt,in}`, `requirements/*`, `pyproject.toml`, `setup.py` | Daodan's pinned `uv`: `uv pip compile` with index annotations (step 4) and `uv pip install` (step 7) | Installs non-standard filenames (`requirements/base.txt`, `requirements-dev.txt`); if combined install fails, retries root alone (`DAODAN-ALONE`) with a gap (#166). VCS retry via `--overrides without-vcs.txt` |
+| [pip](build-tools/pip.md#commands-daodan-runs) | `*requirements*.{txt,in}` and `requirements/*`, in a dot folder those Git tracks; `pyproject.toml`, `setup.py` | Daodan's pinned `uv`: `uv pip compile` with index annotations (step 4) and `uv pip install` (step 7) | Installs non-standard filenames (`requirements/base.txt`, `requirements-dev.txt`); if combined install fails, retries root alone (`DAODAN-ALONE`) with a gap (#166). VCS retry via `--overrides without-vcs.txt` |
 | [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. Mercury reads PEP 621 `requires-python` alongside the Poetry constraint (#49). No VCS retry |
 | [tox](build-tools/tox.md#commands-daodan-runs) | `tox.toml` > `tox.ini` > `[tool.tox]` > `[tox:tox]` | `tox list` and `tox config` of every environment; environments created without running tests in the preparation; a run that skips the package install and passes the worker caps through `TOX_OVERRIDE` | Prefers direct `pytest`/`unittest` unless tox substitutions/factors or explicit user selection. Env `< 3.12` -> `python_too_old`. Custom `pass_env` or `tox.toml` can drop worker caps |
 | [pytest, unittest, Django](build-tools/families/python.md#tests-and-apps-step-7) | config, CI step, test files | the project's own command under `python_record.py`. For unittest and Django it names [the reader that counts the tests](languages.md#progress-of-the-tools-without-a-card) | Exit 5 or exit 0 with only skipped/deselected summaries (pure pytest log) -> `no_tests` (#39). Wrapper failing before tests -> `tests_not_started` ([ADR 22/12](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)) |
@@ -572,6 +572,15 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 - **`UV_FROZEN=1` (W3 C6)** conflicted with `--locked` on `uv 0.11.28`; fixed by `/usr/bin/env -u UV_FROZEN`.
 - **Trailing-folder `.in` matching (#173 -> reverted #174).** Matching compiled `requirements.txt` to `.in` files by
   trailing directory name risked cross-project provenance errors; uses explicit `-o`/`--output-file` headers only.
+- **Requirements in a hidden folder.** `tqdm` installs `.meta/requirements-build.txt` and `.meta/requirements-test.txt`.
+  Step 1 left the folder out, so ten declarations never reached Mercury, the map or step 9. Neither name that folder in a
+  criterion nor [open every dot folder](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md#alternatives-considered).
+  Run `tests/test_findings_perimeter.py` and
+  `tests/test_codebase_map_premap_python_manifests.py -k "dot_folder or constraint or url"`.
+- **A file on disk outside the perimeter.** The `requirements` source reads an included `.in` from disk, and read files
+  that Git ignores. It now asks `Inventory.perimeter` first.
+- **A constraint is no request.** A package that only a `-c` file names reached step 9 as one the project asks for. Its
+  row now has `catalog: constraints`, and `daodan/security/inventory.py::_asks` leaves such a row out.
 - **`PyGObject` and `pycairo` (#49).** Need `SOURCE_BUILDS` `-dev` packages before restore and Ubuntu `girepository-1.0`
   typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
 - **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)
@@ -612,15 +621,16 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 the newest release it carries in that range; Daodan installs 3.14 and every locked package has ready builds.
 
 **When it changes.** A new `uv` brings a newer built-in CPython list, which moves open-range projects overnight. Run the
-`uv` suite plus one project with compiled extensions before raising `UV`. When raising Renovate, recheck whether its
-poetry manager now reads `project.requires-python` (then retire `_requires_python`). For a new pytest, Python or Django
-run `tests/test_tool_progress.py -k "pytest or unittest or django"` with `DAODAN_TRY_PYTHON` on a Python that has it.
+`uv` suite plus one project with compiled extensions before raising `UV`. For a new pytest, Python or Django run
+`tests/test_tool_progress.py -k "pytest or unittest or django"` with `DAODAN_TRY_PYTHON` on a Python that has it.
 
 **Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
-`tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
+`tests/test_codebase_map_premap_python_manifests.py`, `tests/test_codebase_map_premap_poetry.py`,
+`tests/test_codebase_map_premap_tox.py`,
 `tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py` (with `DAODAN_TRY_PYTHON`, and gate
 `CONTAINER`), `tests/test_kiri_dotenv.py` (gate `DOTENV`),
-`tests/test_uv_local_paths.py` (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and
+`tests/test_uv_local_paths.py` (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`),
+`benchmarks/mercury-kiri/native/test_03_python.py` (gate `PIP_REQUIREMENTS`), and
 `tests/test_real_package_build_tools.py` (gate `BUILD_TOOLS`).
 
 ---

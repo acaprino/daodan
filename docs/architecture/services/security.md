@@ -386,9 +386,10 @@ complete does not show this.
 
 The line of a pnpm or Yarn catalog asks for nothing by itself: the `package.json` files that take their version from it
 ask for the package, and only they are among its sites. The catalog's own file is one too when its `overrides` take the
-version. When a folder above has another catalog with the same package, Renovate can tie the request to that one as
-well: its range is then one more uncertain request. A package installed under another name comes from where the request
-with that name takes it.
+version. A file that pip takes only as constraints asks for nothing either
+([example](../../reference/build-tools/pip.md#in-the-pipeline)). When a folder above has another catalog with the same
+package, Renovate can tie the request to that one as well: its range is then one more uncertain request. A package
+installed under another name comes from where the request with that name takes it.
 
 **Example.** The project uses pnpm, and its catalog takes `widget` from a fork. The folder `tools/` is a Bun project of
 its own, with a `bun.lock` and a catalog that asks for `widget` 2.1.0. The `widget` of `tools/` is the public one, so it

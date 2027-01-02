@@ -12,7 +12,7 @@ with pip's own parser and lets uv resolve and install them.
 | Capabilities | Static read, model in the container, restore, index (step 5), tests and starts (step 7); no command nodes |
 | Official site | [pip.pypa.io](https://pip.pypa.io/) |
 | Pinned version | `pip-requirements-parser==32.0.1` (`dependencies` in `pyproject.toml`); resolution and install by uv `0.11.28` (`UV` in `daodan/core/preparation/base.py`) |
-| Trigger files | A `.txt` or `.in` file whose name holds `requirements`, or one in a `requirements/` folder; for the restore, a folder with `requirements.txt`, `pyproject.toml` or `setup.py` and no lockfile, or, where the project has none, with another requirements file |
+| Trigger files | A `.txt` or `.in` file whose name holds `requirements`, or one in a `requirements/` folder; in a dot folder that no criterion names, only those [Git tracks](../../architecture/steps/01-list-files.md#mechanics); for the restore, a folder with `requirements.txt`, `pyproject.toml` or `setup.py` and no lockfile, or, where the project has none, with another requirements file |
 | `build-tools.json` gate | `"pip": ["requirements", "uv-pip"]`, and both among the sources of `"python"` |
 
 ## In the pipeline
@@ -28,14 +28,29 @@ with pip's own parser and lets uv resolve and install them.
 The [technical module rule](../../concepts/modules.md#what-is-not-a-module) distinguishes
 an environment from a Python project. Files beside a `pyproject.toml` or below a Python unit
 add to that unit. A `-r` include belongs to the unit of the file
-that includes it, a `-c` constraint to none. Includes are followed to the last, as pip reads them, each file read by
-pip's parser. A file that `pip-compile` or `uv pip compile` wrote has the indexes of the `.in` files its header names,
-and belongs to a unit even when another file takes it as a constraint. The output that the header names says where the
-command ran, and so which file each name is, unless both are absolute paths under different top folders. A `.in` that
-only a header names gives its indexes and nothing else. One that is not read is a gap: it is missing, or its folder
-holds only `.in` files.
+that includes it. Includes are followed to the last, as pip reads them, each file read by pip's parser. A file that
+`pip-compile` or `uv pip compile` wrote has the indexes of the `.in` files its header names. The output that the header
+names says where the command ran, and so which file each name is, unless both are absolute paths under different top
+folders. A `.in` that only a header names gives its indexes and nothing else. One that is not read is a gap: it is
+missing, or its folder holds only `.in` files.
 
-A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
+A file that others take only with `-c` is a list of limits and belongs to no unit. Its packages stay on the map with
+`catalog: constraints`, and the dependency check asks for none of them. A compiled file, a `requirements.txt` or a
+`requirements.in` is the list of its folder even when another file takes it as a constraint.
+
+**Example.** The shop's `requirements.txt` asks for `flask`, and its `requirements-dev.txt` has `pytest` and
+`-c requirements.txt`. Daodan takes both as lists to install. `limits-requirements.txt` says `celery==5.4.0` and only a
+`-c` names it: nothing asks for Celery, so the check does not list it.
+
+A URL gives a package its name with the `egg` fragment, with `-e` or without. The map keeps the origin of the URL and no
+version, because what follows `@` is a branch, a tag or a commit. A path, or a repository on this machine, is a local
+project whatever its `egg` says.
+
+**Example.** The shop's tests ask for `git+https://github.com/example/checks.git@master#egg=checks`. The map lists
+`checks` from `https://github.com`. The check says that it cannot compare it with PyPI's advisories, and never shows
+`master` as a release.
+
+A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes.
 
 For step 5, the pre-map keeps the name, extras, version constraints and environment marker from each registry
 requirement in a unit's `.txt` files. Pip joins continued lines. File options, including `--hash`, stay out of the
@@ -90,8 +105,9 @@ does not name it: no total of the installation.
 ## Limits and known gaps
 
 - The restore installs the root file (`requirements.txt`, else `pyproject.toml`, `setup.py` or the first other
-  requirements file) together with every other `*requirements*.txt` and `requirements/*.txt` of the folder. When that
-  one resolution fails it installs the root file alone, and a `restore_failed` gap names the files left out with uv's words.
+  requirements file) together with every other `*requirements*.txt` and `requirements/*.txt` of the folder, a list of
+  limits included. When that one resolution fails it installs the root file alone, and a `restore_failed` gap names the
+  files left out with uv's words.
 - A graph exists only for a `.txt` root file: a `.in` without its compiled `.txt` has none. A resolution that fails is
   a `model_failed` gap with uv's words.
 - A package `--universal` prints twice, under different markers, is one node per line.
@@ -103,14 +119,20 @@ does not name it: no total of the installation.
 - A `-r` include not read (missing, ignored by Git, outside the copy, a link, a URL): `manifest_partial`, cause
   `include not read`, on the including file. A URL is named by its origin only, never with its user or token. An
   included `.in` is read from disk like the others, whatever its name.
+- In a dot folder that no criterion names three kinds of file stay out: one deeper than its `requirements/`
+  (`.ci/docker/requirements.txt`), one that Git does not track, and a `.in` whose name does not say requirements
+  (`base.in`). Where another file includes one of them, that is an `include not read` gap.
 - A `.in` file that is a link, or cannot be read: `manifest_unreadable` on that file; the other files are still read.
 
 ## Tests
 
 - [`tests/test_codebase_map_premap_uv_pip.py`](../../../tests/test_codebase_map_premap_uv_pip.py)
 - [`tests/test_codebase_map_premap_packages.py`](../../../tests/test_codebase_map_premap_packages.py)
+- [`tests/test_codebase_map_premap_python_manifests.py`](../../../tests/test_codebase_map_premap_python_manifests.py)
 - [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py)
 - [`tests/test_codebase_map_local_deps.py`](../../../tests/test_codebase_map_local_deps.py)
 - [`tests/test_real_package_build_tools.py`](../../../tests/test_real_package_build_tools.py)
+- [`benchmarks/mercury-kiri/native/test_03_python.py`](../../../benchmarks/mercury-kiri/native/test_03_python.py), against
+  pip's own installation report
 - Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md), with the graph in
   [`results/pip-graph.json`](../../../benchmarks/tool-coverage/results/pip-graph.json).
