@@ -391,9 +391,12 @@ def test_what_a_side_no_longer_finds_is_a_doubt(shop):
     assert sorted((why, row["name"]) for why, row in step9.doubts(delta)) == [
         ("advisory lost", "affected-py"),
         ("advisory lost", "affected-rs"),
+        ("advisory no longer given to a file", "affected"),  # the shop front still has it, the kiosk does not
         ("release no longer asked about", "affected-py"),
         ("release no longer asked about", "affected-rs"),
     ]
+    [kept] = delta["advisories"]["reclassified"]
+    assert kept["gone"] == ["kiosk/package.json", "kiosk/pnpm-lock.yaml"]
 
 
 def test_a_package_of_another_source_taken_for_the_public_one_is_a_doubt_both_ways(shop):
@@ -514,27 +517,45 @@ def test_an_edition_is_its_rows_whoever_copies_or_reorders_them(tmp_path):
     ]
 
 
+def _said(components, unresolved=()):
+    return {"components": components, "unresolved": list(unresolved), "findings": [], "releases": [], "gaps": {}}
+
+
 @pytest.mark.parametrize(
     ("ecosystem", "request_", "settled"),
     [("npm", "7.0.6", True), ("npm", "^7.0.0", False), ("crates", "7.0.6", False)],
 )
 def test_only_a_request_for_one_release_is_answered_from_another_file(ecosystem, request_, settled):
     """`pnpm.overrides` pins a release that a lockfile of another folder holds. For Cargo `7.0.6` is a range."""
-
-    def report(components, unresolved=()):
-        return {"components": components, "unresolved": list(unresolved), "findings": [], "releases": [], "gaps": {}}
-
     tool = {"ecosystem": ecosystem, "name": "cross-spawn"}
     asked = {"kind": "declared", "path": "package.json", "requirement": request_}
     lock = {"kind": "locked", "path": "web/pnpm-lock.yaml"}
     held = {**tool, "version": "7.0.6", "state": "checked", "evidence": [lock]}
-    before = report(
+    before = _said(
         [{**tool, "requirement": request_, "state": "unresolved_version", "evidence": [asked]}, held],
         [{**tool, "requirement": request_, "evidence": asked, "candidates": [{"id": "GHSA-x", "malware": False}]}],
     )
-    delta = step9.compare(before, report([held]))
+    delta = step9.compare(before, _said([held]))
     assert [row["id"] for row in delta["possible"]["lost"]] == ["GHSA-x"]
     assert not list(step9.doubts(delta)) if settled else [why for why, _ in step9.doubts(delta)]
+
+
+def test_a_request_that_one_file_no_longer_makes_is_a_doubt_until_a_release_answers_it():
+    tool = {"ecosystem": "npm", "name": "cross-spawn"}
+    sites = [{"kind": "declared", "path": f"{one}/package.json", "requirement": "^7.0.0"} for one in ("shop", "kiosk")]
+
+    def asks(sites, *held):
+        request = {**tool, "requirement": "^7.0.0"}
+        possible = [{**request, "evidence": site, "candidates": [{"id": "GHSA-x", "malware": False}]} for site in sites]
+        return _said([{**request, "state": "unresolved_version", "evidence": sites}, *held], possible)
+
+    delta = step9.compare(asks(sites), asks(sites[:1]))
+    [(why, row)] = step9.doubts(delta)
+    assert (why, row["gone"]) == ("possible advisory no longer given to a file", ["kiosk/package.json"])
+    answer = {**tool, "version": "7.0.6", "state": "checked", "evidence": sites[1:]}
+    for before, after in ((asks(sites), asks(sites[:1], answer)), (asks(sites[:1]), asks(sites))):
+        delta = step9.compare(before, after)
+        assert not delta["possible"]["reclassified"] and not list(step9.doubts(delta))
 
 
 HEAD = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, encoding="utf-8").stdout.strip()
@@ -594,7 +615,7 @@ def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(
     run.log("one", "shop", "a", state="ran", inputs=shop.record)
     run.log("one", "shop", "b", state="ran", inputs=less)
     code, _, changes = run.command()
-    assert code == 1 and "1 pairs compared, 4 doubts, 0 incomplete" in capsys.readouterr().out
+    assert code == 1 and "1 pairs compared, 5 doubts, 0 incomplete" in capsys.readouterr().out
     lost = [row for row in changes if row["kind"] == "advisories" and row["change"] == "lost"]
     assert len(lost) == 2 and {row["doubt"] for row in lost} == {"advisory lost"}
     for case, side in {
@@ -607,7 +628,7 @@ def test_a_doubt_or_a_pair_that_is_not_whole_keeps_the_command_from_ending_well(
         run.log("one", case, "b", **side)
     run.log("one", "alone", "a", state="ran", inputs=less)
     code, pairs, _ = run.command()
-    assert code == 1 and "1 pairs compared, 4 doubts, 5 incomplete" in capsys.readouterr().out
+    assert code == 1 and "1 pairs compared, 5 doubts, 5 incomplete" in capsys.readouterr().out
     causes = {row["case"]: row["cause"] for row in pairs if row["state"] == "incomplete"}
     assert causes.pop("broken")
     assert causes == {
