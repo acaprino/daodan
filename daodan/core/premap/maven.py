@@ -237,7 +237,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if models:  # an import leaves at least a managed version
                 properties = {node.tag.removeprefix(NS): (node.text or "").strip()
                               for node in project.iterfind(f"{NS}properties/*") if isinstance(node.tag, str)}
-                properties |= jvm_files.coordinates(*model_id(project).split(":"))
+                properties |= jvm_files.coordinates(model_id(project).split(":"))
+                if (parent := project.find(f"{NS}parent")) is not None:
+                    properties |= jvm_files.coordinates(model_id(parent).split(":"), "parent.")
                 boms, whole = jvm_files.imported(context, manifest, properties, models)
                 packages += [bom for bom in boms if bom["name"] not in found]
                 if boms and whole:

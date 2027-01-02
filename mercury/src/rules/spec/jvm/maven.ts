@@ -35,6 +35,9 @@ export function mavenProject(
     'project.groupId': root.groupId ?? parent?.groupId,
     'project.version': root.version ?? parent?.version,
     'project.artifactId': root.artifactId,
+    'project.parent.groupId': parent?.groupId,
+    'project.parent.version': parent?.version,
+    'project.parent.artifactId': parent?.artifactId,
   };
   function resolve(value: unknown): string {
     if (typeof value !== 'string') return '';

@@ -110,6 +110,17 @@ test('keeps the BOMs a pom imports apart from its dependencies, and nothing of w
   expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
 });
 
+test('gives a pom the coordinates of its parent where an expression names them', () => {
+  const project =
+    mavenProject(`<project><parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId>
+    <version>3</version></parent><artifactId>app</artifactId><dependencyManagement><dependencies><dependency>
+    <groupId>\${project.parent.groupId}</groupId><artifactId>platform-bom</artifactId>
+    <version>\${project.parent.version}</version><type>pom</type><scope>import</scope></dependency></dependencies>
+    </dependencyManagement></project>`);
+
+  expect(project?.boms).toStrictEqual([['maven', 'org.invented:platform-bom', '3']]);
+});
+
 test('takes an extension of the build as it takes a plugin, and not the flag of a plugin', () => {
   const project =
     mavenProject(`<project><artifactId>app</artifactId><build><extensions><extension><groupId>org.invented</groupId>

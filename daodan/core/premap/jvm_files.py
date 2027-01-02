@@ -12,11 +12,12 @@ closes the build's gap where it configures the build (`premap.gradle`, `covers`)
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
 it (`used_in`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
 dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`) is one
-`manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. A property of the
-same pom is the value of a dependency's group, artifact and version. A BOM that `dependencyManagement` imports is a
-package with `role` `bom`, never one for a library it manages, and `expression`, what the pom writes, where that names a
-property. One whose group or artifact the pom does not define is a `manifest_partial` gap that quotes it: Maven's model
-closes it (`premap.maven`, `covers`). The Gradle and Maven models attach wrapper configuration to their own units.
+`manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. The group, the
+artifact and the version of a pom's dependency can name a property of the same pom, its coordinates or its parent's. A BOM
+that `dependencyManagement` imports is a package with `role` `bom`, never one for a library it manages, and `expression`,
+what the pom writes, where that names a property. One whose group or artifact the pom does not define is a
+`manifest_partial` gap that quotes it: Maven's model closes it (`premap.maven`, `covers`). The Gradle and Maven models
+attach wrapper configuration to their own units.
 """
 from __future__ import annotations
 
@@ -152,10 +153,11 @@ def _daemon(context, folder: str, toolchains: list, gaps: list) -> bool:
     return True
 
 
-def coordinates(group: str, artifact: str, version: str) -> dict:
-    """The expressions of a project's own coordinates, under both prefixes that Maven reads before a pom's properties."""
-    return {f"{prefix}.{tag}": value for prefix in ("project", "pom")
-            for tag, value in (("groupId", group), ("artifactId", artifact), ("version", version))}
+def coordinates(written: list[str], of: str = "") -> dict:
+    """The expressions of the group, artifact and version of a project, or of its parent (`of` `parent.`), under both
+    prefixes that Maven reads before a pom's properties."""
+    return {f"{prefix}.{of}{tag}": value for prefix in ("project", "pom")
+            for tag, value in zip(("groupId", "artifactId", "version"), written)}
 
 
 def _imports(node) -> bool:
@@ -186,8 +188,9 @@ def _pom(project, lines, rel, toolchains, packages, own, gaps):
     properties = {node.tag: (node.text or "").strip() for node in project.findall("properties/*")}
     group = (project.findtext("groupId") or project.findtext("parent/groupId") or "").strip()
     artifact = (project.findtext("artifactId") or "").strip()
-    properties |= coordinates(group, artifact,
-                              (project.findtext("version") or project.findtext("parent/version") or "").strip())
+    properties |= coordinates([group, artifact, (project.findtext("version") or project.findtext("parent/version") or "").strip()])
+    if (parent := project.find("parent")) is not None:
+        properties |= coordinates(_written(parent), "parent.")
     if artifact:
         own.add((f"{group}:{artifact}" if group else artifact).casefold())
 

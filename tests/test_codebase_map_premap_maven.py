@@ -355,6 +355,19 @@ def test_a_bom_this_pom_does_not_resolve_keeps_its_expression_and_invents_nothin
     assert not [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
 
 
+def test_a_bom_can_take_its_group_and_version_from_the_parent_of_the_pom(tmp_path):
+    """`${project.parent.version}` is a value of Maven's model, for the pom and for the effective one, which keeps the parent."""
+    parent = "<parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId><version>{}</version></parent>"
+    files = {"pom.xml": pom("orders", managed(entry("${project.parent.groupId}", "platform-bom", "${project.parent.version}")),
+                            parent.format("3"))}
+    body = "<dependencyManagement><dependencies>" + library(
+        "org.invented:core", "5", "org.invented:platform-bom:3", 20) + "</dependencies></dependencyManagement>"
+    for answer, sources in ((None, 1), (effective("orders", "/work", body, parent.format("3")), 2)):
+        [bom] = [p for p in read(tmp_path / str(sources), files, answer)["packages"] if p["role"] == "bom"]
+        assert (bom["name"], bom["version"], bom["declared_in"], len(bom["sources"])) == (
+            "org.invented:platform-bom", "3", "pom.xml#L4", sources)
+
+
 def test_a_bom_manages_versions_and_only_the_modules_that_ask_for_a_library_use_it(tmp_path):
     """One BOM that the parent imports with a version its own parent states, and one no module uses. Maven's effective
     pom says which release of each is in force, in the place each managed version comes from: it is the import's version.
