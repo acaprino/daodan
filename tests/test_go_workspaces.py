@@ -53,6 +53,7 @@ def text(doc):
     return "\n".join([*([f"module {doc['Module']['Path']}"] if doc.get("Module", {}).get("Path") else ()), f"go {doc['Go']}",
                       *(f"use {use['DiskPath']}" for use in doc.get("Use", ())),
                       *(f"require {module(one)}{' // indirect' if one.get('Indirect') else ''}" for one in doc.get("Require", ())),
+                      *(f"tool {one['Path']}" for one in doc.get("Tool", ())),
                       *(f"replace {module(one['Old'])} => {module(one['New'])}" for one in doc["Replace"]), ""])
 
 
@@ -252,6 +253,19 @@ def test_mercury_alone_and_with_the_go_command_leaves_the_same_requirements_to_a
         assert left(packages) == {f"{role}/{line}" for role in ("direct", "indirect") for line in registry}
         assert all(p["declared_in"].startswith(f"{p.get('group', 'direct')}/") for p in packages)
     assert all(unit["depends_on"] == [] for unit in record["units"] if unit["root"].startswith("indirect/"))  # no edge
+
+
+def test_the_module_of_a_tool_line_is_asked_for_also_where_its_requirement_is_indirect(real_stack, tmp_path):
+    """`go get -tool` marks that requirement so. The module of a program is the one with the longest path that holds the program's."""
+    files = {"app/go.mod": {**mod("example.org/app", *(f"{name} v1.0.0 indirect" for name in (LIB, f"{LIB}/cmd/gen", WIRE, CODEC)),
+                                  replace=(f"{WIRE} => ../wire",), go="1.24"),
+                            "Tool": [{"Path": f"{LIB}/cmd/gen"}, {"Path": f"{WIRE}/cmd/wire"}]}, "wire/go.mod": mod(WIRE)}
+    manifest = project(tmp_path, files)
+    alone = stack_packages.declarations(stack_recognition.ensure(manifest))
+    record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
+    for packages in (alone, record["packages"]):
+        assert {p["name"]: p.get("group") for p in packages} == {f"{LIB}/cmd/gen": None, LIB: "indirect", CODEC: "indirect"}
+    assert {unit["root"]: unit["depends_on"] for unit in record["units"]} == {"app": [WIRE], "wire": []}
 
 
 def test_the_go_command_s_answer_for_a_go_mod_takes_the_place_of_what_mercury_reads_there(real_stack, tmp_path):
