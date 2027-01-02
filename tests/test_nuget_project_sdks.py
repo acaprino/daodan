@@ -4,7 +4,7 @@ import pytest
 
 from test_codebase_map_stack_recognition import snapshot_of
 
-from daodan.core import premap, stack_analyser, stack_recognition
+from daodan.core import premap, stack_analyser, stack_recognition, technologies
 
 GROUP = "msbuild-sdks"
 SOURCES = (premap.project_files, premap.stack_packages)
@@ -66,6 +66,11 @@ def recognised(tmp_path, monkeypatch):
     return _facts(tmp_path, monkeypatch, FILES, DECLARED)
 
 
+def _unit(path):
+    return {"name": path.rsplit("/", 1)[-1].removesuffix(".csproj"), "kind": "dotnet-project", "manifest": path,
+            "root": path.rsplit("/", 1)[0], "depends_on": []}
+
+
 def test_an_sdk_without_a_version_takes_that_of_the_nearest_global_json(recognised):
     _, facts = recognised
     assert {(row["declared_in"], row["name"], row.get("version"), tuple(row.get("used_in", ())))
@@ -75,6 +80,21 @@ def test_an_sdk_without_a_version_takes_that_of_the_nearest_global_json(recognis
         ("tools/global.json#L1", "Example.Testing", "5.0.0", ("tools/One/One.csproj#L1",)),
         ("src/App/App.csproj#L2", "Example.Publish", "10.0.15-nightly.42.2", ()),
         ("tools/Two/Two.csproj#L2", "Example.Signing", "$(SigningVersion)", ())}
+
+
+def test_the_module_of_a_project_has_its_sdk_apart_from_its_packages_and_no_module_has_an_unused_version(recognised):
+    manifest, facts = recognised
+    facts["units"] = [_unit(path) for path in FILES if path.endswith(".csproj")]
+    modules = technologies.ensure(manifest, facts=facts)["units"]
+    held = {(row["path"], row["name"], row.get("version"), row.get("group"), row.get("version_from"))
+            for module in modules for row in module["libraries"]}
+    assert held == {
+        ("src/App/App.csproj", "Example.Library", "1.2.3", None, None),
+        ("src/App/App.csproj", "Example.Publish", "10.0.15-nightly.42.2", GROUP, None),
+        ("quality/Unit/Unit.csproj", "Example.Testing", "4.0.2", GROUP, "global.json#L4"),
+        ("quality/Load/Load.csproj", "Example.Testing", "4.0.2", GROUP, "global.json#L4"),
+        ("tools/One/One.csproj", "Example.Testing", "5.0.0", GROUP, "tools/global.json#L1"),
+        ("tools/Two/Two.csproj", "Example.Signing", "$(SigningVersion)", GROUP, None)}
 
 
 def test_the_release_declares_what_these_tests_record(real_stack, tmp_path):
