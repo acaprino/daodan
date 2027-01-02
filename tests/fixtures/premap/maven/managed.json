@@ -2,7 +2,7 @@
  "versions": {
   "maven": "3.10.0"
  },
- "image": "tests/modal_pytest.py",
+ "image": "a cloud session, OpenJDK 21.0.13",
  "runs": [
   {
    "command": {
@@ -10,7 +10,7 @@
     "argv": [
      "sh",
      "-c",
-     "o=$(mktemp) && mvn -B -ntp -q org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Dverbose -Doutput=\"$o\" >&2 && cat \"$o\""
+     "o=$(mktemp) && mvn -B -ntp -q org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Dverbose -Dmaven.defaultProjectBuilder.disableGlobalModelCache=true -Doutput=\"$o\" >&2 && cat \"$o\""
     ],
     "cwd": ".",
     "env": {

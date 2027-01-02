@@ -1,7 +1,7 @@
 """The Maven source of the pre-map: `help:effective-pom` answers, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/maven/<case>.json`, captured on Modal with Maven 3.10.0 on OpenJDK 17 from the
-project beside them (`tests/fixtures/premap/maven/<case>/`) by `record.py` there.
+The answers are in `tests/fixtures/premap/maven/<case>.json`, captured with Maven 3.10.0 from the project beside them
+(`tests/fixtures/premap/maven/<case>/`) by the steps of `record.py` there; `image` says where.
 """
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import shutil
 import sys
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -407,6 +409,35 @@ def test_the_model_states_the_release_in_force_over_the_one_the_pom_writes(tmp_p
             "orders", "/work", f"<properties><platform.version>{value}</platform.version></properties>{body}"))["packages"]
         assert (bom["role"], bom["version"], bom["declared_in"]) == ("bom", version, "pom.xml#L5")
         assert [c["value"] for c in bom.get("conflicts", ())] == conflicts and len(bom["sources"]) == sources
+
+
+@pytest.mark.parametrize("version, config, profile, proven", [
+    ("${line}", {}, "", True),
+    ("${line}", {"maven.config": "-T4\n-DskipTests=true\n"}, "", True),
+    ("${line}", {"maven.config": "-Dline=2\n"}, "", False),
+    ("${line}", {"maven.config": "--define\nline=2\n"}, "", False),
+    ("1", {"maven.config": "-Dline=2\n"}, "", True),
+    ("${line}", {}, "umbrella-bom", False),
+    ("${line}", {}, "other-bom", True),
+    ("${line}", {}, "${undefined}", False),
+], ids=["nothing else", "another option", "-D", "--define", "a literal", "a profile", "another bom", "an unknown bom"])
+def test_a_bom_without_a_mark_is_in_force_only_where_nothing_wins_over_the_pom(tmp_path, version, config, profile, proven):
+    """A BOM that only imports others leaves no mark of its release in the effective pom. Maven reads a `-D` before the
+    properties of the pom (`AbstractStringBasedModelInterpolator.createValueSources`) and the effective pom does not show
+    it. An active profile replaces the import (`DefaultProfileInjector`), and which one is active is not shown either. The
+    gap on the group, which only the parent defines, closes with the proof."""
+    files = {"pom.xml": pom("orders", "<properties><line>1</line></properties>\n" + managed(
+        entry("${platform.group}", "umbrella-bom", version)) + (profile and "<profiles><profile><id>next</id>\n" + managed(
+            entry("org.invented", profile, "2")) + "</profile></profiles>\n")),
+        **{f".mvn/{name}": text for name, text in config.items()}}
+    record = read(tmp_path, files, effective(
+        "orders", "/work", "<properties><line>1</line><platform.group>org.invented</platform.group></properties>"
+        "<dependencyManagement><dependencies>" + library("org.invented:core", "4", "org.invented:parts-bom:2", 9)
+        + "</dependencies></dependencyManagement>"))
+    stated = [(p["version"], p["declared_in"]) for p in record.get("packages", ())
+              if p["name"] == "org.invented:umbrella-bom" and LABEL in p["sources"]]
+    assert stated == ([("1", "pom.xml#L5")] if proven else [])
+    assert bool([g for g in record["gaps"] if g["kind"] == "manifest_partial"]) is not proven
 
 
 def test_a_bom_of_a_profile_is_in_force_only_when_maven_imports_it(tmp_path):

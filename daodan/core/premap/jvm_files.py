@@ -286,20 +286,29 @@ def _pom(project, lines, rel, toolchains, packages, gaps):
 def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[dict], bool]:
     """The BOMs that the pom `rel` imports as Maven resolved them, and whether that is each one it writes outside a
     profile. `properties` are the effective pom's, `models` the releases of each model it shows a managed version of.
-    A profile's import is in force only when its release is there. One that the model shows another release of alone,
-    as a `-D` of `.mvn/maven.config` or the import of another BOM does, is not stated."""
+    A release is in force when it is there, a profile's import only then. A BOM that only imports others, as
+    spring-cloud-dependencies does, is never there: the release that the pom writes is in force unless something can win
+    over it and the effective pom not say so, a value that `.mvn` gives to a property it names (Maven reads a `-D` before
+    the pom's properties, `AbstractStringBasedModelInterpolator.createValueSources`) or a profile that imports the same
+    BOM (`DefaultProfileInjector`)."""
     if rel not in context.inventory.headers:
         return [], False
     try:
         project, lines = xml(context.inventory.text(rel))
     except expat.ExpatError:  # Maven reads entities that XML does not define: `run` says the file is unread
         return [], False
-    found, whole = {}, True
-    for path in (MANAGED, f"profiles/profile/{MANAGED}"):
+    found, whole, profiles = {}, True, f"profiles/profile/{MANAGED}"
+    replaced = {_identity(_written(node), properties)[0] for node in project.findall(profiles) if _imports(node)}
+    # The options of Maven and of its JVM, plain text: every form of the one that sets a property holds `name=value`.
+    given = "".join("".join(context.inventory.text(file).split()) for file in context.inventory.files
+                    if file.endswith((".mvn/maven.config", ".mvn/jvm.config")))
+    for path in (MANAGED, profiles):
         for node in filter(_imports, project.findall(path)):
             written = _written(node)
             coord, version = _identity(written, properties)
-            if coord and version and version in models.get(coord, [version] if path == MANAGED else ()):
+            fixed = path == MANAGED and not replaced & {coord, None} and not any(
+                f"${{{name}}}" in text and f"{name}=" in given for name in properties for text in written)
+            if coord and version and version in models.get(coord, [version] if fixed else ()):
                 found.setdefault(coord, {"ecosystem": "maven", "name": coord, **_bom(written), "version": version,
                                          "declared_in": f"{rel}#L{lines[node.find('artifactId')]}"})
             elif path == MANAGED:
