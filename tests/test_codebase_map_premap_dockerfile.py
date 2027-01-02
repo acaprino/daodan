@@ -693,6 +693,33 @@ def test_only_external_buildkit_stage_bases_are_packages():
                                                                              ("docker", "python", "Dockerfile", 14, None)]
 
 
+def test_an_image_a_build_only_copies_from_or_mounts_is_declared_with_the_runtime_its_tag_names():
+    """BuildKit reads a COPY or a mount `from` as the stage of that name, in any case and also further down, else as an
+    image. A number is a stage's position, and a variable there stops the build. A tag that lacks a value names no
+    runtime, while one an argument's default fills does."""
+    stages = [{"line": 2, "base": "node:24-slim", "name": "web", "commands": [
+                  {"kind": "COPY", "line": 3, "from": "ghcr.io/acme/tool:1.4"},
+                  {"kind": "RUN", "line": 4, "mounts": [{"type": "cache"}, {"type": "bind", "from": "golang:1.24"}]},
+                  {"kind": "COPY", "line": 5, "from": "Later"}, {"kind": "COPY", "line": 6, "from": "0"},
+                  {"kind": "COPY", "line": 7, "from": "redis:$TAG"}, {"kind": "COPY", "line": 8, "from": "scratch"},
+                  {"kind": "COPY", "line": 9}]},
+              {"line": 10, "base": "web", "base_stage": 0, "name": "later", "commands": []},
+              {"line": 12, "base": "python:-slim", "unmatched": ["PY"]}]
+    out = dockerfile.read(context("api/Dockerfile"), [command("api/Dockerfile")],
+                          [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
+    assert {(p["name"], p["declared_in"]) for p in out["facts"]["packages"]} == {
+        ("node", "api/Dockerfile#L2"), ("ghcr.io/acme/tool", "api/Dockerfile#L3"), ("golang", "api/Dockerfile#L4"),
+        ("python", "api/Dockerfile#L12")}
+    assert out["facts"]["toolchains"] == [
+        {"tool": "node", "declared_in": "api/Dockerfile", "version": "24"},
+        {"tool": "go", "declared_in": "api/Dockerfile", "version": "1.24"}]
+    builds = {"packages": [], "docker_builds": out["facts"]["docker_builds"]}
+    assert {(name, line) for _, name, _, line, _ in service_registry.step1_packages(Path("unused"), builds)} == {
+        ("node", 2), ("ghcr.io/acme/tool", 3), ("golang", 4), ("python", 12)}
+    assert {(site["host"], site["line"]) for site in service_registry.image_registries(builds, ())} == {
+        ("docker.io", 2), ("ghcr.io", 3), ("docker.io", 4), ("docker.io", 12)}
+
+
 def test_unrendered_template_dockerfile_and_compose_paths_are_skipped():
     """Unrendered Cookiecutter/Jinja template directories (`{{cookiecutter.project_name}}`) are not runnable
     Dockerfiles or Compose files and must produce no build or compose commands."""

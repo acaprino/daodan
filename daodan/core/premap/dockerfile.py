@@ -53,7 +53,7 @@ from daodan.core.preparation import system_packages
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
-CACHE_KEYS = ("buildkit-stages-and-variables-v10",)
+CACHE_KEYS = ("buildkit-stages-and-variables-v10", "images-and-runtimes-v1")
 BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
@@ -135,11 +135,22 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
     return None
 
 
-def external_stages(build: dict):
-    """BuildKit uses an index, including zero, for a stage that inherits another stage."""
-    for stage in build.get("stages") or ():
+def external_images(build: dict):
+    """`(reference, line, unmatched)` of each image a build starts from, copies from or mounts, by BuildKit's rules
+    (dockerfile2llb: `toCommand`, `detectRunMount`). An index, including zero, marks a stage that inherits another. A
+    `from` is the stage of that name, in any case and also further down, else an image: a number is a stage's position,
+    and a variable there stops the build."""
+    stages = build.get("stages") or ()
+    for stage in stages:
         if stage.get("base_stage") is None and (stage.get("base") or "").lower() != "scratch":
-            yield stage
+            yield stage.get("base") or "", stage.get("line"), stage.get("unmatched") or []
+    local = {"", "scratch", *((stage.get("name") or "").lower() for stage in stages)}
+    for stage in stages:
+        for step in stage.get("commands") or ():
+            for origin in (step, *(step.get("mounts") or ())):
+                reference = origin.get("from") or ""
+                if reference.lower() not in local and not reference.isdigit() and "$" not in reference:
+                    yield reference, step.get("line"), []
 
 
 def _apt_offers(build: dict):
@@ -306,16 +317,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})
+    from daodan.core.premap.mercury_manifests import image_toolchain
     from daodan.core.premap.module_graph import declared_image
 
-    packages = {}
+    packages, runtimes = {}, {}
     for build in facts:
         path = build["dockerfile"]
-        for stage in external_stages(build):
-            unmatched = stage.get("unmatched") or []
-            image = declared_image(stage.get("base") or "")  # empty where BuildKit names no image (`unmatched`)
+        for reference, line, unmatched in external_images(build):
+            image = declared_image(reference)  # empty where BuildKit names no image (`unmatched`)
             if image:
-                where = f"{path}#L{stage['line']}" if stage.get("line") else path
+                where = f"{path}#L{line}" if line else path
                 packages.setdefault((path, image), {"ecosystem": "docker", "name": image, "declared_in": where})
             if not image or unmatched:  # a tag alone without its value (`node:${V}`) keeps the repository
                 said = f": {', '.join(unmatched)} without a value" if unmatched else ""
@@ -323,8 +334,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"BuildKit left the base image unresolved{said}",
                              "remedy": "Supply the missing build arguments in the build configuration; a platform "
                                        "argument (TARGETARCH and the like) takes its value from the machine that builds."})
+            elif runtime := image_toolchain(reference, path):  # its tag as BuildKit expands it, an ARG's default too
+                runtimes[runtime["tool"], runtime["version"], path] = runtime
     offers, prepares = system_packages.installations([step for build in facts for step in _apt_offers(build) if step], [])
     out_facts = {**({"packages": list(packages.values())} if packages else {}),
+                 **({"toolchains": list(runtimes.values())} if runtimes else {}),
                  **({"ci_steps": offers, "prepares": prepares} if prepares else {}),
                  **({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
                  **({"tests": tests} if tests else {}),
